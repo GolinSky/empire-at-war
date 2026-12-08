@@ -42,6 +42,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyCounterProductionModel _counterModel;
         private readonly HostileIntelModel _intel;
         private readonly EnemyStationPressureTracker _stationPressure;
+        private readonly EnemyFleetPlanModel _fleetPlan;
 
         private readonly ForceComposition _ownForce = new ForceComposition();
         private readonly ForceComposition _hostileForce = new ForceComposition();
@@ -51,6 +52,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             _criticalShips = new List<(KeyValuePair<ShipType, FactionData>, float, float, float)>();
         private readonly List<UnitTypeId> _candidateIds = new List<UnitTypeId>();
         private readonly List<FactionData> _candidateData = new List<FactionData>();
+        /// <summary>The unit of the last <c>fallbackJobFull</c> row: one row per change of unit.</summary>
+        private UnitTypeId _lastJobFullUnit;
+        private bool _hasJobFullRow;
 
         internal EnemyShipPicker(
             EnemyPurchaseRules rules,
@@ -68,8 +72,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             UnitCombatProfileCatalog profileCatalog,
             EnemyCounterProductionModel counterModel,
             HostileIntelModel intel,
-            EnemyStationPressureTracker stationPressure)
+            EnemyStationPressureTracker stationPressure,
+            EnemyFleetPlanModel fleetPlan)
         {
+            _fleetPlan = fleetPlan;
             _rules = rules;
             _purchaseProcessor = purchaseProcessor;
             _economyModel = economyModel;
@@ -121,6 +127,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool shipsOnly,
             bool hasSquadronRoom,
             bool requireAffordable,
+            bool respectJobTargets,
             out UnitTypeId selectedId,
             out FactionData selectedData)
         {
@@ -181,6 +188,15 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             selectedId = _candidateIds[index];
             selectedData = _candidateData[index];
+            // D4: outside the fleet plan a ship whose job is over its limit gives way to the best other candidate; with
+            // none left the old choice stands, so the AI never stops buying. A critical station buys what arrives in time.
+            if (respectJobTargets && !_stationPressure.IsStationCritical && IsJobFull(selectedId) &&
+                RemoveJobFullCandidates() && _counterModel.TrySelect(_ownForce, _hostileForce, _candidates,
+                    out int openIndex, _economyModel.Money, _reinforcementData.MaxUnitCapacity, emergency, timeToLoss))
+            {
+                selectedId = _candidateIds[openIndex];
+                selectedData = _candidateData[openIndex];
+            }
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "counter-selection",
                 $"unit={selectedId};candidates={_candidates.Count};score={_counterModel.SelectedScore:F6};" +
                 $"strikecraftCovered={_counterModel.StrikecraftCovered};" +
@@ -238,13 +254,44 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <param name="capacityBlocked">The owner's last evaluation hit the unit cap (W34 b); read, never written.</param>
+        /// <param name="respectJobTargets">
+        /// A pick outside the fleet plan (D4): a ship whose job is full (<see cref="EnemyFleetPlanModel.IsFallbackJobFull"/>)
+        /// gives way to the best other ship; with none left the old choice stands. Ignored while the station is critical.
+        /// </param>
         internal bool TrySelectShip(
             int shipCount,
             bool capacityBlocked,
             out KeyValuePair<ShipType, FactionData> selected,
             bool requireAffordable = false,
             bool capitalOnly = false,
-            bool allowLateDefender = false)
+            bool allowLateDefender = false,
+            bool respectJobTargets = false)
+        {
+            bool found = SelectShip(shipCount, capacityBlocked, out selected, requireAffordable, capitalOnly,
+                allowLateDefender, false);
+            if (!found || !respectJobTargets || _stationPressure.IsStationCritical ||
+                !IsJobFull(UnitTypeId.Ship(selected.Key)))
+            {
+                return found;
+            }
+
+            if (SelectShip(shipCount, capacityBlocked, out KeyValuePair<ShipType, FactionData> open,
+                    requireAffordable, capitalOnly, allowLateDefender, true))
+            {
+                selected = open;
+            }
+
+            return true;
+        }
+
+        private bool SelectShip(
+            int shipCount,
+            bool capacityBlocked,
+            out KeyValuePair<ShipType, FactionData> selected,
+            bool requireAffordable,
+            bool capitalOnly,
+            bool allowLateDefender,
+            bool skipFullJobs)
         {
             selected = default;
             bool found = false;
@@ -276,6 +323,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
 
                 if (capitalOnly && !_factionModel.IsAssaultCapital(option.Key, _profileCatalog.Get(unitType).ShipClass))
+                {
+                    continue;
+                }
+
+                if (skipFullJobs && IsOverJobLimit(unitType))
                 {
                     continue;
                 }
@@ -665,6 +717,50 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             return false;
+        }
+
+        /// <summary>A ship whose fleet job is over its fallback limit (D4); wings and unlisted units never are.</summary>
+        private bool IsOverJobLimit(UnitTypeId unit) =>
+            unit.IsShip && _fleetPlan.IsFallbackJobFull(unit, out _, out _, out _);
+
+        /// <summary>
+        /// <see cref="IsOverJobLimit"/> for the choice the old rule would buy; writes one <c>fallbackJobFull</c> row per
+        /// change of rejected unit.
+        /// </summary>
+        private bool IsJobFull(UnitTypeId unit)
+        {
+            if (!unit.IsShip || !_fleetPlan.IsFallbackJobFull(unit, out FleetJob job, out int filled, out int target))
+            {
+                return false;
+            }
+
+            if (!_hasJobFullRow || !_lastJobFullUnit.Equals(unit))
+            {
+                _hasJobFullRow = true;
+                _lastJobFullUnit = unit;
+                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "fallbackJobFull",
+                    FormattableString.Invariant($"unit={unit};job={job};owned={filled};target={target}"));
+            }
+
+            return true;
+        }
+
+        /// <summary>Drops every counter candidate whose job is over its limit; true while any candidate is left.</summary>
+        private bool RemoveJobFullCandidates()
+        {
+            for (int i = _candidateIds.Count - 1; i >= 0; i--)
+            {
+                if (!IsOverJobLimit(_candidateIds[i]))
+                {
+                    continue;
+                }
+
+                _candidates.RemoveAt(i);
+                _candidateIds.RemoveAt(i);
+                _candidateData.RemoveAt(i);
+            }
+
+            return _candidates.Count > 0;
         }
     }
 }

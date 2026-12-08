@@ -136,7 +136,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 unitLimitModel, reinforcementData, profileCatalog);
             _ships = new EnemyShipPicker(_rules, purchaseProcessor, economyModel, stateProvider,
                 enemyStructurePlacementService, productionAccess, factionModel, owner, decisionModel, unitLimitModel,
-                reinforcementData, forceBuilder, profileCatalog, counterModel, intel, stationPressure);
+                reinforcementData, forceBuilder, profileCatalog, counterModel, intel, stationPressure, fleetPlan);
             _wings = new EnemyWingPicker(_rules, stateProvider, factionModel, owner, unitLimitModel, forceBuilder,
                 profileCatalog, stationPressure, fleetPlan, _ships.LiveUnitCounts);
             _structures = new EnemyStructurePicker(_rules, purchaseProcessor, economyModel,
@@ -278,14 +278,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                 out pickId, out pickData);
             bool hasPick = pickedByPlan || !usePlan && !hasDefenseShip && !needsCaptureWings && _ships.TrySelectCounterUnit(
                 !hasSquadronRoom || !critical && canOrderShips && _decisionModel.NeedsMinimumFleet(shipCount),
-                hasSquadronRoom, buyNow, out pickId, out pickData);
+                hasSquadronRoom, buyNow, true, out pickId, out pickData);
             bool hasSquadronFallback = !hasPick && !usePlan && (needsCaptureWings || !critical && !canOrderShips) &&
                                        _wings.TrySelectSquadron(shipCount, out squadron, needsCaptureWings) &&
                                        _rules.IsAffordable(squadron.Value);
             // Under station pressure money buys what can fight now; saving for a capital loses the station.
             bool hasShip = hasDefenseShip ||
                            !critical && !usePlan && !hasPick && !hasSquadronFallback && canOrderShips &&
-                           _ships.TrySelectShip(shipCount, _capacityBlocked, out ship, requireAffordable: buyNow);
+                           _ships.TrySelectShip(shipCount, _capacityBlocked, out ship, requireAffordable: buyNow,
+                               respectJobTargets: true);
             // F4: with nothing that arrives in time, the quickest paid ship still defends the falling station.
             if (critical && !hasPick && !hasShip && !hasSquadronFallback && canOrderShips &&
                 _ships.TrySelectShip(shipCount, _capacityBlocked, out ship, requireAffordable: true,
@@ -302,7 +303,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             // The fleet plan already prefers a fitting unit of a short job; at the cap its choice waits for the cap rules.
             bool buysFittingShip = !critical && !pickedByPlan && hasShipOption && canOrderShips &&
                 !_rules.FitsRemainingCapacity(shipChoice) &&
-                _ships.TrySelectShip(shipCount, _capacityBlocked, out fitting, requireAffordable: true) &&
+                _ships.TrySelectShip(shipCount, _capacityBlocked, out fitting, requireAffordable: true,
+                    respectJobTargets: true) &&
                 _economyModel.Money >= shipChoice.Price + fitting.Value.Price;
             if (buysFittingShip)
             {
@@ -509,7 +511,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (category == EnemyProductionCategory.Ship && !pickedByPlan && _factionModel.CurrentLevel >= 4 &&
                 _stateProvider.PrefersAssaultCapitals &&
                 _ships.TrySelectShip(shipCount, _capacityBlocked, out var capital, requireAffordable: true,
-                    capitalOnly: true))
+                    capitalOnly: true, respectJobTargets: true))
             {
                 ship = capital;
                 hasPick = false;
@@ -638,7 +640,6 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             _lastShipCount = shipCount;
         }
-
 
         /// <summary>
         /// The purchase row's <c>path</c>: which choice bought a combat unit (plan, capital override, W46 fitting ship,

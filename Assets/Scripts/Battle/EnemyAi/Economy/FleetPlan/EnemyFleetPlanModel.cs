@@ -33,6 +33,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// artillery job buys no extra ship (user 2026-12-07: firepower first, then carriers and artillery).
         /// </summary>
         public const float FIREPOWER_FILLED_SHARE = 1.5f;
+        /// <summary>
+        /// A ship picked outside the fleet plan (counter, balance, fitting, capital and surplus picks) is skipped while
+        /// its job holds this share of its target; a job with target 0 takes one ship (user 2026-12-08, D4).
+        /// </summary>
+        public const float FALLBACK_JOB_FILL_LIMIT = 1.5f;
 
         private static readonly FleetJob[] _jobs = (FleetJob[])Enum.GetValues(typeof(FleetJob));
         private static readonly FleetJobGrade[] _grades = (FleetJobGrade[])Enum.GetValues(typeof(FleetJobGrade));
@@ -135,6 +140,27 @@ namespace EmpireAtWar.Battle.EnemyAi
         public int GetFilled(FleetJob job) => _filled[(int)job];
 
         public int GetDeficit(FleetJob job) => Math.Max(0, GetTarget(job) - GetFilled(job));
+
+        /// <summary>
+        /// After <see cref="Evaluate"/>: the ship's first own job (<see cref="FleetJobExtensions.TryGetFirstJob"/>) holds
+        /// at least <see cref="FALLBACK_JOB_FILL_LIMIT"/> × its target, owned counted as the plan counts them; at least
+        /// one for a job with target 0. Units the job list does not name and wing jobs are never full.
+        /// </summary>
+        public bool IsFallbackJobFull(UnitTypeId unit, out FleetJob job, out int filled, out int target)
+        {
+            job = default;
+            filled = 0;
+            target = 0;
+            if (!FleetJobExtensions.TryGetFirstJob(_entries, unit, out FleetJobEntry first) || first.Job.IsWing())
+            {
+                return false;
+            }
+
+            job = first.Job;
+            filled = GetFilled(job);
+            target = GetTarget(job);
+            return filled >= Math.Max(1f, target * FALLBACK_JOB_FILL_LIMIT);
+        }
 
         /// <summary>Wings the current wave wants: bomber and fighter jobs together.</summary>
         public int WingTarget => GetTarget(FleetJob.BomberStrike) + GetTarget(FleetJob.FighterCover);

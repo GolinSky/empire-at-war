@@ -92,8 +92,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             request = null;
             if (!byPlan)
             {
+                // The job limit reads the plan's counts: re-evaluated so the ships just bought count.
+                _plan.Evaluate();
                 if (!_ships.CanOrderAnyShip() || !_ships.TrySelectShip(_rules.CountReservedShips(), capacityBlocked,
-                        out KeyValuePair<ShipType, FactionData> extra, requireAffordable: true))
+                        out KeyValuePair<ShipType, FactionData> extra, requireAffordable: true, respectJobTargets: true))
                 {
                     return false;
                 }

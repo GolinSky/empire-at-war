@@ -871,6 +871,158 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // D4 (user 2026-12-08): a pick outside the fleet plan (level 1 here) skips a ship whose job holds 1.5 × its
+        // target and buys the next candidate; under the limit, or with every candidate over it, the old choice stands.
+        // The balance pick prefers the Munificent (Line): the Recusant (Anchor) is worth a hundredth per credit.
+        [TestCase(2, 0, ShipType.Munificent, TestName = "FallbackPick_JobBelowItsLimit_KeepsTheBalanceChoice")]
+        [TestCase(3, 0, ShipType.Recusant, TestName = "FallbackPick_JobAtItsLimit_BuysTheNextCandidate")]
+        [TestCase(3, 2, ShipType.Munificent, TestName = "FallbackPick_EveryJobAtItsLimit_KeepsTheBalanceChoice")]
+        public void FallbackPick_RespectsTheFleetPlanJobLimit(int lineOwned, int anchorOwned, ShipType expected)
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                var limits = new EnemyUnitLimitModel();
+                EnemyFleetPlanModel fleetPlan = JobLimitFleetPlan(definition, factionModel, limits, reinforcementData,
+                    lineOwned, anchorOwned);
+                Assume.That(factionModel.HasFleetPlanLevel, Is.False, "Level 1 buys outside the fleet plan.");
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+
+                RunOneEvaluation(definition, factionModel, limits, reinforcementData, 50000f, purchases,
+                    new StructurePlacementServiceStub(), new OperationalProductionAccess(), JobLimitCatalog(definition),
+                    fleetPlan: fleetPlan);
+
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).FirstOrDefault(),
+                    Is.EqualTo(expected), PurchaseIds(purchases));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // D4: a station about to fall buys the defender that arrives in time, whatever its job holds.
+        [Test]
+        public void FallbackPick_CriticalStation_IgnoresTheJobLimit()
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                var limits = new EnemyUnitLimitModel();
+                EnemyFleetPlanModel fleetPlan = JobLimitFleetPlan(definition, factionModel, limits, reinforcementData,
+                    3, 0);
+                var pressure = new EnemyStationPressureTracker();
+                pressure.Update(1, 1000f, 1000f, 0f);
+                pressure.Update(1, 499f, 1000f, 1f);
+                pressure.Update(1, 490f, 1000f, 4f);
+                Assume.That(pressure.IsStationCritical, Is.True);
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                UnitCombatProfileCatalog catalog = JobLimitCatalog(definition);
+                var entities = new EntityLocator();
+                var scheduler = new EnemyAiScheduler(new ReplayNotifier<BattleState>(BattleState.Running));
+                scheduler.Initialize();
+                var strategy = new EnemyProductionStrategy(
+                    factionModel: factionModel,
+                    research: CreateCompletedResearch(definition),
+                    purchaseProcessor: purchases,
+                    requestFactory: new UnitRequestFactory(),
+                    economyModel: new EconomyModelStub(50000f),
+                    stateProvider: new StateProviderStub(),
+                    decisionModel: new EnemyProductionDecisionModel(),
+                    unitLimitModel: limits,
+                    reinforcementData: reinforcementData,
+                    enemyStructurePlacementService: new StructurePlacementServiceStub(),
+                    productionAccess: new OperationalProductionAccess(),
+                    forceBuilder: new ForceCompositionBuilder(entities,
+                        new UnitCombatProfileCatalog(null, null, null, null), new AiWorldSnapshot(entities)),
+                    profileCatalog: catalog,
+                    counterModel: new EnemyCounterProductionModel(new NeutralShipClassMatchups()),
+                    intelRegistry: new TeamIntelRegistry(),
+                    owner: TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard).Get(TestPlayers.Enemy),
+                    stationPressure: pressure,
+                    scheduler: scheduler,
+                    squadrons: new NoPatrolSquadronCommander(),
+                    secondStation: new SecondStationLevelModel(),
+                    fleetPlan: fleetPlan,
+                    incomeRate: new IncomeRateStub());
+
+                strategy.Start();
+                strategy.Tick(0f);
+                scheduler.Step(0f);
+
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).FirstOrDefault(),
+                    Is.EqualTo(ShipType.Munificent), PurchaseIds(purchases));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        /// <summary>
+        /// Munificent (Line, count 2) and Recusant (Anchor, count 1), both level 1, same price, build time and
+        /// capacity; a bomber job of one wing holds the wave at 1. Owns the economic floor, capture wings and the given
+        /// ships. The template counts are this test's own data.
+        /// </summary>
+        private static EnemyFleetPlanModel JobLimitFleetPlan(FactionDefinition definition, EnemyFactionModel factionModel,
+            EnemyUnitLimitModel limits, ReinforcementData reinforcementData, int lineOwned, int anchorOwned)
+        {
+            FactionData line = definition.Ships[ShipType.Munificent];
+            FactionData anchor = definition.Ships[ShipType.Recusant];
+            foreach (FactionData ship in new[] { line, anchor })
+            {
+                SetBackingField(ship, nameof(FactionData.AvailableLevel), 1);
+                SetBackingField(ship, nameof(FactionData.Price), 3000);
+                SetBackingField(ship, nameof(FactionData.BuildTime), 1);
+                SetBackingField(ship, nameof(FactionData.UnitCapacity), line.UnitCapacity);
+                SetBackingField(ship, nameof(FactionData.MaxCount), 20);
+            }
+
+            SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
+            ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
+            ReserveDefensePlatform(factionModel, limits);
+            ReserveCaptureWings(factionModel, limits);
+            AdoptShips(limits, ShipType.Munificent, line, lineOwned);
+            AdoptShips(limits, ShipType.Recusant, anchor, anchorOwned);
+            SquadronType captureWing = factionModel.SquadronFactionData.First().Key;
+            SquadronType bomber = definition.Squadrons.Keys.First(key => key != captureWing &&
+                !definition.Squadrons[key].IsHero && definition.Squadrons[key].AvailableLevel <= 1);
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Anchor, FleetJobGrade.Quality, UnitTypeId.Ship(ShipType.Recusant))
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(ShipType.Munificent))
+                .Add(FleetJob.BomberStrike, FleetJobGrade.Quality, UnitTypeId.Squadron(bomber))
+                .Count(FleetBudgetTier.Poor, FleetJob.Anchor, 1)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 2)
+                .Count(FleetBudgetTier.Poor, FleetJob.BomberStrike, 1);
+            return new EnemyFleetPlanModel(jobs);
+        }
+
+        /// <summary><see cref="UniformValueCatalog"/> with the Recusant worth a hundredth of its price.</summary>
+        private static UnitCombatProfileCatalog JobLimitCatalog(FactionDefinition definition)
+        {
+            UnitCombatProfileCatalog catalog = UniformValueCatalog(definition);
+            var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
+                .GetField("_profiles", PRIVATE_INSTANCE).GetValue(catalog);
+            float value = definition.Ships[ShipType.Recusant].Price / 100f;
+            float[] rates = new float[ForceComposition.ClassSlots];
+            foreach (ShipClass target in new[] { ShipClass.Corvette, ShipClass.Frigate, ShipClass.Cruiser,
+                         ShipClass.HeavyCruiser, ShipClass.Capital, ShipClass.BattleCruiser, ShipClass.Dreadnought })
+            {
+                rates[(int)target] = value;
+            }
+
+            profiles[UnitTypeId.Ship(ShipType.Recusant)] = new UnitCombatProfile(ShipClass.Frigate, value, 0f, rates,
+                new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
+                Array.Empty<UnitCombatProfile>());
+            return catalog;
+        }
+
         // D7 (user 2026-12-01): a hero ship is bought once the minimum fleet stands, outside the fleet plan.
         [TestCase(true)]
         [TestCase(false)]
