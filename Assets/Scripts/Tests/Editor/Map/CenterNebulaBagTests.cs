@@ -13,18 +13,31 @@ namespace EmpireAtWar.Tests.Editor
     {
         private const string SETTINGS_PATH = "Assets/Settings/Data/Models/Map/MapGenerationSettings.asset";
 
-        [TestCase(1)]
-        [TestCase(77)]
-        [TestCase(-5)]
-        public void EveryFullBag_HoldsExactlyItsCenterCards(int seed)
+        [TestCase(1, true)]
+        [TestCase(77, true)]
+        [TestCase(-5, false)]
+        [TestCase(12, false)]
+        public void EveryFullBag_HoldsExactlyItsCenterCards(int seed, bool flaggedPlanet)
         {
+            int size = flaggedPlanet ? CenterNebulaBag.FLAGGED_BAG_SIZE : CenterNebulaBag.PLAIN_BAG_SIZE;
+            int cards = flaggedPlanet ? CenterNebulaBag.FLAGGED_CENTER_CARDS : CenterNebulaBag.PLAIN_CENTER_CARDS;
             CenterNebulaBag bag = new CenterNebulaBag();
             Random random = new Random(seed);
             for (int round = 0; round < 25; round++)
             {
-                int centers = Enumerable.Range(0, CenterNebulaBag.BAG_SIZE).Count(_ => bag.Draw(random));
-                Assert.That(centers, Is.EqualTo(CenterNebulaBag.CENTER_CARDS), $"seed {seed}, bag {round}");
+                int centers = Enumerable.Range(0, size).Count(_ => bag.Draw(random, flaggedPlanet));
+                Assert.That(centers, Is.EqualTo(cards), $"seed {seed}, bag {round}");
             }
+        }
+
+        [Test]
+        public void FlaggedPlanetsHoldTheCenterMoreOftenThanOthers()
+        {
+            float flagged = (float)CenterNebulaBag.FLAGGED_CENTER_CARDS / CenterNebulaBag.FLAGGED_BAG_SIZE;
+            float plain = (float)CenterNebulaBag.PLAIN_CENTER_CARDS / CenterNebulaBag.PLAIN_BAG_SIZE;
+            Assert.That(plain, Is.GreaterThan(0f), "Any planet may get a center hazard");
+            Assert.That(plain, Is.LessThan(flagged));
+            Assert.That(flagged, Is.LessThan(0.5f), "A center hazard stays the exception even on flagged planets");
         }
 
         [Test]
@@ -32,20 +45,21 @@ namespace EmpireAtWar.Tests.Editor
         {
             CenterNebulaBag bag = new CenterNebulaBag();
             Random random = new Random(3);
+            int half = CenterNebulaBag.FLAGGED_BAG_SIZE / 2;
             int centers = 0;
-            for (int i = 0; i < CenterNebulaBag.BAG_SIZE / 2; i++)
-                if (bag.Draw(random)) centers++;
+            for (int i = 0; i < half; i++)
+                if (bag.Draw(random, true)) centers++;
 
             CenterNebulaBag restored = JsonUtility.FromJson<CenterNebulaBag>(JsonUtility.ToJson(bag));
-            for (int i = CenterNebulaBag.BAG_SIZE / 2; i < CenterNebulaBag.BAG_SIZE; i++)
-                if (restored.Draw(random)) centers++;
+            for (int i = half; i < CenterNebulaBag.FLAGGED_BAG_SIZE; i++)
+                if (restored.Draw(random, true)) centers++;
 
-            Assert.That(centers, Is.EqualTo(CenterNebulaBag.CENTER_CARDS),
+            Assert.That(centers, Is.EqualTo(CenterNebulaBag.FLAGGED_CENTER_CARDS),
                 "A restarted game continues the same bag instead of starting a fresh one");
         }
 
         [Test]
-        public void Picker_DrawsOnlyForFlaggedPlanets()
+        public void Picker_DrawsEachPlanetFromItsOwnBag()
         {
             MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(SETTINGS_PATH);
             PlanetType[] planets = (PlanetType[])Enum.GetValues(typeof(PlanetType));
@@ -54,13 +68,14 @@ namespace EmpireAtWar.Tests.Editor
             FakeBagStore store = new FakeBagStore();
             CenterNebulaPicker picker = new CenterNebulaPicker(settings, store);
 
-            for (int i = 0; i < CenterNebulaBag.BAG_SIZE; i++)
-                Assert.That(picker.Draw(plain), Is.False, $"{plain} has no center nebula");
-            Assert.That(store.Saves, Is.Zero, "Unflagged planets leave the bag untouched");
+            int plainCenters = Enumerable.Range(0, CenterNebulaBag.PLAIN_BAG_SIZE * 2).Count(_ => picker.Draw(plain));
+            int flaggedCenters = Enumerable.Range(0, CenterNebulaBag.FLAGGED_BAG_SIZE * 3)
+                .Count(_ => picker.Draw(flagged));
 
-            int centers = Enumerable.Range(0, CenterNebulaBag.BAG_SIZE * 3).Count(_ => picker.Draw(flagged));
-            Assert.That(centers, Is.EqualTo(CenterNebulaBag.CENTER_CARDS * 3));
-            Assert.That(store.Saves, Is.EqualTo(CenterNebulaBag.BAG_SIZE * 3));
+            Assert.That(plainCenters, Is.EqualTo(CenterNebulaBag.PLAIN_CENTER_CARDS * 2));
+            Assert.That(flaggedCenters, Is.EqualTo(CenterNebulaBag.FLAGGED_CENTER_CARDS * 3));
+            Assert.That(store.Saves,
+                Is.EqualTo(CenterNebulaBag.PLAIN_BAG_SIZE * 2 + CenterNebulaBag.FLAGGED_BAG_SIZE * 3));
         }
 
         private sealed class FakeBagStore : ICenterNebulaBagStore

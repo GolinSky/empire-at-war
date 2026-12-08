@@ -391,6 +391,9 @@ namespace EmpireAtWar.Tests.Editor
                 // The lane runs along z through x = 0; the storm sits in its middle stretch (30–70 %).
                 Assert.That(Mathf.Abs(storm.Center.x), Is.LessThan(TOLERANCE), $"seed {seed}");
                 Assert.That(storm.Center.z, Is.InRange(-1200f - TOLERANCE, 1200f + TOLERANCE), $"seed {seed}");
+                foreach (HazardSpot spot in spots)
+                    Assert.That(spot.GetClearance(Vector3.zero), Is.GreaterThan(_radii.MainZone),
+                        $"seed {seed}: without the center flag no zone touches the main relay");
             }
         }
 
@@ -536,6 +539,9 @@ namespace EmpireAtWar.Tests.Editor
                             Assert.That(layout.Zones.Any(zone => !zone.IsMain &&
                                 (zone.Center - spot.Center).sqrMagnitude < TOLERANCE),
                                 Is.True, context + ": a nebula covers an outer relay");
+                        ZoneSpot mainZone = layout.Zones.Single(zone => zone.IsMain);
+                        Assert.That(spot.GetClearance(mainZone.Center), Is.GreaterThan(_radii.MainZone),
+                            context + ": without the center flag no zone touches the main relay");
                         Assert.That(spot.Center.x, Is.InRange(size.Bounds.Min.x, size.Bounds.Max.x), context);
                         Assert.That(spot.Center.z, Is.InRange(size.Bounds.Min.y, size.Bounds.Max.y), context);
                         for (int j = i + 1; j < layout.Hazards.Count; j++)
@@ -986,15 +992,15 @@ namespace EmpireAtWar.Tests.Editor
         // Baselines include 4 home pads per station, 8 main pads, 4 pads per outer relay and free lane pads.
         // Baselines include the reduced outer relay pairs and their spacing from each other and the main relay.
         // Baselines include round hazards: nebulas on outer relays (no center nebula flag), ion storms on lanes.
-        [TestCase(MapSize.Small, 0, "EBFA36DEEEF7F82EABC1686C70CAA5DC2A1C356216A3AF129F7A3DFA08741800")]
-        [TestCase(MapSize.Small, 7, "DC993F895E9B533C7D141C9C66AC953227B4BAB606DB70C9FEB6A4A4B7DB69AC")]
+        [TestCase(MapSize.Small, 0, "FAAC24C84FCACE676AD769564F1431D531FC03E700FFB0187C900D3E0B9F8973")]
+        [TestCase(MapSize.Small, 7, "3A45325213E28F047E6A2016AEACA3919986919D83B2B80C8F3A2CB6315B366D")]
         [TestCase(MapSize.Small, 19, "84654A3684E46F669F63CF43AA051A7F451BBFAE515B1EE52E3399F319577689")]
         [TestCase(MapSize.Medium, 0, "748C8ECE9577B9E5D06FDD621B8093B83BCC3BB3145523EFD47DEC2BC6146A11")]
-        [TestCase(MapSize.Medium, 7, "4AE4FAAC10EFBD762C572C9C8D2DE9C8402A5017160B22A9ACF52B6095B0B84C")]
+        [TestCase(MapSize.Medium, 7, "77A2F801482331229008A94E7EEDBA587FAD9AF4F9DAB014347555E1072B4BD6")]
         [TestCase(MapSize.Medium, 19, "0B3D2C43E43CDD84CA4805E4971B4D3C0DDDB87CCEB90B586FE436F734FF24C5")]
-        [TestCase(MapSize.Large, 0, "A54E91D8A3C9D59A18015D31B43E1C4837801163B7C6B788008FFEA814497400")]
+        [TestCase(MapSize.Large, 0, "CC1CE9BFB00BBDCA1DD7FDBDAF37D3B06008C456B30A50827C5D8640AC3AB715")]
         [TestCase(MapSize.Large, 7, "9C6096ECE2E2E0849163437FB0F5EB1082F88F4CE0A95D12C9825F81D04CC698")]
-        [TestCase(MapSize.Large, 19, "C7A3E71C2E0E9AAC793392B0826DCB07D6CA02037A28CD9C9030617CCE5CE6A7")]
+        [TestCase(MapSize.Large, 19, "A1D3AD428612C3612E84D08CA5A4E1494D896CFF24A6AD341A3419178C3DA6E0")]
         public void OpenField_MatchesGeometryBaseline(MapSize mapSize, int seed, string expected)
         {
             MapLayout layout = _generator.Generate(mapSize, TestPlayers.CreateTeamGame().Players,

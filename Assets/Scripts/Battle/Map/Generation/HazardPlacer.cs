@@ -30,7 +30,8 @@ namespace EmpireAtWar.Battle.Map
 
         /// <summary>Nebulas cover an outer relay with wide gas around it; ion storms sit across lanes as obstacles.
         /// Half the zones (rounded up) are nebulas.</summary>
-        /// <param name="centerNebula">The first nebula covers the main relay (decided by <see cref="CenterNebulaPicker"/>).</param>
+        /// <param name="centerNebula">A hazard holds the center: the first nebula covers the main relay (Orbital Ring: the central
+        /// storm). Without it no zone touches the main relay. Decided by <see cref="CenterNebulaPicker"/>.</param>
         public IReadOnlyList<HazardSpot> Place(MapSizeSettings size, IReadOnlyList<MapStation> stations,
             IReadOnlyList<MapNode> nodes, IReadOnlyList<MapLane> lanes, bool centerNebula, int seed)
         {
@@ -47,17 +48,23 @@ namespace EmpireAtWar.Battle.Map
             float cellSize = Mathf.Clamp(side * CELL_SHARE, MIN_CELL_SIZE, MAX_CELL_SIZE);
             int nebulaCount = (size.HazardCount + 1) / 2;
             int stormCount = size.HazardCount - nebulaCount;
-            bool centralStorm = size.IsArchetypeLayout && size.Archetype == MapArchetypeKind.OrbitalRing;
-            if (centralStorm && stormCount > 0)
+            MapNode mainRelay = null;
+            foreach (MapNode node in nodes)
+                if (node.IsMain)
+                    mainRelay = node;
+            // Only a center-hazard map may touch the main relay; every other zone keeps clear of it.
+            MapNode keepClear = centerNebula ? null : mainRelay;
+            bool centralStorm = centerNebula && stormCount > 0 &&
+                size.IsArchetypeLayout && size.Archetype == MapArchetypeKind.OrbitalRing;
+            if (centralStorm)
             {
                 HazardSpot storm = HazardCloudGenerator.CreateRound(stormData, center, side * CENTRAL_STORM_SHARE, cellSize);
-                if (Fits(storm, size, stations, result)) result.Add(storm);
+                if (Fits(storm, size, stations, result, null)) result.Add(storm);
                 stormCount--;
             }
 
-            // Nebula targets: the outer relays, shuffled. A center-nebula map puts its first nebula on the main relay
-            // instead, when the center is free.
-            bool onMainRelay = centerNebula && !centralStorm;
+            // Nebula targets: the outer relays, shuffled. A center-hazard map puts its first nebula on the main
+            // relay instead, unless Orbital Ring's central storm already holds the center.
             List<MapNode> relays = new List<MapNode>();
             foreach (MapNode node in nodes)
                 if (node.Kind == MapNodeKind.CapturableZone && !node.IsMain)
@@ -67,10 +74,8 @@ namespace EmpireAtWar.Battle.Map
                 int j = random.Next(i + 1);
                 (relays[i], relays[j]) = (relays[j], relays[i]);
             }
-            if (onMainRelay)
-                foreach (MapNode node in nodes)
-                    if (node.IsMain)
-                        relays.Insert(0, node);
+            if (centerNebula && !centralStorm && mainRelay != null)
+                relays.Insert(0, mainRelay);
             int placedNebulas = 0;
             foreach (MapNode relay in relays)
             {
@@ -81,7 +86,7 @@ namespace EmpireAtWar.Battle.Map
                 {
                     float radius = Mathf.Lerp(largest, smallest, step / (NEBULA_RADIUS_STEPS - 1f));
                     HazardSpot nebula = HazardCloudGenerator.CreateRound(nebulaData, relay.Center, radius, cellSize);
-                    if (!Fits(nebula, size, stations, result)) continue;
+                    if (!Fits(nebula, size, stations, result, keepClear)) continue;
                     result.Add(nebula);
                     placedNebulas++;
                     break;
@@ -99,7 +104,7 @@ namespace EmpireAtWar.Battle.Map
                 Vector3 position = SampleLane(lanes[random.Next(lanes.Count)],
                     Mathf.Lerp(LANE_MIN_SHARE, LANE_MAX_SHARE, (float)random.NextDouble()));
                 HazardSpot storm = HazardCloudGenerator.CreateRound(stormData, position, radius, cellSize);
-                if (!Fits(storm, size, stations, result)) continue;
+                if (!Fits(storm, size, stations, result, keepClear)) continue;
                 result.Add(storm);
                 placedStorms++;
             }
@@ -133,7 +138,7 @@ namespace EmpireAtWar.Battle.Map
         // Zones keep their center on the map, stay off home stations and never overlap each other; relays, sites,
         // fields and the planet do not stop them, and a big nebula may reach past the map edge.
         private bool Fits(HazardSpot spot, MapSizeSettings size, IReadOnlyList<MapStation> stations,
-            IReadOnlyList<HazardSpot> placed)
+            IReadOnlyList<HazardSpot> placed, MapNode keepClear)
         {
             Vector3 middle = spot.Center;
             if (middle.x < size.Bounds.Min.x || middle.x > size.Bounds.Max.x ||
@@ -142,6 +147,8 @@ namespace EmpireAtWar.Battle.Map
             foreach (MapStation station in stations)
                 if (spot.GetClearance(station.Position) <= station.Radius + _settings.ZoneClearance)
                     return false;
+            if (keepClear != null && spot.GetClearance(keepClear.Center) <= keepClear.Radius + _settings.ZoneClearance)
+                return false;
             foreach (HazardSpot other in placed)
                 if (spot.GetClearance(other) <= 0f)
                     return false;

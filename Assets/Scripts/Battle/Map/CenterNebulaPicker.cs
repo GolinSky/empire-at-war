@@ -5,9 +5,9 @@ using Random = System.Random;
 
 namespace EmpireAtWar.Battle.Map
 {
-    /// <summary>Decides, when a new skirmish starts, whether its nebula covers the main relay. Only planets with
-    /// <see cref="PlanetMapProfileEntry.NebulaOnMainRelay"/> draw from the player's <see cref="CenterNebulaBag"/>;
-    /// the result travels in the map setup, so saves and online clients rebuild the same map.</summary>
+    /// <summary>Decides, when a new skirmish starts, whether a hazard holds the main relay: 30% on planets with
+    /// <see cref="PlanetMapProfileEntry.NebulaOnMainRelay"/>, 5% elsewhere, drawn from the player's
+    /// <see cref="CenterNebulaBag"/>; the result travels in the map setup, so saves and online clients rebuild the same map.</summary>
     public sealed class CenterNebulaPicker
     {
         private readonly MapGenerationSettings _settings;
@@ -21,9 +21,9 @@ namespace EmpireAtWar.Battle.Map
 
         public bool Draw(PlanetType planet)
         {
-            if (!_settings.Profiles.Get(planet).NebulaOnMainRelay) return false;
             CenterNebulaBag bag = _store.Load();
-            bool center = bag.Draw(new Random(Guid.NewGuid().GetHashCode()));
+            bool center = bag.Draw(new Random(Guid.NewGuid().GetHashCode()),
+                _settings.Profiles.Get(planet).NebulaOnMainRelay);
             try
             {
                 _store.Save(bag);
