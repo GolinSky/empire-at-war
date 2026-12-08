@@ -561,6 +561,28 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(_enemyStructurePlacementService.TryGetDefensePosition(false, false, true, out _), Is.True);
         }
 
+        // Battle 20261208_015149: a held zone inside a reinforcement-blocking hazard asked for a platform for 43 minutes.
+        [Test]
+        public void DefensePosition_ZoneInsideAReinforcementBlockingHazard_IsNoPlatformTarget()
+        {
+            _map.SetBounds(-3000f, 3000f);
+            _baseAccess.Base.IsDestroyed = true;
+            Vector3 covered = new Vector3(1500f, 0f, 0f);
+            AddZone(TestPlayers.Enemy, covered);
+            _hazards.Circles.Add((covered, 600f));
+            SettleHeldZones();
+
+            Assert.That(_enemyStructurePlacementService.TryGetDefensePosition(true, out _), Is.False,
+                "No structure can stand on the zone's rings.");
+
+            Vector3 open = new Vector3(-1500f, 0f, 0f);
+            AddZone(TestPlayers.Enemy, open);
+            SettleHeldZones();
+            Assert.That(_enemyStructurePlacementService.TryGetDefensePosition(true, out Vector3 position), Is.True);
+            Assert.That(Vector3.Distance(position, open), Is.LessThan(Vector3.Distance(position, covered)),
+                "The open zone is the platform target.");
+        }
+
         /// <summary>Lets the service see the held zones now, then moves the battle clock past the hold time.</summary>
         private void SettleHeldZones()
         {

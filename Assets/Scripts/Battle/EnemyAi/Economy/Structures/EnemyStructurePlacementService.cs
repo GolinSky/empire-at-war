@@ -64,6 +64,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyPlacementSearch _search;
         private readonly EnemyPlacementLosses _losses;
         private readonly EnemyPlatformQuota _quota;
+        private readonly EnemyClosedPlatformPlaces _closedPlaces;
+        /// <summary>Key of the home station ring among the <see cref="_closedPlaces"/> verdicts.</summary>
+        private readonly object _stationRingPlace = new object();
         private bool _bigPlatformSearch;
         private bool _siegeSearch;
         private IEntity _trackedBase;
@@ -122,6 +125,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             _search = new EnemyPlacementSearch(owner, mapModel, _threats, placementRadius);
             _losses = new EnemyPlacementLosses(placementRadius, GetStationRadius());
             _quota = new EnemyPlatformQuota(owner, zoneSource, world, factionModel, relations);
+            _closedPlaces = new EnemyClosedPlatformPlaces(owner, _search, mapModel, hazards, areas,
+                structureClearance.Radius);
             _acceptPlacement = IsPlaceable;
             _acceptScoutTarget = IsUnexplored;
         }
@@ -236,7 +241,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             float radius = GetStationRadius();
-            if (_quota.CountPlatforms(station, GetRingReach(radius)) >= wanted)
+            if (_quota.CountPlatforms(station, GetRingReach(radius)) >= wanted ||
+                _closedPlaces.IsClosed(_stationRingPlace, station, radius, "stationRing"))
             {
                 return false;
             }
@@ -282,7 +288,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             position = default;
             if (zone.Owner != _owner.Id || platforms >= limit || !_quota.IsSettledZone(zone) ||
-                CountZonePlatforms(zone) != platforms)
+                CountZonePlatforms(zone) != platforms ||
+                _closedPlaces.IsClosed(zone, zone.Center, zone.Radius, "heldZone"))
             {
                 return false;
             }
@@ -386,7 +393,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
                 int limit = _quota.GetZoneLimit(zone, center, allowExtra);
                 int platforms = CountZonePlatforms(zone);
-                if (platforms >= limit)
+                // A closed zone was reported once when it was dropped (platformPlaceDropped).
+                if (platforms >= limit || _closedPlaces.IsClosed(zone, zone.Center, zone.Radius, "heldZone"))
                 {
                     continue;
                 }
@@ -707,6 +715,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _hasPlacement = false;
             _losses.Clear();
             _quota.ClearZoneHolds();
+            _closedPlaces.Clear();
             _trackedBase = null;
         }
 
