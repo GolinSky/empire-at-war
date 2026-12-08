@@ -10,6 +10,7 @@ namespace EmpireAtWar.Battle.Health
     /// Host-only repair rules for every <see cref="IRepairSourceFacade"/>: each repairer ticks on its own interval,
     /// keeps its targets until they are full or leave its range, and fills free slots with the most damaged allied
     /// ships and structures that fewer than <see cref="RepairProfile.MaxHealersPerTarget"/> repairers already serve.
+    /// A unit that lost hull or shields within <see cref="RepairProfile.PauseAfterHit"/> seconds is not repaired.
     /// </summary>
     public sealed class RepairService : ITickable, IInitializable, ILateDisposable
     {
@@ -21,6 +22,31 @@ namespace EmpireAtWar.Battle.Health
             public IRepairSourceFacade Source;
             public float Timer;
             public readonly List<IEntity> Targets = new List<IEntity>();
+        }
+
+        // Any loss of hull or shields counts as a hit; repairs and shield regeneration only raise them.
+        private sealed class HitWatch
+        {
+            private readonly RepairService _service;
+            private readonly IHealthModelObserver _health;
+            private float _lastHealth;
+
+            public HitWatch(RepairService service, IHealthModelObserver health)
+            {
+                _service = service;
+                _health = health;
+                _lastHealth = health.Hull + health.Shields;
+            }
+
+            public IHealthModelObserver Health => _health;
+            public float LastHitTime { get; private set; } = float.NegativeInfinity;
+
+            public void HandleHealthChanged()
+            {
+                float health = _health.Hull + _health.Shields;
+                if (health < _lastHealth) LastHitTime = _service._elapsed;
+                _lastHealth = health;
+            }
         }
 
         private readonly struct Candidate
@@ -48,7 +74,10 @@ namespace EmpireAtWar.Battle.Health
         private readonly List<Repairer> _repairers = new List<Repairer>();
         private readonly Dictionary<long, int> _claims = new Dictionary<long, int>();
         private readonly List<Candidate> _candidates = new List<Candidate>();
+        private readonly Dictionary<IEntity, HitWatch> _hitWatches = new Dictionary<IEntity, HitWatch>();
         private int _addedRepairers;
+        // Seconds advanced by this service; the pause after a hit is measured on it.
+        private float _elapsed;
 
         public RepairService(IEntityLocator entities, IPlayerRelations relations, IMatchSession session)
         {
@@ -79,6 +108,7 @@ namespace EmpireAtWar.Battle.Health
         public void Advance(float deltaTime)
         {
             if (!_session.IsAuthority) return;
+            _elapsed += deltaTime;
             for (int i = 0; i < _repairers.Count; i++)
             {
                 Repairer repairer = _repairers[i];
@@ -102,6 +132,8 @@ namespace EmpireAtWar.Battle.Health
             _repairers.Clear();
             _claims.Clear();
             _candidates.Clear();
+            foreach (HitWatch watch in _hitWatches.Values) watch.Health.OnValueChanged -= watch.HandleHealthChanged;
+            _hitWatches.Clear();
             _addedRepairers = 0;
         }
 
@@ -148,9 +180,11 @@ namespace EmpireAtWar.Battle.Health
                 _candidates.Clear();
             }
 
-            float fraction = profile.FractionPerTick;
             for (int i = 0; i < targets.Count; i++)
-                targets[i].GetFacade<IRepairableFacade>().Repair(fraction);
+            {
+                IRepairableFacade target = targets[i].GetFacade<IRepairableFacade>();
+                target.Repair(profile.GetFractionPerTick(target.MaxHull));
+            }
             if (changed) source.SetTargets(targets);
         }
 
@@ -161,9 +195,14 @@ namespace EmpireAtWar.Battle.Health
             return entity != repairer.Entity && !entity.Status.IsDestroyed &&
                    _relations.IsAllied(repairer.Entity.Owner, entity.Owner) &&
                    entity.TryGetFacade(out repairable) && repairable.NeedsRepair &&
+                   !IsPausedAfterHit(entity, repairer.Source.Profile) &&
                    entity.TryGetFacade(out IEntityTransformFacade transform) &&
                    PlanarDistanceSquared(transform.Transform.position, origin) <= radiusSquared;
         }
+
+        // A unit that lost hull or shields within the profile's pause takes no repair from this repairer.
+        private bool IsPausedAfterHit(IEntity entity, RepairProfile profile) =>
+            _hitWatches.TryGetValue(entity, out HitWatch watch) && _elapsed - watch.LastHitTime < profile.PauseAfterHit;
 
         // The range ring is flat: ships fly at height tiers far above or below a repairer, so height is ignored.
         private static float PlanarDistanceSquared(Vector3 a, Vector3 b)
@@ -175,6 +214,12 @@ namespace EmpireAtWar.Battle.Health
 
         private void HandleEntityAdded(IEntity entity)
         {
+            if (entity.TryGetFacade(out IRepairableFacade _) && !_hitWatches.ContainsKey(entity))
+            {
+                var watch = new HitWatch(this, entity.Health());
+                watch.Health.OnValueChanged += watch.HandleHealthChanged;
+                _hitWatches.Add(entity, watch);
+            }
             if (!entity.TryGetFacade(out IRepairSourceFacade source)) return;
             // Staggered first ticks keep many repairers built together from all working on the same frame.
             float stagger = _addedRepairers++ * STAGGER_STEP % 1f;
@@ -183,6 +228,7 @@ namespace EmpireAtWar.Battle.Health
 
         private void HandleEntityRemoved(IEntity entity)
         {
+            if (_hitWatches.Remove(entity, out HitWatch watch)) watch.Health.OnValueChanged -= watch.HandleHealthChanged;
             for (int i = _repairers.Count - 1; i >= 0; i--)
             {
                 Repairer repairer = _repairers[i];

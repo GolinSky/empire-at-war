@@ -218,6 +218,49 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(target.Repairable.RepairCount, Is.EqualTo(1));
         }
 
+        [Test]
+        public void UnitThatLostHealthWaitsForThePauseWhileCalmUnitsAreRepaired()
+        {
+            CreateService(new OfflineSession(TestPlayers.Human));
+            RepairProfile profile = CreateProfile(interval: 1f, pauseAfterHit: 3f);
+            AddRepairer(TestPlayers.Human, Vector3.zero, profile);
+            FakeEntity hit = AddUnit(TestPlayers.Human, Vector3.right, 0.5f);
+            FakeEntity calm = AddUnit(TestPlayers.Human, Vector3.left, 0.5f);
+
+            hit.Health.TakeHit(0.1f);
+            _service.Advance(0.1f);
+
+            Assert.That(calm.Repairable.RepairCount, Is.EqualTo(1));
+            Assert.That(hit.Repairable.RepairCount, Is.Zero);
+
+            // Ticks before the pause ends still skip it; a hit restarts the pause.
+            _service.Advance(1f);
+            hit.Health.TakeHit(0.1f);
+            _service.Advance(1f);
+            _service.Advance(1f);
+            Assert.That(hit.Repairable.RepairCount, Is.Zero);
+
+            _service.Advance(1.5f);
+            Assert.That(hit.Repairable.RepairCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void HullAboveTheSoftCapCountsOnlyItsShareOfEachTick()
+        {
+            CreateService(new OfflineSession(TestPlayers.Human));
+            RepairProfile profile = CreateProfile(percentPerTick: 1f, hullSoftCap: 1000f, aboveSoftCapShare: 0.25f);
+            AddRepairer(TestPlayers.Human, Vector3.zero, profile);
+            FakeEntity ship = AddEntity(TestPlayers.Human, Vector3.right, new FakeRepairable(0.5f, maxHull: 800f));
+            FakeEntity station = AddEntity(TestPlayers.Human, Vector3.left, new FakeRepairable(0.5f, maxHull: 5000f));
+
+            _service.Advance(0.1f);
+
+            Assert.That(ship.Repairable.LastFraction, Is.EqualTo(profile.FractionPerTick).Within(0.00001f));
+            // 1000 counted in full + 4000 at a quarter = 2000 of 5000 hull.
+            float expected = profile.FractionPerTick * (1000f + 4000f * 0.25f) / 5000f;
+            Assert.That(station.Repairable.LastFraction, Is.EqualTo(expected).Within(0.00001f));
+        }
+
         private void CreateService(IMatchSession session)
         {
             _service = new RepairService(_entities, TestPlayers.CreateTeamGame(), session);
@@ -225,7 +268,8 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         private RepairProfile CreateProfile(float radius = 100f, float interval = 1f, float percentPerTick = 1f,
-            int maxTargets = 10, int maxHealers = 2)
+            int maxTargets = 10, int maxHealers = 2, float pauseAfterHit = 5f, float hullSoftCap = 500000f,
+            float aboveSoftCapShare = 0.25f)
         {
             RepairProfile profile = ScriptableObject.CreateInstance<RepairProfile>();
             _created.Add(profile);
@@ -235,6 +279,9 @@ namespace EmpireAtWar.Tests.Editor
             serialized.FindProperty("<PercentPerTick>k__BackingField").floatValue = percentPerTick;
             serialized.FindProperty("<MaxTargets>k__BackingField").intValue = maxTargets;
             serialized.FindProperty("<MaxHealersPerTarget>k__BackingField").intValue = maxHealers;
+            serialized.FindProperty("<PauseAfterHit>k__BackingField").floatValue = pauseAfterHit;
+            serialized.FindProperty("<HullSoftCap>k__BackingField").floatValue = hullSoftCap;
+            serialized.FindProperty("<AboveSoftCapShare>k__BackingField").floatValue = aboveSoftCapShare;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return profile;
         }
@@ -314,15 +361,22 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class FakeRepairable : IRepairableFacade
         {
-            public FakeRepairable(float hullPercentage) => HullPercentage = hullPercentage;
+            public FakeRepairable(float hullPercentage, float maxHull = 1000f)
+            {
+                HullPercentage = hullPercentage;
+                MaxHull = maxHull;
+            }
 
             public int RepairCount { get; private set; }
             public float HullPercentage { get; private set; }
             public bool NeedsRepair => HullPercentage < 1f;
+            public float MaxHull { get; }
+            public float LastFraction { get; private set; }
 
             public void Repair(float fraction)
             {
                 RepairCount++;
+                LastFraction = fraction;
                 HullPercentage = Math.Min(1f, HullPercentage + fraction);
             }
         }
@@ -356,10 +410,10 @@ namespace EmpireAtWar.Tests.Editor
         {
             public event Action OnDestroy { add { } remove { } }
 
-            public event Action OnValueChanged { add { } remove { } }
+            public event Action OnValueChanged;
 
             public IReadOnlyList<IReadOnlyHardPointModel> HardPointModels => Array.Empty<HardPointModel>();
-            public float Hull => 1f;
+            public float Hull { get; private set; } = 1f;
             public ShipClass ShipClass => ShipClass.Capital;
             public bool HasLiveHardPoints => true;
             public float HullPercentage => 1f;
@@ -372,6 +426,12 @@ namespace EmpireAtWar.Tests.Editor
             public bool HasShields => false;
 
             public IHardPointTarget[] GetShipUnits(HardPointType type) => Array.Empty<IHardPointTarget>();
+
+            public void TakeHit(float hull)
+            {
+                Hull -= hull;
+                OnValueChanged?.Invoke();
+            }
         }
     }
 }

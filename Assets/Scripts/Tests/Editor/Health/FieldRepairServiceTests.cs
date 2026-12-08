@@ -188,6 +188,7 @@ namespace EmpireAtWar.Tests.Editor
             public int RepairCount { get; private set; }
             public float HullPercentage { get; private set; }
             public bool NeedsRepair => HullPercentage < 1f;
+            public float MaxHull => 1000f;
 
             public void Repair(float fraction)
             {

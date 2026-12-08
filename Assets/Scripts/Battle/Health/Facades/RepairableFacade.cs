@@ -14,6 +14,7 @@ namespace EmpireAtWar.Battle.Health
 
         public bool NeedsRepair => _health.NeedsRepair;
         public float HullPercentage => _health.HullPercentage;
+        public float MaxHull => _health.MaxHull;
 
         public void Repair(float fraction) => _health.Repair(fraction);
     }

@@ -6,6 +6,7 @@ namespace EmpireAtWar.Battle.Health
     {
         bool NeedsRepair { get; }
         float HullPercentage { get; }
+        float MaxHull { get; }
 
         /// <summary>Restores this fraction of the maximum hull and of each live hardpoint.</summary>
         void Repair(float fraction);

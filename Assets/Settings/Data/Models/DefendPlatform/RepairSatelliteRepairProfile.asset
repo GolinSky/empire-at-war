@@ -17,3 +17,6 @@ MonoBehaviour:
   <PercentPerTick>k__BackingField: 0.5
   <MaxTargets>k__BackingField: 10
   <MaxHealersPerTarget>k__BackingField: 1
+  <PauseAfterHit>k__BackingField: 5
+  <HullSoftCap>k__BackingField: 500000
+  <AboveSoftCapShare>k__BackingField: 0.25

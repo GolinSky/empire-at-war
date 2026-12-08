@@ -21,6 +21,30 @@ namespace EmpireAtWar.Battle.Health
         [field: SerializeField, Min(1), Tooltip("Repairers that may work on one target at the same time.")]
         public int MaxHealersPerTarget { get; private set; } = 2;
 
+        [field: SerializeField, Min(0f), Tooltip("Seconds a target must go without losing hull or shields before this repairer works on it.")]
+        public float PauseAfterHit { get; private set; } = 5f;
+
+        [field: SerializeField, Min(1f), Tooltip("Max hull past which repair slows, so percent repair does not scale with station-sized hulls.")]
+        public float HullSoftCap { get; private set; } = 500000f;
+
+        [field: SerializeField, Range(0f, 1f), Tooltip("Share of the max hull above the soft cap that counts toward each repair tick.")]
+        public float AboveSoftCapShare { get; private set; } = 0.25f;
+
         public float FractionPerTick => PercentPerTick / 100f;
+
+        /// <summary>
+        /// Fraction of a target's max hull restored per tick: full <see cref="FractionPerTick"/> up to the soft cap,
+        /// and only <see cref="AboveSoftCapShare"/> of the hull past it counts.
+        /// </summary>
+        public float GetFractionPerTick(float maxHull)
+        {
+            if (maxHull <= HullSoftCap)
+            {
+                return FractionPerTick;
+            }
+
+            float countedHull = HullSoftCap + (maxHull - HullSoftCap) * AboveSoftCapShare;
+            return FractionPerTick * countedHull / maxHull;
+        }
     }
 }
