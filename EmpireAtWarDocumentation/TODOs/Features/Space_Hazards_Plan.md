@@ -207,6 +207,13 @@ Detailed art direction: [[TODOs/Features/Space_Hazards_Plan - Visuals|Space Haza
   - `HazardPlacer.Fits`: centre on map, home stations clear (`ZoneClearance`), no zone overlap. Centre zone, `GetSplitAxis`, pair selection removed.
   - Visuals: `_Intensity` nebula 1.5 → 2.4, ion 1.0 → 1.7; `_EdgeSoftness` 1.2 → 0.7.
   - Sweep: sizes 270/270, exact counts; ~70 % of nebulas on outer relays (Large 52/60), rest on the main relay; storms Small 285–400 m, Medium 430–600 m, Large 630–900 m.
+- 2026-12-08 center nebula made rare (user: "too much in the center"):
+  - Cause: main relay was one of 3 shuffled nebula targets on Small/Medium → ~1 in 3 maps had a center nebula.
+  - Rule: nebulas go to outer relays. `PlanetMapProfileEntry.NebulaOnMainRelay` opts a planet in; there the first nebula covers the main relay on a `MAIN_RELAY_NEBULA_CHANCE` 0.25 roll (`HazardPlacer`). Plain-size maps (no planet) never.
+  - Flagged (17 of 57, random among the 49 non-Orbital Ring planets; Orbital Ring has its storm on the center): Coruscant, Kamino, AbregadoRae, AlzocIII, Corellia, Fresia, Ilum, Kashyyyk, Kessel, Kuat, Mustafar, NalHutta, Ryloth, Taris, Wayland, Ralltiir, Lwhekk.
+  - Sweep (planet profiles, 2–4 players, 3 seeds varied per planet/size/roster): 1539/1539 generate; flagged 110/459 (24 %) center nebula, others 0/1080. Edge: a sweep reusing the same 3 hazard seeds for every planet showed 0/459 — the roll is per seed, not per planet.
+  - Tests: `Map` 144/144 passed (runner). `MapGeneration` (explicit, direct CLI `--include-explicit true`) 226/227: `OpenField_MatchesGeometryBaseline` hashes re-recorded (stale since `142130e3d`; Coruscant is flagged); `MainRelay_ToEveryAdditionalZone_HasBlockedStraightLine` drops Small (open-line decision 2026-12-06); new `Hazards_FlaggedPlanetCoversTheMainRelaySometimesNotAlways`.
+  - Known failure, not hazards: `MapArchetypeGenerationTests.TwinPass_SeparatesBoundarySlotsWhenContiguousTeamsCannotFitRelays` (Mandalore Small 4p) — grouped order now succeeds without the boundary swap; identical station x with Small `HazardCount` 0. Owner: station/relay placement.
 - [ ] Move remaining `HazardType.IonStorm` branches (`HazardCloud`, `HazardEntryCue`, editor builders) onto data/material (from Shape Rework).
 - [ ] Measure SDF bake time per map; target `< 20 ms` total on Large (from Shape Rework step 8).
 - Decor ring frame time and 5-sheet overdraw → [[TODOs/Optimization/Battle_FPS_Recovery_Plan]].

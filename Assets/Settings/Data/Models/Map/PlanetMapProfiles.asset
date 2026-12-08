@@ -24,6 +24,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 1
   - <Planet>k__BackingField: 1
     <Archetype>k__BackingField: {fileID: 11400000, guid: 16a72455b5057914ba9dcaf89a1b24a2,
       type: 2}
@@ -35,6 +36,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 1
   - <Planet>k__BackingField: 2
     <Archetype>k__BackingField: {fileID: 11400000, guid: 94d7673c1f8fb734eaa4061357bd1be7,
       type: 2}
@@ -46,6 +48,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 1
   - <Planet>k__BackingField: 3
     <Archetype>k__BackingField: {fileID: 11400000, guid: d75b9419bc5cabf44bffb4a2b37a09b1,
       type: 2}
@@ -57,6 +60,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 4
     <Archetype>k__BackingField: {fileID: 11400000, guid: 32a57f66add790845a8c2e171a877612,
       type: 2}
@@ -68,6 +72,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 5
     <Archetype>k__BackingField: {fileID: 11400000, guid: d75b9419bc5cabf44bffb4a2b37a09b1,
       type: 2}
@@ -79,6 +84,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 1
   - <Planet>k__BackingField: 6
     <Archetype>k__BackingField: {fileID: 11400000, guid: dd444193a0d756c41b4ea0414def6213,
       type: 2}
@@ -91,6 +97,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 7
     <Archetype>k__BackingField: {fileID: 11400000, guid: 63d3e0a65b240994aa809c4c150097c1,
       type: 2}
@@ -103,6 +110,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 8
     <Archetype>k__BackingField: {fileID: 11400000, guid: 32a57f66add790845a8c2e171a877612,
       type: 2}
@@ -115,6 +123,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 9
     <Archetype>k__BackingField: {fileID: 11400000, guid: 16a72455b5057914ba9dcaf89a1b24a2,
       type: 2}
@@ -126,6 +135,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 10
     <Archetype>k__BackingField: {fileID: 11400000, guid: be043d17789949e45b623bd318318589,
       type: 2}
@@ -138,6 +148,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 11
     <Archetype>k__BackingField: {fileID: 11400000, guid: 16a72455b5057914ba9dcaf89a1b24a2,
       type: 2}
@@ -149,6 +160,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 12
     <Archetype>k__BackingField: {fileID: 11400000, guid: 32a57f66add790845a8c2e171a877612,
       type: 2}
@@ -160,6 +172,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 13
     <Archetype>k__BackingField: {fileID: 11400000, guid: 94d7673c1f8fb734eaa4061357bd1be7,
       type: 2}
@@ -171,6 +184,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 14
     <Archetype>k__BackingField: {fileID: 11400000, guid: 94d7673c1f8fb734eaa4061357bd1be7,
       type: 2}
@@ -183,6 +197,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 1
   - <Planet>k__BackingField: 15
     <Archetype>k__BackingField: {fileID: 11400000, guid: dd444193a0d756c41b4ea0414def6213,
       type: 2}
@@ -194,6 +209,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 16
     <Archetype>k__BackingField: {fileID: 11400000, guid: 63d3e0a65b240994aa809c4c150097c1,
       type: 2}
@@ -205,6 +221,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 17
     <Archetype>k__BackingField: {fileID: 11400000, guid: 32a57f66add790845a8c2e171a877612,
       type: 2}
@@ -216,6 +233,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 18
     <Archetype>k__BackingField: {fileID: 11400000, guid: 63d3e0a65b240994aa809c4c150097c1,
       type: 2}
@@ -227,6 +245,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 19
     <Archetype>k__BackingField: {fileID: 11400000, guid: 32a57f66add790845a8c2e171a877612,
       type: 2}
@@ -238,6 +257,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 20
     <Archetype>k__BackingField: {fileID: 11400000, guid: dd444193a0d756c41b4ea0414def6213,
       type: 2}
@@ -249,6 +269,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 21
     <Archetype>k__BackingField: {fileID: 11400000, guid: 63d3e0a65b240994aa809c4c150097c1,
       type: 2}
@@ -260,6 +281,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 22
     <Archetype>k__BackingField: {fileID: 11400000, guid: dd444193a0d756c41b4ea0414def6213,
       type: 2}
@@ -272,6 +294,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 23
     <Archetype>k__BackingField: {fileID: 11400000, guid: 16a72455b5057914ba9dcaf89a1b24a2,
       type: 2}
@@ -283,6 +306,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 1
   - <Planet>k__BackingField: 24
     <Archetype>k__BackingField: {fileID: 11400000, guid: d75b9419bc5cabf44bffb4a2b37a09b1,
       type: 2}
@@ -294,6 +318,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 25
     <Archetype>k__BackingField: {fileID: 11400000, guid: be043d17789949e45b623bd318318589,
       type: 2}
@@ -305,6 +330,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 26
     <Archetype>k__BackingField: {fileID: 11400000, guid: d75b9419bc5cabf44bffb4a2b37a09b1,
       type: 2}
@@ -316,6 +342,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 27
     <Archetype>k__BackingField: {fileID: 11400000, guid: d75b9419bc5cabf44bffb4a2b37a09b1,
       type: 2}
@@ -327,6 +354,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 28
     <Archetype>k__BackingField: {fileID: 11400000, guid: be043d17789949e45b623bd318318589,
       type: 2}
@@ -338,6 +366,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 1
   - <Planet>k__BackingField: 29
     <Archetype>k__BackingField: {fileID: 11400000, guid: 63d3e0a65b240994aa809c4c150097c1,
       type: 2}
@@ -349,6 +378,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 30
     <Archetype>k__BackingField: {fileID: 11400000, guid: be043d17789949e45b623bd318318589,
       type: 2}
@@ -360,6 +390,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 1
   - <Planet>k__BackingField: 31
     <Archetype>k__BackingField: {fileID: 11400000, guid: be043d17789949e45b623bd318318589,
       type: 2}
@@ -372,6 +403,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 1
   - <Planet>k__BackingField: 32
     <Archetype>k__BackingField: {fileID: 11400000, guid: 94d7673c1f8fb734eaa4061357bd1be7,
       type: 2}
@@ -383,6 +415,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 33
     <Archetype>k__BackingField: {fileID: 11400000, guid: dd444193a0d756c41b4ea0414def6213,
       type: 2}
@@ -395,6 +428,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 1
   - <Planet>k__BackingField: 34
     <Archetype>k__BackingField: {fileID: 11400000, guid: 16a72455b5057914ba9dcaf89a1b24a2,
       type: 2}
@@ -406,6 +440,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 35
     <Archetype>k__BackingField: {fileID: 11400000, guid: 94d7673c1f8fb734eaa4061357bd1be7,
       type: 2}
@@ -417,6 +452,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 36
     <Archetype>k__BackingField: {fileID: 11400000, guid: 16a72455b5057914ba9dcaf89a1b24a2,
       type: 2}
@@ -429,6 +465,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 37
     <Archetype>k__BackingField: {fileID: 11400000, guid: 63d3e0a65b240994aa809c4c150097c1,
       type: 2}
@@ -440,6 +477,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 1
   - <Planet>k__BackingField: 38
     <Archetype>k__BackingField: {fileID: 11400000, guid: be043d17789949e45b623bd318318589,
       type: 2}
@@ -452,6 +490,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 39
     <Archetype>k__BackingField: {fileID: 11400000, guid: be043d17789949e45b623bd318318589,
       type: 2}
@@ -463,6 +502,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 40
     <Archetype>k__BackingField: {fileID: 11400000, guid: 32a57f66add790845a8c2e171a877612,
       type: 2}
@@ -474,6 +514,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 41
     <Archetype>k__BackingField: {fileID: 11400000, guid: 63d3e0a65b240994aa809c4c150097c1,
       type: 2}
@@ -486,6 +527,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 1
   - <Planet>k__BackingField: 42
     <Archetype>k__BackingField: {fileID: 11400000, guid: d75b9419bc5cabf44bffb4a2b37a09b1,
       type: 2}
@@ -497,6 +539,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 43
     <Archetype>k__BackingField: {fileID: 11400000, guid: 94d7673c1f8fb734eaa4061357bd1be7,
       type: 2}
@@ -509,6 +552,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 1
   - <Planet>k__BackingField: 44
     <Archetype>k__BackingField: {fileID: 11400000, guid: 16a72455b5057914ba9dcaf89a1b24a2,
       type: 2}
@@ -521,6 +565,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 45
     <Archetype>k__BackingField: {fileID: 11400000, guid: d75b9419bc5cabf44bffb4a2b37a09b1,
       type: 2}
@@ -532,6 +577,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 46
     <Archetype>k__BackingField: {fileID: 11400000, guid: d75b9419bc5cabf44bffb4a2b37a09b1,
       type: 2}
@@ -544,6 +590,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 47
     <Archetype>k__BackingField: {fileID: 11400000, guid: 16a72455b5057914ba9dcaf89a1b24a2,
       type: 2}
@@ -556,6 +603,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 1
   - <Planet>k__BackingField: 48
     <Archetype>k__BackingField: {fileID: 11400000, guid: 94d7673c1f8fb734eaa4061357bd1be7,
       type: 2}
@@ -568,6 +616,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 49
     <Archetype>k__BackingField: {fileID: 11400000, guid: 16a72455b5057914ba9dcaf89a1b24a2,
       type: 2}
@@ -580,6 +629,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 50
     <Archetype>k__BackingField: {fileID: 11400000, guid: 94d7673c1f8fb734eaa4061357bd1be7,
       type: 2}
@@ -591,6 +641,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 51
     <Archetype>k__BackingField: {fileID: 11400000, guid: be043d17789949e45b623bd318318589,
       type: 2}
@@ -602,6 +653,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 1
   - <Planet>k__BackingField: 52
     <Archetype>k__BackingField: {fileID: 11400000, guid: 32a57f66add790845a8c2e171a877612,
       type: 2}
@@ -613,6 +665,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 53
     <Archetype>k__BackingField: {fileID: 11400000, guid: dd444193a0d756c41b4ea0414def6213,
       type: 2}
@@ -624,6 +677,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 54
     <Archetype>k__BackingField: {fileID: 11400000, guid: dd444193a0d756c41b4ea0414def6213,
       type: 2}
@@ -635,6 +689,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 1
   - <Planet>k__BackingField: 55
     <Archetype>k__BackingField: {fileID: 11400000, guid: 32a57f66add790845a8c2e171a877612,
       type: 2}
@@ -646,6 +701,7 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 0
   - <Planet>k__BackingField: 56
     <Archetype>k__BackingField: {fileID: 11400000, guid: 63d3e0a65b240994aa809c4c150097c1,
       type: 2}
@@ -657,3 +713,4 @@ MonoBehaviour:
     <PlanetSeed>k__BackingField: 0
     <AdditionalRelayPairs>k__BackingField: 0
     <AdditionalHazardPairs>k__BackingField: 0
+    <NebulaOnMainRelay>k__BackingField: 1

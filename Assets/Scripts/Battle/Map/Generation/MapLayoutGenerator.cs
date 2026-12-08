@@ -60,7 +60,8 @@ namespace EmpireAtWar.Battle.Map
             if (size.IsArchetypeLayout && size.HazardCount > 0 && _settings.Hazards.Count == 0)
                 throw new InvalidOperationException($"{planet} requires {size.HazardCount} hazards, but no hazard presets are configured.");
             size.ConfigureStructuralFields(_radii.MainZone, _settings.ZoneClearance);
-            return GenerateLayout(mapSize, size, players, random, hazardSeed, profile.Decorations, profile.GetSeed());
+            return GenerateLayout(mapSize, size, players, random, hazardSeed, profile.Decorations, profile.GetSeed(),
+                profile.NebulaOnMainRelay);
         }
 
         private static bool HasUnevenTeams(IReadOnlyList<PlayerSlot> players)
@@ -82,7 +83,7 @@ namespace EmpireAtWar.Battle.Map
 
         private MapLayout GenerateLayout(MapSize mapSize, MapSizeSettings size,
             IReadOnlyList<PlayerSlot> players, Random random, int hazardSeed,
-            PlanetDecorationSet decorations = null, int planetSeed = 0)
+            PlanetDecorationSet decorations = null, int planetSeed = 0, bool nebulaOnMainRelay = false)
         {
             List<MapNode> nodes = new List<MapNode>();
             string fairnessDetail = string.Empty;
@@ -168,7 +169,8 @@ namespace EmpireAtWar.Battle.Map
                     obstacleFailures++;
                     continue;
                 }
-                IReadOnlyList<HazardSpot> spots = _hazardPlacer.Place(size, stations, nodes, lanes, hazardSeed + attempt);
+                IReadOnlyList<HazardSpot> spots = _hazardPlacer.Place(size, stations, nodes, lanes, nebulaOnMainRelay,
+                    hazardSeed + attempt);
                 if (_settings.Hazards.Count > 0 && spots.Count != size.HazardCount)
                 {
                     hazardFailures++;

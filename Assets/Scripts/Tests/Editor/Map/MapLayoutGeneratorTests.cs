@@ -221,7 +221,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(_radii.MainZone, Is.EqualTo(main.Radius));
         }
 
-        [TestCase(MapSize.Small)]
+        // Small is excluded: a crowded Small map leaves a relay line open when no wall fits (user decision 2026-12-06).
         [TestCase(MapSize.Medium)]
         [TestCase(MapSize.Large)]
         public void MainRelay_ToEveryAdditionalZone_HasBlockedStraightLine(MapSize mapSize)
@@ -374,7 +374,43 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void Hazards_NebulaCoversARelayAndIonStormSitsOnALane()
+        public void Hazards_NebulaCoversAnOuterRelayAndIonStormSitsOnALane()
+        {
+            for (int seed = 0; seed < 20; seed++)
+            {
+                IReadOnlyList<HazardSpot> spots = PlaceRelayTestHazards(false, seed);
+                Assert.That(spots.Count, Is.EqualTo(2), $"seed {seed}");
+                HazardSpot nebula = spots.Single(spot => spot.Data.HazardType == HazardType.Nebula);
+                HazardSpot storm = spots.Single(spot => spot.Data.HazardType == HazardType.IonStorm);
+                // Unflagged planets keep the nebula on an outer relay (x = ±3000), never the main relay at 0.
+                Assert.That(Mathf.Abs(nebula.Center.z), Is.LessThan(TOLERANCE), $"seed {seed}");
+                Assert.That(Mathf.Abs(Mathf.Abs(nebula.Center.x) - 3000f), Is.LessThan(TOLERANCE),
+                    $"seed {seed}: nebula at {nebula.Center} must sit on an outer relay");
+                Assert.That(nebula.Lobes[0].Width, Is.GreaterThanOrEqualTo(_radii.Zone * 2f - TOLERANCE),
+                    "The nebula keeps open gas around its relay");
+                // The lane runs along z through x = 0; the storm sits in its middle stretch (30–70 %).
+                Assert.That(Mathf.Abs(storm.Center.x), Is.LessThan(TOLERANCE), $"seed {seed}");
+                Assert.That(storm.Center.z, Is.InRange(-1200f - TOLERANCE, 1200f + TOLERANCE), $"seed {seed}");
+            }
+        }
+
+        [Test]
+        public void Hazards_FlaggedPlanetCoversTheMainRelaySometimesNotAlways()
+        {
+            const int seeds = 40;
+            int onMain = 0;
+            for (int seed = 0; seed < seeds; seed++)
+            {
+                HazardSpot nebula = PlaceRelayTestHazards(true, seed)
+                    .Single(spot => spot.Data.HazardType == HazardType.Nebula);
+                if (nebula.Center.sqrMagnitude < TOLERANCE) onMain++;
+            }
+            Assert.That(onMain, Is.GreaterThan(0), "A flagged planet must sometimes cover the main relay");
+            Assert.That(onMain, Is.LessThan(seeds / 2), "Covering the main relay stays the rare case");
+        }
+
+        // Main relay at the origin, outer relays at x = ±3000, one lane along z through the origin; Large map.
+        private IReadOnlyList<HazardSpot> PlaceRelayTestHazards(bool mayCoverMainRelay, int seed)
         {
             MapGenerationSettings settings = UnityEngine.Object.Instantiate(_settings);
             try
@@ -399,18 +435,7 @@ namespace EmpireAtWar.Tests.Editor
                 MapSizeSettings size = settings.GetSize(MapSize.Large);
                 MapStation[] stations = new StationPlacer(settings, _radii).Place(size, players, new Random(11));
                 MapLane[] lanes = { new MapLane(new[] { Vector3.back * 3000f, Vector3.forward * 3000f }) };
-                HazardPlacer placer = new HazardPlacer(settings);
-                IReadOnlyList<HazardSpot> spots = placer.Place(size, stations, nodes, lanes, 11);
-                Assert.That(spots.Count, Is.EqualTo(2));
-                HazardSpot nebula = spots.Single(spot => spot.Data.HazardType == HazardType.Nebula);
-                HazardSpot storm = spots.Single(spot => spot.Data.HazardType == HazardType.IonStorm);
-                Assert.That(nodes.Any(node => (node.Center - nebula.Center).sqrMagnitude < TOLERANCE), Is.True,
-                    $"Nebula at {nebula.Center} must sit on a relay");
-                Assert.That(nebula.Lobes[0].Width, Is.GreaterThanOrEqualTo(_radii.Zone * 2f - TOLERANCE),
-                    "The nebula keeps open gas around its relay");
-                // The lane runs along z through x = 0; the storm sits in its middle stretch (30–70 %).
-                Assert.That(Mathf.Abs(storm.Center.x), Is.LessThan(TOLERANCE));
-                Assert.That(storm.Center.z, Is.InRange(-1200f - TOLERANCE, 1200f + TOLERANCE));
+                return new HazardPlacer(settings).Place(size, stations, nodes, lanes, mayCoverMainRelay, seed);
             }
             finally
             {
@@ -510,9 +535,11 @@ namespace EmpireAtWar.Tests.Editor
                         HazardSpot spot = band.Spot;
                         foreach (HazardLobe lobe in spot.Lobes)
                             Assert.That(lobe.Length, Is.EqualTo(lobe.Width), context + ": hazards are round");
+                        // No planet flag on plain-size maps: a nebula always covers an outer relay, never the main one.
                         if (spot.Data.HazardType == HazardType.Nebula)
-                            Assert.That(layout.Zones.Any(zone => (zone.Center - spot.Center).sqrMagnitude < TOLERANCE),
-                                Is.True, context + ": a nebula covers a relay");
+                            Assert.That(layout.Zones.Any(zone => !zone.IsMain &&
+                                (zone.Center - spot.Center).sqrMagnitude < TOLERANCE),
+                                Is.True, context + ": a nebula covers an outer relay");
                         Assert.That(spot.Center.x, Is.InRange(size.Bounds.Min.x, size.Bounds.Max.x), context);
                         Assert.That(spot.Center.z, Is.InRange(size.Bounds.Min.y, size.Bounds.Max.y), context);
                         for (int j = i + 1; j < layout.Hazards.Count; j++)
@@ -963,14 +990,15 @@ namespace EmpireAtWar.Tests.Editor
         // Baselines include 4 home pads per station, 8 main pads, 4 pads per outer relay and free lane pads.
         // Baselines include the reduced outer relay pairs and their spacing from each other and the main relay.
         [TestCase(MapSize.Small, 0, "0AC30BC27BB75615F3FF79FFBAD45594060ABAEC82B7CC126BB2D75FDCE0C9A8")]
-        [TestCase(MapSize.Small, 7, "C5BC5A6BB6577FA12E83FB2CAD63C4B0F0F1192B3AF3EFE36BEA2C5153C1C0D6")]
-        [TestCase(MapSize.Small, 19, "64F9EA94FCE6E3C43F00A0BB7386EE9229AAC93155DD946524F043CC7BE78DCB")]
-        [TestCase(MapSize.Medium, 0, "C2F504D538886CAB2DF49C3B58E2436668BA0C23E11D13CC7118DF74E2CCF423")]
-        [TestCase(MapSize.Medium, 7, "19BCD5CF954A32BFA034CC07244D17351AC84412C3E6A37DAA5BAB758FAEBE30")]
-        [TestCase(MapSize.Medium, 19, "EC788A43C5E0AC6C0F6C2F24F518D37F14C01E04D2281DCE19FF175F0C65ECD2")]
-        [TestCase(MapSize.Large, 0, "755CB43737F2589E35E1B8AA54230A673A1FDD53B372712E90558ABEFD16E605")]
-        [TestCase(MapSize.Large, 7, "0B5496F7AE0FA9499FDFF66CC8C102DCF2FA4FE099513645FAEEB697D7324CFD")]
-        [TestCase(MapSize.Large, 19, "F39940373EA1B0A55DB5B448097B819E7AEC871DF59ED691C2F75776455E85CF")]
+        // Baselines include round hazards: nebulas on outer relays (Coruscant may roll the main relay), ion storms on lanes.
+        [TestCase(MapSize.Small, 7, "46D940B9BD614196A7E6B0DF62B2DBCEAB88E1A162AD1C09C2073A41869E340C")]
+        [TestCase(MapSize.Small, 19, "84654A3684E46F669F63CF43AA051A7F451BBFAE515B1EE52E3399F319577689")]
+        [TestCase(MapSize.Medium, 0, "293F9D665E718FE293BBC6AD84D3BE686F75F3D5BA8CF0EA6DBC2104C63A9524")]
+        [TestCase(MapSize.Medium, 7, "22D4CD531E27678365B90FA28EAD36866FDED2F26CAABB8FB35DF04E87E15BF2")]
+        [TestCase(MapSize.Medium, 19, "6E33B7A307D2AED9A152DF56C54626F4CD7B05E8C48544144167EC887AD8051E")]
+        [TestCase(MapSize.Large, 0, "7D5858FDF6FB1967386A51CD4CE8AA7454CBB8D63988E050589E144669EC0EB8")]
+        [TestCase(MapSize.Large, 7, "C470D627AF83EC8DC27388BFB2F5CCE96CF84FAE291C5C6576A0DC9C92F185E5")]
+        [TestCase(MapSize.Large, 19, "C2F3902B79D1C55076EE4A58D69B9EA8052B23C50551F0509326631CC446DB67")]
         public void OpenField_MatchesGeometryBaseline(MapSize mapSize, int seed, string expected)
         {
             MapLayout layout = _generator.Generate(mapSize, TestPlayers.CreateTeamGame().Players,
