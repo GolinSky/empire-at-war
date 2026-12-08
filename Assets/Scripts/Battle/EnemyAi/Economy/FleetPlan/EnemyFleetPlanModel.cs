@@ -10,7 +10,7 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// over every unlocked type. The wave budget (money + income × <see cref="IFleetTemplates.WaveSeconds"/>) picks the
     /// richest template whose bill it pays. The template is a direction, not a rule (user 2026-12-01): each pick takes
     /// the best score of need × counter weight × faction doctrine × hull strength, with the best grade that is
-    /// unlocked, payable and fits; a full ship job stays buyable at a low need. A complete template starts the next wave. Nothing is stored between evaluations
+    /// unlocked, payable and fits; a full ship job stays buyable at a low need below the job fill limit. A complete template starts the next wave. Nothing is stored between evaluations
     /// except the last result: a wiped fleet is a Poor fleet again as soon as its budget says so (D5, D8).
     /// One ship may hold own grades in several jobs and counts in each (Gladiator: carrier and artillery); the slots it
     /// saves go to Anchor, else Line, and full carrier and artillery jobs buy extras only once Anchor and Line are
@@ -19,8 +19,9 @@ namespace EmpireAtWar.Battle.EnemyAi
     public sealed class EnemyFleetPlanModel : Model
     {
         /// <summary>
-        /// Need of a ship job that is full or has no count in the tier, shrinking as it overfills. It keeps the fleet
-        /// mixed and lets a Poor fleet buy a capital it can pay for (2026-12-01 22:00: no ISD in 721 Poor decisions).
+        /// Need of a ship job that is full or has no count in the tier, shrinking as it overfills; 0 from
+        /// <see cref="JOB_FILL_LIMIT"/> on. It keeps the fleet mixed and lets a Poor fleet buy a capital it can pay for
+        /// (2026-12-01 22:00: no ISD in 721 Poor decisions).
         /// </summary>
         public const float FULL_JOB_NEED = 0.25f;
 
@@ -34,8 +35,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public const float FIREPOWER_FILLED_SHARE = 1.5f;
         /// <summary>
-        /// A ship picked outside the fleet plan (counter, balance, fitting, capital and surplus picks) is skipped while
-        /// its job holds this share of its target; a job with target 0 takes one ship (user 2026-12-08, D4).
+        /// A ship job that holds this share of its target buys no more ships: the plan's own pick gives it no need, and
+        /// picks outside the plan (counter, balance, fitting, capital and surplus) skip it; a job with target 0 takes one
+        /// ship (user 2026-12-08, D4). Exempt: a critical station's defenders, wings and heroes.
         /// </summary>
         public const float JOB_FILL_LIMIT = 1.5f;
 
@@ -159,8 +161,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             job = first.Job;
             filled = GetFilled(job);
             target = GetTarget(job);
-            return filled >= Math.Max(1f, target * JOB_FILL_LIMIT);
+            return IsAtFillLimit(filled, target);
         }
+
+        /// <summary>
+        /// The job holds at least <see cref="JOB_FILL_LIMIT"/> × its target (at least one ship for target 0): no ship of
+        /// it is bought, by the plan or outside it.
+        /// </summary>
+        private static bool IsAtFillLimit(int filled, int target) => filled >= Math.Max(1f, target * JOB_FILL_LIMIT);
 
         /// <summary>Wings the current wave wants: bomber and fighter jobs together.</summary>
         public int WingTarget => GetTarget(FleetJob.BomberStrike) + GetTarget(FleetJob.FighterCover);
@@ -429,7 +437,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// The open share of the job's target. A full ship job, or one the tier gives no count, keeps
-        /// <see cref="FULL_JOB_NEED"/>, shrinking as it overfills. Wings, screens and super-heavy units are bought only
+        /// <see cref="FULL_JOB_NEED"/>, shrinking as it overfills, until it reaches <see cref="JOB_FILL_LIMIT"/> (battle
+        /// 20261208_141800: Anchor picked at 21 owned of 3 wanted). Wings, screens and super-heavy units are bought only
         /// into a real gap; carriers and artillery only once Anchor and Line are filled a lot.
         /// </summary>
         private float GetNeed(FleetJob job, FleetJob sharedSlotJob)
@@ -447,6 +456,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             if (IsCarrierOrArtillery(job) && !_firepowerFilled)
+            {
+                return 0f;
+            }
+
+            if (IsAtFillLimit(filled, target))
             {
                 return 0f;
             }

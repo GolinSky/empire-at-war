@@ -496,5 +496,30 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(pick.Unit, Is.EqualTo(UnitTypeId.Ship(expected)),
                 $"Line {ownedLine}/2 against {EnemyFleetPlanModel.FIREPOWER_FILLED_SHARE}x: firepower first.");
         }
+
+        // D4 (user 2026-12-08, battle 20261208_141800: Anchor picked at 21 owned of 3 wanted): a full ship job keeps its
+        // small need below JOB_FILL_LIMIT × target and gets none at the limit; the next wave's targets open it again.
+        [TestCase(1, true, TestName = "FullJob_BelowTheFillLimit_KeepsItsSmallNeed")]
+        [TestCase(2, false, TestName = "FullJob_AtTheFillLimit_IsNotPickedByThePlan")]
+        public void FullJob_IsPickedOnlyBelowTheFillLimit(int owned, bool expected)
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Add(FleetJob.Anchor, FleetJobGrade.Quality, Victory)
+                .Add(FleetJob.Screen, FleetJobGrade.Quality, Carrack)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1)
+                .Count(FleetBudgetTier.Poor, FleetJob.Anchor, 1)
+                .Count(FleetBudgetTier.Poor, FleetJob.Screen, 1);
+            // The empty, busy screen job holds the wave at 1, so Line and Anchor stay at target 1.
+            TestFleetUnits units = Units().Own(Pelta, owned).Own(Victory, owned).Busy(Carrack);
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(plan.Wave, Is.EqualTo(1));
+            Assert.That(owned, Is.GreaterThanOrEqualTo(plan.GetTarget(FleetJob.Line)), "Both ship jobs are full.");
+            Assert.That(Select(plan, units, out FleetPlanPick pick), Is.EqualTo(expected), pick.Unit.ToString());
+            Assert.That(plan.TrySelectNextWave(units, float.PositiveInfinity, ROOM, 0, NeutralWeights(), true, true,
+                out _), Is.True, "The next wave's targets reopen the jobs.");
+        }
     }
 }
