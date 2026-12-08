@@ -34,6 +34,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private const float MINER_HOSTILE_RANGE = 1000f;
         /// <summary>No big platform (Golan III, Empress) with a known hostile this close to its point (W50).</summary>
         public const float BIG_PLATFORM_HOSTILE_RANGE = 1100f;
+        /// <summary>
+        /// Seconds between two map-wide searches for paid platforms that found no spot anywhere (battle
+        /// 20261208_103424: a full search every 5 s per stuck platform, ~5,600 candidates each).
+        /// </summary>
+        public const float PAID_PLATFORM_MAP_SEARCH_RETRY_SECONDS = 30f;
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private const float DEFENSE_BLOCKED_REPORT_INTERVAL = 30f;
@@ -68,6 +73,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Key of the home station ring among the <see cref="_closedPlaces"/> verdicts.</summary>
         private readonly object _stationRingPlace = new object();
         private bool _bigPlatformSearch;
+        private float _nextPaidPlatformMapSearch;
         private bool _siegeSearch;
         private IEntity _trackedBase;
         private Vector3 _trackedBaseCenter;
@@ -325,6 +331,41 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             position = default;
+            return false;
+        }
+
+        /// <summary>
+        /// A paid platform whose own place has no spot: any place the platform rules allow (the station ring and every
+        /// held zone up to their at-cap limits), then the structure search around the base (station, own zones, the
+        /// map). A failed map-wide search waits <see cref="PAID_PLATFORM_MAP_SEARCH_RETRY_SECONDS"/> before it runs
+        /// again; a placement or a loss ends the wait.
+        /// </summary>
+        public bool TryGetPaidPlatformPosition(bool bigPlatform, out Vector3 position)
+        {
+            if (TryGetDefensePosition(true, false, bigPlatform, out position))
+            {
+                return true;
+            }
+
+            if (BattleClock.CurrentElapsed < _nextPaidPlatformMapSearch)
+            {
+                return false;
+            }
+
+            _bigPlatformSearch = bigPlatform;
+            try
+            {
+                if (SearchPlacement(out position))
+                {
+                    return true;
+                }
+            }
+            finally
+            {
+                _bigPlatformSearch = false;
+            }
+
+            _nextPaidPlatformMapSearch = BattleClock.CurrentElapsed + PAID_PLATFORM_MAP_SEARCH_RETRY_SECONDS;
             return false;
         }
 
@@ -680,6 +721,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _placementFrame = -1;
             _scoutFrame = -1;
             _physicsFrame = -1;
+            _nextPaidPlatformMapSearch = 0f;
         }
 
         public void RecordPlacement(string request, Vector3 position)

@@ -658,7 +658,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             // The platform's own held spot must not count against itself; it is held again while it waits.
             bool held = _enemyStructurePlacementService.TryReleasePlatformSpot(request, out Vector3 heldAt,
                 out bool heldRepair);
-            if (TryFindStructurePosition(request, true, out position))
+            // A paid platform with no spot at its own place goes to the next place the rules allow (W69 retry otherwise).
+            if (TryFindStructurePosition(request, true, out position) ||
+                request is DefendPlatformUnitRequest && _enemyStructurePlacementService.TryGetPaidPlatformPosition(
+                    EnemyPlatformTier.IsBig(request.FactionData), out position))
             {
                 _enemyStructurePlacementService.RecordPlacement(request.Id, position);
                 return true;

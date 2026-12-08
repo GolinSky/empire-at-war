@@ -618,6 +618,33 @@ namespace EmpireAtWar.Tests.Editor
                 "A second repairer is not bought for the same platform.");
         }
 
+        // Battle 20261208_103424: paid platforms retried their own place every 5 s for 38 minutes.
+        [Test]
+        public void PaidPlatform_WithNoSpotAtItsPlace_FallsBackToTheBase()
+        {
+            _map.SetBounds(-1000f, 1000f);
+            Assert.That(_enemyStructurePlacementService.TryGetDefensePosition(false, true, false, out _), Is.False,
+                "No held zone and no station ring platform at level 1.");
+
+            Assert.That(_enemyStructurePlacementService.TryGetPaidPlatformPosition(false, out Vector3 position), Is.True);
+            Assert.That(Vector3.Distance(position, _map.Station), Is.LessThan(200f), "It stands beside the own station.");
+        }
+
+        [Test]
+        public void PaidPlatform_FailedMapSearch_WaitsBeforeTheNextOne()
+        {
+            _map.SetBounds(-1000f, 1000f);
+            _recovery.Safe = false;
+            Assert.That(_enemyStructurePlacementService.TryGetPaidPlatformPosition(false, out _), Is.False);
+
+            _recovery.Safe = true;
+            Assert.That(_enemyStructurePlacementService.TryGetPaidPlatformPosition(false, out _), Is.False,
+                "The map-wide search waits after a failure.");
+
+            new BattleClock(null).Restore(EnemyStructurePlacementService.PAID_PLATFORM_MAP_SEARCH_RETRY_SECONDS);
+            Assert.That(_enemyStructurePlacementService.TryGetPaidPlatformPosition(false, out _), Is.True);
+        }
+
         /// <summary>Lets the service see the held zones now, then moves the battle clock past the hold time.</summary>
         private void SettleHeldZones()
         {

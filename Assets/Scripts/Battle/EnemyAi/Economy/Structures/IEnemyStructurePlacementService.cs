@@ -47,6 +47,16 @@ namespace EmpireAtWar.Battle.EnemyAi
             return false;
         }
 
+        /// <summary>
+        /// A paid platform whose own place has no spot: another place the platform rules allow, then the structure
+        /// search around the base. False only while every place is blocked.
+        /// </summary>
+        bool TryGetPaidPlatformPosition(bool bigPlatform, out Vector3 position)
+        {
+            position = default;
+            return false;
+        }
+
         bool TryGetSecondStationPosition(out Vector3 position)
         {
             position = default;
