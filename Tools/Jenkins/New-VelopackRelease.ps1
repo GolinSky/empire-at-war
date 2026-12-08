@@ -66,7 +66,15 @@ foreach ($release in $published) {
 if ($previous) {
     $previousPath = Join-Path $releases $previous.name
     Write-Host "Downloading delta base $($previous.name) ($([math]::Round($previous.size / 1GB, 2)) GiB)"
-    Invoke-WebRequest -Uri $previous.browser_download_url -OutFile $previousPath -UseBasicParsing -Headers @{ 'User-Agent'='EmpireAtWar-Jenkins' }
+    # The CDN can reset a multi-GiB transfer (build 46 of the publish job); curl resumes from the bytes already on disk.
+    $maxAttempts = 5
+    for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
+        & curl.exe --fail --location --silent --show-error --continue-at - --user-agent 'EmpireAtWar-Jenkins' --output $previousPath $previous.browser_download_url
+        if ($LASTEXITCODE -eq 0) { break }
+        if ($attempt -eq $maxAttempts) { throw "Delta base download failed after $maxAttempts attempts (curl exit $LASTEXITCODE)." }
+        Write-Host "Delta base download interrupted (curl exit $LASTEXITCODE); resuming, attempt $($attempt + 1) of $maxAttempts."
+        Start-Sleep -Seconds (15 * $attempt)
+    }
     if ((Get-Item -LiteralPath $previousPath).Length -ne [long]$previous.size -or "sha256:$((Get-FileHash -LiteralPath $previousPath -Algorithm SHA256).Hash)" -ine $previous.digest) {
         throw "Downloaded delta base $($previous.name) does not match GitHub's size/SHA-256."
     }
