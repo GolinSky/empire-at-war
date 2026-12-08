@@ -143,17 +143,18 @@ namespace EmpireAtWar.Battle.EnemyAi
         public static void RecordPurchase(PlayerId player, FactionType faction, EnemyStrategicState state,
             EnemyProductionCategory category, bool counter, string unit, int price, float money,
             bool critical = false, float etaSeconds = 0f, float timeToLoss = float.PositiveInfinity,
-            string savingUnit = "", float savingFor = 0f)
+            string savingUnit = "", float savingFor = 0f, string path = "")
         {
             if (!Application.isPlaying)
             {
                 return;
             }
 
+            // path: which buy path chose the unit (plan, counter, fallback, critical, surplus, fitting, capital); added last.
             AiTelemetryLog.AppendLine(string.Format(CultureInfo.InvariantCulture,
-                "{0:F1},purchase,{1},{2},{3},,,,,,,,,,{4},{5},{6},{7},{8:F0},critical={9};etaSeconds={10:F1};timeToLoss={11:F1};saving={12};savingFor={13:F1}",
+                "{0:F1},purchase,{1},{2},{3},,,,,,,,,,{4},{5},{6},{7},{8:F0},critical={9};etaSeconds={10:F1};timeToLoss={11:F1};saving={12};savingFor={13:F1}{14}",
                 Time.time, player, faction, state, category, counter ? 1 : 0, unit, price, money,
-                critical, etaSeconds, timeToLoss, savingUnit, savingFor));
+                critical, etaSeconds, timeToLoss, savingUnit, savingFor, path.Length == 0 ? "" : ";path=" + path));
         }
 
         public static void RecordSatellite(PlayerId player, FactionType faction, EnemyDefenseChoice choice,

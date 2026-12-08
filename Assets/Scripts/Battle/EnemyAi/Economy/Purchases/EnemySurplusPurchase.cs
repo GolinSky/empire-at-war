@@ -70,7 +70,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "surplusShip",
                     FormattableString.Invariant(
                         $"unit={request.Id};cost={request.FactionData.Price};money={_economyModel.Money:F1};plan={byPlan}"));
-                _recorder.RecordExtraPurchase(request);
+                _recorder.RecordExtraPurchase(request, "surplus");
                 float beforePurchase = _economyModel.Money;
                 _purchaseProcessor.Purchase(request);
                 if (_economyModel.Money >= beforePurchase)

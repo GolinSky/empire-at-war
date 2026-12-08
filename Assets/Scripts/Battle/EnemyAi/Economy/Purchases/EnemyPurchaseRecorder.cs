@@ -59,11 +59,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             _savingSince >= 0f ? Mathf.Max(0f, BattleClock.CurrentElapsed - _savingSince) : 0f;
 
         /// <summary>A purchase row for a unit bought outside the main choice (surplus ship, scout, patrol wing, interceptor).</summary>
-        internal void RecordExtraPurchase(UnitRequest request) =>
+        internal void RecordExtraPurchase(UnitRequest request, string path = "") =>
             EnemyAiTelemetry.RecordPurchase(_owner.Id, _owner.Faction, _stateProvider.CurrentState,
                 EnemyProductionCategory.Ship, false, request.Id, request.FactionData.Price, _economyModel.Money,
                 _stationPressure.IsStationCritical, 0f, _stationPressure.EstimatedTimeToLossSeconds,
-                _savingUnit, GetSavingForSeconds());
+                _savingUnit, GetSavingForSeconds(), path);
 
         // N5: at the unit cap money buys no ship, so the platform interval no longer holds it back
         // (2026-11-26: an ally at 120/120 banked 67k → 256k in 530 s while placing three platforms).
@@ -83,13 +83,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>The purchase row of the main choice.</summary>
-        internal void RecordPurchase(EnemyProductionCategory category, bool counter, UnitRequest request, float etaSeconds) =>
+        internal void RecordPurchase(EnemyProductionCategory category, bool counter, UnitRequest request, float etaSeconds,
+            string path) =>
             EnemyAiTelemetry.RecordPurchase(_owner.Id, _owner.Faction, _stateProvider.CurrentState, category,
                 counter, request.Id, request.FactionData.Price, _economyModel.Money,
                 _stationPressure.IsStationCritical,
                 etaSeconds,
                 _stationPressure.EstimatedTimeToLossSeconds,
-                _savingUnit, GetSavingForSeconds());
+                _savingUnit, GetSavingForSeconds(), path);
 
         /// <summary>A cheaper ship that fits the free capacity is bought instead of the saved-for choice.</summary>
         internal void RecordFittingShip(ShipType unit, int cost, UnitTypeId savedFor, int savingCost) =>

@@ -505,6 +505,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return;
             }
             // Fleet plan picks bypass the level-4 capital override: the plan's jobs already hold the capitals.
+            bool boughtCapital = false;
             if (category == EnemyProductionCategory.Ship && !pickedByPlan && _factionModel.CurrentLevel >= 4 &&
                 _stateProvider.PrefersAssaultCapitals &&
                 _ships.TrySelectShip(shipCount, _capacityBlocked, out var capital, requireAffordable: true,
@@ -514,6 +515,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 hasPick = false;
                 hasSquadronFallback = false;
                 combatChoice = UnitTypeId.Ship(ship.Key);
+                boughtCapital = true;
             }
 
             bool buildSquadron = !_stationPressure.IsStationCritical && !hasPick && !buysFittingShip &&
@@ -588,7 +590,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             _recorder.RecordPurchase(category, hasPick && !pickedByPlan, request,
                 category == EnemyProductionCategory.Ship ? _ships.GetArrivalSeconds(
                     buildSquadron ? UnitTypeId.Squadron(squadron.Key) : combatChoice,
-                    request.FactionData) : 0f);
+                    request.FactionData) : 0f,
+                GetPurchasePath(category, pickedByPlan, boughtCapital, buysFittingShip, hasPick, critical));
             if (category is EnemyProductionCategory.Ship or EnemyProductionCategory.Level)
             {
                 _recorder.ClearSaving();
@@ -634,6 +637,27 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             _lastShipCount = shipCount;
+        }
+
+
+        /// <summary>
+        /// The purchase row's <c>path</c>: which choice bought a combat unit (plan, capital override, W46 fitting ship,
+        /// counter pick, critical-station defender, else the fallback balance or wing pick); empty for other categories.
+        /// </summary>
+        private static string GetPurchasePath(EnemyProductionCategory category, bool pickedByPlan, bool boughtCapital,
+            bool boughtFittingShip, bool hasPick, bool critical)
+        {
+            if (category != EnemyProductionCategory.Ship)
+            {
+                return "";
+            }
+
+            return pickedByPlan ? "plan"
+                : boughtCapital ? "capital"
+                : boughtFittingShip ? "fitting"
+                : hasPick ? "counter"
+                : critical ? "critical"
+                : "fallback";
         }
 
         /// <summary>
