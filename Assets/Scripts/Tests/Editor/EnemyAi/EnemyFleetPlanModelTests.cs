@@ -170,7 +170,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(0, 0, false)]
         [TestCase(1, 0, false)]
         [TestCase(1, 40, true)]
-        public void SuperHeavy_JoinsFromTheSecondWave_WhenItFitsAfterOneLoss(int ownedLine, int free, bool expected)
+        public void SuperHeavy_IsBoughtOnlyWhenItFitsAfterOneLoss(int ownedLine, int free, bool expected)
         {
             var jobs = new TestFleetJobs()
                 .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
@@ -184,6 +184,72 @@ namespace EmpireAtWar.Tests.Editor
             bool found = Select(plan, units, out FleetPlanPick pick, free: free, largestOwn: 3);
 
             Assert.That(found && pick.Job == FleetJob.SuperHeavy, Is.EqualTo(expected));
+        }
+
+        // User 2026-12-08 (D1): the AIs stayed in wave 1 for 40 of 47 minutes and never bought a dreadnought. The job
+        // counts from wave 1, once the Anchor and CapitalCarrier jobs stand at their targets.
+        [Test]
+        public void SuperHeavy_CountsInWaveOne_OnceAnchorAndCapitalCarrierAreFilled()
+        {
+            const int superHeavyCount = 1;
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Anchor, FleetJobGrade.Quality, Victory)
+                .Add(FleetJob.CapitalCarrier, FleetJobGrade.Quality, Arquitens)
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Add(FleetJob.SuperHeavy, FleetJobGrade.Quality, Mandator)
+                .Count(FleetBudgetTier.Rich, FleetJob.Anchor, 1)
+                .Count(FleetBudgetTier.Rich, FleetJob.CapitalCarrier, 1)
+                .Count(FleetBudgetTier.Rich, FleetJob.Line, 1)
+                .Count(FleetBudgetTier.Rich, FleetJob.SuperHeavy, superHeavyCount);
+
+            var empty = new EnemyFleetPlanModel(jobs);
+            empty.Evaluate(1000000f, 0f, Units());
+            Assert.That(empty.GetTarget(FleetJob.SuperHeavy), Is.Zero, "The first anchors get the money first.");
+            Assert.That(Select(empty, Units(), out FleetPlanPick firstPick), Is.True);
+            Assert.That(firstPick.Job, Is.Not.EqualTo(FleetJob.SuperHeavy));
+
+            TestFleetUnits anchored = Units().Own(Victory, 1).Own(Arquitens, 1);
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(1000000f, 0f, anchored);
+
+            Assert.That(plan.Wave, Is.EqualTo(1), "Line is still open.");
+            Assert.That(plan.GetTarget(FleetJob.SuperHeavy), Is.EqualTo(superHeavyCount * plan.Wave));
+            Assert.That(Select(plan, anchored, out FleetPlanPick pick), Is.True);
+            Assert.That(pick.Job, Is.EqualTo(FleetJob.SuperHeavy));
+        }
+
+        // A dreadnought is bought once per type: a SuperHeavy count above what can still be bought holds no wave, opens no
+        // gap and is never picked (Empire: count 2, one Executor).
+        [TestCase(false)]
+        [TestCase(true)]
+        public void UnfillableSuperHeavy_HoldsNoWaveAndOpensNoGap(bool ownedAndAtLimit)
+        {
+            const int superHeavyCount = 2;
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Add(FleetJob.SuperHeavy, FleetJobGrade.Quality, Mandator)
+                .Count(FleetBudgetTier.Rich, FleetJob.Line, 1)
+                .Count(FleetBudgetTier.Rich, FleetJob.SuperHeavy, superHeavyCount);
+            TestFleetUnits units = Units().Own(Pelta, 1);
+            if (ownedAndAtLimit)
+            {
+                units.Own(Mandator, 1).Block(Mandator);
+            }
+            var plan = new EnemyFleetPlanModel(jobs);
+
+            plan.Evaluate(1000000f, 0f, units);
+
+            Assert.That(plan.Wave, Is.EqualTo(2), "The full Line job starts wave 2; SuperHeavy holds nothing.");
+            Assert.That(plan.GetTarget(FleetJob.SuperHeavy), Is.LessThan(superHeavyCount * plan.Wave));
+            // One type: either it can still be bought once, or the one owned is at its limit.
+            Assert.That(plan.GetTarget(FleetJob.SuperHeavy), Is.EqualTo(1),
+                "Owned plus one per type that can still be bought.");
+            if (ownedAndAtLimit)
+            {
+                Assert.That(plan.GetDeficit(FleetJob.SuperHeavy), Is.Zero);
+                Assert.That(Select(plan, units, out FleetPlanPick pick), Is.True);
+                Assert.That(pick.Job, Is.Not.EqualTo(FleetJob.SuperHeavy));
+            }
         }
 
         [Test]

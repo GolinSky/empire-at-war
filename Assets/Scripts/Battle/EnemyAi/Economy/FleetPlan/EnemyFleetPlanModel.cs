@@ -52,6 +52,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Anchor while an Anchor ship is offered; else Line.</summary>
         private FleetJob _sharedSlotJob = FleetJob.Anchor;
         private bool _firepowerFilled;
+        /// <summary>Anchor and CapitalCarrier stand at their targets: the SuperHeavy job counts.</summary>
+        private bool _superHeavyOpen;
+        /// <summary>Super-heavy types that can still be bought (offered now).</summary>
+        private int _superHeavyRoom;
 
         public static int JobCount => _jobs.Length;
 
@@ -108,12 +112,25 @@ namespace EmpireAtWar.Battle.EnemyAi
         public int GetTarget(FleetJob job) => GetTarget(job, _sharedSlotJob);
 
         /// <summary>
-        /// Template count × wave, plus the <see cref="_sharedSlots"/> on <paramref name="sharedSlotJob"/>; the
-        /// <see cref="FleetJob.SuperHeavy"/> job joins once one full wave stands.
+        /// Template count × wave, plus the <see cref="_sharedSlots"/> on <paramref name="sharedSlotJob"/>;
+        /// <see cref="FleetJob.SuperHeavy"/> follows <see cref="GetSuperHeavyTarget"/>.
         /// </summary>
         private int GetTarget(FleetJob job, FleetJob sharedSlotJob) =>
-            _templates.GetCount(Tier, job) * (job == FleetJob.SuperHeavy ? Wave - 1 : Wave) +
-            (job == sharedSlotJob ? _sharedSlots : 0);
+            job == FleetJob.SuperHeavy
+                ? GetSuperHeavyTarget()
+                : _templates.GetCount(Tier, job) * Wave + (job == sharedSlotJob ? _sharedSlots : 0);
+
+        /// <summary>
+        /// Count × wave from wave 1 once the Anchor and CapitalCarrier jobs stand at their targets (user 2026-12-08:
+        /// dreadnoughts break stations; until then 0, so the first anchors get the money). Capped at what can still be
+        /// bought, owned plus one per offered super-heavy type (each is bought once: <c>MaxCount</c> 1), so a count no
+        /// unit can fill never stays an open job.
+        /// </summary>
+        private int GetSuperHeavyTarget() =>
+            _superHeavyOpen
+                ? Math.Min(_templates.GetCount(Tier, FleetJob.SuperHeavy) * Wave,
+                    _filled[(int)FleetJob.SuperHeavy] + _superHeavyRoom)
+                : 0;
 
         public int GetFilled(FleetJob job) => _filled[(int)job];
 
@@ -206,7 +223,45 @@ namespace EmpireAtWar.Battle.EnemyAi
             _sharedSlots = CountSharedSlots(units);
             _sharedSlotJob = IsOffered(FleetJob.Anchor, units) ? FleetJob.Anchor : FleetJob.Line;
             _firepowerFilled = IsFilledALot(FleetJob.Anchor, units) && IsFilledALot(FleetJob.Line, units);
+            _superHeavyRoom = CountOfferedUnits(FleetJob.SuperHeavy, units);
+            _superHeavyOpen = IsTargetReached(FleetJob.Anchor, units) &&
+                              IsTargetReached(FleetJob.CapitalCarrier, units);
         }
+
+        /// <summary>The job stands at its target, or nothing of it is offered (a locked job must not hold it for ever).</summary>
+        private bool IsTargetReached(FleetJob job, IFleetUnitStatus units) =>
+            GetFilled(job) >= GetTarget(job) || !IsOffered(job, units);
+
+        /// <summary>Distinct units of the job's entries (last resort only while open) that may be bought now.</summary>
+        private int CountOfferedUnits(FleetJob job, IFleetUnitStatus units)
+        {
+            bool lastResortOpen = IsLastResortOpen(job, Tier, units);
+            int count = 0;
+            for (int i = 0; i < _entries.Length; i++)
+            {
+                if (!IsOfferedEntry(i, job, lastResortOpen, units))
+                {
+                    continue;
+                }
+
+                bool counted = false;
+                for (int earlier = 0; earlier < i && !counted; earlier++)
+                {
+                    counted = _entries[earlier].Unit.Equals(_entries[i].Unit) &&
+                              IsOfferedEntry(earlier, job, lastResortOpen, units);
+                }
+
+                if (!counted)
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        private bool IsOfferedEntry(int index, FleetJob job, bool lastResortOpen, IFleetUnitStatus units) =>
+            _entries[index].Job == job && (_entries[index].Grade != FleetJobGrade.LastResort || lastResortOpen) &&
+            units.IsOffered(_entries[index].Unit);
 
         /// <summary>
         /// Each owned ship counts in every job it holds an own grade in; one with N such jobs of the tier fills N − 1

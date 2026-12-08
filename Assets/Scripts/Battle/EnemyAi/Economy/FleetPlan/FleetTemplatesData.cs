@@ -37,7 +37,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             [SerializeField, Min(0)] private int bomberStrike;
             [Tooltip("Wings; owned carriers' fighter wings count.")]
             [SerializeField, Min(0)] private int fighterCover;
-            [Tooltip("Per wave from the second wave on; bought only when it fits after one loss of the largest ship.")]
+            [Tooltip("Per wave from wave 1 once the Anchor and CapitalCarrier jobs are full; at most what can still be bought; bought only when it fits after one loss of the largest ship.")]
             [SerializeField, Min(0)] private int superHeavy;
 
             public int Get(FleetJob job) => job switch
