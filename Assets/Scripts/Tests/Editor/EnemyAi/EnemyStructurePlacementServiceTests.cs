@@ -44,6 +44,7 @@ namespace EmpireAtWar.Tests.Editor
         private PlayerRoster _zoneRoster;
         private long _nextEntityId;
         private EnemyFactionModel _factionModel;
+        private readonly CircleHazards _hazards = new CircleHazards();
 
         [SetUp]
         public void SetUp()
@@ -52,6 +53,7 @@ namespace EmpireAtWar.Tests.Editor
             _recovery.HasAnchor = false;
             _recovery.Safe = true;
             _recovery.Threat = null;
+            _hazards.Circles.Clear();
             new BattleClock(null);
             _root =new GameObject(nameof(EnemyStructurePlacementServiceTests));
             _map = new MapStub();
@@ -78,8 +80,9 @@ namespace EmpireAtWar.Tests.Editor
                 new StructureSpawnClearance(new LayersStub(), new[] { _structurePrefab });
             _areas = new BattleAreaService(roster);
             ReinforcementSpawnRule spawnRule = new ReinforcementSpawnRule(vision, _areas,
-                new OpenShipClearance(), new OpenShipReachability(), structureClearance, _map, new TestHazards());
+                new OpenShipClearance(), new OpenShipReachability(), structureClearance, _map, _hazards);
             return new EnemyStructurePlacementService(
+                hazards: _hazards,
                 mapModel: _map,
                 zones: _zones, spawnRule: spawnRule, structureClearance: structureClearance,
                 vision: vision, areas: _areas,
@@ -977,6 +980,35 @@ namespace EmpireAtWar.Tests.Editor
             public void ReleaseLanding(object ship)
             {
             }
+        }
+
+        /// <summary>Reinforcement-blocking hazards as planar circles (center, radius).</summary>
+        private sealed class CircleHazards : IHazardService
+        {
+            public event Action<IEntity, SpaceHazardData> Entered { add { } remove { } }
+            public List<(Vector3 Center, float Radius)> Circles { get; } = new List<(Vector3, float)>();
+            public IReadOnlyList<IHazardSource> Sources => Array.Empty<IHazardSource>();
+
+            public bool BlocksReinforcement(Vector3 position)
+            {
+                foreach ((Vector3 center, float radius) in Circles)
+                {
+                    if (new Vector2(position.x - center.x, position.z - center.z).sqrMagnitude <= radius * radius)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+
+            public bool TryGetHazardAt(Vector3 position, out SpaceHazardData data)
+            {
+                data = null;
+                return false;
+            }
+
+            public float GetPathCost(Vector3 position) => 0f;
         }
     }
 }

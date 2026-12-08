@@ -53,6 +53,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly IStructureSpawnClearance _structureClearance;
         private readonly IVisionService _vision;
         private readonly IBattleAreaService _areas;
+        private readonly IHazardService _hazards;
 
         private readonly PlayerSlot _owner;
         private readonly IMapModelObserver _mapModel;
@@ -97,9 +98,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             IReinforcementZoneSource zoneSource,
             AiWorldSnapshot world,
             EnemyFactionModel factionModel,
-            IPlayerRelations relations)
+            IPlayerRelations relations,
+            IHazardService hazards)
         {
             _owner = owner;
+            _hazards = hazards;
             _productionAccess = productionAccess;
             _recovery = recovery;
             _mapModel = mapModel;
@@ -389,6 +392,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
 
                 int outOfBounds = 0, notVisible = 0, blocked = 0, excluded = 0, unsafePositions = 0, occupied = 0;
+                int destroyed = 0, hazard = 0, exclusionArea = 0;
                 float firstRadius = _search.GetFirstRingRadius(zone.Radius);
                 for (int ring = 0; ring < RING_COUNT; ring++)
                 {
@@ -414,6 +418,18 @@ namespace EmpireAtWar.Battle.EnemyAi
                              !_spawnRule.IsOpenForStructure(_owner.Id, candidate))
                         {
                             excluded++;
+                            if (_losses.IsNearRecentDestroyedPosition(candidate))
+                            {
+                                destroyed++;
+                            }
+                            else if (_hazards.BlocksReinforcement(candidate))
+                            {
+                                hazard++;
+                            }
+                            else if (_areas.IsStructureExcluded(candidate, _structureClearance.Radius))
+                            {
+                                exclusionArea++;
+                            }
                         }
                         else if (!_search.IsPlacementSafe(candidate))
                         {
@@ -427,7 +443,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
 
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "defensePlacementBlocked",
-                    FormattableString.Invariant($"zone=({zone.Center.x:F1} {zone.Center.z:F1});main={zone.IsMain};capturable={zone.IsCapturable};platforms={platforms};limit={limit};firstRing={firstRadius:F1};candidates={RING_COUNT * POSITIONS_PER_RING};outOfBounds={outOfBounds};notVisible={notVisible};blocked={blocked};excluded={excluded};unsafe={unsafePositions};occupied={occupied}"));
+                    FormattableString.Invariant($"zone=({zone.Center.x:F1} {zone.Center.z:F1});main={zone.IsMain};capturable={zone.IsCapturable};platforms={platforms};limit={limit};firstRing={firstRadius:F1};candidates={RING_COUNT * POSITIONS_PER_RING};outOfBounds={outOfBounds};notVisible={notVisible};blocked={blocked};excluded={excluded};unsafe={unsafePositions};occupied={occupied};destroyed={destroyed};hazard={hazard};exclusionArea={exclusionArea}"));
                 _nextDefenseBlockedReport = BattleClock.CurrentElapsed + DEFENSE_BLOCKED_REPORT_INTERVAL;
             }
 #endif
