@@ -101,7 +101,7 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Structure: [[Review/Refac
 - [x] Closed places dropped as platform targets + `platformPlaceDropped` row (`a0b28ffed`).
 - [x] A bought platform holds its spot; gate cannot sell one spot twice (`2fd3bcae2`).
 - [x] Paid platform falls back to the next valid place; map-wide retry throttled (`bd46d5d36`). A stuck platform no longer exists while any place is open, so `HasPlatformInProgress` no longer blocks behind one.
-- Run 1 verification 2026-12-08: `unity recompile` 0 errors on the final commit; every commit compiled with csc against the project csproj (0 errors). Tests NOT run: the runner was blocked by another session's active test run (exit 2). Pending: `EnemyAi`, `DependencyDirectionTests`, `Economy`.
+- Run 1 verification 2026-12-08: `unity recompile` 0 errors on the final commit; every commit compiled with csc against the project csproj (0 errors). Tests: `EnemyAi` 1103/1103, `DependencyDirectionTests` 4/4, `Economy` 153/153 passed (TestResults.xml read).
 - [ ] Before/after on a new battle: `platformPlaceDropped` rows, `placementDeferred` count, split counters (user battle).
 - Tests: `EnemyAi`, `Economy`.
 
