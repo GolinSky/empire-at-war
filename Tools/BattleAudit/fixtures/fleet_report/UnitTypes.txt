@@ -1,0 +1,7 @@
+// Fixture enum for fleet_report tests: ship and squadron names share one file here.
+public enum FixtureUnitType
+{
+    Cruiser = 2,
+    Bomber = 4,
+    Capital = 7,
+}

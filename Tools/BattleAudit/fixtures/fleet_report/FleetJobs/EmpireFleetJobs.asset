@@ -1,0 +1,21 @@
+%YAML 1.1
+--- !u!114 &11400000
+MonoBehaviour:
+  m_Name: EmpireFleetJobs
+  entries:
+  - job: 0
+    grade: 3
+    ship: 2
+    squadron: 0
+  - job: 3
+    grade: 2
+    ship: 2
+    squadron: 0
+  - job: 0
+    grade: 0
+    ship: 7
+    squadron: 0
+  - job: 6
+    grade: 0
+    ship: 0
+    squadron: 4
