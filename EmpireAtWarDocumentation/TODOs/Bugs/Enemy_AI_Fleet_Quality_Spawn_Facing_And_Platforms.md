@@ -74,13 +74,29 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Structure: [[Review/Refac
   - `start` rows heading 0: `Ship.Initialize` writes them (`ShipOrderRunner.Start`) before `ShipMoveComponent.Initialize` applies the pose (view registered first in `DynamicEntityInstaller.Install`; transform still identity). Not a one-line fix; open.
 
 ### F5 — Early fallback fills the cap (found in the logs, not in the user's list)
-- `usePlan = _plan.UsesFleetPlan(critical, needsCaptureWings)`; while false the counter and `TrySelectShip` paths buy with no job targets.
+- `usePlan = _plan.UsesFleetPlan(critical, needsCaptureWings)`; while false the counter and `TrySelectShip` paths bought with no job targets.
 - Result: light carriers and line ships fill the first 120 capacity; the cap then blocks the Quality anchors.
+- Why `UsesFleetPlan` stays false (`015149`, Empire Player2, verified by elimination 2026-12-08): level 2 done by min ~3 (fleetPlan rows min 2–4), yet min 4–8.5 has 8 fleetPlan rows and 0 counter-selection rows while ~32 ships were bought. Purchases say `critical=False`; `wingAssignment` shows 28–41 wings (capture target = eligible zones + 1) → not capture wings; open jobs exist (Anchor 0/1) → the cause is `TryGetFleetEmergency`. Counter under emergency finds nothing that arrives in time → balance `TrySelectShip`.
+  - `EnemyFleetLossWatch`: the fastest-dying group of any kind (one zone ship is enough) sets the emergency for the whole economy while `LocalTimeToLossSeconds < FleetEmergencySeconds`. Designed behaviour ("a dying fleet keeps its own path"), not a one-line bug → left; no telemetry row records it (open: add a field if it matters).
+  - Level 1 (min 0–2.4) is the intended opening.
+- Fixed (D4, `bce605aaa`): outside the plan a ship whose first own job holds `EnemyFleetPlanModel.FALLBACK_JOB_FILL_LIMIT` (1.5) × its target is skipped; target 0 → one ship. Exempt: critical station, wings, heroes; no other candidate → old choice. Row `fallbackJobFull` (unit, job, owned, target) once per change of unit. Purchase rows carry `path=` (`02401a6a3`).
+
+| Caller | When | Job limit | Why |
+|---|---|---|---|
+| `EnemyProductionStrategy` critical defender `TrySelectShip` | station critical | no | buys what arrives in time |
+| `TrySelectCounterUnit` | `!usePlan`, no defender, no capture-wing need; hostiles known or emergency | yes (not while critical) | fallback pick |
+| balance `TrySelectShip` | `!critical && !usePlan`, no counter or wing pick | yes | the F5 path |
+| F4 late defender `TrySelectShip(allowLateDefender)` | critical, nothing else | no | critical |
+| W46 fitting ship | `!pickedByPlan`, choice does not fit | yes | outside the plan |
+| `bestFit` of the capacity wait row | telemetry only | no | buys nothing |
+| level-4 capital override (`capitalOnly`) | `!pickedByPlan`, level ≥ 4, assault | yes | outside the plan |
+| `EnemySurplusPurchase` balance branch | after a non-plan ship | yes (plan re-evaluated first) | outside the plan |
+| `TrySelectHeroShip` (`EnemyHeroPurchase`) | hero rule | no | heroes exempt |
 
 ### F6 — Telemetry gaps
-- Release builds write no `fleetPlan`, `shipLost`, `stateSwitch`, `spawnAttempt` rows → a build-exe battle cannot show job and grade picks.
-- No row lists ship types per task group.
-- `start` rows in `_ai_orders.csv` log heading 0.
+- Release builds write no `fleetPlan`, `shipLost`, `stateSwitch`, `spawnAttempt`, `flankRejected` rows. Cause (verified): `AiTelemetryLog.RecordEvent` keeps only `_compactKinds` when `IsCompact` (`!(UNITY_EDITOR || DEVELOPMENT_BUILD)`); none of these kinds is listed. Rows in `015149` (dev, 47 min): fleetPlan 4,640, shipLost 457, stateSwitch 326, spawnAttempt 305, flankRejected 38; in `103424` (release): 0. fleetPlan is written per plan evaluation (thousands) → stays development-only; release purchase rows now carry `path=` instead.
+- `groupRoster` row added (`daa51dbcd`), written in release too (`7ce02ecd3`): every 60 s per task group `group;kind=main|zone|capture;zone;state;ships;jobs=Anchor:Q=1,Line:S=4;types=ISDII=1,...`. Labels: `IEnemyEconomyObserver.GetFleetJobLabel` (EnemyFactionModel, first own job of the faction FleetJobs list, built once); built only when `AiTelemetryLog.Writes(kind)`.
+- `start` rows in `_ai_orders.csv` log heading 0 (open, see F4).
 
 ## Decisions (user)
 - [x] D1 (user 2026-12-08): Rich template takes the user's numbers as written, SuperHeavy 2 included. The job joins wave 1 once Anchor and CapitalCarrier targets are filled.
@@ -96,9 +112,9 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Structure: [[Review/Refac
 
 ## Implementation (one behaviour change per commit; compile per step; tests on request)
 ### Step 1 — Measure first
-- [ ] `Tools/BattleAudit/fleet_report.py <yyyyMMdd_HHmmss>`: purchases by job and grade per 10 min, purchase path, capacity and bank, purchase → landing wait, spawn heading against target, deferral counts. Source: the scratch scripts of this review.
-- [ ] Telemetry (fields added, none renamed): `groupRoster` row (group, kind, state, ships by job:grade, every 60 s); `defensePlacementBlocked` splits `excluded` into `destroyed`, `hazard`, `exclusionArea`; `deployment` adds `facing` and `faceAt`.
-- [ ] Find why release builds drop `fleetPlan` and stability rows; record the reason here before changing it.
+- [x] `Tools/BattleAudit/fleet_report.py <yyyyMMdd_HHmmss> [--dir]` + `test_fleet_report.py` (fixture `fixtures/fleet_report`) (`c36f93b60`): per AI and 10 min purchases by unit, job:grade, path (`path=`, else `approx`), credits, bank, income, capacity and wait reasons, purchase → landing, never landed, spawn heading vs target, fleet plan, platform rows, map hazard zones, `fallbackJobFull`/`landingHeldForStronger`/`groupRoster`.
+- [x] Telemetry (fields added, none renamed): `groupRoster` (`daa51dbcd`, release `7ce02ecd3`); purchase `path=` (`02401a6a3`); `defensePlacementBlocked` split (`06a9e9bc7`, run 1); `deployment` `facing`/`faceAt` (`bcc7f3e11`, run 2).
+- [x] Release builds drop rows through the `_compactKinds` filter (F6); only `groupRoster` lifted.
 
 ### Step 2 — Spawn facing (F4)
 - [x] `ISpawnFacing.GetLandingFacing(owner, position)` + `TryGetHostileCenter`: toward the center of visible hostile ships (count-weighted, not strength) within `LANDING_FACING_RADIUS` 1000; none or center on the point → `GetEnemyFacing`. Source `ITeamContacts` (Battle/Vision) (`9030894c5`).
@@ -132,8 +148,10 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Structure: [[Review/Refac
 - Tests: `EnemyAi`, `Composition`.
 
 ### Step 7 — Fallback respects job targets (F5, D4)
-- [ ] `EnemyShipPicker.TrySelectShip` and the counter pick skip a job above 1.5 × its target unless a station is critical.
-- Tests: `EnemyAi` (`EnemyProductionStrategyTests`).
+- [x] `EnemyShipPicker.TrySelectShip` and the counter pick skip a job above 1.5 × its target unless a station is critical (`bce605aaa`; tests fixed `c9647c711`). Callers: table in F5.
+- Tests: `EnemyAi` (`EnemyProductionStrategyTests`: `FallbackPick_RespectsTheFleetPlanJobLimit` ×3, `FallbackPick_CriticalStation_IgnoresTheJobLimit`, `FleetJobLabel_IsTheFirstOwnJobOfTheFactionJobList` ×2).
+- Run 3 verification 2026-12-08: `unity recompile` 0 errors after every code commit. Tests (TestResults.xml): `EnemyAi` 1113/1113, `DependencyDirectionTests` 4/4, `Economy` 153/153, `Composition` 50/50; `python -m unittest test_fleet_report` 10/10. Rename `ReinforcementPreviewFactory.GetEnemyFacing` → `GetLandingFacing` (`2d41ffc21`, 4 refs = grep).
+- [ ] Before/after on a new battle (user): `fleet_report.py` → paths, `fallbackJobFull`, have/want by min 10–30.
 
 ## Edge Cases
 - SuperHeavy capacity 50 of 120 live: it lands only when 50 are free → D3 landing order must hold the slot for it, not fill it with small ships.
@@ -147,10 +165,13 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Structure: [[Review/Refac
 |---|---|---|
 | 1 | Step 3 (platform placement, cause fixed, no refund scheme) + step 6 (reserve 480, landing order) | running |
 | 2 | Step 2 (spawn facing) + step 4 (template data) + step 5 (SuperHeavy from wave 1) | done 2026-12-08 (`9030894c5` `bcc7f3e11` `90a83cd2f` `37a7d35ce`) |
-| 3 | Step 7 (fallback respects job targets) + step 1 (`fleet_report.py`, `groupRoster` row, release-build rows) | after run 2 is checked |
+| 3 | Step 7 (fallback respects job targets) + step 1 (`fleet_report.py`, `groupRoster` row, release-build rows) | done 2026-12-08 (`02401a6a3` `bce605aaa` `daa51dbcd` `7ce02ecd3` `2d41ffc21` `c36f93b60` `c9647c711`) |
 
 - One run at a time: one Editor, one git index.
 - Each run ends with `EnemyAi` + `DependencyDirectionTests` and the categories of the code it touched.
+
+## Progress
+- 2026-12-08 run 3: all code steps done (1–7). Open acceptance (user): play one skirmish vs Empire AI with a new Development build, then run `python Tools/BattleAudit/fleet_report.py <stamp>`: strong ships land by min 20–30, few `fallback` paths over full jobs, flank landings face the fight, no platform stuck. Plan closes after that battle.
 
 ## Verification
 - Per step: `unity recompile --json` 0 errors; related categories at the end of each run (user allowed test runs for this plan).
