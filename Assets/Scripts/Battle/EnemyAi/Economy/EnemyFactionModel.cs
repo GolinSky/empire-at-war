@@ -13,11 +13,14 @@ namespace EmpireAtWar.Battle.EnemyAi
     public class EnemyFactionModel : IModel, IFactionLevelObserver, IEnemyEconomyObserver
     {
         public const int MINIMUM_ASSAULT_CAPITALS = 3;
+        /// <summary>Fleet job label of a ship the faction's job list does not name.</summary>
+        private const string NO_FLEET_JOB = "none";
 
         private readonly StationLevelData _stationLevels;
         private readonly FactionRoster _roster;
 
         private int _currentLevel = 1;
+        private Dictionary<ShipType, string> _fleetJobLabels;
 
         public event Action<int> OnLevelUpgraded;
         public event Action<int> LevelUpgradeCompleted;
@@ -68,6 +71,28 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool IsAssaultCapital(ShipType type, ShipClass shipClass) =>
             (shipClass is ShipClass.Capital or ShipClass.BattleCruiser or ShipClass.Dreadnought) &&
             ShipFactionData.TryGetValue(type, out FactionData data) && data.AvailableLevel >= 4;
+
+        public string GetFleetJobLabel(ShipType ship)
+        {
+            _fleetJobLabels ??= BuildFleetJobLabels();
+            return _fleetJobLabels.TryGetValue(ship, out string label) ? label : NO_FLEET_JOB;
+        }
+
+        /// <summary>One label per own ship type, built on the first ask (FleetJobsData.Entries copies its rows).</summary>
+        private Dictionary<ShipType, string> BuildFleetJobLabels()
+        {
+            IReadOnlyList<FleetJobEntry> entries = _roster.Definition.FleetJobs.Entries;
+            var labels = new Dictionary<ShipType, string>();
+            foreach (ShipType ship in ShipFactionData.Keys)
+            {
+                if (FleetJobExtensions.TryGetFirstJob(entries, UnitTypeId.Ship(ship), out FleetJobEntry first))
+                {
+                    labels.Add(ship, $"{first.Job}:{first.Grade.ToString()[0]}");
+                }
+            }
+
+            return labels;
+        }
 
         public void CompleteLevelUpgrade()
         {

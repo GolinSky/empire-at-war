@@ -59,6 +59,12 @@ namespace EmpireAtWar.Battle.Flow
 
         public static void AppendLine(string line) => _log.AppendLine(line);
 
+        /// <summary>
+        /// An event row of <paramref name="kind"/> reaches the file in this build (play mode; a release build only for
+        /// compact kinds): rows that cost work to build check it first.
+        /// </summary>
+        public static bool Writes(string kind) => Application.isPlaying && (!IsCompact || _compactKinds.Contains(kind));
+
         public static void RecordEvent(PlayerId player, FactionType faction, string kind, string reason)
         {
             if (!Application.isPlaying) return;

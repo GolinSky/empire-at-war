@@ -58,6 +58,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         public string AssaultGate { get; private set; } = "";
         /// <summary>The player this builder decides for; its group builders share it.</summary>
         internal PlayerSlot Owner => _owner;
+        /// <summary>The economy's read-only side, for rows that report it (fleet job labels of the group roster).</summary>
+        internal IEnemyEconomyObserver Economy => _faction;
         /// <summary>Fleet advantage that keeps an assault under way when its opening conditions lapse (W33).</summary>
         public const float ASSAULT_KEEP_ADVANTAGE = 2f;
         /// <summary>

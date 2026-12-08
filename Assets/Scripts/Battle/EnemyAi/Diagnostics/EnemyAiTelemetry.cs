@@ -140,6 +140,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         public static void RecordEvent(PlayerId player, FactionType faction, string kind, string reason) =>
             AiTelemetryLog.RecordEvent(player, faction, kind, reason);
 
+        /// <summary>An event row of <paramref name="kind"/> is written in this build (<see cref="AiTelemetryLog.Writes"/>).</summary>
+        public static bool Writes(string kind) => AiTelemetryLog.Writes(kind);
+
         public static void RecordPurchase(PlayerId player, FactionType faction, EnemyStrategicState state,
             EnemyProductionCategory category, bool counter, string unit, int price, float money,
             bool critical = false, float etaSeconds = 0f, float timeToLoss = float.PositiveInfinity,

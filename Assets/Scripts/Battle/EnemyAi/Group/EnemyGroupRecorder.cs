@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
+using System.Text;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
 
@@ -12,6 +15,8 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// </summary>
     internal sealed class EnemyGroupRecorder
     {
+        private const string GROUP_ROSTER = "groupRoster";
+
         private readonly PlayerSlot _owner;
 
         internal EnemyGroupRecorder(PlayerSlot owner)
@@ -50,6 +55,55 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal void GroupOrders(EnemyShipTaskGroup group, int orders) =>
             Record("groupOrders", FormattableString.Invariant(
                 $"group={group.Id};orders={orders};ships={group.Ships.Count};state={group.Decision.State};seconds={EnemyShipTaskGroup.ORDER_REPORT_INTERVAL:F0}"));
+
+        /// <summary>
+        /// The group's ships by fleet job and grade (<c>jobs=Anchor:Q=1,Line:S=4</c>) and by type, its kind and state.
+        /// Built only when the row is due (<see cref="EnemyShipTaskGroup.TryTakeRosterReport"/>).
+        /// </summary>
+        internal void GroupRoster(EnemyShipTaskGroup group, IEntityLocator entities)
+        {
+            if (!EnemyAiTelemetry.Writes(GROUP_ROSTER))
+            {
+                return;
+            }
+
+            var jobs = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            var types = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            IEnemyEconomyObserver economy = group.ContextBuilder.Economy;
+            foreach (IShipEntity ship in group.Ships)
+            {
+                if (!entities.TryGetEntity(ship.EntityId, out IEntity entity) ||
+                    !entity.TryGetFacade(out IUnitTypeFacade unit) || !unit.UnitTypeId.IsShip)
+                {
+                    continue;
+                }
+
+                ShipType type = unit.UnitTypeId.ShipType;
+                Count(jobs, economy.GetFleetJobLabel(type));
+                Count(types, type.ToString());
+            }
+
+            string kind = group.IsMainForce ? "main" : group.IsCaptureDetachment ? "capture" : "zone";
+            Record(GROUP_ROSTER, FormattableString.Invariant(
+                $"group={group.Id};kind={kind};zone={group.ContextBuilder.AssignedZoneId ?? "none"};state={group.Decision.State};ships={group.Ships.Count};jobs={Join(jobs)};types={Join(types)}"));
+        }
+
+        private static void Count(SortedDictionary<string, int> counts, string key)
+        {
+            counts.TryGetValue(key, out int count);
+            counts[key] = count + 1;
+        }
+
+        private static string Join(SortedDictionary<string, int> counts)
+        {
+            var text = new StringBuilder();
+            foreach (KeyValuePair<string, int> pair in counts)
+            {
+                text.Append(text.Length == 0 ? "" : ",").Append(pair.Key).Append('=').Append(pair.Value);
+            }
+
+            return text.ToString();
+        }
 
         internal void ReinforcementDrop(EnemyShipTaskGroup group, Vector3 point) =>
             Record("reinforcementDrop", FormattableString.Invariant(

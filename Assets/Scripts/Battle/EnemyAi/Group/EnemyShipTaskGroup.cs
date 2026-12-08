@@ -14,6 +14,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         public const float DROP_REQUEST_INTERVAL = 30f;
         /// <summary>One order-count row per group this often (W57).</summary>
         public const float ORDER_REPORT_INTERVAL = 60f;
+        /// <summary>One groupRoster row per group this often: its ships by fleet job and grade.</summary>
+        public const float ROSTER_REPORT_INTERVAL = 60f;
 
         private readonly int _groupId;
         private bool _hasDecision;
@@ -27,6 +29,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool _requestPaused;
         private float _nextOrderReportAt = float.NegativeInfinity;
         private int _reportedOrders;
+        private float _nextRosterReportAt = float.NegativeInfinity;
         // The team request answered last cycle (shipLost telemetry): none, allyDefense, intercept or hold.
         private EnemyTeamAnswerKind _answer = EnemyTeamAnswerKind.None;
         private EnemyGroupRole _role;
@@ -436,6 +439,18 @@ namespace EmpireAtWar.Battle.EnemyAi
             orders = Executor.IssuedOrderCount - _reportedOrders;
             _reportedOrders = Executor.IssuedOrderCount;
             return !first;
+        }
+
+        /// <summary>True once per <see cref="ROSTER_REPORT_INTERVAL"/>, the first cycle included: the groupRoster row is due.</summary>
+        public bool TryTakeRosterReport(float now)
+        {
+            if (now < _nextRosterReportAt)
+            {
+                return false;
+            }
+
+            _nextRosterReportAt = now + ROSTER_REPORT_INTERVAL;
+            return true;
         }
     }
 }

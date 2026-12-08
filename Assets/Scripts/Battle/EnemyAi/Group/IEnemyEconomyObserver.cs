@@ -33,5 +33,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         Dictionary<SuperWeaponType, FactionData> SuperWeapons { get; }
 
         bool IsAssaultCapital(ShipType type, ShipClass shipClass);
+
+        /// <summary>
+        /// "Job:G" of the ship's first own fleet job from the faction's job list (G = Q, S, C or L for Quality,
+        /// Standard, Cheap, LastResort); "none" when the list does not name the ship. Telemetry reads it.
+        /// </summary>
+        string GetFleetJobLabel(ShipType ship);
     }
 }

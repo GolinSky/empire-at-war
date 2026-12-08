@@ -376,6 +376,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _recorder.GroupOrders(group, orders);
             }
 
+            if (group.TryTakeRosterReport(BattleClock.CurrentElapsed))
+            {
+                _recorder.GroupRoster(group, _entityLocator);
+            }
+
             _cycleBodyCount += group.Executor.BodyCount;
             _cycleRallyingCount += group.Executor.RallyingCount;
             if (_cyclePrimary == null || _cyclePrimary.IsCaptureDetachment && !group.IsCaptureDetachment ||

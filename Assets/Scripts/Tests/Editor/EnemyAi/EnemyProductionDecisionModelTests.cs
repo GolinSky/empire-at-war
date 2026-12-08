@@ -965,6 +965,41 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // groupRoster rows label each ship by its first own fleet job and grade from the faction's job list.
+        [TestCase(FactionType.Empire)]
+        [TestCase(FactionType.Rebellion)]
+        public void FleetJobLabel_IsTheFirstOwnJobOfTheFactionJobList(FactionType faction)
+        {
+            FactionDefinition definition = UnityEngine.Object.Instantiate(LoadSharedData<FactionCatalog>().Get(faction));
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                IReadOnlyList<FleetJobEntry> entries = definition.FleetJobs.Entries;
+                int labelled = 0;
+                foreach (ShipType ship in definition.Ships.Keys)
+                {
+                    FleetJobEntry[] own = entries.Where(entry => entry.Unit.Equals(UnitTypeId.Ship(ship)) &&
+                        entry.Grade != FleetJobGrade.LastResort).ToArray();
+                    string label = factionModel.GetFleetJobLabel(ship);
+                    if (own.Length > 0)
+                    {
+                        labelled++;
+                        Assert.That(label, Is.EqualTo($"{own[0].Job}:{own[0].Grade.ToString()[0]}"), ship.ToString());
+                    }
+                    else if (entries.All(entry => !entry.Unit.Equals(UnitTypeId.Ship(ship))))
+                    {
+                        Assert.That(label, Is.EqualTo("none"), ship.ToString());
+                    }
+                }
+
+                Assert.That(labelled, Is.GreaterThan(0), "The job list names the faction's ships.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
         /// <summary>
         /// Munificent (Line, count 2) and Recusant (Anchor, count 1), both level 1, same price, build time and
         /// capacity; a bomber job of one wing holds the wave at 1. Owns the economic floor, capture wings and the given
