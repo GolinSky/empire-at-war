@@ -112,7 +112,7 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class NoShipSpawnPoints : IShipSpawnPoints
         {
             public bool TryGetSpawnPositionNearUnits(PlayerId owner, ShipType shipType, IReadOnlyList<Vector3> units,
-                Vector3 awayFrom, out Vector3 position, out ForwardSpawnAttempt attempt)
+                Vector3 awayFrom, ShipLandingFacing facing, out Vector3 position, out ForwardSpawnAttempt attempt)
             {
                 attempt = new ForwardSpawnAttempt { UnitIndex = -1 };
                 position = default;
@@ -121,37 +121,50 @@ namespace EmpireAtWar.Tests.Editor
 
             public float GetHullRadius(ShipType shipType) => 0f;
 
-            public bool TryGetRandomSpawnPosition(PlayerId owner, ShipType shipType, out Vector3 position)
+            public Quaternion GetLandingRotation(PlayerId owner, Vector3 position, ShipLandingFacing facing,
+                out Vector3? faceAt)
+            {
+                faceAt = null;
+                return Quaternion.identity;
+            }
+
+            public bool TryGetRandomSpawnPosition(PlayerId owner, ShipType shipType, ShipLandingFacing facing,
+                out Vector3 position)
             {
                 position = default;
                 return false;
             }
 
-            public bool TryGetSpawnPositionNear(PlayerId owner, ShipType shipType, Vector3 target, out Vector3 position) =>
-                TryGetRandomSpawnPosition(owner, shipType, out position);
+            public bool TryGetSpawnPositionNear(PlayerId owner, ShipType shipType, Vector3 target,
+                ShipLandingFacing facing, out Vector3 position) =>
+                TryGetRandomSpawnPosition(owner, shipType, facing, out position);
 
-            public bool TryGetDefaultZoneSpawnPosition(PlayerId owner, ShipType shipType, out Vector3 position)
+            public bool TryGetDefaultZoneSpawnPosition(PlayerId owner, ShipType shipType, ShipLandingFacing facing,
+                out Vector3 position)
             {
                 position = default;
                 return false;
             }
 
-            public bool TryGetStationSpawnPosition(PlayerId owner, ShipType shipType, out Vector3 position)
+            public bool TryGetStationSpawnPosition(PlayerId owner, ShipType shipType, ShipLandingFacing facing,
+                out Vector3 position)
             {
                 position = default;
                 return false;
             }
 
-            public void ReserveDefenseLanding(object token, PlayerId owner, ShipType shipType, Vector3 position) { }
+            public void ReserveDefenseLanding(object token, PlayerId owner, ShipType shipType, Vector3 position,
+                ShipLandingFacing facing) { }
             public void ReleaseDefenseLanding(object token) { }
 
             public bool TryGetRearSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
-                PlacementThreatSnapshot threats, bool requireThreatSafety, out Vector3 position) =>
-                TryGetDefaultZoneSpawnPosition(owner, shipType, out position);
+                PlacementThreatSnapshot threats, bool requireThreatSafety, ShipLandingFacing facing,
+                out Vector3 position) =>
+                TryGetDefaultZoneSpawnPosition(owner, shipType, facing, out position);
 
             public bool TryGetWideDefenseSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
-                PlacementThreatSnapshot threats, out Vector3 position) =>
-                TryGetDefaultZoneSpawnPosition(owner, shipType, out position);
+                PlacementThreatSnapshot threats, ShipLandingFacing facing, out Vector3 position) =>
+                TryGetDefaultZoneSpawnPosition(owner, shipType, facing, out position);
         }
 
         private sealed class EmptyEntityLocator : IEntityLocator

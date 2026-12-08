@@ -32,6 +32,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private readonly IEntityLocator _entities;
         private readonly IShipSpawnClearance _clearance;
         private readonly BattleClock _clock;
+        private readonly ISpawnFacing _spawnFacing;
         private readonly List<Vector3> _stationPositions = new List<Vector3>();
         private readonly List<(Vector3 Position, float Radius, bool Station)> _targetedAnchors =
             new List<(Vector3, float, bool)>();
@@ -47,6 +48,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             new List<(Vector3, float, float)>();
         private PlayerId _forwardOwner;
         private ShipType _forwardShip;
+        private ShipLandingFacing _forwardFacing;
         private float _forwardRadius;
 
         public ShipSpawnPoints(
@@ -55,21 +57,24 @@ namespace EmpireAtWar.Battle.Entities.Ships
             IReinforcementSpawnRule spawnRule,
             IPlayerRelations relations,
             ReinforcementZoneData data,
-            IEntityLocator entities, IShipSpawnClearance clearance, BattleClock clock)
+            IEntityLocator entities, IShipSpawnClearance clearance, BattleClock clock, ISpawnFacing spawnFacing)
         {
             _entities = entities;
             _clearance = clearance;
             _clock = clock;
+            _spawnFacing = spawnFacing;
             _zoneSource = zoneSource;
             _zones = zones;
             _spawnRule = spawnRule;
             _relations = relations;
             _data = data;
             _isForwardOpen = point => _spawnRule.IsOpen(_forwardOwner, point);
-            _isForwardClear = point => _clearance.IsClear(_forwardOwner, _forwardShip, point) && IsPlanarFree(point);
+            _isForwardClear = point => IsHullClear(_forwardOwner, _forwardShip, point, _forwardFacing) &&
+                                       IsPlanarFree(point);
         }
 
-        public bool TryGetRandomSpawnPosition(PlayerId owner, ShipType shipType, out Vector3 position)
+        public bool TryGetRandomSpawnPosition(PlayerId owner, ShipType shipType, ShipLandingFacing facing,
+            out Vector3 position)
         {
             // The front line first: relays held by the owner's team, where hostiles cannot arrive.
             _anchors.Clear();
@@ -78,11 +83,12 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 if (_relations.IsAllied(relay.Owner, owner)) _anchors.Add(relay.Center);
             }
 
-            return TryFindOpenPosition(owner, shipType, _data.RelaySpawnBlockRadius, out position) ||
-                   TryGetDefaultZoneSpawnPosition(owner, shipType, out position);
+            return TryFindOpenPosition(owner, shipType, _data.RelaySpawnBlockRadius, facing, out position) ||
+                   TryGetDefaultZoneSpawnPosition(owner, shipType, facing, out position);
         }
 
-        public bool TryGetSpawnPositionNear(PlayerId owner, ShipType shipType, Vector3 target, out Vector3 position)
+        public bool TryGetSpawnPositionNear(PlayerId owner, ShipType shipType, Vector3 target, ShipLandingFacing facing,
+            out Vector3 position)
         {
             _targetedAnchors.Clear();
             CollectStationPositions(owner);
@@ -103,17 +109,18 @@ namespace EmpireAtWar.Battle.Entities.Ships
             {
                 _anchors.Clear();
                 _anchors.Add(anchor.Position);
-                if (TryFindOpenPosition(owner, shipType, anchor.Radius, out position)) return true;
+                if (TryFindOpenPosition(owner, shipType, anchor.Radius, facing, out position)) return true;
             }
             position = default;
             return false;
         }
 
         public bool TryGetSpawnPositionNearUnits(PlayerId owner, ShipType shipType, IReadOnlyList<Vector3> units,
-            Vector3 awayFrom, out Vector3 position, out ForwardSpawnAttempt attempt)
+            Vector3 awayFrom, ShipLandingFacing facing, out Vector3 position, out ForwardSpawnAttempt attempt)
         {
             _forwardOwner = owner;
             _forwardShip = shipType;
+            _forwardFacing = facing;
             _forwardRadius = _clearance.GetPlanarRadius(shipType);
             float now = _clock.Elapsed;
             _forwardLandings.RemoveAll(landing => landing.Until <= now);
@@ -124,10 +131,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
         }
 
         public bool TryGetFlankSpawnPosition(PlayerId owner, ShipType shipType, IReadOnlyList<Vector3> units,
-            Vector3 enemyCenter, out Vector3 position)
+            Vector3 enemyCenter, ShipLandingFacing facing, out Vector3 position)
         {
             _forwardOwner = owner;
             _forwardShip = shipType;
+            _forwardFacing = facing;
             _forwardRadius = _clearance.GetPlanarRadius(shipType);
             float now = _clock.Elapsed;
             _forwardLandings.RemoveAll(landing => landing.Until <= now);
@@ -175,14 +183,16 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         public float GetHullRadius(ShipType shipType) => _clearance.GetPlanarRadius(shipType);
 
-        public bool TryGetDefaultZoneSpawnPosition(PlayerId owner, ShipType shipType, out Vector3 position)
+        public bool TryGetDefaultZoneSpawnPosition(PlayerId owner, ShipType shipType, ShipLandingFacing facing,
+            out Vector3 position)
         {
             _anchors.Clear();
             if (_zones.TryGetDefaultZoneCenter(owner, out Vector3 home)) _anchors.Add(home);
-            return TryFindOpenPosition(owner, shipType, _data.HomeAreaRadius, out position);
+            return TryFindOpenPosition(owner, shipType, _data.HomeAreaRadius, facing, out position);
         }
 
-        public bool TryGetStationSpawnPosition(PlayerId owner, ShipType shipType, out Vector3 position)
+        public bool TryGetStationSpawnPosition(PlayerId owner, ShipType shipType, ShipLandingFacing facing,
+            out Vector3 position)
         {
             CollectStationPositions(owner);
             // The station nearest the home zone is the usual arrival point; later ones take over when it is lost or blocked.
@@ -192,7 +202,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             {
                 _anchors.Clear();
                 _anchors.Add(station);
-                if (TryFindOpenPosition(owner, shipType, _data.HomeAreaRadius, out position)) return true;
+                if (TryFindOpenPosition(owner, shipType, _data.HomeAreaRadius, facing, out position)) return true;
             }
 
             position = default;
@@ -200,7 +210,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         }
 
         public bool TryGetRearSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
-            PlacementThreatSnapshot threats, bool requireThreatSafety, out Vector3 position)
+            PlacementThreatSnapshot threats, bool requireThreatSafety, ShipLandingFacing facing, out Vector3 position)
         {
             float baseRadius = _data.HomeAreaRadius;
             float maxRadius = baseRadius * REAR_RING_SCALES[REAR_RING_SCALES.Length - 1];
@@ -228,7 +238,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                             0f,
                             anchor.z + Mathf.Sin(angle) * distance);
                         if ((!requireThreatSafety || threats.IsSafe(position.x, position.z, 0f)) &&
-                            _spawnRule.CanSpawnShip(owner, shipType, position))
+                            CanLand(owner, shipType, position, facing))
                         {
                             return true;
                         }
@@ -241,7 +251,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         }
 
         public bool TryGetWideDefenseSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
-            PlacementThreatSnapshot threats, out Vector3 position)
+            PlacementThreatSnapshot threats, ShipLandingFacing facing, out Vector3 position)
         {
             float baseRadius = _data.HomeAreaRadius;
             float maxRadius = baseRadius * REAR_RING_SCALES[REAR_RING_SCALES.Length - 1];
@@ -272,7 +282,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                             anchor.x + Mathf.Cos(angle) * distance,
                             0f,
                             anchor.z + Mathf.Sin(angle) * distance);
-                        if (!_spawnRule.CanLaunchStationDefenseShip(owner, shipType, candidate)) continue;
+                        if (!CanLaunchDefense(owner, shipType, candidate, facing)) continue;
                         float threatDistance = (new Vector2(candidate.x, candidate.z) - threatCenter).sqrMagnitude;
                         if (threatDistance <= bestDistance) continue;
                         bestDistance = threatDistance;
@@ -295,7 +305,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         /// The normal spawn rule first, then the station-defense rule.
         /// </summary>
         public bool TryGetFrontDefenseSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
-            PlacementThreatSnapshot threats, out Vector3 position)
+            PlacementThreatSnapshot threats, ShipLandingFacing facing, out Vector3 position)
         {
             position = default;
             float maxRadius = _data.HomeAreaRadius * REAR_RING_SCALES[REAR_RING_SCALES.Length - 1];
@@ -319,8 +329,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
                     Vector2 point = new Vector2(candidate.x, candidate.z);
                     if ((point - threat).sqrMagnitude <= (point - station).sqrMagnitude) continue;
                     if (pass == 0
-                            ? !_spawnRule.CanSpawnShip(owner, shipType, candidate)
-                            : !_spawnRule.CanLaunchStationDefenseShip(owner, shipType, candidate)) continue;
+                            ? !CanLand(owner, shipType, candidate, facing)
+                            : !CanLaunchDefense(owner, shipType, candidate, facing)) continue;
                     position = candidate;
                     return true;
                 }
@@ -334,7 +344,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         /// radius, on threat-safe points the normal spawn rule allows.
         /// </summary>
         public bool TryGetRepairCoverSpawnPosition(PlayerId owner, ShipType shipType, Vector3 anchor,
-            PlacementThreatSnapshot threats, out Vector3 position)
+            PlacementThreatSnapshot threats, ShipLandingFacing facing, out Vector3 position)
         {
             position = default;
             float maxRadius = _data.HomeAreaRadius * REAR_RING_SCALES[REAR_RING_SCALES.Length - 1];
@@ -361,7 +371,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                     var candidate = new Vector3(source.x + Mathf.Cos(angle) * distance, 0f,
                         source.y + Mathf.Sin(angle) * distance);
                     if (!threats.IsSafe(candidate.x, candidate.z, 0f) ||
-                        !_spawnRule.CanSpawnShip(owner, shipType, candidate)) continue;
+                        !CanLand(owner, shipType, candidate, facing)) continue;
                     position = candidate;
                     return true;
                 }
@@ -383,8 +393,25 @@ namespace EmpireAtWar.Battle.Entities.Ships
             }
         }
 
-        public void ReserveDefenseLanding(object token, PlayerId owner, ShipType shipType, Vector3 position) =>
-            _clearance.ReserveLanding(token, owner, shipType, position);
+        public void ReserveDefenseLanding(object token, PlayerId owner, ShipType shipType, Vector3 position,
+            ShipLandingFacing facing)
+        {
+            if (facing.IsStation)
+            {
+                _clearance.ReserveLanding(token, owner, shipType, position);
+            }
+            else
+            {
+                _clearance.ReserveLanding(token, shipType, position, facing.GetRotation(_spawnFacing, owner, position));
+            }
+        }
+
+        public Quaternion GetLandingRotation(PlayerId owner, Vector3 position, ShipLandingFacing facing,
+            out Vector3? faceAt)
+        {
+            faceAt = facing.TryGetTarget(_spawnFacing, owner, position, out Vector3 target) ? (Vector3?)target : null;
+            return facing.GetRotation(_spawnFacing, owner, position);
+        }
 
         public void ReleaseDefenseLanding(object token) => _clearance.ReleaseLanding(token);
 
@@ -396,7 +423,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
                     _stationPositions.Add(entity.GetFacade<IEntityTransformFacade>().Transform.position);
         }
 
-        private bool TryFindOpenPosition(PlayerId owner, ShipType shipType, float searchRadius, out Vector3 position)
+        private bool TryFindOpenPosition(PlayerId owner, ShipType shipType, float searchRadius, ShipLandingFacing facing,
+            out Vector3 position)
         {
             if (_anchors.Count > 0)
             {
@@ -405,12 +433,29 @@ namespace EmpireAtWar.Battle.Entities.Ships
                     Vector2 offset = Random.insideUnitCircle * searchRadius;
                     position = _anchors[Random.Range(0, _anchors.Count)] + new Vector3(offset.x, 0f, offset.y);
                     position.y = 0f;
-                    if (_spawnRule.CanSpawnShip(owner, shipType, position)) return true;
+                    if (CanLand(owner, shipType, position, facing)) return true;
                 }
             }
 
             position = default;
             return false;
         }
+
+        // The hull is tested turned as the ship will land at this point; the station heading keeps the station tests.
+        private bool CanLand(PlayerId owner, ShipType shipType, Vector3 position, ShipLandingFacing facing) =>
+            facing.IsStation
+                ? _spawnRule.CanSpawnShip(owner, shipType, position)
+                : _spawnRule.CanSpawnShip(owner, shipType, position, facing.GetRotation(_spawnFacing, owner, position));
+
+        private bool CanLaunchDefense(PlayerId owner, ShipType shipType, Vector3 position, ShipLandingFacing facing) =>
+            facing.IsStation
+                ? _spawnRule.CanLaunchStationDefenseShip(owner, shipType, position)
+                : _spawnRule.CanLaunchStationDefenseShip(owner, shipType, position,
+                    facing.GetRotation(_spawnFacing, owner, position));
+
+        private bool IsHullClear(PlayerId owner, ShipType shipType, Vector3 position, ShipLandingFacing facing) =>
+            facing.IsStation
+                ? _clearance.IsClear(owner, shipType, position)
+                : _clearance.IsClear(shipType, position, facing.GetRotation(_spawnFacing, owner, position));
     }
 }

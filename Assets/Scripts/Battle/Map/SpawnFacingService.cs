@@ -15,8 +15,8 @@ namespace EmpireAtWar.Battle.Map
     {
         /// <summary>Visible hostile ships this close to a landing point turn its heading (the AI's local engagement radius).</summary>
         public const float LANDING_FACING_RADIUS = 1000f;
-        /// <summary>A hostile center this close to the landing point gives no heading.</summary>
-        private const float MIN_FACING_DISTANCE = 1f;
+        /// <summary>A point to face this close to the landing point gives no heading.</summary>
+        public const float MIN_FACING_DISTANCE = 1f;
 
         private readonly Dictionary<PlayerId, Quaternion> _rotations = new Dictionary<PlayerId, Quaternion>();
         private readonly Dictionary<PlayerId, Vector3> _enemySpawns = new Dictionary<PlayerId, Vector3>();

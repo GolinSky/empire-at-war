@@ -22,6 +22,9 @@ namespace EmpireAtWar.Battle.Economy
         // A station under siege can launch a defense wave within its own cover.
         bool CanLaunchStationDefenseShip(PlayerId owner, ShipType shipType, Vector3 position);
 
+        /// <summary>Same rule with the hull turned to the heading the ship lands with.</summary>
+        bool CanLaunchStationDefenseShip(PlayerId owner, ShipType shipType, Vector3 position, Quaternion rotation);
+
         bool IsOpenForStructure(PlayerId owner, Vector3 position);
 
         bool CanSpawnStructure(PlayerId owner, Vector3 position);

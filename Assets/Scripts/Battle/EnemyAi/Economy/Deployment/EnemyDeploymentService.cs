@@ -45,8 +45,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly SecondStationLevelModel _secondStation;
         private readonly EnemyShipLandingPicker _landing;
         private readonly EnemyDeploymentRecorder _recorder;
-        private readonly Dictionary<ShipUnitRequest, (Vector3 Position, string Tier, bool Forced, bool Emergency)> _defenseLandings =
-            new Dictionary<ShipUnitRequest, (Vector3, string, bool, bool)>();
+        private readonly Dictionary<ShipUnitRequest, (Vector3 Position, string Tier, bool Forced, bool Emergency,
+            ShipLandingFacing Facing)> _defenseLandings =
+            new Dictionary<ShipUnitRequest, (Vector3, string, bool, bool, ShipLandingFacing)>();
         private readonly HashSet<long> _builtSquadrons = new HashSet<long>();
         // Placement flags each platform was bought with; read when its build completes (W50).
         private readonly Dictionary<UnitRequest, (bool AllowExtra, bool FirstOnly)> _defenseFlags =
@@ -201,6 +202,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             PlayerId home = GetDeploymentHost();
             _landing.FillDefenseThreats();
+            ShipLandingFacing facing = ShipLandingFacing.HostilesOr(rally);
             int squadronCount = 0;
             bool anyPastHoldLimit = false;
             try
@@ -222,7 +224,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     float heldSeconds = _builds.GetDeploymentBlockedSeconds(ship);
                     anyPastHoldLimit |= heldSeconds >= EnemyDeploymentRules.MAX_DEPLOYMENT_HOLD_SECONDS;
                     bool found = _landing.TryFindShipSpawnPosition(home, ship.Key, hasRally: true, defendHome: true, rally,
-                        heldSeconds, out Vector3 position, out string tier,
+                        heldSeconds, facing, out Vector3 position, out string tier,
                         out bool forced, out bool emergency);
                     if (!found)
                     {
@@ -230,8 +232,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                         continue;
                     }
 
-                    _shipSpawnPoints.ReserveDefenseLanding(ship, home, ship.Key, position);
-                    _defenseLandings.Add(ship, (position, tier, forced, emergency));
+                    _shipSpawnPoints.ReserveDefenseLanding(ship, home, ship.Key, position, facing);
+                    _defenseLandings.Add(ship, (position, tier, forced, emergency, facing));
                 }
 
                 _defenseWaveForce.Clear();
@@ -448,11 +450,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return false;
             }
 
+            // The heading the landing point's hull test used: a flank faces its enemy, a rally landing the fight or its rally.
+            // Resolved for the landing host, the player the point search tested for.
+            Quaternion rotation = _shipSpawnPoints.GetLandingRotation(rally.Home, landing.Position, landing.Facing,
+                out Vector3? faceAt);
             _recorder.ShipLanded(ship, rally, landing, heldSeconds, _dropPoint.HasValue,
-                _builds.GetSecondsSincePurchase(ship), _strongestFirst);
+                _builds.GetSecondsSincePurchase(ship), _strongestFirst, rotation, faceAt);
             _builds.ClearDeploymentBlock(ship);
             _builds.ForgetPurchase(ship);
-            Track(_shipFactory.Create(Owner, ship.Key, landing.Position), ship);
+            Track(_shipFactory.Create(Owner, ship.Key, landing.Position, rotation), ship);
             _landing.RecordLanded(landing.Position);
             return true;
         }
@@ -503,7 +509,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 _shipSpawnPoints.ReleaseDefenseLanding(ship);
                 return new EnemyShipLanding(true, reserved.Position, reserved.Tier, "rear", reserved.Forced,
-                    reserved.Emergency);
+                    reserved.Emergency, reserved.Facing);
             }
             return _landing.Choose(ship, rally, bodyOnlyCapital, heldSeconds);
         }

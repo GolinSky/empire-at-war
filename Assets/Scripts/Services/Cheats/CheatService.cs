@@ -72,6 +72,7 @@ namespace EmpireAtWar.Services.Cheats
             if (!_shipSpawnPoints.TryGetDefaultZoneSpawnPosition(
                     _owner.Id,
                     request.Key,
+                    ShipLandingFacing.Station,
                     out Vector3 spawnPosition))
             {
                 return false;

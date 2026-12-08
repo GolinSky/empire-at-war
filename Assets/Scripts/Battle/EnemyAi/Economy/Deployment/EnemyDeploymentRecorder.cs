@@ -43,8 +43,10 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <param name="sincePurchase">Battle seconds from the purchase to this landing.</param>
         /// <param name="strongestFirst">The reserve landed strongest first (after the opening), else smallest first.</param>
+        /// <param name="rotation">Landing heading; logged as yaw in degrees (0 = +Z, 90 = +X).</param>
+        /// <param name="faceAt">The point the ship faces; none for the enemy-spawn heading.</param>
         internal void ShipLanded(ShipUnitRequest ship, EnemyShipRally rally, EnemyShipLanding landing, float heldSeconds,
-            bool hasDropPoint, float sincePurchase, bool strongestFirst)
+            bool hasDropPoint, float sincePurchase, bool strongestFirst, Quaternion rotation, Vector3? faceAt)
         {
             if (landing.Emergency)
             {
@@ -58,9 +60,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                     FormattableString.Invariant(
                         $"unit={ship.Id};rally={rally.Point};spawn={landing.Position};tier={landing.Tier};heldSeconds={heldSeconds:F1}"));
             }
+            float yaw = Mathf.DeltaAngle(0f, rotation.eulerAngles.y);
+            string faceAtText = faceAt is Vector3 point
+                ? FormattableString.Invariant($"({point.x:F0} {point.z:F0})")
+                : "none";
             Record("deployment",
                 FormattableString.Invariant(
-                    $"unit={ship.Id};homeDefense={rally.DefendHome};rally={rally.Point};spawn={landing.Position};tier={landing.Tier};anchor={landing.Anchor};anchorContested={landing.AnchorContested};heldSeconds={heldSeconds:F1};plannedWave={rally.PlannedWave};drop={hasDropPoint};sincePurchase={sincePurchase:F1};order={(strongestFirst ? "strongest" : "smallest")}"));
+                    $"unit={ship.Id};homeDefense={rally.DefendHome};rally={rally.Point};spawn={landing.Position};tier={landing.Tier};anchor={landing.Anchor};anchorContested={landing.AnchorContested};heldSeconds={heldSeconds:F1};plannedWave={rally.PlannedWave};drop={hasDropPoint};sincePurchase={sincePurchase:F1};order={(strongestFirst ? "strongest" : "smallest")};facing={yaw:F0};faceAt={faceAtText}"));
         }
 
         /// <summary>A unit that fits the free live capacity waits: the capacity is kept for a stronger held ship.</summary>

@@ -56,16 +56,32 @@ namespace EmpireAtWar.Battle.Economy
             IsOpen(owner, position) && _shipClearance.IsClear(shipType, position, rotation) &&
             _shipReachability.IsReachable(owner, shipType, position);
 
-        public bool CanLaunchStationDefenseShip(PlayerId owner, ShipType shipType, Vector3 position)
+        public bool CanLaunchStationDefenseShip(PlayerId owner, ShipType shipType, Vector3 position) =>
+            IsOpenForStationDefense(owner, position) && _shipClearance.IsClear(owner, shipType, position) &&
+            _shipReachability.IsReachable(owner, shipType, position);
+
+        public bool CanLaunchStationDefenseShip(PlayerId owner, ShipType shipType, Vector3 position,
+            Quaternion rotation) =>
+            IsOpenForStationDefense(owner, position) && _shipClearance.IsClear(shipType, position, rotation) &&
+            _shipReachability.IsReachable(owner, shipType, position);
+
+        private bool IsOpenForStationDefense(PlayerId owner, Vector3 position)
         {
-            if (!IsVisibleAndInBounds(owner, position)) return false;
+            if (!IsVisibleAndInBounds(owner, position))
+            {
+                return false;
+            }
 
             var blockers = _areas.Get(BattleAreaLayer.SpawnBlock);
             for (int i = 0; i < blockers.Count; i++)
-                if (blockers[i].Owner.IsNone && blockers[i].Contains(position, 0f)) return false;
+            {
+                if (blockers[i].Owner.IsNone && blockers[i].Contains(position, 0f))
+                {
+                    return false;
+                }
+            }
 
-            return _shipClearance.IsClear(owner, shipType, position) &&
-                   _shipReachability.IsReachable(owner, shipType, position);
+            return true;
         }
 
         public bool IsOpenForStructure(PlayerId owner, Vector3 position) =>

@@ -71,12 +71,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             if (rally.AllyDefenseLanding && TryFlankWave(rally.Home, ship, rally.Point, out Vector3 flank))
             {
-                return EnemyShipLanding.At(flank, "F", "flank");
+                return EnemyShipLanding.At(flank, "F", "flank", FlankFacing);
             }
             if ((rally.HasRally || bodyOnlyCapital) && !rally.DefendHome &&
-                TryForwardSpawn(rally.Home, ship, rally.Point, rally.PlannedWave, out Vector3 forward, out string anchor))
+                TryForwardSpawn(rally.Home, ship, rally.Point, rally.PlannedWave, GetRallyFacing(rally),
+                    out Vector3 forward, out string anchor, out ShipLandingFacing forwardFacing))
             {
-                return EnemyShipLanding.At(forward, "F", anchor);
+                return EnemyShipLanding.At(forward, "F", anchor, forwardFacing);
             }
             if (bodyOnlyCapital)
             {
@@ -85,6 +86,19 @@ namespace EmpireAtWar.Battle.EnemyAi
             return FindRelayOrHomeLanding(ship, rally, heldSeconds);
         }
 
+        /// <summary>
+        /// A rally or planned-wave landing (a home or ally defense included) faces the visible hostile ships near its
+        /// point, else its rally point; a reinforcement drop and a landing with no rally take the shared landing rule
+        /// (the threat beside the point, else the enemy spawn).
+        /// </summary>
+        private static ShipLandingFacing GetRallyFacing(EnemyShipRally rally) =>
+            rally.HasRally && !rally.HasDropPoint
+                ? ShipLandingFacing.HostilesOr(rally.Point)
+                : ShipLandingFacing.LandingRule;
+
+        /// <summary>A flank landing faces the enemy it flanks.</summary>
+        private ShipLandingFacing FlankFacing => ShipLandingFacing.Toward(_flankEnemyCenter);
+
         public bool TryFindShipSpawnPosition(
             PlayerId home,
             ShipType shipType,
@@ -92,6 +106,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool defendHome,
             Vector3 rally,
             float heldSeconds,
+            ShipLandingFacing facing,
             out Vector3 position,
             out string tier,
             out bool forced,
@@ -107,7 +122,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 tier = "D";
                 forced = true;
                 emergency = true;
-                if (TryTierDSpawn(home, shipType, out position))
+                if (TryTierDSpawn(home, shipType, facing, out position))
                 {
                     return true;
                 }
@@ -122,13 +137,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 bool backLine = IsBackLine(shipType);
                 if (!backLine && _shipSpawnPoints.TryGetFrontDefenseSpawnPosition(home, shipType, anchor,
-                        _defenseDeploymentThreats, out position))
+                        _defenseDeploymentThreats, facing, out position))
                 {
                     tier = "A-front";
                     return true;
                 }
                 if (backLine && _shipSpawnPoints.TryGetRepairCoverSpawnPosition(home, shipType, anchor,
-                        _defenseDeploymentThreats, out position))
+                        _defenseDeploymentThreats, facing, out position))
                 {
                     tier = "A-repair";
                     return true;
@@ -136,10 +151,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             bool found = useRearAnchor
                 ? _shipSpawnPoints.TryGetRearSpawnPosition(home, shipType, anchor, _defenseDeploymentThreats,
-                    requireThreatSafety: true, out position)
+                    requireThreatSafety: true, facing, out position)
                 : hasRally
-                    ? _shipSpawnPoints.TryGetSpawnPositionNear(home, shipType, rally, out position)
-                    : TryTierDSpawn(home, shipType, out position);
+                    ? _shipSpawnPoints.TryGetSpawnPositionNear(home, shipType, rally, facing, out position)
+                    : TryTierDSpawn(home, shipType, facing, out position);
             if (found)
             {
                 return true;
@@ -149,7 +164,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 tier = "B";
                 if (_shipSpawnPoints.TryGetRearSpawnPosition(home, shipType, anchor, _defenseDeploymentThreats,
-                        requireThreatSafety: false, out position))
+                        requireThreatSafety: false, facing, out position))
                 {
                     return true;
                 }
@@ -161,9 +176,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 forced = true;
                 found = useRearAnchor
                     ? _shipSpawnPoints.TryGetWideDefenseSpawnPosition(home, shipType, anchor,
-                        _defenseDeploymentThreats, out position)
-                    : hasRally && _shipSpawnPoints.TryGetSpawnPositionNear(home, shipType, rally, out position) ||
-                      TryTierDSpawn(home, shipType, out position);
+                        _defenseDeploymentThreats, facing, out position)
+                    : hasRally && _shipSpawnPoints.TryGetSpawnPositionNear(home, shipType, rally, facing,
+                          out position) ||
+                      TryTierDSpawn(home, shipType, facing, out position);
                 if (found)
                 {
                     return true;
@@ -174,7 +190,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 tier = "D";
                 forced = true;
-                if (TryTierDSpawn(home, shipType, out position))
+                if (TryTierDSpawn(home, shipType, facing, out position))
                 {
                     return true;
                 }
@@ -193,21 +209,24 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             bool contested = rally.HasRally && !rally.DefendHome && !_aiState.IsCapitalRallySafe(rally.Point);
             bool capitalHome = contested && IsAssaultCapital(ship);
+            ShipLandingFacing facing = GetRallyFacing(rally);
             bool found = TryFindShipSpawnPosition(rally.Home, ship.Key, rally.HasRally && !capitalHome,
-                rally.DefendHome, rally.Point, heldSeconds, out Vector3 position, out string tier, out bool forced,
-                out bool emergency);
+                rally.DefendHome, rally.Point, heldSeconds, facing, out Vector3 position, out string tier,
+                out bool forced, out bool emergency);
             string anchor = rally.DefendHome ? "rear" : capitalHome ? "homeCapital" : "relayOrStation";
-            return new EnemyShipLanding(found, position, tier, anchor, forced, emergency, contested);
+            return new EnemyShipLanding(found, position, tier, anchor, forced, emergency, facing, contested);
         }
 
         private bool TryForwardSpawn(PlayerId home, ShipUnitRequest ship, Vector3 task, bool plannedWave,
-            out Vector3 position, out string anchor)
+            ShipLandingFacing rallyFacing, out Vector3 position, out string anchor, out ShipLandingFacing facing)
         {
             position = default;
             anchor = "none";
+            facing = rallyFacing;
             if (!plannedWave && TryFlankWave(home, ship, task, out position))
             {
                 anchor = "flank";
+                facing = FlankFacing;
                 return true;
             }
             Vector3 awayFrom;
@@ -226,7 +245,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             bool found = _shipSpawnPoints.TryGetSpawnPositionNearUnits(home, ship.Key, _anchorPositions, awayFrom,
-                out position, out ForwardSpawnAttempt attempt);
+                rallyFacing, out position, out ForwardSpawnAttempt attempt);
             if (found)
             {
                 anchor = _anchors[attempt.UnitIndex].Kind;
@@ -251,7 +270,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _anchorPositions.Clear();
                 _anchorPositions.Add(first);
                 found = _shipSpawnPoints.TryGetSpawnPositionNearUnits(home, ship.Key, _anchorPositions,
-                    _flankEnemyCenter, out position, out _);
+                    _flankEnemyCenter, FlankFacing, out position, out _);
             }
             else
             {
@@ -267,7 +286,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     return false;
                 }
                 found = _shipSpawnPoints.TryGetFlankSpawnPosition(home, ship.Key, _flankFighters, _flankEnemyCenter,
-                    out position);
+                    FlankFacing, out position);
                 if (found)
                 {
                     _flankWavePoint = position;
@@ -285,9 +304,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsBackLine(ShipType shipType) =>
             (_profiles.Get(UnitTypeId.Ship(shipType)).Roles & BACK_LINE_ROLES) != 0;
 
-        private bool TryTierDSpawn(PlayerId home, ShipType shipType, out Vector3 position) =>
-            _shipSpawnPoints.TryGetStationSpawnPosition(home, shipType, out position) ||
-            _shipSpawnPoints.TryGetDefaultZoneSpawnPosition(home, shipType, out position) ||
-            _shipSpawnPoints.TryGetRandomSpawnPosition(home, shipType, out position);
+        private bool TryTierDSpawn(PlayerId home, ShipType shipType, ShipLandingFacing facing, out Vector3 position) =>
+            _shipSpawnPoints.TryGetStationSpawnPosition(home, shipType, facing, out position) ||
+            _shipSpawnPoints.TryGetDefaultZoneSpawnPosition(home, shipType, facing, out position) ||
+            _shipSpawnPoints.TryGetRandomSpawnPosition(home, shipType, facing, out position);
     }
 }

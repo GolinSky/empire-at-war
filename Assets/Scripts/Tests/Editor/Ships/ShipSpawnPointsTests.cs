@@ -52,7 +52,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipSpawnPoints spawnPoints = CreateSpawnPoints(TestPlayers.Ally, new OpenEverywhere());
 
             Assert.That(spawnPoints.TryGetRandomSpawnPosition(
-                TestPlayers.Human, ShipType.Arquitens, out Vector3 position), Is.True);
+                TestPlayers.Human, ShipType.Arquitens, ShipLandingFacing.Station, out Vector3 position), Is.True);
             Assert.That(PlanarDistance(position, RELAY), Is.LessThanOrEqualTo(_data.RelaySpawnBlockRadius));
         }
 
@@ -63,7 +63,7 @@ namespace EmpireAtWar.Tests.Editor
                 new OpenNear(HOME, _data.HomeAreaRadius));
 
             Assert.That(spawnPoints.TryGetRandomSpawnPosition(
-                TestPlayers.Human, ShipType.Arquitens, out Vector3 position), Is.True);
+                TestPlayers.Human, ShipType.Arquitens, ShipLandingFacing.Station, out Vector3 position), Is.True);
             Assert.That(PlanarDistance(position, HOME), Is.LessThanOrEqualTo(_data.HomeAreaRadius));
         }
 
@@ -73,7 +73,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipSpawnPoints spawnPoints = CreateSpawnPoints(TestPlayers.Enemy, new OpenEverywhere());
 
             Assert.That(spawnPoints.TryGetRandomSpawnPosition(
-                TestPlayers.Human, ShipType.Arquitens, out Vector3 position), Is.True);
+                TestPlayers.Human, ShipType.Arquitens, ShipLandingFacing.Station, out Vector3 position), Is.True);
             Assert.That(PlanarDistance(position, HOME), Is.LessThanOrEqualTo(_data.HomeAreaRadius));
         }
 
@@ -83,7 +83,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipSpawnPoints spawnPoints = CreateSpawnPoints(TestPlayers.Human, new OpenNear(Vector3.zero, 1f));
 
             Assert.That(spawnPoints.TryGetRandomSpawnPosition(
-                TestPlayers.Human, ShipType.Arquitens, out _), Is.False);
+                TestPlayers.Human, ShipType.Arquitens, ShipLandingFacing.Station, out _), Is.False);
         }
 
         [Test]
@@ -91,7 +91,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             ShipSpawnPoints spawnPoints = CreateSpawnPoints(TestPlayers.Ally, new OpenEverywhere());
             Assert.That(spawnPoints.TryGetSpawnPositionNear(TestPlayers.Human, ShipType.Arquitens,
-                HOME, out Vector3 position), Is.True);
+                HOME, ShipLandingFacing.Station, out Vector3 position), Is.True);
             Assert.That(PlanarDistance(position, HOME), Is.LessThanOrEqualTo(_data.HomeAreaRadius));
         }
 
@@ -100,7 +100,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             ShipSpawnPoints spawnPoints = CreateSpawnPoints(TestPlayers.Ally, new OpenEverywhere());
             Assert.That(spawnPoints.TryGetSpawnPositionNear(TestPlayers.Human, ShipType.Arquitens,
-                RELAY, out Vector3 position), Is.True);
+                RELAY, ShipLandingFacing.Station, out Vector3 position), Is.True);
             Assert.That(PlanarDistance(position, RELAY), Is.LessThanOrEqualTo(_data.RelaySpawnBlockRadius));
         }
 
@@ -120,12 +120,12 @@ namespace EmpireAtWar.Tests.Editor
             entities.AddEntity(station);
             ShipSpawnPoints spawnPoints = CreateSpawnPoints(TestPlayers.Ally, new OpenEverywhere(), entities);
             Assert.That(spawnPoints.TryGetSpawnPositionNear(TestPlayers.Human, ShipType.Arquitens,
-                stationPosition, out Vector3 nearStation), Is.True);
+                stationPosition, ShipLandingFacing.Station, out Vector3 nearStation), Is.True);
             Assert.That(PlanarDistance(nearStation, stationPosition), Is.LessThanOrEqualTo(_data.HomeAreaRadius));
 
             health.IsDestroyed = true;
             Assert.That(spawnPoints.TryGetSpawnPositionNear(TestPlayers.Human, ShipType.Arquitens,
-                stationPosition, out Vector3 awayFromStation), Is.True);
+                stationPosition, ShipLandingFacing.Station, out Vector3 awayFromStation), Is.True);
             Assert.That(PlanarDistance(awayFromStation, stationPosition), Is.GreaterThan(_data.HomeAreaRadius));
         }
 
@@ -134,7 +134,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             ShipSpawnPoints spawnPoints = CreateSpawnPoints(TestPlayers.Ally, new OpenNear(HOME, _data.HomeAreaRadius));
             Assert.That(spawnPoints.TryGetSpawnPositionNear(TestPlayers.Human, ShipType.Arquitens,
-                RELAY, out Vector3 position), Is.True);
+                RELAY, ShipLandingFacing.Station, out Vector3 position), Is.True);
             Assert.That(PlanarDistance(position, HOME), Is.LessThanOrEqualTo(_data.HomeAreaRadius));
         }
 
@@ -144,7 +144,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipSpawnPoints spawnPoints = CreateSpawnPoints(TestPlayers.Human, new OpenEverywhere());
 
             Assert.That(spawnPoints.TryGetDefaultZoneSpawnPosition(
-                TestPlayers.SecondEnemy, ShipType.Arquitens, out _), Is.False);
+                TestPlayers.SecondEnemy, ShipType.Arquitens, ShipLandingFacing.Station, out _), Is.False);
         }
 
         [Test]
@@ -156,7 +156,7 @@ namespace EmpireAtWar.Tests.Editor
             threats.Add(HOME.x + _data.HomeAreaRadius * 0.5f, HOME.z, _data.HomeAreaRadius * 1.25f);
 
             Assert.That(spawnPoints.TryGetRearSpawnPosition(TestPlayers.Human, ShipType.Arquitens,
-                HOME, threats, requireThreatSafety: true, out Vector3 position), Is.True);
+                HOME, threats, requireThreatSafety: true, ShipLandingFacing.Station, out Vector3 position), Is.True);
             float distance = PlanarDistance(position, HOME);
             Assert.That(distance, Is.GreaterThan(_data.HomeAreaRadius));
             Assert.That(distance, Is.LessThanOrEqualTo(_data.HomeAreaRadius * 3f + 0.01f));
@@ -195,7 +195,7 @@ namespace EmpireAtWar.Tests.Editor
                 obstacles: System.Array.Empty<MapObstacle>(),
                 stationObstacles: System.Array.Empty<StationObstacle>()));
             return new ShipSpawnPoints(system, system, rule, _roster, _data, entities ?? new EntityLocator(), null,
-                new BattleClock(new SkirmishStateModel()));
+                new BattleClock(new SkirmishStateModel()), new CenteredSpawnFacing());
         }
 
         private static MapLayout CreateLayout(params ZoneSpot[] zones)
@@ -269,6 +269,9 @@ namespace EmpireAtWar.Tests.Editor
             public bool CanLaunchStationDefenseShip(PlayerId owner, ShipType shipType, Vector3 position) =>
                 CanSpawnShip(owner, shipType, position);
 
+            public bool CanLaunchStationDefenseShip(PlayerId owner, ShipType shipType, Vector3 position,
+                Quaternion rotation) => CanSpawnShip(owner, shipType, position);
+
             public bool IsOpenForStructure(PlayerId owner, Vector3 position) => true;
 
             public bool CanSpawnStructure(PlayerId owner, Vector3 position) => true;
@@ -295,6 +298,9 @@ namespace EmpireAtWar.Tests.Editor
             public bool CanLaunchStationDefenseShip(PlayerId owner, ShipType shipType, Vector3 position) =>
                 CanSpawnShip(owner, shipType, position);
 
+            public bool CanLaunchStationDefenseShip(PlayerId owner, ShipType shipType, Vector3 position,
+                Quaternion rotation) => CanSpawnShip(owner, shipType, position);
+
             public bool IsOpenForStructure(PlayerId owner, Vector3 position) => IsOpen(owner, position);
 
             public bool CanSpawnStructure(PlayerId owner, Vector3 position) => IsOpen(owner, position);
@@ -316,6 +322,8 @@ namespace EmpireAtWar.Tests.Editor
             public bool CanSpawnShip(PlayerId owner, ShipType shipType, Vector3 position, Quaternion rotation) =>
                 IsOpen(owner, position);
             public bool CanLaunchStationDefenseShip(PlayerId owner, ShipType shipType, Vector3 position) => IsOpen(owner, position);
+            public bool CanLaunchStationDefenseShip(PlayerId owner, ShipType shipType, Vector3 position,
+                Quaternion rotation) => IsOpen(owner, position);
             public bool IsOpenForStructure(PlayerId owner, Vector3 position) => IsOpen(owner, position);
             public bool CanSpawnStructure(PlayerId owner, Vector3 position) => IsOpen(owner, position);
         }
