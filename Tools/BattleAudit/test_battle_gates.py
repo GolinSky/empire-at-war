@@ -192,6 +192,14 @@ class EngageThenLoseTests(unittest.TestCase):
         rows.append(ai(100, "localRating", "group=1; event=start; raw=0.8; own=4/4000"))
         self.assertEqual(battle_gates.engage_then_lose(rows, "Player1"), "0/0 pulled back PASS")
 
+    # 162443: zone groups "started" a fight at 44.9 and 100 against 1-2 hostile units worth 0.
+    def test_fight_started_with_no_real_hostile_is_not_an_event(self):
+        rows = [row for row in self.fight(False) if "event=start" not in row["reason"]]
+        rows.append(ai(100, "localRating", "group=1; event=start; raw=44.894; own=2/1250; hostile=1/0"))
+        self.assertEqual(battle_gates.engage_then_lose(rows, "Player1"), "0/0 pulled back PASS")
+        rows[-1] = ai(100, "localRating", "group=1; event=start; raw=14.5; own=2/1250; hostile=1/0")
+        self.assertEqual(battle_gates.engage_then_lose(rows, "Player1"), "0/1 pulled back FAIL")
+
 
 class LossesTests(unittest.TestCase):
     def test_losses_by_state_and_answer_with_unattributed_rest(self):

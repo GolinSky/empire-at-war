@@ -28,6 +28,10 @@ ARMADA_SWITCH_MAX = 1.0        # per AI-minute
 DEFENSE_MIN_SECONDS = 30.0     # shorter zone-under-attack episodes need no reinforcement
 LOSING_FIGHT_DROP = 2.0        # EnemyStrategicDecisionModel.LOSING_FIGHT_DROP: start raw / this = losing line
 PULL_BACK_SECONDS = 30.0       # a pull-back (or the fight's end) within this long after the drop counts
+# A fight that starts rated this high had no real hostile in it: the rows carry no "hostile present" fact, so the
+# start rating is the signal (162443: zone groups started at 44.9 and 100 against 1-2 hostile units worth 0; real
+# fights started at 1-14.5).
+NO_HOSTILE_START_RAW = 20.0
 RETREAT_STATE = "RetreatValue"
 DEFEND_STATE = "DefendBase"
 
@@ -211,7 +215,8 @@ def engage_then_lose(ai_rows, player):
     Fights that started at raw >= 1 and whose rating then fell to the AI's losing-fight line (raw <= start / 2 and
     raw < 1), outside a station defense (no retreat there by design). PASS when each one pulled back
     (RetreatValue) or ended within PULL_BACK_SECONDS of that drop. A long fight the group keeps winning or one
-    reinforced back above the line is no event.
+    reinforced back above the line is no event, nor is a fight that started with no real hostile
+    (start raw >= NO_HOSTILE_START_RAW).
     """
     if not any(row["kind"] == "localRating" for row in ai_rows):
         return NO_ROWS
@@ -224,6 +229,8 @@ def engage_then_lose(ai_rows, player):
                     if values.get("group") == group and start <= time <= end]
         start_raw = next(float(values["raw"]) for row, _, values in in_fight
                          if row["kind"] == "localRating" and values.get("event") == "start")
+        if start_raw >= NO_HOSTILE_START_RAW:
+            continue
         state, drop = None, None
         for row, time, values in in_fight:
             if row["kind"] == "stateSwitch":
