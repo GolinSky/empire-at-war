@@ -14,14 +14,15 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Evidence: [[TODOs/Bugs/En
 
 ## Decisions
 - D1 accepted (user 2026-12-09): `ViscountPrototype` is a battlecruiser → `Anchor`, `Quality`. Only `ViscountDreadnought` stays `SuperHeavy`.
-- D2 accepted: new job for special-ability ships, limited per AI. Ships: Empire `InterdictorStarDestroyer`, Rebellion `Dauntless`, Republic `HeavyDreadnought` (gets the same ability), one Separatist ship.
-  - Open D2a: which ability the Republic and Separatist ship get. Assumed **Sensor Jamming** (`DauntlessSensorJamming` 39, the ability `Dauntless` and the Interdictor share). `Interdict` (57, gravity well) needs a `GravityWellEmitter` on the prefab (`BalanceValidation`), so it is prefab work, not data.
-  - Open D2b: Separatist ship. Proposed **`Munificent`** (one job today: `Line` Cheap). Second choice `Wavecrest` (one job: `LightCarrier` Cheap). `Peleset` and `Recalcitrant` have ship data but are not in `SeparatistFaction.asset` → not buyable.
-- D3 accepted: no Cheap-grade ship pick once the station is level 4, unless a station is critical; the AI saves for Standard.
+- D2 accepted: new `Support` job for special-ability ships, limit 1 per AI. Ships: Empire `InterdictorStarDestroyer`, Rebellion `Dauntless`, Republic `HeavyDreadnought`, Separatist `Munificent`.
+  - User 2026-12-09: only the Interdictor has Support as its one job. `Dauntless`, `HeavyDreadnought` and `Munificent` **keep their current jobs** ("others are important - anchors") and gain a Support entry.
+  - D2a accepted: `HeavyDreadnought` and `Munificent` get **Sensor Jamming** (`DauntlessSensorJamming` 39). Data only. No gravity well (`Interdict` 57 needs a `GravityWellEmitter` on the prefab).
+  - D2b accepted: Separatist ship = `Munificent`; it stays `Line` Cheap. (`Peleset` and `Recalcitrant` are not in `SeparatistFaction.asset` → not buyable.)
+- D3 changed (user 2026-12-09: "more advanced but simple logic - calc current money + income + your fix"): no fixed level gate. The grade follows **money + income**: Cheap only when no better grade is reachable within a wait; the wait is longer from station level 4. Station critical → money only.
 - D4 accepted: money saved for a planned ship is protected from other purchases.
 - D5 accepted: verify and fix the assault fight reset.
-- Proposed D6 (needs user yes): cap the critical window, see Step 6.
-- Proposed D7 (needs user yes): fleet emergency only from the main force, with a hold, see Step 4b.
+- D6 accepted: critical only when the station dies within 180 s, see Step 6.
+- D7 accepted: fleet emergency only from the main force, with a 30 s hold, see Step 4b.
 - Not in scope: ally defense holding a lost fight (user decision 2026-12-04 stands). `Praetor` stays `SuperHeavy` until the user says otherwise.
 
 ## Verified Facts (source, 2026-12-09)
@@ -43,6 +44,10 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Evidence: [[TODOs/Bugs/En
 - `EnemyFleetPlanPicker.TrySelectPlanUnit` spend limit: station pressure → money; `buyNow` or urgent → money + 30 s income; else the wave budget.
 - Jobs with no Quality or Standard entry: Separatist `Artillery` (`Lupus` Cheap only).
 - Roster label artifact: a unit with two jobs shows its first own entry (`FleetJobExtensions`), e.g. `Gladiator` reads `CapitalCarrier:C` when bought as `Artillery:S`.
+- `162443`, both Empire AIs, 34 Cheap plan purchases (`Procursator`, `QuasarFire`, `ImperialVenator`, `Gladiator`) matched to their `fleetPlan` row:
+  - 23 with `spend` = money: station pressure, so only the bank counted. Example minute 16.9: money 2,238, budget 83,382 → income ≈ 676/s (budget − money over 120 s). A Standard ship was seconds away; the AI bought a 2,000 `QuasarFire` every few seconds instead.
+  - 10 with `spend` = budget at minutes 5–8, tier Medium. Likely, not verified: the better grades were still locked by station level.
+  - 1 with the short limit (money + 30 s income).
 
 ### Station critical
 - `EnemyStationPressureTracker.IsStationCritical` = `HasPressure` and time-to-loss < 2 × arrival of the quickest affordable defender (120 s when none is known).
@@ -78,25 +83,35 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 - [ ] `FleetJobsData.Doctrine`: `support` weight, default 1.
 - [ ] `EnemyFleetPlanModel`: Support is a flat job: target = template count (not × wave), not in `GetBill`, does not hold the wave, fill limit = target (no `JOB_FILL_LIMIT` 1.5×). Put the "flat job" rule in one place (`FleetJobExtensions`), not as a second `job == SuperHeavy` branch.
 - [ ] Count owned = alive + queued + waiting reserve (same count the other jobs use).
-- [ ] Job data: Empire `217` Support Quality. Rebellion `310` Support Quality, remove its `Anchor` and `Line` rows. Republic `5` Support Quality, remove its `Anchor` Cheap row. Separatist ship per D2b, remove its old row.
-- [ ] Ability data per D2a: add the ability to `HeavyDreadnoughtShipData` and the Separatist ship data through Unity API. Update `ShipAbilitySymmetryTests`, `BalanceInventoryTests` and tooltips as they require.
+- [ ] Job data, added rows only (no row removed):
+  - Empire `217` Support Quality (its only job).
+  - Rebellion `310` Support Quality; keeps `Anchor` LastResort and `Line` Standard.
+  - Republic `5` Support Quality; keeps `Anchor` Cheap.
+  - Separatist `102` Support Quality; keeps `Line` Cheap.
+- [ ] Ability data: add `DauntlessSensorJamming` (39) to `HeavyDreadnoughtShipData` and `MunificentShipData` through Unity API. Update `ShipAbilitySymmetryTests`, `BalanceInventoryTests`, tooltips and ability icons as they require.
 - [ ] Fallback path already asks the job limit (`IsJobFull`, commit `6af4667cd`) → check it covers Support.
 - [ ] `fleet_report.py`: Support column.
+- Rule: an owned ship counts in every job it has an own grade in → a `Dauntless` bought for `Line` fills Support; no second one is bought for Support.
+- Edge: a full Support job must not block these ships in their other job. A unit is over the limit only when **all** its jobs are full; test with `Dauntless` (Support full, `Line` open → bought).
+- Edge: `CountSharedSlots` gives a two-job unit's spare slot to a firepower job → flat jobs are left out, so Support adds no `Anchor` or `Line` slot.
 - Edge: station critical keeps its exemption from job limits.
-- Edge: Poor tier has target 0 → no Support ship; confirm the fallback does not buy one either.
-- Done when: every roster row shows ≤ 1 Support ship per AI; Interdictor purchases ≤ losses + 1.
+- Edge: Poor tier has target 0 → no Interdictor; confirm the fallback does not buy one either.
+- Done when: every roster row shows ≤ 1 Interdictor (alive + queued) per Empire AI; the other factions hold ≥ 1 jammer from Medium tier on; their `Anchor` and `Line` purchases of those ships still happen.
 
-### Step 3 — No Cheap grade after level 4
-- [ ] `FleetTemplatesData`: `cheapGradeMaxStationLevel` = 3 (one owner for the number).
-- [ ] `EnemyFleetPlanModel.TryGetBestEntry`: above that level skip `Cheap` for ship jobs when the job has an unlocked Quality or Standard entry. Wing jobs unchanged.
-- [ ] Fallback and counter picks (`EnemyShipPicker`) ask the same plan-model rule; no second copy.
-- [ ] Exception: station critical.
-- [ ] Unaffordable Standard → the pick is kept and saved for (`FleetPlanSaving`), also when urgent.
-- [ ] Telemetry: `cheapGradeSkipped` with job, unit wanted, money.
+### Step 3 — Grade follows money + income
+- Rule: `gradeReach` = money + income per second × `standardWaitSeconds`. A ship job takes the best grade whose price ≤ `gradeReach`. Cheap only when no unlocked Quality or Standard entry of the job is within `gradeReach`.
+- [ ] `FleetTemplatesData` (one owner for the numbers): `standardWaitSeconds` = 30; `standardWaitSecondsLate` = 90 from `lateStationLevel` = 4.
+- [ ] `EnemyFleetPlanModel.TryGetBestEntry` takes `gradeReach` beside `spendLimit`: Quality and Standard are tested against the larger of the two, Cheap against `spendLimit` and only after the better grades failed `gradeReach`. Wing jobs unchanged.
+- [ ] `EnemyFleetPlanPicker.TrySelectPlanUnit` computes `gradeReach` from `IEconomyModelObserver` money and the income rate it already reads. Station critical → `gradeReach` = money (today's behaviour).
+- [ ] A pick above the bank is kept and saved for (`FleetPlanSaving`), also under station pressure and when urgent. The wait is at most `standardWaitSeconds` by construction.
+- [ ] Fallback and counter picks (`EnemyShipPicker`) ask the same plan-model rule for a unit whose own grade is Cheap; no second copy.
+- [ ] Telemetry: `gradeReach` on the `fleetPlan` row; `cheapGradeSkipped` with job, unit wanted, price, money, income.
 - [ ] `fleet_report.py`: a unit with several jobs is labelled by its best own grade.
-- Edge: Poor tier opens LastResort. If LastResort picks replace the Cheap ones in the check battle, close tier-opened LastResort above the level too (separate commit).
+- Worked example (`162443`, minute 16.9): money 2,238, income ≈ 676/s → reach 22,518 at 30 s, 63,078 at 90 s → Standard and Quality in reach → the AI waits seconds, no `QuasarFire`.
+- Edge: low income (50/s, bank 1,000) → reach 2,500 early, 5,500 late → Cheap stays allowed; a poor AI still gets bodies.
+- Edge: Poor tier opens LastResort. If LastResort picks replace the Cheap ones in the check battle, apply the same reach rule to tier-opened LastResort (separate commit).
 - Edge: Separatist `Artillery` keeps `Lupus` (no other entry).
-- Done when: 0 Cheap-grade ship purchases after level 4 with `critical=False`, except jobs with only Cheap entries.
+- Done when: no Cheap-grade ship purchase with `critical=False` while a better unlocked entry of that job was within `gradeReach`.
 
 ### Step 4 — Saved money is a floor
 - [ ] One rule in `EnemyPurchaseRules` (or the plan picker): a purchase outside the kept pick is allowed only when money − price ≥ `SavedPickPrice`.
@@ -106,7 +121,7 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 - Edge: income research and mining stay allowed (they shorten the wait) → confirm with the user if the check battle shows long stalls.
 - Done when: no purchase row with `path` ≠ plan while a kept pick exists and money − price < saved price, outside the exceptions.
 
-### Step 4b — Fleet emergency scope (proposed, D7)
+### Step 4b — Fleet emergency scope (D7)
 - Without it Step 4 is partial: emergency turns the plan off and the fallback spends the saved money.
 - [ ] `TryGetFleetEmergency`: main force only; 30 s hold before it turns on and before it turns off.
 - [ ] Emergency keeps a kept pick the money reaches within 30 s of income.
@@ -118,7 +133,7 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 - [ ] `battle_gates.py`: engage-then-lose skips a fight whose start had no hostile (2 false alarms in `162443`).
 - Done when: the test passes; `162443`-style assault at 0.46 shows a retreat row within 30 s in the check battle.
 
-### Step 6 — Critical window cap (proposed, D6)
+### Step 6 — Critical window cap (D6)
 - [ ] `EnemyStationPressureTracker`: critical = pressure and time-to-loss < min(2 × arrival, `CRITICAL_MAX_SECONDS` 180).
 - [ ] Telemetry on every critical row: time-to-loss, arrival, `DefenseAdvantage`.
 - [ ] Verify what the AI buys on a critical-wait tick; record the answer here.
@@ -132,17 +147,18 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 ## Run Order
 1. Run A: Step 1 (data) + Step 2.
 2. Run B: Step 3.
-3. Run C: Step 4 (+ 4b if accepted).
-4. Run D: Step 5 (+ Step 6 if accepted).
+3. Run C: Step 4 + Step 4b.
+4. Run D: Step 5 + Step 6.
 5. Run E: Step 7.
 
 ## Files
 - `Assets/Settings/Data/AI/FleetJobs/{Empire,Rebellion,Republic,Separatist}FleetJobs.asset`, `Assets/Settings/Data/AI/FleetTemplatesData.asset`
-- `Assets/Settings/Data/Ship/Republic/HeavyDreadnoughtShipData.asset`, Separatist ship data per D2b
+- `Assets/Settings/Data/Ship/Republic/HeavyDreadnoughtShipData.asset`, `Assets/Settings/Data/Ship/Separatist/MunificentShipData.asset`
 - `Battle/EnemyAi/Economy/FleetPlan/{FleetJob,FleetJobExtensions,FleetJobsData,FleetTemplatesData,EnemyFleetPlanModel,EnemyFleetPlanPicker}.cs`
 - `Battle/EnemyAi/Economy/{EnemyShipPicker,EnemyProductionStrategy}.cs`, `Economy/Purchases/EnemySurplusPurchase.cs`
 - `Battle/EnemyAi/Group/EnemyShipTaskGroup.cs`, `Battle/EnemyAi/Sensing/{EnemyLocalFightBuilder,EnemyStationPressureTracker}.cs`
 - `Tools/BattleAudit/{fleet_report,battle_gates}.py`
 
 ## TODO
-- [ ] User: D2a ability, D2b Separatist ship, D6, D7.
+- [x] User 2026-12-09: D2a Sensor Jamming, D2b `Munificent`, D6 and D7 accepted; D3 changed to the money + income rule.
+- [ ] User: confirm the wait values (30 s, 90 s from level 4) after the check battle.

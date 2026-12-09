@@ -60,7 +60,7 @@
 
 ### Bugs
 
-- [ ] **Enemy AI: Support job for special-ability ships, no Cheap grade after level 4, saved money protected, assault reset (user 2026-12-09)** → [[TODOs/Bugs/Enemy_AI_Support_Job_Cheap_Grade_Saving_And_Assault_Reset|Enemy AI Support Job, Cheap Grade, Saved Money, Assault Reset]] — 2026-12-09: plan only. Open: which ability the Republic and Separatist ship get, the Separatist ship, critical window cap, emergency scope.
+- [ ] **Enemy AI: Support job for special-ability ships, grade follows money + income, saved money protected, assault reset (user 2026-12-09)** → [[TODOs/Bugs/Enemy_AI_Support_Job_Cheap_Grade_Saving_And_Assault_Reset|Enemy AI Support Job, Cheap Grade, Saved Money, Assault Reset]] — 2026-12-09: plan only, all decisions accepted (Sensor Jamming on the Republic heavy cruiser and Munificent, both keep their jobs; critical cap 180 s; emergency from the main force with a 30 s hold). Not started.
 - [ ] **Enemy AI: weak ships in mid game, spawn facing, stuck platforms (battle review 2026-12-08)** → [[TODOs/Bugs/Enemy_AI_Fleet_Quality_Spawn_Facing_And_Platforms|Enemy AI Fleet Quality, Spawn Facing and Platform Placement]]; rules [[Rules/ENEMY_AI_CHANGE_RULES]]
   - 2026-12-08: logs read (build-exe battle `103424`, `015149`). Unit cap full of early cheap ships from minute 10; reserve lands smallest hull first; all AI spawns face station → map center; paid platforms retry every 5 s with no refund.
   - Next: user decides D1–D5 (SuperHeavy count, Medium template, landing order, fallback pick, platform refund). 7 steps, none started.
