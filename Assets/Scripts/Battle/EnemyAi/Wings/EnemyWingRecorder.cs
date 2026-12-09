@@ -225,6 +225,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "patrolWing",
                 $"wing={wing.EntityId};action=assigned;source={source}");
 
+        /// <summary>P5: a hero wing's duty or target changed (<see cref="EnemyHeroWingDuty"/>).</summary>
+        /// <param name="reason"><c>fight</c>, <c>fleet</c>, <c>noFleet</c> or <c>held</c> (the switch hold kept the duty).</param>
+        internal void HeroWingDuty(ISquadronFacade wing, string duty, long target, Vector3 point, string reason) =>
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "heroWingDuty", FormattableString.Invariant(
+                $"unit={wing.EntityId};duty={duty};target={target};point=({point.x:F0} {point.z:F0});reason={reason}"));
+
         internal void Pathfinder(string action, long unit, string kind, string reason, Vector3? pathfinderStaging,
             Vector3? pathfinderTask)
         {

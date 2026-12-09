@@ -469,6 +469,98 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(target, Is.EqualTo(minePosition));
         }
 
+        /// <summary>
+        /// One hero wing under a squadron commander with a patrol service and a zone scout target, no own ships and no
+        /// known hostiles.
+        /// </summary>
+        private static (EnemySquadronCommander Commander, FakeSquadron Hero, HostileIntelModel Intel, Vector3 ScoutTarget)
+            HeroWingCommander()
+        {
+            PlayerRoster roster = TestPlayers.CreateDuel();
+            PlayerSlot owner = roster.Get(TestPlayers.Enemy);
+            var locator = new EntityLocator();
+            var intel = new TeamIntelRegistry();
+            var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
+            var snapshot = new AiWorldSnapshot(locator);
+            var patrol = new EnemyPatrolService(intel, owner, null, null, Array.Empty<ICaptureSiteDirectory>(), null, null,
+                locator, null, snapshot);
+            var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(), new ZoneSource(roster),
+                locator, roster, new ForceCompositionBuilder(locator, null, snapshot), null, new ScoutPlacement(), intel,
+                owner, patrol, null, battleState, snapshot, new EnemyAiScheduler(battleState), null,
+                UnlimitedFocusFireSlots.Instance);
+            Vector3 scoutTarget = Vector3.forward * 3000f;
+            commander.SetZoneScoutTarget(scoutTarget);
+            var heroProfile = new UnitCombatProfile(ShipClass.HeroStrikecraft, 1f, 0f,
+                new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
+                new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
+            var hero = new FakeSquadron(1, TestPlayers.Enemy);
+            commander.Assignments.Squadrons.Add(hero, new CommandedSquadron(heroProfile, null));
+            return (commander, hero, intel.Get(owner.Team), scoutTarget);
+        }
+
+        // P5: with no hostile ship known a hero wing scouts: it flies the scout target a bought scout fighter gets.
+        [Test]
+        public void HeroWingDuty_ScoutsWhileNoHostileFleetIsKnown()
+        {
+            var (commander, hero, _, scoutTarget) = HeroWingCommander();
+
+            commander.HeroWingDuty.Assign(BattleClock.CurrentElapsed);
+
+            Assert.That(commander.HeroWingDuty.GetDuty(hero), Is.EqualTo(EnemyHeroWingDuty.DUTY_SCOUT));
+            Assert.That(commander.HeroWingDuty.TryGetOrder(hero, out IEntity target, out Vector3 point), Is.True);
+            Assert.That(target, Is.Null);
+            Assert.That(point, Is.EqualTo(scoutTarget));
+        }
+
+        // P5 + rule 8: a known hostile fleet turns a scouting hero wing into a striker only after the duty hold; it
+        // strikes the strongest known hostile ship there.
+        [Test]
+        public void HeroWingDuty_StrikesTheStrongestKnownShip_AfterTheDutyHold()
+        {
+            var (commander, hero, intel, _) = HeroWingCommander();
+            float start = BattleClock.CurrentElapsed;
+            commander.HeroWingDuty.Assign(start);
+            Assume.That(commander.HeroWingDuty.GetDuty(hero), Is.EqualTo(EnemyHeroWingDuty.DUTY_SCOUT));
+            var weak = new FormationPoint(1000f, 0f);
+            var strong = new FormationPoint(1200f, 0f);
+            void Report(float seenAt)
+            {
+                intel.Report(new HostileSighting(10, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human, weak, 100f, 0f,
+                    1f, seenAt));
+                intel.Report(new HostileSighting(11, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human, strong, 5000f,
+                    0f, 1f, seenAt));
+            }
+
+            Report(start + 1f);
+            commander.HeroWingDuty.Assign(start + 1f);
+            Assert.That(commander.HeroWingDuty.GetDuty(hero), Is.EqualTo(EnemyHeroWingDuty.DUTY_SCOUT),
+                "The duty hold keeps the wing scouting.");
+
+            float afterHold = start + EnemyHeroWingDuty.DUTY_HOLD_SECONDS + 1f;
+            Report(afterHold);
+            commander.HeroWingDuty.Assign(afterHold);
+            Assert.That(commander.HeroWingDuty.GetDuty(hero), Is.EqualTo(EnemyHeroWingDuty.DUTY_STRIKE));
+            Assert.That(commander.HeroWingDuty.TryGetOrder(hero, out _, out Vector3 point), Is.True);
+            Assert.That(point, Is.EqualTo(FormationConversion.ToVector(strong)));
+            Assert.That(commander.Assignments.CaptureAssignments.TryGetTarget(hero, out _), Is.False);
+        }
+
+        // P5: the duty is the hero wing's only; ordinary wings get none.
+        [Test]
+        public void HeroWingDuty_GivesOrdinaryWingsNoDuty()
+        {
+            var (commander, _, _, _) = HeroWingCommander();
+            var fighterProfile = new UnitCombatProfile(ShipClass.Fighter, 1f, 0f, new float[ForceComposition.ClassSlots],
+                new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
+            var fighter = new FakeSquadron(2, TestPlayers.Enemy);
+            commander.Assignments.Squadrons.Add(fighter, new CommandedSquadron(fighterProfile, null));
+
+            commander.HeroWingDuty.Assign(BattleClock.CurrentElapsed);
+
+            Assert.That(commander.HeroWingDuty.GetDuty(fighter), Is.Null);
+            Assert.That(commander.HeroWingDuty.TryGetOrder(fighter, out _, out _), Is.False);
+        }
+
         [TestCase(true, true, 3, 1)]
         [TestCase(false, true, 0, 0)]
         [TestCase(false, false, 2, 2)]

@@ -563,7 +563,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             return true;
         }
 
-        private bool TryGetScoutTarget(ISquadronFacade scout, out Vector3 target)
+        /// <summary>
+        /// Where a scouting wing flies: the zone scout target, an ally's scout request, build space in the fog, then the
+        /// stalest patrol area (reserved for the wing until <see cref="ReleaseScoutTarget"/>), else the nearest hostile
+        /// station while nothing is known. Also the scout target of a hero wing (<see cref="EnemyHeroWingDuty"/>).
+        /// </summary>
+        internal bool TryGetScoutTarget(ISquadronFacade scout, out Vector3 target)
         {
             if (_assignments.ZoneScoutTarget is Vector3 zone)
             {
@@ -595,6 +600,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             target = default;
             return _intel.Sightings.Count == 0 && TryGetNearestHostileBase(out target);
         }
+
+        /// <summary>The wing stops scouting: its patrol area reservation ends.</summary>
+        internal void ReleaseScoutTarget(ISquadronFacade scout) => _patrol.Release($"squadron:{scout.EntityId}");
 
         private bool TryGetNearestHostileBase(out Vector3 position)
         {

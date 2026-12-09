@@ -56,6 +56,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyWingRaidPlanner _raidPlanner;
         private readonly EnemyWingPatrol _wingPatrol;
         private readonly EnemyWingGroupPlanner _groupPlanner;
+        private readonly EnemyHeroWingDuty _heroWingDuty;
         /// <summary>Uncontested hold spots each wing has reached since it was sent there.</summary>
         private readonly Dictionary<ISquadronFacade, Vector3> _reachedHolds = new Dictionary<ISquadronFacade, Vector3>();
 
@@ -96,6 +97,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal EnemyWingGroupPlanner GroupPlanner => _groupPlanner;
         internal EnemyWingRaidPlanner RaidPlanner => _raidPlanner;
         internal EnemyWingEscortPlanner EscortPlanner => _escortPlanner;
+        internal EnemyHeroWingDuty HeroWingDuty => _heroWingDuty;
 
         public EnemySquadronCommander(
             IReadOnlyList<IEnemyCaptureObjectiveSource> captureSources,
@@ -133,6 +135,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 structurePlacement, intel, patrol, patrolSafety, worldSnapshot);
             _groupPlanner = new EnemyWingGroupPlanner(_assignments, _raidPlanner, _wingPatrol, owner, captureSources,
                 zones, entityLocator, playerRoster, intel, worldSnapshot);
+            _heroWingDuty = new EnemyHeroWingDuty(_assignments, _raidPlanner, _wingPatrol, intel, playerRoster,
+                entityLocator, owner);
         }
 
         public void Initialize()
@@ -222,6 +226,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _raidPlanner.AssignRaiders();
             _escortPlanner.AssignEscorts();
             _groupPlanner.AssignCaptureTargets();
+            _heroWingDuty.Assign(BattleClock.CurrentElapsed);
         }
 
         /// <summary>
@@ -337,6 +342,22 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
 
                 squadron.AttackMoveTo(stationDefense.Value);
+                return;
+            }
+
+            // P5: a hero wing with a duty strikes the fight's ship (within the focus fire cap) or flies to its strike or
+            // scout point.
+            if (_heroWingDuty.TryGetOrder(squadron, out IEntity heroTarget, out Vector3 heroPoint))
+            {
+                if (heroTarget != null && _vision.IsVisible(_owner.Id, heroTarget))
+                {
+                    AttackWithinCap(squadron, heroTarget);
+                }
+                else if (!KeepsFight(squadron, heroPoint))
+                {
+                    squadron.AttackMoveTo(heroPoint);
+                }
+
                 return;
             }
 
@@ -511,6 +532,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _assignments.BomberStrikes.Remove(squadron);
             _assignments.BomberEscorts.Remove(squadron);
             _assignments.Hunts.Remove(squadron);
+            _heroWingDuty.Release(squadron);
             _reachedHolds.Remove(squadron);
             squadron.Released -= _squadrons[squadron].ReleaseHandler;
             _squadrons.Remove(squadron);
