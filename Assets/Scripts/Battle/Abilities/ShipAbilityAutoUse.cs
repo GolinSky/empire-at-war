@@ -17,5 +17,10 @@ namespace EmpireAtWar.Battle.Abilities
 
         public bool ShouldStop(IAbilityCasterFacade caster, ShipAbilityDefinition definition) =>
             definition.Settings is IShipAbilityAutoStopRule rule && rule.ShouldAutoStop(_dependencies, caster);
+
+        /// <summary>An auto-power role may pick this slot: no condition, or its condition holds now.</summary>
+        public bool AllowsAutoPower(IAbilityCasterFacade caster, ShipAbilityDefinition definition) =>
+            !(definition.Settings is IShipAbilityAutoPowerCondition condition) ||
+            condition.AllowsAutoPower(_dependencies, caster, definition);
     }
 }

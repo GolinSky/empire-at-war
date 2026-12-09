@@ -649,6 +649,8 @@ MonoBehaviour:
       type: {class: SensorJammingSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         accuracyMultiplier: 0.8
+        viewPrefab: {fileID: 4124201068517336455, guid: c4f40389f76d625448ff56b334d07cb3,
+          type: 3}
     - rid: 6801467062609510485
       type: {class: RapidDeploymentSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data: 

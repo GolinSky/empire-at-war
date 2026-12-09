@@ -168,8 +168,9 @@ namespace EmpireAtWar.Battle.Abilities
                 foreach (ShipAbilitySlot slot in caster.Slots)
                 {
                     if (slot.Definition.AutoPower != role || !slot.CanActivate ||
-                        !monitor.IsWarmedUp(now, slot.Definition.AutoUseStartDelay)) continue;
-                    target = slot.Definition.RequiresEnemyTarget ? _targets.FindTarget(caster, slot) : null;
+                        !monitor.IsWarmedUp(now, slot.Definition.AutoUseStartDelay) ||
+                        !_autoUse.AllowsAutoPower(caster, slot.Definition)) continue;
+                    target =slot.Definition.RequiresEnemyTarget ? _targets.FindTarget(caster, slot) : null;
                     if (slot.Definition.RequiresEnemyTarget && target == null) continue;
                     chosen = slot;
                     return role;

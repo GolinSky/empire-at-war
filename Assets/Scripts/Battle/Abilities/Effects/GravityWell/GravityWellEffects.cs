@@ -21,7 +21,11 @@ namespace EmpireAtWar.Battle.Abilities
         private readonly UnityEngine.Camera _camera;
         private readonly Plane[] _planes = new Plane[6];
         private readonly List<IGravityWellEmitterFacade> _emitters = new List<IGravityWellEmitterFacade>();
-        private ViewPool<GravityWellRingVfx> _pool;
+        // One pool per ring prefab (gravity well, sensor jamming): a pooled ring keeps its prefab's colors.
+        private readonly Dictionary<GravityWellRingVfx, ViewPool<GravityWellRingVfx>> _pools =
+            new Dictionary<GravityWellRingVfx, ViewPool<GravityWellRingVfx>>();
+        private readonly Dictionary<GravityWellRingVfx, ViewPool<GravityWellRingVfx>> _shown =
+            new Dictionary<GravityWellRingVfx, ViewPool<GravityWellRingVfx>>();
 
         public GravityWellEffects(IPlayerRelations relations, IMatchSession session, UnityEngine.Camera camera)
         {
@@ -33,8 +37,14 @@ namespace EmpireAtWar.Battle.Abilities
         public GravityWellRingVfx Show(GravityWellRingVfx prefab, PlayerId owner, Transform caster, float radius,
             ISelectionModelObserver selection)
         {
-            _pool ??= new ViewPool<GravityWellRingVfx>(prefab, view => view.Hide(), "Gravity Wells", MAX_IDLE_VIEWS);
-            GravityWellRingVfx view = _pool.Get();
+            if (!_pools.TryGetValue(prefab, out ViewPool<GravityWellRingVfx> pool))
+            {
+                pool = new ViewPool<GravityWellRingVfx>(prefab, ring => ring.Hide(), prefab.name + " Rings",
+                    MAX_IDLE_VIEWS);
+                _pools.Add(prefab, pool);
+            }
+            GravityWellRingVfx view = pool.Get();
+            _shown.Add(view, pool);
             bool hostile = !_session.LocalPlayerId.IsNone && _relations.IsHostile(_session.LocalPlayerId, owner);
             view.Show(caster, radius, hostile, selection);
             return view;
@@ -42,7 +52,9 @@ namespace EmpireAtWar.Battle.Abilities
 
         public void Hide(GravityWellRingVfx view)
         {
-            _pool.Release(view);
+            ViewPool<GravityWellRingVfx> pool = _shown[view];
+            _shown.Remove(view);
+            pool.Release(view);
         }
 
         public void StartEmitter(IGravityWellEmitterFacade emitter)
@@ -68,9 +80,9 @@ namespace EmpireAtWar.Battle.Abilities
         public void LateDispose()
         {
             _emitters.Clear();
-            if (_pool == null) return;
-            _pool.Dispose();
-            _pool = null;
+            _shown.Clear();
+            foreach (ViewPool<GravityWellRingVfx> pool in _pools.Values) pool.Dispose();
+            _pools.Clear();
         }
     }
 }

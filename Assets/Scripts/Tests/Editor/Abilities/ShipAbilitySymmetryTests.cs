@@ -115,14 +115,25 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SensorJamming_CasterIonDisabled_Completes()
         {
-            TestCommand caster = new TestCommand(id: 1, owner: TestPlayers.Human);
-            ICompletableShipAbility ability = new SensorJammingAbility(
-                new EntityLocator(), relations: null, settings: new SensorJammingSettings());
-
-            ability.Start(caster, new ShipAbilityDefinition(), null);
-            Assert.That(ability.IsComplete, Is.False);
-            caster.Modifiers.SetIonDisabled(true);
-            Assert.That(ability.IsComplete, Is.True);
+            IPlayerRelations relations = TestPlayers.CreateDuel();
+            var settings = new SensorJammingSettings();
+            GravityWellEffects rings = CreateJammingEffects(relations, settings, out GameObject ringPrefab);
+            GameObject casterView = new GameObject("Jammer");
+            TestCommand caster = new TestCommand(TestPlayers.Human, 1, transform: casterView.transform);
+            ICompletableShipAbility ability = new SensorJammingAbility(new EntityLocator(), relations, rings, settings);
+            try
+            {
+                ability.Start(caster, new ShipAbilityDefinition(), null);
+                Assert.That(ability.IsComplete, Is.False);
+                caster.Modifiers.SetIonDisabled(true);
+                Assert.That(ability.IsComplete, Is.True);
+            }
+            finally
+            {
+                ability.Stop();
+                UnityEngine.Object.DestroyImmediate(casterView);
+                DestroyWellEffects(ringPrefab);
+            }
         }
 
         [TestCase(false, false)]
@@ -133,17 +144,21 @@ namespace EmpireAtWar.Tests.Editor
         {
             EntityLocator entities = new EntityLocator();
             IPlayerRelations relations = TestPlayers.CreateDuel();
+            var settings = new SensorJammingSettings();
+            GravityWellEffects rings = CreateJammingEffects(relations, settings, out GameObject ringPrefab);
             var dependencies = new ShipAbilityDependencies(entities, relations, null, null, null,
-                new VisionService(relations, false, () => 0f), new OfflineSession(TestPlayers.Human), null, null, null);
+                new VisionService(relations, false, () => 0f), new OfflineSession(TestPlayers.Human), null, rings, null);
             ShipAbilityService service = new ShipAbilityService(new ShipAbilityFactory(dependencies), relations,
                 new VisionService(relations, false, () => 0f));
             ShipAbilityDefinition definition = new ShipAbilityDefinition();
             SetField(definition, "duration", 30f);
             SetField(definition, "recoveryDelay", 5f);
             SetField(definition, "range", 100f);
-            SetField(definition, "settings", new SensorJammingSettings());
-            TestCommand first = new TestCommand(TestPlayers.Human, 1, definition);
-            TestCommand second = new TestCommand(TestPlayers.Human, 2, definition);
+            SetField(definition, "settings", settings);
+            GameObject firstView = new GameObject("First jammer");
+            GameObject secondView = new GameObject("Second jammer");
+            TestCommand first = new TestCommand(TestPlayers.Human, 1, definition, firstView.transform);
+            TestCommand second = new TestCommand(TestPlayers.Human, 2, definition, secondView.transform);
             GameObject targetView = new GameObject("Jammed target");
             TestCommand target = new TestCommand(TestPlayers.Enemy, 3, transform: targetView.transform);
             entities.AddEntity(first.Entity);
@@ -190,6 +205,9 @@ namespace EmpireAtWar.Tests.Editor
                 service.Clear();
                 target.Modifiers.RemoveFighterCoordination();
                 UnityEngine.Object.DestroyImmediate(targetView);
+                UnityEngine.Object.DestroyImmediate(firstView);
+                UnityEngine.Object.DestroyImmediate(secondView);
+                DestroyWellEffects(ringPrefab);
             }
             Assert.That(target.Modifiers.HasTemporaryEffects, Is.False);
         }
@@ -337,7 +355,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 ability.Start(caster, definition, null);
-                GravityWellRingVfx view = GameObject.Find("Gravity Wells").GetComponentInChildren<GravityWellRingVfx>();
+                GravityWellRingVfx view = GameObject.Find(RingRootName(wellPrefab)).GetComponentInChildren<GravityWellRingVfx>();
                 MeshRenderer ring = view.GetComponent<MeshRenderer>();
                 Assert.That(ring.enabled, Is.False);
                 Assert.That(view.enabled, Is.False);
@@ -402,17 +420,32 @@ namespace EmpireAtWar.Tests.Editor
         private static GravityWellEffects CreateWellEffects(IPlayerRelations relations, GravityWellSettings settings,
             out GameObject prefabObject)
         {
-            prefabObject = new GameObject("GravityWellPrefab", typeof(MeshRenderer));
-            GravityWellRingVfx view = prefabObject.AddComponent<GravityWellRingVfx>();
-            SetField(view, "ring", prefabObject.GetComponent<MeshRenderer>());
-            SetField(settings, "viewPrefab", view);
+            SetField(settings, "viewPrefab", CreateRingPrefab(out prefabObject));
             return new GravityWellEffects(relations, new OfflineSession(TestPlayers.Human), null);
         }
 
+        private static GravityWellEffects CreateJammingEffects(IPlayerRelations relations,
+            SensorJammingSettings settings, out GameObject prefabObject)
+        {
+            SetField(settings, "viewPrefab", CreateRingPrefab(out prefabObject));
+            return new GravityWellEffects(relations, new OfflineSession(TestPlayers.Human), null);
+        }
+
+        private static GravityWellRingVfx CreateRingPrefab(out GameObject prefabObject)
+        {
+            prefabObject = new GameObject("RingPrefab", typeof(MeshRenderer));
+            GravityWellRingVfx view = prefabObject.AddComponent<GravityWellRingVfx>();
+            SetField(view, "ring", prefabObject.GetComponent<MeshRenderer>());
+            return view;
+        }
+
+        // GravityWellEffects pools each ring prefab under "<prefab name> Rings".
+        private static string RingRootName(GameObject prefabObject) => prefabObject.name + " Rings";
+
         private static void DestroyWellEffects(GameObject prefabObject)
         {
+            GameObject root = GameObject.Find(RingRootName(prefabObject));
             UnityEngine.Object.DestroyImmediate(prefabObject);
-            GameObject root = GameObject.Find("Gravity Wells");
             if (root != null) UnityEngine.Object.DestroyImmediate(root);
         }
 
