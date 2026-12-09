@@ -3700,7 +3700,9 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(context.Ships.Count, Is.EqualTo(context.Receivers.Count));
         }
 
-        // P4: the flagship leads the main force; the hit-and-run cycle never picks it as a striker.
+        // P4: the flagship leads the main force; the hit-and-run cycle never picks it as a striker. In this scene all
+        // three ships strike without a flagship; with one, the flagship would stay behind alone and could not outlast
+        // the strike, so the existing left-behind rule keeps the cycle idle instead of stranding it.
         [Test]
         public void StrikeCycle_Assessor_NeverPicksTheFlagshipAsAStriker()
         {
@@ -3716,10 +3718,11 @@ namespace EmpireAtWar.Tests.Editor
             withFlagship.Update(scene.Context(EnemyStrategicState.EngageLocal, EnemyStrikePhase.Idle),
                 isInFight: true, now: 0f, flagship: flagship);
 
-            Assert.That(withoutFlagship.Strikers, Has.Member(flagship), "The first equal ship strikes without a flagship.");
-            Assert.That(withFlagship.Phase, Is.EqualTo(EnemyStrikePhase.Strike));
+            Assert.That(withoutFlagship.Phase, Is.EqualTo(EnemyStrikePhase.Strike));
+            Assert.That(withoutFlagship.Strikers, Has.Member(flagship), "Without a flagship every ship may strike.");
             Assert.That(withFlagship.Strikers, Has.No.Member(flagship));
-            Assert.That(withFlagship.Strikers.Count, Is.GreaterThanOrEqualTo(EnemyStrikeGroupRules.MINIMUM_STRIKERS));
+            Assert.That(withFlagship.Phase, Is.EqualTo(EnemyStrikePhase.Idle));
+            Assert.That(withFlagship.Reason, Is.EqualTo("leftBehind"), "The flagship is never stranded alone either.");
         }
 
         // Strike membership and the safe point are frozen from the pull-back until the next strike.
