@@ -1,7 +1,8 @@
 ---
 category: Features
-status: todo
+status: review
 created: 2026-12-09
+acceptance: pending-user
 ---
 # Enemy AI: Heroes Lead the Fleet, Ships Without a Job
 
@@ -105,9 +106,22 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Related: [[TODOs/Bugs/Ene
   - `b40865660` duty: `Wings/EnemyHeroWingDuty.cs`, once per squadron pass. Strike when an own ship attacks a visible hostile ship (that ship), or a hostile ship sighting is still confident (strongest known ship within 1,000 of the nearest). Else scout the scout-fighter target (`EnemyWingPatrol.TryGetScoutTarget`). `DUTY_HOLD_SECONDS` 10. Row `heroWingDuty`.
   - Gap: the wings layer does not know the main force; "the main force's target" is "the ship an own ship is attacking". Closing it needs the target passed through `IEnemyAiStateProvider`.
   - `EnemyScoutPurchase` already buys nothing while any wing is reserved.
-- [ ] 6 `StealthCorvette` scout (P6).
-- [ ] 7 Telemetry per step (`heroPick`, flagship in `groupRoster`, hero wing duty rows), tests, `fleet_report.py` hero column.
-- [ ] 8 User battle check.
+- [x] 4b Run K, commit `ee693260c`: the flagship is never a hit-and-run striker (`EnemyStrikeCycleAssessor.Update` takes the flagship). Side effect: a flagship that would be left behind alone and could not outlast the strike keeps the cycle idle (`leftBehind`), so a small main force strikes less.
+- [x] 6 `StealthCorvette` scout (P6), Run K.
+  - `e0c9826e8` data: `FleetJobsData.stealthScout` (`IFleetJobs.TryGetStealthScout`); `RepublicFleetJobs.asset` = 11. Other factions: none, no change.
+  - `4e5d6215a` buying: `EnemyStealthScoutPurchase`, after the hero wings. One alive or queued; minimum fleet, unlocked, not critical, saved-money floor; `REBUY_HOLD_SECONDS` 120.
+  - `e551c7f80` duty: `Fleet/Patrol/EnemyStealthScout`, outside every group. Target (`EnemyPatrolService.TryGetStealthScoutTarget`): hostile-held capturable zone with the most hostile ship sightings older than `IntelConfidence.FRESH_AGE`; ties → seen longest ago; held until seen. Move orders only. Hit while uncloaked → flees to a safe point for `FLEE_HOLD_SECONDS` 20.
+  - `8c53b184d` cloak: the Cloak auto-power fired only when cornered. New `StaysHidden` input (`AutoPowerSituation`, `AutoPowerDecider`): cloak when (cornered or stays hidden) and a hostile is near. Player auto-power passes false → unchanged.
+  - Row `stealthScout` (bought, assigned, target, arrived, released, fled, lost).
+  - Limits: hostile-held zones only; with none the scout stays where it is.
+- [x] 7 Telemetry per step: `fleetPlan hero=`, `heroWaiting`, `groupRoster flagship=`, `flagshipWait`, `heroWingDuty`, `stealthScout`. `fleet_report.py` hero column not added.
+- [x] Tests, one run at the end (2026-12-10): `EnemyAi` 1,247/1,247, `DependencyDirectionTests` 4/4, `AutoPowerRulesTests` 31/31. First run had 3 failures, all test faults (2 wrong expectations, 1 setup bug); no production bug, no conflict between rules. `Abilities` category beyond `AutoPowerRulesTests` not run.
+- [ ] 8 User battle check → [[TODOs/User_Acceptance_Queue]].
+
+## Outcome (2026-12-10)
+- Heroes are bought first by the plan, lead the main force as its flagship, hero wings scout or strike, the Republic keeps one cloaked scout. `MC50` and `MC80Freedom` are cheap line ships.
+- Open options (not blocking): feed the main force's own target to hero wings; `fleet_report.py` hero column.
+- Reusable guidance: tuning facts go to [[Rules/ENEMY_AI_CHANGE_RULES]] at closure.
 
 ## Edge Cases
 - Hero lost → rebought by the plan when the job opens again (today's rebuy rule).

@@ -26,6 +26,12 @@ created: "2026-10-29\r"
 - [ ] [[Review/Refactoring/Enemy_AI_Layers_And_Group_States]] — Run one battle log through `Tools/BattleAudit`: every AI row still parses (telemetry moved into recorders; text compared in source only).
 - [ ] [[Review/Refactoring/Enemy_AI_Layers_And_Group_States]] — The next Jenkins player build compiles (code under editor-or-development-build guards checked by reading only).
 
+## Enemy AI Heroes Lead The Fleet
+
+- [ ] [[Review/Features/Enemy_AI_Heroes_Lead_Fleet_And_Ships_Without_Job]] — Skirmish vs AI: each AI buys its hero ship (Devastator/Chimaera, Home One, Resolute, Invisible Hand) once it can pay; the hero stays with the main fleet and the fleet gathers on it and does not outrun it.
+- [ ] [[Review/Features/Enemy_AI_Heroes_Lead_Fleet_And_Ships_Without_Job]] — Hero squadrons never capture: they scout while no enemy fleet is known and join the fleet's fight otherwise.
+- [ ] [[Review/Features/Enemy_AI_Heroes_Lead_Fleet_And_Ships_Without_Job]] — Republic AI keeps one cloaked Stealth Corvette scouting enemy-held zones; Rebel AI buys MC50 / MC80 Freedom only when no better line ship is in reach.
+
 ## Enemy AI Hit And Run
 
 - [ ] [[Review/Features/Enemy_AI_Hit_And_Run]] — Skirmish: an AI group with 2+ anti-capital ships meets a stronger hostile capital → the strike ships attack, pull back together on low shields, recover and return; `strikeCycle` rows in `_ai.csv`. Other group ships keep fighting.
