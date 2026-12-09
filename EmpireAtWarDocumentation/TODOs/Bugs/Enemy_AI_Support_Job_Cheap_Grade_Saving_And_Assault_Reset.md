@@ -92,8 +92,17 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
   - Rebellion `310` Support Quality; keeps `Anchor` LastResort and `Line` Standard.
   - Republic `5` Support Quality; keeps `Anchor` Cheap.
   - Separatist `102` Support Quality; keeps `Line` Cheap.
-- [ ] Run A2: SensorArray hardpoint on `HeavyDreadnoughtShipView` and `MunificentShipView` (end of `HealthComponent.ShipUnits`, `EntityBindings.Injectables`, ship data health), old-save check.
-- [ ] Ability data: add `DauntlessSensorJamming` (39) to `HeavyDreadnoughtShipData` and `MunificentShipData` through Unity API. Update `ShipAbilitySymmetryTests`, `BalanceInventoryTests`, tooltips and ability icons as they require.
+- [x] Run A2 2026-12-09, commit `7dce6d08f`: SensorArray hardpoint on `HeavyDreadnoughtShipView` and `MunificentShipView`, last in `HealthComponent.ShipUnits` and `EntityBindings.Injectables`.
+  - Built with `ShipHardPointRegistry.AddClone` from each ship's shield generator; `healthWeight` 1 (health comes from `HardPointHealthBudget`, SensorArray type weight 1.2; no per-ship health list).
+  - Heavy Dreadnought: parent `Body`, local (0, 5.62, −26), top of the aft command block.
+  - Munificent: prefab root, local (0, 12.06, −17), top of the aft dorsal tower. Not the bow bridge: the shield generator already sits there at (−0.37, 10.01, 34.94).
+  - Previews: `Logs/SensorArrayPreview/*.png`; marker on the hull in both.
+- [x] Ability data, commit `dcfec64ce`: `DauntlessSensorJamming` (39) appended to `HeavyDreadnoughtShipData` (6, 39) and `MunificentShipData` (5, 39).
+  - Old saves: `BattleSaveValidator.MigrateShipAbilities` adds a ready Sensor Jamming slot for both ships; `FitHardPoints` already adds a missing last hardpoint at full health.
+  - AI uses it on its own: `AutoPowerDecider`, Defensive auto-power role.
+  - Tests: Abilities 323/323, Balance 79/79, `RealEntityCompositionTests` 47/47 + 4 new cases, new save test 2/2.
+  - Other failures seen in the same runs, in other assets (not checked on a clean checkout): Ships 4 (`ShipEngineGlowPrefabTests`, `ShipRoleValidationTests` Praetor and VictoryII, `UnitLightsHullPairingPrefabTests` Rebellion station), GameFlow 1 (`Validator_AddsReadyAbilitiesToLegacySecutor`), Health 4 (`WreckMaterialSyncTests` stations).
+  - User: check hardpoint position and health in game.
 - [x] Fallback path already asks the job limit (`IsJobFull`, commit `6af4667cd`) → covers Support after the all-jobs-full change; tested.
 - [x] `fleet_report.py`: Support column.
 - Rule: an owned ship counts in every job it has an own grade in → a `Dauntless` bought for `Line` fills Support; no second one is bought for Support.
