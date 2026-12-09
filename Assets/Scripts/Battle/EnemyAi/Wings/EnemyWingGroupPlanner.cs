@@ -73,7 +73,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _worldSnapshot = worldSnapshot;
             _recorder = new EnemyWingRecorder(owner, assignments, intel);
             _leftGroup = wing => !_assignments.Squadrons.TryGetValue(wing, out CommandedSquadron commanded) ||
-                                 !EnemyWingAssignments.IsFree(commanded);
+                                 !EnemyWingAssignments.IsFree(commanded) || EnemyWingAssignments.IsHeroWing(commanded);
         }
 
         internal void CollectCaptureTargets()
@@ -130,7 +130,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (KeyValuePair<ISquadronFacade, CommandedSquadron> pair in _assignments.Squadrons)
             {
                 if (!EnemyWingAssignments.IsFree(pair.Value) || _assignments.IsGrouped(pair.Key) ||
-                    pair.Key == _assignments.PatrolWing || pair.Key == _assignments.PathfinderWing)
+                    pair.Key == _assignments.PatrolWing || pair.Key == _assignments.PathfinderWing ||
+                    EnemyWingAssignments.IsHeroWing(pair.Value))
                 {
                     continue;
                 }

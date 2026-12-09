@@ -430,6 +430,45 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(capturers, Is.EqualTo(hasMine ? 1 : 0));
         }
 
+        // P5 (user 2026-12-09): a hero wing never captures: it joins no wing group, gets no capture target and does not
+        // take the wing scout seat; the fighter beside it captures the mine.
+        [Test]
+        public void HeroWing_IsNeverGrouped_NorGivenACaptureTarget()
+        {
+            PlayerRoster roster = TestPlayers.CreateDuel();
+            Vector3 minePosition = Vector3.right * 20f;
+            SiteSource sites = new SiteSource(new CaptureSiteStub(minePosition));
+            var locator = new EntityLocator();
+            var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
+            var snapshot = new AiWorldSnapshot(locator);
+            var commander = new EnemySquadronCommander(SiteObjectives(sites, roster), new ZoneSource(roster), locator, roster,
+                new ForceCompositionBuilder(locator, null, snapshot), null, new ScoutPlacement(), new TeamIntelRegistry(),
+                roster.Get(TestPlayers.Enemy), null, null,
+                battleState, snapshot, new EnemyAiScheduler(battleState), null, UnlimitedFocusFireSlots.Instance);
+            Dictionary<ISquadronFacade, CommandedSquadron> tracked = commander.Assignments.Squadrons;
+            var heroProfile = new UnitCombatProfile(ShipClass.HeroStrikecraft, 1f, 0f,
+                new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
+                new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
+            var fighterProfile = new UnitCombatProfile(ShipClass.Fighter, 1f, 0f, new float[ForceComposition.ClassSlots],
+                new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
+            var hero = new FakeSquadron(1, TestPlayers.Enemy);
+            var fighter = new FakeSquadron(2, TestPlayers.Enemy);
+            tracked.Add(hero, new CommandedSquadron(heroProfile, null));
+            tracked.Add(fighter, new CommandedSquadron(fighterProfile, null));
+
+            commander.GroupPlanner.CollectCaptureTargets();
+            commander.GroupPlanner.UpdateGroups();
+            commander.GroupPlanner.AssignCaptureTargets();
+
+            EnemySquadronCaptureAssignments assignments = commander.Assignments.CaptureAssignments;
+            Assert.That(commander.Assignments.IsGrouped(hero), Is.False);
+            Assert.That(commander.Assignments.CaptureSquadrons.Contains(hero), Is.False);
+            Assert.That(assignments.TryGetTarget(hero, out _), Is.False);
+            Assert.That(commander.Assignments.Scout, Is.Not.SameAs(hero));
+            Assert.That(assignments.TryGetTarget(fighter, out Vector3 target), Is.True);
+            Assert.That(target, Is.EqualTo(minePosition));
+        }
+
         [TestCase(true, true, 3, 1)]
         [TestCase(false, true, 0, 0)]
         [TestCase(false, false, 2, 2)]

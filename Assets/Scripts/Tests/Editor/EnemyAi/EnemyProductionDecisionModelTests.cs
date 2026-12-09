@@ -2614,6 +2614,90 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // P5 (user 2026-12-09): hero wings never capture, so they count neither as capture wings nor toward the wing
+        // cap: an AI with two fighter wings and its hero wings still buys the capture wing its target asks for.
+        [Test]
+        public void HeroWings_DoNotCountAsCaptureWings()
+        {
+            var reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Empire, ShipType.Tartan);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                factionModel.CurrentLevel = 5;
+                SquadronType[] heroes = definition.Squadrons.Keys.Where(key =>
+                    key == SquadronType.DarthVaderTIEAdvanced || key == SquadronType.BobaFettSlaveI).ToArray();
+                Assume.That(heroes, Is.Not.Empty, "The Empire fields a hero wing.");
+                SquadronType fighter = definition.Squadrons.Keys.First(key => Array.IndexOf(heroes, key) < 0);
+                UnitCombatProfileCatalog catalog = UniformValueCatalog(definition);
+                var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
+                    .GetField("_profiles", PRIVATE_INSTANCE).GetValue(catalog);
+                var unitLimits = new EnemyUnitLimitModel();
+                foreach (SquadronType hero in heroes)
+                {
+                    profiles[UnitTypeId.Squadron(hero)] = new UnitCombatProfile(ShipClass.HeroStrikecraft, 100f, 0f,
+                        new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
+                        new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
+                    unitLimits.Adopt(UnitLimitKey.For<SquadronUnitRequest>(hero.ToString()),
+                        definition.Squadrons[hero].UnitCapacity);
+                }
+
+                // Two capture wings, one short of the capture wing target (3 on a map without expansion zones); with
+                // the hero wings the old count reached it.
+                for (int i = 0; i < 2; i++)
+                {
+                    unitLimits.Adopt(UnitLimitKey.For<SquadronUnitRequest>(fighter.ToString()),
+                        definition.Squadrons[fighter].UnitCapacity);
+                }
+
+                FactionData tartan = definition.Ships[ShipType.Tartan];
+                for (int i = 0; i < 3; i++)
+                {
+                    unitLimits.Adopt(UnitLimitKey.For<ShipUnitRequest>(ShipType.Tartan.ToString()), tartan.UnitCapacity);
+                }
+
+                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                var entities = new EntityLocator();
+                var scheduler = new EnemyAiScheduler(new ReplayNotifier<BattleState>(BattleState.Running));
+                scheduler.Initialize();
+                var strategy = new EnemyProductionStrategy(
+                    factionModel: factionModel,
+                    research: CreateCompletedResearch(definition),
+                    purchaseProcessor: purchases,
+                    requestFactory: new UnitRequestFactory(),
+                    economyModel: new EconomyModelStub(1000000f),
+                    stateProvider: new StateProviderStub(),
+                    decisionModel: new EnemyProductionDecisionModel(),
+                    unitLimitModel: unitLimits,
+                    reinforcementData: reinforcementData,
+                    enemyStructurePlacementService: new StructurePlacementServiceStub(),
+                    productionAccess: new OperationalProductionAccess(),
+                    forceBuilder: new ForceCompositionBuilder(entities, catalog, new AiWorldSnapshot(entities)),
+                    profileCatalog: catalog,
+                    counterModel: null,
+                    intelRegistry: new TeamIntelRegistry(),
+                    owner: TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard).Get(TestPlayers.Enemy),
+                    stationPressure: new EnemyStationPressureTracker(),
+                    scheduler: scheduler,
+                    squadrons: new NoPatrolSquadronCommander(),
+                    secondStation: new SecondStationLevelModel(),
+                    fleetPlan: NoFleetPlan(),
+                    incomeRate: new IncomeRateStub());
+
+                strategy.Start();
+                scheduler.Step(10f);
+
+                Assert.That(purchases.Purchases.OfType<SquadronUnitRequest>()
+                    .Any(request => Array.IndexOf(heroes, request.Key) < 0), Is.True);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
         // W1: a standing second station below the main station's level gets its next upgrade; at the main level it gets none.
         [TestCase(1, true)]
         [TestCase(3, false)]

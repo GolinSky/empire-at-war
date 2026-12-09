@@ -60,6 +60,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             !commanded.IsHangarLaunched || commanded.Orders.CurrentOrder != UnitOrderType.Guard ||
             commanded.Profile.ShipClass == ShipClass.Bomber;
 
+        /// <summary>
+        /// P5 (user 2026-12-09): a hero wing (combat profile <see cref="ShipClass.HeroStrikecraft"/>) never captures: it
+        /// joins no wing group, so it gets no capture target, raid, escort or scout seat there.
+        /// </summary>
+        internal static bool IsHeroWing(CommandedSquadron commanded) =>
+            commanded.Profile.ShipClass == ShipClass.HeroStrikecraft;
+
         /// <summary>A hangar wing that still guards its carrier.</summary>
         internal bool IsGuardingCarrier(ISquadronFacade wing)
         {

@@ -264,8 +264,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool hasDefenseShip = critical && canOrderShips &&
                                   _ships.TrySelectShip(shipCount, _capacityBlocked, out ship, requireAffordable: true);
             bool hasSquadronRoom = _wings.HasSquadronRoom(shipCount);
-            bool needsCaptureWings = !critical && _rules.CountReservedSquadrons() + _wings.CountHangarSquadrons() <
-                _wings.GetCaptureWingTarget();
+            bool needsCaptureWings = !critical && _wings.CountCaptureWings() < _wings.GetCaptureWingTarget();
             // A small or losing fleet buys what fights now; only a strong fleet may save for a unit it cannot pay.
             // User rule 2026-12-06: money buys cheap units now only when something precious is attacked (own or team
             // station, a held zone); otherwise the fleet plan saves for its Standard/Quality picks. The old rule (fewer

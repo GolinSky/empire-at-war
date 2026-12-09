@@ -63,7 +63,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <remarks>Station and carrier hangar wings count toward the cap so hangars are no way around it.</remarks>
         internal bool HasSquadronRoom(int shipCount)
         {
-            int wings = _rules.CountReservedSquadrons() + CountHangarSquadrons();
+            int wings = CountCaptureWings();
             if (_stationPressure.IsStationCritical)
             {
                 return wings < MINIMUM_CAPTURE_WINGS;
@@ -76,6 +76,27 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             int fleetWings = _fleetPlan.HasOpenJobs ? _fleetPlan.WingTarget : shipCount / SHIPS_PER_SQUADRON;
             return wings < Math.Max(GetCaptureWingTarget(), fleetWings);
+        }
+
+        /// <summary>
+        /// Wings that can capture: reserved wings and hangar wings, hero wings left out. P5 (user 2026-12-09): a hero
+        /// wing never captures (it scouts or strikes), so it counts toward neither the capture wings nor the wing cap.
+        /// </summary>
+        internal int CountCaptureWings() =>
+            _rules.CountReservedSquadrons() - CountReservedHeroWings() + CountHangarSquadrons();
+
+        private int CountReservedHeroWings()
+        {
+            int count = 0;
+            foreach (KeyValuePair<SquadronType, FactionData> option in _factionModel.SquadronFactionData)
+            {
+                if (_profileCatalog.Get(UnitTypeId.Squadron(option.Key)).ShipClass == ShipClass.HeroStrikecraft)
+                {
+                    count += _unitLimitModel.GetReservedCount<SquadronUnitRequest>(option.Key.ToString());
+                }
+            }
+
+            return count;
         }
 
         // Big maps have more expansion zones than early ships: one capture wing per eligible zone plus one.
