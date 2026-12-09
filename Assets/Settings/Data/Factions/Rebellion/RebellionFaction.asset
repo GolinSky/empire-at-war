@@ -156,7 +156,7 @@ MonoBehaviour:
         <AvailableLevel>k__BackingField: 2
         <Price>k__BackingField: 3000
         <BuildTime>k__BackingField: 30
-        <UnitCapacity>k__BackingField: 5
+        <UnitCapacity>k__BackingField: 4
         <Icon>k__BackingField: {fileID: 21300000, guid: db3ba52ed373c8242844c936a9497696,
           type: 3}
     - key: 309
@@ -284,7 +284,7 @@ MonoBehaviour:
         <AvailableLevel>k__BackingField: 3
         <Price>k__BackingField: 4300
         <BuildTime>k__BackingField: 45
-        <UnitCapacity>k__BackingField: 8
+        <UnitCapacity>k__BackingField: 5
         <Icon>k__BackingField: {fileID: 21300000, guid: f20def5849b5bd649bb2e04331267807,
           type: 3}
     - key: 326
