@@ -2816,7 +2816,8 @@ namespace EmpireAtWar.Tests.Editor
                     productionAccess: new OperationalProductionAccess(),
                     forceBuilder: new ForceCompositionBuilder(entities, catalog, new AiWorldSnapshot(entities)),
                     profileCatalog: catalog,
-                    counterModel: null,
+                    // The critical path's counter pick reads the matchups.
+                    counterModel: new EnemyCounterProductionModel(new NeutralShipClassMatchups()),
                     intelRegistry: new TeamIntelRegistry(),
                     owner: TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard).Get(TestPlayers.Enemy),
                     stationPressure: Pressure,
