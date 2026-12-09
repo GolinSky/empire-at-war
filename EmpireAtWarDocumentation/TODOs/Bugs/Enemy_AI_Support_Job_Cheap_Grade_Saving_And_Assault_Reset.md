@@ -239,9 +239,20 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
   - Guards: progress < 50 %; one cancel per 30 s per AI; the cancelled unit type is not bought again for 120 s; not while the station is critical or the fleet is below its minimum.
   - Existing base: the plan-ship refund (`SavedShipMoneyNeeded`, user 2026-12-07; loop history in battle `20261207_152659`, 243 refunds).
 - [ ] Release a kept Cheap/LastResort pick when its job unlocks a better grade (recommended).
-- [x] Keep the saved-money floor until the kept pick is bought. User 2026-12-09: "let's try it" → Run G.
+- [x] Keep the saved-money floor until the kept pick is bought. User 2026-12-09: "let's try it" → Run G, commit `f4216fc9e`.
+  - The saving ends in `EnemyProductionStrategy.EvaluateProduction` after the plan ship's `Purchase` (`EnemyFleetPlanPicker.NoteBought`). Becoming payable no longer ends it.
+  - Cause of the leak: the second-station level is checked before the ship in the same tick; heroes run on the next tick before the plan picks again.
+  - Timeout left at 90 s: renewing it would let a stale pick block beside-plan buys for ever on `captureWings`, `noJobs` or `critical` ticks. Remaining gap: one production interval (1–4 s) after the timeout, the `GolanIII` case.
+  - Test `SavedMoney_PayableKeptPick_IsBoughtBeforeAFlooredSpender_ThenTheFloorEnds` (3 cases); not run against the old code.
 - [x] Emergency also needs fleet advantage < 1. Accepted.
-- [x] Flagship landing: no emergency skip and no 180 s expiry for a waiting ship of capacity ≥ 20. User 2026-12-09: okay → Run G.
+- [x] Flagship landing: no emergency skip and no 180 s expiry for a waiting ship of capacity ≥ 20. User 2026-12-09: okay → Run G, commit `249cbeff8`. `EnemyAi` 1,181/1,181, `Balance` 79/79.
+  - `EnemyDeploymentRules.IsFlagshipHold(capacity, fieldCap)`: capacity ≥ `EnemyFieldCapacityRule.FLAGSHIP_CAPACITY` (20, existing constant reused) and ≤ the whole field cap.
+  - Home defense still lands everything (`defendHome`; any station pressure counts, so critical is covered).
+  - While a flagship waits: wings wait too; structures land; anything that fits together with it lands.
+  - No hard deadlock: it lands once losses bring live capacity to cap − its size. A quiet field with no losses holds everything else for as long as it stays quiet (follows from "no expiry").
+  - Expected wait from `223547` (Empire after minute 16.1): about 22 capacity lost per minute, 17–45 to shed → 1–2 minutes.
+  - `landingHeldForStronger` row gains `flagship=`, `missingCapacity=`.
+- Rebel data, commit `534c0b92e`: `MC50` and `MC80Freedom` Line Cheap; capacity 5 → 4 and 8 → 5 (`RebellionFaction.asset` is the only place capacity lives).
 - [ ] Losing group with no safe withdraw point falls back to its own station.
 - [ ] Hold on the gate inputs `canAssemble`, `reinforcementPlan`, `endGame`.
 - [x] Ability controller finishes a round of casters before restarting (4× speed). Accepted.
