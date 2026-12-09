@@ -604,7 +604,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// the opening the oldest one (an Executor after the next losses); after the opening the strongest held ship, for
         /// at most <see cref="EnemyDeploymentRules.STRONGEST_SHIP_HOLD_SECONDS"/>, then the next fitting ship lands and
         /// the hold starts again. Others land meanwhile only when both fit. A station defense (and after the opening a
-        /// fleet emergency) skips the wait, never the cap. G4: outside a station defense or a losing fight only the field share of the
+        /// fleet emergency) skips the wait, never the cap. A flagship's hold (<see cref="EnemyDeploymentRules.IsFlagshipHold"/>)
+        /// has no expiry and no emergency skip. G4: outside a station defense or a losing fight only the field share of the
         /// cap is fielded; a flagship may use the room above it.
         /// </summary>
         private bool CanDeployByCapacity(UnitRequest request, bool defendHome)
@@ -641,11 +642,16 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return false;
             }
             // The hold for the strongest ship is bounded: after it the next fitting ship lands and the hold restarts.
-            if (_aiState.TryGetFleetEmergency(out _, out _))
+            // Run G: a flagship's hold is neither skipped by a fleet emergency nor expires; only defending the home
+            // station (above; a critical station is always defended) lands past it.
+            int waiterCapacity = _capacityWaiter.FactionData.UnitCapacity;
+            bool flagshipHold = EnemyDeploymentRules.IsFlagshipHold(waiterCapacity, _reinforcementData.MaxUnitCapacity);
+            if (!flagshipHold && _aiState.TryGetFleetEmergency(out _, out _))
             {
                 return true;
             }
-            if (now < _capacityWaiterSince || now - _capacityWaiterSince >= EnemyDeploymentRules.STRONGEST_SHIP_HOLD_SECONDS)
+            if (!flagshipHold &&
+                (now < _capacityWaiterSince || now - _capacityWaiterSince >= EnemyDeploymentRules.STRONGEST_SHIP_HOLD_SECONDS))
             {
                 _capacityWaiterSince = now;
                 _holdReported = false;
@@ -653,7 +659,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             if (!_holdReported)
             {
-                _recorder.LandingHeldForStronger(request, _capacityWaiter, max - live, now - _capacityWaiterSince);
+                int waiterMax = EnemyFieldCapacityRule.GetFieldCapacity(_reinforcementData.MaxUnitCapacity,
+                    waiterCapacity, _aiState.IsFightingUnequal);
+                _recorder.LandingHeldForStronger(request, _capacityWaiter, max - live, now - _capacityWaiterSince,
+                    flagshipHold, Math.Max(0, live + waiterCapacity - waiterMax));
                 _holdReported = true;
             }
 

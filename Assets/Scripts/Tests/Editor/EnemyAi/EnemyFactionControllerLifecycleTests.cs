@@ -866,6 +866,112 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // Run G (user 2026-12-09; battle 20261209_223547: an Executor bought at minute 16.1 never landed): while the
+        // strongest held ship is a flagship, a fleet emergency does not skip its hold and the hold does not expire. One
+        // capacity below the flagship size keeps the 180 s expiry and the emergency skip.
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        [TestCase(false, false)]
+        [TestCase(false, true)]
+        public void ReserveShips_FlagshipHold_SurvivesEmergencyAndTime(bool flagship, bool fleetEmergency)
+        {
+            var data = ScriptableObject.CreateInstance<ReinforcementData>();
+            new BattleClock(null);
+            try
+            {
+                const int MAX_UNIT_CAPACITY = 100;
+                const int FIELDED = 85;
+                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
+                int waiterCapacity = flagship
+                    ? EnemyFieldCapacityRule.FLAGSHIP_CAPACITY : EnemyFieldCapacityRule.FLAGSHIP_CAPACITY - 1;
+                Assume.That(FIELDED + waiterCapacity, Is.GreaterThan(MAX_UNIT_CAPACITY), "The waiter does not fit.");
+                var limits = new EnemyUnitLimitModel();
+                var factory = new TrackingShipFactory();
+                EnemyProductionService controller = CreateLandingProduction(
+                    new LandingAiState { FleetEmergency = fleetEmergency }, data, limits, factory);
+                controller.Purchase(new ShipUnitRequest(CreatePricedShipData(FIELDED, 10), ShipType.Recusant));
+                controller.Advance(1f);
+
+                var waiter = new ShipUnitRequest(CreatePricedShipData(waiterCapacity, 1000), ShipType.Venator);
+                var small = new ShipUnitRequest(CreatePricedShipData(2, 100), ShipType.Munificent);
+                controller.Purchase(waiter);
+                controller.Purchase(small);
+                controller.Advance(1f);
+
+                Assert.That(factory.Created.Contains(ShipType.Munificent), Is.EqualTo(!flagship && fleetEmergency),
+                    "A fleet emergency lands the small ship past a non-flagship hold only.");
+                if (!flagship && fleetEmergency)
+                {
+                    return;
+                }
+
+                new BattleClock(null).Restore(EnemyDeploymentRules.STRONGEST_SHIP_HOLD_SECONDS);
+                controller.Advance(1f);
+
+                Assert.That(factory.Created.Contains(ShipType.Munificent), Is.EqualTo(!flagship),
+                    "The hold expires for a non-flagship only.");
+                Assert.That(factory.Created.Contains(ShipType.Venator), Is.False);
+                Assert.That(limits.DeployedUnitCapacity, Is.LessThanOrEqualTo(MAX_UNIT_CAPACITY));
+            }
+            finally
+            {
+                new BattleClock(null);
+                UnityEngine.Object.DestroyImmediate(data);
+            }
+        }
+
+        // Run G: defending the home station (a critical station is always defended) lands the smaller ships past a
+        // flagship's hold; the flagship still waits for room.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ReserveShips_FlagshipHold_HomeDefenseLandsTheSmallerShips(bool stationCritical)
+        {
+            var data = ScriptableObject.CreateInstance<ReinforcementData>();
+            new BattleClock(null);
+            try
+            {
+                const int MAX_UNIT_CAPACITY = 100;
+                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
+                var limits = new EnemyUnitLimitModel();
+                var factory = new TrackingShipFactory();
+                var state = new LandingAiState();
+                EnemyProductionService controller = CreateLandingProduction(state, data, limits, factory);
+                controller.Purchase(new ShipUnitRequest(CreatePricedShipData(85, 10), ShipType.Recusant));
+                controller.Advance(1f);
+
+                controller.Purchase(new ShipUnitRequest(
+                    CreatePricedShipData(EnemyFieldCapacityRule.FLAGSHIP_CAPACITY, 1000), ShipType.Venator));
+                controller.Purchase(new ShipUnitRequest(CreatePricedShipData(2, 100), ShipType.Munificent));
+                controller.Purchase(new ShipUnitRequest(CreatePricedShipData(2, 100), ShipType.Arquitens));
+                controller.Advance(1f);
+                Assert.That(factory.Created, Is.EqualTo(new[] { ShipType.Recusant }), "The flagship hold keeps the room.");
+
+                state.DefendHome = true;
+                state.IsStationCritical = stationCritical;
+                controller.Advance(1f);
+
+                Assert.That(factory.Created, Is.EquivalentTo(new[]
+                    { ShipType.Recusant, ShipType.Munificent, ShipType.Arquitens }));
+                Assert.That(limits.DeployedUnitCapacity, Is.LessThanOrEqualTo(MAX_UNIT_CAPACITY));
+            }
+            finally
+            {
+                new BattleClock(null);
+                UnityEngine.Object.DestroyImmediate(data);
+            }
+        }
+
+        // Run G: only a ship the whole field cap can take holds without bound; a larger one keeps the bounded hold.
+        [TestCase(EnemyFieldCapacityRule.FLAGSHIP_CAPACITY - 1, 120, false)]
+        [TestCase(EnemyFieldCapacityRule.FLAGSHIP_CAPACITY, 120, true)]
+        [TestCase(120, 120, true)]
+        [TestCase(121, 120, false)]
+        public void FlagshipHold_NeedsTheFlagshipSizeAndRoomInTheWholeCap(int waiterCapacity, int maxUnitCapacity,
+            bool expected)
+        {
+            Assert.That(EnemyDeploymentRules.IsFlagshipHold(waiterCapacity, maxUnitCapacity), Is.EqualTo(expected));
+        }
+
         private EnemyProductionService CreateLandingProduction(IEnemyAiStateProvider aiState, ReinforcementData data,
             EnemyUnitLimitModel limits, TrackingShipFactory factory) =>
             CreateProduction(aiState: aiState, model: new EnemyFactionModel(null, null),
@@ -891,6 +997,9 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class LandingAiState : IEnemyAiStateProvider
         {
             public bool FleetEmergency { get; set; }
+            /// <summary>The own station is pressed: finished ships land as a home defense.</summary>
+            public bool DefendHome { get; set; }
+            public bool IsStationCritical { get; set; }
             public EnemyStrategicState CurrentState => EnemyStrategicState.Hold;
             public int ActiveShipCount => EnemyDeploymentRules.MINIMUM_REINFORCEMENT_WAVE;
             public bool IsFightingUnequal => true;
@@ -898,8 +1007,8 @@ namespace EmpireAtWar.Tests.Editor
             public bool TryGetReinforcementRally(out Vector3 rally, out bool defendHome)
             {
                 rally = default;
-                defendHome = false;
-                return false;
+                defendHome = DefendHome;
+                return DefendHome;
             }
 
             public bool TryGetFleetEmergency(out float timeToLossSeconds, out Vector3 point)
@@ -908,6 +1017,8 @@ namespace EmpireAtWar.Tests.Editor
                 point = default;
                 return FleetEmergency;
             }
+
+            public void FillDefenseDeploymentThreats(PlacementThreatSnapshot threats) => threats.Clear();
         }
 
         private static FactionData CreateShipData(int unitCapacity)

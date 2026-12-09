@@ -12,6 +12,16 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// after minute 20 free a capital's room in 2–3 minutes, while held ships waited a median 5–10 minutes.
         /// </summary>
         internal const float STRONGEST_SHIP_HOLD_SECONDS = 180f;
+
+        /// <summary>
+        /// Run G (user 2026-12-09): the strongest held ship is a flagship (<see cref="EnemyFieldCapacityRule.FLAGSHIP_CAPACITY"/>
+        /// or more) that the whole field cap can take: its hold is not skipped by a fleet emergency and does not expire,
+        /// so the field shrinks until it fits. Battle 20261209_223547: an Executor (50) bought at minute 16.1 never landed
+        /// in 21 minutes; the emergency skip (on ~77 % of the time) and the 180 s expiry landed the next fitting ship each
+        /// time. A ship larger than the whole cap can never fit and keeps the bounded hold (no landing deadlock).
+        /// </summary>
+        internal static bool IsFlagshipHold(int waiterCapacity, int maxUnitCapacity) =>
+            waiterCapacity >= EnemyFieldCapacityRule.FLAGSHIP_CAPACITY && waiterCapacity <= maxUnitCapacity;
         internal const float DEPLOYMENT_TIER_D_SECONDS = 12f;
         internal const float DEPLOYMENT_EMERGENCY_SECONDS = 15f;
         internal const float LONE_REINFORCEMENT_WAIT_SECONDS = 12f;

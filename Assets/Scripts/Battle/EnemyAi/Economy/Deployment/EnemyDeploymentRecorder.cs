@@ -70,9 +70,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>A unit that fits the free live capacity waits: the capacity is kept for a stronger held ship.</summary>
-        internal void LandingHeldForStronger(UnitRequest held, UnitRequest waitedFor, int freeCapacity, float holdSeconds) =>
+        internal void LandingHeldForStronger(UnitRequest held, UnitRequest waitedFor, int freeCapacity, float holdSeconds,
+            bool flagship, int missingCapacity) =>
             Record("landingHeldForStronger", FormattableString.Invariant(
-                $"unit={held.Id};waitingFor={waitedFor.Id};freeCapacity={freeCapacity};neededCapacity={waitedFor.FactionData.UnitCapacity};holdSeconds={holdSeconds:F1}"));
+                $"unit={held.Id};waitingFor={waitedFor.Id};freeCapacity={freeCapacity};neededCapacity={waitedFor.FactionData.UnitCapacity};holdSeconds={holdSeconds:F1};flagship={flagship};missingCapacity={missingCapacity}"));
 
         internal void SquadronLaunched(UnitRequest request) =>
             Record("deployment",
