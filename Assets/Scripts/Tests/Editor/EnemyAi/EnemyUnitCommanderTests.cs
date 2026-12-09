@@ -3672,7 +3672,7 @@ namespace EmpireAtWar.Tests.Editor
                 StrikeScene.TUNING);
             EnemyStrategicContext context = scene.Context(EnemyStrategicState.EngageLocal, EnemyStrikePhase.Idle);
 
-            assessor.Update(context, isInFight: true, now: 0f);
+            assessor.Update(context, isInFight: true, now: 0f, flagship: null);
             assessor.Apply(context);
 
             Assert.That(assessor.Phase, Is.EqualTo(EnemyStrikePhase.Strike));
@@ -3692,12 +3692,34 @@ namespace EmpireAtWar.Tests.Editor
                 StrikeScene.TUNING);
             EnemyStrategicContext context = scene.Context(EnemyStrategicState.EngageLocal, EnemyStrikePhase.Idle);
 
-            assessor.Update(context, isInFight: false, now: 0f);
+            assessor.Update(context, isInFight: false, now: 0f, flagship: null);
             assessor.Apply(context);
 
             Assert.That(assessor.Phase, Is.EqualTo(EnemyStrikePhase.Idle));
             Assert.That(context.Strikers, Is.Empty);
             Assert.That(context.Ships.Count, Is.EqualTo(context.Receivers.Count));
+        }
+
+        // P4: the flagship leads the main force; the hit-and-run cycle never picks it as a striker.
+        [Test]
+        public void StrikeCycle_Assessor_NeverPicksTheFlagshipAsAStriker()
+        {
+            using var scene = new StrikeScene();
+            FakeShip flagship = scene.Strikers[0];
+            var withoutFlagship = new EnemyStrikeCycleAssessor(scene.Situation, UnlimitedFocusFireSlots.Instance,
+                StrikeScene.TUNING);
+            var withFlagship = new EnemyStrikeCycleAssessor(scene.Situation, UnlimitedFocusFireSlots.Instance,
+                StrikeScene.TUNING);
+
+            withoutFlagship.Update(scene.Context(EnemyStrategicState.EngageLocal, EnemyStrikePhase.Idle),
+                isInFight: true, now: 0f, flagship: null);
+            withFlagship.Update(scene.Context(EnemyStrategicState.EngageLocal, EnemyStrikePhase.Idle),
+                isInFight: true, now: 0f, flagship: flagship);
+
+            Assert.That(withoutFlagship.Strikers, Has.Member(flagship), "The first equal ship strikes without a flagship.");
+            Assert.That(withFlagship.Phase, Is.EqualTo(EnemyStrikePhase.Strike));
+            Assert.That(withFlagship.Strikers, Has.No.Member(flagship));
+            Assert.That(withFlagship.Strikers.Count, Is.GreaterThanOrEqualTo(EnemyStrikeGroupRules.MINIMUM_STRIKERS));
         }
 
         // Strike membership and the safe point are frozen from the pull-back until the next strike.
@@ -3707,19 +3729,19 @@ namespace EmpireAtWar.Tests.Editor
             using var scene = new StrikeScene();
             var assessor = new EnemyStrikeCycleAssessor(scene.Situation, UnlimitedFocusFireSlots.Instance,
                 StrikeScene.TUNING);
-            assessor.Update(scene.Context(EnemyStrategicState.EngageLocal, EnemyStrikePhase.Idle), true, 0f);
+            assessor.Update(scene.Context(EnemyStrategicState.EngageLocal, EnemyStrikePhase.Idle), true, 0f, null);
             IShipEntity[] strikers = assessor.Strikers.ToArray();
 
             scene.ShieldFraction = 0f;
             assessor.Update(scene.Context(EnemyStrategicState.EngageLocal, EnemyStrikePhase.Idle), true,
-                StrikeScene.TUNING.MinPhaseSeconds);
+                StrikeScene.TUNING.MinPhaseSeconds, null);
             Assert.That(assessor.Phase, Is.EqualTo(EnemyStrikePhase.PullBack));
 
             // A new ship that out-damages every striker would join a strike group that is still being picked.
             scene.Situation.Point = scene.SafePoint + Vector3.right * 5000f;
             var joined = new FakeShip(Vector3.zero, 99);
             assessor.Update(scene.Context(EnemyStrategicState.EngageLocal, EnemyStrikePhase.Idle, joined), true,
-                StrikeScene.TUNING.MinPhaseSeconds + 1f);
+                StrikeScene.TUNING.MinPhaseSeconds + 1f, null);
 
             Assert.That(assessor.Strikers, Is.EqualTo(strikers));
             Assert.That(assessor.SafePoint, Is.EqualTo(scene.SafePoint));
@@ -3733,14 +3755,14 @@ namespace EmpireAtWar.Tests.Editor
             var assessor = new EnemyStrikeCycleAssessor(scene.Situation, UnlimitedFocusFireSlots.Instance,
                 StrikeScene.TUNING);
             EnemyStrategicContext first = scene.Context(EnemyStrategicState.EngageLocal, EnemyStrikePhase.Idle);
-            assessor.Update(first, true, 0f);
+            assessor.Update(first, true, 0f, null);
             Assert.That(assessor.TryTakeLostStriker(out _), Is.False, "No striker lost yet.");
             var lost = (FakeShip)assessor.Strikers[0];
             ((FakeHealthModel)first.Receivers[lost].Status).IsDestroyed = true;
 
             EnemyStrategicContext second = scene.Context(EnemyStrategicState.EngageLocal, EnemyStrikePhase.Idle,
                 without: lost);
-            assessor.Update(second, true, 1f);
+            assessor.Update(second, true, 1f, null);
 
             var group = new EnemyShipTaskGroup(1, null, new EnemyStrategicDecisionModel(),
                 new EnemyTaskForceExecutor(scene.Orders, UnlimitedFocusFireSlots.Instance), assessor);

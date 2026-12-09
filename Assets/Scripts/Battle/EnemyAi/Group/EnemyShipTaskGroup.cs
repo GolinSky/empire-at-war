@@ -416,7 +416,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 EnemyAiDifficultyProfile.Get(snapshot.Difficulty).RetreatAdvantage;
             bool inFight = !_role.IsLastStand && !HasMarkerRequest &&
                 (_hasDecision && IsStrikeState(Decision.State) || outmatched);
-            StrikeCycle.Update(Context, inFight, now);
+            StrikeCycle.Update(Context, inFight, now, _role.Flagship);
             if (StrikeCycle.PhaseChanged)
             {
                 RecordStrikeCycle();

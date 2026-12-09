@@ -23,6 +23,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly List<IShipEntity> _strikers = new List<IShipEntity>();
         private readonly Dictionary<IShipEntity, IEntity> _strikerEntities = new Dictionary<IShipEntity, IEntity>();
         private readonly List<IShipEntity> _stateShips = new List<IShipEntity>();
+        private readonly List<IShipEntity> _candidateShips = new List<IShipEntity>();
         private readonly List<ForceComposition> _candidates = new List<ForceComposition>();
         private readonly List<UnitRole> _roles = new List<UnitRole>();
         private readonly List<int> _retained = new List<int>();
@@ -57,7 +58,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>Rates the cycle for this decision. <paramref name="context"/> still lists every group ship.</summary>
         /// <param name="isInFight">The group fights and takes no order that overrides the cycle.</param>
-        public void Update(EnemyStrategicContext context, bool isInFight, float now)
+        /// <param name="flagship">The group's flagship (<see cref="EnemyFlagship"/>), never picked as a striker; null without one.</param>
+        public void Update(EnemyStrategicContext context, bool isInFight, float now, IShipEntity flagship)
         {
             EnemyStrikePhase before = _model.Phase;
             bool frozen = before is EnemyStrikePhase.PullBack or EnemyStrikePhase.Recover;
@@ -80,7 +82,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 input.GroupAdvantage = CombatMatchup.Advantage(_groupForce, defenders);
                 if (!frozen)
                 {
-                    SelectStrikers(context, target, defenders);
+                    SelectStrikers(context, target, defenders, flagship);
                 }
                 // Too few strike ships, or an idle cycle a straight fight rules out: nothing further to rate.
                 bool fewStrikers = _strikers.Count < EnemyStrikeGroupRules.MINIMUM_STRIKERS;
@@ -176,17 +178,27 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
         }
 
-        private void SelectStrikers(EnemyStrategicContext context, IEntity target, ForceComposition defenders)
+        private void SelectStrikers(EnemyStrategicContext context, IEntity target, ForceComposition defenders,
+            IShipEntity flagship)
         {
-            IReadOnlyList<IShipEntity> ships = context.Ships;
+            // P4: the flagship leads the main force and is never a hit-and-run striker.
+            _candidateShips.Clear();
+            foreach (IShipEntity ship in context.Ships)
+            {
+                if (ship != flagship)
+                {
+                    _candidateShips.Add(ship);
+                }
+            }
+
             _candidates.Clear();
             _roles.Clear();
             _retained.Clear();
-            for (int i = 0; i < ships.Count; i++)
+            for (int i = 0; i < _candidateShips.Count; i++)
             {
-                _candidates.Add(context.ShipForces[ships[i]]);
-                _roles.Add(_situation.GetProfile(context.Receivers[ships[i]]).Roles);
-                if (_strikers.Contains(ships[i]))
+                _candidates.Add(context.ShipForces[_candidateShips[i]]);
+                _roles.Add(_situation.GetProfile(context.Receivers[_candidateShips[i]]).Roles);
+                if (_strikers.Contains(_candidateShips[i]))
                 {
                     _retained.Add(i);
                 }
@@ -194,13 +206,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             IHealthModelObserver health = target.Health();
             _rules.Select(_candidates, _roles, defenders, health.ShipClass, health.Hull, health.Shields,
                 EnemyAiDifficultyProfile.Get(context.Snapshot.Difficulty).RequiredAttackRatio, _retained,
-                EnemyStrikeRules.GetStrikeLimit(_focusFire, context, target, ships, ships.Count), _selected);
+                EnemyStrikeRules.GetStrikeLimit(_focusFire, context, target, _candidateShips, _candidateShips.Count),
+                _selected);
             _strikers.Clear();
             _strikerEntities.Clear();
             foreach (int index in _selected)
             {
-                _strikers.Add(ships[index]);
-                _strikerEntities.Add(ships[index], context.Receivers[ships[index]]);
+                _strikers.Add(_candidateShips[index]);
+                _strikerEntities.Add(_candidateShips[index], context.Receivers[_candidateShips[index]]);
             }
         }
 
