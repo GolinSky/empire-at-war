@@ -22,12 +22,22 @@ namespace EmpireAtWar.Battle.EnemyAi
         [SerializeField] private Doctrine doctrine = new Doctrine();
         [Tooltip("Ship jobs read the ship type, wing jobs (BomberStrike, FighterCover) the squadron type.")]
         [SerializeField] private Row[] entries = Array.Empty<Row>();
+        [Tooltip("P6: the faction has a cloaked scout ship, bought one at a time outside the jobs.")]
+        [SerializeField] private bool hasStealthScout;
+        [Tooltip("The cloaked scout ship; read only when Has Stealth Scout is set.")]
+        [SerializeField] private ShipType stealthScout;
 
         public FactionType Faction => faction;
         public IFleetTemplates Templates => templates;
         public FleetTemplatesData TemplatesData => templates;
         public IReadOnlyList<FleetJobEntry> Entries => Array.ConvertAll(entries, row => row.ToEntry());
         public float GetDoctrine(FleetJob job) => doctrine.Get(job);
+
+        public bool TryGetStealthScout(out ShipType ship)
+        {
+            ship = stealthScout;
+            return hasStealthScout;
+        }
 
         [Serializable]
         private sealed class Doctrine

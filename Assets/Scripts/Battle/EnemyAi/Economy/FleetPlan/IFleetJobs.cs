@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
@@ -10,5 +11,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>The faction's taste for a job: multiplies its need when the plan picks. 1 is neutral.</summary>
         float GetDoctrine(FleetJob job);
+
+        /// <summary>P6: the faction's cloaked scout ship (one at a time, outside the jobs); false when it has none.</summary>
+        bool TryGetStealthScout(out ShipType ship);
     }
 }

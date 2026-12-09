@@ -154,3 +154,5 @@ MonoBehaviour:
     grade: 0
     ship: 5
     squadron: 0
+  hasStealthScout: 1
+  stealthScout: 11

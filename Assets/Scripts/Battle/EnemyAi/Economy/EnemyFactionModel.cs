@@ -10,7 +10,8 @@ using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
-    public class EnemyFactionModel : IModel, IFactionLevelObserver, IEnemyEconomyObserver, IEnemyHeroShips
+    public class EnemyFactionModel : IModel, IFactionLevelObserver, IEnemyEconomyObserver, IEnemyHeroShips,
+        IEnemyStealthScoutShip
     {
         public const int MINIMUM_ASSAULT_CAPITALS = 3;
         /// <summary>Fleet job label of a ship the faction's job list does not name (not a missing label).</summary>
@@ -74,6 +75,9 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public bool IsHeroShip(ShipType ship) =>
             ShipFactionData.TryGetValue(ship, out FactionData data) && data.IsHero;
+
+        /// <summary>P6: the faction's cloaked scout ship from its fleet jobs data; false when it has none.</summary>
+        public bool TryGetStealthScout(out ShipType ship) => _roster.Definition.FleetJobs.TryGetStealthScout(out ship);
 
         public string GetFleetJobLabel(ShipType ship)
         {

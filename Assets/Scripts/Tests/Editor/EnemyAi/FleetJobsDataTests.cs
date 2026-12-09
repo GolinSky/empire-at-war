@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
@@ -74,6 +75,25 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(data.IsHero && entry.Unit.IsSquadron, Is.False,
                     $"{faction.FactionType}: {entry.Unit} is a hero wing (bought by EnemyHeroPurchase).");
             }
+            }
+        }
+
+
+        // P6 (user 2026-12-09): a faction's stealth scout is one of its own ships and can cloak; the Republic has one.
+        [Test]
+        public void StealthScout_IsAFactionShipWithCloak()
+        {
+            foreach (FactionDefinition faction in _factions)
+            {
+                if (!faction.FleetJobs.TryGetStealthScout(out ShipType scout))
+                {
+                    Assert.That(faction.FactionType, Is.Not.EqualTo(FactionType.Republic), "The Republic scouts cloaked.");
+                    continue;
+                }
+
+                Assert.That(Data(faction, UnitTypeId.Ship(scout)), Is.Not.Null, $"{faction.FactionType}: {scout}.");
+                Assert.That(Ship(UnitTypeId.Ship(scout)).Abilities, Has.Member(ShipAbilityId.Cloak),
+                    $"{faction.FactionType}: {scout} cannot cloak.");
             }
         }
 

@@ -28,6 +28,15 @@ namespace EmpireAtWar.Tests.Editor
 
         public float GetDoctrine(FleetJob job) => _doctrine.TryGetValue(job, out float weight) ? weight : 1f;
 
+        /// <summary>The cloaked scout ship; null for none.</summary>
+        public ShipType? StealthScout { get; set; }
+
+        public bool TryGetStealthScout(out ShipType ship)
+        {
+            ship = StealthScout.GetValueOrDefault();
+            return StealthScout.HasValue;
+        }
+
         public TestFleetJobs Add(FleetJob job, FleetJobGrade grade, UnitTypeId unit)
         {
             _entries.Add(new FleetJobEntry(job, grade, unit));
