@@ -232,6 +232,14 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 
 ### Open decisions (2026-12-09)
 - User 2026-12-09: "apply all four" → Run H: busy better ship skips the job, cancel rule with its four guards, emergency needs fleet advantage < 1, ability controller finishes its round.
+- Run H done 2026-12-10. `EnemyAi` 1,213/1,213.
+  - `bc8ff540d` busy better ship: `EnemyFleetPlanModel.TryGetBusyBetterEntry`; "busy" = offered, within max(spend, reach), `CanOrder` false (waiting build, queue limit or no free pipeline). Job passed over in both passes and next wave; Cheap and LastResort both held; station pressure turns it off. All jobs passed over → no ship, wings and other categories as usual, money banks, no kept pick. Row `busyBetterSkipped`.
+  - `f20728fb1` cancel rule: `Economy/Purchases/EnemyOrderUpgradePurchase.cs`, first early purchase step, built on the saved-ship queue refund (`EnemyProductionService.CancelQueuedShip`, full refund). `CANCEL_MAX_PROGRESS` 0.5, `CANCEL_HOLD_SECONDS` 30, `EnemyPurchaseRules.CANCELLED_UNIT_REBUY_SECONDS` 120 (enforced in `CanReserve`). Cancel and better purchase on the same tick; lowest progress first, then cheapest. Bound: ≤ 20 cancels per 10 minutes per AI; worst-case test got 10. Rows `orderCancelled`, `cancelHeld`.
+    - Open: cancels are still allowed during a fleet emergency and under non-critical station pressure.
+    - Side effect: a type inside its 120 s rebuy hold counts as "busy" in another job where it is Quality or Standard → that job's Cheap entry waits up to 120 s.
+  - `d25871e95` emergency: dying = time-to-loss under the limit and main-force `Snapshot.FleetAdvantage` < 1; 30 s hold on the combined condition; `fleetEmergency` row gains `fleetAdvantage=`.
+  - `5778634c8` ability round: a new round starts only after the interval passed and the last caster was checked. 100 casters: 0.5 s at 1×, about 1.7 game seconds at 4×.
+  - Found, unchanged: `AutoPowerTuning.castersPerFrame` duplicates `EnemyShipAbilityController.CASTERS_PER_TICK` (two owners of one number).
 - [x] Busy better ship (18 of 21): pass the job over like the room case, except under station pressure. Accepted.
   - Correction: the Cheap ship does not "only join the queue". It builds on its own line in parallel. It then waits in the reserve behind stronger ships: the field cap (120) is the limit, not production (Republic: 75 bought ships never landed).
 - [x] New (user 2026-12-09): the AI cancels Cheap or outdated queued orders, without a cancel loop, never past 50 % build progress. Design accepted:
