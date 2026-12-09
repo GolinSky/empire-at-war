@@ -142,3 +142,7 @@ MonoBehaviour:
     grade: 0
     ship: 332
     squadron: 0
+  - job: 9
+    grade: 0
+    ship: 310
+    squadron: 0
