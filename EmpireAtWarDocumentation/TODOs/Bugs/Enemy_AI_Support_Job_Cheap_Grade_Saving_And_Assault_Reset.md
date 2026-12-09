@@ -186,6 +186,29 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 - [ ] `fleet_report.py` and `battle_gates.py` on its stamp; record numbers per "Done when" above.
 - [ ] Related tests: `-Category EnemyAi`, plus `Balance` and `Abilities` when Step 2 changes ability data.
 
+### Check battle 1 — `20261209_223547` (2026-12-09)
+- Seed 4242, Hoth Medium, 2 v 2 Hard: Empire (P0) + Republic (P2) against Rebellion (P1) + Separatist (P3). 37.5 battle minutes at 4×, stopped by hand, no decisive side, no station lost, no game exception.
+- Outputs: scratchpad `fleet_report_223547.txt`, `gates_223547.txt`, `check7_223547.txt` (comparison `check7_144937.txt`).
+
+| Step | Result | Numbers |
+|---|---|---|
+| 1 ViscountPrototype | holds | listed `Anchor:Q`; Rebellion bought no Viscount |
+| 2 Support | holds | Empire Interdictors bought 2, lost 1 (`144937`: 6 and 16); jammer held 87–97 % of samples by the other three; Sensor Jamming fired on Heavy Dreadnought 4×, Munificent 3×, Dauntless 4× |
+| 3 Grade rule | **does not hold** | 21 Cheap or LastResort buys with a better entry in reach: Republic 14 (10 plan), Empire 4, Separatist 2, Rebellion 1. Cause not known yet → Run F |
+| 4 Saved money | mostly holds | emergency-fallback leaks 0 (`144937`: 17), combat research 0 (7). Left: second-station level 11 (before minute 8), heroes and extras 10, defense 3 |
+| 4b Emergency | partly | purchases with `planOff=emergency`: Rebellion 6 %, Republic 6 %, Separatist 5 % (were 29–44 %); **Empire 23 %**, emergency on 54 % of the battle and from minute 28.0 to the end while `fleetAdvantage` read 1.9–2.8 |
+| 5 Assault | cannot tell | no AI entered `AssaultBase` |
+| 6 Critical | cannot tell | 0 critical rows; closest station pressure had time-to-loss 538 s |
+
+- SuperHeavy purchases, all by the plan: Empire `Executor` minute 16.1 (bank 70,990); Republic `Praetor` 13.0 and 32.7, `Mandator` 14.5 and 21.8; Separatist `Malevolence` 14.5.
+- No starvation: second station at minute 1.6 for all; station level 4 at 7.3–8.3 (`144937`: 7.1–7.7).
+- New findings:
+  - **Executor never landed** (bought 16.1, needs 50 capacity, free live capacity stayed 3–14; `landingHeldForStronger` held others up to 167 s). Republic `Praetor` took 15 minutes to land.
+  - Bought but never landed: Empire 25, Rebellion 48, Republic 75, Separatist 44. Republic ended at 120/120 live with 148,423 banked.
+  - "No safe local retreat anchor" while losing: 37 / 19 / 114 / 21 rows (`144937`: 28 / 11 / 41 / 19).
+  - Gate "early switches (strike)": 81 / 40 / 67 / 70 against 16 / 19 / 23 / 46 in `144937` (other lineup and seed).
+  - Empire Interdictors logged no auto-power rows.
+
 ## Run Order
 1. Run A: Step 1 (data) + Step 2.
 2. Run B: Step 3.
