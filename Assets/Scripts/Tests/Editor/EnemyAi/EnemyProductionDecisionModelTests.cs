@@ -2656,6 +2656,16 @@ namespace EmpireAtWar.Tests.Editor
                     unitLimits.Adopt(UnitLimitKey.For<ShipUnitRequest>(ShipType.Tartan.ToString()), tartan.UnitCapacity);
                 }
 
+                // Every mine stands: a missing mine would take the tick before any wing.
+                foreach (KeyValuePair<MiningFacilityType, FactionData> mining in factionModel.MiningFactions)
+                {
+                    for (int i = 0; i < mining.Value.MaxCount; i++)
+                    {
+                        unitLimits.Adopt(UnitLimitKey.For<MiningFacilityUnitRequest>(mining.Key.ToString()),
+                            mining.Value.UnitCapacity);
+                    }
+                }
+
                 SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
                 var entities = new EntityLocator();
