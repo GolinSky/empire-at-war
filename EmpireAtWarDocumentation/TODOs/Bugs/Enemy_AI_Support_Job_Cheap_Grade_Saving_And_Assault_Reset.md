@@ -136,17 +136,25 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 - Done when: no Cheap-grade ship purchase with `critical=False` while a better unlocked entry of that job was within `gradeReach`.
 
 ### Step 4 — Saved money is a floor
-- [ ] One rule in `EnemyPurchaseRules` (or the plan picker): a purchase outside the kept pick is allowed only when money − price ≥ `SavedPickPrice`.
-- [ ] Apply to: surplus, fitting ship, fallback ship and wing, platforms, combat research, scout, second station and its level. Hero already does.
-- [ ] Exceptions: station critical; fleet below its minimum (`NeedsMinimumFleet`).
-- [ ] Telemetry: `savedMoneyHeld` with the blocked path, unit, money, saved price.
+- Run C 2026-12-09: commit `b02da5824`. `EnemyAi` 1,155/1,155 after Step 4b.
+  - Rule owner: `EnemyFleetPlanPicker.LeavesSavedMoney(path, item, price)`; the hero's private copy is deleted.
+  - Blocked: counter, fitting, fallback ship and wing, capture-wing fallback, capital override, surplus balance ship, platforms past the first, combat research, scout, patrol wing, interceptor, second station and its level, allied-siege platforms, heroes.
+  - Left alone: station level, mining, income research (ranked above ships); first platforms; platforms for the own besieged station (user rule 2026-12-06); orbital-weapons research during a station assault; research at the unit cap.
+  - No starvation: test `SavedMoney_KeptPickRenewedEveryTick_StillBuysMinersLevelsAndFirstPlatforms` (3 cases). A saving lasts at most 90 s (`FleetPlanSaving.TIMEOUT_SECONDS`), then is re-picked.
+  - Measured leaks while a pick was kept (count / credits), `162443` then `144937`: emergency fallback 35 / 142,250 and 42 / 191,100; combat research 13 / 39,900 and 15 / 45,200; platforms 9 / 38,000 and 4 / 4,000; surplus 3 / 15,000 and 6 / 31,500; second station level 4 / 12,000 and 8 / 26,300.
+  - Open: paths without their own test (fitting, capital, surplus, scout, patrol wing, interceptor, allied siege, combat research, second-station level) rely on the shared rule. The second station comes later. On `captureWings` and `noJobs` ticks a stale kept pick can hold beside-plan buys up to 90 s.
+- [x] One rule in `EnemyPurchaseRules` (or the plan picker): a purchase outside the kept pick is allowed only when money − price ≥ `SavedPickPrice`.
+- [x] Apply to: surplus, fitting ship, fallback ship and wing, platforms, combat research, scout, second station and its level. Hero already does.
+- [x] Exceptions: station critical; fleet below its minimum (`NeedsMinimumFleet`).
+- [x] Telemetry: `savedMoneyHeld` with the blocked path, unit, money, saved price.
 - Edge: income research and mining stay allowed (they shorten the wait) → confirm with the user if the check battle shows long stalls.
 - Done when: no purchase row with `path` ≠ plan while a kept pick exists and money − price < saved price, outside the exceptions.
 
 ### Step 4b — Fleet emergency scope (D7)
 - Without it Step 4 is partial: emergency turns the plan off and the fallback spends the saved money.
-- [ ] `TryGetFleetEmergency`: main force only; 30 s hold before it turns on and before it turns off.
-- [ ] Emergency keeps a kept pick the money reaches within 30 s of income.
+- [x] `TryGetFleetEmergency`: main force only (`3a60bf175`, `EnemyShipTaskGroup.IsMainForce`); 30 s hold before it turns on and before it turns off (`e7e6d6879`, `EnemyFleetLossWatch.EMERGENCY_HOLD_SECONDS`, `fleetEmergency` on/off rows).
+- [x] Emergency keeps a kept pick the money reaches within 30 s of income (`2aaf1e834`, `PLAN_SHORT_SAVE_SECONDS`). Otherwise it releases the kept pick and the fallback spends as before.
+- First 30 s of a real collapse: the plan stays on, usually in urgent mode (money + 30 s income); no "what arrives in time" buying; the strongest-ship landing hold is not skipped. Emergency time is 30–75 s by difficulty, so a fast collapse can end before the emergency turns on. Check in Step 7.
 
 ### Step 5 — Assault fight reset
 - [ ] Test first: group assaults at start rating ≥ 1, drops below 0.5, leaves to Hunt or Hold, re-enters `AssaultBase` within 60 s → `IsLosingFight` stays true and the group retreats.
