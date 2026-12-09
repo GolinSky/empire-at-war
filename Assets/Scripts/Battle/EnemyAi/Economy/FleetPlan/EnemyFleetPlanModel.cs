@@ -63,6 +63,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool _superHeavyOpen;
         /// <summary>Super-heavy types that can still be bought (offered now).</summary>
         private int _superHeavyRoom;
+        /// <summary>The unit status of the last <see cref="Evaluate"/>: live, read by <see cref="IsCheapGradeWaiting"/>.</summary>
+        private IFleetUnitStatus _units;
 
         public static int JobCount => _jobs.Length;
 
@@ -190,6 +192,46 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
+        /// After <see cref="Evaluate"/>, for picks outside the plan: <paramref name="unit"/>'s best own grade (wing and
+        /// last-resort entries aside) is Cheap, and every job it holds one in has a Quality or Standard entry that can be
+        /// queued now, fits <paramref name="freeCapacity"/> and costs at most <paramref name="gradeReach"/>
+        /// (<see cref="GetGradeReach"/>): the same rule as the plan's own step-down. The out values name the first such
+        /// job and its better unit. Units the job list does not name are never waiting.
+        /// </summary>
+        public bool IsCheapGradeWaiting(UnitTypeId unit, float gradeReach, int freeCapacity, out FleetJob job,
+            out UnitTypeId better)
+        {
+            job = default;
+            better = default;
+            bool waiting = false;
+            foreach (FleetJobEntry entry in _entries)
+            {
+                if (!entry.Unit.Equals(unit) || entry.Job.IsWing() || entry.Grade == FleetJobGrade.LastResort)
+                {
+                    continue;
+                }
+
+                // A better own grade, or a job with no better entry in reach, keeps the unit buyable. The bank pays
+                // nothing here (negative infinity), so only the better grades can be found, against the reach.
+                if (entry.Grade != FleetJobGrade.Cheap ||
+                    !TryGetBestEntry(entry.Job, Tier, _units, float.NegativeInfinity, gradeReach, freeCapacity, true,
+                        out FleetJobEntry betterEntry))
+                {
+                    return false;
+                }
+
+                if (!waiting)
+                {
+                    job = entry.Job;
+                    better = betterEntry.Unit;
+                    waiting = true;
+                }
+            }
+
+            return waiting;
+        }
+
+        /// <summary>
         /// The job holds at least <see cref="JOB_FILL_LIMIT"/> × its target (at least one ship for target 0); a flat job
         /// (<see cref="FleetJobExtensions.IsFlat"/>) its target itself: no ship of it is bought, by the plan or outside it.
         /// </summary>
@@ -293,6 +335,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public void Evaluate(float money, float incomePerSecond, IFleetUnitStatus units)
         {
+            _units = units;
             Budget = GetBudget(money, incomePerSecond);
             Tier = SelectTier(Budget, units);
             int wave = int.MaxValue;

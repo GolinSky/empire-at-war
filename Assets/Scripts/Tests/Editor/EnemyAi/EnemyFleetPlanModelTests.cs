@@ -742,5 +742,44 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(Select(plan, units, out FleetPlanPick pick, 2000f, reach: 1000000f), Is.True);
             Assert.That(pick.Unit, Is.EqualTo(Pelta));
         }
+
+        // Picks outside the plan ask the same rule: a unit whose best own grade is Cheap waits while every job it holds
+        // has a better entry in reach. One job without one (here Artillery) keeps it buyable; so does a better own grade.
+        [TestCase(false, false, true, TestName = "CheapGradeWaiting_BetterEntryInReach_Waits")]
+        [TestCase(true, false, false, TestName = "CheapGradeWaiting_OneJobWithoutABetterEntry_DoesNotWait")]
+        [TestCase(false, true, false, TestName = "CheapGradeWaiting_UnitWithABetterOwnGrade_DoesNotWait")]
+        public void CheapGradeWaiting_FollowsTheUnitsJobs(bool secondCheapJob, bool standardElsewhere, bool expected)
+        {
+            var jobs = new TestFleetJobs { StandardWaitSeconds = 30f }
+                .Add(FleetJob.Line, FleetJobGrade.Standard, Arquitens)
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1);
+            if (secondCheapJob)
+            {
+                jobs.Add(FleetJob.Artillery, FleetJobGrade.Cheap, Pelta);
+            }
+
+            if (standardElsewhere)
+            {
+                jobs.Add(FleetJob.Screen, FleetJobGrade.Standard, Pelta);
+            }
+
+            TestFleetUnits units = Units();
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(0f, 0f, units);
+
+            bool waiting = plan.IsCheapGradeWaiting(Pelta, plan.GetGradeReach(2000f, 100f, units.Level), ROOM,
+                out FleetJob job, out UnitTypeId better);
+
+            Assert.That(waiting, Is.EqualTo(expected));
+            if (expected)
+            {
+                Assert.That(job, Is.EqualTo(FleetJob.Line));
+                Assert.That(better, Is.EqualTo(Arquitens));
+            }
+
+            Assert.That(plan.IsCheapGradeWaiting(Pelta, plan.GetGradeReach(2000f, 10f, units.Level), ROOM, out _, out _),
+                Is.False, "Out of reach the Cheap ship stays buyable.");
+        }
     }
 }

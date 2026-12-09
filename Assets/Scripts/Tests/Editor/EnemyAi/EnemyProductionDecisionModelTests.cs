@@ -1112,6 +1112,68 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // Plan Step 3 outside the plan: a fleet emergency (plan off) buys no Cheap ship while a Standard ship of its job
+        // is within the grade reach; out of reach it does. A critical station keeps its exemption: the Cheap ship
+        // defends it. The balance pick prefers the Munificent (the Recusant is worth a hundredth per credit).
+        [TestCase(false, true, false, TestName = "FallbackPick_FleetEmergency_StandardInReach_BuysNoCheapShip")]
+        [TestCase(false, false, true, TestName = "FallbackPick_FleetEmergency_StandardOutOfReach_BuysTheCheapShip")]
+        [TestCase(true, true, true, TestName = "FallbackPick_CriticalStation_BuysTheCheapShipAlthoughAStandardOneIsInReach")]
+        public void FallbackPick_CheapShipWaitsForAStandardShipInReach(bool critical, bool inReach, bool expectCheap)
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                var limits = new EnemyUnitLimitModel();
+                EnemyFleetPlanModel fleetPlan = GradeReachFleetPlan(definition, factionModel, limits, reinforcementData,
+                    out TestFleetJobs jobs);
+                FactionData cheap = definition.Ships[ShipType.Munificent];
+                FactionData standard = definition.Ships[ShipType.Recusant];
+                float money = 1.5f * cheap.Price;
+                float incomeToReach = (standard.Price - money) / jobs.StandardWaitSecondsLate;
+                var income = new IncomeRateStub { IncomePerSecond = inReach ? 1.5f * incomeToReach : 0.5f * incomeToReach };
+                var pressure = new EnemyStationPressureTracker();
+                if (critical)
+                {
+                    // Nothing arrives before the loss: the quicker Munificent goes as the late defender.
+                    SetBackingField(cheap, nameof(FactionData.BuildTime), 500);
+                    SetBackingField(standard, nameof(FactionData.BuildTime), 1000);
+                    pressure.Update(1, 1000f, 1000f, 0f);
+                    pressure.Update(1, 499f, 1000f, 1f);
+                    pressure.Update(1, 490f, 1000f, 4f);
+                }
+
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, money,
+                    purchases, new StructurePlacementServiceStub(), JobLimitCatalog(definition), out _,
+                    new StateProviderStub { FleetEmergency = !critical },
+                    fleetPlan: fleetPlan, incomeRate: income, stationPressure: pressure);
+
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(pressure.IsStationCritical, Is.EqualTo(critical));
+                Assert.That(fleetPlan.IsCheapGradeWaiting(UnitTypeId.Ship(ShipType.Munificent),
+                        fleetPlan.GetGradeReach(money, income.IncomePerSecond, factionModel.CurrentLevel), 1000,
+                        out _, out UnitTypeId better), Is.EqualTo(inReach));
+                ShipType[] ships = purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).ToArray();
+                if (expectCheap)
+                {
+                    Assert.That(ships.FirstOrDefault(), Is.EqualTo(ShipType.Munificent), PurchaseIds(purchases));
+                }
+                else
+                {
+                    Assert.That(better, Is.EqualTo(UnitTypeId.Ship(ShipType.Recusant)));
+                    Assert.That(ships, Has.No.Member(ShipType.Munificent), PurchaseIds(purchases));
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
         /// <summary>
         /// Level 5, one Line job: Recusant Standard at 4 × the Munificent's price, Munificent Cheap; both level 5, same
         /// build time and capacity. Waits 30 s, 90 s from level 4 (this test's own numbers). Owns the economic floor and

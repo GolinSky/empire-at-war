@@ -134,15 +134,16 @@ namespace EmpireAtWar.Battle.EnemyAi
             _productionAccess = productionAccess;
             _rules = new EnemyPurchaseRules(purchaseProcessor, economyModel, productionAccess, factionModel, owner,
                 unitLimitModel, reinforcementData, profileCatalog);
+            _recorder = new EnemyPurchaseRecorder(purchaseProcessor, economyModel, stateProvider, stationPressure, owner);
             _ships = new EnemyShipPicker(_rules, purchaseProcessor, economyModel, stateProvider,
                 enemyStructurePlacementService, productionAccess, factionModel, owner, decisionModel, unitLimitModel,
-                reinforcementData, forceBuilder, profileCatalog, counterModel, intel, stationPressure, fleetPlan);
+                reinforcementData, forceBuilder, profileCatalog, counterModel, intel, stationPressure, fleetPlan,
+                incomeRate, _recorder);
             _wings = new EnemyWingPicker(_rules, stateProvider, factionModel, owner, unitLimitModel, forceBuilder,
                 profileCatalog, stationPressure, fleetPlan, _ships.LiveUnitCounts);
             _structures = new EnemyStructurePicker(_rules, purchaseProcessor, economyModel,
                 enemyStructurePlacementService, productionAccess, factionModel, owner, unitLimitModel, secondStation);
             _researchPicker = new EnemyResearchPicker(_rules, purchaseProcessor, requestFactory, research);
-            _recorder = new EnemyPurchaseRecorder(purchaseProcessor, economyModel, stateProvider, stationPressure, owner);
             _plan = new EnemyFleetPlanPicker(_rules, _ships, economyModel, stateProvider, factionModel, owner,
                 decisionModel, unitLimitModel, reinforcementData, forceBuilder, profileCatalog, counterModel, intel,
                 stationPressure, fleetPlan, incomeRate, _recorder);

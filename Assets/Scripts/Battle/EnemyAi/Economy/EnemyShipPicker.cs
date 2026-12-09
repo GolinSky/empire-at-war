@@ -43,6 +43,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly HostileIntelModel _intel;
         private readonly EnemyStationPressureTracker _stationPressure;
         private readonly EnemyFleetPlanModel _fleetPlan;
+        private readonly IIncomeRate _incomeRate;
+        private readonly EnemyPurchaseRecorder _recorder;
 
         private readonly ForceComposition _ownForce = new ForceComposition();
         private readonly ForceComposition _hostileForce = new ForceComposition();
@@ -73,9 +75,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyCounterProductionModel counterModel,
             HostileIntelModel intel,
             EnemyStationPressureTracker stationPressure,
-            EnemyFleetPlanModel fleetPlan)
+            EnemyFleetPlanModel fleetPlan,
+            IIncomeRate incomeRate,
+            EnemyPurchaseRecorder recorder)
         {
             _fleetPlan = fleetPlan;
+            _incomeRate = incomeRate;
+            _recorder = recorder;
             _rules = rules;
             _purchaseProcessor = purchaseProcessor;
             _economyModel = economyModel;
@@ -194,9 +200,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             selectedId = _candidateIds[index];
             selectedData = _candidateData[index];
             // D4: outside the fleet plan a ship whose job is over its limit gives way to the best other candidate; with
-            // none left there is no counter pick (the balance pick decides next). A critical station buys what arrives
-            // in time.
-            if (respectJobTargets && !_stationPressure.IsStationCritical && IsJobFull(selectedId))
+            // none left there is no counter pick (the balance pick decides next). So does a Cheap ship while a better
+            // entry of its job is within the grade reach (plan Step 3). A critical station buys what arrives in time.
+            if (respectJobTargets && !_stationPressure.IsStationCritical &&
+                (IsJobFull(selectedId) || IsCheapGradeSkipped(selectedId)))
             {
                 if (!RemoveJobFullCandidates() || !_counterModel.TrySelect(_ownForce, _hostileForce, _candidates,
                         out int openIndex, _economyModel.Money, _reinforcementData.MaxUnitCapacity, emergency, timeToLoss))
@@ -268,8 +275,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <param name="capacityBlocked">The owner's last evaluation hit the unit cap (W34 b); read, never written.</param>
         /// <param name="respectJobTargets">
         /// A pick outside the fleet plan (D4): a ship whose job is full (<see cref="EnemyFleetPlanModel.IsFallbackJobFull"/>)
-        /// gives way to the best other ship; with none left nothing is selected (<see cref="AllShipJobsFull"/>). Ignored
-        /// while the station is critical.
+        /// gives way to the best other ship; with none left nothing is selected (<see cref="AllShipJobsFull"/>). So does a
+        /// Cheap ship while a better entry of its job is within the grade reach (<see cref="WaitsForBetterGrade"/>).
+        /// Ignored while the station is critical.
         /// </param>
         internal bool TrySelectShip(
             int shipCount,
@@ -287,10 +295,16 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             bool found = SelectShip(shipCount, capacityBlocked, out selected, requireAffordable, capitalOnly,
                 allowLateDefender, false);
-            if (!found || !respectJobTargets || _stationPressure.IsStationCritical ||
-                !IsJobFull(UnitTypeId.Ship(selected.Key)))
+            if (!found || !respectJobTargets || _stationPressure.IsStationCritical)
             {
                 return found;
+            }
+
+            UnitTypeId first = UnitTypeId.Ship(selected.Key);
+            bool jobFull = IsJobFull(first);
+            if (!jobFull && !IsCheapGradeSkipped(first))
+            {
+                return true;
             }
 
             if (SelectShip(shipCount, capacityBlocked, out selected, requireAffordable, capitalOnly, allowLateDefender,
@@ -301,7 +315,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             // D4 (user 2026-12-08): every candidate's job is at its limit → no ship; the money waits for the next
             // wave's targets, platforms and research (battle 20261208_141800: 103 full-job buys under the old exemption).
-            AllShipJobsFull = true;
+            // A Cheap ship waiting for a better grade (plan Step 3) holds the money too, but is not a full job.
+            AllShipJobsFull = jobFull;
             return false;
         }
 
@@ -348,7 +363,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     continue;
                 }
 
-                if (skipFullJobs && IsOverJobLimit(unitType))
+                if (skipFullJobs && (IsOverJobLimit(unitType) || WaitsForBetterGrade(unitType, out _, out _)))
                 {
                     continue;
                 }
@@ -771,7 +786,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             for (int i = _candidateIds.Count - 1; i >= 0; i--)
             {
-                if (!IsOverJobLimit(_candidateIds[i]))
+                if (!IsOverJobLimit(_candidateIds[i]) && !WaitsForBetterGrade(_candidateIds[i], out _, out _))
                 {
                     continue;
                 }
@@ -782,6 +797,33 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             return _candidates.Count > 0;
+        }
+
+        /// <summary>
+        /// Plan Step 3 outside the plan: a ship whose best own grade is Cheap while a better entry of its job is within
+        /// the grade reach (<see cref="EnemyFleetPlanModel.IsCheapGradeWaiting"/>). Callers skip it only while the
+        /// station is not critical; a fleet emergency is no exemption.
+        /// </summary>
+        private bool WaitsForBetterGrade(UnitTypeId unit, out FleetJob job, out UnitTypeId better)
+        {
+            job = default;
+            better = default;
+            return unit.IsShip && _fleetPlan.IsCheapGradeWaiting(unit,
+                _fleetPlan.GetGradeReach(_economyModel.Money, _incomeRate.IncomePerSecond, _factionModel.CurrentLevel),
+                _rules.PurchaseCapacityLimit - _unitLimitModel.CurrentUnitCapacity, out job, out better);
+        }
+
+        /// <summary><see cref="WaitsForBetterGrade"/> for the choice the old rule would buy; writes its <c>cheapGradeSkipped</c> row.</summary>
+        private bool IsCheapGradeSkipped(UnitTypeId unit)
+        {
+            if (!WaitsForBetterGrade(unit, out FleetJob job, out UnitTypeId better))
+            {
+                return false;
+            }
+
+            _recorder.RecordCheapGradeSkipped("fallback", job, unit, better, _rules.GetData(better).Price,
+                _incomeRate.IncomePerSecond);
+            return true;
         }
     }
 }
