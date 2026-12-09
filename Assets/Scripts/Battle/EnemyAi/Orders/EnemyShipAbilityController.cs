@@ -56,7 +56,9 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             _now += Time.deltaTime;
             _timeLeft -= Time.deltaTime;
-            if (_timeLeft <= 0f)
+            // A round ends only after its last caster was checked: at 4x speed the interval passes in a few frames,
+            // and restarting then would check only the first casters of the list for ever.
+            if (_timeLeft <= 0f && _nextCaster >= _casters.Count)
             {
                 StartDecision();
             }

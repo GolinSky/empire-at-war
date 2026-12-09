@@ -233,6 +233,173 @@ namespace EmpireAtWar.Tests.Editor
             service.LateDispose();
         }
 
+        // Casters the controller checks per frame (EnemyShipAbilityController.CASTERS_PER_TICK).
+        private const int CASTERS_PER_FRAME = 4;
+
+        private void SetDecisionInterval(float seconds)
+        {
+            UnityEditor.SerializedObject catalog = new UnityEditor.SerializedObject(_catalog);
+            catalog.FindProperty("autoPower.decisionInterval").floatValue = seconds;
+            catalog.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static List<LocatedCommand> AddCasters(EntityLocator entities, ShipAbilityDefinition definition,
+            int firstId, int count)
+        {
+            List<LocatedCommand> casters = new List<LocatedCommand>();
+            for (int id = firstId; id < firstId + count; id++)
+            {
+                LocatedCommand caster = new LocatedCommand(definition, entities, id);
+                casters.Add(caster);
+                entities.AddEntity(caster.OwnEntity);
+            }
+            return casters;
+        }
+
+        private static int Frames(int casters) => (casters + CASTERS_PER_FRAME - 1) / CASTERS_PER_FRAME;
+
+        // The interval passes every frame (as at 4x speed over a long list): the round still reaches every caster.
+        [TestCase(5)]
+        [TestCase(41)]
+        [TestCase(100)]
+        public void IntervalShorterThanARound_EveryCasterIsCheckedOncePerRound(int count)
+        {
+            SetDecisionInterval(0f);
+            CountingSettings settings = new CountingSettings();
+            EntityLocator entities = new EntityLocator();
+            List<LocatedCommand> casters = AddCasters(entities, CreateRuleDefinition(settings), 1, count);
+            PlayerRoster roster = TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard);
+            ShipAbilityService service = new ShipAbilityService(new RecordingFactory(), roster,
+                new VisionService(roster, false, () => 0f));
+            EnemyShipAbilityController controller = CreateController(entities, roster, service);
+
+            for (int frame = 0; frame < Frames(count); frame++)
+            {
+                controller.Tick();
+            }
+            foreach (LocatedCommand caster in casters)
+            {
+                Assert.That(settings.ChecksOf(caster), Is.EqualTo(1), $"caster {caster.OwnEntity.Id}, first round");
+            }
+
+            for (int frame = 0; frame < Frames(count); frame++)
+            {
+                controller.Tick();
+            }
+            foreach (LocatedCommand caster in casters)
+            {
+                Assert.That(settings.ChecksOf(caster), Is.EqualTo(2), $"caster {caster.OwnEntity.Id}, second round");
+            }
+            service.LateDispose();
+        }
+
+        [Test]
+        public void CasterAddedMidRound_IsCheckedInTheNextRound()
+        {
+            SetDecisionInterval(0f);
+            CountingSettings settings = new CountingSettings();
+            ShipAbilityDefinition definition = CreateRuleDefinition(settings);
+            EntityLocator entities = new EntityLocator();
+            List<LocatedCommand> casters = AddCasters(entities, definition, 1, 3 * CASTERS_PER_FRAME);
+            PlayerRoster roster = TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard);
+            ShipAbilityService service = new ShipAbilityService(new RecordingFactory(), roster,
+                new VisionService(roster, false, () => 0f));
+            EnemyShipAbilityController controller = CreateController(entities, roster, service);
+
+            controller.Tick();
+            LocatedCommand late = AddCasters(entities, definition, 100, 1)[0];
+            for (int frame = 1; frame < Frames(casters.Count); frame++)
+            {
+                controller.Tick();
+            }
+            Assert.That(settings.ChecksOf(late), Is.Zero, "The running round keeps its caster list.");
+
+            for (int frame = 0; frame < Frames(casters.Count + 1); frame++)
+            {
+                controller.Tick();
+            }
+            Assert.That(settings.ChecksOf(late), Is.EqualTo(1));
+            Assert.That(settings.ChecksOf(casters[casters.Count - 1]), Is.EqualTo(2));
+            service.LateDispose();
+        }
+
+        [Test]
+        public void CasterRemovedMidRound_IsSkippedAndTheRoundGoesOn()
+        {
+            SetDecisionInterval(0f);
+            CountingSettings settings = new CountingSettings();
+            EntityLocator entities = new EntityLocator();
+            List<LocatedCommand> casters = AddCasters(entities, CreateRuleDefinition(settings), 1,
+                3 * CASTERS_PER_FRAME);
+            PlayerRoster roster = TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard);
+            ShipAbilityService service = new ShipAbilityService(new RecordingFactory(), roster,
+                new VisionService(roster, false, () => 0f));
+            EnemyShipAbilityController controller = CreateController(entities, roster, service);
+
+            controller.Tick();
+            LocatedCommand removed = casters[CASTERS_PER_FRAME + 1];
+            entities.RemoveEntity(removed.OwnEntity);
+            for (int frame = 1; frame < Frames(casters.Count); frame++)
+            {
+                Assert.DoesNotThrow(controller.Tick);
+            }
+
+            Assert.That(settings.ChecksOf(removed), Is.Zero);
+            foreach (LocatedCommand caster in casters)
+            {
+                if (caster != removed)
+                {
+                    Assert.That(settings.ChecksOf(caster), Is.EqualTo(1), $"caster {caster.OwnEntity.Id}");
+                }
+            }
+            service.LateDispose();
+        }
+
+        [Test]
+        public void FewCasters_TheIntervalStillPacesTheRounds()
+        {
+            SetDecisionInterval(1000f);
+            CountingSettings settings = new CountingSettings();
+            EntityLocator entities = new EntityLocator();
+            List<LocatedCommand> casters = AddCasters(entities, CreateRuleDefinition(settings), 1, 2);
+            PlayerRoster roster = TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard);
+            ShipAbilityService service = new ShipAbilityService(new RecordingFactory(), roster,
+                new VisionService(roster, false, () => 0f));
+            EnemyShipAbilityController controller = CreateController(entities, roster, service);
+
+            for (int frame = 0; frame < 10; frame++)
+            {
+                controller.Tick();
+            }
+
+            Assert.That(settings.ChecksOf(casters[0]), Is.EqualTo(1));
+            Assert.That(settings.ChecksOf(casters[1]), Is.EqualTo(1));
+            service.LateDispose();
+        }
+
+        // Never activates, so every check of a caster reaches its auto-use rule.
+        [Serializable]
+        private sealed class CountingSettings : ShipAbilitySettings, IShipAbilityAutoUseRule
+        {
+            [NonSerialized] private readonly Dictionary<IAbilityCasterFacade, int> _checks =
+                new Dictionary<IAbilityCasterFacade, int>();
+
+            public int ChecksOf(IAbilityCasterFacade caster) => _checks.TryGetValue(caster, out int count) ? count : 0;
+
+            public bool ShouldAutoActivate(ShipAbilityDependencies dependencies, IAbilityCasterFacade caster)
+            {
+                _checks[caster] = ChecksOf(caster) + 1;
+                return false;
+            }
+
+            public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) => new CountingAbility();
+        }
+
+        private sealed class CountingAbility : IShipAbility
+        {
+            public void Start(IAbilityCasterFacade caster, ShipAbilityDefinition definition, IEntity target) { }
+        }
+
         [Serializable]
         private sealed class AlwaysSettings : ShipAbilitySettings, IShipAbilityAutoUseRule
         {
