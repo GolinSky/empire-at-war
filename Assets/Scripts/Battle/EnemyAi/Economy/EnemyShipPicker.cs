@@ -443,13 +443,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "lateDefenderSkipped",
                         FormattableString.Invariant(
-                            $"unit={lateDefender.Key};etaSeconds={lateArrival:F1};timeToLoss={_stationPressure.EstimatedTimeToLossSeconds:F1};defense={_stationPressure.DefenseAdvantage:F2}"));
+                            $"unit={lateDefender.Key};etaSeconds={lateArrival:F1};timeToLoss={_stationPressure.EstimatedTimeToLossSeconds:F1};defense={_stationPressure.DefenseAdvantage:F2};{_stationPressure.CriticalFields}"));
                     return false;
                 }
                 selected = lateDefender;
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "criticalLateDefender",
                     FormattableString.Invariant(
-                        $"unit={lateDefender.Key};etaSeconds={lateArrival:F1};timeToLoss={_stationPressure.EstimatedTimeToLossSeconds:F1}"));
+                        $"unit={lateDefender.Key};etaSeconds={lateArrival:F1};timeToLoss={_stationPressure.EstimatedTimeToLossSeconds:F1};{_stationPressure.CriticalFields}"));
                 return true;
             }
             // At the unit cap with money for the dearest candidate, a freed slot goes to the best value per slot (W34 b).

@@ -23,6 +23,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         int ActiveShipCount { get; }
         bool HoldFinishedReinforcements => false;
         bool IsStationCritical => false;
+        /// <summary>Own station's time-to-loss, defender arrival, critical window and defense rating (telemetry, D6).</summary>
+        string StationCriticalFields => "";
         /// <summary>A station of this AI or of an allied AI is under pressure.</summary>
         bool HasTeamStationPressure => false;
         /// <summary>A zone this AI holds has hostiles in it.</summary>

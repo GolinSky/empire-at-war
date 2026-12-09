@@ -130,6 +130,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool CaptureReservedByOtherGroup => _capture.CaptureReservedByOtherGroup;
         public bool RecoveryActive => _recovery.IsActive;
         public bool StationCritical => _stationPressure.IsStationCritical;
+        public string StationCriticalFields => FormattableString.Invariant(
+            $"timeToLoss={_stationPressure.EstimatedTimeToLossSeconds:F1};{_stationPressure.CriticalFields}");
 
         public AllyAiMarkerSource AlliedMarkers { get; }
         public TeamAiCooperation TeamCooperation => _teamPicture.Cooperation;

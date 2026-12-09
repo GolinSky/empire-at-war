@@ -90,6 +90,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public int EligibleExpansionZoneCount => _taskGroups.EligibleExpansionZoneCount;
         public bool HoldsOuterZone => _contextBuilder.Capture.HoldsOuterZone();
         public bool IsStationCritical => _contextBuilder.StationCritical;
+        public string StationCriticalFields => _contextBuilder.StationCriticalFields;
         public bool HasTeamStationPressure => _contextBuilder.TeamStationPressure;
         public bool HoldsZoneUnderAttack => _taskGroups.HoldsZoneUnderAttack;
         public bool IsFightingUnequal => HasTeamStationPressure || TryGetFleetEmergency(out _, out _) ||

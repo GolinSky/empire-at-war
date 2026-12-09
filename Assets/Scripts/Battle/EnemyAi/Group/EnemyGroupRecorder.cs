@@ -135,7 +135,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         internal void RecoveryMode(bool on, string trigger, float advantage, EnemyStationPressureTracker pressure) =>
             Record("recoveryMode",
-                FormattableString.Invariant($"on={on};trigger={trigger};fleetSmoothed={advantage:F2};threat=({pressure.ThreatX:F1} {pressure.ThreatZ:F1})"));
+                FormattableString.Invariant($"on={on};trigger={trigger};fleetSmoothed={advantage:F2};threat=({pressure.ThreatX:F1} {pressure.ThreatZ:F1});timeToLoss={pressure.EstimatedTimeToLossSeconds:F1};{pressure.CriticalFields}"));
 
         private void Record(string kind, string details) =>
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, kind, details);

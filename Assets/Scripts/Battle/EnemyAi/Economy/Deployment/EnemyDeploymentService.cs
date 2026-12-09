@@ -247,7 +247,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                     anyPastHoldLimit, rating, _aiState.IsStationCritical);
                 if (!canDeploy && _defenseLandings.Count > 0)
                 {
-                    _recorder.DefenseWaveHeld(_defenseLandings.Count, rating, _aiState.IsStationCritical);
+                    _recorder.DefenseWaveHeld(_defenseLandings.Count, rating, _aiState.IsStationCritical,
+                        _aiState.StationCriticalFields);
                 }
 
                 foreach (UnitRequest request in wave)

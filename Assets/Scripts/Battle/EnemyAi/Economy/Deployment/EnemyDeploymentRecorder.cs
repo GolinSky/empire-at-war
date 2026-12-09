@@ -29,9 +29,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 FormattableString.Invariant(
                     $"unit={ship.Id};homeDefense=True;rally={rally};tier={tier};heldSeconds={heldSeconds:F1}"));
 
-        internal void DefenseWaveHeld(int ships, float rating, bool critical) =>
+        internal void DefenseWaveHeld(int ships, float rating, bool critical, string criticalFields) =>
             Record("defenseWaveHeld", FormattableString.Invariant(
-                $"ships={ships};rating={rating:F2};critical={critical}"));
+                $"ships={ships};rating={rating:F2};critical={critical};{criticalFields}"));
 
         internal void BuildCompleted(UnitRequest unitRequest) =>
             Record("buildCompleted", $"unit={unitRequest.Id}");

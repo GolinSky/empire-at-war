@@ -55,6 +55,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Why the station is critical, for telemetry: <c>arrival</c>, <c>fallback</c> or <c>none</c>.</summary>
         public string CriticalCause => !IsStationCritical ? "none" :
             float.IsPositiveInfinity(DefenderArrivalSeconds) ? "fallback" : "arrival";
+        /// <summary>
+        /// Telemetry fields beside the critical flag: defender arrival, the critical window it gives
+        /// (<see cref="CriticalTimeToLossSeconds"/>) and <see cref="DefenseAdvantage"/>. Rows add time-to-loss themselves.
+        /// </summary>
+        internal string CriticalFields => FormattableString.Invariant(
+            $"defenderArrival={DefenderArrivalSeconds:F1};criticalWindow={CriticalTimeToLossSeconds:F1};defenseAdvantage={DefenseAdvantage:F2}");
         public float LastDamageTime { get; private set; } = float.NegativeInfinity;
         public bool HasThreatPosition { get; private set; }
         public float ThreatX { get; private set; }
