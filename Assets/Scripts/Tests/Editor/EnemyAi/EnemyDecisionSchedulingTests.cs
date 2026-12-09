@@ -193,7 +193,7 @@ namespace EmpireAtWar.Tests.Editor
             var ships = new ShipService();
             var commander = new EnemyUnitCommander(ships, new TestZonesSystem(), entities, null, null, null, builder, null,
                 owner, null, null, battleState, scheduler, UnlimitedFocusFireSlots.Instance,
-                new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips());
+                new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips(), null);
             commander.Initialize();
             try
             {
@@ -498,7 +498,8 @@ namespace EmpireAtWar.Tests.Editor
             var commander = new EnemyUnitCommander(shipService, zoneSystem, entities, game, orders,
                 new EnemyStrategicDecisionModel(), builder, new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance),
                 owner, patrol, patrolShips, battleState, scheduler, UnlimitedFocusFireSlots.Instance,
-                new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips());
+                new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips(),
+                new EnemyStealthScout(patrol, null, new TestStealthScoutShip(), entities, orders, owner));
 
             var entity1 = new TestEntity(1, owner.Id, new TestHealthModel(), CreateTransform())
                 { IsUnit = true, UnitTypeId = venator };
@@ -558,6 +559,103 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+
+        // P6 (user 2026-12-09): the stealth scout belongs to no fleet group (main or zone force), yet still counts as
+        // an own ship after the cycle.
+        [Test]
+        public void Commander_StealthScout_JoinsNoGroup()
+        {
+            PlayerRoster roster = TestPlayers.CreateDuel(EnemyAiDifficulty.Easy);
+            PlayerSlot owner = roster.Get(TestPlayers.Enemy);
+            var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
+            var scheduler = new EnemyAiScheduler(battleState);
+            var entities = new EntityLocator();
+            var snapshot = new AiWorldSnapshot(entities);
+            var shipService = new ShipService();
+            var intelRegistry = new TeamIntelRegistry();
+            var catalog = new UnitCombatProfileCatalog(null, null, null, null);
+            var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
+                .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog);
+            UnitTypeId venator = UnitTypeId.Ship(ShipType.Venator);
+            UnitTypeId scoutType = UnitTypeId.Ship(ShipType.StealthCorvette);
+            foreach (UnitTypeId type in new[] { venator, scoutType })
+            {
+                profiles.Add(type, new UnitCombatProfile(ShipClass.Capital, 100f, 0f,
+                    new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
+                    new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>()));
+            }
+
+            var zones = new TestZoneSource();
+            var zoneSystem = new TestZonesSystem();
+            var navigation = new ShipNavigationService(new TestObstacles(), new TestHazards(), new OfflineSession(PlayerId.None),
+                new BattleClock(null));
+            var patrol = new EnemyPatrolService(intelRegistry, owner, new MapModel(), zones,
+                Array.Empty<ICaptureSiteDirectory>(), new VisionService(roster, false, () => 0f),
+                new BattleAreaService(roster), entities, roster, snapshot);
+            patrol.Memory.NextSampleTime = float.PositiveInfinity;
+            var orders = new TestOrderService();
+            var patrolShips = new EnemyPatrolShipController(patrol, null, null, entities, orders, owner,
+                new NoPatrolSquadronCommander(), NoForwardSpawnAnchors.Instance);
+            var pressure = new EnemyStationPressureTracker();
+            var production = new TestProductionAccess(owner.Id);
+            var recovery = new EnemyRecoveryAnchor(zoneSystem, zones, roster, entities, new BattleAreaService(roster),
+                new MapModel(), intelRegistry, owner, production, pressure, snapshot);
+            var game = new TestGameModel();
+            var builder = new EnemyStrategicContextBuilder(shipService, zoneSystem,
+                Array.Empty<IEnemyCaptureObjectiveSource>(), entities, game, roster,
+                new ForceCompositionBuilder(entities, catalog, snapshot), intelRegistry,
+                new VisionService(roster, false, () => 0f), owner, production, new TestHazards(), zones,
+                navigation, pressure, recovery, snapshot, new TeamAiPictureRegistry(intelRegistry, roster, zones, catalog, snapshot), new EnemyFactionModel(null, null),
+                new PlayerRegistry());
+            var commander = new EnemyUnitCommander(shipService, zoneSystem, entities, game, orders,
+                new EnemyStrategicDecisionModel(), builder, new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance),
+                owner, patrol, patrolShips, battleState, scheduler, UnlimitedFocusFireSlots.Instance,
+                new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips(),
+                new EnemyStealthScout(patrol, null, new TestStealthScoutShip(ShipType.StealthCorvette), entities, orders,
+                    owner));
+
+            TestShip scout = null;
+            for (int i = 1; i <= 4; i++)
+            {
+                var entity = new TestEntity(i, owner.Id, new TestHealthModel(),
+                        CreateTransform(new Vector3(5000f + 10f * i, 0f, 0f)))
+                    { IsUnit = true, UnitTypeId = i == 4 ? scoutType : venator };
+                var ship = new TestShip(entity.Id, owner.Id, entity.Transform.position);
+                entities.AddEntity(entity);
+                shipService.Add(ship);
+                if (i == 4)
+                {
+                    scout = ship;
+                }
+            }
+
+            scheduler.Initialize();
+            snapshot.Initialize();
+            commander.Initialize();
+            try
+            {
+                scheduler.Step(10f);
+                var cycleField = typeof(EnemyUnitCommander).GetField("_cycleInProgress", BindingFlags.Instance | BindingFlags.NonPublic);
+                for (int i = 0; i < 10 && (bool)cycleField.GetValue(commander); i++)
+                {
+                    scheduler.Step(0.1f);
+                }
+
+                Assert.That(commander.HasDecision, Is.True);
+                var planner = (EnemyShipTaskGroupPlanner)typeof(EnemyUnitCommander)
+                    .GetField("_taskGroups", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(commander);
+                Assert.That(planner.Groups.SelectMany(group => group.Ships), Has.No.Member(scout));
+                Assert.That(commander.ActiveShipCount, Is.EqualTo(4), "The scout counts as an own ship after the cycle.");
+            }
+            finally
+            {
+                commander.LateDispose();
+                snapshot.LateDispose();
+                scheduler.LateDispose();
+                navigation.Dispose();
+            }
+        }
+
         private Transform CreateTransform(Vector3 position = default)
         {
             var entityObject = new GameObject(nameof(TestEntity));
@@ -583,7 +681,7 @@ namespace EmpireAtWar.Tests.Editor
                 snapshot, pictures, new EnemyFactionModel(null, null), new PlayerRegistry());
             var commander = new EnemyUnitCommander(null, null, entities, null, null, null, builder, null,
                 owner, null, null, null, scheduler, UnlimitedFocusFireSlots.Instance,
-                new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips());
+                new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips(), null);
             handle = scheduler.Register(owner.Id, 4f, 4f, () => { });
             typeof(EnemyUnitCommander).GetField("_workHandle", BindingFlags.Instance | BindingFlags.NonPublic)
                 .SetValue(commander, handle);

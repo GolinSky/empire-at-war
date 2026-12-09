@@ -53,7 +53,7 @@ namespace EmpireAtWar.Tests.Editor
                 var commander = new EnemyUnitCommander(new ShipService(), zones, locator,
                     null, orders, new EnemyStrategicDecisionModel(), context, new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance),
                     owner, patrol, null, battleState, scheduler, UnlimitedFocusFireSlots.Instance,
-                    new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips());
+                    new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips(), null);
 
                 scheduler.Initialize();
                 Assert.DoesNotThrow(commander.Initialize);
@@ -153,7 +153,7 @@ namespace EmpireAtWar.Tests.Editor
                     new EnemyStrategicDecisionModel(), builder, new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance),
                     roster.Get(TestPlayers.Enemy), null, null, null,
                     new EnemyAiScheduler(new ReplayNotifier<BattleState>(BattleState.Running)), UnlimitedFocusFireSlots.Instance,
-                    new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips());
+                    new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips(), null);
                 BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
                 var planner = (EnemyShipTaskGroupPlanner)typeof(EnemyUnitCommander)
                     .GetField("_taskGroups", flags).GetValue(commander);

@@ -42,6 +42,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyScuttlePicker _scuttle;
         private readonly EnemyPatrolService _patrol;
         private readonly EnemyPatrolShipController _patrolShips;
+        private readonly EnemyStealthScout _stealthScout;
         private readonly EnemyAiScheduler _scheduler;
         private readonly List<IShipEntity> _ships = new List<IShipEntity>();
         private readonly HashSet<string> _reservedCaptureObjectives = new HashSet<string>();
@@ -56,6 +57,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool _cycleHasPressure;
         private IShipEntity _cyclePatrolShip;
         private IShipEntity _cyclePathfinderShip;
+        private IShipEntity _cycleStealthScout;
         private EnemyShipTaskGroup _cyclePrimary;
         private int _cycleBodyCount;
         private int _cycleRallyingCount;
@@ -138,7 +140,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyTaskForceExecutor taskForceExecutor,
             PlayerSlot owner, EnemyPatrolService patrol, EnemyPatrolShipController patrolShips,
             INotifier<BattleState> battleState, EnemyAiScheduler scheduler, IFocusFireSlots focusFire,
-            IEnemyHitAndRunSettings hitAndRunSettings, IEnemyHeroShips heroShips)
+            IEnemyHitAndRunSettings hitAndRunSettings, IEnemyHeroShips heroShips, EnemyStealthScout stealthScout)
         {
             _owner = owner;
             _recorder = new EnemyGroupRecorder(owner);
@@ -148,6 +150,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 #endif
             _patrol = patrol;
             _patrolShips = patrolShips;
+            _stealthScout = stealthScout;
             _scheduler = scheduler;
             _shipService = shipService;
             _reinforcementZonesSystem = reinforcementZonesSystem;
@@ -242,6 +245,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _cyclePatrolShip = null;
             }
 
+            if (_cycleStealthScout == ship)
+            {
+                _cycleStealthScout = null;
+            }
+
             if (_cyclePathfinderShip == ship)
             {
                 _cyclePathfinderShip = null;
@@ -303,6 +311,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             using (PATROL_SELECT_MARKER.Auto())
 #endif
             {
+                // P6 stealth scout: it belongs to no group, and the pathfinder and patrol never take it.
+                _cycleStealthScout = _stealthScout.Select(_ships);
+                if (_cycleStealthScout != null)
+                {
+                    _ships.Remove(_cycleStealthScout);
+                }
+
                 // P6: a far reinforcement rally gets a pathfinder first; the patrol corvette is never taken for it.
                 Vector3? pathfinderRally = _rally.Resolve(_hasDecision, out Vector3 rally, out bool defendHome, out _) &&
                                            !defendHome ? (Vector3?)rally : null;
@@ -414,6 +429,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _ships.Add(_cyclePathfinderShip);
                 }
 
+                if (_cycleStealthScout != null)
+                {
+                    _ships.Add(_cycleStealthScout);
+                }
+
                 return;
             }
 
@@ -423,7 +443,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             _lastContext.ForgetGone(IsEntityGone);
             EnemyStrategicSnapshot snapshot = _cyclePrimary.Context.Snapshot;
             LastSnapshot = new EnemyStrategicSnapshot(snapshot.VictoryCondition, snapshot.Difficulty,
-                _ships.Count + (_cyclePatrolShip == null ? 0 : 1) + (_cyclePathfinderShip == null ? 0 : 1),
+                _ships.Count + (_cyclePatrolShip == null ? 0 : 1) + (_cyclePathfinderShip == null ? 0 : 1) +
+                (_cycleStealthScout == null ? 0 : 1),
                 snapshot.EnemyShipCount, snapshot.OwnedCapturableZoneCount,
                 snapshot.FleetAdvantage, snapshot.BaseThreatRatio, snapshot.HasCaptureTarget,
                 snapshot.HasEnemyBaseTarget, snapshot.HasOwnBase, snapshot.HasThreatenedSite,
@@ -460,9 +481,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             _contextBuilder.TeamCooperation.PublishReservations(_owner.Id, _reservedCaptureObjectives);
             AddBackIfAlive(_cyclePatrolShip);
             AddBackIfAlive(_cyclePathfinderShip);
+            AddBackIfAlive(_cycleStealthScout);
         }
 
-        /// <summary>The patrol and pathfinder corvettes count as own ships again once the groups are allocated.</summary>
+        /// <summary>The patrol, pathfinder and stealth scout ships count as own ships again once the groups are allocated.</summary>
         private void AddBackIfAlive(IShipEntity ship)
         {
             if (ship != null && _entityLocator.TryGetEntity(ship.EntityId, out IEntity entity) &&

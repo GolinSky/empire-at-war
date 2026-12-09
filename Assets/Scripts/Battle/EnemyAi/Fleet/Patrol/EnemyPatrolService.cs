@@ -35,6 +35,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly HashSet<string> _visitedTargets = new HashSet<string>();
         private readonly Dictionary<string, (float Distance, float At)> _progress = new Dictionary<string, (float, float)>();
         private readonly Dictionary<string, (string Id, float Until)> _stalledTargets = new Dictionary<string, (string, float)>();
+        private readonly List<string> _relayIds = new List<string>();
 
         public EnemyPatrolMemory Memory { get; }
 
@@ -236,6 +237,84 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             return true;
+        }
+
+
+        /// <summary>
+        /// P6 stealth scout (user 2026-12-09: scout where many enemies are): a capturable zone held by a hostile player
+        /// whose relay point is not freshly seen. The held target stays until it is seen (arrival) or unreachable; then
+        /// the zone with the most hostile ships whose sighting is stale (older than <see cref="IntelConfidence.FRESH_AGE"/>)
+        /// wins, ties going to the zone seen longest ago.
+        /// </summary>
+        /// <param name="currentId">The relay point the scout holds; null for none.</param>
+        /// <param name="staleShips">Stale hostile ship sightings inside the chosen zone.</param>
+        public bool TryGetStealthScoutTarget(string currentId, Func<Vector3, bool> isReachable, out string targetId,
+            out Vector3 target, out int staleShips)
+        {
+            float now = BattleClock.CurrentElapsed;
+            Sample(now);
+            targetId = null;
+            target = default;
+            staleShips = 0;
+            float bestStaleness = 0f;
+            for (int i = 0; i < _zones.Zones.Count; i++)
+            {
+                ReinforcementZone zone = _zones.Zones[i];
+                string id = RelayId(i);
+                if (!zone.IsCapturable || !_players.IsHostile(_owner.Id, zone.Owner) ||
+                    !Memory.TryGet(id, out EnemyPatrolPoint point) || point.Staleness(now) <= SAMPLE_SECONDS)
+                {
+                    continue;
+                }
+
+                int stale = CountStaleShips(zone, now);
+                float staleness = point.Staleness(now);
+                bool held = id == currentId;
+                bool better = targetId == null || stale > staleShips || stale == staleShips && staleness > bestStaleness;
+                if ((held || better) && isReachable(ToVector(point.Position)))
+                {
+                    targetId = id;
+                    target = ToVector(point.Position);
+                    staleShips = stale;
+                    bestStaleness = staleness;
+                    if (held)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return targetId != null;
+        }
+
+        /// <summary>The point was in own vision within the last sample interval (a scout reached it).</summary>
+        public bool WasJustSeen(string pointId) => Memory.TryGet(pointId, out EnemyPatrolPoint point) &&
+            point.Staleness(BattleClock.CurrentElapsed) <= SAMPLE_SECONDS;
+
+        // The relay point ids of Sample, built once per zone index.
+        private string RelayId(int index)
+        {
+            while (_relayIds.Count <= index)
+            {
+                _relayIds.Add($"relay:{_relayIds.Count}");
+            }
+
+            return _relayIds[index];
+        }
+
+        private int CountStaleShips(ReinforcementZone zone, float now)
+        {
+            int count = 0;
+            foreach (HostileSighting sighting in _intel.Sightings)
+            {
+                if (sighting.UnitTypeId.IsShip && now - sighting.SeenAt > IntelConfidence.FRESH_AGE &&
+                    _players.IsHostile(_owner.Id, sighting.Owner) && zone.Contains(ToVector(sighting.Position)))
+                {
+                    count++;
+                }
+            }
+
+            return count;
         }
 
         public void Release(string unit)

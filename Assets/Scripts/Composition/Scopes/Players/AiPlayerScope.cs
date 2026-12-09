@@ -48,6 +48,7 @@ namespace EmpireAtWar.Composition
             builder.Register<EnemyPatrolService>(Lifetime.Singleton);
             builder.Register<EnemyPatrolSafety>(Lifetime.Singleton);
             builder.Register<EnemyPatrolShipController>(Lifetime.Singleton);
+            builder.Register<EnemyStealthScout>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<EnemyTaskForceExecutor>(Lifetime.Singleton);
             builder.Register<EnemyStructurePlacementService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf()
                 .WithParameter(Assets.LoadComponent<BoxCollider>(

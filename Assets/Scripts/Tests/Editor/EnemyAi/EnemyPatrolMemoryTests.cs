@@ -146,12 +146,93 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(EnemyPatrolShipController.CanPatrol(difficulty, ships, stationCritical), Is.EqualTo(expected));
         }
 
+
+        // P6 (user 2026-12-09): the stealth scout goes to the hostile-held zone where the most hostile ships were seen
+        // long ago (never an own zone, fresh sightings do not count); once it has seen that zone, the next one.
+        [Test]
+        public void StealthScoutTarget_MostStaleHostileShips_ThenTheNextOnceSeen()
+        {
+            var roster = TestPlayers.CreateDuel();
+            PlayerSlot owner = roster.Get(TestPlayers.Enemy);
+            var registry = new TeamIntelRegistry();
+            var entities = new EntityLocator();
+            var zones = new ZoneSource();
+            Vector3[] centers = { Vector3.zero, new Vector3(2000f, 0f, 0f), new Vector3(4000f, 0f, 0f) };
+            PlayerId[] owners = { TestPlayers.Human, TestPlayers.Human, TestPlayers.Enemy };
+            for (int i = 0; i < centers.Length; i++)
+            {
+                zones.Items.Add(new ReinforcementZone(new ZoneView(centers[i]), TestPlayers.CreateLocalPlayer(roster),
+                    new ReinforcementZoneModel(roster, owners[i], 10f, 1f, true)));
+            }
+
+            var patrol = new EnemyPatrolService(registry, owner, null, zones, Array.Empty<ICaptureSiteDirectory>(),
+                new VisionService(roster, true, () => 0f), new OpenAreas(), entities, roster, new AiWorldSnapshot(entities));
+            patrol.Memory.NextSampleTime = float.PositiveInfinity;
+            for (int i = 0; i < centers.Length; i++)
+            {
+                patrol.Memory.Register($"relay:{i}", new FormationPoint(centers[i].x, centers[i].z),
+                    EnemyPatrolPointKind.Relay, 3f);
+            }
+
+            const float NOW = 100f;
+            float stale = NOW - IntelConfidence.FRESH_AGE - 10f;
+            new BattleClock(null).Restore(NOW);
+            HostileIntelModel intel = registry.Get(owner.Team);
+            long id = 1;
+            void Seen(PlayerId by, Vector3 at, float seenAt) => intel.Report(new HostileSighting(id++,
+                UnitTypeId.Ship(ShipType.Venator), by, new FormationPoint(at.x, at.z), 100f, 0f, 1f, seenAt));
+            Seen(TestPlayers.Human, centers[0], stale);
+            Seen(TestPlayers.Human, centers[0], NOW);
+            Seen(TestPlayers.Human, centers[0], NOW);
+            Seen(TestPlayers.Human, centers[1], stale);
+            Seen(TestPlayers.Human, centers[1], stale);
+            Seen(TestPlayers.Human, centers[2], stale);
+            Seen(TestPlayers.Human, centers[2], stale);
+            Seen(TestPlayers.Human, centers[2], stale);
+
+            Assert.That(patrol.TryGetStealthScoutTarget(null, _ => true, out string first, out _, out int firstStale),
+                Is.True);
+            Assert.That(first, Is.EqualTo("relay:1"), "Two stale ships beat one stale and two fresh; own zones never.");
+            Assert.That(firstStale, Is.EqualTo(2));
+            Assert.That(patrol.TryGetStealthScoutTarget(first, _ => true, out string held, out _, out _), Is.True);
+            Assert.That(held, Is.EqualTo(first), "The target holds until it is seen.");
+
+            patrol.Memory.Observe(first, NOW);
+            Assert.That(patrol.WasJustSeen(first), Is.True);
+            Assert.That(patrol.TryGetStealthScoutTarget(first, _ => true, out string next, out _, out int nextStale),
+                Is.True);
+            Assert.That(next, Is.EqualTo("relay:0"));
+            Assert.That(nextStale, Is.EqualTo(1));
+        }
+
         private sealed class OpenAreas : IBattleAreaService
         {
             public IReadOnlyList<OwnedCircle> Get(BattleAreaLayer layer) => Array.Empty<OwnedCircle>();
             public bool IsBlocked(PlayerId team, Vector3 position) => false;
             public bool IsStructureExcluded(Vector3 position, float margin) => false;
             public bool TryGetOrderSnap(Vector3 position, out Vector3 center) { center = default; return false; }
+        }
+
+
+        private sealed class ZoneSource : IReinforcementZoneSource
+        {
+            public List<ReinforcementZone> Items { get; } = new List<ReinforcementZone>();
+            public IReadOnlyList<ReinforcementZone> Zones => Items;
+            public float SquadronCaptureWeight => 0.5f;
+            public (float Friendly, float Hostile) GetTeamStrengths(ReinforcementZone zone, PlayerId owner) => default;
+        }
+
+        private sealed class ZoneView : IReinforcementZoneComponent
+        {
+            public Vector3 Center { get; }
+            public float Radius => 500f;
+            public PlayerId StartingOwner => PlayerId.None;
+            public bool IsCapturable => true;
+            public float CaptureDuration => 10f;
+            public ZoneView(Vector3 center) => Center = center;
+            public void SetVisibility(bool isVisible, bool showCaptureUi) { }
+            public void Render(OwnerRelation owner, OwnerRelation capturer, float captureProgress, bool isContested,
+                OwnerRelation contestingFirst = OwnerRelation.Neutral, OwnerRelation contestingSecond = OwnerRelation.Neutral) { }
         }
     }
 }
