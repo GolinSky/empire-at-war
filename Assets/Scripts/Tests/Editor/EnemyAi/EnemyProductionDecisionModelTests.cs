@@ -1240,6 +1240,334 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // Run H (user 2026-12-09): a queued Munificent (Line Cheap) below half built is cancelled and the Recusant (Line
+        // Standard) bought in its place on the same tick: the Recusant can be queued and the money pays it only with the
+        // Munificent's refund.
+        [Test]
+        public void OrderUpgrade_CheapOrderBelowHalfBuilt_IsCancelledForTheBetterShip()
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                var limits = new EnemyUnitLimitModel();
+                EnemyFleetPlanModel fleetPlan = OrderUpgradeFleetPlan(definition, factionModel, limits,
+                    reinforcementData, 3);
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                ShipUnitRequest cheapOrder = QueueCheapOrder(purchases, definition, 0.4f);
+                QueueCheapOrder(purchases, definition, 0.45f);
+                new BattleClock(null).Restore(0f);
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData,
+                    ORDER_UPGRADE_MONEY, purchases, new StructurePlacementServiceStub(),
+                    UniformValueCatalog(definition), out _, fleetPlan: fleetPlan, incomeRate: new IncomeRateStub());
+
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(purchases.Cancelled, Is.EqualTo(new[] { cheapOrder }), "The lowest progress goes first.");
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key),
+                    Is.EqualTo(new[] { ShipType.Recusant }), PurchaseIds(purchases));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // Each guard holds the cancel: half built or more, a critical station, a fleet below its minimum. Not wanted at
+        // all: the better ship cannot be queued, or the money with the refund does not pay it.
+        [TestCase("progress", TestName = "OrderUpgrade_HalfBuiltOrder_IsNeverCancelled")]
+        [TestCase("critical", TestName = "OrderUpgrade_CriticalStation_HoldsTheCancel")]
+        [TestCase("minFleet", TestName = "OrderUpgrade_FleetBelowItsMinimum_HoldsTheCancel")]
+        [TestCase("betterBusy", TestName = "OrderUpgrade_BetterShipCannotBeQueued_NoCancel")]
+        [TestCase("unpaid", TestName = "OrderUpgrade_RefundDoesNotPayTheBetterShip_NoCancel")]
+        public void OrderUpgrade_GuardHoldsTheCancel(string guard)
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                var limits = new EnemyUnitLimitModel();
+                EnemyFleetPlanModel fleetPlan = OrderUpgradeFleetPlan(definition, factionModel, limits,
+                    reinforcementData, guard == "minFleet" ? 0 : 3);
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                QueueCheapOrder(purchases, definition, guard == "progress" ? EnemyOrderUpgradePurchase.CANCEL_MAX_PROGRESS : 0.2f);
+                if (guard == "betterBusy")
+                {
+                    purchases.RunningBuilds.Add(ShipType.Recusant.ToString());
+                }
+
+                var pressure = new EnemyStationPressureTracker();
+                if (guard == "critical")
+                {
+                    pressure.Update(1, 1000f, 1000f, 0f);
+                    pressure.Update(1, 499f, 1000f, 1f);
+                    pressure.Update(1, 490f, 1000f, 4f);
+                    Assume.That(pressure.IsStationCritical, Is.True);
+                }
+
+                float money = guard == "unpaid" ? ORDER_UPGRADE_MONEY - 1000f : ORDER_UPGRADE_MONEY;
+                new BattleClock(null).Restore(0f);
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, money,
+                    purchases, new StructurePlacementServiceStub(), UniformValueCatalog(definition), out _,
+                    fleetPlan: fleetPlan, incomeRate: new IncomeRateStub(), stationPressure: pressure);
+
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(purchases.Cancelled, Is.Empty, PurchaseIds(purchases));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // One cancel per CANCEL_HOLD_SECONDS: a second outdated order waits out the hold, then goes.
+        [Test]
+        public void OrderUpgrade_SecondCancel_WaitsForTheHold()
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                var limits = new EnemyUnitLimitModel();
+                EnemyFleetPlanModel fleetPlan = OrderUpgradeFleetPlan(definition, factionModel, limits,
+                    reinforcementData, 3);
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                QueueCheapOrder(purchases, definition, 0.1f);
+                QueueCheapOrder(purchases, definition, 0.2f);
+                var clock = new BattleClock(null);
+                clock.Restore(0f);
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData,
+                    ORDER_UPGRADE_MONEY, purchases, new StructurePlacementServiceStub(),
+                    UniformValueCatalog(definition), out _, fleetPlan: fleetPlan, incomeRate: new IncomeRateStub());
+
+                scheduler.Step(TICK_SECONDS);
+                Assert.That(purchases.Cancelled, Has.Count.EqualTo(1));
+
+                clock.Restore(EnemyOrderUpgradePurchase.CANCEL_HOLD_SECONDS - 1f);
+                scheduler.Step(TICK_SECONDS);
+                Assert.That(purchases.Cancelled, Has.Count.EqualTo(1), "Within the hold.");
+
+                clock.Restore(EnemyOrderUpgradePurchase.CANCEL_HOLD_SECONDS);
+                scheduler.Step(TICK_SECONDS);
+                Assert.That(purchases.Cancelled, Has.Count.EqualTo(2), "After the hold.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // The cancelled type is not bought again by any path for CANCELLED_UNIT_REBUY_SECONDS: under station pressure (no
+        // waiting for a better grade) with the Recusant busy, the plan would take the Munificent at once.
+        [Test]
+        public void OrderUpgrade_CancelledType_IsNotReboughtWithinTheRebuyTime()
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                var limits = new EnemyUnitLimitModel();
+                EnemyFleetPlanModel fleetPlan = OrderUpgradeFleetPlan(definition, factionModel, limits,
+                    reinforcementData, 3);
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                QueueCheapOrder(purchases, definition, 0.2f);
+                var pressure = new EnemyStationPressureTracker();
+                pressure.Update(1, 1000f, 1000f, 0f, visibleThreatId: 7);
+                var clock = new BattleClock(null);
+                clock.Restore(0f);
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData,
+                    ORDER_UPGRADE_MONEY, purchases, new StructurePlacementServiceStub(),
+                    UniformValueCatalog(definition), out _, fleetPlan: fleetPlan, incomeRate: new IncomeRateStub(),
+                    stationPressure: pressure);
+
+                scheduler.Step(TICK_SECONDS);
+                Assume.That(purchases.Cancelled, Has.Count.EqualTo(1));
+                purchases.RunningBuilds.Add(ShipType.Recusant.ToString());
+
+                for (float now = TICK_SECONDS; now < EnemyPurchaseRules.CANCELLED_UNIT_REBUY_SECONDS; now += TICK_SECONDS)
+                {
+                    clock.Restore(now);
+                    scheduler.Step(TICK_SECONDS);
+                }
+
+                Assert.That(CountShips(purchases, ShipType.Munificent), Is.Zero, PurchaseIds(purchases));
+                clock.Restore(EnemyPurchaseRules.CANCELLED_UNIT_REBUY_SECONDS);
+                scheduler.Step(TICK_SECONDS);
+                Assert.That(CountShips(purchases, ShipType.Munificent), Is.Positive,
+                    "Bought again once the rebuy time passed. " + PurchaseIds(purchases));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // The cancel cannot loop: for 10 battle minutes a fresh Munificent order appears whenever none is queued (worst
+        // case: something re-orders it at once) while the Recusant is busy 30 s and free 30 s by turns. Cancels stay at
+        // most 600 / CANCEL_HOLD_SECONDS and at least CANCEL_HOLD_SECONDS apart.
+        [Test]
+        public void OrderUpgrade_TenMinutesOfAlternatingAvailability_CancelsStayBounded()
+        {
+            const float BATTLE_SECONDS = 600f;
+            const float AVAILABILITY_PERIOD = 60f;
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                var limits = new EnemyUnitLimitModel();
+                EnemyFleetPlanModel fleetPlan = OrderUpgradeFleetPlan(definition, factionModel, limits,
+                    reinforcementData, 3);
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                var clock = new BattleClock(null);
+                clock.Restore(0f);
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData,
+                    ORDER_UPGRADE_MONEY, purchases, new StructurePlacementServiceStub(),
+                    UniformValueCatalog(definition), out _, fleetPlan: fleetPlan, incomeRate: new IncomeRateStub());
+                string recusant = ShipType.Recusant.ToString();
+                var cancelTimes = new List<float>();
+                for (float now = 0f; now < BATTLE_SECONDS; now += TICK_SECONDS)
+                {
+                    clock.Restore(now);
+                    if (now % AVAILABILITY_PERIOD < AVAILABILITY_PERIOD / 2f)
+                    {
+                        purchases.RunningBuilds.Add(recusant);
+                    }
+                    else
+                    {
+                        purchases.RunningBuilds.Remove(recusant);
+                    }
+
+                    if (purchases.Queue.Count == 0)
+                    {
+                        QueueCheapOrder(purchases, definition, 0f);
+                    }
+
+                    int before = purchases.Cancelled.Count;
+                    scheduler.Step(TICK_SECONDS);
+                    if (purchases.Cancelled.Count > before)
+                    {
+                        cancelTimes.Add(now);
+                    }
+                }
+
+                Assert.That(cancelTimes, Is.Not.Empty, "The free windows let the cancel happen.");
+                Assert.That(cancelTimes.Count,
+                    Is.LessThanOrEqualTo(BATTLE_SECONDS / EnemyOrderUpgradePurchase.CANCEL_HOLD_SECONDS));
+                for (int i = 1; i < cancelTimes.Count; i++)
+                {
+                    Assert.That(cancelTimes[i] - cancelTimes[i - 1],
+                        Is.GreaterThanOrEqualTo(EnemyOrderUpgradePurchase.CANCEL_HOLD_SECONDS));
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // The better ship is the kept plan pick being saved for: the swap buys it (the floor does not hold the kept pick
+        // itself), and its purchase ends the saving (EnemyFleetPlanPicker.NoteBought).
+        [Test]
+        public void OrderUpgrade_BetterShipIsTheKeptPick_IsBoughtThroughTheSwap()
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                var limits = new EnemyUnitLimitModel();
+                EnemyFleetPlanModel fleetPlan = OrderUpgradeFleetPlan(definition, factionModel, limits,
+                    reinforcementData, 3);
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                var economy = new EconomyModelStub(ORDER_UPGRADE_MONEY - 1500f);
+                // Income brings the Recusant into the grade reach: the plan keeps it and saves.
+                var income = new IncomeRateStub { IncomePerSecond = 100f };
+                new BattleClock(null).Restore(0f);
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 0f,
+                    purchases, new StructurePlacementServiceStub(), UniformValueCatalog(definition), out _,
+                    fleetPlan: fleetPlan, incomeRate: income, economyModel: economy);
+
+                scheduler.Step(TICK_SECONDS);
+                Assume.That(factionModel.SavedShipPrice,
+                    Is.EqualTo((float)definition.Ships[ShipType.Recusant].Price), "The plan keeps the Recusant.");
+                Assume.That(purchases.RequestCount, Is.Zero, PurchaseIds(purchases));
+
+                economy.Money = ORDER_UPGRADE_MONEY;
+                ShipUnitRequest cheapOrder = QueueCheapOrder(purchases, definition, 0.2f);
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(purchases.Cancelled, Is.EqualTo(new[] { cheapOrder }));
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key),
+                    Is.EqualTo(new[] { ShipType.Recusant }), PurchaseIds(purchases));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // The Recusant costs 8,000: this pays it only together with a Munificent's 2,000 refund.
+        private const float ORDER_UPGRADE_MONEY = 6500f;
+        private const int ORDER_BUILD_SECONDS = 100;
+
+        private static int CountShips(RecordingPurchaseProcessor purchases, ShipType ship) =>
+            purchases.Purchases.OfType<ShipUnitRequest>().Count(request => request.Key == ship);
+
+        private static ShipUnitRequest QueueCheapOrder(RecordingPurchaseProcessor purchases,
+            FactionDefinition definition, float progress)
+        {
+            var order = new ShipUnitRequest(definition.Ships[ShipType.Munificent], ShipType.Munificent);
+            purchases.Queue.Add(new EnemyPendingBuild(order, (1f - progress) * ORDER_BUILD_SECONDS));
+            return order;
+        }
+
+        /// <summary>
+        /// Level 5, one Line job with room (count 10): Recusant Standard 8,000, Munificent Cheap 2,000 with a
+        /// <see cref="ORDER_BUILD_SECONDS"/> build. Owns the economic floor, capture wings and
+        /// <paramref name="ownShips"/> Munificents.
+        /// </summary>
+        private static EnemyFleetPlanModel OrderUpgradeFleetPlan(FactionDefinition definition,
+            EnemyFactionModel factionModel, EnemyUnitLimitModel limits, ReinforcementData reinforcementData,
+            int ownShips)
+        {
+            FactionData cheap = definition.Ships[ShipType.Munificent];
+            FactionData standard = definition.Ships[ShipType.Recusant];
+            foreach (FactionData ship in new[] { cheap, standard })
+            {
+                SetBackingField(ship, nameof(FactionData.AvailableLevel), 5);
+                SetBackingField(ship, nameof(FactionData.BuildTime), 1);
+                SetBackingField(ship, nameof(FactionData.UnitCapacity), cheap.UnitCapacity);
+                SetBackingField(ship, nameof(FactionData.MaxCount), 20);
+            }
+
+            SetBackingField(cheap, nameof(FactionData.BuildTime), ORDER_BUILD_SECONDS);
+            SetBackingField(cheap, nameof(FactionData.Price), 2000);
+            SetBackingField(standard, nameof(FactionData.Price), 8000);
+            SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
+            factionModel.CurrentLevel = 5;
+            ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
+            ReserveDefensePlatform(factionModel, limits);
+            ReserveCaptureWings(factionModel, limits);
+            AdoptShips(limits, ShipType.Munificent, cheap, ownShips);
+            var jobs = new TestFleetJobs { StandardWaitSeconds = 30f, StandardWaitSecondsLate = 90f, LateStationLevel = 4 }
+                .Add(FleetJob.Line, FleetJobGrade.Standard, UnitTypeId.Ship(ShipType.Recusant))
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(ShipType.Munificent))
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 10);
+            return new EnemyFleetPlanModel(jobs);
+        }
+
         /// <summary>
         /// Level 5, one Line job: Recusant Standard at 4 × the Munificent's price, Munificent Cheap; both level 5, same
         /// build time and capacity. Waits 30 s, 90 s from level 4 (this test's own numbers). Owns the economic floor and
@@ -3735,8 +4063,21 @@ namespace EmpireAtWar.Tests.Editor
             /// <summary>Request IDs with a paid build waiting behind the one in production.</summary>
             public HashSet<string> WaitingBuilds { get; } = new HashSet<string>();
 
+            /// <summary>Queued builds a test places by hand; purchases do not join it.</summary>
+            public List<EnemyPendingBuild> Queue { get; } = new List<EnemyPendingBuild>();
+            public List<ShipUnitRequest> Cancelled { get; } = new List<ShipUnitRequest>();
+
             public bool CanQueue(string requestId, int maxCount) => !RunningBuilds.Contains(requestId);
             public bool HasWaitingBuild(string requestId) => WaitingBuilds.Contains(requestId);
+            public IReadOnlyList<EnemyPendingBuild> PendingBuilds => Queue;
+            public bool CanQueueInPlaceOf(ShipUnitRequest order, string requestId, int maxCount) =>
+                CanQueue(requestId, maxCount);
+
+            public void CancelQueuedShip(ShipUnitRequest order)
+            {
+                Queue.RemoveAll(build => ReferenceEquals(build.Request, order));
+                Cancelled.Add(order);
+            }
             public float GetQueueRemainingTime(string requestId) => RunningBuilds.Contains(requestId) ? 1f : 0f;
 
             public void ReserveExternalPipeline(string requestId) { }

@@ -96,6 +96,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal void Evaluate() =>
             _fleetPlan.Evaluate(_economyModel.Money, _incomeRate.IncomePerSecond, _unitStatus);
 
+        /// <summary>Production's view of each unit type, as the fleet plan reads it.</summary>
+        internal IFleetUnitStatus UnitStatus => _unitStatus;
+
         /// <summary>Price of the plan unit being saved for; 0 when nothing is saved for.</summary>
         internal float SavedPickPrice => _planSaving.TryGet(BattleClock.CurrentElapsed, out FleetPlanPick kept)
             ? _rules.GetData(kept.Unit).Price : 0f;

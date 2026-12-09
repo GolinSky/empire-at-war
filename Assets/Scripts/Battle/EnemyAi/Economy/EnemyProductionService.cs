@@ -130,6 +130,18 @@ namespace EmpireAtWar.Battle.EnemyAi
         public float GetQueueRemainingTime(string requestId) => _builds.GetRemainingTime(requestId);
         public bool HasWaitingBuild(string requestId) => _builds.CountUnfinished(requestId) > 1;
 
+        /// <summary>Ship queue rule only: the second-station rule of <see cref="CanQueue"/> does not apply to ships.</summary>
+        public bool CanQueueInPlaceOf(ShipUnitRequest order, string requestId, int maxCount) =>
+            _builds.CanAdd(requestId, maxCount, order);
+
+        public void CancelQueuedShip(ShipUnitRequest order)
+        {
+            _builds.RemoveAll(request => ReferenceEquals(request, order));
+            _unitLimitModel.CancelShipOrder();
+            _deployment.ReleaseUnit(order);
+            _wallet.Refund(order);
+        }
+
         public void ReserveExternalPipeline(string requestId) => _builds.ReserveExternalPipeline(requestId);
 
         public void ReleaseExternalPipeline(string requestId) => _builds.ReleaseExternalPipeline(requestId);
@@ -543,10 +555,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     break;
                 }
 
-                _builds.RemoveAll(request => ReferenceEquals(request, ship));
-                _unitLimitModel.CancelShipOrder();
-                _deployment.ReleaseUnit(ship);
-                _wallet.Refund(ship);
+                CancelQueuedShip(ship);
                 freed += ship.FactionData.Price;
                 refunded++;
             }

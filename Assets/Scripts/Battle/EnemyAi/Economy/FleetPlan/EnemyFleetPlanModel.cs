@@ -258,6 +258,94 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
+        /// After <see cref="Evaluate"/>, Run H: a queued order of <paramref name="unit"/> is outdated when the unit holds
+        /// no Quality or Standard own grade in a ship job that still takes ships (below its fill limit), and holds a Cheap
+        /// or last-resort entry in a ship job. The out values name that job (a Cheap entry before a last-resort one) and
+        /// the grade. Units the job list does not name are never outdated.
+        /// </summary>
+        public bool IsOutdatedOrder(UnitTypeId unit, out FleetJob job, out FleetJobGrade grade)
+        {
+            job = default;
+            grade = default;
+            bool found = false;
+            foreach (FleetJobEntry entry in _entries)
+            {
+                if (!entry.Unit.Equals(unit) || entry.Job.IsWing())
+                {
+                    continue;
+                }
+
+                if (IsBetterThanCheap(entry.Job, entry.Grade))
+                {
+                    if (!IsAtFillLimit(entry.Job, GetFilled(entry.Job), GetTarget(entry.Job)))
+                    {
+                        return false;
+                    }
+
+                    continue;
+                }
+
+                if (!found || grade == FleetJobGrade.LastResort && entry.Grade == FleetJobGrade.Cheap)
+                {
+                    job = entry.Job;
+                    grade = entry.Grade;
+                    found = true;
+                }
+            }
+
+            return found;
+        }
+
+        /// <summary>
+        /// Run H: the best Quality, else Standard, entry of ship job <paramref name="job"/> that is offered, that
+        /// <paramref name="canQueue"/> accepts and costs at most <paramref name="priceLimit"/>; among several, the best
+        /// value per credit, then the fewest owned (as the step-down picks).
+        /// </summary>
+        public bool TryGetUpgradeEntry(FleetJob job, IFleetUnitStatus units, Predicate<UnitTypeId> canQueue,
+            float priceLimit, out UnitTypeId better)
+        {
+            better = default;
+            foreach (FleetJobGrade grade in _grades)
+            {
+                if (!IsBetterThanCheap(job, grade))
+                {
+                    continue;
+                }
+
+                bool found = false;
+                int bestOwned = int.MaxValue;
+                float bestValue = 0f;
+                foreach (FleetJobEntry entry in _entries)
+                {
+                    if (entry.Job != job || entry.Grade != grade || !units.IsOffered(entry.Unit) ||
+                        units.GetPrice(entry.Unit) > priceLimit || !canQueue(entry.Unit))
+                    {
+                        continue;
+                    }
+
+                    int owned = units.GetOwned(entry.Unit);
+                    float value = units.GetCombatValue(entry.Unit) / Math.Max(1f, units.GetPrice(entry.Unit));
+                    if (found && !IsBetterEntry(value, owned, bestValue, bestOwned))
+                    {
+                        continue;
+                    }
+
+                    better = entry.Unit;
+                    bestOwned = owned;
+                    bestValue = value;
+                    found = true;
+                }
+
+                if (found)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// The job holds at least <see cref="JOB_FILL_LIMIT"/> × its target (at least one ship for target 0); a flat job
         /// (<see cref="FleetJobExtensions.IsFlat"/>) its target itself: no ship of it is bought, by the plan or outside it.
         /// </summary>

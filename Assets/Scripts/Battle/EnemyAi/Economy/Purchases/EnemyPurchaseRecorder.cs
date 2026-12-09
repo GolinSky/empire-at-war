@@ -33,6 +33,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private UnitTypeId _lastBusySkipped;
         private UnitTypeId _lastBusyBetter;
         private bool _hasBusySkipRow;
+        private string _lastCancelHeldReason;
+        private UnitTypeId _lastCancelHeldUnit;
+        private bool _hasCancelHeldRow;
 
         internal EnemyPurchaseRecorder(
             IEnemyPurchaseProcessor purchaseProcessor,
@@ -165,6 +168,37 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "busyBetterSkipped",
                 FormattableString.Invariant(
                     $"job={job};cheap={cheap};better={better};cause={cause};money={_economyModel.Money:F0};path={path}"));
+        }
+
+        /// <summary>
+        /// Run H: a queued Cheap or last-resort ship order was cancelled and <paramref name="better"/> of its job bought
+        /// in its place. One <c>orderCancelled</c> row per cancel; <paramref name="betterQueued"/> false when the purchase
+        /// was refused after the cancel.
+        /// </summary>
+        internal void RecordOrderCancelled(UnitTypeId unit, FleetJob job, FleetJobGrade grade, float progress,
+            float refund, UnitTypeId better, bool betterQueued, float moneyBefore) =>
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "orderCancelled",
+                FormattableString.Invariant(
+                    $"unit={unit};job={job};grade={grade};progress={progress:F2};refund={refund:F0};better={better};betterQueued={betterQueued};moneyBefore={moneyBefore:F0};moneyAfter={_economyModel.Money:F0}"));
+
+        /// <summary>
+        /// Run H: a cancel was wanted (an outdated order with a better ship of its job ready to queue) but a guard held
+        /// it: <paramref name="reason"/> is progress, hold, rebuy, critical or minFleet. One <c>cancelHeld</c> row per
+        /// change of reason or unit, not one per tick.
+        /// </summary>
+        internal void RecordCancelHeld(string reason, UnitTypeId unit, UnitTypeId better)
+        {
+            if (_hasCancelHeldRow && _lastCancelHeldReason == reason && _lastCancelHeldUnit.Equals(unit))
+            {
+                return;
+            }
+
+            _hasCancelHeldRow = true;
+            _lastCancelHeldReason = reason;
+            _lastCancelHeldUnit = unit;
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "cancelHeld",
+                FormattableString.Invariant(
+                    $"reason={reason};unit={unit};better={better};money={_economyModel.Money:F0}"));
         }
 
         /// <summary>

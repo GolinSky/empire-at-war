@@ -26,8 +26,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// The human queue rule: at most <paramref name="maxCount"/> of the ID in production, on at most
         /// <see cref="PurchaseLimits.MAX_ACTIVE_PIPELINES"/> pipelines. A completed build held for deployment or
         /// placement is the human's reserve pool, not the queue, so it counts against neither (D6).
+        /// <paramref name="without"/>: the answer as if that queued build were cancelled first.
         /// </summary>
-        public bool CanAdd(string requestId, int maxCount)
+        public bool CanAdd(string requestId, int maxCount, UnitRequest without = null)
         {
             _pipelineIds.Clear();
             foreach (string id in _externalPipelines)
@@ -38,7 +39,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             int queuedCount = _externalPipelines.Contains(requestId) ? 1 : 0;
             foreach (EnemyPendingBuild build in _builds)
             {
-                if (build.TimeLeft <= 0f)
+                if (build.TimeLeft <= 0f || ReferenceEquals(build.Request, without))
                 {
                     continue;
                 }

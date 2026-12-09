@@ -1144,6 +1144,100 @@ namespace EmpireAtWar.Tests.Editor
             finally { UnityEngine.Object.DestroyImmediate(data); }
         }
 
+        // Run H: the queue cancel the order swap uses refunds the full price, releases the reservation and frees the line;
+        // CanQueueInPlaceOf already answers as if the order were gone.
+        [Test]
+        public void CancelQueuedShip_RefundsReleasesAndFreesTheQueue()
+        {
+            var data = ScriptableObject.CreateInstance<ReinforcementData>();
+            try
+            {
+                var wallet = new TrackingWallet();
+                var limits = new EnemyUnitLimitModel();
+                EnemyProductionService controller = CreateQueueProduction(data, wallet, limits,
+                    new EnemyFactionModel(null, null), out FactionData faction);
+                var order = new ShipUnitRequest(faction, ShipType.Venator);
+                controller.Purchase(order);
+                controller.Advance(1f);
+                string id = ShipType.Venator.ToString();
+                Assume.That(controller.CanQueue(id, faction.MaxCount), Is.False, "The order fills its queue.");
+                Assert.That(controller.CanQueueInPlaceOf(order, id, faction.MaxCount), Is.True);
+
+                controller.CancelQueuedShip(order);
+
+                Assert.That(wallet.RefundCount, Is.EqualTo(1));
+                Assert.That(wallet.LastRefunded, Is.SameAs(order));
+                Assert.That(controller.HasPendingReinforcement, Is.False);
+                Assert.That(limits.CurrentUnitCapacity, Is.Zero);
+                Assert.That(limits.ShipOrdersCount, Is.Zero);
+                Assert.That(controller.CanQueue(id, faction.MaxCount), Is.True);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(data); }
+        }
+
+        // The queue refund for a saved fleet plan ship (user 2026-12-07) still cancels a queued ship of at most half its
+        // price through the same cancel.
+        [Test]
+        public void SavedPlanShip_QueueRefund_StillCancelsACheapQueuedShip()
+        {
+            var data = ScriptableObject.CreateInstance<ReinforcementData>();
+            try
+            {
+                var wallet = new TrackingWallet();
+                var limits = new EnemyUnitLimitModel();
+                var model = new EnemyFactionModel(null, null);
+                EnemyProductionService controller = CreateQueueProduction(data, wallet, limits, model,
+                    out FactionData faction);
+                var order = new ShipUnitRequest(faction, ShipType.Venator);
+                controller.Purchase(order);
+                controller.Advance(1f);
+                Assume.That(controller.HasPendingReinforcement, Is.True);
+
+                model.SavedShipPrice = 4f * faction.Price;
+                model.SavedShipMoneyNeeded = faction.Price;
+                controller.Advance(1f);
+
+                Assert.That(wallet.RefundCount, Is.EqualTo(1));
+                Assert.That(wallet.LastRefunded, Is.SameAs(order));
+                Assert.That(controller.HasPendingReinforcement, Is.False);
+                Assert.That(limits.CurrentUnitCapacity, Is.Zero);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(data); }
+        }
+
+        /// <summary>A ship of price 1,000, build 10 s, capacity 1 and queue limit 1, with room for 10.</summary>
+        private static EnemyProductionService CreateQueueProduction(ReinforcementData data, TrackingWallet wallet,
+            EnemyUnitLimitModel limits, EnemyFactionModel model, out FactionData faction)
+        {
+            SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 10);
+            faction = new FactionData();
+            SetBackingField(faction, nameof(FactionData.MaxCount), 1);
+            SetBackingField(faction, nameof(FactionData.BuildTime), 10);
+            SetBackingField(faction, nameof(FactionData.UnitCapacity), 1);
+            SetBackingField(faction, nameof(FactionData.Price), 1000);
+            return CreateProduction(aiState: new IdleAiState(), model: model,
+                shipFactory: null, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
+                economyProvider: new TrackingEconomyProvider(), wallet: wallet,
+                shipSpawnPoints: new BlockedShipSpawnPoints(), unitLimitModel: limits, reinforcementData: data,
+                enemyStructurePlacementService: new UnavailableStructurePlacement(),
+                productionAccess: new OperationalProductionAccess { ProductionHost = TestPlayers.Enemy },
+                squadronLauncher: null, squadronCommander: null,
+                owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy), playerRegistry: new PlayerRegistry(),
+                stationFactory: null, profiles: FrigateCatalog(), secondStation: new SecondStationLevelModel(),
+                forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: new FixedMoney());
+        }
+
+        private sealed class FixedMoney : IEconomyModelObserver
+        {
+            public event Action<float> OnMoneyChanged
+            {
+                add { }
+                remove { }
+            }
+
+            public float Money => 0f;
+        }
+
         [Test]
         public void ResearchPurchase_CompletesTierOnBuildAndFreesTheLine()
         {

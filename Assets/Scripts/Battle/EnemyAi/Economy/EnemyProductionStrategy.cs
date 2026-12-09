@@ -149,6 +149,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 stationPressure, fleetPlan, incomeRate, _recorder);
             _earlyPurchases = new IEnemyPurchaseStep[]
             {
+                // Run H: an outdated queued order is swapped for a better ship of its job before anything else spends.
+                new EnemyOrderUpgradePurchase(_rules, _plan, fleetPlan, decisionModel, stationPressure, unitLimitModel,
+                    economyModel, requestFactory, purchaseProcessor, _recorder),
                 new EnemyPatrolWingPurchase(_rules, _wings, _plan, squadrons, stationPressure, requestFactory,
                     purchaseProcessor, _recorder, owner),
                 new EnemyHeroPurchase(_wings, _ships, _plan, decisionModel, economyModel, stationPressure, requestFactory,

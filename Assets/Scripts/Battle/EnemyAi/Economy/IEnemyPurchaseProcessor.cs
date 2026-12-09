@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using EmpireAtWar.Battle.Economy;
 
 namespace EmpireAtWar.Battle.EnemyAi
@@ -19,6 +21,22 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// purchase would only hold money and unit capacity until the queue reaches it.
         /// </summary>
         bool HasWaitingBuild(string requestId) => false;
+
+        /// <summary>Paid builds: in production, waiting for a pipeline, or finished and waiting to land.</summary>
+        IReadOnlyList<EnemyPendingBuild> PendingBuilds => Array.Empty<EnemyPendingBuild>();
+
+        /// <summary>
+        /// <see cref="CanQueue"/> as if the queued <paramref name="order"/> were cancelled first: its pipeline and queue
+        /// slot count as free.
+        /// </summary>
+        bool CanQueueInPlaceOf(ShipUnitRequest order, string requestId, int maxCount) => CanQueue(requestId, maxCount);
+
+        /// <summary>
+        /// Cancels a ship order still in the queue (not finished): it leaves the queue, its reservation is released and
+        /// its full price is refunded, as the queue refund for a saved fleet plan ship does.
+        /// </summary>
+        void CancelQueuedShip(ShipUnitRequest order) =>
+            throw new NotSupportedException("This purchase processor keeps no build queue to cancel from.");
 
         void ReserveExternalPipeline(string requestId);
         void ReleaseExternalPipeline(string requestId);

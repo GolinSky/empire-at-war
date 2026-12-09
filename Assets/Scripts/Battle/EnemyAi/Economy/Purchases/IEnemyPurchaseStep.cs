@@ -1,8 +1,8 @@
 namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
-    /// A buy that runs before <see cref="EnemyProductionStrategy"/>'s main choice, in a fixed order (patrol wing, heroes,
-    /// ally siege platform). True: it bought, and the tick ends.
+    /// A buy that runs before <see cref="EnemyProductionStrategy"/>'s main choice, in a fixed order (outdated order swap,
+    /// patrol wing, heroes, ally siege platform). True: it bought, and the tick ends.
     /// </summary>
     internal interface IEnemyPurchaseStep
     {

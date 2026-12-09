@@ -6,6 +6,7 @@ using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 
 namespace EmpireAtWar.Battle.EnemyAi
@@ -20,8 +21,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal const string BLOCK_ROOM = "room";
         internal const string BLOCK_WAITING_BUILD = "waitingBuild";
         internal const string BLOCK_QUEUE = "queue";
+        internal const string BLOCK_REBUY = "rebuyHeld";
         internal const string BLOCK_NONE = "none";
+        /// <summary>Run H: battle seconds a cancelled ship type stays unbuyable (<see cref="IsRebuyHeld"/>).</summary>
+        internal const float CANCELLED_UNIT_REBUY_SECONDS = 120f;
 
+        /// <summary>Ship request id → battle time this AI last cancelled a queued order of it.</summary>
+        private readonly Dictionary<string, float> _cancelledAt = new Dictionary<string, float>();
         private readonly IEnemyPurchaseProcessor _purchaseProcessor;
         private readonly IEconomyModelObserver _economyModel;
         private readonly IProductionAccess _productionAccess;
@@ -60,12 +66,23 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool isCombatUnit = typeof(TRequest) == typeof(ShipUnitRequest) || typeof(TRequest) == typeof(SquadronUnitRequest);
             // The per-type queue and purchase limits are the human ones (W69, D6).
             return _purchaseProcessor.CanQueue(requestId, PurchaseLimits.GetQueueLimit(data, isCombatUnit)) &&
-                (typeof(TRequest) != typeof(ShipUnitRequest) || !_purchaseProcessor.HasWaitingBuild(requestId)) &&
+                (typeof(TRequest) != typeof(ShipUnitRequest) ||
+                 !_purchaseProcessor.HasWaitingBuild(requestId) && !IsRebuyHeld(requestId)) &&
                 _unitLimitModel.GetReservedCount<TRequest>(requestId) <
                     EnemyPurchaseMath.GetPurchaseLimit(data, isCombatUnit) &&
                 EnemyPurchaseMath.GetCapacity(data, isCombatUnit) <= PurchaseCapacityLimit -
                     (ignoreUsedCapacity ? 0 : _unitLimitModel.CurrentUnitCapacity);
         }
+
+        /// <summary>
+        /// Run H: a ship order this AI cancelled (<see cref="EnemyOrderUpgradePurchase"/>) is not bought again by any
+        /// path for <see cref="CANCELLED_UNIT_REBUY_SECONDS"/>, so buy → cancel → buy cannot loop.
+        /// </summary>
+        internal void NoteCancelled(string shipRequestId) => _cancelledAt[shipRequestId] = BattleClock.CurrentElapsed;
+
+        internal bool IsRebuyHeld(string shipRequestId) =>
+            _cancelledAt.TryGetValue(shipRequestId, out float cancelledAt) &&
+            BattleClock.CurrentElapsed - cancelledAt < CANCELLED_UNIT_REBUY_SECONDS;
 
         internal bool IsAvailable(FactionData data)
         {
@@ -93,6 +110,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             return !FitsRemainingCapacity(data) ? BLOCK_ROOM
                 : _purchaseProcessor.HasWaitingBuild(requestId) ? BLOCK_WAITING_BUILD
                 : !_purchaseProcessor.CanQueue(requestId, PurchaseLimits.GetQueueLimit(data, true)) ? BLOCK_QUEUE
+                : IsRebuyHeld(requestId) ? BLOCK_REBUY
                 : BLOCK_NONE;
         }
 
