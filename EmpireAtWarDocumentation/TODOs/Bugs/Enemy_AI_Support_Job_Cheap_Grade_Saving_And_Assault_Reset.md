@@ -114,13 +114,21 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 
 ### Step 3 — Grade follows money + income
 - Rule: `gradeReach` = money + income per second × `standardWaitSeconds`. A ship job takes the best grade whose price ≤ `gradeReach`. Cheap only when no unlocked Quality or Standard entry of the job is within `gradeReach`.
-- [ ] `FleetTemplatesData` (one owner for the numbers): `standardWaitSeconds` = 30; `standardWaitSecondsLate` = 90 from `lateStationLevel` = 4.
-- [ ] `EnemyFleetPlanModel.TryGetBestEntry` takes `gradeReach` beside `spendLimit`: Quality and Standard are tested against the larger of the two, Cheap against `spendLimit` and only after the better grades failed `gradeReach`. Wing jobs unchanged.
-- [ ] `EnemyFleetPlanPicker.TrySelectPlanUnit` computes `gradeReach` from `IEconomyModelObserver` money and the income rate it already reads. Station critical → `gradeReach` = money (today's behaviour).
-- [ ] A pick above the bank is kept and saved for (`FleetPlanSaving`), also under station pressure and when urgent. The wait is at most `standardWaitSeconds` by construction.
-- [ ] Fallback and counter picks (`EnemyShipPicker`) ask the same plan-model rule for a unit whose own grade is Cheap; no second copy.
-- [ ] Telemetry: `gradeReach` on the `fleetPlan` row; `cheapGradeSkipped` with job, unit wanted, price, money, income.
-- [ ] `fleet_report.py`: a unit with several jobs is labelled by its best own grade.
+- Run B 2026-12-09: commits `34fa1ad8c` (rule, data, waiting path, telemetry), `09f13738c` (fallback and counter path), `432bb23a0` (`fleet_report.py`). `EnemyAi` 1,141/1,141; `test_fleet_report.py` 13/13.
+  - Formula owner: `EnemyFleetPlanModel.GetGradeReach(money, income, stationLevel)`; level from `EnemyFactionModel.CurrentLevel`.
+  - Outside the plan: `EnemyFleetPlanModel.IsCheapGradeWaiting`, read by `EnemyShipPicker` (`TrySelectShip`, skip pass, counter pick, `RemoveJobFullCandidates`).
+  - Waiting path: station pressure blocked keeping a pick, urgent dropped a kept pick above money + 30 s income. Both fixed: a kept pick stays while its price ≤ max(spend, reach); under pressure a paid pick that only lacks room is dropped.
+  - LastResort cannot replace a skipped Cheap pick in the plan (it is tried after Cheap). Gap left open: in the fallback a unit listed only as LastResort, or whose own job elsewhere is above Cheap, is not held. Check in Step 7.
+  - The picker's "critical → reach = money" branch is unreachable today (the plan is off while critical).
+  - Side effect: kept picks now exist under pressure and when urgent → `EnemyHeroPurchase.LeavesPlanSaving` holds hero buys more often.
+  - `fleet_report.py` ranks Support last among equal grades, so `Dauntless` reads `Line:S`, Interdictor `Support:Q`, `Gladiator` `Artillery:S`.
+- [x] `FleetTemplatesData` (one owner for the numbers): `standardWaitSeconds` = 30; `standardWaitSecondsLate` = 90 from `lateStationLevel` = 4.
+- [x] `EnemyFleetPlanModel.TryGetBestEntry` takes `gradeReach` beside `spendLimit`: Quality and Standard are tested against the larger of the two, Cheap against `spendLimit` and only after the better grades failed `gradeReach`. Wing jobs unchanged.
+- [x] `EnemyFleetPlanPicker.TrySelectPlanUnit` computes `gradeReach` from `IEconomyModelObserver` money and the income rate it already reads. Station critical → `gradeReach` = money (today's behaviour).
+- [x] A pick above the bank is kept and saved for (`FleetPlanSaving`), also under station pressure and when urgent. The wait is at most `standardWaitSeconds` by construction.
+- [x] Fallback and counter picks (`EnemyShipPicker`) ask the same plan-model rule for a unit whose own grade is Cheap; no second copy.
+- [x] Telemetry: `gradeReach` on the `fleetPlan` row; `cheapGradeSkipped` with job, unit wanted, price, money, income.
+- [x] `fleet_report.py`: a unit with several jobs is labelled by its best own grade.
 - Worked example (`162443`, minute 16.9): money 2,238, income ≈ 676/s → reach 22,518 at 30 s, 63,078 at 90 s → Standard and Quality in reach → the AI waits seconds, no `QuasarFire`.
 - Edge: low income (50/s, bank 1,000) → reach 2,500 early, 5,500 late → Cheap stays allowed; a poor AI still gets bodies.
 - Edge: Poor tier opens LastResort. If LastResort picks replace the Cheap ones in the check battle, apply the same reach rule to tier-opened LastResort (separate commit).
