@@ -68,7 +68,11 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Related: [[TODOs/Bugs/Ene
 - `MC80Freedom`: capacity 8 for 18,000 durability; weaker than `AssaultFrigateMkII` at half the capacity.
 - Damage per second was not compared (needs the balance tool in the Editor).
 
-## Proposed Decisions (need user yes)
+## Decisions
+- User 2026-12-09: P1, P2, P4, P5, P6 accepted as proposed (hero jobs, hero first, flagship, hero wings, Stealth Corvette scout). P7 accepted (`MC50` Line Cheap, capacity 5 → 4). P8 accepted: `MC80Freedom` Line Cheap, capacity 8 → 5 (read from "agree"; the other option was removal).
+- P3 (hero wings exempt from the saved-money floor) was not in the user's list → applied as proposed unless the user objects.
+
+## Proposed Decisions (as shown to the user)
 - P1 Hero ships get jobs in the job data, grade Quality: `Devastator`, `Chimaera`, `Resolute`, `InvisibleHand` → `CapitalCarrier`; `HomeOne` → `Anchor`.
 - P2 Hero first: a job whose hero is unlocked and not owned picks the hero before any other entry; the plan saves for it like any kept pick. One owner: hero ships leave `EnemyHeroPurchase`.
 - P3 Hero wings stay in `EnemyHeroPurchase` and are exempt from the saved-money floor (one each, low price).
