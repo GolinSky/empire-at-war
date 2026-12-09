@@ -1,0 +1,148 @@
+---
+category: Bugs
+status: todo
+created: 2026-12-09
+---
+# Enemy AI: Support Job, Cheap Grade, Saved Money, Assault Reset
+
+Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Evidence: [[TODOs/Bugs/Enemy_AI_Fleet_Quality_Spawn_Facing_And_Platforms#Latest player battles (2026-12-08 evening; read 2026-12-09)]]. Structure: [[Review/Refactoring/Enemy_AI_Layers_And_Group_States]].
+
+## Goal
+- Special-ability ships (Interdictor and its peers) get their own job with a hard limit.
+- No Cheap-grade ship after the early game. Money saved for a planned ship stays saved.
+- A lost assault is detected and pulled back.
+
+## Decisions
+- D1 accepted (user 2026-12-09): `ViscountPrototype` is a battlecruiser → `Anchor`, `Quality`. Only `ViscountDreadnought` stays `SuperHeavy`.
+- D2 accepted: new job for special-ability ships, limited per AI. Ships: Empire `InterdictorStarDestroyer`, Rebellion `Dauntless`, Republic `HeavyDreadnought` (gets the same ability), one Separatist ship.
+  - Open D2a: which ability the Republic and Separatist ship get. Assumed **Sensor Jamming** (`DauntlessSensorJamming` 39, the ability `Dauntless` and the Interdictor share). `Interdict` (57, gravity well) needs a `GravityWellEmitter` on the prefab (`BalanceValidation`), so it is prefab work, not data.
+  - Open D2b: Separatist ship. Proposed **`Munificent`** (one job today: `Line` Cheap). Second choice `Wavecrest` (one job: `LightCarrier` Cheap). `Peleset` and `Recalcitrant` have ship data but are not in `SeparatistFaction.asset` → not buyable.
+- D3 accepted: no Cheap-grade ship pick once the station is level 4, unless a station is critical; the AI saves for Standard.
+- D4 accepted: money saved for a planned ship is protected from other purchases.
+- D5 accepted: verify and fix the assault fight reset.
+- Proposed D6 (needs user yes): cap the critical window, see Step 6.
+- Proposed D7 (needs user yes): fleet emergency only from the main force, with a hold, see Step 4b.
+- Not in scope: ally defense holding a lost fight (user decision 2026-12-04 stands). `Praetor` stays `SuperHeavy` until the user says otherwise.
+
+## Verified Facts (source, 2026-12-09)
+
+### Special ships
+| Ship | Faction data | Abilities now | Jobs now |
+|---|---|---|---|
+| `InterdictorStarDestroyer` 217 | level 4, 6,000, `MaxCount` 3, not unique | 39 Sensor Jamming, 57 Interdict | none |
+| `Dauntless` 310 | level 3, 5,000, `MaxCount` 3 | 39 Sensor Jamming | `Anchor` LastResort, `Line` Standard |
+| `HeavyDreadnought` 5 | level 3, 4,000, `MaxCount` 20 | 6 Assault | `Anchor` Cheap |
+| `Munificent` 102 | buyable | 5 Boost Weapon Power | `Line` Cheap |
+
+- `MaxCount` is a queue limit (`PurchaseLimits.GetQueueLimit`); only `isUnique` ships exist once.
+- `FleetJob` has 9 values (0–8); ints are serialized in `Assets/Settings/Data/AI/FleetJobs/*.asset` → append only.
+- `SuperHeavy` is already a special job: not in the tier bill (`GetBill`), does not hold the wave (`Evaluate`).
+
+### Cheap grade
+- `EnemyFleetPlanModel.TryGetBestEntry`: first grade from Quality with an entry priced ≤ `spendLimit`. Low bank → Cheap.
+- `EnemyFleetPlanPicker.TrySelectPlanUnit` spend limit: station pressure → money; `buyNow` or urgent → money + 30 s income; else the wave budget.
+- Jobs with no Quality or Standard entry: Separatist `Artillery` (`Lupus` Cheap only).
+- Roster label artifact: a unit with two jobs shows its first own entry (`FleetJobExtensions`), e.g. `Gladiator` reads `CapitalCarrier:C` when bought as `Artillery:S`.
+
+### Station critical
+- `EnemyStationPressureTracker.IsStationCritical` = `HasPressure` and time-to-loss < 2 × arrival of the quickest affordable defender (120 s when none is known).
+- Time-to-loss = durability × window / damage in the last 5 s. Pressure latch = visible threat, or ≥ 0.5 % of maximum durability lost in the window. Both scale with station durability: no fixed health number.
+- No upper cap: arrival includes the AI's own queue, so a long queue calls a far-off loss critical.
+- Logs: 3 battles, 105 battle minutes, 11 AIs → one AI critical. `162443` Player1: 44 `production-wait` rows `critical=True` with time-to-loss 103–376 s and `etaSeconds=Infinity` ("no affordable combat unit can arrive before station loss"). 0 of 875 purchases had `critical=True`.
+- Not verified: whether anything else is bought on a critical-wait tick.
+
+### Saved money
+- `EnemyFleetPlanPicker.SavedPickPrice` (kept pick, `FleetPlanSaving`). Only `EnemyHeroPurchase.LeavesPlanSaving` respects it.
+- `EnemySurplusPurchase.TryBuy`, fitting ship, fallback, platforms, research, scout and second station ignore it.
+- Urgent (defends base, team station pressure, unequal fight) drops a kept pick priced above money + 30 s income.
+- `planOff=emergency` skips the plan; the fallback spends. Emergency was on for 26–66 % of purchases in spectator check 2.
+
+### Assault reset
+- `EnemyShipTaskGroup.CommitDecision`: every entry into `AssaultBase` from another state calls `EnemyLocalFightBuilder.RestartFight()` → `FightStartRaw` = NaN → next `NoteRating` takes the live rating as the start.
+- `IsLosingFight(raw, start)` = raw < 1 and raw × 2 ≤ start. Re-entering at 0.46 → losing only at ≤ 0.23.
+- Why the reset exists: battle `20261206_181755`, one fight ran 1,100 s on a start of 2.11.
+- `162443` Player3: Assault → Hunt → Hold → Assault → Hold in 52 s at rating 0.46, 7 ships lost, no pull-back.
+
+## Steps
+
+One behaviour change per commit. Every step: telemetry row + test + `battle_gates.py` and `fleet_report.py` on the check battle. Code changes go through Opus 5.5 subagents; one recompile per run.
+
+### Step 1 — ViscountPrototype job (data)
+- [ ] `RebellionFleetJobs.asset`: row `job 8, grade 0, ship 331` → `job 0, grade 0, ship 331`.
+- [ ] Review `EnemyAi` and `Balance` tests that read the Rebellion job list.
+- Done when: `fleet_report.py` shows `ViscountPrototype` under Anchor; `SuperHeavy` offers one Rebellion unit.
+
+### Step 2 — Support job
+- [ ] `FleetJob.Support = 9` (appended). Summary: special-ability ship (jamming, gravity well); flat limit.
+- [ ] `FleetTemplatesData`: field `support` per tier. Values: Poor 0, Medium 1, Rich 1.
+- [ ] `FleetJobsData.Doctrine`: `support` weight, default 1.
+- [ ] `EnemyFleetPlanModel`: Support is a flat job: target = template count (not × wave), not in `GetBill`, does not hold the wave, fill limit = target (no `JOB_FILL_LIMIT` 1.5×). Put the "flat job" rule in one place (`FleetJobExtensions`), not as a second `job == SuperHeavy` branch.
+- [ ] Count owned = alive + queued + waiting reserve (same count the other jobs use).
+- [ ] Job data: Empire `217` Support Quality. Rebellion `310` Support Quality, remove its `Anchor` and `Line` rows. Republic `5` Support Quality, remove its `Anchor` Cheap row. Separatist ship per D2b, remove its old row.
+- [ ] Ability data per D2a: add the ability to `HeavyDreadnoughtShipData` and the Separatist ship data through Unity API. Update `ShipAbilitySymmetryTests`, `BalanceInventoryTests` and tooltips as they require.
+- [ ] Fallback path already asks the job limit (`IsJobFull`, commit `6af4667cd`) → check it covers Support.
+- [ ] `fleet_report.py`: Support column.
+- Edge: station critical keeps its exemption from job limits.
+- Edge: Poor tier has target 0 → no Support ship; confirm the fallback does not buy one either.
+- Done when: every roster row shows ≤ 1 Support ship per AI; Interdictor purchases ≤ losses + 1.
+
+### Step 3 — No Cheap grade after level 4
+- [ ] `FleetTemplatesData`: `cheapGradeMaxStationLevel` = 3 (one owner for the number).
+- [ ] `EnemyFleetPlanModel.TryGetBestEntry`: above that level skip `Cheap` for ship jobs when the job has an unlocked Quality or Standard entry. Wing jobs unchanged.
+- [ ] Fallback and counter picks (`EnemyShipPicker`) ask the same plan-model rule; no second copy.
+- [ ] Exception: station critical.
+- [ ] Unaffordable Standard → the pick is kept and saved for (`FleetPlanSaving`), also when urgent.
+- [ ] Telemetry: `cheapGradeSkipped` with job, unit wanted, money.
+- [ ] `fleet_report.py`: a unit with several jobs is labelled by its best own grade.
+- Edge: Poor tier opens LastResort. If LastResort picks replace the Cheap ones in the check battle, close tier-opened LastResort above the level too (separate commit).
+- Edge: Separatist `Artillery` keeps `Lupus` (no other entry).
+- Done when: 0 Cheap-grade ship purchases after level 4 with `critical=False`, except jobs with only Cheap entries.
+
+### Step 4 — Saved money is a floor
+- [ ] One rule in `EnemyPurchaseRules` (or the plan picker): a purchase outside the kept pick is allowed only when money − price ≥ `SavedPickPrice`.
+- [ ] Apply to: surplus, fitting ship, fallback ship and wing, platforms, combat research, scout, second station and its level. Hero already does.
+- [ ] Exceptions: station critical; fleet below its minimum (`NeedsMinimumFleet`).
+- [ ] Telemetry: `savedMoneyHeld` with the blocked path, unit, money, saved price.
+- Edge: income research and mining stay allowed (they shorten the wait) → confirm with the user if the check battle shows long stalls.
+- Done when: no purchase row with `path` ≠ plan while a kept pick exists and money − price < saved price, outside the exceptions.
+
+### Step 4b — Fleet emergency scope (proposed, D7)
+- Without it Step 4 is partial: emergency turns the plan off and the fallback spends the saved money.
+- [ ] `TryGetFleetEmergency`: main force only; 30 s hold before it turns on and before it turns off.
+- [ ] Emergency keeps a kept pick the money reaches within 30 s of income.
+
+### Step 5 — Assault fight reset
+- [ ] Test first: group assaults at start rating ≥ 1, drops below 0.5, leaves to Hunt or Hold, re-enters `AssaultBase` within 60 s → `IsLosingFight` stays true and the group retreats.
+- [ ] `EnemyShipTaskGroup.CommitDecision`: `RestartFight()` only when the last assault ended more than `ASSAULT_REENTRY_SECONDS` (60) ago. The `20261206_181755` case (1,100 s fight) still restarts.
+- [ ] Find why Assault → Hunt → Hold → Assault → Hold passed the switch hold in 52 s (rule 8). Fix in its own commit.
+- [ ] `battle_gates.py`: engage-then-lose skips a fight whose start had no hostile (2 false alarms in `162443`).
+- Done when: the test passes; `162443`-style assault at 0.46 shows a retreat row within 30 s in the check battle.
+
+### Step 6 — Critical window cap (proposed, D6)
+- [ ] `EnemyStationPressureTracker`: critical = pressure and time-to-loss < min(2 × arrival, `CRITICAL_MAX_SECONDS` 180).
+- [ ] Telemetry on every critical row: time-to-loss, arrival, `DefenseAdvantage`.
+- [ ] Verify what the AI buys on a critical-wait tick; record the answer here.
+- Why: a tanker station dies slowly; a loss 6 minutes away is not critical, and critical switches off the plan, research and the Cheap rule of Step 3.
+
+### Step 7 — Check battle
+- [ ] One spectator battle at 4× (subagent), ≥ 35 battle minutes, all four factions.
+- [ ] `fleet_report.py` and `battle_gates.py` on its stamp; record numbers per "Done when" above.
+- [ ] Related tests: `-Category EnemyAi`, plus `Balance` and `Abilities` when Step 2 changes ability data.
+
+## Run Order
+1. Run A: Step 1 (data) + Step 2.
+2. Run B: Step 3.
+3. Run C: Step 4 (+ 4b if accepted).
+4. Run D: Step 5 (+ Step 6 if accepted).
+5. Run E: Step 7.
+
+## Files
+- `Assets/Settings/Data/AI/FleetJobs/{Empire,Rebellion,Republic,Separatist}FleetJobs.asset`, `Assets/Settings/Data/AI/FleetTemplatesData.asset`
+- `Assets/Settings/Data/Ship/Republic/HeavyDreadnoughtShipData.asset`, Separatist ship data per D2b
+- `Battle/EnemyAi/Economy/FleetPlan/{FleetJob,FleetJobExtensions,FleetJobsData,FleetTemplatesData,EnemyFleetPlanModel,EnemyFleetPlanPicker}.cs`
+- `Battle/EnemyAi/Economy/{EnemyShipPicker,EnemyProductionStrategy}.cs`, `Economy/Purchases/EnemySurplusPurchase.cs`
+- `Battle/EnemyAi/Group/EnemyShipTaskGroup.cs`, `Battle/EnemyAi/Sensing/{EnemyLocalFightBuilder,EnemyStationPressureTracker}.cs`
+- `Tools/BattleAudit/{fleet_report,battle_gates}.py`
+
+## TODO
+- [ ] User: D2a ability, D2b Separatist ship, D6, D7.
