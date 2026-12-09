@@ -25,11 +25,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         internal void StateSwitch(int groupId, bool hasDecision, EnemyStrategicState from, EnemyStrategicState to,
-            EnemyStrategicContext context, EnemyStrategicDecisionModel decisionModel)
+            EnemyStrategicContext context, EnemyStrategicDecisionModel decisionModel, string fightStart)
         {
             string group = groupId.ToString();
             Record("stateSwitch", FormattableString.Invariant(
-                $"group={group}; from={(hasDecision ? from.ToString() : "none")}; to={to}; localRaw={context.Snapshot.LocalRaw:F3}; localSmoothed={context.Snapshot.LocalAdvantage:F3}; heldSeconds={decisionModel.StateHeldSeconds:F1}; bypass={EnemyStateBypassLabels.ToLabel(decisionModel.Bypass)}; bestScore={decisionModel.BestScore:F3}; runnerUp={decisionModel.RunnerUpScore:F3}"));
+                $"group={group}; from={(hasDecision ? from.ToString() : "none")}; to={to}; localRaw={context.Snapshot.LocalRaw:F3}; localSmoothed={context.Snapshot.LocalAdvantage:F3}; heldSeconds={decisionModel.StateHeldSeconds:F1}; bypass={EnemyStateBypassLabels.ToLabel(decisionModel.Bypass)}; bestScore={decisionModel.BestScore:F3}; runnerUp={decisionModel.RunnerUpScore:F3}; fightStart={fightStart}"));
         }
 
         internal void StateSwitchHeld(int groupId, EnemyStrategicState current, EnemyStrategicDecisionModel decisionModel)

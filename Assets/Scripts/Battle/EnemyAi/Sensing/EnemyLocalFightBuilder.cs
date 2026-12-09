@@ -27,6 +27,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal const float MAX_SPREAD_EXTRA = LOCAL_ENGAGEMENT_RADIUS;
         /// <summary>Most a running fight's center moves per rating (about one ship's travel per second).</summary>
         internal const float FIGHT_CENTER_STEP = 150f;
+        /// <summary>An assault entered within this long of the group's last assault keeps that fight's start rating.</summary>
+        internal const float ASSAULT_REENTRY_SECONDS = 60f;
 
         private readonly PlayerSlot _owner;
         private readonly IPlayerRoster _playerRoster;
@@ -55,6 +57,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private float _lastReportedRaw = float.NaN;
         private float _lastOwnValue;
         private float _lastHostileValue;
+        private bool _assaulting;
+        // When the group's committed decision last left AssaultBase; -infinity before its first assault.
+        private float _assaultEndedAt = float.NegativeInfinity;
 
         public EnemyLocalFightBuilder(PlayerSlot owner, IPlayerRoster playerRoster, ForceCompositionBuilder forceBuilder,
             TeamAiPicture teamPicture, IEntityLocator entityLocator, EnemyGroupForces group, EnemyNearbyForces nearby,
@@ -316,11 +321,34 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
+        /// Notes whether the group's committed decision assaults a base. A new assault restarts the fight
+        /// (<see cref="RestartFight"/>) unless the group's last assault ended at most
+        /// <see cref="ASSAULT_REENTRY_SECONDS"/> ago: battle 20261208_162443, Player3's main force left its assault for a
+        /// hunt and a hold and re-entered it 41 s later; the restart set the start to the live 0.89, so the losing line
+        /// fell from 0.78 to 0.45. True when this call restarted the fight.
+        /// </summary>
+        internal bool NoteAssault(bool assaulting, float now)
+        {
+            bool restarts = assaulting && !_assaulting && now - _assaultEndedAt > ASSAULT_REENTRY_SECONDS;
+            if (restarts)
+            {
+                RestartFight();
+            }
+            if (_assaulting && !assaulting)
+            {
+                _assaultEndedAt = now;
+            }
+
+            _assaulting = assaulting;
+            return restarts;
+        }
+
+        /// <summary>
         /// A new assault rates its fight from its own start: the next <see cref="NoteRating"/> sets
         /// <see cref="FightStartRaw"/> again. Battle 20261206_181755: one "fight" ran 1,100 s on a start rating of 2.11,
         /// so every later assault that dipped below even counted as lost.
         /// </summary>
-        internal void RestartFight()
+        private void RestartFight()
         {
             FightStartRaw = float.NaN;
             _fightStartedAt = float.NaN;

@@ -472,6 +472,79 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(fight.FightStartRaw, Is.NaN);
         }
 
+        // Battle 20261208_162443: Player3's main force left its assault for a hunt and a hold and re-entered it 41 s
+        // later; the re-entry restarted the fight at the live rating, so the losing line fell with it.
+        [Test]
+        public void AssaultReentry_WithinTheReentryTime_KeepsTheFightStartAndPullsBack()
+        {
+            float live = LiveAboveTheRetreatLine();
+            float start = Math.Max(EnemyStrategicDecisionModel.EVEN_FIGHT,
+                live * EnemyStrategicDecisionModel.LOSING_FIGHT_DROP * 2f);
+            EnemyLocalFightBuilder fight = AssaultThenLeave(start, live, leftAt: 30f);
+            float reentry = 30f + EnemyLocalFightBuilder.ASSAULT_REENTRY_SECONDS * 0.5f;
+
+            fight.NoteAssault(true, reentry);
+            fight.NoteRating(live, Vector3.zero, reentry);
+
+            Assert.That(fight.FightStartRaw, Is.EqualTo(start), "The re-entered assault keeps its fight start.");
+            Assert.That(EnemyStrategicDecisionModel.IsLosingFight(live, fight.FightStartRaw), Is.True);
+            var model = new EnemyStrategicDecisionModel();
+            Assert.That(model.Evaluate(FightSnapshot(live, fight.FightStartRaw), now: reentry).State,
+                Is.EqualTo(EnemyStrategicState.RetreatValue));
+            Assert.That(model.Bypass, Is.EqualTo(EnemyStateBypass.LosingFight));
+        }
+
+        // Battle 20261206_181755: one "fight" ran 1,100 s on a start rating of 2.11, so every later assault that dipped
+        // below even counted as lost. An assault entered long after the last one rates from its own start.
+        [Test]
+        public void AssaultReentry_AfterTheReentryTime_RestartsTheFight()
+        {
+            float live = LiveAboveTheRetreatLine();
+            float start = Math.Max(EnemyStrategicDecisionModel.EVEN_FIGHT,
+                live * EnemyStrategicDecisionModel.LOSING_FIGHT_DROP * 2f);
+            EnemyLocalFightBuilder fight = AssaultThenLeave(start, live, leftAt: 30f);
+            float reentry = 30f + EnemyLocalFightBuilder.ASSAULT_REENTRY_SECONDS * 1.5f;
+
+            Assert.That(fight.NoteAssault(true, reentry), Is.True, "The new assault restarts the fight.");
+            fight.NoteRating(live, Vector3.zero, reentry);
+
+            Assert.That(fight.FightStartRaw, Is.EqualTo(live));
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(FightSnapshot(live, fight.FightStartRaw),
+                now: reentry).State, Is.Not.EqualTo(EnemyStrategicState.RetreatValue));
+        }
+
+        /// <summary>Between the retreat line and an even fight: only a losing fight pulls the group back.</summary>
+        private static float LiveAboveTheRetreatLine() =>
+            (EnemyAiDifficultyProfile.Get(EnemyAiDifficulty.UltraHard).RetreatAdvantage +
+             EnemyStrategicDecisionModel.EVEN_FIGHT) * 0.5f;
+
+        /// <summary>
+        /// A group assaults from 0 s and its fight starts at <paramref name="start"/>; the rating falls to
+        /// <paramref name="live"/>, and at <paramref name="leftAt"/> it leaves the assault with the hostiles still there.
+        /// </summary>
+        private EnemyLocalFightBuilder AssaultThenLeave(float start, float live, float leftAt)
+        {
+            Scene scene = CreateScene();
+            scene.AddShip(1, TestPlayers.Enemy, Vector3.zero, 1000f);
+            scene.AddShip(2, TestPlayers.Human, Vector3.right * 300f, 200f);
+            EnemyLocalFightBuilder fight = scene.Builder.LocalFight;
+            scene.RateGroupFight(1, null);
+            Assert.That(fight.NoteAssault(true, 0f), Is.True, "The first assault starts a fight.");
+            fight.NoteRating(start, Vector3.zero, 0f);
+            fight.NoteRating(live, Vector3.zero, leftAt * 0.5f);
+            Assert.That(fight.NoteAssault(false, leftAt), Is.False);
+            fight.NoteRating(live, Vector3.zero, leftAt + 1f);
+            Assert.That(fight.FightStartRaw, Is.EqualTo(start), "Leaving the assault keeps the running fight.");
+            return fight;
+        }
+
+        private static EnemyStrategicSnapshot FightSnapshot(float live, float fightStart) =>
+            new EnemyStrategicSnapshot(
+                BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard, ownShipCount: 6,
+                enemyShipCount: 8, ownedCapturableZoneCount: 1, fleetAdvantage: 1f, baseThreatRatio: 0f,
+                hasCaptureTarget: false, hasEnemyBaseTarget: true, hasOwnBase: true, localAdvantage: live,
+                localRaw: live, hasLocalThreat: true, canDisengage: true, fightStartLocal: fightStart);
+
         // W62
         [Test]
         public void OwnStationAtTheFight_RaisesTheLocalRating()

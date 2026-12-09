@@ -186,11 +186,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 RecordStrikeCycle();
             }
             StrikeCycle.Apply(Context);
-            RecordStateSwitch(next);
-            if (next.State == EnemyStrategicState.AssaultBase && (!_hasDecision || Decision.State != next.State))
-            {
-                ContextBuilder.LocalFight.RestartFight();
-            }
+            bool entersAssault = next.State == EnemyStrategicState.AssaultBase &&
+                (!_hasDecision || Decision.State != next.State);
+            bool restartsFight = ContextBuilder.LocalFight.NoteAssault(
+                next.State == EnemyStrategicState.AssaultBase, now);
+            RecordStateSwitch(next, entersAssault ? restartsFight ? "restart" : "keep" : "none");
 
             Decision = next;
             _hasDecision = true;
@@ -207,11 +207,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             return execute;
         }
 
-        private void RecordStateSwitch(EnemyStrategicDecision next)
+        /// <param name="fightStart">On an entry into AssaultBase: <c>restart</c> or <c>keep</c> (the fight start rating); else <c>none</c>.</param>
+        private void RecordStateSwitch(EnemyStrategicDecision next, string fightStart)
         {
             if (!_hasDecision || Decision.State != next.State)
             {
-                Recorder.StateSwitch(_groupId, _hasDecision, Decision.State, next.State, Context, DecisionModel);
+                Recorder.StateSwitch(_groupId, _hasDecision, Decision.State, next.State, Context, DecisionModel,
+                    fightStart);
             }
             else if (DecisionModel.SwitchHeld)
             {
