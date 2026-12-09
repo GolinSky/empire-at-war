@@ -231,19 +231,20 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 - Abilities at 4× speed: `EnemyShipAbilityController` restarts its caster list every 0.5 s of scaled time and checks 4 casters per frame; ships that landed late never get checked (25 entities with no auto-power rows, also in `144937`). Not from today's changes. Proposed: finish a round of casters before starting the next.
 
 ### Open decisions (2026-12-09)
-- [ ] Busy better ship (18 of 21): pass the job over like the room case, except under station pressure (recommended), or keep buying Cheap. User asked for an explanation 2026-12-09.
+- User 2026-12-09: "apply all four" → Run H: busy better ship skips the job, cancel rule with its four guards, emergency needs fleet advantage < 1, ability controller finishes its round.
+- [x] Busy better ship (18 of 21): pass the job over like the room case, except under station pressure. Accepted.
   - Correction: the Cheap ship does not "only join the queue". It builds on its own line in parallel. It then waits in the reserve behind stronger ships: the field cap (120) is the limit, not production (Republic: 75 bought ships never landed).
-- [ ] New (user 2026-12-09): the AI cancels Cheap or outdated queued orders, without a cancel loop, never past 50 % build progress. Design proposed to the user:
+- [x] New (user 2026-12-09): the AI cancels Cheap or outdated queued orders, without a cancel loop, never past 50 % build progress. Design accepted:
   - Cancel a queued ship order whose job grade is Cheap or LastResort when a better ship of that job is unlocked and the money plus the refund pays it.
   - Guards: progress < 50 %; one cancel per 30 s per AI; the cancelled unit type is not bought again for 120 s; not while the station is critical or the fleet is below its minimum.
   - Existing base: the plan-ship refund (`SavedShipMoneyNeeded`, user 2026-12-07; loop history in battle `20261207_152659`, 243 refunds).
 - [ ] Release a kept Cheap/LastResort pick when its job unlocks a better grade (recommended).
 - [x] Keep the saved-money floor until the kept pick is bought. User 2026-12-09: "let's try it" → Run G.
-- [ ] Emergency also needs fleet advantage < 1 (recommended). User asked for an explanation 2026-12-09.
+- [x] Emergency also needs fleet advantage < 1. Accepted.
 - [x] Flagship landing: no emergency skip and no 180 s expiry for a waiting ship of capacity ≥ 20. User 2026-12-09: okay → Run G.
 - [ ] Losing group with no safe withdraw point falls back to its own station.
 - [ ] Hold on the gate inputs `canAssemble`, `reinforcementPlan`, `endGame`.
-- [ ] Ability controller finishes a round of casters before restarting (4× speed).
+- [x] Ability controller finishes a round of casters before restarting (4× speed). Accepted.
 - User 2026-12-09: no more spectator battles for now; the user checks battles.
 
 ## Run Order
