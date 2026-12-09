@@ -157,16 +157,28 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 - First 30 s of a real collapse: the plan stays on, usually in urgent mode (money + 30 s income); no "what arrives in time" buying; the strongest-ship landing hold is not skipped. Emergency time is 30–75 s by difficulty, so a fast collapse can end before the emergency turns on. Check in Step 7.
 
 ### Step 5 — Assault fight reset
-- [ ] Test first: group assaults at start rating ≥ 1, drops below 0.5, leaves to Hunt or Hold, re-enters `AssaultBase` within 60 s → `IsLosingFight` stays true and the group retreats.
-- [ ] `EnemyShipTaskGroup.CommitDecision`: `RestartFight()` only when the last assault ended more than `ASSAULT_REENTRY_SECONDS` (60) ago. The `20261206_181755` case (1,100 s fight) still restarts.
-- [ ] Find why Assault → Hunt → Hold → Assault → Hold passed the switch hold in 52 s (rule 8). Fix in its own commit.
-- [ ] `battle_gates.py`: engage-then-lose skips a fight whose start had no hostile (2 false alarms in `162443`).
+- Run D 2026-12-09: commits `3ca86e0f1` (re-entry keeps the start), `485118001` (`battle_gates.py`). `EnemyAi` 1,160/1,160; `test_battle_gates.py` 25/25.
+  - Stamp: `EnemyLocalFightBuilder._assaultEndedAt`, rule `NoteAssault(assaulting, now)`; `stateSwitch` row gains `fightStart=restart|keep|none`.
+  - Tests: `AssaultReentry_WithinTheReentryTime_KeepsTheFightStartAndPullsBack` (red before the fix), `AssaultReentry_AfterTheReentryTime_RestartsTheFight`.
+  - **Correction of the first reading.** Log `162443`, Player3 main force:
+    - The re-entry at 2,040 s reset the start from 1.561 to 0.893 (not to 0.46); the losing line fell from 0.78 to 0.45.
+    - With the fix the later ratings (0.87–0.99) still sit above 0.78 → this fix alone would not have pulled the group back.
+    - At 1,993 s `IsLosingFight` was already true (0.46 against 1.561). No retreat: "No safe local retreat anchor" → `CanDisengage` false. **The block was the missing withdraw point.**
+  - The 52 s flip: no transition skipped the hold. Hunt and Assault ended because their gates closed (`canAssemble`, `canAssault` went false), which releases the hold by design; the armada intercept answer then took the group. The one-second Retreat → Hold at 1,076 s: the rating centre moved from the death spot to the fight (0.516 → 1.827), the retreat point was already reached, ally defense took the group back (decided behaviour).
+  - Gate inputs flip with no hold. Main force in `162443`, all flips / flips under 8 s: `canAssemble` 39/18, 44/21, 112/52; `reinforcementPlan` 50/22, 53/20, 21/6; `endGame` 15/5, 6/2, 29/10 (Player1, 2, 3).
+  - Gate tool signal: start rating ≥ `NO_HOSTILE_START_RAW` 20 (rows carry no hostile-present fact). `162443` engage-then-lose: Player2 7/8 → 7/7 pass, Player3 7/10 → 7/9 (2 real fights: 588 s, 1,948 s).
+- [x] Test first: group assaults at start rating ≥ 1, drops below 0.5, leaves to Hunt or Hold, re-enters `AssaultBase` within 60 s → `IsLosingFight` stays true and the group retreats.
+- [x] `EnemyShipTaskGroup.CommitDecision`: `RestartFight()` only when the last assault ended more than `ASSAULT_REENTRY_SECONDS` (60) ago. The `20261206_181755` case (1,100 s fight) still restarts.
+- [x] Find why Assault → Hunt → Hold → Assault → Hold passed the switch hold in 52 s (rule 8). No hole in the hold; nothing changed.
+- [x] `battle_gates.py`: engage-then-lose skips a fight whose start had no hostile (2 false alarms in `162443`).
+- [ ] Open (user decision): a losing group with no safe withdraw point never retreats.
+- [ ] Open (user decision): hold on the gate inputs (`canAssemble`, `reinforcementPlan`, `endGame`).
 - Done when: the test passes; `162443`-style assault at 0.46 shows a retreat row within 30 s in the check battle.
 
 ### Step 6 — Critical window cap (D6)
-- [ ] `EnemyStationPressureTracker`: critical = pressure and time-to-loss < min(2 × arrival, `CRITICAL_MAX_SECONDS` 180).
-- [ ] Telemetry on every critical row: time-to-loss, arrival, `DefenseAdvantage`.
-- [ ] Verify what the AI buys on a critical-wait tick; record the answer here.
+- [x] `EnemyStationPressureTracker`: critical = pressure and time-to-loss < min(2 × arrival, `CRITICAL_MAX_SECONDS` 180). Commit `80bb327bd`; tests `Critical_IsCappedAtTheCriticalMaximum`, `Critical_WithoutAKnownDefenderKeepsTheFallback`.
+- [x] Telemetry on every critical row: time-to-loss, arrival, `DefenseAdvantage`. Commit `22941f821`: `defenderArrival`, `criticalWindow`, `defenseAdvantage` appended to `purchase`, `production-wait`, `criticalLateDefender`, `lateDefenderSkipped`, `decision`/`sample`, `recoveryMode`, `defenseWaveHeld`.
+- [x] Critical-wait tick: the AI buys only a missing miner it can pay for, else nothing. Blocked while critical: ships, wings, platforms, level, research, scout, hero, patrol wing, second station. A siege platform at the own besieged station is bought in the early step (no critical-wait row that tick). Log agrees: none of Player1's 44 critical-wait ticks has a purchase.
 - Why: a tanker station dies slowly; a loss 6 minutes away is not critical, and critical switches off the plan, research and the Cheap rule of Step 3.
 
 ### Step 7 — Check battle
