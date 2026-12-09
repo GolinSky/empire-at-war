@@ -34,6 +34,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private EnemyTeamAnswerKind _answer = EnemyTeamAnswerKind.None;
         private EnemyGroupRole _role;
         private EnemyGroupRecorder _recorder;
+        private readonly EnemyFlagshipWait _flagshipWait = new EnemyFlagshipWait();
         /// <summary>Stable id of this group for its whole life, also across an empty cycle (W49, W57).</summary>
         public int Id => _groupId;
         public List<IShipEntity> Ships { get; } = new();
@@ -124,10 +125,43 @@ namespace EmpireAtWar.Battle.EnemyAi
             // G1 (2026-11-30): no ship-count gate. Offense rules already need fleet strength from the damage matrix;
             // counting ships kept a 13-capital ally at the center for 30 min while its human ally sieged a base.
             bool canAssemble = Executor.CanAssemble(next, Context);
+            // P4: an offensive start waits for the main force's flagship (bounded; never under station defense).
+            if (_flagshipWait.Holds(IsOffensiveStart(next.State),
+                    Context.Snapshot.HasStationPressure || Context.Snapshot.IsStationCritical, Ships, _role.Flagship,
+                    now))
+            {
+                canAssemble = false;
+            }
+
+            RecordFlagshipWait(next.State);
             EnemyAssaultGateText.CanAssemble(Context, canAssemble);
             EnemyAssaultGateText.AssaultRetry(Context, DecisionModel.AssaultRetrySeconds(now));
             return CommitCaptureShips(
                 DecisionModel.Evaluate(Context.Snapshot, IsCaptureDetachment, allowOffense: canAssemble, now: now));
+        }
+
+        /// <summary>P4: <paramref name="next"/> is an offensive state (assault, hunt, raid) the group is not in yet.</summary>
+        private bool IsOffensiveStart(EnemyStrategicState next) =>
+            IsOffensive(next) && !(_hasDecision && IsOffensive(Decision.State));
+
+        private static bool IsOffensive(EnemyStrategicState state) =>
+            state is EnemyStrategicState.AssaultBase or EnemyStrategicState.HuntFleet or
+                EnemyStrategicState.RaidStructures;
+
+        /// <summary>One <c>flagshipWait</c> row per start and per end of a wait.</summary>
+        private void RecordFlagshipWait(EnemyStrategicState next)
+        {
+            if (_flagshipWait.Started)
+            {
+                Recorder.FlagshipWait(_groupId, "start", "none", _flagshipWait.RowFlagship, next,
+                    _flagshipWait.WaitedSeconds);
+            }
+
+            if (_flagshipWait.EndReason != null)
+            {
+                Recorder.FlagshipWait(_groupId, "end", _flagshipWait.EndReason, _flagshipWait.RowFlagship, next,
+                    _flagshipWait.WaitedSeconds);
+            }
         }
 
         /// <summary>The main force takes a capture with every ship.</summary>
@@ -240,7 +274,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             else if (IsMainForce && Decision.State == EnemyStrategicState.Hold && !Context.Snapshot.IsRegrouped)
             {
-                Executor.Rally(Context);
+                Executor.Rally(Context, _role.Flagship);
             }
             else if (execute)
             {

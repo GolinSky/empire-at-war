@@ -35,9 +35,9 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// Splits the first <paramref name="count"/> ships into the main body around the anchor and the stragglers.
-        /// Returns the anchor ship.
+        /// Returns the anchor ship: <paramref name="leader"/> when it is among them, else the ship with the most mates.
         /// </summary>
-        internal IShipEntity SplitBody(IReadOnlyList<IShipEntity> ships, int count)
+        internal IShipEntity SplitBody(IReadOnlyList<IShipEntity> ships, int count, IShipEntity leader = null)
         {
             _memory.Body.Clear();
             _memory.Stragglers.Clear();
@@ -49,15 +49,23 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _cohesionRadii.Add(ships[i].NavigationRadius);
             }
             int heldIndex = -1;
+            int leaderIndex = -1;
             for (int i = 0; i < count; i++)
             {
                 if (ships[i] == _memory.HeldAnchor)
                 {
                     heldIndex = i;
                 }
+
+                if (ships[i] == leader)
+                {
+                    leaderIndex = i;
+                }
             }
 
-            int anchorIndex = FleetCohesion.FindAnchor(_cohesionPoints, _cohesionRadii, FleetCohesion.RADIUS, heldIndex);
+            // P4: a leader (the main force's flagship) is the anchor the others gather on.
+            int anchorIndex = leaderIndex >= 0 ? leaderIndex
+                : FleetCohesion.FindAnchor(_cohesionPoints, _cohesionRadii, FleetCohesion.RADIUS, heldIndex);
             _memory.HeldAnchor = ships[anchorIndex];
             FormationPoint anchorPoint = _cohesionPoints[anchorIndex];
             for (int i = 0; i < count; i++)

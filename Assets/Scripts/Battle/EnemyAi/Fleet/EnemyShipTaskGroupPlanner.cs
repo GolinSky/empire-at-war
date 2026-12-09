@@ -54,8 +54,11 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public IReadOnlyList<EnemyShipTaskGroup> Groups => _groups;
 
-        public EnemyGroupRole GetRole(EnemyShipTaskGroup group) =>
-            group == _reserve ? new EnemyGroupRole(_reserveTurtle, _fallback.IsReserveLastStand) : default;
+        /// <param name="fleetEmergency">The fleet dies fast: the main force neither gathers on nor waits for its flagship.</param>
+        public EnemyGroupRole GetRole(EnemyShipTaskGroup group, bool fleetEmergency) =>
+            group == _reserve
+                ? new EnemyGroupRole(_reserveTurtle, _fallback.IsReserveLastStand, fleetEmergency ? null : Flagship)
+                : default;
         /// <summary>Where the reserve gathers; new ships are sent here. Null before the first allocation.</summary>
         public Vector3? GatherPoint { get; private set; }
         /// <summary>

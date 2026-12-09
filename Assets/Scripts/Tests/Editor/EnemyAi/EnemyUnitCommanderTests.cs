@@ -3309,6 +3309,87 @@ namespace EmpireAtWar.Tests.Editor
                 Is.EquivalentTo(new[] { mate.EntityId, straggler.EntityId }), "The rest gathers on the anchor.");
         }
 
+        // P4 (user 2026-12-09): the main force gathers on its flagship: the flagship heads for the gather point and every
+        // other ship guards it, also when the other ships stand together elsewhere.
+        [Test]
+        public void Rally_FlagshipIsTheAnchor_TheOthersGatherOnIt()
+        {
+            var first = new FakeShip(Vector3.zero, 1);
+            var second = new FakeShip(Vector3.right * 50f, 2);
+            var flagship = new FakeShip(Vector3.right * (FleetCohesion.RADIUS * 4f), 3);
+            Vector3 gather = Vector3.forward * (FleetCohesion.RADIUS * 3f);
+            var orders = new FakeOrderService();
+
+            new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance).Rally(
+                Context(new IShipEntity[] { first, second, flagship }, guardPosition: gather), flagship);
+
+            OrderCall lead = orders.Calls.Single(call => call.Action == UnitOrderAction.AttackMove);
+            Assert.That(lead.Point, Is.EqualTo(gather));
+            Assert.That(lead.Receivers.Single().Id, Is.EqualTo(flagship.EntityId));
+            List<OrderCall> guards = orders.Calls.Where(call => call.Action == UnitOrderAction.Guard).ToList();
+            Assert.That(guards.SelectMany(call => call.Receivers).Select(receiver => receiver.Id),
+                Is.EquivalentTo(new[] { first.EntityId, second.EntityId }));
+            Assert.That(guards.Select(call => call.Target.Id), Is.All.EqualTo(flagship.EntityId));
+        }
+
+        // P4: an offensive start waits while the flagship is away from the group and ends when it arrives.
+        [Test]
+        public void FlagshipWait_HoldsAnOffensiveStart_UntilTheFlagshipArrives()
+        {
+            var first = new FakeShip(Vector3.zero, 1);
+            var second = new FakeShip(Vector3.right * 50f, 2);
+            var flagship = new FakeShip(Vector3.right * (FleetCohesion.RADIUS * 4f), 3);
+            IShipEntity[] ships = { first, second, flagship };
+            var wait = new EnemyFlagshipWait();
+
+            Assert.That(wait.Holds(startsOffense: true, exempt: false, ships, flagship, now: 0f), Is.True);
+            Assert.That(wait.Started, Is.True);
+            Assert.That(wait.Holds(true, false, ships, flagship, 10f), Is.True);
+            Assert.That(wait.Started, Is.False, "One start row per wait.");
+            Assert.That(wait.Holds(startsOffense: false, exempt: false, ships, flagship, 11f), Is.False,
+                "Only an offensive start waits.");
+
+            flagship.WorldPosition = Vector3.right * 100f;
+            wait.Holds(true, false, ships, flagship, 12f);
+            Assert.That(wait.Holds(true, false, ships, flagship, 20f), Is.False);
+
+            flagship.WorldPosition = Vector3.right * (FleetCohesion.RADIUS * 4f);
+            Assert.That(wait.Holds(true, false, ships, flagship, 21f), Is.True);
+            flagship.WorldPosition = Vector3.right * 100f;
+            Assert.That(wait.Holds(true, false, ships, flagship, 22f), Is.False);
+            Assert.That(wait.EndReason, Is.EqualTo(EnemyFlagshipWait.END_ARRIVED));
+        }
+
+        // P4 rule 8: the wait is bounded; after FLAGSHIP_WAIT_SECONDS the force goes and the flagship follows.
+        [Test]
+        public void FlagshipWait_EndsOnTimeout_AndDoesNotHoldAgainForTheSameAbsence()
+        {
+            var first = new FakeShip(Vector3.zero, 1);
+            var flagship = new FakeShip(Vector3.right * (FleetCohesion.RADIUS * 4f), 2);
+            IShipEntity[] ships = { first, flagship };
+            var wait = new EnemyFlagshipWait();
+
+            Assert.That(wait.Holds(true, false, ships, flagship, 0f), Is.True);
+            Assert.That(wait.Holds(true, false, ships, flagship, EnemyFlagshipWait.FLAGSHIP_WAIT_SECONDS - 1f), Is.True);
+            Assert.That(wait.Holds(true, false, ships, flagship, EnemyFlagshipWait.FLAGSHIP_WAIT_SECONDS), Is.False);
+            Assert.That(wait.EndReason, Is.EqualTo(EnemyFlagshipWait.END_TIMEOUT));
+            Assert.That(wait.Holds(true, false, ships, flagship, EnemyFlagshipWait.FLAGSHIP_WAIT_SECONDS * 2f),
+                Is.False);
+        }
+
+        // P4: station defense (pressure or a critical station) and a force without a landed flagship never wait.
+        [Test]
+        public void FlagshipWait_NeverHoldsUnderStationDefense_OrWithoutAFlagship()
+        {
+            var first = new FakeShip(Vector3.zero, 1);
+            var flagship = new FakeShip(Vector3.right * (FleetCohesion.RADIUS * 4f), 2);
+            IShipEntity[] ships = { first, flagship };
+            var wait = new EnemyFlagshipWait();
+
+            Assert.That(wait.Holds(true, exempt: true, ships, flagship, 0f), Is.False);
+            Assert.That(wait.Holds(true, false, new IShipEntity[] { first }, flagship: null, 1f), Is.False);
+        }
+
         // W49: a state change that sends ships to the point they already hold keeps them; a new point re-orders them.
         [Test]
         public void StateChange_ToTheSamePoint_KeepsArrivedShipsInPlace()
@@ -4544,7 +4625,7 @@ namespace EmpireAtWar.Tests.Editor
             EnemyShipTaskGroup reserve = planner.Groups.Single();
             Assert.That(reserve.IsMainForce, Is.True);
             Assert.That(reserve.Ships, Is.EquivalentTo(ships), "Every force comes home.");
-            Assert.That(planner.GetRole(reserve).IsLastStand, Is.True, "No capture or raid: only defend, guard or fight locally.");
+            Assert.That(planner.GetRole(reserve, fleetEmergency: false).IsLastStand, Is.True, "No capture or raid: only defend, guard or fight locally.");
 
             planner.Reconcile(ships);
             planner.Allocate(ships, new HashSet<string>(), stationPressure: false, now: 2f + EnemyLastStandLatch.SECONDS);

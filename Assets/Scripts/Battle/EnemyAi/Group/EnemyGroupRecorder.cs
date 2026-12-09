@@ -52,6 +52,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             Record("strikeCycle", FormattableString.Invariant(
                 $"group={groupId};phase={strikeCycle.Phase};strikers={strikeCycle.Strikers.Count};target={(strikeCycle.Target == null ? 0 : strikeCycle.Target.Id)};reason={strikeCycle.Reason}"));
 
+        /// <summary>P4: the main force started or ended waiting for its flagship (<see cref="EnemyFlagshipWait"/>).</summary>
+        /// <param name="change"><c>start</c> or <c>end</c>.</param>
+        /// <param name="reason"><c>none</c> on a start; <c>arrived</c>, <c>timeout</c> or <c>released</c> on an end.</param>
+        internal void FlagshipWait(int groupId, string change, string reason, IShipEntity flagship,
+            EnemyStrategicState planned, float seconds) =>
+            Record("flagshipWait", FormattableString.Invariant(
+                $"group={groupId};event={change};reason={reason};flagship={(flagship == null ? 0 : flagship.EntityId)};planned={planned};seconds={seconds:F1}"));
+
         internal void GroupOrders(EnemyShipTaskGroup group, int orders) =>
             Record("groupOrders", FormattableString.Invariant(
                 $"group={group.Id};orders={orders};ships={group.Ships.Count};state={group.Decision.State};seconds={EnemyShipTaskGroup.ORDER_REPORT_INTERVAL:F0}"));

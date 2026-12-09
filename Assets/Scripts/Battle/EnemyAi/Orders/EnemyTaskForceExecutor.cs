@@ -389,9 +389,10 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// The main force gathers around its anchor ship. With a gather point the anchor attack-moves there and the rest
-        /// guards it, so the force arrives together; it never stops away from the point (W55).
+        /// guards it, so the force arrives together; it never stops away from the point (W55). P4: a landed
+        /// <paramref name="flagship"/> is the anchor: the force gathers on it and it leads them to the point.
         /// </summary>
-        public void Rally(EnemyStrategicContext context)
+        public void Rally(EnemyStrategicContext context, IShipEntity flagship = null)
         {
             _markerId = -1;
             _markerShips.Clear();
@@ -406,7 +407,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _memory.ForgetShip(ship, keepGathering: true);
             }
 
-            IShipEntity anchor = _cohesion.SplitBody(context.Ships, context.Ships.Count);
+            IShipEntity anchor = _cohesion.SplitBody(context.Ships, context.Ships.Count, flagship);
             _cohesion.RallyBody(context, anchor, context.GuardPosition);
             _memory.ActionReason = $"Assembling main force: {_memory.Body.Count}/{context.Ships.Count} ships in the body.";
         }
