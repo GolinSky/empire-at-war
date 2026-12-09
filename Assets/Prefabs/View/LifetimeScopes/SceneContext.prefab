@@ -1075,6 +1075,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Components.Environment.BattleAtmosphereView
   sun: {fileID: 5148086223573607964}
   gradeVolume: {fileID: 547888490557241993}
+  sunFlare: {fileID: 4183596769105335699}
 --- !u!1001 &3420031554209763887
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1198,8 +1199,7 @@ PrefabInstance:
       propertyPath: m_Name
       value: Directional Light
       objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 1547403790833027004, guid: f9b88e1558e005345ab0924c13d05e8f, type: 3}
+    m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -1210,6 +1210,18 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 3420031554209763887}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4183596769105335699 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1547403790833027004, guid: f9b88e1558e005345ab0924c13d05e8f,
+    type: 3}
+  m_PrefabInstance: {fileID: 3420031554209763887}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc4d76f733087744991913c9d19d5274, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!108 &5148086223573607964 stripped
 Light:
   m_CorrespondingSourceObject: {fileID: 7496181867102811187, guid: f9b88e1558e005345ab0924c13d05e8f,

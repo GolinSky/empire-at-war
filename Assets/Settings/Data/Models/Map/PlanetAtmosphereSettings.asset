@@ -107,3 +107,6 @@ MonoBehaviour:
     <AmbientGround>k__BackingField: {r: 0.23395881, g: 0.2476353, b: 0.2755353, a: 1}
     <Grade>k__BackingField: {fileID: 11400000, guid: f97f6d77c8251a24c898690eecab5a0c,
       type: 2}
+  sunFlares:
+  - {fileID: 11400000, guid: 69ffd98bf7a2a4bf9a1217c6d30c381d, type: 2}
+  - {fileID: 11400000, guid: bd7eaf3bd49c39f4cb77bd809459aa72, type: 2}

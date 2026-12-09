@@ -69,6 +69,7 @@ namespace EmpireAtWar.Tests.Editor
             new SerializedReference(typeof(BattleScope), "unitShockwavePrefab"),
             new SerializedReference(typeof(BattleAtmosphere), "sun"),
             new SerializedReference(typeof(BattleAtmosphere), "gradeVolume"),
+            new SerializedReference(typeof(BattleAtmosphere), "sunFlare"),
             new SerializedReference(typeof(SkirmishUi), "closeButton"),
             new SerializedReference(typeof(SettingsUi), "closeButton"),
             new SerializedReference(typeof(SettingsUi), "qualityRow"),
