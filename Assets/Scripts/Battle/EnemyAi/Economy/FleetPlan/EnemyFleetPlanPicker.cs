@@ -44,6 +44,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyStationPressureTracker _stationPressure;
         private readonly EnemyFleetPlanModel _fleetPlan;
         private readonly IIncomeRate _incomeRate;
+        private readonly EnemyPurchaseRecorder _recorder;
         private readonly FleetPlanSaving _planSaving = new FleetPlanSaving();
         private readonly FleetUnitStatus _unitStatus;
         private readonly float[] _jobWeights = new float[EnemyFleetPlanModel.JobCount];
@@ -66,7 +67,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             HostileIntelModel intel,
             EnemyStationPressureTracker stationPressure,
             EnemyFleetPlanModel fleetPlan,
-            IIncomeRate incomeRate)
+            IIncomeRate incomeRate,
+            EnemyPurchaseRecorder recorder)
         {
             _rules = rules;
             _ships = ships;
@@ -84,6 +86,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _stationPressure = stationPressure;
             _fleetPlan = fleetPlan;
             _incomeRate = incomeRate;
+            _recorder = recorder;
             _unitStatus = new FleetUnitStatus(this);
         }
 
@@ -113,9 +116,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>
         /// The fleet plan's next unit. Under station pressure only the money counts; a fleet that must buy now
         /// (<paramref name="buyNow"/>) may save <see cref="PLAN_SHORT_SAVE_SECONDS"/> of income; a strong one up to the
-        /// wave budget. Wings join from the minimum fleet on, while wings have room. A pick the money does not pay yet is
-        /// kept as the pick (<see cref="FleetPlanSaving"/>) until it is bought, cannot be ordered, no longer fits, or
-        /// the station comes under pressure.
+        /// wave budget. A ship job's Quality and Standard entries may also cost up to the grade reach
+        /// (<see cref="EnemyFleetPlanModel.GetGradeReach"/>; the money alone while the station is critical), so a Cheap
+        /// ship is picked only when no better one is within it. Wings join from the minimum fleet on, while wings have
+        /// room. A pick the money does not pay yet is kept as the pick (<see cref="FleetPlanSaving"/>) until it is
+        /// bought, cannot be ordered, its job is full, or its price leaves the spend limit and the grade reach.
         /// </summary>
         internal bool TrySelectPlanUnit(int shipCount, bool hasSquadronRoom, bool buyNow,
             out UnitTypeId selectedId, out FactionData selectedData)
@@ -134,17 +139,30 @@ namespace EmpireAtWar.Battle.EnemyAi
             // whose team station is pressed or that fights unequal saves only briefly.
             bool urgent = _stateProvider.DefendsBase ||
                 _stateProvider.HasTeamStationPressure || _stateProvider.IsFightingUnequal;
-            float spendLimit = _stationPressure.HasPressure ? _economyModel.Money
-                : buyNow || urgent ? _economyModel.Money + _incomeRate.IncomePerSecond * PLAN_SHORT_SAVE_SECONDS
+            float money = _economyModel.Money;
+            float income = _incomeRate.IncomePerSecond;
+            float spendLimit = _stationPressure.HasPressure ? money
+                : buyNow || urgent ? money + income * PLAN_SHORT_SAVE_SECONDS
                 : _fleetPlan.Budget;
+            // Plan Step 3 (user 2026-12-09): the grade follows money + income in every mode; only a critical station
+            // buys what the bank pays.
+            float gradeReach = _stationPressure.IsStationCritical ? money
+                : _fleetPlan.GetGradeReach(money, income, _factionModel.CurrentLevel);
+            float keepLimit = Math.Max(spendLimit, gradeReach);
             int free = _rules.PurchaseCapacityLimit - _unitLimitModel.CurrentUnitCapacity;
             // A kept pick waits for room as well as money: dropping it when the free capacity was short bought a fitting
             // small ship that filled the cap again (battle 2026-12-05 23:03: Xyston/Allegiance picked 176 times, never
             // bought; 141 checks with fits=False).
             // Battle 20261207_125225: an Allegiance kept for Anchor at 9/1 filled (the wave fell to 1 as line ships
             // died) blocked every buy at the cap while 200k banked. A kept pick needs its job still open.
-            if (!_stationPressure.HasPressure && _planSaving.TryGet(BattleClock.CurrentElapsed, out FleetPlanPick kept) &&
-                _fleetPlan.GetDeficit(kept.Job) > 0 && CanOrderForPlan(kept.Unit) && (!urgent || _rules.GetData(kept.Unit).Price <= spendLimit) &&
+            // Step 3: a kept pick stays while its price is within the spend limit or the grade reach, also under station
+            // pressure and when urgent (falling income releases it). Once paid it is bought, not re-picked: a fresh pick
+            // with the grown reach could chase a dearer unit. Under station pressure it never waits for room alone.
+            if (_planSaving.TryGet(BattleClock.CurrentElapsed, out FleetPlanPick kept) &&
+                _fleetPlan.GetDeficit(kept.Job) > 0 && CanOrderForPlan(kept.Unit) &&
+                _rules.GetData(kept.Unit).Price <= keepLimit &&
+                !(_stationPressure.HasPressure && _rules.IsAffordable(_rules.GetData(kept.Unit)) &&
+                  !_rules.FitsRemainingCapacity(_rules.GetData(kept.Unit))) &&
                 FleetPlanSaving.CanFitAtCap(_rules.GetData(kept.Unit).UnitCapacity, _rules.PurchaseCapacityLimit))
             {
                 selectedId = kept.Unit;
@@ -156,18 +174,18 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _planSaving.Clear();
                 }
 
-                RecordFleetPlan(true, kept, spendLimit, false, true);
+                RecordFleetPlan(true, kept, spendLimit, gradeReach, false, true);
                 return true;
             }
             _planSaving.Clear();
-            bool found = _fleetPlan.TrySelect(_unitStatus, spendLimit, free, _rules.GetLargestOwnCapacity(), _jobWeights,
-                true, allowWings, out FleetPlanPick pick);
-            bool ahead = !found && !_stationPressure.HasPressure && _economyModel.Money >=
+            bool found = _fleetPlan.TrySelect(_unitStatus, spendLimit, gradeReach, free, _rules.GetLargestOwnCapacity(),
+                _jobWeights, true, allowWings, out FleetPlanPick pick);
+            bool ahead = !found && !_stationPressure.HasPressure && money >=
                              PLAN_AHEAD_BILL_SHARE * _fleetPlan.GetBill(_fleetPlan.Tier, _unitStatus) &&
-                         _fleetPlan.TrySelectNextWave(_unitStatus, _economyModel.Money, free, _rules.GetLargestOwnCapacity(),
-                             _jobWeights, true, allowWings, out pick);
+                         _fleetPlan.TrySelectNextWave(_unitStatus, money, gradeReach, free,
+                             _rules.GetLargestOwnCapacity(), _jobWeights, true, allowWings, out pick);
             found |= ahead;
-            RecordFleetPlan(found, pick, spendLimit, ahead, false);
+            RecordFleetPlan(found, pick, spendLimit, gradeReach, ahead, false);
             if (!found)
             {
                 return false;
@@ -175,7 +193,15 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             selectedId = pick.Unit;
             selectedData = _rules.GetData(pick.Unit);
-            if (!_stationPressure.HasPressure && FleetPlanSaving.IsWaitedFor(_rules.IsAffordable(selectedData),
+            float pickSpendLimit = ahead ? money : spendLimit;
+            if (selectedData.Price > pickSpendLimit &&
+                _fleetPlan.TryGetSkippedCheap(pick, _unitStatus, pickSpendLimit, free, out UnitTypeId cheap))
+            {
+                _recorder.RecordCheapGradeSkipped("plan", pick.Job, cheap, pick.Unit, selectedData.Price, income);
+            }
+
+            bool affordable = _rules.IsAffordable(selectedData);
+            if ((!_stationPressure.HasPressure || !affordable) && FleetPlanSaving.IsWaitedFor(affordable,
                     pick.FitsCapacity, selectedData.UnitCapacity, _rules.PurchaseCapacityLimit))
             {
                 _planSaving.Track(pick, BattleClock.CurrentElapsed);
@@ -253,11 +279,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>One <c>fleetPlan</c> row per plan evaluation: tier, wave, the pick or the wait, and every job's fill.</summary>
-        private void RecordFleetPlan(bool found, FleetPlanPick pick, float spendLimit, bool ahead, bool kept)
+        private void RecordFleetPlan(bool found, FleetPlanPick pick, float spendLimit, float gradeReach, bool ahead,
+            bool kept)
         {
             _fleetPlanText.Clear();
             _fleetPlanText.Append(FormattableString.Invariant(
-                $"tier={_fleetPlan.Tier};wave={_fleetPlan.Wave};budget={_fleetPlan.Budget:F0};spend={spendLimit:F0};"));
+                $"tier={_fleetPlan.Tier};wave={_fleetPlan.Wave};budget={_fleetPlan.Budget:F0};spend={spendLimit:F0};gradeReach={gradeReach:F0};"));
             if (found)
             {
                 _fleetPlanText.Append(

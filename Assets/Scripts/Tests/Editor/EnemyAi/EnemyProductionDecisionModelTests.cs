@@ -1050,6 +1050,101 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // Plan Step 3 (battle 20261208_162443): a Standard ship within the grade reach but above the bank is waited for:
+        // no Cheap ship of its job is bought on this tick or the next, in a quiet phase, under station pressure (not
+        // critical) and when urgent (the fleet defends its base). Out of reach (low income) the Cheap ship is bought.
+        [TestCase(false, false, true, TestName = "PlanPick_StandardInReach_Quiet_IsWaitedFor")]
+        [TestCase(true, false, true, TestName = "PlanPick_StandardInReach_StationPressure_IsWaitedFor")]
+        [TestCase(false, true, true, TestName = "PlanPick_StandardInReach_Urgent_IsWaitedFor")]
+        [TestCase(false, false, false, TestName = "PlanPick_StandardOutOfReach_Quiet_BuysTheCheapShip")]
+        [TestCase(true, false, false, TestName = "PlanPick_StandardOutOfReach_StationPressure_BuysTheCheapShip")]
+        public void PlanPick_CheapShipWaitsForAStandardShipInReach(bool stationPressure, bool urgent, bool inReach)
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                var limits = new EnemyUnitLimitModel();
+                EnemyFleetPlanModel fleetPlan = GradeReachFleetPlan(definition, factionModel, limits, reinforcementData,
+                    out TestFleetJobs jobs);
+                FactionData cheap = definition.Ships[ShipType.Munificent];
+                FactionData standard = definition.Ships[ShipType.Recusant];
+                float money = 1.5f * cheap.Price;
+                // Urgent saves money + 30 s of income: the Standard ship lies beyond that, inside the late wait.
+                float incomeToReach = (standard.Price - money) / jobs.StandardWaitSecondsLate;
+                var income = new IncomeRateStub { IncomePerSecond = inReach ? 1.5f * incomeToReach : 0.5f * incomeToReach };
+                Assume.That(money + income.IncomePerSecond * 30f, Is.LessThan(standard.Price));
+                var pressure = new EnemyStationPressureTracker();
+                if (stationPressure)
+                {
+                    pressure.Update(1, 1000f, 1000f, 0f, visibleThreatId: 7);
+                }
+
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, money,
+                    purchases, new StructurePlacementServiceStub(), UniformValueCatalog(definition), out _,
+                    new StateProviderStub
+                    {
+                        CurrentState = urgent ? EnemyStrategicState.DefendBase : EnemyStrategicState.RebuildFleet
+                    },
+                    fleetPlan: fleetPlan, incomeRate: income, stationPressure: pressure);
+
+                scheduler.Step(TICK_SECONDS);
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(pressure.HasPressure, Is.EqualTo(stationPressure));
+                Assert.That(pressure.IsStationCritical, Is.False);
+                ShipType[] ships = purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).ToArray();
+                if (inReach)
+                {
+                    Assert.That(ships, Has.No.Member(ShipType.Munificent), PurchaseIds(purchases));
+                }
+                else
+                {
+                    Assert.That(ships.FirstOrDefault(), Is.EqualTo(ShipType.Munificent), PurchaseIds(purchases));
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        /// <summary>
+        /// Level 5, one Line job: Recusant Standard at 4 × the Munificent's price, Munificent Cheap; both level 5, same
+        /// build time and capacity. Waits 30 s, 90 s from level 4 (this test's own numbers). Owns the economic floor and
+        /// capture wings, no ship.
+        /// </summary>
+        private static EnemyFleetPlanModel GradeReachFleetPlan(FactionDefinition definition,
+            EnemyFactionModel factionModel, EnemyUnitLimitModel limits, ReinforcementData reinforcementData,
+            out TestFleetJobs jobs)
+        {
+            FactionData cheap = definition.Ships[ShipType.Munificent];
+            FactionData standard = definition.Ships[ShipType.Recusant];
+            foreach (FactionData ship in new[] { cheap, standard })
+            {
+                SetBackingField(ship, nameof(FactionData.AvailableLevel), 5);
+                SetBackingField(ship, nameof(FactionData.BuildTime), 1);
+                SetBackingField(ship, nameof(FactionData.UnitCapacity), cheap.UnitCapacity);
+                SetBackingField(ship, nameof(FactionData.MaxCount), 20);
+            }
+
+            SetBackingField(cheap, nameof(FactionData.Price), 2000);
+            SetBackingField(standard, nameof(FactionData.Price), 8000);
+            SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
+            factionModel.CurrentLevel = 5;
+            ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
+            ReserveDefensePlatform(factionModel, limits);
+            ReserveCaptureWings(factionModel, limits);
+            jobs = new TestFleetJobs { StandardWaitSeconds = 30f, StandardWaitSecondsLate = 90f, LateStationLevel = 4 }
+                .Add(FleetJob.Line, FleetJobGrade.Standard, UnitTypeId.Ship(ShipType.Recusant))
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(ShipType.Munificent))
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 2);
+            return new EnemyFleetPlanModel(jobs);
+        }
+
         // groupRoster rows label each ship by its first own fleet job and grade from the faction's job list.
         [TestCase(FactionType.Empire)]
         [TestCase(FactionType.Rebellion)]
@@ -2679,7 +2774,7 @@ namespace EmpireAtWar.Tests.Editor
             UnitCombatProfileCatalog catalog, out EnemyProductionStrategy strategy,
             StateProviderStub stateProvider = null, IEnemySquadronCommander squadrons = null,
             EnemyFleetPlanModel fleetPlan = null, IncomeRateStub incomeRate = null,
-            SecondStationLevelModel secondStation = null)
+            SecondStationLevelModel secondStation = null, EnemyStationPressureTracker stationPressure = null)
         {
             var entities = new EntityLocator();
             var scheduler = new EnemyAiScheduler(new ReplayNotifier<BattleState>(BattleState.Running));
@@ -2703,7 +2798,7 @@ namespace EmpireAtWar.Tests.Editor
                 counterModel: new EnemyCounterProductionModel(new NeutralShipClassMatchups()),
                 intelRegistry: new TeamIntelRegistry(),
                 owner: TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard).Get(TestPlayers.Enemy),
-                stationPressure: new EnemyStationPressureTracker(),
+                stationPressure: stationPressure ?? new EnemyStationPressureTracker(),
                 scheduler: scheduler,
                 squadrons: squadrons ?? new NoPatrolSquadronCommander(),
                 secondStation: secondStation ?? new SecondStationLevelModel(),

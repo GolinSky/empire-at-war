@@ -33,8 +33,9 @@ namespace EmpireAtWar.Tests.Editor
             .Unit(YWing, 550f, 1, 2);
 
         private static bool Select(EnemyFleetPlanModel plan, TestFleetUnits units, out FleetPlanPick pick,
-            float spend = float.PositiveInfinity, int free = ROOM, int largestOwn = 0, float[] weights = null) =>
-            plan.TrySelect(units, spend, free, largestOwn, weights ?? NeutralWeights(), true, true, out pick);
+            float spend = float.PositiveInfinity, int free = ROOM, int largestOwn = 0, float[] weights = null,
+            float reach = 0f) =>
+            plan.TrySelect(units, spend, reach, free, largestOwn, weights ?? NeutralWeights(), true, true, out pick);
 
         [Test]
         public void LargestDeficitShare_IsFilledFirst()
@@ -428,7 +429,7 @@ namespace EmpireAtWar.Tests.Editor
             var plan = new EnemyFleetPlanModel(jobs);
             plan.Evaluate(0f, 0f, units);
 
-            bool found = plan.TrySelectNextWave(units, float.PositiveInfinity, ROOM, 0, NeutralWeights(), true, true,
+            bool found = plan.TrySelectNextWave(units, float.PositiveInfinity, 0f, ROOM, 0, NeutralWeights(), true, true,
                 out FleetPlanPick pick);
 
             Assert.That(found, Is.True);
@@ -518,7 +519,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(plan.Wave, Is.EqualTo(1));
             Assert.That(owned, Is.GreaterThanOrEqualTo(plan.GetTarget(FleetJob.Line)), "Both ship jobs are full.");
             Assert.That(Select(plan, units, out FleetPlanPick pick), Is.EqualTo(expected), pick.Unit.ToString());
-            Assert.That(plan.TrySelectNextWave(units, float.PositiveInfinity, ROOM, 0, NeutralWeights(), true, true,
+            Assert.That(plan.TrySelectNextWave(units, float.PositiveInfinity, 0f, ROOM, 0, NeutralWeights(), true, true,
                 out _), Is.True, "The next wave's targets reopen the jobs.");
         }
 
@@ -630,6 +631,116 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(plan.GetTarget(FleetJob.Support), Is.Zero);
             Assert.That(plan.IsFallbackJobFull(Arquitens, out _, out _, out _), Is.True);
             Assert.That(Select(plan, units, out _, weights: WeightsWithout(FleetJob.Line)), Is.False);
+        }
+
+        // Plan Step 3 (battle 20261208_162443: 2,000 Cheap ships bought at 676/s income): the grade follows money +
+        // income. A Standard ship within the grade reach is picked although the spend limit pays only the Cheap one;
+        // out of reach (low income) the Cheap one is picked.
+        [TestCase(100f, ShipType.Arquitens, TestName = "Grade_StandardWithinReachAboveTheSpendLimit_IsPicked")]
+        [TestCase(10f, ShipType.Pelta, TestName = "Grade_StandardOutOfReach_TakesTheCheapShip")]
+        public void Grade_FollowsMoneyAndIncome(float incomePerSecond, ShipType expected)
+        {
+            const float MONEY = 2000f;
+            var jobs = new TestFleetJobs { StandardWaitSeconds = 30f }
+                .Add(FleetJob.Line, FleetJobGrade.Standard, Arquitens)
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1);
+            TestFleetUnits units = Units();
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(0f, 0f, units);
+            float reach = plan.GetGradeReach(MONEY, incomePerSecond, units.Level);
+            Assume.That(units.GetPrice(Pelta), Is.LessThanOrEqualTo(MONEY));
+            Assume.That(units.GetPrice(Arquitens), Is.GreaterThan(MONEY));
+
+            Assert.That(Select(plan, units, out FleetPlanPick pick, MONEY, reach: reach), Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(UnitTypeId.Ship(expected)), $"reach {reach}");
+            if (expected == ShipType.Arquitens)
+            {
+                Assert.That(plan.TryGetSkippedCheap(pick, units, MONEY, ROOM, out UnitTypeId cheap), Is.True,
+                    "The money alone steps down to Cheap.");
+                Assert.That(cheap, Is.EqualTo(Pelta));
+            }
+        }
+
+        // From the late station level the wait for a better grade is the late one.
+        [TestCase(3, ShipType.Pelta)]
+        [TestCase(4, ShipType.Arquitens)]
+        public void GradeReach_UsesTheLateWait_FromTheLateStationLevel(int stationLevel, ShipType expected)
+        {
+            const float MONEY = 2000f;
+            const float INCOME = 50f;
+            var jobs = new TestFleetJobs { StandardWaitSeconds = 10f, StandardWaitSecondsLate = 40f, LateStationLevel = 4 }
+                .Add(FleetJob.Line, FleetJobGrade.Standard, Arquitens)
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1);
+            TestFleetUnits units = Units();
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(0f, 0f, units);
+            float wait = stationLevel >= jobs.LateStationLevel ? jobs.StandardWaitSecondsLate : jobs.StandardWaitSeconds;
+            float reach = plan.GetGradeReach(MONEY, INCOME, stationLevel);
+
+            Assert.That(reach, Is.EqualTo(MONEY + INCOME * wait));
+            Assert.That(Select(plan, units, out FleetPlanPick pick, MONEY, reach: reach), Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(UnitTypeId.Ship(expected)), $"reach {reach}");
+        }
+
+        // Wing jobs keep the old step-down by the spend limit: the grade reach is for ships.
+        [Test]
+        public void Grade_WingJob_IgnoresTheGradeReach()
+        {
+            UnitTypeId tie = UnitTypeId.Squadron(EmpireAtWar.Battle.Entities.SquadronType.TIEFighter);
+            var jobs = new TestFleetJobs { StandardWaitSeconds = 30f }
+                .Add(FleetJob.FighterCover, FleetJobGrade.Standard, YWing)
+                .Add(FleetJob.FighterCover, FleetJobGrade.Cheap, tie)
+                .Count(FleetBudgetTier.Poor, FleetJob.FighterCover, 1);
+            TestFleetUnits units = Units().Unit(tie, 300f);
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(Select(plan, units, out FleetPlanPick pick, 400f, reach: plan.GetGradeReach(400f, 100f, 5)),
+                Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(tie));
+        }
+
+        // A job with no Quality or Standard entry (Separatist Artillery: Lupus) keeps buying its Cheap ship.
+        [Test]
+        public void Grade_JobWithOnlyACheapEntry_KeepsBuyingIt()
+        {
+            var jobs = new TestFleetJobs { StandardWaitSeconds = 30f }
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1);
+            TestFleetUnits units = Units();
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(Select(plan, units, out FleetPlanPick pick, 2000f, reach: 1000000f), Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(Pelta));
+        }
+
+        // A better entry that cannot be ordered now (locked by level, queue limit) does not hold the Cheap ship back.
+        [TestCase(false, TestName = "Grade_BetterEntryLockedByLevel_TakesTheCheapShip")]
+        [TestCase(true, TestName = "Grade_BetterEntryAtItsQueueLimit_TakesTheCheapShip")]
+        public void Grade_BetterEntryNotOrderable_TakesTheCheapShip(bool busy)
+        {
+            var jobs = new TestFleetJobs { StandardWaitSeconds = 30f }
+                .Add(FleetJob.Line, FleetJobGrade.Standard, Arquitens)
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1);
+            TestFleetUnits units = Units();
+            if (busy)
+            {
+                units.Busy(Arquitens);
+            }
+            else
+            {
+                units.Level = 2;
+            }
+
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(Select(plan, units, out FleetPlanPick pick, 2000f, reach: 1000000f), Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(Pelta));
         }
     }
 }

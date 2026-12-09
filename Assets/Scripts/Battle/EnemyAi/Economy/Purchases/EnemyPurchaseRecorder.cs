@@ -23,6 +23,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private float _savingSince = -1f;
         private string _lastCapSpend;
         private bool _shipBuyHeld;
+        private UnitTypeId _lastCheapSkipped;
+        private UnitTypeId _lastCheapBetter;
+        private bool _hasCheapSkipRow;
 
         internal EnemyPurchaseRecorder(
             IEnemyPurchaseProcessor purchaseProcessor,
@@ -112,6 +115,27 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             _shipBuyHeld = held;
+        }
+
+        /// <summary>
+        /// Plan Step 3: a Cheap ship of <paramref name="job"/> is skipped because <paramref name="better"/> (Quality or
+        /// Standard) is within the grade reach. One <c>cheapGradeSkipped</c> row per change of the skipped and the
+        /// waited-for unit, not one per tick; <paramref name="path"/> names the choice (plan, fallback).
+        /// </summary>
+        internal void RecordCheapGradeSkipped(string path, FleetJob job, UnitTypeId cheap, UnitTypeId better, float price,
+            float incomePerSecond)
+        {
+            if (_hasCheapSkipRow && _lastCheapSkipped.Equals(cheap) && _lastCheapBetter.Equals(better))
+            {
+                return;
+            }
+
+            _hasCheapSkipRow = true;
+            _lastCheapSkipped = cheap;
+            _lastCheapBetter = better;
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "cheapGradeSkipped",
+                FormattableString.Invariant(
+                    $"job={job};cheap={cheap};better={better};price={price:F0};money={_economyModel.Money:F0};income={incomePerSecond:F1};path={path}"));
         }
 
         /// <summary>The station is about to fall and no combat unit can be bought.</summary>

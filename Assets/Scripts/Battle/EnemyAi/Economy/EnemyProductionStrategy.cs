@@ -142,10 +142,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             _structures = new EnemyStructurePicker(_rules, purchaseProcessor, economyModel,
                 enemyStructurePlacementService, productionAccess, factionModel, owner, unitLimitModel, secondStation);
             _researchPicker = new EnemyResearchPicker(_rules, purchaseProcessor, requestFactory, research);
+            _recorder = new EnemyPurchaseRecorder(purchaseProcessor, economyModel, stateProvider, stationPressure, owner);
             _plan = new EnemyFleetPlanPicker(_rules, _ships, economyModel, stateProvider, factionModel, owner,
                 decisionModel, unitLimitModel, reinforcementData, forceBuilder, profileCatalog, counterModel, intel,
-                stationPressure, fleetPlan, incomeRate);
-            _recorder = new EnemyPurchaseRecorder(purchaseProcessor, economyModel, stateProvider, stationPressure, owner);
+                stationPressure, fleetPlan, incomeRate, _recorder);
             _earlyPurchases = new IEnemyPurchaseStep[]
             {
                 new EnemyPatrolWingPurchase(_rules, _wings, squadrons, stationPressure, requestFactory, purchaseProcessor,

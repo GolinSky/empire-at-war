@@ -202,6 +202,36 @@ namespace EmpireAtWar.Battle.EnemyAi
         public float GetBudget(float money, float incomePerSecond) => money + incomePerSecond * WaveSeconds;
 
         /// <summary>
+        /// What a ship job's better grades may cost (D3, user 2026-12-09): money + income × the wait for a better grade,
+        /// <see cref="IFleetTemplates.StandardWaitSecondsLate"/> from <see cref="IFleetTemplates.LateStationLevel"/> on,
+        /// else <see cref="IFleetTemplates.StandardWaitSeconds"/>. A Cheap entry is taken only when no Quality or
+        /// Standard entry of its job is within it.
+        /// </summary>
+        public float GetGradeReach(float money, float incomePerSecond, int stationLevel) =>
+            money + incomePerSecond * (stationLevel >= _templates.LateStationLevel
+                ? _templates.StandardWaitSecondsLate : _templates.StandardWaitSeconds);
+
+        /// <summary>
+        /// The Cheap entry <paramref name="pick"/>'s job would step down to with only <paramref name="spendLimit"/>
+        /// (no grade reach): the unit a Quality or Standard pick above the spend limit is waited for instead of. False
+        /// when the spend limit alone reaches a better grade or nothing.
+        /// </summary>
+        public bool TryGetSkippedCheap(FleetPlanPick pick, IFleetUnitStatus units, float spendLimit, int freeCapacity,
+            out UnitTypeId cheap)
+        {
+            cheap = default;
+            if (!TryGetBestEntry(pick.Job, Tier, units, spendLimit, spendLimit,
+                    pick.FitsCapacity ? freeCapacity : int.MaxValue, true, out FleetJobEntry entry) ||
+                entry.Grade != FleetJobGrade.Cheap)
+            {
+                return false;
+            }
+
+            cheap = entry.Unit;
+            return true;
+        }
+
+        /// <summary>
         /// The richest tier whose bill at the best offered grades fits <paramref name="budget"/> and buys something;
         /// else Poor.
         /// </summary>
@@ -272,7 +302,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _filled[(int)job] = CountFilled(job, Tier, units);
                 int count = _templates.GetCount(Tier, job);
                 if (job.IsBesideWave() || count == 0 ||
-                    !TryGetBestEntry(job, Tier, units, float.PositiveInfinity, int.MaxValue, false, out _))
+                    !TryGetBestEntry(job, Tier, units, float.PositiveInfinity, float.PositiveInfinity, int.MaxValue,
+                        false, out _))
                 {
                     continue;
                 }
@@ -358,7 +389,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         private bool IsOffered(FleetJob job, IFleetUnitStatus units) =>
-            TryGetBestEntry(job, Tier, units, float.PositiveInfinity, int.MaxValue, false, out _);
+            TryGetBestEntry(job, Tier, units, float.PositiveInfinity, float.PositiveInfinity, int.MaxValue, false,
+                out _);
 
         /// <summary>
         /// At least <see cref="FIREPOWER_FILLED_SHARE"/> of the target, or nothing of the job is offered (a locked
@@ -369,39 +401,43 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// The next unit after <see cref="Evaluate"/>: the largest deficit share × <paramref name="jobWeights"/> whose
-        /// job has an entry payable within <paramref name="spendLimit"/> that fits <paramref name="freeCapacity"/>.
+        /// job has an entry payable within <paramref name="spendLimit"/> that fits <paramref name="freeCapacity"/>; a
+        /// ship job's Quality and Standard entries also within <paramref name="gradeReach"/> (Cheap only when none is).
         /// A <see cref="FleetJob.SuperHeavy"/> entry needs to fit only after the loss of the largest own ship (it is
         /// saved for meanwhile). With nothing that fits, the same choice ignoring free capacity, marked as not fitting:
         /// the unit cap rules decide.
         /// </summary>
         /// <param name="jobWeights">Per <see cref="FleetJob"/> index; 1 is neutral.</param>
-        public bool TrySelect(IFleetUnitStatus units, float spendLimit, int freeCapacity, int largestOwnCapacity,
-            IReadOnlyList<float> jobWeights, bool allowShips, bool allowWings, out FleetPlanPick pick)
+        public bool TrySelect(IFleetUnitStatus units, float spendLimit, float gradeReach, int freeCapacity,
+            int largestOwnCapacity, IReadOnlyList<float> jobWeights, bool allowShips, bool allowWings,
+            out FleetPlanPick pick)
         {
-            return TrySelect(units, spendLimit, freeCapacity, largestOwnCapacity, jobWeights, allowShips, allowWings,
-                       freeCapacity, out pick) ||
-                   TrySelect(units, spendLimit, freeCapacity, largestOwnCapacity, jobWeights, allowShips, allowWings,
-                       int.MaxValue, out pick);
+            return TrySelect(units, spendLimit, gradeReach, freeCapacity, largestOwnCapacity, jobWeights, allowShips,
+                       allowWings, freeCapacity, out pick) ||
+                   TrySelect(units, spendLimit, gradeReach, freeCapacity, largestOwnCapacity, jobWeights, allowShips,
+                       allowWings, int.MaxValue, out pick);
         }
 
         /// <summary>
-        /// <see cref="TrySelect(IFleetUnitStatus, float, int, int, IReadOnlyList{float}, bool, bool, out FleetPlanPick)"/>
+        /// <see cref="TrySelect(IFleetUnitStatus, float, float, int, int, IReadOnlyList{float}, bool, bool, out FleetPlanPick)"/>
         /// against the targets of the next wave, for a fleet whose money piles up while nothing of the current wave can
         /// be queued (2026-12-01 20:00 battle: 52k held with three open ship jobs, all build lines busy). The wave
         /// itself does not change.
         /// </summary>
-        public bool TrySelectNextWave(IFleetUnitStatus units, float spendLimit, int freeCapacity, int largestOwnCapacity,
-            IReadOnlyList<float> jobWeights, bool allowShips, bool allowWings, out FleetPlanPick pick)
+        public bool TrySelectNextWave(IFleetUnitStatus units, float spendLimit, float gradeReach, int freeCapacity,
+            int largestOwnCapacity, IReadOnlyList<float> jobWeights, bool allowShips, bool allowWings,
+            out FleetPlanPick pick)
         {
             Wave++;
-            bool found = TrySelect(units, spendLimit, freeCapacity, largestOwnCapacity, jobWeights, allowShips,
-                allowWings, out pick);
+            bool found = TrySelect(units, spendLimit, gradeReach, freeCapacity, largestOwnCapacity, jobWeights,
+                allowShips, allowWings, out pick);
             Wave--;
             return found;
         }
 
-        private bool TrySelect(IFleetUnitStatus units, float spendLimit, int freeCapacity, int largestOwnCapacity,
-            IReadOnlyList<float> jobWeights, bool allowShips, bool allowWings, int capacityLimit, out FleetPlanPick pick)
+        private bool TrySelect(IFleetUnitStatus units, float spendLimit, float gradeReach, int freeCapacity,
+            int largestOwnCapacity, IReadOnlyList<float> jobWeights, bool allowShips, bool allowWings, int capacityLimit,
+            out FleetPlanPick pick)
         {
             pick = default;
             // Each job's best entry first: the hull factor compares a ship with the dearest ship payable now, so one
@@ -409,7 +445,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             float dearestShip = 0f;
             // Shared slots go to Anchor, or to Line while no Anchor ship is payable and can be queued now.
             FleetJob sharedSlotJob = _sharedSlotJob == FleetJob.Anchor && _sharedSlots > 0 &&
-                                     !TryGetBestEntry(FleetJob.Anchor, Tier, units, spendLimit, capacityLimit, true, out _)
+                                     !TryGetBestEntry(FleetJob.Anchor, Tier, units, spendLimit, gradeReach,
+                                         capacityLimit, true, out _)
                 ? FleetJob.Line : _sharedSlotJob;
             foreach (FleetJob job in _jobs)
             {
@@ -424,7 +461,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // A super-heavy unit that does not fit is saved for only once nothing else fits either.
                 int limit = job == FleetJob.SuperHeavy && capacityLimit == int.MaxValue
                     ? freeCapacity + largestOwnCapacity : capacityLimit;
-                if (need <= 0f || !TryGetBestEntry(job, Tier, units, spendLimit, limit, true, out FleetJobEntry entry))
+                if (need <= 0f ||
+                    !TryGetBestEntry(job, Tier, units, spendLimit, gradeReach, limit, true, out FleetJobEntry entry))
                 {
                     continue;
                 }
@@ -522,9 +560,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>
         /// Step-down: the first grade from Quality with an entry within the price and capacity limits that can be queued
         /// now (<paramref name="orderableNow"/>) or is offered at all; among several, the one owned least. <see cref="FleetJobGrade.LastResort"/> only when <see cref="IsLastResortOpen"/>.
+        /// A ship job's Quality and Standard entries are priced against the larger of <paramref name="spendLimit"/> and
+        /// <paramref name="gradeReach"/> (<see cref="GetGradeReach"/>); Cheap and last-resort entries against
+        /// <paramref name="spendLimit"/>, so Cheap is taken only when no better entry is within the reach.
         /// </summary>
         private bool TryGetBestEntry(FleetJob job, FleetBudgetTier tier, IFleetUnitStatus units, float spendLimit,
-            int capacityLimit, bool orderableNow, out FleetJobEntry best)
+            float gradeReach, int capacityLimit, bool orderableNow, out FleetJobEntry best)
         {
             best = default;
             bool lastResortOpen = IsLastResortOpen(job, tier, units);
@@ -534,6 +575,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     return false;
                 }
+                // Battle 20261208_162443: under station pressure only the bank counted, and the AI bought a 2,000 Cheap
+                // ship every few seconds at 676/s income. A ship job's better grades are priced against the grade reach
+                // too; Cheap is reached only once none of them is within it.
+                float priceLimit = IsBetterThanCheap(job, grade) ? Math.Max(spendLimit, gradeReach) : spendLimit;
                 // User battle 2026-12-06 12:57: the Rebel AI took the fewest-owned entry (CD273 at 0.25 value per credit,
                 // MC50 0.68) beside MC80 Justice (1.22). The best value per credit wins; fewest owned breaks a tie
                 // within VALUE_TIE_SHARE.
@@ -544,7 +589,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     if (entry.Job != job || entry.Grade != grade ||
                         !(orderableNow ? units.CanOrder(entry.Unit) : units.IsOffered(entry.Unit)) ||
-                        units.GetPrice(entry.Unit) > spendLimit || units.GetCapacity(entry.Unit) > capacityLimit)
+                        units.GetPrice(entry.Unit) > priceLimit || units.GetCapacity(entry.Unit) > capacityLimit)
                     {
                         continue;
                     }
@@ -568,6 +613,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             return false;
         }
+
+        /// <summary>A Quality or Standard entry of a ship job: priced against the grade reach (wings keep the spend limit).</summary>
+        private static bool IsBetterThanCheap(FleetJob job, FleetJobGrade grade) =>
+            !job.IsWing() && grade is (FleetJobGrade.Quality or FleetJobGrade.Standard);
 
         /// <summary>
         /// A job entry beats the best so far by more than <see cref="VALUE_TIE_SHARE"/> of value per credit; inside

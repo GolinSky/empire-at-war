@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: FleetTemplatesData
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Services.Enemy.FleetTemplatesData
   waveSeconds: 120
+  standardWaitSeconds: 30
+  standardWaitSecondsLate: 90
+  lateStationLevel: 4
   poor:
     anchor: 0
     capitalCarrier: 0

@@ -13,6 +13,10 @@ namespace EmpireAtWar.Tests.Editor
         public IReadOnlyList<FleetJobEntry> Entries => _entries;
         public IFleetTemplates Templates => this;
         public float WaveSeconds { get; set; }
+        /// <summary>0 by default: the better grades reach only what the spend limit pays (the step-down by money).</summary>
+        public float StandardWaitSeconds { get; set; }
+        public float StandardWaitSecondsLate { get; set; }
+        public int LateStationLevel { get; set; } = int.MaxValue;
 
         private readonly Dictionary<FleetJob, float> _doctrine = new Dictionary<FleetJob, float>();
 

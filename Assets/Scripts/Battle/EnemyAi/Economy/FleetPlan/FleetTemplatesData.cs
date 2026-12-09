@@ -10,11 +10,20 @@ namespace EmpireAtWar.Battle.EnemyAi
     {
         [Tooltip("Seconds of income added to the money for the wave budget that picks the tier.")]
         [SerializeField, Min(0f)] private float waveSeconds = 120f;
+        [Tooltip("Seconds of income a ship job waits for a Quality or Standard entry before it takes a Cheap one.")]
+        [SerializeField, Min(0f)] private float standardWaitSeconds = 30f;
+        [Tooltip("The wait for a better grade from the late station level on.")]
+        [SerializeField, Min(0f)] private float standardWaitSecondsLate = 90f;
+        [Tooltip("Station level from which the late wait applies.")]
+        [SerializeField, Min(1)] private int lateStationLevel = 4;
         [SerializeField] private Template poor = new Template();
         [SerializeField] private Template medium = new Template();
         [SerializeField] private Template rich = new Template();
 
         public float WaveSeconds => waveSeconds;
+        public float StandardWaitSeconds => standardWaitSeconds;
+        public float StandardWaitSecondsLate => standardWaitSecondsLate;
+        public int LateStationLevel => lateStationLevel;
 
         public int GetCount(FleetBudgetTier tier, FleetJob job) => tier switch
         {
