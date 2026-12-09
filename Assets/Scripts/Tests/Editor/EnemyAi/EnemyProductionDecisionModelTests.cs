@@ -2698,6 +2698,165 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+
+        // P6 (user 2026-12-09): the Republic buys its one cloaked scout once the minimum fleet stands, never a second
+        // while one is alive or queued, and waits the rebuy hold (rule 8) after losing it.
+        [Test]
+        public void StealthScout_IsBoughtOnce_AndRebuiltOnlyAfterTheHold()
+        {
+            using var scene = new StealthScoutScene(hasData: true);
+            scene.AdoptMinimumFleet();
+            new BattleClock(null).Restore(0f);
+
+            scene.Step();
+            Assert.That(scene.ScoutPurchases, Is.EqualTo(1));
+
+            scene.SetScoutReserved(true);
+            scene.Step();
+            Assert.That(scene.ScoutPurchases, Is.EqualTo(1), "One scout alive or queued: no second.");
+
+            scene.SetScoutReserved(false);
+            new BattleClock(null).Restore(10f);
+            scene.Step();
+            Assert.That(scene.ScoutPurchases, Is.EqualTo(1), "The rebuy waits after the loss.");
+
+            new BattleClock(null).Restore(10f + EnemyStealthScoutPurchase.REBUY_HOLD_SECONDS + 1f);
+            scene.Step();
+            Assert.That(scene.ScoutPurchases, Is.EqualTo(2));
+        }
+
+        // P6: no scout without the faction's data, below the minimum fleet or while the station is critical.
+        [TestCase("noData")]
+        [TestCase("minimumFleet")]
+        [TestCase("critical")]
+        public void StealthScout_IsNotBought(string blocker)
+        {
+            using var scene = new StealthScoutScene(hasData: blocker != "noData");
+            if (blocker != "minimumFleet")
+            {
+                scene.AdoptMinimumFleet();
+            }
+
+            if (blocker == "critical")
+            {
+                scene.Pressure.Update(1, 1000f, 1000f, 0f);
+                scene.Pressure.Update(1, 499f, 1000f, 1f);
+                scene.Pressure.Update(1, 490f, 1000f, 4f);
+                Assume.That(scene.Pressure.IsStationCritical, Is.True);
+            }
+
+            new BattleClock(null).Restore(0f);
+            scene.Step();
+
+            Assert.That(scene.ScoutPurchases, Is.EqualTo(0));
+        }
+
+        /// <summary>
+        /// A rich level-5 Republic AI with the stealth corvette and Venators only (no wings, so no hero wing buys first).
+        /// Without data the faction's fleet jobs asset is swapped for an empty one.
+        /// </summary>
+        private sealed class StealthScoutScene : IDisposable
+        {
+            public const ShipType SCOUT = ShipType.StealthCorvette;
+
+            private readonly ReinforcementData _reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            private readonly FactionDefinition _definition;
+            private readonly FleetJobsData _emptyJobs;
+            private readonly EnemyAiScheduler _scheduler;
+            private readonly EnemyProductionStrategy _strategy;
+            private readonly RecordingPurchaseProcessor _purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+
+            public EnemyUnitLimitModel Limits { get; } = new EnemyUnitLimitModel();
+            public EnemyStationPressureTracker Pressure { get; } = new EnemyStationPressureTracker();
+            public int ScoutPurchases => _purchases.Purchases.Count(request =>
+                request is ShipUnitRequest ship && ship.Key == SCOUT);
+
+            public StealthScoutScene(bool hasData)
+            {
+                _definition = CopyDefinition(FactionType.Republic, SCOUT, ShipType.Venator);
+                foreach (SquadronType squadron in new List<SquadronType>(_definition.Squadrons.Keys))
+                {
+                    _definition.Squadrons.Remove(squadron);
+                }
+
+                if (!hasData)
+                {
+                    _emptyJobs = ScriptableObject.CreateInstance<FleetJobsData>();
+                    typeof(FactionDefinition).GetField("fleetJobs", PRIVATE_INSTANCE).SetValue(_definition, _emptyJobs);
+                }
+
+                EnemyFactionModel factionModel = CreateFactionModel(_definition);
+                factionModel.CurrentLevel = 5;
+                SetBackingField(_reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
+                UnitCombatProfileCatalog catalog = UniformValueCatalog(_definition);
+                var entities = new EntityLocator();
+                _scheduler = new EnemyAiScheduler(new ReplayNotifier<BattleState>(BattleState.Running));
+                _scheduler.Initialize();
+                _strategy = new EnemyProductionStrategy(
+                    factionModel: factionModel,
+                    research: CreateCompletedResearch(_definition),
+                    purchaseProcessor: _purchases,
+                    requestFactory: new UnitRequestFactory(),
+                    economyModel: new EconomyModelStub(1000000f),
+                    stateProvider: new StateProviderStub(),
+                    decisionModel: new EnemyProductionDecisionModel(),
+                    unitLimitModel: Limits,
+                    reinforcementData: _reinforcementData,
+                    enemyStructurePlacementService: new StructurePlacementServiceStub(),
+                    productionAccess: new OperationalProductionAccess(),
+                    forceBuilder: new ForceCompositionBuilder(entities, catalog, new AiWorldSnapshot(entities)),
+                    profileCatalog: catalog,
+                    counterModel: null,
+                    intelRegistry: new TeamIntelRegistry(),
+                    owner: TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard).Get(TestPlayers.Enemy),
+                    stationPressure: Pressure,
+                    scheduler: _scheduler,
+                    squadrons: new NoPatrolSquadronCommander(),
+                    secondStation: new SecondStationLevelModel(),
+                    fleetPlan: NoFleetPlan(),
+                    incomeRate: new IncomeRateStub());
+                _strategy.Start();
+            }
+
+            public int ScoutCapacity => _definition.Ships[SCOUT].UnitCapacity;
+
+            public void AdoptMinimumFleet()
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    Limits.Adopt(UnitLimitKey.For<ShipUnitRequest>(ShipType.Venator.ToString()),
+                        _definition.Ships[ShipType.Venator].UnitCapacity);
+                }
+            }
+
+            /// <summary>The scout is alive or queued (true), or gone (false).</summary>
+            public void SetScoutReserved(bool reserved)
+            {
+                UnitLimitKey key = UnitLimitKey.For<ShipUnitRequest>(SCOUT.ToString());
+                if (reserved)
+                {
+                    Limits.Adopt(key, ScoutCapacity);
+                }
+                else
+                {
+                    Limits.Release(key, ScoutCapacity);
+                }
+            }
+
+            public void Step() => _scheduler.Step(10f);
+
+            public void Dispose()
+            {
+                _scheduler.LateDispose();
+                UnityEngine.Object.DestroyImmediate(_reinforcementData);
+                UnityEngine.Object.DestroyImmediate(_definition);
+                if (_emptyJobs != null)
+                {
+                    UnityEngine.Object.DestroyImmediate(_emptyJobs);
+                }
+            }
+        }
+
         // W1: a standing second station below the main station's level gets its next upgrade; at the main level it gets none.
         [TestCase(1, true)]
         [TestCase(3, false)]

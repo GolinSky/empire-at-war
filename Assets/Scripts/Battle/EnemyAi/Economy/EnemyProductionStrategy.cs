@@ -156,6 +156,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                     purchaseProcessor, _recorder, owner),
                 new EnemyHeroPurchase(_wings, decisionModel, economyModel, stationPressure, requestFactory,
                     purchaseProcessor, _recorder, owner),
+                // P6: the faction's one cloaked scout ship (fleet jobs data).
+                new EnemyStealthScoutPurchase(_rules, _plan, factionModel, decisionModel, stationPressure,
+                    requestFactory, purchaseProcessor, _recorder, owner),
                 new EnemyAllySiegePlatformPurchase(_structures, _plan, economyModel, stationPressure, requestFactory,
                     purchaseProcessor, _recorder, owner)
             };
