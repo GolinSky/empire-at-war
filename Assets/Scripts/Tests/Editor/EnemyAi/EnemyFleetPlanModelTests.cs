@@ -783,6 +783,35 @@ namespace EmpireAtWar.Tests.Editor
                 Is.False, "Out of reach the Cheap ship stays buyable.");
         }
 
+        // Battle 20261209_223547, Republic minute 8.1: a HeavyDreadnought (Anchor Cheap, Support Quality) was bought by
+        // the fallback beside a Tector in reach, with Support at 5 of 1. A better own grade in a full job does not keep
+        // the unit buyable; one in a job that still takes ships does.
+        [TestCase(1, true, TestName = "CheapGradeWaiting_BetterOwnGradeInAFullJob_Waits")]
+        [TestCase(2, false, TestName = "CheapGradeWaiting_BetterOwnGradeInAnOpenJob_DoesNotWait")]
+        public void CheapGradeWaiting_IgnoresABetterOwnGradeInAFullJob(int supportCount, bool expected)
+        {
+            var jobs = new TestFleetJobs { StandardWaitSeconds = 30f }
+                .Add(FleetJob.Line, FleetJobGrade.Standard, Arquitens)
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Add(FleetJob.Support, FleetJobGrade.Quality, Pelta)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 2)
+                .Count(FleetBudgetTier.Poor, FleetJob.Support, supportCount);
+            TestFleetUnits units = Units().Own(Pelta, 1);
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(0f, 0f, units);
+            Assume.That(plan.GetFilled(FleetJob.Support), Is.EqualTo(1));
+
+            bool waiting = plan.IsCheapGradeWaiting(Pelta, plan.GetGradeReach(2000f, 100f, units.Level), ROOM,
+                out FleetJob job, out UnitTypeId better);
+
+            Assert.That(waiting, Is.EqualTo(expected));
+            if (expected)
+            {
+                Assert.That(job, Is.EqualTo(FleetJob.Line));
+                Assert.That(better, Is.EqualTo(Arquitens));
+            }
+        }
+
         // D3 (battle 20261209_223547, Republic minute 30.7: a 3-capacity Pelta bought at 3 free capacity while the
         // 4-capacity Arquitens was in reach). A Cheap ship that fits does not beat a better ship of its job that is in
         // reach and only lacks room: the job is passed over, so another job that fits is picked; with none, the better

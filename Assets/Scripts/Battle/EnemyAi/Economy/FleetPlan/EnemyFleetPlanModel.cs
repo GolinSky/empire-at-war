@@ -193,7 +193,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// After <see cref="Evaluate"/>, for picks outside the plan: <paramref name="unit"/>'s best own grade (wing and
-        /// last-resort entries aside) is Cheap, and every job it holds one in has a Quality or Standard entry that can be
+        /// last-resort entries aside) among the jobs that still take ships (a better own grade in a job at its fill
+        /// limit does not count) is Cheap, and every job it holds one in has a Quality or Standard entry that can be
         /// queued now, fits <paramref name="freeCapacity"/> and costs at most <paramref name="gradeReach"/>
         /// (<see cref="GetGradeReach"/>): the same rule as the plan's own step-down. The out values name the first such
         /// job and its better unit. Units the job list does not name are never waiting.
@@ -211,10 +212,22 @@ namespace EmpireAtWar.Battle.EnemyAi
                     continue;
                 }
 
-                // A better own grade, or a job with no better entry in reach, keeps the unit buyable. The bank pays
-                // nothing here (negative infinity), so only the better grades can be found, against the reach.
-                if (entry.Grade != FleetJobGrade.Cheap ||
-                    !TryGetBestEntry(entry.Job, Tier, _units, float.NegativeInfinity, gradeReach, freeCapacity, true,
+                // A better own grade keeps the unit buyable only in a job that still takes ships: battle
+                // 20261209_223547, Republic minute 8.1, the fallback bought a HeavyDreadnought (Anchor Cheap) beside a
+                // Tector in reach because its Support Quality entry counted, with Support at 5 of 1.
+                if (entry.Grade != FleetJobGrade.Cheap)
+                {
+                    if (IsAtFillLimit(entry.Job, GetFilled(entry.Job), GetTarget(entry.Job)))
+                    {
+                        continue;
+                    }
+
+                    return false;
+                }
+
+                // A job with no better entry in reach keeps the unit buyable. The bank pays nothing here (negative
+                // infinity), so only the better grades can be found, against the reach.
+                if (!TryGetBestEntry(entry.Job, Tier, _units, float.NegativeInfinity, gradeReach, freeCapacity, true,
                         out FleetJobEntry betterEntry))
                 {
                     return false;
