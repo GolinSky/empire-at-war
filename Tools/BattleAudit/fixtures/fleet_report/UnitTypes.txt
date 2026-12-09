@@ -4,4 +4,5 @@ public enum FixtureUnitType
     Cruiser = 2,
     Bomber = 4,
     Capital = 7,
+    Jammer = 9,
 }

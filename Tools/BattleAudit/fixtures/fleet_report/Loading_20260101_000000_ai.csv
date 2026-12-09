@@ -1,6 +1,6 @@
 time,kind,player,faction,state,committed,ownShips,body,rallying,enemyShips,fleetAdvantage,localAdvantage,localThreat,baseThreat,category,counter,unit,price,money,reason
 10.0,economy,Player1,Empire,,,,,,,,,,,,,,,,"money=1000;income=10.0"
-20.0,fleetPlan,Player1,Empire,,,,,,,,,,,,,,,,"tier=Poor;wave=1;budget=5000;spend=4000;job=Line;unit=Cruiser;grade=Cheap;fits=True;ahead=False;kept=False;deficits=Anchor:0/1x1.00,Line:0/2x1.00,;reason=pick"
+20.0,fleetPlan,Player1,Empire,,,,,,,,,,,,,,,,"tier=Poor;wave=1;budget=5000;spend=4000;job=Line;unit=Cruiser;grade=Cheap;fits=True;ahead=False;kept=False;deficits=Anchor:0/1x1.00,Line:0/2x1.00,Support:0/1x1.00,;reason=pick"
 20.0,purchase,Player1,Empire,Hold,,,,,,,,,,Ship,0,Cruiser,3000,4000,critical=False;etaSeconds=30.0;timeToLoss=Infinity;saving=;savingFor=0.0;path=plan
 30.0,purchase,Player1,Empire,Hold,,,,,,,,,,Ship,0,Cruiser,3000,1000,critical=False;etaSeconds=30.0;timeToLoss=Infinity;saving=;savingFor=0.0;path=fallback
 40.0,production-wait,Player1,Empire,,,,,,,,,,,,,,,,"unit=Capital;capacity=60/240;live=30/120;required=10;cost=8000;money=500.0;fits=True;bestFit=none;reason=saving"

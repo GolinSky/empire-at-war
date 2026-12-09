@@ -19,3 +19,11 @@ MonoBehaviour:
     grade: 0
     ship: 0
     squadron: 4
+  - job: 9
+    grade: 0
+    ship: 2
+    squadron: 0
+  - job: 9
+    grade: 0
+    ship: 9
+    squadron: 0

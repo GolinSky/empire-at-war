@@ -34,7 +34,7 @@ APPROX_PATH_SECONDS = 1.0
 FACING_OFF_WIDE = 45.0
 FACING_OFF_TURNED = 90.0
 JOBS = ["Anchor", "CapitalCarrier", "LightCarrier", "Line", "Artillery", "Screen", "BomberStrike", "FighterCover",
-        "SuperHeavy"]
+        "SuperHeavy", "Support"]
 GRADES = ["Quality", "Standard", "Cheap", "LastResort"]
 WING_JOBS = ("BomberStrike", "FighterCover")
 COMBAT_CATEGORIES = ("Ship",)

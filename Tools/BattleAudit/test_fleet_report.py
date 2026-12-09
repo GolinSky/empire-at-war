@@ -28,6 +28,12 @@ class FleetJobTests(unittest.TestCase):
         self.assertEqual(jobs()["Empire"]["Capital"], "Anchor:Q")
         self.assertEqual(jobs()["Empire"]["Bomber"], "BomberStrike:Q")
 
+    def test_support_job_is_named(self):
+        self.assertEqual(jobs()["Empire"]["Jammer"], "Support:Q")
+
+    def test_a_later_support_entry_keeps_the_first_own_job(self):
+        self.assertEqual(jobs()["Empire"]["Cruiser"], "Line:C")
+
 
 class ReportTests(unittest.TestCase):
     def test_purchases_show_job_grade_and_the_logged_path(self):
@@ -51,7 +57,7 @@ class ReportTests(unittest.TestCase):
         text = report()
         self.assertIn("purchase avg 60 max 60 / 240, live avg 30 max 30 / 120", text)
         self.assertIn("wave 1..1", text)
-        self.assertIn("have/want at window end: Anchor:0/1,Line:0/2", text)
+        self.assertIn("have/want at window end: Anchor:0/1,Line:0/2,Support:0/1", text)
         self.assertIn("(fallbackJobFull, 1 rows): Cruiser/Line 1", text)
         self.assertIn("group 1 main Hold ships 1: Line:C=1", text)
 
