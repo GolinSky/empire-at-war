@@ -40,6 +40,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// ship (user 2026-12-08, D4). Exempt: a critical station's defenders, wings and heroes.
         /// </summary>
         public const float JOB_FILL_LIMIT = 1.5f;
+        /// <summary><c>heroWaiting</c> reason: the missing hero costs more than the spend limit and the grade reach.</summary>
+        public const string HERO_WAITING_PRICE = "price";
+        /// <summary><c>heroWaiting</c> reason: the missing hero is in reach but cannot be queued now.</summary>
+        public const string HERO_WAITING_ORDER = "order";
 
         private static readonly FleetJob[] _jobs = (FleetJob[])Enum.GetValues(typeof(FleetJob));
         private static readonly FleetJobGrade[] _grades = (FleetJobGrade[])Enum.GetValues(typeof(FleetJobGrade));
@@ -70,6 +74,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private FleetJob _busyPassedJob;
         private UnitTypeId _busyPassedCheap;
         private UnitTypeId _busyPassedBetter;
+        /// <summary>The first missing hero the last selection could not pick: out of reach or busy (telemetry).</summary>
+        private bool _hasHeroWaiting;
+        private FleetJob _heroWaitingJob;
+        private UnitTypeId _heroWaitingUnit;
+        private string _heroWaitingReason;
 
         public static int JobCount => _jobs.Length;
 
@@ -317,8 +326,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 float bestValue = 0f;
                 foreach (FleetJobEntry entry in _entries)
                 {
+                    // Hero ships have one owner, the plan's hero-first pick: never bought in place of a cancelled order.
                     if (entry.Job != job || entry.Grade != grade || !units.IsOffered(entry.Unit) ||
-                        units.GetPrice(entry.Unit) > priceLimit || !canQueue(entry.Unit))
+                        units.IsHero(entry.Unit) || units.GetPrice(entry.Unit) > priceLimit || !canQueue(entry.Unit))
                     {
                         continue;
                     }
@@ -597,6 +607,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool betterGradeWaits, out FleetPlanPick pick)
         {
             _hasBusyPassed = false;
+            _hasHeroWaiting = false;
             return TrySelect(units, spendLimit, gradeReach, freeCapacity, largestOwnCapacity, jobWeights, allowShips,
                        allowWings, freeCapacity, betterGradeWaits, out pick) ||
                    TrySelect(units, spendLimit, gradeReach, freeCapacity, largestOwnCapacity, jobWeights, allowShips,
@@ -642,19 +653,39 @@ namespace EmpireAtWar.Battle.EnemyAi
                     continue;
                 }
 
-                float need = GetNeed(job, sharedSlotJob) * jobWeights[index] * _doctrine[index];
+                float weight = jobWeights[index] * _doctrine[index];
+                float need = GetNeed(job, sharedSlotJob) * weight;
                 // A super-heavy unit that does not fit is saved for only once nothing else fits either.
                 int limit = job == FleetJob.SuperHeavy && capacityLimit == int.MaxValue
                     ? freeCapacity + largestOwnCapacity : capacityLimit;
-                if (need <= 0f ||
-                    !TryGetBestEntry(job, Tier, units, spendLimit, gradeReach, limit, true, out FleetJobEntry entry) ||
-                    betterGradeWaits && IsBetterGradeWaitingForRoom(job, entry, units, spendLimit, gradeReach,
-                        limit))
+                // Hero first (user 2026-12-09, P2): a missing hero in reach that can be queued is the job's pick before
+                // any other entry, and its job has at least a real gap of one (also at its target or fill limit and at
+                // tier count 0). Away from station pressure a hero that only lacks room holds the job in the fitting
+                // pass: the any-capacity pass picks it and it is kept until room frees.
+                bool heroFirst = TryGetHeroEntry(job, units, spendLimit, gradeReach, out FleetJobEntry entry);
+                if (heroFirst && units.GetCapacity(entry.Unit) > limit)
+                {
+                    if (betterGradeWaits)
+                    {
+                        continue;
+                    }
+
+                    heroFirst = false;
+                }
+
+                if (heroFirst)
+                {
+                    need = Math.Max(need, GetHeroGapNeed(job, sharedSlotJob) * weight);
+                }
+                else if (need <= 0f ||
+                         !TryGetBestEntry(job, Tier, units, spendLimit, gradeReach, limit, true, out entry) ||
+                         betterGradeWaits && IsBetterGradeWaitingForRoom(job, entry, units, spendLimit, gradeReach,
+                             limit))
                 {
                     continue;
                 }
 
-                if (betterGradeWaits && !IsBetterThanCheap(job, entry.Grade) &&
+                if (!heroFirst && betterGradeWaits && !IsBetterThanCheap(job, entry.Grade) &&
                     TryGetBusyBetterEntry(job, units, spendLimit, gradeReach, out UnitTypeId busy))
                 {
                     NoteBusyPassed(job, entry.Unit, busy);
@@ -693,6 +724,113 @@ namespace EmpireAtWar.Battle.EnemyAi
                 found = true;
             }
             return found;
+        }
+
+        /// <summary>
+        /// Hero first (user 2026-12-09, P2): <paramref name="unit"/> is a hero ship of ship job <paramref name="job"/>
+        /// that the fleet still lacks: a hero in its faction data, offered (unlocked, the minimum fleet stands, able to
+        /// land) and not owned (alive, queued or waiting in the reserve). While it lacks one, the job is open for it.
+        /// </summary>
+        private static bool IsMissingHero(FleetJobEntry entry, IFleetUnitStatus units) =>
+            !entry.Job.IsWing() && units.IsHero(entry.Unit) && units.IsOffered(entry.Unit) &&
+            units.GetOwned(entry.Unit) == 0;
+
+        /// <summary>
+        /// After <see cref="Evaluate"/>: the job still takes <paramref name="unit"/> as a plan pick: it has a deficit, or
+        /// <paramref name="unit"/> is its missing hero (<see cref="IsMissingHero"/>), which holds a kept hero pick in a
+        /// job at its target.
+        /// </summary>
+        public bool IsOpenFor(FleetJob job, UnitTypeId unit)
+        {
+            if (GetDeficit(job) > 0)
+            {
+                return true;
+            }
+
+            foreach (FleetJobEntry entry in _entries)
+            {
+                if (entry.Job == job && entry.Unit.Equals(unit) && IsMissingHero(entry, _units))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// The job's first missing hero (<see cref="IsMissingHero"/>) in entry order that costs at most the larger of
+        /// <paramref name="spendLimit"/> and <paramref name="gradeReach"/> and can be queued now. Two heroes of one job
+        /// are bought one after the other: once the first is owned the second is the job's missing hero. A hero out of
+        /// reach or busy does not hold the job (its normal entries are bought; a busy hero still counts as a busy better
+        /// entry); the first one is noted for the <c>heroWaiting</c> row.
+        /// </summary>
+        private bool TryGetHeroEntry(FleetJob job, IFleetUnitStatus units, float spendLimit, float gradeReach,
+            out FleetJobEntry hero)
+        {
+            hero = default;
+            float priceLimit = Math.Max(spendLimit, gradeReach);
+            foreach (FleetJobEntry entry in _entries)
+            {
+                if (entry.Job != job || !IsMissingHero(entry, units))
+                {
+                    continue;
+                }
+
+                if (units.GetPrice(entry.Unit) > priceLimit)
+                {
+                    NoteHeroWaiting(job, entry.Unit, HERO_WAITING_PRICE);
+                    continue;
+                }
+
+                if (!units.CanOrder(entry.Unit))
+                {
+                    NoteHeroWaiting(job, entry.Unit, HERO_WAITING_ORDER);
+                    continue;
+                }
+
+                hero = entry;
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// The need of a job whose missing hero is picked: a real gap of one, target raised to owned + 1 when the job
+        /// stands at or over it (or the tier gives it no count), so a full job does not hide its hero.
+        /// </summary>
+        private float GetHeroGapNeed(FleetJob job, FleetJob sharedSlotJob)
+        {
+            int filled = GetFilled(job);
+            int target = Math.Max(GetTarget(job, sharedSlotJob), filled + 1);
+            return (target - filled) / (float)target;
+        }
+
+        private void NoteHeroWaiting(FleetJob job, UnitTypeId unit, string reason)
+        {
+            if (_hasHeroWaiting)
+            {
+                return;
+            }
+
+            _hasHeroWaiting = true;
+            _heroWaitingJob = job;
+            _heroWaitingUnit = unit;
+            _heroWaitingReason = reason;
+        }
+
+        /// <summary>
+        /// After <see cref="TrySelect(IFleetUnitStatus, float, float, int, int, IReadOnlyList{float}, bool, bool, bool, out FleetPlanPick)"/>:
+        /// the first missing hero it could not pick (<c>heroWaiting</c> row): its job, the unit and
+        /// <see cref="HERO_WAITING_PRICE"/> or <see cref="HERO_WAITING_ORDER"/>.
+        /// </summary>
+        public bool TryGetHeroWaiting(out FleetJob job, out UnitTypeId unit, out string reason)
+        {
+            job = _heroWaitingJob;
+            unit = _heroWaitingUnit;
+            reason = _heroWaitingReason;
+            return _hasHeroWaiting;
         }
 
         /// <summary>

@@ -1705,7 +1705,8 @@ namespace EmpireAtWar.Tests.Editor
             return catalog;
         }
 
-        // D7 (user 2026-12-01): a hero ship is bought once the minimum fleet stands, outside the fleet plan.
+        // Hero first (user 2026-12-09): the fleet plan buys a hero ship once the minimum fleet stands, before its job's
+        // other entries; below the minimum fleet the hero is not offered.
         [TestCase(true)]
         [TestCase(false)]
         public void HeroShip_IsBoughtOnceTheMinimumFleetStands(bool hasMinimumFleet)
@@ -1723,22 +1724,20 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveDefensePlatform(factionModel, limits);
                 ReserveCaptureWings(factionModel, limits);
                 FactionData victory = definition.Ships[ShipType.VictoryI];
-                if (hasMinimumFleet)
-                {
-                    for (int i = 0; i < 3; i++)
-                    {
-                        limits.Adopt(UnitLimitKey.For<ShipUnitRequest>(ShipType.VictoryI.ToString()), victory.UnitCapacity);
-                    }
-                }
-
-                var purchases = new RecordingPurchaseProcessor();
+                AdoptShips(limits, ShipType.VictoryI, victory, hasMinimumFleet ? 3 : 0);
+                // The hero's job has no count in the tier and Line stands at its target: hero first still buys it.
+                var fleetPlan = new EnemyFleetPlanModel(new TestFleetJobs()
+                    .Add(FleetJob.CapitalCarrier, FleetJobGrade.Quality, UnitTypeId.Ship(ShipType.Devastator))
+                    .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(ShipType.VictoryI))
+                    .Count(FleetBudgetTier.Poor, FleetJob.Line, 3));
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
 
                 RunOneEvaluation(definition, factionModel, limits, reinforcementData, 1000000f, purchases,
                     new StructurePlacementServiceStub(), new OperationalProductionAccess(),
-                    UniformValueCatalog(definition));
+                    UniformValueCatalog(definition), fleetPlan: fleetPlan);
 
                 Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Any(ship => ship.Key == ShipType.Devastator),
-                    Is.EqualTo(hasMinimumFleet));
+                    Is.EqualTo(hasMinimumFleet), PurchaseIds(purchases));
             }
             finally
             {
@@ -2733,51 +2732,42 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        // Heroes run before this tick's fleet plan pick, so they read the pick kept on the last tick: a kept line ship
-        // the money would no longer pay holds the hero ship back; without a kept pick the hero ship is bought.
+        // One owner (user 2026-12-09): hero ships left EnemyHeroPurchase; a tick that does not use the fleet plan buys no
+        // hero ship, whatever the money.
         [TestCase(true)]
         [TestCase(false)]
-        public void TickOrder_HeroShipReadsTheFleetPlanPickKeptOnTheLastTick(bool pickKeptLastTick)
+        public void HeroShip_IsNeverBoughtOutsideTheFleetPlan(bool fleetEmergency)
         {
-            var reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
             FactionDefinition definition = CopyDefinition(FactionType.Empire, ShipType.VictoryI, ShipType.Devastator);
             SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
             try
             {
-                FactionData victory = definition.Ships[ShipType.VictoryI];
-                FactionData devastator = definition.Ships[ShipType.Devastator];
-                Assume.That(devastator.IsHero, "Devastator is an Empire hero ship.");
-                // The money pays the hero; the line ship costs more than the money the hero would leave.
-                float money = 2f * devastator.Price;
-                SetBackingField(victory, nameof(FactionData.Price), 3 * devastator.Price);
+                Assume.That(definition.Ships[ShipType.Devastator].IsHero, "Devastator is an Empire hero ship.");
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 factionModel.CurrentLevel = 5;
                 var limits = new EnemyUnitLimitModel();
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
                 ReserveCaptureWings(factionModel, limits);
-                AdoptShips(limits, ShipType.VictoryI, victory, 3);
-                var jobs = new TestFleetJobs { WaveSeconds = 100f }
-                    .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(ShipType.VictoryI))
-                    .Count(FleetBudgetTier.Poor, FleetJob.Line, 6);
-                // Income lifts the wave budget over the line ship's price, so the plan saves for it.
-                var income = new IncomeRateStub { IncomePerSecond = victory.Price / jobs.WaveSeconds };
-                var purchases = new RecordingPurchaseProcessor();
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, money,
-                    purchases, new StructurePlacementServiceStub(), UniformValueCatalog(definition), out _,
-                    fleetPlan: new EnemyFleetPlanModel(jobs), incomeRate: income);
-                if (pickKeptLastTick)
-                {
-                    // A waiting satellite holds the heroes back; the plan still picks and keeps its line ship.
-                    purchases.PriorityConstructionPending = true;
-                    scheduler.Step(TICK_SECONDS);
-                    purchases.PriorityConstructionPending = false;
-                }
+                AdoptShips(limits, ShipType.VictoryI, definition.Ships[ShipType.VictoryI], 3);
+                // No job list (plan off: noJobs), or a job list with the hero beside a fleet emergency (plan off:
+                // emergency): the fallback and counter paths buy, and they refuse heroes.
+                EnemyFleetPlanModel fleetPlan = fleetEmergency
+                    ? new EnemyFleetPlanModel(new TestFleetJobs()
+                        .Add(FleetJob.CapitalCarrier, FleetJobGrade.Quality, UnitTypeId.Ship(ShipType.Devastator))
+                        .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(ShipType.VictoryI))
+                        .Count(FleetBudgetTier.Poor, FleetJob.Line, 6))
+                    : null;
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
 
-                scheduler.Step(TICK_SECONDS);
+                RunOneEvaluation(definition, factionModel, limits, reinforcementData, 1000000f, purchases,
+                    new StructurePlacementServiceStub(), new OperationalProductionAccess(),
+                    UniformValueCatalog(definition), new StateProviderStub { FleetEmergency = fleetEmergency },
+                    fleetPlan);
 
                 Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Any(ship => ship.Key == ShipType.Devastator),
-                    Is.EqualTo(!pickKeptLastTick), PurchaseIds(purchases));
+                    Is.False, PurchaseIds(purchases));
             }
             finally
             {

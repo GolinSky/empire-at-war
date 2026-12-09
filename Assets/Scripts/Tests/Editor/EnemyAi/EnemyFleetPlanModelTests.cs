@@ -970,5 +970,157 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(pick.Unit, Is.EqualTo(expectedUnits[expectedIndex]));
             Assert.That(pick.FitsCapacity, Is.EqualTo(expectedFits));
         }
+
+        private static readonly UnitTypeId Isd = UnitTypeId.Ship(ShipType.ISDII);
+        private static readonly UnitTypeId Devastator = UnitTypeId.Ship(ShipType.Devastator);
+        private static readonly UnitTypeId Chimaera = UnitTypeId.Ship(ShipType.Chimaera);
+
+        /// <summary>
+        /// CapitalCarrier: a Quality ship and two Quality heroes; Line: a Cheap ship, count 2 so one owned Pelta keeps
+        /// the wave at 1. Counts are the test's own.
+        /// </summary>
+        private static TestFleetJobs HeroJobs(int carrierCount) => new TestFleetJobs()
+            .Add(FleetJob.CapitalCarrier, FleetJobGrade.Quality, Isd)
+            .Add(FleetJob.CapitalCarrier, FleetJobGrade.Quality, Devastator)
+            .Add(FleetJob.CapitalCarrier, FleetJobGrade.Quality, Chimaera)
+            .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+            .Count(FleetBudgetTier.Poor, FleetJob.CapitalCarrier, carrierCount)
+            .Count(FleetBudgetTier.Poor, FleetJob.Line, 2);
+
+        private static TestFleetUnits HeroUnits() => Units()
+            .Unit(Isd, 8000f, 10, 4)
+            .Unit(Devastator, 12000f, 12, 4)
+            .Unit(Chimaera, 12000f, 12, 4)
+            .Hero(Devastator)
+            .Hero(Chimaera);
+
+        // Hero first (user 2026-12-09): a missing hero in reach is its job's pick before any other entry of any grade.
+        [Test]
+        public void HeroFirst_PicksTheHeroBeforeAQualityEntryOfItsJob()
+        {
+            TestFleetUnits units = HeroUnits();
+            var plan = new EnemyFleetPlanModel(HeroJobs(1));
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(Select(plan, units, out FleetPlanPick pick), Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(Devastator));
+            Assert.That(pick.Job, Is.EqualTo(FleetJob.CapitalCarrier));
+            Assert.That(plan.TryGetHeroWaiting(out _, out _, out _), Is.False);
+        }
+
+        // "Bought if possible": the missing hero opens its job at its target, at its fill limit and at tier count 0.
+        [TestCase(1, 1, TestName = "HeroFirst_JobAtItsTarget_StillBuysTheHero")]
+        [TestCase(2, 1, TestName = "HeroFirst_JobAtItsFillLimit_StillBuysTheHero")]
+        [TestCase(0, 0, TestName = "HeroFirst_JobWithoutATierCount_StillBuysTheHero")]
+        public void HeroFirst_AFullJobDoesNotHideItsHero(int ownedCarriers, int carrierCount)
+        {
+            TestFleetUnits units = HeroUnits().Own(Isd, ownedCarriers).Own(Pelta, 1);
+            var plan = new EnemyFleetPlanModel(HeroJobs(carrierCount));
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(Select(plan, units, out FleetPlanPick pick), Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(Devastator));
+            Assert.That(plan.IsOpenFor(FleetJob.CapitalCarrier, Devastator), Is.True,
+                "A kept hero pick stays open in a job at its target.");
+            Assert.That(plan.IsOpenFor(FleetJob.CapitalCarrier, Isd), Is.EqualTo(ownedCarriers < carrierCount));
+        }
+
+        // Two heroes in one job: both are wanted, one after the other; the job is not satisfied after the first.
+        [Test]
+        public void HeroFirst_SecondHeroIsWanted_AfterTheFirstIsOwned()
+        {
+            TestFleetUnits units = HeroUnits().Own(Devastator, 1).Own(Pelta, 1);
+            var plan = new EnemyFleetPlanModel(HeroJobs(1));
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(Select(plan, units, out FleetPlanPick pick), Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(Chimaera));
+            Assert.That(plan.IsOpenFor(FleetJob.CapitalCarrier, Devastator), Is.False, "The owned hero is not missing.");
+
+            units.Own(Chimaera, 1);
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(plan.IsOpenFor(FleetJob.CapitalCarrier, Chimaera), Is.False);
+            Assert.That(Select(plan, units, out FleetPlanPick next) && next.Job == FleetJob.CapitalCarrier, Is.False,
+                "With both heroes owned the carrier job stands at its fill limit and buys no extra ship.");
+        }
+
+        // A hero priced above the spend limit and the grade reach does not hold its job: its normal entry is bought.
+        [Test]
+        public void HeroFirst_HeroOutOfReach_BuysTheJobsNormalEntry_AndReportsIt()
+        {
+            TestFleetUnits units = HeroUnits();
+            var plan = new EnemyFleetPlanModel(HeroJobs(1));
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(Select(plan, units, out FleetPlanPick pick, 9000f), Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(Isd));
+            Assert.That(plan.TryGetHeroWaiting(out FleetJob job, out UnitTypeId hero, out string reason), Is.True);
+            Assert.That(job, Is.EqualTo(FleetJob.CapitalCarrier));
+            Assert.That(hero, Is.EqualTo(Devastator));
+            Assert.That(reason, Is.EqualTo(EnemyFleetPlanModel.HERO_WAITING_PRICE));
+        }
+
+        // A hero that is owned (alive or queued) is not ordered again; one that cannot be queued now does not hold the job.
+        [TestCase(true, TestName = "HeroFirst_OwnedHeroes_AreNotOrderedAgain")]
+        [TestCase(false, TestName = "HeroFirst_BusyHeroes_DoNotHoldTheJob")]
+        public void HeroFirst_HeroNotOrderable_BuysTheJobsNormalEntry(bool owned)
+        {
+            // Line at its target: the open carrier job wins the pick.
+            TestFleetUnits units = HeroUnits().Own(Pelta, 2);
+            if (owned)
+            {
+                units.Own(Devastator, 1).Own(Chimaera, 1);
+            }
+            else
+            {
+                units.Busy(Devastator).Busy(Chimaera);
+            }
+
+            var plan = new EnemyFleetPlanModel(HeroJobs(3));
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(Select(plan, units, out FleetPlanPick pick), Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(Isd));
+            Assert.That(plan.TryGetHeroWaiting(out _, out _, out string reason), Is.EqualTo(!owned));
+            if (!owned)
+            {
+                Assert.That(reason, Is.EqualTo(EnemyFleetPlanModel.HERO_WAITING_ORDER));
+            }
+        }
+
+        // A hero that lacks only room holds its job away from station pressure (picked unfitting and kept); under
+        // pressure the fitting entry is taken.
+        [TestCase(true, ShipType.Devastator, false)]
+        [TestCase(false, ShipType.ISDII, true)]
+        public void HeroFirst_HeroLackingRoom_IsWaitedForAwayFromPressure(bool waitForRoom, ShipType expected,
+            bool fits)
+        {
+            // Line at its fill limit: no other job fits the fitting pass.
+            TestFleetUnits units = HeroUnits().Own(Pelta, 3);
+            var plan = new EnemyFleetPlanModel(HeroJobs(1));
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(Select(plan, units, out FleetPlanPick pick, free: 11, waitForRoom: waitForRoom), Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(UnitTypeId.Ship(expected)));
+            Assert.That(pick.FitsCapacity, Is.EqualTo(fits));
+        }
+
+        // One owner: a cancelled Cheap order is never replaced by a hero ship (the plan's hero-first pick buys it).
+        [Test]
+        public void UpgradeEntry_IsNeverAHero()
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.CapitalCarrier, FleetJobGrade.Quality, Devastator)
+                .Add(FleetJob.CapitalCarrier, FleetJobGrade.Quality, Isd)
+                .Count(FleetBudgetTier.Poor, FleetJob.CapitalCarrier, 1);
+            TestFleetUnits units = HeroUnits();
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(plan.TryGetUpgradeEntry(FleetJob.CapitalCarrier, units, _ => true, float.PositiveInfinity,
+                out UnitTypeId better), Is.True);
+            Assert.That(better, Is.EqualTo(Isd));
+        }
     }
 }

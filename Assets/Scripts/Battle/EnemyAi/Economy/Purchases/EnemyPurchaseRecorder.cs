@@ -33,6 +33,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private UnitTypeId _lastBusySkipped;
         private UnitTypeId _lastBusyBetter;
         private bool _hasBusySkipRow;
+        private UnitTypeId _lastHeroWaiting;
+        private string _lastHeroWaitingReason;
+        private bool _hasHeroWaitingRow;
         private string _lastCancelHeldReason;
         private UnitTypeId _lastCancelHeldUnit;
         private bool _hasCancelHeldRow;
@@ -168,6 +171,27 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "busyBetterSkipped",
                 FormattableString.Invariant(
                     $"job={job};cheap={cheap};better={better};cause={cause};money={_economyModel.Money:F0};path={path}"));
+        }
+
+        /// <summary>
+        /// Hero first (user 2026-12-09): the missing hero <paramref name="unit"/> of <paramref name="job"/> is wanted but
+        /// not picked: <paramref name="reason"/> is <see cref="EnemyFleetPlanModel.HERO_WAITING_PRICE"/> (beyond the spend
+        /// limit and the grade reach) or <see cref="EnemyFleetPlanModel.HERO_WAITING_ORDER"/> (cannot be queued now). One
+        /// <c>heroWaiting</c> row per change of unit or reason, not one per tick.
+        /// </summary>
+        internal void RecordHeroWaiting(FleetJob job, UnitTypeId unit, string reason, float price)
+        {
+            if (_hasHeroWaitingRow && _lastHeroWaiting.Equals(unit) && _lastHeroWaitingReason == reason)
+            {
+                return;
+            }
+
+            _hasHeroWaitingRow = true;
+            _lastHeroWaiting = unit;
+            _lastHeroWaitingReason = reason;
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "heroWaiting",
+                FormattableString.Invariant(
+                    $"unit={unit};job={job};reason={reason};price={price:F0};money={_economyModel.Money:F0}"));
         }
 
         /// <summary>

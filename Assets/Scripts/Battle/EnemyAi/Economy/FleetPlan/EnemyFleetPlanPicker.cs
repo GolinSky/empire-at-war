@@ -154,7 +154,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         private bool HasReachableKeptPick() =>
             _planSaving.TryGet(BattleClock.CurrentElapsed, out FleetPlanPick kept) &&
-            _fleetPlan.GetDeficit(kept.Job) > 0 && CanOrderForPlan(kept.Unit) &&
+            _fleetPlan.IsOpenFor(kept.Job, kept.Unit) && CanOrderForPlan(kept.Unit) &&
             _rules.GetData(kept.Unit).Price <= _economyModel.Money + _incomeRate.IncomePerSecond * PLAN_SHORT_SAVE_SECONDS;
 
         /// <summary>
@@ -224,7 +224,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // (NoteBought). Battle 20261209_223547: cleared here on the payable tick, the second-station level and hero
             // steps spent the money before the ship (11 levels, 3 heroes).
             if (_planSaving.TryGet(BattleClock.CurrentElapsed, out FleetPlanPick kept) &&
-                _fleetPlan.GetDeficit(kept.Job) > 0 && CanOrderForPlan(kept.Unit) &&
+                _fleetPlan.IsOpenFor(kept.Job, kept.Unit) && CanOrderForPlan(kept.Unit) &&
                 _rules.GetData(kept.Unit).Price <= keepLimit &&
                 !(_stationPressure.HasPressure && _rules.IsAffordable(_rules.GetData(kept.Unit)) &&
                   !_rules.FitsRemainingCapacity(_rules.GetData(kept.Unit))) &&
@@ -246,6 +246,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 _recorder.RecordBusyBetterSkipped("plan", busyJob, busyCheap, busyBetter,
                     _rules.GetShipBuyBlock(busyBetter));
+            }
+
+            if (_fleetPlan.TryGetHeroWaiting(out FleetJob heroJob, out UnitTypeId hero, out string heroReason))
+            {
+                _recorder.RecordHeroWaiting(heroJob, hero, heroReason, _rules.GetData(hero).Price);
             }
 
             bool ahead = !found && !_stationPressure.HasPressure && money >=
@@ -383,16 +388,20 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _fleetPlanText.Append("none");
             }
 
+            // Hero first (user 2026-12-09): the pick is a hero ship; its purchase row reads path=plan.
+            _fleetPlanText.Append(";hero=").Append(found && _unitStatus.IsHero(pick.Unit));
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "fleetPlan", _fleetPlanText.ToString());
         }
 
         /// <summary>
-        /// A fleet plan unit may be bought at all: unlocked, not a hero, below its purchase limit and able to land.
+        /// A fleet plan unit may be bought at all: unlocked, below its purchase limit and able to land; a hero only as a
+        /// ship once the minimum fleet stands (hero wings stay with <see cref="EnemyHeroPurchase"/>).
         /// Plan picks skip the station-level tier floor (a level 5 station still buys a Carrack) and the level-1
         /// corvette rules.
         /// </summary>
         private bool IsOfferedForPlan(UnitTypeId unit) =>
-            _rules.TryGetData(unit, out FactionData data) && _rules.IsAvailable(data) && !data.IsHero &&
+            _rules.TryGetData(unit, out FactionData data) && _rules.IsAvailable(data) &&
+            (!data.IsHero || unit.IsShip && !_decisionModel.NeedsMinimumFleet(_rules.CountReservedShips())) &&
             (!unit.IsShip || _rules.IsShipClassAllowed(unit)) &&
             _rules.GetReservedCount(unit) < EnemyPurchaseMath.GetPurchaseLimit(data, true) &&
             EnemyPurchaseMath.GetCapacity(data, true) <= _rules.PurchaseCapacityLimit;
@@ -443,6 +452,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             public int GetCapacity(UnitTypeId unit) => _picker._rules.GetData(unit).UnitCapacity;
             public int GetOwned(UnitTypeId unit) => _picker._rules.GetReservedCount(unit);
             public int GetHangarWings(FleetJob job) => _picker.CountHangarWings(job);
+
+            public bool IsHero(UnitTypeId unit) =>
+                _picker._rules.TryGetData(unit, out FactionData data) && data.IsHero;
         }
     }
 }

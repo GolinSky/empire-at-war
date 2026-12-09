@@ -154,7 +154,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     economyModel, requestFactory, purchaseProcessor, _recorder),
                 new EnemyPatrolWingPurchase(_rules, _wings, _plan, squadrons, stationPressure, requestFactory,
                     purchaseProcessor, _recorder, owner),
-                new EnemyHeroPurchase(_wings, _ships, _plan, decisionModel, economyModel, stationPressure, requestFactory,
+                new EnemyHeroPurchase(_wings, _plan, decisionModel, economyModel, stationPressure, requestFactory,
                     purchaseProcessor, _recorder, owner),
                 new EnemyAllySiegePlatformPurchase(_structures, _plan, economyModel, stationPressure, requestFactory,
                     purchaseProcessor, _recorder, owner)

@@ -13,6 +13,7 @@ namespace EmpireAtWar.Tests.Editor
         private readonly Dictionary<FleetJob, int> _hangarWings = new Dictionary<FleetJob, int>();
         private readonly HashSet<UnitTypeId> _blocked = new HashSet<UnitTypeId>();
         private readonly HashSet<UnitTypeId> _busy = new HashSet<UnitTypeId>();
+        private readonly HashSet<UnitTypeId> _heroes = new HashSet<UnitTypeId>();
 
         public int Level { get; set; } = 5;
 
@@ -42,6 +43,13 @@ namespace EmpireAtWar.Tests.Editor
             return this;
         }
 
+        /// <summary>The type is a hero in its faction data.</summary>
+        public TestFleetUnits Hero(UnitTypeId unit)
+        {
+            _heroes.Add(unit);
+            return this;
+        }
+
         public TestFleetUnits HangarWings(FleetJob job, int count)
         {
             _hangarWings[job] = count;
@@ -57,5 +65,6 @@ namespace EmpireAtWar.Tests.Editor
         public int GetCapacity(UnitTypeId unit) => _units[unit].Capacity;
         public int GetOwned(UnitTypeId unit) => _owned.TryGetValue(unit, out int count) ? count : 0;
         public int GetHangarWings(FleetJob job) => _hangarWings.TryGetValue(job, out int count) ? count : 0;
+        public bool IsHero(UnitTypeId unit) => _heroes.Contains(unit);
     }
 }

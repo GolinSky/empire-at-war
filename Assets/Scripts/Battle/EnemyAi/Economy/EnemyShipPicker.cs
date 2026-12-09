@@ -169,7 +169,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
             {
                 UnitTypeId unitId = UnitTypeId.Ship(option.Key);
-                // D7: hero ships have their own rule (TryBuyHeroShip), never a counter pick.
+                // Hero ships are bought by the fleet plan only (hero first, user 2026-12-09), never a counter pick.
                 AddCounterOption<ShipUnitRequest>(unitId, option.Key.ToString(), option.Value,
                     !option.Value.IsHero && _rules.IsAvailable(option.Value) && _rules.IsShipClassAllowed(unitId) &&
                     IsShipTierAllowed(option.Value, unitId), hasSquadronRoom, requireAffordable);
@@ -343,7 +343,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 // Affordability is checked after selection so the AI saves for higher-tier ships.
                 UnitTypeId unitType = UnitTypeId.Ship(option.Key);
-                // D7: hero ships have their own rule (TryBuyHeroShip), never a balance pick.
+                // Hero ships are bought by the fleet plan only (hero first, user 2026-12-09), never a balance pick.
                 if (option.Value.IsHero || !_rules.IsAvailable(option.Value) || !_rules.IsShipClassAllowed(unitType) ||
                     !IsShipTierAllowed(option.Value, unitType) ||
                     !_rules.CanReserve<ShipUnitRequest>(
@@ -544,28 +544,6 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
             }
 
-            return false;
-        }
-
-        /// <summary>
-        /// D7 (user 2026-12-01): the first available hero ship the money pays for, that fits the free capacity and
-        /// is able to land.
-        /// </summary>
-        internal bool TrySelectHeroShip(out KeyValuePair<ShipType, FactionData> selected)
-        {
-            foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
-            {
-                if (!option.Value.IsHero || !_rules.IsAvailable(option.Value) || !_rules.IsAffordable(option.Value) ||
-                    !_rules.FitsRemainingCapacity(option.Value) || !_rules.IsShipClassAllowed(UnitTypeId.Ship(option.Key)) ||
-                    !_rules.CanReserve<ShipUnitRequest>(option.Key.ToString(), option.Value))
-                {
-                    continue;
-                }
-
-                selected = option;
-                return true;
-            }
-            selected = default;
             return false;
         }
 

@@ -29,5 +29,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>Hangar wings of owned ships that count toward a wing job (D4).</summary>
         int GetHangarWings(FleetJob job);
+
+        /// <summary>A hero unit in its faction data: a hero ship in a job is bought before the job's other entries.</summary>
+        bool IsHero(UnitTypeId unit);
     }
 }
