@@ -56,6 +56,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly float[] _doctrine = new float[_jobs.Length];
         private readonly FleetJobEntry[] _jobEntries = new FleetJobEntry[_jobs.Length];
         private readonly float[] _jobNeeds = new float[_jobs.Length];
+        /// <summary>Per job in the last selection: its hero-first entry's index in the entry list, -1 for none.</summary>
+        private readonly int[] _jobHeroOrder = new int[_jobs.Length];
         /// <summary>Per unit with own grades in two or more ship jobs: those jobs (user 2026-12-07: one ship, several jobs).</summary>
         private readonly Dictionary<UnitTypeId, List<FleetJob>> _sharedJobs = new Dictionary<UnitTypeId, List<FleetJob>>();
         /// <summary>Template slots the owned multi-job ships fill beyond one each; the firepower job buys them.</summary>
@@ -484,7 +486,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             Budget = GetBudget(money, incomePerSecond);
             Tier = SelectTier(Budget, units);
             int wave = int.MaxValue;
-            HasOpenJobs = false;
+            bool hasWaveJobs = false;
             foreach (FleetJob job in _jobs)
             {
                 _filled[(int)job] = CountFilled(job, Tier, units);
@@ -496,16 +498,33 @@ namespace EmpireAtWar.Battle.EnemyAi
                     continue;
                 }
 
-                HasOpenJobs = true;
+                hasWaveJobs = true;
                 wave = Math.Min(wave, _filled[(int)job] / count + 1);
             }
-            Wave = HasOpenJobs ? wave : 1;
+            Wave = hasWaveJobs ? wave : 1;
+            // Run J: a missing hero (offered, not owned) keeps the plan on also when no template job is open (tier
+            // count 0 for its job), so the plan does not switch off with the hero unbought.
+            HasOpenJobs = hasWaveJobs || HasMissingHero(units);
             _sharedSlots = CountSharedSlots(units);
             _sharedSlotJob = IsOffered(FleetJob.Anchor, units) ? FleetJob.Anchor : FleetJob.Line;
             _firepowerFilled = IsFilledALot(FleetJob.Anchor, units) && IsFilledALot(FleetJob.Line, units);
             _superHeavyRoom = CountOfferedUnits(FleetJob.SuperHeavy, units);
             _superHeavyOpen = IsTargetReached(FleetJob.Anchor, units) &&
                               IsTargetReached(FleetJob.CapitalCarrier, units);
+        }
+
+        /// <summary>An entry of the job list is a missing hero (<see cref="IsMissingHero"/>).</summary>
+        private bool HasMissingHero(IFleetUnitStatus units)
+        {
+            foreach (FleetJobEntry entry in _entries)
+            {
+                if (IsMissingHero(entry, units))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>The job stands at its target, or nothing of it is offered (a locked job must not hold it for ever).</summary>
@@ -639,6 +658,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             // Each job's best entry first: the hull factor compares a ship with the dearest ship payable now, so one
             // strong hull beats two weak ones at an equal need (user 2026-12-01: 1 ISD II over 2 Victory I).
             float dearestShip = 0f;
+            // Run J: a hero that only lacks room holds the whole fitting pass, so the any-capacity pass picks and keeps it.
+            bool heroWaitsForRoom = false;
             // Shared slots go to Anchor, or to Line while no Anchor ship is payable and can be queued now.
             FleetJob sharedSlotJob = _sharedSlotJob == FleetJob.Anchor && _sharedSlots > 0 &&
                                      !TryGetBestEntry(FleetJob.Anchor, Tier, units, spendLimit, gradeReach,
@@ -648,6 +669,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 int index = (int)job;
                 _jobNeeds[index] = 0f;
+                _jobHeroOrder[index] = -1;
                 if (!IsAllowed(job, allowShips, allowWings))
                 {
                     continue;
@@ -662,11 +684,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // any other entry, and its job has at least a real gap of one (also at its target or fill limit and at
                 // tier count 0). Away from station pressure a hero that only lacks room holds the job in the fitting
                 // pass: the any-capacity pass picks it and it is kept until room frees.
-                bool heroFirst = TryGetHeroEntry(job, units, spendLimit, gradeReach, out FleetJobEntry entry);
+                bool heroFirst = TryGetHeroEntry(job, units, spendLimit, gradeReach, out FleetJobEntry entry,
+                    out int heroOrder);
                 if (heroFirst && units.GetCapacity(entry.Unit) > limit)
                 {
                     if (betterGradeWaits)
                     {
+                        heroWaitsForRoom = true;
                         continue;
                     }
 
@@ -676,6 +700,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (heroFirst)
                 {
                     need = Math.Max(need, GetHeroGapNeed(job, sharedSlotJob) * weight);
+                    _jobHeroOrder[index] = heroOrder;
                 }
                 else if (need <= 0f ||
                          !TryGetBestEntry(job, Tier, units, spendLimit, gradeReach, limit, true, out entry) ||
@@ -700,8 +725,16 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
             }
 
+            if (heroWaitsForRoom)
+            {
+                return false;
+            }
+
+            // Run J (user 2026-12-09, "heroes must be bought if possible"): a hero-first job wins the job comparison;
+            // between two of them the earlier hero entry wins. Other jobs compare by score.
             bool found = false;
             float bestScore = 0f;
+            int bestHeroOrder = -1;
             foreach (FleetJob job in _jobs)
             {
                 int index = (int)job;
@@ -714,13 +747,21 @@ namespace EmpireAtWar.Battle.EnemyAi
                 float hull = job.IsWing()
                     ? WING_HULL_FACTOR : (float)Math.Sqrt(units.GetPrice(entry.Unit) / dearestShip);
                 float score = _jobNeeds[index] * hull;
-                if (found && score <= bestScore)
+                int heroOrder = _jobHeroOrder[index];
+                if (found)
                 {
-                    continue;
+                    bool beatsBest = bestHeroOrder >= 0
+                        ? heroOrder >= 0 && heroOrder < bestHeroOrder
+                        : heroOrder >= 0 || score > bestScore;
+                    if (!beatsBest)
+                    {
+                        continue;
+                    }
                 }
 
                 pick = new FleetPlanPick(job, entry.Grade, entry.Unit, units.GetCapacity(entry.Unit) <= freeCapacity);
                 bestScore = score;
+                bestHeroOrder = heroOrder;
                 found = true;
             }
             return found;
@@ -766,12 +807,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// entry); the first one is noted for the <c>heroWaiting</c> row.
         /// </summary>
         private bool TryGetHeroEntry(FleetJob job, IFleetUnitStatus units, float spendLimit, float gradeReach,
-            out FleetJobEntry hero)
+            out FleetJobEntry hero, out int heroOrder)
         {
             hero = default;
+            heroOrder = -1;
             float priceLimit = Math.Max(spendLimit, gradeReach);
-            foreach (FleetJobEntry entry in _entries)
+            for (int i = 0; i < _entries.Length; i++)
             {
+                FleetJobEntry entry = _entries[i];
                 if (entry.Job != job || !IsMissingHero(entry, units))
                 {
                     continue;
@@ -790,6 +833,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
 
                 hero = entry;
+                heroOrder = i;
                 return true;
             }
 

@@ -1122,5 +1122,80 @@ namespace EmpireAtWar.Tests.Editor
                 out UnitTypeId better), Is.True);
             Assert.That(better, Is.EqualTo(Isd));
         }
+
+        private static readonly UnitTypeId HomeOne = UnitTypeId.Ship(ShipType.HomeOne);
+
+        // Run J ("bought if possible"): a missing hero in reach wins the job comparison, also against a job whose
+        // need × weight scores far higher.
+        [Test]
+        public void HeroFirst_HeroJob_WinsAgainstAJobWithAHigherScore()
+        {
+            TestFleetUnits units = HeroUnits();
+            var plan = new EnemyFleetPlanModel(HeroJobs(1).Count(FleetBudgetTier.Poor, FleetJob.Line, 6));
+            plan.Evaluate(0f, 0f, units);
+            float[] weights = NeutralWeights();
+            weights[(int)FleetJob.Line] = 20f;
+            weights[(int)FleetJob.CapitalCarrier] = 0.05f;
+
+            Assert.That(Select(plan, units, out FleetPlanPick pick, weights: weights), Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(Devastator));
+        }
+
+        // Two jobs with a missing hero: the earlier hero entry wins, whatever the scores.
+        [Test]
+        public void HeroFirst_TwoJobsWithAHero_TheEarlierEntryWins()
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Anchor, FleetJobGrade.Quality, HomeOne)
+                .Add(FleetJob.CapitalCarrier, FleetJobGrade.Quality, Devastator)
+                .Count(FleetBudgetTier.Poor, FleetJob.Anchor, 1)
+                .Count(FleetBudgetTier.Poor, FleetJob.CapitalCarrier, 4);
+            TestFleetUnits units = HeroUnits().Unit(HomeOne, 12000f, 12, 4).Hero(HomeOne);
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(0f, 0f, units);
+            float[] weights = NeutralWeights();
+            weights[(int)FleetJob.CapitalCarrier] = 20f;
+
+            Assert.That(Select(plan, units, out FleetPlanPick pick, weights: weights), Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(HomeOne));
+        }
+
+        // A hero that lacks only room holds the whole fitting pass away from station pressure: no other job's fitting
+        // ship is bought into the room the hero waits for.
+        [Test]
+        public void HeroFirst_HeroLackingRoom_HoldsOtherJobsAwayFromPressure()
+        {
+            TestFleetUnits units = HeroUnits();
+            var plan = new EnemyFleetPlanModel(HeroJobs(1).Count(FleetBudgetTier.Poor, FleetJob.Line, 6));
+            plan.Evaluate(0f, 0f, units);
+            Assume.That(units.GetCapacity(Devastator), Is.GreaterThan(11));
+            Assume.That(units.GetCapacity(Pelta), Is.LessThanOrEqualTo(11));
+
+            Assert.That(Select(plan, units, out FleetPlanPick pick, free: 11), Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(Devastator));
+            Assert.That(pick.FitsCapacity, Is.False);
+        }
+
+        // Run J: a missing hero keeps the plan on although no template job is open (its job has tier count 0).
+        [Test]
+        public void HasOpenJobs_MissingHero_KeepsThePlanOn_UntilOwned()
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.CapitalCarrier, FleetJobGrade.Quality, Devastator)
+                .Count(FleetBudgetTier.Poor, FleetJob.CapitalCarrier, 0);
+            TestFleetUnits units = HeroUnits();
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(plan.HasOpenJobs, Is.True);
+            Assert.That(plan.Wave, Is.EqualTo(1));
+            Assert.That(Select(plan, units, out FleetPlanPick pick), Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(Devastator));
+
+            units.Own(Devastator, 1);
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(plan.HasOpenJobs, Is.False);
+        }
     }
 }
