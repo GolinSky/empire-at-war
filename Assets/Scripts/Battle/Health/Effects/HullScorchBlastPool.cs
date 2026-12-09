@@ -7,7 +7,7 @@ namespace EmpireAtWar.Battle.Health
 {
     /// <summary>
     /// Prewarmed one-shot blasts on hull hits. Same pooling, anchor following and fog hiding as hardpoint
-    /// explosions, with its own prefab and pool. Decides whether a blast plays: never for units hidden by fog, off
+    /// explosions, with its own prefab variants, played in turn. Decides whether a blast plays: never for units hidden by fog, off
     /// camera or too small on screen, and never beyond <see cref="HullBlastLimits"/>; it never grows the pool.
     /// </summary>
     public sealed class HullScorchBlastPool : IHullScorchBlastPool, IInitializable, ITickable, ILateDisposable
@@ -15,12 +15,14 @@ namespace EmpireAtWar.Battle.Health
         // Unit intervals stretch once more than this share of MaxActive is in use; at full use they double.
         private const float LOAD_SHARE = 0.5f;
 
-        private readonly HardPointExplosionPool _pool;
+        // One pool per blast variant; MaxActive is shared across them, and blasts take turns between variants.
+        private readonly HardPointExplosionPool[] _pools;
+        private readonly float[] _prefabSizes;
         private readonly HullBlastLimits _limits;
         private readonly UnityEngine.Camera _camera;
-        private readonly float _prefabSize;
         private readonly Plane[] _planes = new Plane[6];
 
+        private int _nextVariant;
         private int _frame = -1;
         private int _startsThisFrame;
         private int _played;
@@ -29,20 +31,43 @@ namespace EmpireAtWar.Battle.Health
         private int _skippedSmall;
         private int _skippedCap;
 
-        public HullScorchBlastPool(ExplosionVfx prefab, UnityEngine.Camera camera, HullBlastLimits limits)
+        public HullScorchBlastPool(ExplosionVfx[] prefabs, UnityEngine.Camera camera, HullBlastLimits limits)
         {
-            _pool = new HardPointExplosionPool(prefab, camera, limits.MaxActive);
+            int prewarmPerVariant = Mathf.CeilToInt(limits.MaxActive / (float)prefabs.Length);
+            _pools = new HardPointExplosionPool[prefabs.Length];
+            _prefabSizes = new float[prefabs.Length];
+            for (int i = 0; i < prefabs.Length; i++)
+            {
+                _pools[i] = new HardPointExplosionPool(prefabs[i], camera, prewarmPerVariant);
+                _prefabSizes[i] = prefabs[i].StartSize;
+            }
+
             _limits = limits;
             _camera = camera;
-            _prefabSize = prefab.StartSize;
         }
 
         public float UnitInterval =>
-            _limits.UnitInterval * Mathf.Max(1f, _pool.InUseCount / (_limits.MaxActive * LOAD_SHARE));
+            _limits.UnitInterval * Mathf.Max(1f, InUseCount / (_limits.MaxActive * LOAD_SHARE));
 
-        public void Initialize() => _pool.Initialize();
+        private int InUseCount
+        {
+            get
+            {
+                int inUse = 0;
+                foreach (HardPointExplosionPool pool in _pools) inUse += pool.InUseCount;
+                return inUse;
+            }
+        }
 
-        public void Tick() => _pool.Tick();
+        public void Initialize()
+        {
+            foreach (HardPointExplosionPool pool in _pools) pool.Initialize();
+        }
+
+        public void Tick()
+        {
+            foreach (HardPointExplosionPool pool in _pools) pool.Tick();
+        }
 
         public void LateDispose()
         {
@@ -51,7 +76,7 @@ namespace EmpireAtWar.Battle.Health
                 Debug.Log($"[VfxPools] HullBlasts played={_played} skippedFog={_skippedFog} " +
                     $"skippedOffscreen={_skippedOffscreen} skippedSmall={_skippedSmall} skippedCap={_skippedCap}");
 #endif
-            _pool.LateDispose();
+            foreach (HardPointExplosionPool pool in _pools) pool.LateDispose();
         }
 
         public bool TryPlay(Transform anchor, Vector3 worldOffset, IFogVisibilityFacade fogVisibility, float scale)
@@ -69,15 +94,15 @@ namespace EmpireAtWar.Battle.Health
                 GeometryUtility.CalculateFrustumPlanes(_camera, _planes);
             }
 
-            if (_startsThisFrame >= _limits.MaxStartsPerFrame || _pool.IdleCount == 0 ||
-                _pool.InUseCount >= _limits.MaxActive)
+            int variant = NextIdleVariant();
+            if (_startsThisFrame >= _limits.MaxStartsPerFrame || variant < 0 || InUseCount >= _limits.MaxActive)
             {
                 _skippedCap++;
                 return false;
             }
 
             Vector3 position = anchor.position + worldOffset;
-            float diameter = _prefabSize * scale;
+            float diameter = _prefabSizes[variant] * scale;
             if (!IsInView(position, diameter * 0.5f))
             {
                 _skippedOffscreen++;
@@ -92,11 +117,26 @@ namespace EmpireAtWar.Battle.Health
 
             _startsThisFrame++;
             _played++;
-            _pool.Play(anchor, fogVisibility, scale, anchor.InverseTransformVector(worldOffset), null);
+            _nextVariant = (variant + 1) % _pools.Length;
+            _pools[variant].Play(anchor, fogVisibility, scale, anchor.InverseTransformVector(worldOffset), null);
             return true;
         }
 
-        public void Clear() => _pool.Clear();
+        public void Clear()
+        {
+            foreach (HardPointExplosionPool pool in _pools) pool.Clear();
+        }
+
+        // The variant whose turn it is, or the next one with an idle blast; -1 when every variant is in use.
+        private int NextIdleVariant()
+        {
+            for (int i = 0; i < _pools.Length; i++)
+            {
+                int variant = (_nextVariant + i) % _pools.Length;
+                if (_pools[variant].IdleCount > 0) return variant;
+            }
+            return -1;
+        }
 
         private bool IsInView(Vector3 position, float radius)
         {

@@ -57,7 +57,7 @@ namespace EmpireAtWar.Tests.Editor
             new SerializedReference(typeof(BattleScope), "atmosphereView"),
             new SerializedReference(typeof(BattleScope), "hullDamageSettings"),
             new SerializedReference(typeof(BattleScope), "hardPointExplosion"),
-            new SerializedReference(typeof(BattleScope), "hullScorchBlast"),
+            new SerializedReference(typeof(BattleScope), "hullScorchBlasts"),
             new SerializedReference(typeof(BattleScope), "muzzleBlast"),
             new SerializedReference(typeof(BattleScope), "firingHaze"),
             new SerializedReference(typeof(FiringHazeVfx), "particles"),

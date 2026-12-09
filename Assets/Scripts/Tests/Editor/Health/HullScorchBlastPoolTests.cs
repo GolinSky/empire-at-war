@@ -23,15 +23,7 @@ namespace EmpireAtWar.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            GameObject prefab = Track(new GameObject("HullBlastVfx"));
-            ParticleSystem particles = prefab.AddComponent<ParticleSystem>();
-            _prefab = prefab.AddComponent<ExplosionVfx>();
-            SerializedObject serialized = new SerializedObject(_prefab);
-            serialized.FindProperty("particles").objectReferenceValue = particles;
-            SerializedProperty renderers = serialized.FindProperty("renderers");
-            renderers.arraySize = 1;
-            renderers.GetArrayElementAtIndex(0).objectReferenceValue = prefab.GetComponent<ParticleSystemRenderer>();
-            serialized.ApplyModifiedPropertiesWithoutUndo();
+            _prefab = CreatePrefab("HullBlastVfx");
 
             // Camera at the origin looking along +z, 1080 pixels high, so screen sizes do not depend on the Editor.
             _camera = Track(new GameObject("Battle Camera")).AddComponent<UnityEngine.Camera>();
@@ -113,23 +105,53 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(_pool.UnitInterval, Is.GreaterThan(UNIT_INTERVAL));
         }
 
-        private HullScorchBlastPool CreatePool(string limitsJson)
+        [Test]
+        public void TryPlay_SeveralVariants_PlaysThemInTurnWithinSharedLimit()
+        {
+            _pool.LateDispose();
+            ExplosionVfx second = CreatePrefab("HullBlastVfxB");
+            _pool = CreatePool("{\"maxActive\":4,\"maxStartsPerFrame\":10}", _prefab, second);
+
+            for (int i = 0; i < 4; i++) Assert.That(_pool.TryPlay(_anchor, Vector3.zero, null, 1f), Is.True);
+
+            Assert.That(_pool.TryPlay(_anchor, Vector3.zero, null, 1f), Is.False);
+            Assert.That(Playing(), Has.Count.EqualTo(2));
+            Assert.That(Playing(second.name), Has.Count.EqualTo(2));
+        }
+
+        private HullScorchBlastPool CreatePool(string limitsJson) => CreatePool(limitsJson, _prefab);
+
+        private HullScorchBlastPool CreatePool(string limitsJson, params ExplosionVfx[] prefabs)
         {
             HullBlastLimits limits = new HullBlastLimits();
             JsonUtility.FromJsonOverwrite(limitsJson, limits);
-            HullScorchBlastPool pool = new HullScorchBlastPool(_prefab, _camera, limits);
+            HullScorchBlastPool pool = new HullScorchBlastPool(prefabs, _camera, limits);
             pool.Initialize();
-            Track(Root().gameObject);
+            foreach (ExplosionVfx prefab in prefabs) Track(Root(prefab.name).gameObject);
             return pool;
         }
 
-        // The newest pool root; LateDispose removes an edit-mode root.
-        private Transform Root() => GameObject.Find("HullBlastVfxPool").transform;
+        private ExplosionVfx CreatePrefab(string name)
+        {
+            GameObject prefab = Track(new GameObject(name));
+            ParticleSystem particles = prefab.AddComponent<ParticleSystem>();
+            ExplosionVfx vfx = prefab.AddComponent<ExplosionVfx>();
+            SerializedObject serialized = new SerializedObject(vfx);
+            serialized.FindProperty("particles").objectReferenceValue = particles;
+            SerializedProperty renderers = serialized.FindProperty("renderers");
+            renderers.arraySize = 1;
+            renderers.GetArrayElementAtIndex(0).objectReferenceValue = prefab.GetComponent<ParticleSystemRenderer>();
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return vfx;
+        }
 
-        private List<ExplosionVfx> Playing()
+        // The newest pool root; LateDispose removes an edit-mode root.
+        private Transform Root(string prefabName = "HullBlastVfx") => GameObject.Find(prefabName + "Pool").transform;
+
+        private List<ExplosionVfx> Playing(string prefabName = "HullBlastVfx")
         {
             List<ExplosionVfx> playing = new List<ExplosionVfx>();
-            foreach (Transform child in Root())
+            foreach (Transform child in Root(prefabName))
             {
                 ExplosionVfx blast = child.GetComponent<ExplosionVfx>();
                 if (blast.IsPlaying) playing.Add(blast);

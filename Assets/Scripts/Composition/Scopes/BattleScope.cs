@@ -53,7 +53,8 @@ namespace EmpireAtWar.Composition
         [SerializeField] private HullDamageSettings hullDamageSettings;
         [SerializeField] private ExplosionVfx fighterExplosion;
         [SerializeField] private ExplosionVfx hardPointExplosion;
-        [SerializeField] private ExplosionVfx hullScorchBlast;
+        [Tooltip("Hull hit blast variants; all are pooled and played in turn.")]
+        [SerializeField] private ExplosionVfx[] hullScorchBlasts;
         [SerializeField] private HullBlastLimits hullBlastLimits = new HullBlastLimits();
         [SerializeField] private ExplosionVfx muzzleBlast;
         [SerializeField] private FiringHazeVfx firingHaze;
@@ -142,7 +143,7 @@ namespace EmpireAtWar.Composition
             HudRegistrations.RegisterCoreGameAndControlGroups(builder);
             BattleDataRegistrations.Register(builder, Assets);
             builder.Register<LayerService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            HealthRegistrations.RegisterEffectPools(builder, fighterExplosion, hardPointExplosion, hullScorchBlast,
+            HealthRegistrations.RegisterEffectPools(builder, fighterExplosion, hardPointExplosion, hullScorchBlasts,
                 hullBlastLimits, muzzleBlast, firingHaze, cameraService.SceneCamera);
             builder.Register<SlowTickService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<BattleAreaService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();

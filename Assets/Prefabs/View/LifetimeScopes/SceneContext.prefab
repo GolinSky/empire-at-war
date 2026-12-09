@@ -957,8 +957,11 @@ MonoBehaviour:
     type: 3}
   hardPointExplosion: {fileID: 740519944979529028, guid: 002aa685285f23644b193b0a7c98a62e,
     type: 3}
-  hullScorchBlast: {fileID: 1293930440358859497, guid: 2092befb15d8c35498875dfde226d7cd,
-    type: 3}
+  hullScorchBlasts:
+  - {fileID: 1293930440358859497, guid: 2092befb15d8c35498875dfde226d7cd, type: 3}
+  - {fileID: 1293930440358859497, guid: e95aca52a8e50df48a269d2982013756, type: 3}
+  - {fileID: 1293930440358859497, guid: 4bf7b0fbe675fef47bb7743bfab9770a, type: 3}
+  - {fileID: 1293930440358859497, guid: f74c36f2577effc40a5a404886deab66, type: 3}
   hullBlastLimits:
     maxActive: 24
     maxStartsPerFrame: 4
