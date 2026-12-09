@@ -34,8 +34,9 @@ namespace EmpireAtWar.Tests.Editor
 
         private static bool Select(EnemyFleetPlanModel plan, TestFleetUnits units, out FleetPlanPick pick,
             float spend = float.PositiveInfinity, int free = ROOM, int largestOwn = 0, float[] weights = null,
-            float reach = 0f) =>
-            plan.TrySelect(units, spend, reach, free, largestOwn, weights ?? NeutralWeights(), true, true, out pick);
+            float reach = 0f, bool waitForRoom = true) =>
+            plan.TrySelect(units, spend, reach, free, largestOwn, weights ?? NeutralWeights(), true, true, waitForRoom,
+                out pick);
 
         [Test]
         public void LargestDeficitShare_IsFilledFirst()
@@ -430,7 +431,7 @@ namespace EmpireAtWar.Tests.Editor
             plan.Evaluate(0f, 0f, units);
 
             bool found = plan.TrySelectNextWave(units, float.PositiveInfinity, 0f, ROOM, 0, NeutralWeights(), true, true,
-                out FleetPlanPick pick);
+                true, out FleetPlanPick pick);
 
             Assert.That(found, Is.True);
             Assert.That(pick.Unit, Is.EqualTo(Pelta), "Line is the only job that can be queued.");
@@ -520,7 +521,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(owned, Is.GreaterThanOrEqualTo(plan.GetTarget(FleetJob.Line)), "Both ship jobs are full.");
             Assert.That(Select(plan, units, out FleetPlanPick pick), Is.EqualTo(expected), pick.Unit.ToString());
             Assert.That(plan.TrySelectNextWave(units, float.PositiveInfinity, 0f, ROOM, 0, NeutralWeights(), true, true,
-                out _), Is.True, "The next wave's targets reopen the jobs.");
+                true, out _), Is.True, "The next wave's targets reopen the jobs.");
         }
 
         private static float[] WeightsWithout(FleetJob job)
@@ -780,6 +781,40 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(plan.IsCheapGradeWaiting(Pelta, plan.GetGradeReach(2000f, 10f, units.Level), ROOM, out _, out _),
                 Is.False, "Out of reach the Cheap ship stays buyable.");
+        }
+
+        // D3 (battle 20261209_223547, Republic minute 30.7: a 3-capacity Pelta bought at 3 free capacity while the
+        // 4-capacity Arquitens was in reach). A Cheap ship that fits does not beat a better ship of its job that is in
+        // reach and only lacks room: the job is passed over, so another job that fits is picked; with none, the better
+        // ship is the pick, marked as not fitting (kept until room frees). Under station pressure the Cheap ship is taken.
+        [TestCase(true, false, 0, false, TestName = "Grade_BetterEntryOnlyLacksRoom_IsPickedAndWaitsForRoom")]
+        [TestCase(true, true, 2, true, TestName = "Grade_BetterEntryOnlyLacksRoom_AnotherJobThatFitsIsPicked")]
+        [TestCase(false, false, 1, true, TestName = "Grade_BetterEntryOnlyLacksRoom_UnderPressureTakesTheCheapShip")]
+        public void Grade_BetterEntryOnlyLacksRoom_IsNotSteppedDownFrom(bool waitForRoom, bool fittingWingJob,
+            int expectedIndex, bool expectedFits)
+        {
+            UnitTypeId[] expectedUnits = { Arquitens, Pelta, YWing };
+            var jobs = new TestFleetJobs { StandardWaitSeconds = 30f }
+                .Add(FleetJob.Line, FleetJobGrade.Standard, Arquitens)
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1);
+            if (fittingWingJob)
+            {
+                jobs.Add(FleetJob.FighterCover, FleetJobGrade.Quality, YWing)
+                    .Count(FleetBudgetTier.Poor, FleetJob.FighterCover, 1);
+            }
+
+            TestFleetUnits units = Units();
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(0f, 0f, units);
+            int free = units.GetCapacity(Pelta);
+            Assume.That(units.GetCapacity(Arquitens), Is.GreaterThan(free));
+            Assume.That(units.GetCapacity(YWing), Is.LessThanOrEqualTo(free));
+
+            Assert.That(Select(plan, units, out FleetPlanPick pick, 2000f, free, reach: 1000000f,
+                waitForRoom: waitForRoom), Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(expectedUnits[expectedIndex]));
+            Assert.That(pick.FitsCapacity, Is.EqualTo(expectedFits));
         }
     }
 }

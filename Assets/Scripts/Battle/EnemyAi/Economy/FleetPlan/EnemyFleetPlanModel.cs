@@ -451,14 +451,19 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// the unit cap rules decide.
         /// </summary>
         /// <param name="jobWeights">Per <see cref="FleetJob"/> index; 1 is neutral.</param>
+        /// <param name="betterGradeWaitsForRoom">
+        /// A ship job does not step down to Cheap in the fitting pass while a better entry in reach only lacks room
+        /// (<see cref="IsBetterGradeWaitingForRoom"/>); false under station pressure, where a pick that only lacks room
+        /// is not waited for.
+        /// </param>
         public bool TrySelect(IFleetUnitStatus units, float spendLimit, float gradeReach, int freeCapacity,
             int largestOwnCapacity, IReadOnlyList<float> jobWeights, bool allowShips, bool allowWings,
-            out FleetPlanPick pick)
+            bool betterGradeWaitsForRoom, out FleetPlanPick pick)
         {
             return TrySelect(units, spendLimit, gradeReach, freeCapacity, largestOwnCapacity, jobWeights, allowShips,
-                       allowWings, freeCapacity, out pick) ||
+                       allowWings, freeCapacity, betterGradeWaitsForRoom, out pick) ||
                    TrySelect(units, spendLimit, gradeReach, freeCapacity, largestOwnCapacity, jobWeights, allowShips,
-                       allowWings, int.MaxValue, out pick);
+                       allowWings, int.MaxValue, betterGradeWaitsForRoom, out pick);
         }
 
         /// <summary>
@@ -469,18 +474,18 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public bool TrySelectNextWave(IFleetUnitStatus units, float spendLimit, float gradeReach, int freeCapacity,
             int largestOwnCapacity, IReadOnlyList<float> jobWeights, bool allowShips, bool allowWings,
-            out FleetPlanPick pick)
+            bool betterGradeWaitsForRoom, out FleetPlanPick pick)
         {
             Wave++;
             bool found = TrySelect(units, spendLimit, gradeReach, freeCapacity, largestOwnCapacity, jobWeights,
-                allowShips, allowWings, out pick);
+                allowShips, allowWings, betterGradeWaitsForRoom, out pick);
             Wave--;
             return found;
         }
 
         private bool TrySelect(IFleetUnitStatus units, float spendLimit, float gradeReach, int freeCapacity,
             int largestOwnCapacity, IReadOnlyList<float> jobWeights, bool allowShips, bool allowWings, int capacityLimit,
-            out FleetPlanPick pick)
+            bool betterGradeWaitsForRoom, out FleetPlanPick pick)
         {
             pick = default;
             // Each job's best entry first: the hull factor compares a ship with the dearest ship payable now, so one
@@ -505,7 +510,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 int limit = job == FleetJob.SuperHeavy && capacityLimit == int.MaxValue
                     ? freeCapacity + largestOwnCapacity : capacityLimit;
                 if (need <= 0f ||
-                    !TryGetBestEntry(job, Tier, units, spendLimit, gradeReach, limit, true, out FleetJobEntry entry))
+                    !TryGetBestEntry(job, Tier, units, spendLimit, gradeReach, limit, true, out FleetJobEntry entry) ||
+                    betterGradeWaitsForRoom && IsBetterGradeWaitingForRoom(job, entry, units, spendLimit, gradeReach,
+                        limit))
                 {
                     continue;
                 }
@@ -543,6 +550,19 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             return found;
         }
+
+        /// <summary>
+        /// D3 in the fitting pass (battle 20261209_223547, Republic minute 30.7: a 3-capacity Pelta (Line Cheap) was
+        /// bought at 3 free capacity while the 4-capacity Arquitens (Line Quality, 3,500) was in reach): a ship job's Cheap
+        /// or last-resort <paramref name="entry"/> found within <paramref name="capacityLimit"/> while a Quality or Standard
+        /// entry of the job can be ordered within the grade reach but needs more room. The job is passed over; with
+        /// nothing else picked, the any-capacity pass picks the better entry, which is kept until room frees.
+        /// </summary>
+        private bool IsBetterGradeWaitingForRoom(FleetJob job, FleetJobEntry entry, IFleetUnitStatus units,
+            float spendLimit, float gradeReach, int capacityLimit) =>
+            capacityLimit != int.MaxValue && !job.IsWing() && !IsBetterThanCheap(job, entry.Grade) &&
+            TryGetBestEntry(job, Tier, units, spendLimit, gradeReach, int.MaxValue, true, out FleetJobEntry roomless) &&
+            IsBetterThanCheap(job, roomless.Grade);
 
         /// <summary>
         /// The open share of the job's target. A full ship job, or one the tier gives no count, keeps

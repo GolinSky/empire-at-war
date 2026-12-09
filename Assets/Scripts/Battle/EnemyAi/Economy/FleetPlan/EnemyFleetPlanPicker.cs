@@ -225,12 +225,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return true;
             }
             _planSaving.Clear();
+            // D3: away from station pressure a Cheap entry that fits does not beat a better one that only lacks room.
+            bool betterGradeWaitsForRoom = !_stationPressure.HasPressure;
             bool found = _fleetPlan.TrySelect(_unitStatus, spendLimit, gradeReach, free, _rules.GetLargestOwnCapacity(),
-                _jobWeights, true, allowWings, out FleetPlanPick pick);
+                _jobWeights, true, allowWings, betterGradeWaitsForRoom, out FleetPlanPick pick);
             bool ahead = !found && !_stationPressure.HasPressure && money >=
                              PLAN_AHEAD_BILL_SHARE * _fleetPlan.GetBill(_fleetPlan.Tier, _unitStatus) &&
                          _fleetPlan.TrySelectNextWave(_unitStatus, money, gradeReach, free,
-                             _rules.GetLargestOwnCapacity(), _jobWeights, true, allowWings, out pick);
+                             _rules.GetLargestOwnCapacity(), _jobWeights, true, allowWings, betterGradeWaitsForRoom,
+                             out pick);
             found |= ahead;
             RecordFleetPlan(found, pick, spendLimit, gradeReach, ahead, false);
             if (!found)
