@@ -162,7 +162,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _unitOrderService = unitOrderService;
             _rally = new EnemyReinforcementRally(_taskGroups, _deploymentSafety, entityLocator);
             _dropRequests = new EnemyReinforcementDropRequest(_recorder);
-            _fleetLoss = new EnemyFleetLossWatch(_hitAndRun);
+            _fleetLoss = new EnemyFleetLossWatch(_hitAndRun, _owner);
             _spawnZoneExit = new EnemySpawnZoneExit(reinforcementZonesSystem, entityLocator, unitOrderService, owner.Id);
         }
 
@@ -398,7 +398,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void FinishDecisionCycle()
         {
             _cycleInProgress = false;
-            _fleetLoss.FinishCycle();
+            _fleetLoss.FinishCycle(BattleClock.CurrentElapsed);
             if (_cyclePrimary == null)
             {
                 _contextBuilder.TeamCooperation.PublishReservations(_owner.Id, _reservedCaptureObjectives);

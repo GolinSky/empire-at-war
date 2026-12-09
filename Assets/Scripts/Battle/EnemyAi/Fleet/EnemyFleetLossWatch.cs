@@ -1,4 +1,6 @@
+using System;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Players;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.EnemyAi
@@ -10,14 +12,29 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// </summary>
     internal sealed class EnemyFleetLossWatch
     {
+        /// <summary>
+        /// Plan Step 4b (D7): the main force's loss must hold this long before the emergency turns on, and be clear this
+        /// long before it turns off.
+        /// </summary>
+        internal const float EMERGENCY_HOLD_SECONDS = 30f;
+
         private readonly EnemyHitAndRunTuning _hitAndRun;
+        private readonly PlayerSlot _owner;
         // The main force's time-to-loss in the last finished cycle, and where its reinforcements gather.
         private float _fleetTimeToLoss = float.PositiveInfinity;
         private Vector3 _fleetLossPoint;
         private float _cycleFleetTimeToLoss = float.PositiveInfinity;
         private Vector3 _cycleFleetLossPoint;
+        // The raw condition (main force dies within the emergency time), since when it holds, and the held emergency.
+        private bool _dying;
+        private float _dyingChangedAt;
+        private bool _active;
 
-        internal EnemyFleetLossWatch(EnemyHitAndRunTuning hitAndRun) => _hitAndRun = hitAndRun;
+        internal EnemyFleetLossWatch(EnemyHitAndRunTuning hitAndRun, PlayerSlot owner)
+        {
+            _hitAndRun = hitAndRun;
+            _owner = owner;
+        }
 
         internal void BeginCycle() => _cycleFleetTimeToLoss = float.PositiveInfinity;
 
@@ -63,18 +80,45 @@ namespace EmpireAtWar.Battle.EnemyAi
             _cycleFleetLossPoint = point;
         }
 
-        internal void FinishCycle()
+        /// <summary>
+        /// Ends the cycle at battle time <paramref name="now"/>. Rule 8 (every switch gets a hold): the emergency turns on
+        /// only after the main force's time-to-loss stayed under the emergency time for
+        /// <see cref="EMERGENCY_HOLD_SECONDS"/>, and off only after it stayed clear as long. While it holds off, readers
+        /// keep the last time-to-loss and point of the dying fleet. Each switch writes one <c>fleetEmergency</c> row.
+        /// </summary>
+        internal void FinishCycle(float now)
         {
-            _fleetTimeToLoss = _cycleFleetTimeToLoss;
-            _fleetLossPoint = _cycleFleetLossPoint;
+            bool dying = _cycleFleetTimeToLoss < _hitAndRun.FleetEmergencySeconds;
+            if (dying != _dying)
+            {
+                _dying = dying;
+                _dyingChangedAt = now;
+            }
+
+            if (dying || !_active)
+            {
+                _fleetTimeToLoss = _cycleFleetTimeToLoss;
+                _fleetLossPoint = _cycleFleetLossPoint;
+            }
+
+            if (dying == _active || now - _dyingChangedAt < EMERGENCY_HOLD_SECONDS)
+            {
+                return;
+            }
+
+            _active = dying;
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "fleetEmergency",
+                FormattableString.Invariant(
+                    $"state={(dying ? "on" : "off")};cause=mainForce;timeToLoss={_fleetTimeToLoss:F1};limit={_hitAndRun.FleetEmergencySeconds:F0};heldSeconds={now - _dyingChangedAt:F1}"));
         }
 
+        /// <param name="stationPressure">The cycle found station pressure: the station answer covers it, no emergency.</param>
         /// <param name="stationPressure">The cycle found station pressure: the station answer covers it, no emergency.</param>
         internal bool TryGet(bool stationPressure, out float timeToLossSeconds, out Vector3 point)
         {
             timeToLossSeconds = _fleetTimeToLoss;
             point = _fleetLossPoint;
-            return !stationPressure && _fleetTimeToLoss < _hitAndRun.FleetEmergencySeconds;
+            return !stationPressure && _active;
         }
     }
 }

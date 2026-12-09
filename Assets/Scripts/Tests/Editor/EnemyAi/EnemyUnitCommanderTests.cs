@@ -3569,21 +3569,75 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void FleetEmergency_OnlyTheMainForceRaisesIt()
         {
-            var watch = new EnemyFleetLossWatch(TestHitAndRunSettings.Create(fleetEmergencySeconds: 60f));
+            EnemyFleetLossWatch watch = CreateFleetLossWatch();
             var zoneGroup = new EnemyShipTaskGroup(2, null, null, null, null);
             zoneGroup.Ships.Add(new FakeShip(Vector3.zero, 1));
 
-            watch.BeginCycle();
-            watch.Note(zoneGroup);
-            watch.FinishCycle();
+            for (float now = 0f; now <= 2f * EnemyFleetLossWatch.EMERGENCY_HOLD_SECONDS; now += 5f)
+            {
+                watch.BeginCycle();
+                watch.Note(zoneGroup);
+                watch.FinishCycle(now);
+            }
+
             Assert.That(watch.TryGet(false, out _, out _), Is.False, "A zone group's loss raises no emergency.");
 
-            watch.BeginCycle();
-            watch.NoteMainForce(10f, Vector3.one);
-            watch.FinishCycle();
+            for (float now = 100f; now <= 100f + EnemyFleetLossWatch.EMERGENCY_HOLD_SECONDS; now += 5f)
+            {
+                watch.BeginCycle();
+                watch.NoteMainForce(10f, Vector3.one);
+                watch.FinishCycle(now);
+            }
+
             Assert.That(watch.TryGet(false, out float timeToLoss, out Vector3 point), Is.True);
             Assert.That(timeToLoss, Is.EqualTo(10f));
             Assert.That(point, Is.EqualTo(Vector3.one));
+        }
+
+        // Plan Step 4b (rule 8): the emergency turns on only after the main force's loss held for the hold time, and off
+        // only after it was clear as long; a shorter flicker changes nothing in either direction.
+        [Test]
+        public void FleetEmergency_SwitchesOnlyAfterTheHold()
+        {
+            const float HOLD = EnemyFleetLossWatch.EMERGENCY_HOLD_SECONDS;
+            EnemyFleetLossWatch watch = CreateFleetLossWatch();
+
+            Cycle(watch, 0f, dying: true);
+            Cycle(watch, HOLD - 1f, dying: true);
+            Assert.That(watch.TryGet(false, out _, out _), Is.False, "Dying shorter than the hold: still off.");
+            Cycle(watch, HOLD - 0.5f, dying: false);
+            Cycle(watch, HOLD + 1f, dying: true);
+            Cycle(watch, 2f * HOLD, dying: true);
+            Assert.That(watch.TryGet(false, out _, out _), Is.False, "The flicker restarted the hold.");
+            Cycle(watch, 2f * HOLD + 1f, dying: true);
+            Assert.That(watch.TryGet(false, out float heldTimeToLoss, out _), Is.True, "Dying for the hold: on.");
+
+            Cycle(watch, 2f * HOLD + 2f, dying: false);
+            Cycle(watch, 3f * HOLD, dying: false);
+            Assert.That(watch.TryGet(false, out float offHoldTimeToLoss, out _), Is.True, "Clear shorter than the hold.");
+            Assert.That(offHoldTimeToLoss, Is.EqualTo(heldTimeToLoss), "Readers keep the dying fleet's time-to-loss.");
+            Cycle(watch, 3f * HOLD + 1f, dying: true);
+            Cycle(watch, 3f * HOLD + 2f, dying: false);
+            Cycle(watch, 4f * HOLD + 1f, dying: false);
+            Assert.That(watch.TryGet(false, out _, out _), Is.True, "The flicker restarted the clear hold.");
+            Cycle(watch, 4f * HOLD + 2f, dying: false);
+            Assert.That(watch.TryGet(false, out _, out _), Is.False, "Clear for the hold: off.");
+            Assert.That(watch.TryGet(true, out _, out _), Is.False, "Station pressure covers it.");
+        }
+
+        private static EnemyFleetLossWatch CreateFleetLossWatch() =>
+            new EnemyFleetLossWatch(TestHitAndRunSettings.Create(fleetEmergencySeconds: 60f),
+                TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard).Get(TestPlayers.Enemy));
+
+        private static void Cycle(EnemyFleetLossWatch watch, float now, bool dying)
+        {
+            watch.BeginCycle();
+            if (dying)
+            {
+                watch.NoteMainForce(10f, Vector3.one);
+            }
+
+            watch.FinishCycle(now);
         }
 
         // W47 HoldBackAndCounter: the zone force waits at the hold-back point while the zone is quiet and goes in when
