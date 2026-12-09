@@ -4,13 +4,14 @@ using UnityEngine;
 namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
-    /// The fleet emergency: the group that dies fastest in a decision cycle sets it, and its reinforcements head for its
-    /// safe point or its ships. A cycle's result counts once the cycle finishes. One per <see cref="EnemyUnitCommander"/>.
+    /// The fleet emergency: the main force dies within the emergency time of the difficulty, and its reinforcements head
+    /// for its safe point or its ships. A cycle's result counts once the cycle finishes. One per
+    /// <see cref="EnemyUnitCommander"/>.
     /// </summary>
     internal sealed class EnemyFleetLossWatch
     {
         private readonly EnemyHitAndRunTuning _hitAndRun;
-        // Shortest time-to-loss among the groups of the last finished cycle, and where its reinforcements gather.
+        // The main force's time-to-loss in the last finished cycle, and where its reinforcements gather.
         private float _fleetTimeToLoss = float.PositiveInfinity;
         private Vector3 _fleetLossPoint;
         private float _cycleFleetTimeToLoss = float.PositiveInfinity;
@@ -20,19 +21,25 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         internal void BeginCycle() => _cycleFleetTimeToLoss = float.PositiveInfinity;
 
-        // The group that dies fastest sets the fleet emergency; its reinforcements head for its safe point or its ships.
+        // Plan Step 4b (D7, user 2026-12-09): only the main force sets the fleet emergency. Zone, capture and other small
+        // groups lose ships without the whole fleet dying (spectator 20261208_144937: emergency on for 26–66 % of
+        // purchases, from any group). Its reinforcements head for its safe point or its ships.
         internal void Note(EnemyShipTaskGroup group)
         {
-            float timeToLoss = group.ContextBuilder.LocalTimeToLossSeconds;
-            if (group.Ships.Count == 0 || timeToLoss >= _cycleFleetTimeToLoss)
+            if (!group.IsMainForce || group.Ships.Count == 0)
             {
                 return;
             }
 
-            _cycleFleetTimeToLoss = timeToLoss;
+            float timeToLoss = group.ContextBuilder.LocalTimeToLossSeconds;
+            if (timeToLoss >= _cycleFleetTimeToLoss)
+            {
+                return;
+            }
+
             if (group.StrikeCycle.SafePoint is Vector3 safePoint)
             {
-                _cycleFleetLossPoint = safePoint;
+                NoteMainForce(timeToLoss, safePoint);
                 return;
             }
             Vector3 center = Vector3.zero;
@@ -41,7 +48,19 @@ namespace EmpireAtWar.Battle.EnemyAi
                 center += ship.WorldPosition;
             }
 
-            _cycleFleetLossPoint = center / group.Ships.Count;
+            NoteMainForce(timeToLoss, center / group.Ships.Count);
+        }
+
+        /// <summary>The main force's time-to-loss this cycle and where its reinforcements gather.</summary>
+        internal void NoteMainForce(float timeToLoss, Vector3 point)
+        {
+            if (timeToLoss >= _cycleFleetTimeToLoss)
+            {
+                return;
+            }
+
+            _cycleFleetTimeToLoss = timeToLoss;
+            _cycleFleetLossPoint = point;
         }
 
         internal void FinishCycle()

@@ -89,7 +89,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         Vector3? ZoneScoutTarget => null;
 
         /// <summary>
-        /// With no station pressure, the hostiles at a fight destroy the ships there within the emergency time of the
+        /// With no station pressure, the hostiles at the main force's fight destroy it within the emergency time of the
         /// difficulty: production buys what arrives at <paramref name="point"/> before
         /// <paramref name="timeToLossSeconds"/>, as for a critical station.
         /// </summary>

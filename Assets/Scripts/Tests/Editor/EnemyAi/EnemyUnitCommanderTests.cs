@@ -3564,6 +3564,28 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(orders.Calls, Is.Empty, "The garrison holds; nobody is re-sent or stopped.");
         }
 
+        // Plan Step 4b (D7): a zone group dying fast raises no fleet emergency; the main force does. The zone group has
+        // no context builder: the watch must not even read its time-to-loss.
+        [Test]
+        public void FleetEmergency_OnlyTheMainForceRaisesIt()
+        {
+            var watch = new EnemyFleetLossWatch(TestHitAndRunSettings.Create(fleetEmergencySeconds: 60f));
+            var zoneGroup = new EnemyShipTaskGroup(2, null, null, null, null);
+            zoneGroup.Ships.Add(new FakeShip(Vector3.zero, 1));
+
+            watch.BeginCycle();
+            watch.Note(zoneGroup);
+            watch.FinishCycle();
+            Assert.That(watch.TryGet(false, out _, out _), Is.False, "A zone group's loss raises no emergency.");
+
+            watch.BeginCycle();
+            watch.NoteMainForce(10f, Vector3.one);
+            watch.FinishCycle();
+            Assert.That(watch.TryGet(false, out float timeToLoss, out Vector3 point), Is.True);
+            Assert.That(timeToLoss, Is.EqualTo(10f));
+            Assert.That(point, Is.EqualTo(Vector3.one));
+        }
+
         // W47 HoldBackAndCounter: the zone force waits at the hold-back point while the zone is quiet and goes in when
         // hostiles come to retake it.
         [Test]
