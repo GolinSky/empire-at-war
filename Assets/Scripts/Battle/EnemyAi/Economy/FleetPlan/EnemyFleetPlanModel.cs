@@ -65,6 +65,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private int _superHeavyRoom;
         /// <summary>The unit status of the last <see cref="Evaluate"/>: live, read by <see cref="IsCheapGradeWaiting"/>.</summary>
         private IFleetUnitStatus _units;
+        /// <summary>The first ship job the last selection passed over for a busy better entry (telemetry).</summary>
+        private bool _hasBusyPassed;
+        private FleetJob _busyPassedJob;
+        private UnitTypeId _busyPassedCheap;
+        private UnitTypeId _busyPassedBetter;
 
         public static int JobCount => _jobs.Length;
 
@@ -196,11 +201,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// last-resort entries aside) among the jobs that still take ships (a better own grade in a job at its fill
         /// limit does not count) is Cheap, and every job it holds one in has a Quality or Standard entry that can be
         /// queued now, fits <paramref name="freeCapacity"/> and costs at most <paramref name="gradeReach"/>
-        /// (<see cref="GetGradeReach"/>): the same rule as the plan's own step-down. The out values name the first such
-        /// job and its better unit. Units the job list does not name are never waiting.
+        /// (<see cref="GetGradeReach"/>), or, with <paramref name="betterGradeWaits"/> (no station pressure), has such an
+        /// entry that is busy right now (<see cref="TryGetBusyBetterEntry"/>): the same rule as the plan's own step-down.
+        /// The out values name the first such job and its better unit. Units the job list does not name are never waiting.
         /// </summary>
-        public bool IsCheapGradeWaiting(UnitTypeId unit, float gradeReach, int freeCapacity, out FleetJob job,
-            out UnitTypeId better)
+        public bool IsCheapGradeWaiting(UnitTypeId unit, float gradeReach, int freeCapacity, bool betterGradeWaits,
+            out FleetJob job, out UnitTypeId better)
         {
             job = default;
             better = default;
@@ -226,9 +232,16 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
 
                 // A job with no better entry in reach keeps the unit buyable. The bank pays nothing here (negative
-                // infinity), so only the better grades can be found, against the reach.
-                if (!TryGetBestEntry(entry.Job, Tier, _units, float.NegativeInfinity, gradeReach, freeCapacity, true,
+                // infinity), so only the better grades can be found, against the reach. Run H: a better entry in reach
+                // that is busy right now holds the Cheap unit too, except under station pressure.
+                UnitTypeId betterUnit;
+                if (TryGetBestEntry(entry.Job, Tier, _units, float.NegativeInfinity, gradeReach, freeCapacity, true,
                         out FleetJobEntry betterEntry))
+                {
+                    betterUnit = betterEntry.Unit;
+                }
+                else if (!betterGradeWaits || !TryGetBusyBetterEntry(entry.Job, _units, float.NegativeInfinity,
+                             gradeReach, out betterUnit))
                 {
                     return false;
                 }
@@ -236,7 +249,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (!waiting)
                 {
                     job = entry.Job;
-                    better = betterEntry.Unit;
+                    better = betterUnit;
                     waiting = true;
                 }
             }
@@ -485,19 +498,21 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// the unit cap rules decide.
         /// </summary>
         /// <param name="jobWeights">Per <see cref="FleetJob"/> index; 1 is neutral.</param>
-        /// <param name="betterGradeWaitsForRoom">
-        /// A ship job does not step down to Cheap in the fitting pass while a better entry in reach only lacks room
-        /// (<see cref="IsBetterGradeWaitingForRoom"/>); false under station pressure, where a pick that only lacks room
-        /// is not waited for.
+        /// <param name="betterGradeWaits">
+        /// A ship job does not step down to Cheap or last resort while a better entry in reach only lacks room (fitting
+        /// pass, <see cref="IsBetterGradeWaitingForRoom"/>) or is busy right now (<see cref="TryGetBusyBetterEntry"/>):
+        /// the job is passed over. False under station pressure, where a better ship that cannot be bought now is not
+        /// waited for.
         /// </param>
         public bool TrySelect(IFleetUnitStatus units, float spendLimit, float gradeReach, int freeCapacity,
             int largestOwnCapacity, IReadOnlyList<float> jobWeights, bool allowShips, bool allowWings,
-            bool betterGradeWaitsForRoom, out FleetPlanPick pick)
+            bool betterGradeWaits, out FleetPlanPick pick)
         {
+            _hasBusyPassed = false;
             return TrySelect(units, spendLimit, gradeReach, freeCapacity, largestOwnCapacity, jobWeights, allowShips,
-                       allowWings, freeCapacity, betterGradeWaitsForRoom, out pick) ||
+                       allowWings, freeCapacity, betterGradeWaits, out pick) ||
                    TrySelect(units, spendLimit, gradeReach, freeCapacity, largestOwnCapacity, jobWeights, allowShips,
-                       allowWings, int.MaxValue, betterGradeWaitsForRoom, out pick);
+                       allowWings, int.MaxValue, betterGradeWaits, out pick);
         }
 
         /// <summary>
@@ -508,18 +523,18 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public bool TrySelectNextWave(IFleetUnitStatus units, float spendLimit, float gradeReach, int freeCapacity,
             int largestOwnCapacity, IReadOnlyList<float> jobWeights, bool allowShips, bool allowWings,
-            bool betterGradeWaitsForRoom, out FleetPlanPick pick)
+            bool betterGradeWaits, out FleetPlanPick pick)
         {
             Wave++;
             bool found = TrySelect(units, spendLimit, gradeReach, freeCapacity, largestOwnCapacity, jobWeights,
-                allowShips, allowWings, betterGradeWaitsForRoom, out pick);
+                allowShips, allowWings, betterGradeWaits, out pick);
             Wave--;
             return found;
         }
 
         private bool TrySelect(IFleetUnitStatus units, float spendLimit, float gradeReach, int freeCapacity,
             int largestOwnCapacity, IReadOnlyList<float> jobWeights, bool allowShips, bool allowWings, int capacityLimit,
-            bool betterGradeWaitsForRoom, out FleetPlanPick pick)
+            bool betterGradeWaits, out FleetPlanPick pick)
         {
             pick = default;
             // Each job's best entry first: the hull factor compares a ship with the dearest ship payable now, so one
@@ -545,9 +560,16 @@ namespace EmpireAtWar.Battle.EnemyAi
                     ? freeCapacity + largestOwnCapacity : capacityLimit;
                 if (need <= 0f ||
                     !TryGetBestEntry(job, Tier, units, spendLimit, gradeReach, limit, true, out FleetJobEntry entry) ||
-                    betterGradeWaitsForRoom && IsBetterGradeWaitingForRoom(job, entry, units, spendLimit, gradeReach,
+                    betterGradeWaits && IsBetterGradeWaitingForRoom(job, entry, units, spendLimit, gradeReach,
                         limit))
                 {
+                    continue;
+                }
+
+                if (betterGradeWaits && !IsBetterThanCheap(job, entry.Grade) &&
+                    TryGetBusyBetterEntry(job, units, spendLimit, gradeReach, out UnitTypeId busy))
+                {
+                    NoteBusyPassed(job, entry.Unit, busy);
                     continue;
                 }
 
@@ -583,6 +605,61 @@ namespace EmpireAtWar.Battle.EnemyAi
                 found = true;
             }
             return found;
+        }
+
+        /// <summary>
+        /// Run H (D3, user 2026-12-09): a Quality or Standard entry of the ship job that is offered (unlocked, below its
+        /// purchase limit, able to land), priced within the larger of <paramref name="spendLimit"/> and
+        /// <paramref name="gradeReach"/>, and busy right now: it cannot be queued (<see cref="IFleetUnitStatus.CanOrder"/>
+        /// false: its build line has a waiting build, its queue limit is reached or every production pipeline is in use).
+        /// While one exists the job's Cheap and last-resort entries are not bought. Battle 20261209_223547: 18 of 21 Cheap
+        /// buys had such a better ship; the extra hulls waited in the reserve (field cap, not production, is the limit).
+        /// </summary>
+        private bool TryGetBusyBetterEntry(FleetJob job, IFleetUnitStatus units, float spendLimit, float gradeReach,
+            out UnitTypeId better)
+        {
+            better = default;
+            float priceLimit = Math.Max(spendLimit, gradeReach);
+            foreach (FleetJobEntry entry in _entries)
+            {
+                if (entry.Job != job || !IsBetterThanCheap(job, entry.Grade) || !units.IsOffered(entry.Unit) ||
+                    units.CanOrder(entry.Unit) || units.GetPrice(entry.Unit) > priceLimit)
+                {
+                    continue;
+                }
+
+                better = entry.Unit;
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Keeps the first job of this selection passed over for a busy better entry, for telemetry.</summary>
+        private void NoteBusyPassed(FleetJob job, UnitTypeId cheap, UnitTypeId better)
+        {
+            if (_hasBusyPassed)
+            {
+                return;
+            }
+
+            _hasBusyPassed = true;
+            _busyPassedJob = job;
+            _busyPassedCheap = cheap;
+            _busyPassedBetter = better;
+        }
+
+        /// <summary>
+        /// After <see cref="TrySelect(IFleetUnitStatus, float, float, int, int, IReadOnlyList{float}, bool, bool, bool, out FleetPlanPick)"/>:
+        /// the first ship job it passed over because a better entry was busy (<c>busyBetterSkipped</c> row): the job,
+        /// the Cheap or last-resort unit not bought and the busy better unit.
+        /// </summary>
+        public bool TryGetBusyPassedJob(out FleetJob job, out UnitTypeId cheap, out UnitTypeId better)
+        {
+            job = _busyPassedJob;
+            cheap = _busyPassedCheap;
+            better = _busyPassedBetter;
+            return _hasBusyPassed;
         }
 
         /// <summary>

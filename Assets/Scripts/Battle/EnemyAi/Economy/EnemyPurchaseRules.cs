@@ -16,6 +16,12 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// </summary>
     internal sealed class EnemyPurchaseRules
     {
+        /// <summary><see cref="GetShipBuyBlock"/> causes, as the telemetry rows name them.</summary>
+        internal const string BLOCK_ROOM = "room";
+        internal const string BLOCK_WAITING_BUILD = "waitingBuild";
+        internal const string BLOCK_QUEUE = "queue";
+        internal const string BLOCK_NONE = "none";
+
         private readonly IEnemyPurchaseProcessor _purchaseProcessor;
         private readonly IEconomyModelObserver _economyModel;
         private readonly IProductionAccess _productionAccess;
@@ -84,10 +90,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             FactionData data = GetData(ship);
             string requestId = ship.ShipType.ToString();
-            return !FitsRemainingCapacity(data) ? "room"
-                : _purchaseProcessor.HasWaitingBuild(requestId) ? "waitingBuild"
-                : !_purchaseProcessor.CanQueue(requestId, PurchaseLimits.GetQueueLimit(data, true)) ? "queue"
-                : "none";
+            return !FitsRemainingCapacity(data) ? BLOCK_ROOM
+                : _purchaseProcessor.HasWaitingBuild(requestId) ? BLOCK_WAITING_BUILD
+                : !_purchaseProcessor.CanQueue(requestId, PurchaseLimits.GetQueueLimit(data, true)) ? BLOCK_QUEUE
+                : BLOCK_NONE;
         }
 
         internal bool IsShipClassAllowed(UnitTypeId shipId) =>

@@ -718,30 +718,117 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(pick.Unit, Is.EqualTo(Pelta));
         }
 
-        // A better entry that cannot be ordered now (locked by level, queue limit) does not hold the Cheap ship back.
-        [TestCase(false, TestName = "Grade_BetterEntryLockedByLevel_TakesTheCheapShip")]
-        [TestCase(true, TestName = "Grade_BetterEntryAtItsQueueLimit_TakesTheCheapShip")]
-        public void Grade_BetterEntryNotOrderable_TakesTheCheapShip(bool busy)
+        // A better entry that is not offered (locked by level, or at its purchase limit) does not hold the Cheap ship
+        // back; neither does a busy one out of reach.
+        [TestCase("locked", TestName = "Grade_BetterEntryLockedByLevel_TakesTheCheapShip")]
+        [TestCase("purchaseLimit", TestName = "Grade_BetterEntryAtItsPurchaseLimit_TakesTheCheapShip")]
+        [TestCase("busyOutOfReach", TestName = "Grade_BusyBetterEntryOutOfReach_TakesTheCheapShip")]
+        public void Grade_BetterEntryNotOffered_TakesTheCheapShip(string block)
         {
             var jobs = new TestFleetJobs { StandardWaitSeconds = 30f }
                 .Add(FleetJob.Line, FleetJobGrade.Standard, Arquitens)
                 .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
                 .Count(FleetBudgetTier.Poor, FleetJob.Line, 1);
             TestFleetUnits units = Units();
-            if (busy)
+            float reach = 1000000f;
+            switch (block)
             {
-                units.Busy(Arquitens);
-            }
-            else
-            {
-                units.Level = 2;
+                case "locked":
+                    units.Level = 2;
+                    break;
+                case "purchaseLimit":
+                    units.Block(Arquitens);
+                    break;
+                default:
+                    units.Busy(Arquitens);
+                    reach = 0f;
+                    break;
             }
 
             var plan = new EnemyFleetPlanModel(jobs);
             plan.Evaluate(0f, 0f, units);
 
-            Assert.That(Select(plan, units, out FleetPlanPick pick, 2000f, reach: 1000000f), Is.True);
+            Assert.That(Select(plan, units, out FleetPlanPick pick, 2000f, reach: reach), Is.True);
             Assert.That(pick.Unit, Is.EqualTo(Pelta));
+            Assert.That(plan.TryGetBusyPassedJob(out _, out _, out _), Is.False);
+        }
+
+        // Run H (D3, user 2026-12-09): a Quality or Standard entry in reach that cannot be queued right now (waiting
+        // build, queue limit, no free pipeline: CanOrder false) holds the Cheap and last-resort entries of its job; the
+        // job is passed over and another job may be picked. Battle 20261209_223547: 18 of 21 Cheap buys had one.
+        [TestCase(FleetJobGrade.Cheap, TestName = "Grade_BetterEntryBusyInReach_PassesTheJobOverForCheap")]
+        [TestCase(FleetJobGrade.LastResort, TestName = "Grade_BetterEntryBusyInReach_PassesTheJobOverForLastResort")]
+        public void Grade_BetterEntryBusyInReach_PassesTheJobOver(FleetJobGrade lowGrade)
+        {
+            var jobs = new TestFleetJobs { StandardWaitSeconds = 30f }
+                .Add(FleetJob.Line, FleetJobGrade.Standard, Arquitens)
+                .Add(FleetJob.Line, lowGrade, Pelta)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1);
+            TestFleetUnits units = Units().Busy(Arquitens);
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(Select(plan, units, out _, 2000f, reach: 1000000f), Is.False, "Nothing else to buy: the plan waits.");
+            Assert.That(plan.TryGetBusyPassedJob(out FleetJob job, out UnitTypeId cheap, out UnitTypeId better), Is.True);
+            Assert.That(job, Is.EqualTo(FleetJob.Line));
+            Assert.That(cheap, Is.EqualTo(Pelta));
+            Assert.That(better, Is.EqualTo(Arquitens));
+        }
+
+        [Test]
+        public void Grade_BetterEntryBusyInReach_AnotherJobIsPicked()
+        {
+            var jobs = new TestFleetJobs { StandardWaitSeconds = 30f }
+                .Add(FleetJob.Line, FleetJobGrade.Standard, Arquitens)
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Add(FleetJob.Screen, FleetJobGrade.Quality, Carrack)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 2)
+                .Count(FleetBudgetTier.Poor, FleetJob.Screen, 1);
+            TestFleetUnits units = Units().Busy(Arquitens);
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(Select(plan, units, out FleetPlanPick pick, 2000f, reach: 1000000f), Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(Carrack));
+        }
+
+        // Under station pressure (betterGradeWaits false) a busy better ship is not waited for: the Cheap ship is bought.
+        [Test]
+        public void Grade_BetterEntryBusyInReach_StationPressure_TakesTheCheapShip()
+        {
+            var jobs = new TestFleetJobs { StandardWaitSeconds = 30f }
+                .Add(FleetJob.Line, FleetJobGrade.Standard, Arquitens)
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1);
+            TestFleetUnits units = Units().Busy(Arquitens);
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(Select(plan, units, out FleetPlanPick pick, 2000f, reach: 1000000f, waitForRoom: false),
+                Is.True);
+            Assert.That(pick.Unit, Is.EqualTo(Pelta));
+        }
+
+        // The fallback and counter path asks the same rule (IsCheapGradeWaiting); station pressure is exempt there too.
+        [TestCase(true, true)]
+        [TestCase(false, false)]
+        public void CheapGradeWaiting_BusyBetterEntryInReach_HoldsTheCheapShip(bool betterGradeWaits, bool expected)
+        {
+            var jobs = new TestFleetJobs { StandardWaitSeconds = 30f }
+                .Add(FleetJob.Line, FleetJobGrade.Standard, Arquitens)
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1);
+            TestFleetUnits units = Units().Busy(Arquitens);
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(plan.IsCheapGradeWaiting(Pelta, 1000000f, ROOM, betterGradeWaits, out FleetJob job,
+                out UnitTypeId better), Is.EqualTo(expected));
+            if (expected)
+            {
+                Assert.That(job, Is.EqualTo(FleetJob.Line));
+                Assert.That(better, Is.EqualTo(Arquitens));
+            }
         }
 
         // Telemetry (fleetPlan betterBlocked): the better entry a Cheap pick was taken instead of is named while it is
@@ -767,7 +854,9 @@ namespace EmpireAtWar.Tests.Editor
             var plan = new EnemyFleetPlanModel(jobs);
             plan.Evaluate(0f, 0f, units);
             float reach = plan.GetGradeReach(MONEY, incomePerSecond, units.Level);
-            Assume.That(Select(plan, units, out FleetPlanPick pick, MONEY, reach: reach), Is.True);
+            // Under station pressure (no waiting for a better grade): only there is a Cheap pick taken beside a busy
+            // better entry in reach (Run H).
+            Assume.That(Select(plan, units, out FleetPlanPick pick, MONEY, reach: reach, waitForRoom: false), Is.True);
             Assume.That(pick.Unit, Is.EqualTo(Pelta));
 
             bool named = plan.TryGetPassedBetterEntry(pick.Job, units, MONEY, reach, out UnitTypeId better);
@@ -804,7 +893,7 @@ namespace EmpireAtWar.Tests.Editor
             var plan = new EnemyFleetPlanModel(jobs);
             plan.Evaluate(0f, 0f, units);
 
-            bool waiting = plan.IsCheapGradeWaiting(Pelta, plan.GetGradeReach(2000f, 100f, units.Level), ROOM,
+            bool waiting = plan.IsCheapGradeWaiting(Pelta, plan.GetGradeReach(2000f, 100f, units.Level), ROOM, true,
                 out FleetJob job, out UnitTypeId better);
 
             Assert.That(waiting, Is.EqualTo(expected));
@@ -814,7 +903,8 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(better, Is.EqualTo(Arquitens));
             }
 
-            Assert.That(plan.IsCheapGradeWaiting(Pelta, plan.GetGradeReach(2000f, 10f, units.Level), ROOM, out _, out _),
+            Assert.That(plan.IsCheapGradeWaiting(Pelta, plan.GetGradeReach(2000f, 10f, units.Level), ROOM, true, out _,
+                    out _),
                 Is.False, "Out of reach the Cheap ship stays buyable.");
         }
 
@@ -836,7 +926,7 @@ namespace EmpireAtWar.Tests.Editor
             plan.Evaluate(0f, 0f, units);
             Assume.That(plan.GetFilled(FleetJob.Support), Is.EqualTo(1));
 
-            bool waiting = plan.IsCheapGradeWaiting(Pelta, plan.GetGradeReach(2000f, 100f, units.Level), ROOM,
+            bool waiting = plan.IsCheapGradeWaiting(Pelta, plan.GetGradeReach(2000f, 100f, units.Level), ROOM, true,
                 out FleetJob job, out UnitTypeId better);
 
             Assert.That(waiting, Is.EqualTo(expected));

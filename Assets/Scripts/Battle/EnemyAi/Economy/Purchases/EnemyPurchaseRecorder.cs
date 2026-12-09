@@ -30,6 +30,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private UnitTypeId _lastCheapSkipped;
         private UnitTypeId _lastCheapBetter;
         private bool _hasCheapSkipRow;
+        private UnitTypeId _lastBusySkipped;
+        private UnitTypeId _lastBusyBetter;
+        private bool _hasBusySkipRow;
 
         internal EnemyPurchaseRecorder(
             IEnemyPurchaseProcessor purchaseProcessor,
@@ -140,6 +143,28 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "cheapGradeSkipped",
                 FormattableString.Invariant(
                     $"job={job};cheap={cheap};better={better};price={price:F0};money={_economyModel.Money:F0};income={incomePerSecond:F1};path={path}"));
+        }
+
+        /// <summary>
+        /// Run H: <paramref name="job"/> was passed over (its Cheap or last-resort <paramref name="cheap"/> not bought)
+        /// because <paramref name="better"/> (Quality or Standard, in reach) is busy right now: <paramref name="cause"/>
+        /// from <see cref="EnemyPurchaseRules.GetShipBuyBlock"/>. One <c>busyBetterSkipped</c> row per change of the
+        /// skipped and the busy unit, not one per tick; <paramref name="path"/> names the choice (plan, fallback).
+        /// </summary>
+        internal void RecordBusyBetterSkipped(string path, FleetJob job, UnitTypeId cheap, UnitTypeId better,
+            string cause)
+        {
+            if (_hasBusySkipRow && _lastBusySkipped.Equals(cheap) && _lastBusyBetter.Equals(better))
+            {
+                return;
+            }
+
+            _hasBusySkipRow = true;
+            _lastBusySkipped = cheap;
+            _lastBusyBetter = better;
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "busyBetterSkipped",
+                FormattableString.Invariant(
+                    $"job={job};cheap={cheap};better={better};cause={cause};money={_economyModel.Money:F0};path={path}"));
         }
 
         /// <summary>

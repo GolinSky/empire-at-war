@@ -233,14 +233,22 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return true;
             }
             _planSaving.Clear();
-            // D3: away from station pressure a Cheap entry that fits does not beat a better one that only lacks room.
-            bool betterGradeWaitsForRoom = !_stationPressure.HasPressure;
+            // D3: away from station pressure a Cheap entry does not beat a better one that only lacks room or, Run H,
+            // is busy right now (waiting build, queue limit, no free pipeline): the job is passed over.
+            bool betterGradeWaits = !_stationPressure.HasPressure;
             bool found = _fleetPlan.TrySelect(_unitStatus, spendLimit, gradeReach, free, _rules.GetLargestOwnCapacity(),
-                _jobWeights, true, allowWings, betterGradeWaitsForRoom, out FleetPlanPick pick);
+                _jobWeights, true, allowWings, betterGradeWaits, out FleetPlanPick pick);
+            if (_fleetPlan.TryGetBusyPassedJob(out FleetJob busyJob, out UnitTypeId busyCheap,
+                    out UnitTypeId busyBetter) && busyBetter.IsShip)
+            {
+                _recorder.RecordBusyBetterSkipped("plan", busyJob, busyCheap, busyBetter,
+                    _rules.GetShipBuyBlock(busyBetter));
+            }
+
             bool ahead = !found && !_stationPressure.HasPressure && money >=
                              PLAN_AHEAD_BILL_SHARE * _fleetPlan.GetBill(_fleetPlan.Tier, _unitStatus) &&
                          _fleetPlan.TrySelectNextWave(_unitStatus, money, gradeReach, free,
-                             _rules.GetLargestOwnCapacity(), _jobWeights, true, allowWings, betterGradeWaitsForRoom,
+                             _rules.GetLargestOwnCapacity(), _jobWeights, true, allowWings, betterGradeWaits,
                              out pick);
             found |= ahead;
             RecordFleetPlan(found, pick, spendLimit, gradeReach, ahead, false);

@@ -1154,7 +1154,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 Assert.That(pressure.IsStationCritical, Is.EqualTo(critical));
                 Assert.That(fleetPlan.IsCheapGradeWaiting(UnitTypeId.Ship(ShipType.Munificent),
-                        fleetPlan.GetGradeReach(money, income.IncomePerSecond, factionModel.CurrentLevel), 1000,
+                        fleetPlan.GetGradeReach(money, income.IncomePerSecond, factionModel.CurrentLevel), 1000, true,
                         out _, out UnitTypeId better), Is.EqualTo(inReach));
                 ShipType[] ships = purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).ToArray();
                 if (expectCheap)
@@ -1165,6 +1165,72 @@ namespace EmpireAtWar.Tests.Editor
                 {
                     Assert.That(better, Is.EqualTo(UnitTypeId.Ship(ShipType.Recusant)));
                     Assert.That(ships, Has.No.Member(ShipType.Munificent), PurchaseIds(purchases));
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // Run H (D3, user 2026-12-09): the Recusant (Standard, in reach and paid) cannot be queued right now: a paid build
+        // of it waits behind the one in production (waitingBuild), or its queue is full or every pipeline is busy
+        // (queue: CanQueue false, one answer of EnemyBuildQueue.CanAdd for both). The plan passes the Line job over: no
+        // Munificent, and nothing is kept (no saved-money floor for a unit that cannot be queued). Under station
+        // pressure the Munificent is bought. Outside the plan (fleet emergency) the fallback holds it the same way.
+        [TestCase("waitingBuild", false, false, TestName = "PlanPick_BetterShipWaitingBuild_BuysNoCheapShip")]
+        [TestCase("queue", false, false, TestName = "PlanPick_BetterShipQueueFull_BuysNoCheapShip")]
+        [TestCase("queue", true, false, TestName = "PlanPick_BetterShipBusy_StationPressure_BuysTheCheapShip")]
+        [TestCase("queue", false, true, TestName = "FallbackPick_BetterShipBusy_FleetEmergency_BuysNoCheapShip")]
+        public void BusyBetterShip_HoldsTheCheapShipOfItsJob(string busy, bool stationPressure, bool fleetEmergency)
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                var limits = new EnemyUnitLimitModel();
+                EnemyFleetPlanModel fleetPlan = GradeReachFleetPlan(definition, factionModel, limits, reinforcementData,
+                    out _);
+                FactionData standard = definition.Ships[ShipType.Recusant];
+                float money = 2f * standard.Price;
+                var pressure = new EnemyStationPressureTracker();
+                if (stationPressure)
+                {
+                    pressure.Update(1, 1000f, 1000f, 0f, visibleThreatId: 7);
+                }
+
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                string recusant = ShipType.Recusant.ToString();
+                if (busy == "waitingBuild")
+                {
+                    purchases.WaitingBuilds.Add(recusant);
+                }
+                else
+                {
+                    purchases.RunningBuilds.Add(recusant);
+                }
+
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, money,
+                    purchases, new StructurePlacementServiceStub(), UniformValueCatalog(definition), out _,
+                    new StateProviderStub { FleetEmergency = fleetEmergency },
+                    fleetPlan: fleetPlan, incomeRate: new IncomeRateStub(), stationPressure: pressure);
+
+                scheduler.Step(TICK_SECONDS);
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(pressure.HasPressure, Is.EqualTo(stationPressure));
+                Assert.That(pressure.IsStationCritical, Is.False);
+                ShipType[] ships = purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).ToArray();
+                if (stationPressure)
+                {
+                    Assert.That(ships.FirstOrDefault(), Is.EqualTo(ShipType.Munificent), PurchaseIds(purchases));
+                }
+                else
+                {
+                    Assert.That(ships, Is.Empty, PurchaseIds(purchases));
+                    Assert.That(factionModel.SavedShipPrice, Is.Zero, "Nothing is saved for a unit that cannot be queued.");
                 }
             }
             finally
@@ -3666,7 +3732,11 @@ namespace EmpireAtWar.Tests.Editor
             /// <summary>Request IDs reported as still in production.</summary>
             public HashSet<string> RunningBuilds { get; } = new HashSet<string>();
 
+            /// <summary>Request IDs with a paid build waiting behind the one in production.</summary>
+            public HashSet<string> WaitingBuilds { get; } = new HashSet<string>();
+
             public bool CanQueue(string requestId, int maxCount) => !RunningBuilds.Contains(requestId);
+            public bool HasWaitingBuild(string requestId) => WaitingBuilds.Contains(requestId);
             public float GetQueueRemainingTime(string requestId) => RunningBuilds.Contains(requestId) ? 1f : 0f;
 
             public void ReserveExternalPipeline(string requestId) { }

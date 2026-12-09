@@ -810,7 +810,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             better = default;
             return unit.IsShip && _fleetPlan.IsCheapGradeWaiting(unit,
                 _fleetPlan.GetGradeReach(_economyModel.Money, _incomeRate.IncomePerSecond, _factionModel.CurrentLevel),
-                _rules.PurchaseCapacityLimit - _unitLimitModel.CurrentUnitCapacity, out job, out better);
+                _rules.PurchaseCapacityLimit - _unitLimitModel.CurrentUnitCapacity, !_stationPressure.HasPressure,
+                out job, out better);
         }
 
         /// <summary><see cref="WaitsForBetterGrade"/> for the choice the old rule would buy; writes its <c>cheapGradeSkipped</c> row.</summary>
@@ -823,6 +824,12 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             _recorder.RecordCheapGradeSkipped("fallback", job, unit, better, _rules.GetData(better).Price,
                 _incomeRate.IncomePerSecond);
+            string block = _rules.GetShipBuyBlock(better);
+            if (block is EnemyPurchaseRules.BLOCK_WAITING_BUILD or EnemyPurchaseRules.BLOCK_QUEUE)
+            {
+                _recorder.RecordBusyBetterSkipped("fallback", job, unit, better, block);
+            }
+
             return true;
         }
     }
