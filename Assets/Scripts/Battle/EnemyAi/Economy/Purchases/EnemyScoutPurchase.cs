@@ -16,6 +16,7 @@ namespace EmpireAtWar.Battle.EnemyAi
     {
         private readonly EnemyPurchaseRules _rules;
         private readonly EnemyWingPicker _wings;
+        private readonly EnemyFleetPlanPicker _plan;
         private readonly IEnemyStructurePlacementService _enemyStructurePlacementService;
         private readonly IEconomyModelObserver _economyModel;
         private readonly IUnitRequestFactory _requestFactory;
@@ -26,6 +27,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal EnemyScoutPurchase(
             EnemyPurchaseRules rules,
             EnemyWingPicker wings,
+            EnemyFleetPlanPicker plan,
             IEnemyStructurePlacementService enemyStructurePlacementService,
             IEconomyModelObserver economyModel,
             IUnitRequestFactory requestFactory,
@@ -35,6 +37,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _rules = rules;
             _wings = wings;
+            _plan = plan;
             _enemyStructurePlacementService = enemyStructurePlacementService;
             _economyModel = economyModel;
             _requestFactory = requestFactory;
@@ -50,7 +53,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _rules.CountReservedSquadrons() > 0 ||
                 !_enemyStructurePlacementService.TryGetScoutTarget(out _) ||
                 !_wings.TrySelectSquadron(shipCount, out KeyValuePair<SquadronType, FactionData> scout, captureWing: true) ||
-                !_rules.IsAffordable(scout.Value))
+                !_rules.IsAffordable(scout.Value) ||
+                !_plan.LeavesSavedMoney("scout", scout.Key.ToString(), scout.Value.Price))
             {
                 return false;
             }

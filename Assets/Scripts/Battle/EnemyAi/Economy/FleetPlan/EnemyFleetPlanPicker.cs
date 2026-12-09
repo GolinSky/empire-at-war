@@ -99,6 +99,34 @@ namespace EmpireAtWar.Battle.EnemyAi
             ? _rules.GetData(kept.Unit).Price : 0f;
 
         /// <summary>
+        /// Plan Step 4 (D4, user 2026-12-09): the money saved for the kept pick is a floor. A purchase beside the plan
+        /// (any unit, platform, research or station other than the kept pick itself) is allowed only when the money left
+        /// after it still pays the kept pick, except while the station is critical or the fleet is below its minimum.
+        /// A held purchase writes a <c>savedMoneyHeld</c> row (one per change of its path's item or kept pick).
+        /// Battle 20261208_162443: an Empire AI saving for an Executor spent 37,500 on other ships meanwhile.
+        /// </summary>
+        /// <param name="path">The spender, as the telemetry row names it (fallback, platform, scout, ...).</param>
+        /// <param name="item">What the spender would buy: unit, platform, research or request id.</param>
+        internal bool LeavesSavedMoney(string path, string item, float price)
+        {
+            if (!_planSaving.TryGet(BattleClock.CurrentElapsed, out FleetPlanPick kept) ||
+                item == kept.Unit.ToString() || _stationPressure.IsStationCritical ||
+                _decisionModel.NeedsMinimumFleet(_rules.CountReservedShips()))
+            {
+                return true;
+            }
+
+            float savedPrice = _rules.GetData(kept.Unit).Price;
+            if (_economyModel.Money - price >= savedPrice)
+            {
+                return true;
+            }
+
+            _recorder.RecordSavedMoneyHeld(path, item, price, savedPrice, kept.Unit);
+            return false;
+        }
+
+        /// <summary>
         /// Why this tick does not use the fleet plan; <see cref="PLAN_ON"/> when it does. The plan buys from its level
         /// while a job of its template can be ordered. A critical station, missing capture wings and a fleet that dies
         /// fast (<c>emergency</c>) keep their own paths (what arrives in time); below the plan level (<c>level1</c>) the

@@ -2829,6 +2829,319 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        /// <summary>Plan Step 4 fixtures: the bank below the kept Recusant, above the Munificent.</summary>
+        private const int SAVED_MONEY_BANK = 3000;
+        private const int SAVED_MONEY_KEPT_PRICE = 8000;
+
+        // Plan Step 4 (D4): money saved for the kept plan pick is a floor. Missing capture wings take the plan off while
+        // the Recusant stays kept: a capture wing waits until the money left after it still pays the Recusant.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SavedMoney_CaptureWingBesideTheKeptPick_WaitsBelowTheFloor(bool aboveFloor)
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                var limits = new EnemyUnitLimitModel();
+                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits, reinforcementData,
+                    3, SAVED_MONEY_KEPT_PRICE, out IncomeRateStub income);
+                var economy = new EconomyModelStub(SAVED_MONEY_BANK);
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 0f,
+                    purchases, new StructurePlacementServiceStub(), JobLimitCatalog(definition), out _,
+                    fleetPlan: fleetPlan, incomeRate: income, economyModel: economy);
+                scheduler.Step(TICK_SECONDS);
+                Assert.That(factionModel.SavedShipPrice, Is.EqualTo((float)SAVED_MONEY_KEPT_PRICE),
+                    "The plan keeps the Recusant.");
+
+                ReleaseCaptureWings(factionModel, limits);
+                int dearestWing = factionModel.SquadronFactionData.Values.Max(wing => wing.Price);
+                Assume.That(factionModel.SquadronFactionData.Values.Min(wing => wing.Price),
+                    Is.LessThanOrEqualTo(SAVED_MONEY_BANK), "The bank pays a capture wing.");
+                economy.Money = aboveFloor ? SAVED_MONEY_KEPT_PRICE + dearestWing : SAVED_MONEY_BANK;
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(purchases.Purchases.OfType<SquadronUnitRequest>().Any(), Is.EqualTo(aboveFloor),
+                    PurchaseIds(purchases));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // Plan Step 4: a fleet emergency takes the plan off while the Recusant stays kept: the fallback Munificent, which
+        // the bank pays, waits because the money left would not pay the Recusant.
+        [Test]
+        public void SavedMoney_FleetEmergencyFallbackShip_WaitsBelowTheFloor()
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                var limits = new EnemyUnitLimitModel();
+                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits, reinforcementData,
+                    3, SAVED_MONEY_KEPT_PRICE, out IncomeRateStub income);
+                var stateProvider = new StateProviderStub();
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData,
+                    SAVED_MONEY_BANK, purchases, new StructurePlacementServiceStub(), JobLimitCatalog(definition), out _,
+                    stateProvider, fleetPlan: fleetPlan, incomeRate: income);
+                scheduler.Step(TICK_SECONDS);
+                stateProvider.FleetEmergency = true;
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>(), Is.Empty, PurchaseIds(purchases));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // Plan Step 4 exceptions: a fleet below its minimum and a critical station buy beside the kept pick from any
+        // money (here the bank, below the floor).
+        [TestCase(false, TestName = "SavedMoney_BelowTheMinimumFleet_BuysTheCaptureWing")]
+        [TestCase(true, TestName = "SavedMoney_CriticalStation_BuysTheDefender")]
+        public void SavedMoney_Exceptions_BuyBesideTheKeptPick(bool critical)
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                var limits = new EnemyUnitLimitModel();
+                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits, reinforcementData,
+                    critical ? 3 : 0, SAVED_MONEY_KEPT_PRICE, out IncomeRateStub income);
+                var pressure = new EnemyStationPressureTracker();
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData,
+                    SAVED_MONEY_BANK, purchases, new StructurePlacementServiceStub(), JobLimitCatalog(definition), out _,
+                    fleetPlan: fleetPlan, incomeRate: income, stationPressure: pressure);
+                scheduler.Step(TICK_SECONDS);
+                Assert.That(factionModel.SavedShipPrice, Is.EqualTo((float)SAVED_MONEY_KEPT_PRICE),
+                    "The plan keeps the Recusant.");
+
+                if (critical)
+                {
+                    // Nothing arrives before the loss: the quicker Munificent goes as the late defender.
+                    SetBackingField(definition.Ships[ShipType.Munificent], nameof(FactionData.BuildTime), 500);
+                    SetBackingField(definition.Ships[ShipType.Recusant], nameof(FactionData.BuildTime), 1000);
+                    pressure.Update(1, 1000f, 1000f, 0f);
+                    pressure.Update(1, 499f, 1000f, 1f);
+                    pressure.Update(1, 490f, 1000f, 4f);
+                }
+                else
+                {
+                    ReleaseCaptureWings(factionModel, limits);
+                }
+
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(pressure.IsStationCritical, Is.EqualTo(critical));
+                if (critical)
+                {
+                    Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key),
+                        Has.Member(ShipType.Munificent), PurchaseIds(purchases));
+                }
+                else
+                {
+                    Assert.That(purchases.Purchases.OfType<SquadronUnitRequest>().Any(), Is.True, PurchaseIds(purchases));
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // Plan Step 4: the floor never holds the kept pick itself; once the money pays it, the plan buys it.
+        [Test]
+        public void SavedMoney_TheKeptPickIsBoughtOnceTheMoneyPaysIt()
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                var limits = new EnemyUnitLimitModel();
+                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits, reinforcementData,
+                    3, SAVED_MONEY_KEPT_PRICE, out IncomeRateStub income);
+                var economy = new EconomyModelStub(SAVED_MONEY_BANK);
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 0f,
+                    purchases, new StructurePlacementServiceStub(), JobLimitCatalog(definition), out _,
+                    fleetPlan: fleetPlan, incomeRate: income, economyModel: economy);
+                scheduler.Step(TICK_SECONDS);
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>(), Is.Empty, PurchaseIds(purchases));
+
+                economy.Money = SAVED_MONEY_KEPT_PRICE;
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).FirstOrDefault(),
+                    Is.EqualTo(ShipType.Recusant), PurchaseIds(purchases));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // Plan Step 4: the second station waits while its price would leave less than the kept pick; with money for both
+        // it is bought as before (the plan pick is then paid, so nothing is kept).
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SavedMoney_SecondStationBesideTheKeptPick_WaitsBelowTheFloor(bool aboveFloor)
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                int stationPrice = factionModel.SecondStationData.Price;
+                int keptPrice = 2 * stationPrice;
+                var limits = new EnemyUnitLimitModel();
+                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits, reinforcementData,
+                    3, keptPrice, out IncomeRateStub income);
+                factionModel.AdditionalStationsBuilt = 0;
+                Assume.That(factionModel.HasSecondStationLevel, "Level 5 unlocks the second station.");
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                var placement = new CountingPlacement { HasDefensePosition = false, HasSecondStationPosition = true };
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData,
+                    aboveFloor ? stationPrice + keptPrice : stationPrice + 1f, purchases, placement,
+                    JobLimitCatalog(definition), out _, fleetPlan: fleetPlan, incomeRate: income);
+
+                scheduler.Step(TICK_SECONDS);
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(purchases.Purchases.OfType<SecondStationUnitRequest>().Any(), Is.EqualTo(aboveFloor),
+                    PurchaseIds(purchases));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // Plan Step 4, no starvation: a kept pick renewed on every tick never holds a missing miner, a due station level
+        // or the first platform; each is bought from a bank below the kept pick's price, as before the floor.
+        [TestCase("miner")]
+        [TestCase("level")]
+        [TestCase("firstPlatform")]
+        public void SavedMoney_KeptPickRenewedEveryTick_StillBuysMinersLevelsAndFirstPlatforms(string purchase)
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                factionModel.CurrentLevel = 4;
+                float bank = purchase switch
+                {
+                    "miner" => factionModel.MiningFactions.First().Value.Price,
+                    "level" => factionModel.GetCurrentLevelFactionData().Price,
+                    _ => factionModel.DefendPlatforms.Values.Max(platform => platform.Price)
+                };
+                int keptPrice = 2 * (int)bank + SAVED_MONEY_KEPT_PRICE;
+                var limits = new EnemyUnitLimitModel();
+                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits, reinforcementData,
+                    3, keptPrice, out IncomeRateStub income, missingMiners: purchase == "miner" ? 1 : 0,
+                    ownsPlatform: purchase != "firstPlatform");
+                if (purchase == "level")
+                {
+                    factionModel.CurrentLevel = 4;
+                    for (int i = 0; i < factionModel.CurrentLevel; i++)
+                    {
+                        limits.RecordShipOrder();
+                    }
+                }
+
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = purchase != "level" };
+                var placement = new OpenDefensePlacement();
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, bank,
+                    purchases, placement, JobLimitCatalog(definition), out _, fleetPlan: fleetPlan, incomeRate: income);
+
+                for (int tick = 0; tick < 3; tick++)
+                {
+                    scheduler.Step(TICK_SECONDS);
+                }
+
+                Assert.That(factionModel.SavedShipPrice, Is.EqualTo((float)keptPrice), "The Recusant stays kept.");
+                bool bought = purchase switch
+                {
+                    "miner" => purchases.Purchases.OfType<MiningFacilityUnitRequest>().Any(),
+                    "level" => purchases.Purchases.OfType<LevelUnitRequest>().Any(),
+                    _ => purchases.Purchases.OfType<DefendPlatformUnitRequest>().Any() && placement.LastFirstOnly
+                };
+                Assert.That(bought, Is.True, PurchaseIds(purchases));
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>(), Is.Empty, PurchaseIds(purchases));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        /// <summary>
+        /// Plan Step 4 fixture, level 5: one Line job whose only entry is the Recusant (Standard) at
+        /// <paramref name="keptPrice"/>; the Munificent (2,000) has no job, so it is the fallback ship. Both from level 4,
+        /// same build time and capacity. Income lifts the wave budget by the Recusant's price, so a bank below it keeps
+        /// the pick. Owns <paramref name="ownShips"/> Munificents, capture wings, a second station and, unless told, every
+        /// miner and a platform.
+        /// </summary>
+        private static EnemyFleetPlanModel SavedMoneyFleetPlan(FactionDefinition definition,
+            EnemyFactionModel factionModel, EnemyUnitLimitModel limits, ReinforcementData reinforcementData,
+            int ownShips, int keptPrice, out IncomeRateStub income, int missingMiners = 0, bool ownsPlatform = true)
+        {
+            FactionData fallback = definition.Ships[ShipType.Munificent];
+            FactionData kept = definition.Ships[ShipType.Recusant];
+            foreach (FactionData ship in new[] { fallback, kept })
+            {
+                SetBackingField(ship, nameof(FactionData.AvailableLevel), 4);
+                SetBackingField(ship, nameof(FactionData.BuildTime), 1);
+                SetBackingField(ship, nameof(FactionData.UnitCapacity), fallback.UnitCapacity);
+                SetBackingField(ship, nameof(FactionData.MaxCount), 20);
+            }
+
+            SetBackingField(fallback, nameof(FactionData.Price), 2000);
+            SetBackingField(kept, nameof(FactionData.Price), keptPrice);
+            SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
+            factionModel.CurrentLevel = 5;
+            factionModel.AdditionalStationsBuilt = 1;
+            ReserveEconomicFloor(factionModel, limits,
+                factionModel.MiningFactions.First().Value.MaxCount - missingMiners);
+            if (ownsPlatform)
+            {
+                ReserveDefensePlatform(factionModel, limits);
+            }
+
+            ReserveCaptureWings(factionModel, limits);
+            AdoptShips(limits, ShipType.Munificent, fallback, ownShips);
+            var jobs = new TestFleetJobs { WaveSeconds = 100f }
+                .Add(FleetJob.Line, FleetJobGrade.Standard, UnitTypeId.Ship(ShipType.Recusant))
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 2);
+            income = new IncomeRateStub { IncomePerSecond = keptPrice / jobs.WaveSeconds };
+            return new EnemyFleetPlanModel(jobs);
+        }
+
+        private static void ReleaseCaptureWings(EnemyFactionModel model, EnemyUnitLimitModel limits)
+        {
+            var wing = model.SquadronFactionData.First();
+            for (int i = 0; i < 3; i++)
+            {
+                limits.Release(UnitLimitKey.For<SquadronUnitRequest>(wing.Key.ToString()), wing.Value.UnitCapacity);
+            }
+        }
+
         /// <summary>Builds and starts a strategy; each <c>scheduler.Step(TICK_SECONDS)</c> runs one evaluation.</summary>
         private static EnemyAiScheduler StartStrategy(FactionDefinition definition, EnemyFactionModel factionModel,
             EnemyUnitLimitModel limits, ReinforcementData reinforcementData, float money,
@@ -2836,7 +3149,8 @@ namespace EmpireAtWar.Tests.Editor
             UnitCombatProfileCatalog catalog, out EnemyProductionStrategy strategy,
             StateProviderStub stateProvider = null, IEnemySquadronCommander squadrons = null,
             EnemyFleetPlanModel fleetPlan = null, IncomeRateStub incomeRate = null,
-            SecondStationLevelModel secondStation = null, EnemyStationPressureTracker stationPressure = null)
+            SecondStationLevelModel secondStation = null, EnemyStationPressureTracker stationPressure = null,
+            EconomyModelStub economyModel = null)
         {
             var entities = new EntityLocator();
             var scheduler = new EnemyAiScheduler(new ReplayNotifier<BattleState>(BattleState.Running));
@@ -2846,7 +3160,7 @@ namespace EmpireAtWar.Tests.Editor
                 research: CreateCompletedResearch(definition),
                 purchaseProcessor: purchases,
                 requestFactory: new UnitRequestFactory(),
-                economyModel: new EconomyModelStub(money),
+                economyModel: economyModel ?? new EconomyModelStub(money),
                 stateProvider: stateProvider ?? new StateProviderStub(),
                 decisionModel: new EnemyProductionDecisionModel(),
                 unitLimitModel: limits,
@@ -3016,7 +3330,7 @@ namespace EmpireAtWar.Tests.Editor
                 remove { }
             }
 
-            public float Money { get; }
+            public float Money { get; set; }
 
             public EconomyModelStub(float money)
             {

@@ -14,6 +14,7 @@ namespace EmpireAtWar.Battle.EnemyAi
     internal sealed class EnemyAllySiegePlatformPurchase : IEnemyPurchaseStep
     {
         private readonly EnemyStructurePicker _structures;
+        private readonly EnemyFleetPlanPicker _plan;
         private readonly IEconomyModelObserver _economyModel;
         private readonly EnemyStationPressureTracker _stationPressure;
         private readonly IUnitRequestFactory _requestFactory;
@@ -23,6 +24,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         internal EnemyAllySiegePlatformPurchase(
             EnemyStructurePicker structures,
+            EnemyFleetPlanPicker plan,
             IEconomyModelObserver economyModel,
             EnemyStationPressureTracker stationPressure,
             IUnitRequestFactory requestFactory,
@@ -31,6 +33,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             PlayerSlot owner)
         {
             _structures = structures;
+            _plan = plan;
             _economyModel = economyModel;
             _stationPressure = stationPressure;
             _requestFactory = requestFactory;
@@ -50,8 +53,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return false;
             }
 
+            // Plan Step 4: platforms for an allied station leave the money of a kept plan pick; the own besieged station
+            // keeps its any-money rule above.
             if (!_structures.TrySelectAllySiegePlatform(_stationPressure.HasPressure,
-                    out KeyValuePair<DefendPlatformType, FactionData> choice))
+                    out KeyValuePair<DefendPlatformType, FactionData> choice) ||
+                !_stationPressure.HasPressure &&
+                !_plan.LeavesSavedMoney("allySiegePlatform", choice.Key.ToString(), choice.Value.Price))
             {
                 return false;
             }

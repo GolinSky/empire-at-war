@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Flow;
@@ -18,6 +19,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly IEnemyAiStateProvider _stateProvider;
         private readonly EnemyStationPressureTracker _stationPressure;
         private readonly PlayerSlot _owner;
+        /// <summary>Per held path, the item and kept pick of its last <c>savedMoneyHeld</c> row.</summary>
+        private readonly Dictionary<string, (string Item, UnitTypeId Kept)> _savedMoneyHeldRows =
+            new Dictionary<string, (string Item, UnitTypeId Kept)>();
 
         private string _savingUnit = "";
         private float _savingSince = -1f;
@@ -136,6 +140,25 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "cheapGradeSkipped",
                 FormattableString.Invariant(
                     $"job={job};cheap={cheap};better={better};price={price:F0};money={_economyModel.Money:F0};income={incomePerSecond:F1};path={path}"));
+        }
+
+        /// <summary>
+        /// Plan Step 4: a purchase on <paramref name="path"/> is held because the money left would not pay the kept fleet
+        /// plan pick (<see cref="EnemyFleetPlanPicker.LeavesSavedMoney"/>). One <c>savedMoneyHeld</c> row per change of
+        /// the path's item or kept pick, not one per tick.
+        /// </summary>
+        internal void RecordSavedMoneyHeld(string path, string item, float price, float savedPrice, UnitTypeId kept)
+        {
+            if (_savedMoneyHeldRows.TryGetValue(path, out (string Item, UnitTypeId Kept) last) && last.Item == item &&
+                last.Kept.Equals(kept))
+            {
+                return;
+            }
+
+            _savedMoneyHeldRows[path] = (item, kept);
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "savedMoneyHeld",
+                FormattableString.Invariant(
+                    $"path={path};unit={item};price={price:F0};money={_economyModel.Money:F0};saved={savedPrice:F0};kept={kept}"));
         }
 
         /// <summary>The station is about to fall and no combat unit can be bought.</summary>

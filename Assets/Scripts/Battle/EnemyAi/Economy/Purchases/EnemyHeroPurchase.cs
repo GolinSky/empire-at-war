@@ -8,7 +8,9 @@ namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Hero wings (G8) and hero ships (D7), bought outside the wing cap and the fleet plan once the minimum fleet stands;
-    /// the wing first. Not while the station is critical or a priority build waits.
+    /// the wing first. Not while the station is critical or a priority build waits. A hero waits while the fleet plan
+    /// saves for a ship (<see cref="EnemyFleetPlanPicker.LeavesSavedMoney"/>; battle 20261206_193905: Vader took the
+    /// Victory II savings). The kept pick is the last tick's: heroes run before this tick's plan pick.
     /// </summary>
     internal sealed class EnemyHeroPurchase : IEnemyPurchaseStep
     {
@@ -50,13 +52,6 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool TryBuy(int shipCount, bool capacityBlocked) => TryBuyHeroWing(shipCount) || TryBuyHeroShip(shipCount);
 
         /// <summary>
-        /// A hero waits while the fleet plan saves for a ship: it is bought only when the money left still pays for that
-        /// ship (battle 20261206_193905: Vader took the Victory II savings). The kept pick is the last tick's: heroes
-        /// run before this tick's plan pick.
-        /// </summary>
-        private bool LeavesPlanSaving(float heroPrice) => _economyModel.Money - heroPrice >= _plan.SavedPickPrice;
-
-        /// <summary>
         /// G8 (2026-11-30): every available hero wing is bought once the money pays for it and rebought after its loss,
         /// outside the wing cap and the strikecraft-specialist skip of counter picks (heroes were never bought). Not
         /// before the minimum fleet and not while the station is critical or a priority build waits.
@@ -70,7 +65,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             if (!_wings.TrySelectHeroWing(out KeyValuePair<SquadronType, FactionData> option) ||
-                !LeavesPlanSaving(option.Value.Price))
+                !_plan.LeavesSavedMoney("hero", option.Key.ToString(), option.Value.Price))
             {
                 return false;
             }
@@ -96,7 +91,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             if (!_ships.TrySelectHeroShip(out KeyValuePair<ShipType, FactionData> option) ||
-                !LeavesPlanSaving(option.Value.Price))
+                !_plan.LeavesSavedMoney("hero", option.Key.ToString(), option.Value.Price))
             {
                 return false;
             }

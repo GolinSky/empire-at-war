@@ -13,6 +13,7 @@ namespace EmpireAtWar.Battle.EnemyAi
     internal sealed class EnemyParallelInterceptorPurchase
     {
         private readonly EnemyWingPicker _wings;
+        private readonly EnemyFleetPlanPicker _plan;
         private readonly IEconomyModelObserver _economyModel;
         private readonly EnemyStationPressureTracker _stationPressure;
         private readonly IUnitRequestFactory _requestFactory;
@@ -22,6 +23,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         internal EnemyParallelInterceptorPurchase(
             EnemyWingPicker wings,
+            EnemyFleetPlanPicker plan,
             IEconomyModelObserver economyModel,
             EnemyStationPressureTracker stationPressure,
             IUnitRequestFactory requestFactory,
@@ -30,6 +32,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             PlayerSlot owner)
         {
             _wings = wings;
+            _plan = plan;
             _economyModel = economyModel;
             _stationPressure = stationPressure;
             _requestFactory = requestFactory;
@@ -45,7 +48,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 !_wings.HasSquadronRoom(shipCount) ||
                 !_wings.TrySelectCheapestWing(ShipClass.Interceptor, out KeyValuePair<SquadronType, FactionData> interceptor) ||
                 _purchaseProcessor.GetQueueRemainingTime(interceptor.Key.ToString()) > 0f ||
-                _economyModel.Money - mandatoryCosts < interceptor.Value.Price)
+                _economyModel.Money - mandatoryCosts < interceptor.Value.Price ||
+                !_plan.LeavesSavedMoney("interceptor", interceptor.Key.ToString(), interceptor.Value.Price))
             {
                 return;
             }

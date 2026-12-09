@@ -7,12 +7,14 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// <summary>
     /// The second station and its upgrades. The station is bought from level 2, once its price is paid and no mandatory
     /// satellite or mine waits; a missing placement point is retried every <see cref="STATION_PLACEMENT_RETRY_SECONDS"/>.
+    /// Both leave the money of a kept fleet plan pick (<see cref="EnemyFleetPlanPicker.LeavesSavedMoney"/>).
     /// </summary>
     internal sealed class EnemySecondStationPurchase
     {
         private const float STATION_PLACEMENT_RETRY_SECONDS = 10f;
 
         private readonly EnemyPurchaseRules _rules;
+        private readonly EnemyFleetPlanPicker _plan;
         private readonly EnemyFactionModel _factionModel;
         private readonly SecondStationLevelModel _secondStation;
         private readonly IProductionAccess _productionAccess;
@@ -28,6 +30,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         internal EnemySecondStationPurchase(
             EnemyPurchaseRules rules,
+            EnemyFleetPlanPicker plan,
             EnemyFactionModel factionModel,
             SecondStationLevelModel secondStation,
             IProductionAccess productionAccess,
@@ -40,6 +43,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             PlayerSlot owner)
         {
             _rules = rules;
+            _plan = plan;
             _factionModel = factionModel;
             _secondStation = secondStation;
             _productionAccess = productionAccess;
@@ -65,7 +69,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             FactionData data = _factionModel.SecondStationData;
             if (_economyModel.Money < data.Price ||
-                !_rules.CanReserve<SecondStationUnitRequest>(SecondStationUnitRequest.REQUEST_ID, data))
+                !_rules.CanReserve<SecondStationUnitRequest>(SecondStationUnitRequest.REQUEST_ID, data) ||
+                !_plan.LeavesSavedMoney("secondStation", SecondStationUnitRequest.REQUEST_ID, data.Price))
             {
                 return false;
             }
@@ -87,7 +92,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal bool TryBuyLevel(FactionData data, bool critical)
         {
             UnitRequest request = _requestFactory.ConstructSecondStationLevelRequest(data, _secondStation.CurrentLevel);
-            if (!_purchaseProcessor.CanQueue(request.Id, data.MaxCount))
+            if (!_purchaseProcessor.CanQueue(request.Id, data.MaxCount) ||
+                !_plan.LeavesSavedMoney("secondStationLevel", request.Id, data.Price))
             {
                 return false;
             }

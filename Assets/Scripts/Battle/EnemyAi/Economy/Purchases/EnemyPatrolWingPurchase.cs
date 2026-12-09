@@ -16,6 +16,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private readonly EnemyPurchaseRules _rules;
         private readonly EnemyWingPicker _wings;
+        private readonly EnemyFleetPlanPicker _plan;
         private readonly IEnemySquadronCommander _squadrons;
         private readonly EnemyStationPressureTracker _stationPressure;
         private readonly IUnitRequestFactory _requestFactory;
@@ -28,6 +29,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal EnemyPatrolWingPurchase(
             EnemyPurchaseRules rules,
             EnemyWingPicker wings,
+            EnemyFleetPlanPicker plan,
             IEnemySquadronCommander squadrons,
             EnemyStationPressureTracker stationPressure,
             IUnitRequestFactory requestFactory,
@@ -37,6 +39,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             _rules = rules;
             _wings = wings;
+            _plan = plan;
             _squadrons = squadrons;
             _stationPressure = stationPressure;
             _requestFactory = requestFactory;
@@ -54,7 +57,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             if (!_wings.TrySelectPatrolWing(out KeyValuePair<SquadronType, FactionData> cheapest) ||
-                !_rules.IsAffordable(cheapest.Value))
+                !_rules.IsAffordable(cheapest.Value) ||
+                !_plan.LeavesSavedMoney("patrolWing", cheapest.Key.ToString(), cheapest.Value.Price))
             {
                 return false;
             }

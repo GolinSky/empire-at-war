@@ -149,21 +149,21 @@ namespace EmpireAtWar.Battle.EnemyAi
                 stationPressure, fleetPlan, incomeRate, _recorder);
             _earlyPurchases = new IEnemyPurchaseStep[]
             {
-                new EnemyPatrolWingPurchase(_rules, _wings, squadrons, stationPressure, requestFactory, purchaseProcessor,
-                    _recorder, owner),
+                new EnemyPatrolWingPurchase(_rules, _wings, _plan, squadrons, stationPressure, requestFactory,
+                    purchaseProcessor, _recorder, owner),
                 new EnemyHeroPurchase(_wings, _ships, _plan, decisionModel, economyModel, stationPressure, requestFactory,
                     purchaseProcessor, _recorder, owner),
-                new EnemyAllySiegePlatformPurchase(_structures, economyModel, stationPressure, requestFactory,
+                new EnemyAllySiegePlatformPurchase(_structures, _plan, economyModel, stationPressure, requestFactory,
                     purchaseProcessor, _recorder, owner)
             };
-            _scout = new EnemyScoutPurchase(_rules, _wings, enemyStructurePlacementService, economyModel, requestFactory,
-                purchaseProcessor, _recorder, owner);
-            _secondStationPurchase = new EnemySecondStationPurchase(_rules, factionModel, secondStation, productionAccess,
-                enemyStructurePlacementService, economyModel, stateProvider, stationPressure, requestFactory,
-                purchaseProcessor, owner);
+            _scout = new EnemyScoutPurchase(_rules, _wings, _plan, enemyStructurePlacementService, economyModel,
+                requestFactory, purchaseProcessor, _recorder, owner);
+            _secondStationPurchase = new EnemySecondStationPurchase(_rules, _plan, factionModel, secondStation,
+                productionAccess, enemyStructurePlacementService, economyModel, stateProvider, stationPressure,
+                requestFactory, purchaseProcessor, owner);
             _surplus = new EnemySurplusPurchase(_rules, _ships, _wings, _plan, factionModel, economyModel, stationPressure,
                 requestFactory, purchaseProcessor, _recorder, owner);
-            _parallelInterceptor = new EnemyParallelInterceptorPurchase(_wings, economyModel, stationPressure,
+            _parallelInterceptor = new EnemyParallelInterceptorPurchase(_wings, _plan, economyModel, stationPressure,
                 requestFactory, purchaseProcessor, _recorder, owner);
         }
 
@@ -326,6 +326,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool canBuildShip = hasShipOption && _rules.IsAffordable(shipChoice) && _rules.FitsRemainingCapacity(shipChoice);
             // A fleet at the unit limit cannot spend on ships, so held zones take further platforms.
             bool shipBlockedByCapacity = hasShipOption && _rules.IsAffordable(shipChoice) && !canBuildShip;
+            UnitTypeId combatChoice = hasPick ? pickId : hasShip
+                ? UnitTypeId.Ship(ship.Key) : UnitTypeId.Squadron(squadron.Key);
+            // Plan Step 4: a combat unit beside the plan (counter, fitting, fallback ship or wing) leaves the money of a
+            // kept plan pick. Held, it is not offered to the category choice this tick; no saving or capacity row.
+            bool shipHeldBySaving = canBuildShip && !pickedByPlan && !_plan.LeavesSavedMoney(
+                GetPurchasePath(EnemyProductionCategory.Ship, false, false, buysFittingShip, hasPick, critical),
+                combatChoice.ToString(), shipChoice.Price);
             // A paid fleet-plan battlecruiser or dreadnought short only of room asks the controller to free it from the
             // waiting reserve (spectator 2026-12-06 00:28: Resurgent saved for 946 checks at 240/240 capacity with 1M
             // banked). Smaller picks never refund: at 00:43 every Victory pick swapped waiting ships for new ones.
@@ -358,10 +365,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                                         _economyModel.Money >= shipChoice.Price + defense.Value.Price;
             bool firstPlatformsOnly = shipsCompeteForMoney &&
                                       (_decisionModel.NeedsMinimumFleet(shipCount) || !fundsShipAndPlatform);
+            // Plan Step 4: platforms past the first ones leave the money of a kept plan pick. The first platforms keep
+            // their own rule above (they are placed while the fleet saves); with the plan pick as the ship choice the
+            // fundsShipAndPlatform rule already equals this floor.
             bool canBuildDefense = CanBuildDefense(hasDefenseSelection, defense, shipBlockedByCapacity,
-                platformsBlockedByPressure, firstPlatformsOnly);
-            UnitTypeId combatChoice = hasPick ? pickId : hasShip
-                ? UnitTypeId.Ship(ship.Key) : UnitTypeId.Squadron(squadron.Key);
+                    platformsBlockedByPressure, firstPlatformsOnly) &&
+                (firstPlatformsOnly || _plan.LeavesSavedMoney("platform", defense.Key.ToString(), defense.Value.Price));
             if (_stationPressure.IsStationCritical && !hasShipOption)
             {
                 _recorder.RecordCriticalWait();
@@ -434,6 +443,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                 canResearchCombat = false;
             }
 
+            // Plan Step 4: combat research also leaves the money of a kept plan pick, under the exemptions above
+            // (orbital weapons for a station assault; P6 at the unit cap).
+            if (canResearchCombat && !orbitalForAssault && !shipBlockedByCapacity &&
+                !_plan.LeavesSavedMoney("combatResearch", combatResearch.ToString(), combatTier.FactionData.Price))
+            {
+                canResearchCombat = false;
+            }
+
             int miningFacilityTarget = _structures.GetMiningFacilityTarget();
             UpdateAssaultSurplus(levelData, incomeTier);
             bool secondStationLevelDue = _structures.IsSecondStationLevelDue(critical, out FactionData secondLevelData);
@@ -457,7 +474,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 canBuildDefense ? defensePlatformCount + 1 : defensePlatformCount,
                 hasMiningOption,
                 hasShipOption,
-                canBuildShip,
+                canBuildShip && !shipHeldBySaving,
                 canBuildMining,
                 canBuildDefense,
                 hasLevelUpOption,
@@ -515,7 +532,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (category == EnemyProductionCategory.Ship && !pickedByPlan && _factionModel.CurrentLevel >= 4 &&
                 _stateProvider.PrefersAssaultCapitals &&
                 _ships.TrySelectShip(shipCount, _capacityBlocked, out var capital, requireAffordable: true,
-                    capitalOnly: true, respectJobTargets: true))
+                    capitalOnly: true, respectJobTargets: true) &&
+                _plan.LeavesSavedMoney("capital", capital.Key.ToString(), capital.Value.Price))
             {
                 ship = capital;
                 hasPick = false;
@@ -531,7 +549,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                                   (_factionModel.CurrentLevel < 4 || !combatChoice.IsShip ||
                                    !_factionModel.IsAssaultCapital(combatChoice.ShipType, _profileCatalog.Get(combatChoice).ShipClass)) &&
                                   _wings.TrySelectSquadron(shipCount, out squadron, needsCaptureWings) &&
-                                  _rules.IsAffordable(squadron.Value));
+                                  _rules.IsAffordable(squadron.Value) &&
+                                  _plan.LeavesSavedMoney("fallbackWing", squadron.Key.ToString(),
+                                      squadron.Value.Price));
             // Satellites and mines on captured sites are paid before any ship and any extra wing; only missing capture
             // wings keep being bought meanwhile.
             if (!critical && PriorityConstructionPending && category == EnemyProductionCategory.Ship &&
