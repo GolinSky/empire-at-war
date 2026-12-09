@@ -61,8 +61,9 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(templates, Has.Count.EqualTo(1), "Every faction shares one template asset.");
         }
 
+        // User 2026-12-09: hero ships hold jobs (the fleet plan buys them first); hero wings stay with EnemyHeroPurchase.
         [Test]
-        public void EveryEntry_IsANonHeroUnitOfThatFactionsRoster()
+        public void EveryEntry_IsAUnitOfThatFactionsRoster_AndNoHeroWing()
         {
             foreach (FactionDefinition faction in _factions)
             {
@@ -70,7 +71,8 @@ namespace EmpireAtWar.Tests.Editor
             {
                 FactionData data = Data(faction, entry.Unit);
                 Assert.That(data, Is.Not.Null, $"{faction.FactionType}: {entry.Unit} is not in the roster.");
-                Assert.That(data.IsHero, Is.False, $"{faction.FactionType}: {entry.Unit} is a hero (D7).");
+                Assert.That(data.IsHero && entry.Unit.IsSquadron, Is.False,
+                    $"{faction.FactionType}: {entry.Unit} is a hero wing (bought by EnemyHeroPurchase).");
             }
             }
         }

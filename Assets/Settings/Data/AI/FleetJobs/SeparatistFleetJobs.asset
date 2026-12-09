@@ -59,6 +59,10 @@ MonoBehaviour:
     ship: 115
     squadron: 0
   - job: 1
+    grade: 0
+    ship: 119
+    squadron: 0
+  - job: 1
     grade: 1
     ship: 100
     squadron: 0
