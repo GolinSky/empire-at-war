@@ -2873,10 +2873,12 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        // Plan Step 4: a fleet emergency takes the plan off while the Recusant stays kept: the fallback Munificent, which
-        // the bank pays, waits because the money left would not pay the Recusant.
-        [Test]
-        public void SavedMoney_FleetEmergencyFallbackShip_WaitsBelowTheFloor()
+        // Plan Step 4b: a fleet emergency keeps the plan on while the kept Recusant is within 30 s of income: no fallback
+        // Munificent, and the Recusant is bought once paid. Out of reach the emergency takes the plan off, releases the
+        // kept pick and the fallback Munificent is bought from the bank, as before the saved-money floor.
+        [TestCase(true, TestName = "SavedMoney_FleetEmergency_ReachableKeptPick_KeepsThePlanAndBuysItWhenPaid")]
+        [TestCase(false, TestName = "SavedMoney_FleetEmergency_UnreachableKeptPick_FallbackBuysAsBefore")]
+        public void SavedMoney_FleetEmergency_KeepsAReachableKeptPick(bool reachable)
         {
             ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
@@ -2887,15 +2889,34 @@ namespace EmpireAtWar.Tests.Editor
                 EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits, reinforcementData,
                     3, SAVED_MONEY_KEPT_PRICE, out IncomeRateStub income);
                 var stateProvider = new StateProviderStub();
+                var economy = new EconomyModelStub(SAVED_MONEY_BANK);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData,
-                    SAVED_MONEY_BANK, purchases, new StructurePlacementServiceStub(), JobLimitCatalog(definition), out _,
-                    stateProvider, fleetPlan: fleetPlan, incomeRate: income);
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 0f,
+                    purchases, new StructurePlacementServiceStub(), JobLimitCatalog(definition), out _,
+                    stateProvider, fleetPlan: fleetPlan, incomeRate: income, economyModel: economy);
                 scheduler.Step(TICK_SECONDS);
+                Assert.That(factionModel.SavedShipPrice, Is.EqualTo((float)SAVED_MONEY_KEPT_PRICE),
+                    "The plan keeps the Recusant.");
+
+                // Reachable: the money reaches the Recusant within a few seconds of income; unreachable: no income.
+                income.IncomePerSecond = reachable ? SAVED_MONEY_KEPT_PRICE / 5f : 0f;
                 stateProvider.FleetEmergency = true;
                 scheduler.Step(TICK_SECONDS);
 
-                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>(), Is.Empty, PurchaseIds(purchases));
+                ShipType[] ships = purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).ToArray();
+                if (!reachable)
+                {
+                    Assert.That(ships, Has.Member(ShipType.Munificent), PurchaseIds(purchases));
+                    return;
+                }
+
+                Assert.That(ships, Is.Empty, PurchaseIds(purchases));
+                Assert.That(factionModel.SavedShipPrice, Is.EqualTo((float)SAVED_MONEY_KEPT_PRICE),
+                    "The plan stays on and keeps the Recusant.");
+                economy.Money = SAVED_MONEY_KEPT_PRICE;
+                scheduler.Step(TICK_SECONDS);
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).FirstOrDefault(),
+                    Is.EqualTo(ShipType.Recusant), PurchaseIds(purchases));
             }
             finally
             {

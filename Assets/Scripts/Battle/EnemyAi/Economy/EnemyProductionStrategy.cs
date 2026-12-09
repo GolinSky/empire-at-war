@@ -273,6 +273,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             // Normal buying fills the fleet plan's jobs; a critical station, missing capture wings, a dying fleet and the
             // level-1 opening keep their own paths. With open jobs and nothing payable the plan waits (no round-robin).
             string planOff = _plan.GetPlanOffReason(critical, needsCaptureWings);
+            if (planOff == EnemyFleetPlanPicker.PLAN_OFF_EMERGENCY)
+            {
+                _plan.ReleaseKeptPick();
+            }
+
             bool usePlan = planOff == EnemyFleetPlanPicker.PLAN_ON;
             UnitTypeId pickId = default;
             FactionData pickData = null;

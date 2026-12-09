@@ -17,6 +17,8 @@ namespace EmpireAtWar.Battle.EnemyAi
     {
         /// <summary>Plan-off reason of a tick that uses the fleet plan (purchase row <c>planOff</c>).</summary>
         internal const string PLAN_ON = "none";
+        /// <summary>Plan-off reason of a fleet emergency with no kept pick within reach.</summary>
+        internal const string PLAN_OFF_EMERGENCY = "emergency";
         /// <summary>
         /// A small or losing fleet without station pressure may save this long for a fleet plan unit, so its income
         /// reaches cruisers and capitals instead of the cheapest ship it can pay for now.
@@ -129,7 +131,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>
         /// Why this tick does not use the fleet plan; <see cref="PLAN_ON"/> when it does. The plan buys from its level
         /// while a job of its template can be ordered. A critical station, missing capture wings and a fleet that dies
-        /// fast (<c>emergency</c>) keep their own paths (what arrives in time); below the plan level (<c>level1</c>) the
+        /// fast (<c>emergency</c>, unless a kept pick is within reach: <see cref="HasReachableKeptPick"/>) keep their own
+        /// paths (what arrives in time); below the plan level (<c>level1</c>) the
         /// opening rules hold (capture wings, at most two level-1 corvettes); <c>noJobs</c>: no template job has an
         /// offered unit.
         /// </summary>
@@ -138,8 +141,24 @@ namespace EmpireAtWar.Battle.EnemyAi
             : critical ? "critical"
             : needsCaptureWings ? "captureWings"
             : !_fleetPlan.HasOpenJobs ? "noJobs"
-            : _stateProvider.TryGetFleetEmergency(out _, out _) ? "emergency"
+            : _stateProvider.TryGetFleetEmergency(out _, out _) && !HasReachableKeptPick() ? PLAN_OFF_EMERGENCY
             : PLAN_ON;
+
+        /// <summary>
+        /// Plan Step 4b (D7): a kept pick that can still be ordered for an open job and that the money reaches within
+        /// <see cref="PLAN_SHORT_SAVE_SECONDS"/> of income. A fleet emergency keeps the plan on for it, so it is bought
+        /// when paid instead of the fallback spending its money.
+        /// </summary>
+        private bool HasReachableKeptPick() =>
+            _planSaving.TryGet(BattleClock.CurrentElapsed, out FleetPlanPick kept) &&
+            _fleetPlan.GetDeficit(kept.Job) > 0 && CanOrderForPlan(kept.Unit) &&
+            _rules.GetData(kept.Unit).Price <= _economyModel.Money + _incomeRate.IncomePerSecond * PLAN_SHORT_SAVE_SECONDS;
+
+        /// <summary>
+        /// Plan Step 4b: a fleet emergency that turns the plan off (no kept pick within reach) releases the kept pick, so
+        /// its money buys what arrives in time, as before the saved-money floor.
+        /// </summary>
+        internal void ReleaseKeptPick() => _planSaving.Clear();
 
         /// <summary>
         /// The fleet plan's next unit. Under station pressure only the money counts; a fleet that must buy now
