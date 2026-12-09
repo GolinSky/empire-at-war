@@ -23,6 +23,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Fighter and interceptor wings against enemy wings.</summary>
         FighterCover = 7,
         /// <summary>Dreadnought: wanted from the second wave on, only when it fits after one loss of the largest ship.</summary>
-        SuperHeavy = 8
+        SuperHeavy = 8,
+        /// <summary>
+        /// Special-ability ship (sensor jamming, gravity well): a flat limit per AI, never multiplied by the wave
+        /// (<see cref="FleetJobExtensions.IsFlat"/>).
+        /// </summary>
+        Support = 9
     }
 }

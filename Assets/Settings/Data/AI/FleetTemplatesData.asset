@@ -23,6 +23,7 @@ MonoBehaviour:
     bomberStrike: 3
     fighterCover: 0
     superHeavy: 0
+    support: 0
   medium:
     anchor: 2
     capitalCarrier: 2
@@ -33,6 +34,7 @@ MonoBehaviour:
     bomberStrike: 5
     fighterCover: 2
     superHeavy: 0
+    support: 1
   rich:
     anchor: 3
     capitalCarrier: 4
@@ -43,3 +45,4 @@ MonoBehaviour:
     bomberStrike: 10
     fighterCover: 4
     superHeavy: 2
+    support: 1

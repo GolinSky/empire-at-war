@@ -41,6 +41,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             [SerializeField, Min(0f)] private float bomberStrike = 1f;
             [SerializeField, Min(0f)] private float fighterCover = 1f;
             [SerializeField, Min(0f)] private float superHeavy = 1f;
+            [SerializeField, Min(0f)] private float support = 1f;
 
             public float Get(FleetJob job) => job switch
             {
@@ -53,6 +54,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 FleetJob.BomberStrike => bomberStrike,
                 FleetJob.FighterCover => fighterCover,
                 FleetJob.SuperHeavy => superHeavy,
+                FleetJob.Support => support,
                 _ => throw new ArgumentOutOfRangeException(nameof(job))
             };
         }

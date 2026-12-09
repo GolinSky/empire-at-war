@@ -24,6 +24,7 @@ MonoBehaviour:
     bomberStrike: 0.75
     fighterCover: 1
     superHeavy: 1
+    support: 1
   entries:
   - job: 0
     grade: 0

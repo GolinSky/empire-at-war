@@ -942,6 +942,48 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // Support job (plan Step 2): a ship with Support and Line is over the limit only when both are full, so a full
+        // Support job does not block a Line purchase; a Support-only ship (Interdictor) at the Poor count 0 is never
+        // bought outside the plan either.
+        [TestCase(2, FleetJob.Anchor, 1, ShipType.Munificent, TestName = "FallbackPick_FullSupport_StillBuysTheShipForItsOpenLineJob")]
+        [TestCase(3, FleetJob.Support, 0, null, TestName = "FallbackPick_SupportOnlyShip_AtPoorCountZero_IsNotBought")]
+        public void FallbackPick_SupportJobLimit(int lineOwned, FleetJob recusantJob, int munificentSupport,
+            ShipType? expected)
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                var limits = new EnemyUnitLimitModel();
+                EnemyFleetPlanModel fleetPlan = JobLimitFleetPlan(definition, factionModel, limits, reinforcementData,
+                    lineOwned, 0, recusantJob, munificentSupport);
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+
+                RunOneEvaluation(definition, factionModel, limits, reinforcementData, 50000f, purchases,
+                    new StructurePlacementServiceStub(), new OperationalProductionAccess(), JobLimitCatalog(definition),
+                    new StateProviderStub { FleetEmergency = true }, fleetPlan);
+
+                ShipType[] bought = purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).ToArray();
+                if (expected.HasValue)
+                {
+                    Assert.That(fleetPlan.GetFilled(FleetJob.Support), Is.GreaterThanOrEqualTo(
+                        fleetPlan.GetTarget(FleetJob.Support)), "Support is full.");
+                    Assert.That(bought.FirstOrDefault(), Is.EqualTo(expected.Value), PurchaseIds(purchases));
+                }
+                else
+                {
+                    Assert.That(fleetPlan.GetTarget(FleetJob.Support), Is.Zero);
+                    Assert.That(bought, Is.Empty, PurchaseIds(purchases));
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
         // D4: a station about to fall buys the defender that arrives in time, whatever its job holds.
         [Test]
         public void FallbackPick_CriticalStation_IgnoresTheJobLimit()
@@ -1046,10 +1088,13 @@ namespace EmpireAtWar.Tests.Editor
         /// <summary>
         /// Level 5. Munificent (Line, count 2) and Recusant (Anchor, count 1), both level 5, same price, build time and
         /// capacity; a bomber job of one wing holds the wave at 1. Owns the economic floor, capture wings and the given
-        /// ships. The template counts are this test's own data.
+        /// ships. The template counts are this test's own data. <paramref name="recusantJob"/> moves the Recusant to
+        /// another job (Support: count 0); <paramref name="munificentSupport"/> above 0 also gives the Munificent a
+        /// Support entry with that flat count.
         /// </summary>
         private static EnemyFleetPlanModel JobLimitFleetPlan(FactionDefinition definition, EnemyFactionModel factionModel,
-            EnemyUnitLimitModel limits, ReinforcementData reinforcementData, int lineOwned, int anchorOwned)
+            EnemyUnitLimitModel limits, ReinforcementData reinforcementData, int lineOwned, int anchorOwned,
+            FleetJob recusantJob = FleetJob.Anchor, int munificentSupport = 0)
         {
             FactionData line = definition.Ships[ShipType.Munificent];
             FactionData anchor = definition.Ships[ShipType.Recusant];
@@ -1072,14 +1117,21 @@ namespace EmpireAtWar.Tests.Editor
             SquadronType captureWing = factionModel.SquadronFactionData.First().Key;
             SquadronType bomber = definition.Squadrons.Keys.First(key => key != captureWing &&
                 !definition.Squadrons[key].IsHero && definition.Squadrons[key].AvailableLevel <= 1);
-            var jobs = new TestFleetJobs()
-                .Add(FleetJob.Anchor, FleetJobGrade.Quality, UnitTypeId.Ship(ShipType.Recusant))
+            var jobs = new TestFleetJobs();
+            if (munificentSupport > 0)
+            {
+                // Listed before its Line row: the limit must not judge the Munificent by its first job alone.
+                jobs.Add(FleetJob.Support, FleetJobGrade.Quality, UnitTypeId.Ship(ShipType.Munificent))
+                    .Count(FleetBudgetTier.Poor, FleetJob.Support, munificentSupport);
+            }
+
+            return new EnemyFleetPlanModel(jobs
+                .Add(recusantJob, FleetJobGrade.Quality, UnitTypeId.Ship(ShipType.Recusant))
                 .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(ShipType.Munificent))
                 .Add(FleetJob.BomberStrike, FleetJobGrade.Quality, UnitTypeId.Squadron(bomber))
                 .Count(FleetBudgetTier.Poor, FleetJob.Anchor, 1)
                 .Count(FleetBudgetTier.Poor, FleetJob.Line, 2)
-                .Count(FleetBudgetTier.Poor, FleetJob.BomberStrike, 1);
-            return new EnemyFleetPlanModel(jobs);
+                .Count(FleetBudgetTier.Poor, FleetJob.BomberStrike, 1));
         }
 
         /// <summary><see cref="UniformValueCatalog"/> with the Recusant worth a hundredth of its price.</summary>

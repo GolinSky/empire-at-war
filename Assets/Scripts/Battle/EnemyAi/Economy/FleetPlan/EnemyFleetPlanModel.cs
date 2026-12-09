@@ -120,12 +120,12 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// Template count × wave, plus the <see cref="_sharedSlots"/> on <paramref name="sharedSlotJob"/>;
-        /// <see cref="FleetJob.SuperHeavy"/> follows <see cref="GetSuperHeavyTarget"/>.
+        /// <see cref="FleetJob.SuperHeavy"/> follows <see cref="GetSuperHeavyTarget"/>; a flat job is the count itself.
         /// </summary>
         private int GetTarget(FleetJob job, FleetJob sharedSlotJob) =>
-            job == FleetJob.SuperHeavy
-                ? GetSuperHeavyTarget()
-                : _templates.GetCount(Tier, job) * Wave + (job == sharedSlotJob ? _sharedSlots : 0);
+            job == FleetJob.SuperHeavy ? GetSuperHeavyTarget()
+            : job.IsFlat() ? _templates.GetCount(Tier, job)
+            : _templates.GetCount(Tier, job) * Wave + (job == sharedSlotJob ? _sharedSlots : 0);
 
         /// <summary>
         /// Count × wave from wave 1 once the Anchor and CapitalCarrier jobs stand at their targets (user 2026-12-08:
@@ -144,9 +144,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         public int GetDeficit(FleetJob job) => Math.Max(0, GetTarget(job) - GetFilled(job));
 
         /// <summary>
-        /// After <see cref="Evaluate"/>: the ship's first own job (<see cref="FleetJobExtensions.TryGetFirstJob"/>) holds
-        /// at least <see cref="JOB_FILL_LIMIT"/> × its target, owned counted as the plan counts them; at least
-        /// one for a job with target 0. Units the job list does not name and wing jobs are never full.
+        /// After <see cref="Evaluate"/>: every ship job the unit holds an own grade in (its last-resort jobs when it has
+        /// none) is at its fill limit (<see cref="IsAtFillLimit"/>), owned counted as the plan counts them. One open job
+        /// keeps the unit buyable: a full Support job does not block a Dauntless bought for Line. The out values name the
+        /// first full job, for the row. Units the job list does not name and wing jobs are never full.
         /// </summary>
         public bool IsFallbackJobFull(UnitTypeId unit, out FleetJob job, out int filled, out int target)
         {
@@ -158,17 +159,42 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return false;
             }
 
-            job = first.Job;
-            filled = GetFilled(job);
-            target = GetTarget(job);
-            return IsAtFillLimit(filled, target);
+            // A unit with an own job is judged by its own jobs only; one with none by its last-resort jobs.
+            bool ownJobsOnly = first.Grade != FleetJobGrade.LastResort;
+            bool full = false;
+            foreach (FleetJobEntry entry in _entries)
+            {
+                if (!entry.Unit.Equals(unit) || entry.Job.IsWing() ||
+                    ownJobsOnly && entry.Grade == FleetJobGrade.LastResort)
+                {
+                    continue;
+                }
+
+                int jobFilled = GetFilled(entry.Job);
+                int jobTarget = GetTarget(entry.Job);
+                if (!IsAtFillLimit(entry.Job, jobFilled, jobTarget))
+                {
+                    return false;
+                }
+
+                if (!full)
+                {
+                    job = entry.Job;
+                    filled = jobFilled;
+                    target = jobTarget;
+                    full = true;
+                }
+            }
+
+            return full;
         }
 
         /// <summary>
-        /// The job holds at least <see cref="JOB_FILL_LIMIT"/> × its target (at least one ship for target 0): no ship of
-        /// it is bought, by the plan or outside it.
+        /// The job holds at least <see cref="JOB_FILL_LIMIT"/> × its target (at least one ship for target 0); a flat job
+        /// (<see cref="FleetJobExtensions.IsFlat"/>) its target itself: no ship of it is bought, by the plan or outside it.
         /// </summary>
-        private static bool IsAtFillLimit(int filled, int target) => filled >= Math.Max(1f, target * JOB_FILL_LIMIT);
+        private static bool IsAtFillLimit(FleetJob job, int filled, int target) =>
+            job.IsFlat() ? filled >= target : filled >= Math.Max(1f, target * JOB_FILL_LIMIT);
 
         /// <summary>Wings the current wave wants: bomber and fighter jobs together.</summary>
         public int WingTarget => GetTarget(FleetJob.BomberStrike) + GetTarget(FleetJob.FighterCover);
@@ -196,8 +222,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// One wave of <paramref name="tier"/> in its cheapest form: count × price of each job's cheapest offered
         /// entry. The tier says how many units the budget carries; the grade of each unit follows the money at the pick.
         /// Priced at the best grade, a level 5 Empire wave cost 67k (Titan 25k, Xyston 20k) and the AI fell to Poor
-        /// exactly when its best ships unlocked (2026-12-01 22:00). The optional <see cref="FleetJob.SuperHeavy"/> job
-        /// and jobs with nothing offered add nothing.
+        /// exactly when its best ships unlocked (2026-12-01 22:00). Jobs beside the wave
+        /// (<see cref="FleetJobExtensions.IsBesideWave"/>) and jobs with nothing offered add nothing.
         /// </summary>
         public float GetBill(FleetBudgetTier tier, IFleetUnitStatus units)
         {
@@ -205,7 +231,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (FleetJob job in _jobs)
             {
                 int count = _templates.GetCount(tier, job);
-                if (job == FleetJob.SuperHeavy || count == 0)
+                if (job.IsBesideWave() || count == 0)
                 {
                     continue;
                 }
@@ -231,8 +257,9 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// Picks the tier from the budget, counts every job and the wave. Call before reading targets. Every job with
-        /// an offered unit holds the wave, also while its units cannot be queued right now: a busy job that dropped out
-        /// let the other jobs run waves ahead (2026-12-01 battle: 10 screens wanted with 1 of 5 anchors).
+        /// an offered unit holds the wave (jobs beside the wave excepted), also while its units cannot be queued right
+        /// now: a busy job that dropped out let the other jobs run waves ahead (2026-12-01 battle: 10 screens wanted
+        /// with 1 of 5 anchors).
         /// </summary>
         public void Evaluate(float money, float incomePerSecond, IFleetUnitStatus units)
         {
@@ -244,7 +271,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 _filled[(int)job] = CountFilled(job, Tier, units);
                 int count = _templates.GetCount(Tier, job);
-                if (job == FleetJob.SuperHeavy || count == 0 ||
+                if (job.IsBesideWave() || count == 0 ||
                     !TryGetBestEntry(job, Tier, units, float.PositiveInfinity, int.MaxValue, false, out _))
                 {
                     continue;
@@ -299,7 +326,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// Each owned ship counts in every job it holds an own grade in; one with N such jobs of the tier fills N − 1
-        /// slots another ship would have filled. Those slots go to a firepower job, so the fleet does not shrink.
+        /// slots another ship would have filled. Those slots go to a firepower job, so the fleet does not shrink. A flat
+        /// job's entry saves no slot: a Dauntless's Support entry adds no Anchor or Line slot.
         /// </summary>
         private int CountSharedSlots(IFleetUnitStatus units)
         {
@@ -315,7 +343,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 int jobsInTier = 0;
                 foreach (FleetJob job in unit.Value)
                 {
-                    if (_templates.GetCount(Tier, job) > 0)
+                    if (!job.IsFlat() && _templates.GetCount(Tier, job) > 0)
                     {
                         jobsInTier++;
                     }
@@ -438,8 +466,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>
         /// The open share of the job's target. A full ship job, or one the tier gives no count, keeps
         /// <see cref="FULL_JOB_NEED"/>, shrinking as it overfills, until it reaches <see cref="JOB_FILL_LIMIT"/> (battle
-        /// 20261208_141800: Anchor picked at 21 owned of 3 wanted). Wings, screens and super-heavy units are bought only
-        /// into a real gap; carriers and artillery only once Anchor and Line are filled a lot.
+        /// 20261208_141800: Anchor picked at 21 owned of 3 wanted). Wings, screens and jobs beside the wave
+        /// (super-heavy, support) are bought only into a real gap; carriers and artillery only once Anchor and Line are
+        /// filled a lot.
         /// </summary>
         private float GetNeed(FleetJob job, FleetJob sharedSlotJob)
         {
@@ -450,7 +479,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return (target - filled) / (float)target;
             }
 
-            if (job.IsWing() || job == FleetJob.Screen || job == FleetJob.SuperHeavy)
+            if (job.IsWing() || job == FleetJob.Screen || job.IsBesideWave())
             {
                 return 0f;
             }
@@ -460,7 +489,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return 0f;
             }
 
-            if (IsAtFillLimit(filled, target))
+            if (IsAtFillLimit(job, filled, target))
             {
                 return 0f;
             }

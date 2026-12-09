@@ -39,6 +39,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             [SerializeField, Min(0)] private int fighterCover;
             [Tooltip("Per wave from wave 1 once the Anchor and CapitalCarrier jobs are full; at most what can still be bought; bought only when it fits after one loss of the largest ship.")]
             [SerializeField, Min(0)] private int superHeavy;
+            [Tooltip("Special-ability ships per AI: a flat limit, not per wave; owned ships count in every job they hold.")]
+            [SerializeField, Min(0)] private int support;
 
             public int Get(FleetJob job) => job switch
             {
@@ -51,6 +53,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 FleetJob.BomberStrike => bomberStrike,
                 FleetJob.FighterCover => fighterCover,
                 FleetJob.SuperHeavy => superHeavy,
+                FleetJob.Support => support,
                 _ => throw new ArgumentOutOfRangeException(nameof(job))
             };
         }

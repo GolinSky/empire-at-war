@@ -521,5 +521,115 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(plan.TrySelectNextWave(units, float.PositiveInfinity, ROOM, 0, NeutralWeights(), true, true,
                 out _), Is.True, "The next wave's targets reopen the jobs.");
         }
+
+        private static float[] WeightsWithout(FleetJob job)
+        {
+            float[] weights = NeutralWeights();
+            weights[(int)job] = 0f;
+            return weights;
+        }
+
+        // Support job (plan Step 2): a flat count per AI. Its target is the template count at any wave, it adds nothing
+        // to the tier bill and holds no wave; a real gap is still bought.
+        [Test]
+        public void SupportJob_IsAFlatCount_OutsideTheBillAndTheWave()
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Add(FleetJob.Support, FleetJobGrade.Quality, Arquitens)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1)
+                .Count(FleetBudgetTier.Poor, FleetJob.Support, 1);
+            TestFleetUnits units = Units().Own(Pelta, 2);
+            var plan = new EnemyFleetPlanModel(jobs);
+
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(plan.Wave, Is.EqualTo(3), "The empty Support job holds no wave.");
+            Assert.That(plan.GetTarget(FleetJob.Support), Is.EqualTo(1), "Never × wave.");
+            Assert.That(plan.GetBill(FleetBudgetTier.Poor, units), Is.EqualTo(units.GetPrice(Pelta)),
+                "Support is not in the bill.");
+            Assert.That(Select(plan, units, out FleetPlanPick pick), Is.True);
+            Assert.That(pick.Job, Is.EqualTo(FleetJob.Support), "Its real gap is bought.");
+        }
+
+        // A flat job's fill limit is its target (no JOB_FILL_LIMIT overfill): at 1 of 1 the plan gives it no need and
+        // the fallback treats its ship as full, while a normal job at 1 of 1 keeps its small need.
+        [Test]
+        public void FullSupportJob_IsAtItsLimit_WhereANormalJobIsNot()
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Add(FleetJob.Support, FleetJobGrade.Quality, Arquitens)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1)
+                .Count(FleetBudgetTier.Poor, FleetJob.Support, 1);
+            // The empty, busy screen job holds the wave at 1, so Line stays at target 1.
+            TestFleetUnits units = Units().Own(Arquitens, 1).Own(Pelta, 1).Busy(Carrack);
+            var plan = new EnemyFleetPlanModel(jobs
+                .Add(FleetJob.Screen, FleetJobGrade.Quality, Carrack)
+                .Count(FleetBudgetTier.Poor, FleetJob.Screen, 1));
+
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(plan.GetTarget(FleetJob.Support), Is.EqualTo(plan.GetFilled(FleetJob.Support)));
+            Assert.That(plan.GetTarget(FleetJob.Line), Is.EqualTo(plan.GetFilled(FleetJob.Line)));
+            Assert.That(plan.IsFallbackJobFull(Arquitens, out FleetJob job, out _, out _), Is.True);
+            Assert.That(job, Is.EqualTo(FleetJob.Support));
+            Assert.That(plan.IsFallbackJobFull(Pelta, out _, out _, out _), Is.False, "Line is below 1.5 × target.");
+            Assert.That(Select(plan, units, out _, weights: WeightsWithout(FleetJob.Line)), Is.False,
+                "A full Support job gets no extra ship.");
+        }
+
+        // A ship with Support and Line (Dauntless) counts in both. A full Support job does not block it for its open
+        // Line job; it is over the limit only when both are full. Its Support entry saves no Anchor slot.
+        [TestCase(1, false)]
+        [TestCase(3, true)]
+        public void TwoJobShip_IsFullOnlyWhenBothJobsAre_AndSupportSavesNoAnchorSlot(int owned, bool expectedFull)
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Support, FleetJobGrade.Quality, Victory)
+                .Add(FleetJob.Line, FleetJobGrade.Standard, Victory)
+                .Add(FleetJob.Anchor, FleetJobGrade.Quality, Mandator)
+                .Count(FleetBudgetTier.Poor, FleetJob.Support, 1)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 2)
+                .Count(FleetBudgetTier.Poor, FleetJob.Anchor, 1);
+            // The empty Anchor job holds the wave at 1.
+            TestFleetUnits units = Units().Own(Victory, owned);
+            var plan = new EnemyFleetPlanModel(jobs);
+
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(plan.Wave, Is.EqualTo(1));
+            Assert.That(plan.GetFilled(FleetJob.Support), Is.EqualTo(owned), "One ship counts in both of its jobs.");
+            Assert.That(plan.GetFilled(FleetJob.Line), Is.EqualTo(owned));
+            Assert.That(plan.GetTarget(FleetJob.Anchor), Is.EqualTo(1), "The Support entry adds no Anchor slot.");
+            Assert.That(plan.IsFallbackJobFull(Victory, out _, out _, out _), Is.EqualTo(expectedFull));
+            if (!expectedFull)
+            {
+                Assert.That(Select(plan, units, out FleetPlanPick pick, weights: WeightsWithout(FleetJob.Anchor)),
+                    Is.True);
+                Assert.That(pick.Job, Is.EqualTo(FleetJob.Line));
+                Assert.That(pick.Unit, Is.EqualTo(Victory));
+            }
+        }
+
+        // A Poor fleet's Support count is 0: a Support-only ship (Interdictor) is never picked by the plan, and the
+        // fallback treats it as full at 0 of 0.
+        [Test]
+        public void SupportOnlyShip_AtPoorCountZero_IsNeitherPickedNorBuyableOutsideThePlan()
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Add(FleetJob.Support, FleetJobGrade.Quality, Arquitens)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1);
+            TestFleetUnits units = Units();
+            var plan = new EnemyFleetPlanModel(jobs);
+
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(plan.Tier, Is.EqualTo(FleetBudgetTier.Poor));
+            Assert.That(plan.GetTarget(FleetJob.Support), Is.Zero);
+            Assert.That(plan.IsFallbackJobFull(Arquitens, out _, out _, out _), Is.True);
+            Assert.That(Select(plan, units, out _, weights: WeightsWithout(FleetJob.Line)), Is.False);
+        }
     }
 }
