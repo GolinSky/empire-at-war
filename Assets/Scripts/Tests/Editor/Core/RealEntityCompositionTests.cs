@@ -717,6 +717,8 @@ namespace EmpireAtWar.Tests.Editor
 
         [TestCase(ShipType.Resurgent)]
         [TestCase(ShipType.ISDII)]
+        [TestCase(ShipType.HeavyDreadnought)]
+        [TestCase(ShipType.Munificent)]
         [Category("Abilities")]
         public void SpawnedShip_EveryAbilityIsPressable(ShipType shipType)
         {

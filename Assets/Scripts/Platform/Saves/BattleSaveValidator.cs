@@ -402,6 +402,10 @@ namespace EmpireAtWar.Platform.Saves
                 ShipType.InterdictorStarDestroyer when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.BoostWeaponPower } &&
                     slots[1] is { Id: ShipAbilityId.DauntlessSensorJamming }
                     => new[] { slots[1], AbilitySlotSave.Ready(ShipAbilityId.Interdict) },
+                ShipType.HeavyDreadnought when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.Assault }
+                    => new[] { slots[0], AbilitySlotSave.Ready(ShipAbilityId.DauntlessSensorJamming) },
+                ShipType.Munificent when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.BoostWeaponPower }
+                    => new[] { slots[0], AbilitySlotSave.Ready(ShipAbilityId.DauntlessSensorJamming) },
                 ShipType.Praetor when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.FullSalvo }
                     => new[] { slots[0].WithId(ShipAbilityId.BoostWeaponPower), AbilitySlotSave.Ready(ShipAbilityId.BoostShieldPower) },
                 ShipType.Praetor when (slots.Length == 2 ||

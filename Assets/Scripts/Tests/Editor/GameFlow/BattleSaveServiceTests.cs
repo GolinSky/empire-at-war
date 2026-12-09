@@ -618,6 +618,48 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(ship.Abilities[1].TimeLeft, Is.Zero);
         }
 
+        // Saved before the ship gained its sensor array hardpoint (last in ShipUnits) and Sensor Jamming.
+        [TestCase(ShipType.HeavyDreadnought, FactionType.Republic, ShipAbilityId.Assault)]
+        [TestCase(ShipType.Munificent, FactionType.Separatist, ShipAbilityId.BoostWeaponPower)]
+        public void Validator_SaveFromBeforeSensorArray_AddsReadySensorJammingAndFullHealthSensor(
+            ShipType shipType, FactionType faction, ShipAbilityId keptAbility)
+        {
+            using var assets = new CachedAssetService(new AddressableHandleLoader());
+            BattleDefinition defaults = SkirmishPreset.Default();
+            var human = new PlayerSlot(TestPlayers.Human, new TeamId(0), faction,
+                PlayerController.Human, EnemyAiDifficulty.Medium, 0);
+            BattleDefinition battle = SkirmishPreset.Create(new[] { human, defaults.Slots[1] }, defaults.Map.Planet,
+                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, 0).Build();
+            ShipData data = assets.Load<ShipData>(assets.Load<ShipsData>(nameof(ShipsData)).GetShipDataPath(shipType));
+            Assert.That(data.Abilities, Is.EqualTo(new[] { keptAbility, ShipAbilityId.DauntlessSensorJamming }));
+            var hardPoints = assets.LoadComponent<ShipEntity>(ShipAssets.GetViewKey(shipType)).Bindings.Health[0].ShipUnits;
+            Assert.That(hardPoints[hardPoints.Count - 1].HardPointType, Is.EqualTo(HardPointType.SensorArray));
+            float[] damage = Enumerable.Repeat(0.25f, hardPoints.Count - 1).ToArray();
+            AbilitySlotSave legacy = JsonUtility.FromJson<AbilitySlotSave>(
+                $"{{\"id\":{(int)keptAbility},\"state\":{(int)ShipAbilityState.Recovering},\"timeLeft\":19}}");
+            UnitSave ship = UnitSave.Create(1, human.Id, UnitTypeId.Ship(shipType), Vector3.zero,
+                Quaternion.identity, UnitHealthSave.ForShip(0.5f, 0.25f, damage), null).WithAbilities(new[] { legacy });
+            BattleSaveHeader header = BattleSaveHeader.Create(GameMode.Skirmish, BattleSaveSlot.Quicksave,
+                DateTime.UtcNow, 0f, GameSpeed.Normal);
+            BattleSave save = BattleSave.Create(header, BattleSetupSave.From(battle),
+                CameraPoseSave.Create(Vector3.zero, Quaternion.identity, 500f), new[] { ship },
+                Array.Empty<StructureSave>());
+            var validator = new BattleSaveValidator(assets);
+
+            validator.Validate(save, battle);
+            AbilitySlotSave[] migrated = ship.Abilities;
+            validator.Validate(save, battle);
+
+            Assert.That(ship.Abilities, Is.SameAs(migrated));
+            Assert.That(migrated.Select(slot => slot.Id), Is.EqualTo(data.Abilities));
+            Assert.That(migrated[0], Is.SameAs(legacy));
+            Assert.That(migrated[0].State, Is.EqualTo(ShipAbilityState.Recovering));
+            Assert.That(migrated[0].TimeLeft, Is.EqualTo(19f));
+            Assert.That(migrated[1].State, Is.EqualTo(ShipAbilityState.Ready));
+            Assert.That(migrated[1].TimeLeft, Is.Zero);
+            Assert.That(ship.Health.HardPoints, Is.EqualTo(damage.Append(1f)));
+        }
+
         [Test]
         public void Validator_AddsReadyAbilitiesToLegacySecutor()
         {
