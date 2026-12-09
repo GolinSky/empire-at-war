@@ -744,6 +744,41 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(pick.Unit, Is.EqualTo(Pelta));
         }
 
+        // Telemetry (fleetPlan betterBlocked): the better entry a Cheap pick was taken instead of is named while it is
+        // offered and in reach, also when it cannot be queued now; out of reach or locked there is none.
+        [TestCase(true, 5, 100f, true, TestName = "PassedBetterEntry_BusyInReach_IsNamed")]
+        [TestCase(false, 5, 10f, false, TestName = "PassedBetterEntry_OutOfReach_IsNone")]
+        [TestCase(false, 2, 100f, false, TestName = "PassedBetterEntry_Locked_IsNone")]
+        public void PassedBetterEntry_NamesTheBetterUnitACheapPickWasTakenInsteadOf(bool busy, int level,
+            float incomePerSecond, bool expected)
+        {
+            const float MONEY = 2000f;
+            var jobs = new TestFleetJobs { StandardWaitSeconds = 30f }
+                .Add(FleetJob.Line, FleetJobGrade.Standard, Arquitens)
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, Pelta)
+                .Count(FleetBudgetTier.Poor, FleetJob.Line, 1);
+            TestFleetUnits units = Units();
+            units.Level = level;
+            if (busy)
+            {
+                units.Busy(Arquitens);
+            }
+
+            var plan = new EnemyFleetPlanModel(jobs);
+            plan.Evaluate(0f, 0f, units);
+            float reach = plan.GetGradeReach(MONEY, incomePerSecond, units.Level);
+            Assume.That(Select(plan, units, out FleetPlanPick pick, MONEY, reach: reach), Is.True);
+            Assume.That(pick.Unit, Is.EqualTo(Pelta));
+
+            bool named = plan.TryGetPassedBetterEntry(pick.Job, units, MONEY, reach, out UnitTypeId better);
+
+            Assert.That(named, Is.EqualTo(expected));
+            if (expected)
+            {
+                Assert.That(better, Is.EqualTo(Arquitens));
+            }
+        }
+
         // Picks outside the plan ask the same rule: a unit whose best own grade is Cheap waits while every job it holds
         // has a better entry in reach. One job without one (here Artillery) keeps it buyable; so does a better own grade.
         [TestCase(false, false, true, TestName = "CheapGradeWaiting_BetterEntryInReach_Waits")]

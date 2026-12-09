@@ -349,6 +349,21 @@ namespace EmpireAtWar.Battle.EnemyAi
                     $"{job}:{_fleetPlan.GetFilled(job)}/{_fleetPlan.GetTarget(job)}x{_jobWeights[i]:F2},"));
             }
             _fleetPlanText.Append(found ? ";reason=pick" : ";reason=wait");
+            // Battle 20261209_223547: 21 Cheap buys beside a better entry in reach; the rows did not say why it was
+            // passed over (waiting build, busy pipelines, room). "none" with a better unit: a kept pick that grades no
+            // longer allow.
+            _fleetPlanText.Append(";betterBlocked=");
+            if (found && pick.Grade is (FleetJobGrade.Cheap or FleetJobGrade.LastResort) &&
+                _fleetPlan.TryGetPassedBetterEntry(pick.Job, _unitStatus, spendLimit, gradeReach,
+                    out UnitTypeId better) && better.IsShip)
+            {
+                _fleetPlanText.Append(better).Append(':').Append(_rules.GetShipBuyBlock(better));
+            }
+            else
+            {
+                _fleetPlanText.Append("none");
+            }
+
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "fleetPlan", _fleetPlanText.ToString());
         }
 

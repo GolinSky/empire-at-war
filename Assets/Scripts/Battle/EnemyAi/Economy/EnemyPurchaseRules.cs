@@ -74,6 +74,22 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal bool FitsRemainingCapacity(FactionData data) =>
             data.UnitCapacity <= PurchaseCapacityLimit - _unitLimitModel.CurrentUnitCapacity;
 
+        /// <summary>
+        /// Telemetry (<c>fleetPlan</c> row <c>betterBlocked</c>): the first reason the ship cannot be bought now.
+        /// <c>room</c>: it does not fit the free purchase capacity; <c>waitingBuild</c>: a paid build of its type already
+        /// waits behind the one in production; <c>queue</c>: its queue limit is reached or every production pipeline is
+        /// busy; <c>none</c>: none of these.
+        /// </summary>
+        internal string GetShipBuyBlock(UnitTypeId ship)
+        {
+            FactionData data = GetData(ship);
+            string requestId = ship.ShipType.ToString();
+            return !FitsRemainingCapacity(data) ? "room"
+                : _purchaseProcessor.HasWaitingBuild(requestId) ? "waitingBuild"
+                : !_purchaseProcessor.CanQueue(requestId, PurchaseLimits.GetQueueLimit(data, true)) ? "queue"
+                : "none";
+        }
+
         internal bool IsShipClassAllowed(UnitTypeId shipId) =>
             (_factionModel.CurrentLevel != 1 || _profileCatalog.Get(shipId).ShipClass == ShipClass.Corvette) &&
             CanLandShip(shipId);

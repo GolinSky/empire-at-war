@@ -287,6 +287,27 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
+        /// Telemetry (<c>fleetPlan</c> row <c>betterBlocked</c>): the best Quality or Standard entry of a ship job that is
+        /// offered and priced within the larger of <paramref name="spendLimit"/> and <paramref name="gradeReach"/>,
+        /// whether or not it can be queued now or fits: the unit a Cheap or last-resort pick of the job was taken
+        /// instead of. False for wing jobs and when there is none.
+        /// </summary>
+        public bool TryGetPassedBetterEntry(FleetJob job, IFleetUnitStatus units, float spendLimit, float gradeReach,
+            out UnitTypeId better)
+        {
+            better = default;
+            if (job.IsWing() ||
+                !TryGetBestEntry(job, Tier, units, spendLimit, gradeReach, int.MaxValue, false,
+                    out FleetJobEntry entry) || !IsBetterThanCheap(job, entry.Grade))
+            {
+                return false;
+            }
+
+            better = entry.Unit;
+            return true;
+        }
+
+        /// <summary>
         /// The richest tier whose bill at the best offered grades fits <paramref name="budget"/> and buys something;
         /// else Poor.
         /// </summary>
