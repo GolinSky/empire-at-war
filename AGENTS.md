@@ -25,6 +25,7 @@ Apply project guidance in this order:
 
 - Before asset imports or Addressables changes, read `AssetPipeline/Guides/ADDRESSABLES_BUNDLE_GUIDE` through `empire-vault`.
 - Before rendering, VFX, quality or profiling changes, read `Rules/BATTLE_PERFORMANCE_GUIDELINES` through `empire-vault`.
+- Before adding, fixing or tuning unit emission (light overlay materials, hull `_EmissionMap`/`_EmissionColor`, light textures), read `AssetPipeline/Guides/UNIT_LIGHT_BRIGHTNESS` through `empire-vault`; tools in `Tools/ShipLights`.
 - Before writing or changing tests, read `Rules/TEST_GUIDELINES` through `empire-vault`.
 - Before writing or reviewing C#, read `Rules/CODE_RULES` through `empire-vault`.
 - Before tuning or changing enemy AI behaviour (`Battle/EnemyAi`, AI data in `Assets/Settings/Data/AI`), read `Rules/ENEMY_AI_CHANGE_RULES` through `empire-vault`.
