@@ -93,8 +93,18 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Related: [[TODOs/Bugs/Ene
   - `fleetPlan` row gains `hero=`; hero ship purchases read `path=plan`; the `heroShipPurchase` event is gone.
   - Hero ship no longer bought on plan-off ticks (`level1`, `captureWings`, `noJobs`, `emergency`), while another pick is kept, or when its job loses the job comparison → the last two are fixed in Run J.
 - [x] 3 Hero wings exempt from the floor (P3). Commit `e0470fad4`.
-- [ ] 4 Flagship rule in the group planner (`EnemyShipTaskGroupPlanner`); design read first: how the main force gathers and what "moves with it" costs (P4).
-- [ ] 5 Hero wing duty in `Wings` (scout, strike with the main force) (P5).
+- [x] 2b Run J, commit `eb20c8332`: a reachable missing hero wins the plan's job comparison (two heroes → entry order); `HasOpenJobs` stays true while an offered hero is not owned. A hero that only lacks room holds the whole fitting pass (not under station pressure).
+- [x] 4 Flagship (P4), Run J; compiled, tests written and not run.
+  - `842e2ea6f` membership: owner `Fleet/EnemyFlagship.cs`, fed by `IEnemyHeroShips` (`EnemyFactionModel`, `FactionData.IsHero`). `EnemyAllocationPool.Collect` skips flagships; one found in a zone force rejoins the main force on `Reconcile`. Scuttle and patrol were already safe.
+  - `3ca4bb748` gathering and wait: while the main force regroups the flagship is the rally anchor. `EnemyFlagshipWait` holds the start of `AssaultBase`, `HuntFleet`, `RaidStructures` until at least half of the other ships are within `FleetCohesion.RADIUS` of it; `FLAGSHIP_WAIT_SECONDS` 60 per absence. No wait under station pressure, critical station or fleet emergency; a flagship still in the reserve holds nothing. `EngageLocal` never waits.
+  - `dbd4dd04b` moving together: existing body cohesion; the flagship is the anchor of every main-force split (`EnemyTaskForceExecutor.SetLeader`). A ready targeted strike still re-anchors on its damage ship. No new movement system.
+  - Rows: `groupRoster` gains `flagship=`; new `flagshipWait` (start/end; arrived, timeout, released).
+  - Open: hit-and-run strike cycle can pick the flagship → Run K. If every landed ship is a flagship the allocation pool is empty (gather point stops updating); rare, unverified.
+- [x] 5 Hero wings (P5), Run J; compiled, tests written and not run.
+  - `1a8899903` never capture: `EnemyWingAssignments.IsHeroWing`; hero wings join no wing group; `EnemyWingPicker.CountCaptureWings` excludes them from the capture-wing need and the wing cap.
+  - `b40865660` duty: `Wings/EnemyHeroWingDuty.cs`, once per squadron pass. Strike when an own ship attacks a visible hostile ship (that ship), or a hostile ship sighting is still confident (strongest known ship within 1,000 of the nearest). Else scout the scout-fighter target (`EnemyWingPatrol.TryGetScoutTarget`). `DUTY_HOLD_SECONDS` 10. Row `heroWingDuty`.
+  - Gap: the wings layer does not know the main force; "the main force's target" is "the ship an own ship is attacking". Closing it needs the target passed through `IEnemyAiStateProvider`.
+  - `EnemyScoutPurchase` already buys nothing while any wing is reserved.
 - [ ] 6 `StealthCorvette` scout (P6).
 - [ ] 7 Telemetry per step (`heroPick`, flagship in `groupRoster`, hero wing duty rows), tests, `fleet_report.py` hero column.
 - [ ] 8 User battle check.
