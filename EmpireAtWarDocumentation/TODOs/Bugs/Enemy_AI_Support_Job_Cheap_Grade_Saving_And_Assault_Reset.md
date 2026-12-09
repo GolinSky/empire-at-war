@@ -209,6 +209,38 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
   - Gate "early switches (strike)": 81 / 40 / 67 / 70 against 16 / 19 / 23 / 46 in `144937` (other lineup and seed).
   - Empire Interdictors logged no auto-power rows.
 
+### Run F — why Cheap picks remained (2026-12-09)
+- Commits `6a4d862b2` (fitting pass), `5b7a47321` (`IsCheapGradeWaiting`), `72def78a4` (`fleetPlan` field `betterBlocked=<unit>:<room|waitingBuild|queue|none>`). `EnemyAi` 1,168/1,168.
+- Causes of the 21 Cheap buys in `223547`:
+
+| Count | Cause | State |
+|---|---|---|
+| 18 | Better ship in reach but could not be queued that tick: its build line was busy (`HasWaitingBuild`) or all ~7 production pipelines were in use. Republic bought one `Arquitens` per build time and `Pelta` in between | open decision; test `Grade_BetterEntryAtItsQueueLimit_TakesTheCheapShip` pins today's behaviour |
+| 1 | Cheap ship fitted the last free capacity, the better one did not (`Pelta` at 3 free) | fixed `6a4d862b2`: job passed over in the fitting pass; under station pressure unchanged |
+| 1 | Fallback: `HeavyDreadnought`'s Support Quality entry counted as a "better own grade" with Support at 5/1 | fixed `5b7a47321` |
+| 1 | Stale kept pick: Bothan (Line LastResort) picked at level 2, bought 8 s after level 3 unlocked Standard | open decision |
+| 1 | Correct: `Munificent` bought for Support Quality; the check read the wrong row | none |
+
+- Saved-money floor leftovers: no spender skips the rule.
+  - **Real leak:** the saving is cleared on the tick the pick becomes payable; level and hero steps run before the ship is bought and spend it (11 second-station levels, 3 heroes). Fix: keep the floor until the pick is bought.
+  - `GolanIII` 12,000 at minute 15.3: the 90 s saving timeout ran out 4 s before the re-pick; the Executor slipped to 16.1.
+  - Platforms at the own besieged station and first platforms: intended exemptions.
+- Empire emergency 54 %: the main force's time-to-loss is a theoretical matchup (`CombatMatchup.TimeToDestroy`) of 11 ships against 56–75 local hostile units; it never stayed clear 30 s. Fleet advantage read 1.8–2.0. Proposed: dying = time-to-loss under the limit **and** fleet advantage < 1.
+- Dreadnought landing: the Executor (capacity 50) lands only when live capacity ≤ 70 of 120; live stayed 87–115. Fleet emergency skips the strongest-ship hold (on 77 % of the time after the buy); the hold's 180 s expiry lets the next fitting ship land. Paid and never landed: Empire 25 / 266,000 credits, Rebellion 48 / 250,800, Republic 75 / 346,800, Separatist 44 / 233,600. Proposed: for a waiting ship of capacity ≥ 20, no emergency skip and no expiry; only defending the home station skips it.
+- Early strike switches: all 258 in `EngageLocal` or `RaidStructures`, none in `AssaultBase`; growth from capture groups and non-ship targets; not tied to today's commits. Confirm only by a same-seed run on the commit before `34fa1ad8c`.
+- Abilities at 4× speed: `EnemyShipAbilityController` restarts its caster list every 0.5 s of scaled time and checks 4 casters per frame; ships that landed late never get checked (25 entities with no auto-power rows, also in `144937`). Not from today's changes. Proposed: finish a round of casters before starting the next.
+
+### Open decisions (2026-12-09)
+- [ ] Busy better ship (18 of 21): pass the job over like the room case, except under station pressure (recommended), or keep buying Cheap.
+- [ ] Release a kept Cheap/LastResort pick when its job unlocks a better grade (recommended).
+- [ ] Keep the saved-money floor until the kept pick is bought (recommended; bug against D4).
+- [ ] Emergency also needs fleet advantage < 1 (recommended).
+- [ ] Flagship landing: no emergency skip and no 180 s expiry for a waiting ship of capacity ≥ 20 (recommended).
+- [ ] Losing group with no safe withdraw point falls back to its own station.
+- [ ] Hold on the gate inputs `canAssemble`, `reinforcementPlan`, `endGame`.
+- [ ] Ability controller finishes a round of casters before restarting (4× speed).
+- User 2026-12-09: no more spectator battles for now; the user checks battles.
+
 ## Run Order
 1. Run A: Step 1 (data) + Step 2.
 2. Run B: Step 3.

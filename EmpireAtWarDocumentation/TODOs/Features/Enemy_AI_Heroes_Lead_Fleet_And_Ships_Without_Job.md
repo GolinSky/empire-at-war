@@ -1,0 +1,98 @@
+---
+category: Features
+status: todo
+created: 2026-12-09
+---
+# Enemy AI: Heroes Lead the Fleet, Ships Without a Job
+
+Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Related: [[TODOs/Bugs/Enemy_AI_Support_Job_Cheap_Grade_Saving_And_Assault_Reset]].
+
+## Goal (user 2026-12-09)
+- Heroes are bought whenever possible and used by their role.
+- Hero ships play a big role: they lead the fleet.
+- Hero squadrons are fast: they scout and intercept the enemy fleet to help the attacking ships.
+- Every buyable ship has a use, or leaves the faction list.
+
+## User Decisions
+- `Devastator`, `Chimaera`: capitals stronger than ISD II with squadrons → carriers.
+- `Home One`: a real anchor.
+- `StealthCorvette` (IPV-2C): scout where many enemies are; it has invisibility.
+- `MC50`: keep as a cheap ship if it fills a gap; else disable for now; rebalance allowed.
+
+## Units Without a Job (source 2026-12-09)
+| Unit | Faction | Kind |
+|---|---|---|
+| `StealthCorvette` | Republic | ship |
+| `MC50`, `MC80Freedom` | Rebellion | ship |
+| `Resolute` | Republic | hero ship |
+| `Devastator`, `Chimaera` | Empire | hero ship |
+| `HomeOne` | Rebellion | hero ship |
+| `InvisibleHand` | Separatist | hero ship |
+| Plo Koon, Obi-Wan, Mace Windu, Anakin | Republic | hero wing |
+| Boba's Slave I, Darth Vader | Empire | hero wing |
+| Millennium Falcon, Luke Skywalker | Rebellion | hero wing |
+| Jango's Slave I, Ventress, Sev'rance Tann | Separatist | hero wing |
+
+## Facts
+
+### What the AI does with heroes today
+- `EnemyHeroPurchase`: hero wing first, then hero ship; each once the money pays, after the minimum fleet, not while the station is critical or a priority build waits; rebought after loss.
+- A hero ship must fit the free capacity. Since `b02da5824` a hero also waits while the plan saves for a ship: battle `223547` held hero buys 27 times (100,300 credits).
+- Heroes are excluded from the plan and the fallback (`!IsHero` in `EnemyFleetPlanPicker`, `EnemyShipPicker`), have no job and count in no job.
+- No hero code in `Wings`, `Group` or `Fleet`: after the purchase a hero ship is an ordinary ship and a hero wing an ordinary wing.
+- Scout: `EnemyScoutPurchase` buys one fighter when mining has no visible place.
+
+### Hero ships against their faction's best carrier
+| Ship | Class | Hull | Shields | Bays | Reference |
+|---|---|---|---|---|---|
+| `Devastator` | Capital | 60,000 | 30,000 | 3 | `ISDII` 50,000 / 14,000, 3 bays |
+| `Chimaera` | Capital | 60,000 | 30,000 | 3 | same |
+| `HomeOne` | BattleCruiser | 150,000 | 100,000 | 4 | `MC80Independence` 100,000 / 55,000; price 20,000, capacity 30 |
+| `Resolute` | Capital | 30,000 | 12,000 | 3 | |
+| `InvisibleHand` | Capital | 35,000 | 21,000 | 3 | price 10,500, level 4 |
+
+### MC50 among Rebel ships (level 2–3)
+| Ship | Level | Price | Capacity | Class | Hull + shields | Per credit | Bays | Job |
+|---|---|---|---|---|---|---|---|---|
+| `NebulonB` | 2 | 2,200 | 3 | Cruiser | 11,700 | 5.3 | 3 | LightCarrier Cheap |
+| `CD273` | 2 | 2,200 | 4 | Frigate | 4,200 | 1.9 | 0 | Screen Quality |
+| **`MC50`** | 2 | 3,000 | 5 | Cruiser | 16,820 | 5.6 | 0 | none |
+| `MC30c` | 2 | 3,500 | 3 | HeavyCruiser | 14,550 | 4.2 | 0 | Artillery Standard |
+| `BothanAssaultCruiser` | 2 | 4,000 | 5 | HeavyCruiser | 16,000 | 4.0 | 3 | LightCarrier Standard, Line LastResort |
+| `MC80Freedom` | 3 | 4,300 | 8 | HeavyCruiser | 18,000 | 4.2 | 1 | none |
+| `AssaultFrigateMkII` | 3 | 4,500 | 4 | HeavyCruiser | 20,200 | 4.5 | 0 | Line Standard |
+| `Dauntless` | 3 | 5,000 | 5 | Capital | 50,500 | 10.1 | 3 | Line Standard, Anchor LastResort, Support |
+
+- Rebel `Line` has no own entry at level 2: only `BothanAssaultCruiser` as LastResort. `MC50` is the only gun ship without a hangar at that level and the toughest per credit there.
+- `MC50` costs 5 capacity; the stronger `AssaultFrigateMkII` costs 4.
+- `MC80Freedom`: capacity 8 for 18,000 durability; weaker than `AssaultFrigateMkII` at half the capacity.
+- Damage per second was not compared (needs the balance tool in the Editor).
+
+## Proposed Decisions (need user yes)
+- P1 Hero ships get jobs in the job data, grade Quality: `Devastator`, `Chimaera`, `Resolute`, `InvisibleHand` → `CapitalCarrier`; `HomeOne` → `Anchor`.
+- P2 Hero first: a job whose hero is unlocked and not owned picks the hero before any other entry; the plan saves for it like any kept pick. One owner: hero ships leave `EnemyHeroPurchase`.
+- P3 Hero wings stay in `EnemyHeroPurchase` and are exempt from the saved-money floor (one each, low price).
+- P4 Flagship: a hero ship always belongs to the main force, never to zone or capture groups. The main force gathers on it and moves with it.
+- P5 Hero wings never capture. No known enemy fleet → they scout. Enemy fleet known → they fly to the main force's fight and strike its target.
+- P6 Republic scout = `StealthCorvette`, cloaked, limit 1, sent to look at zones held by many enemies.
+- P7 `MC50` → `Line` Cheap; capacity 5 → 4. With the grade rule it is bought only when no Standard line ship is in reach.
+- P8 `MC80Freedom`: capacity 8 → 5 and `Line` Cheap, or removed from the Rebel list. User call.
+
+## Steps (draft; refine after the decisions)
+- [ ] 1 Data: job rows for the five hero ships and `MC50` (P1, P7).
+- [ ] 2 Plan: hero-first pick; hero ships removed from `EnemyHeroPurchase`; `!IsHero` filters reviewed (P2).
+- [ ] 3 Hero wings exempt from the floor (P3).
+- [ ] 4 Flagship rule in the group planner (`EnemyShipTaskGroupPlanner`); design read first: how the main force gathers and what "moves with it" costs (P4).
+- [ ] 5 Hero wing duty in `Wings` (scout, strike with the main force) (P5).
+- [ ] 6 `StealthCorvette` scout (P6).
+- [ ] 7 Telemetry per step (`heroPick`, flagship in `groupRoster`, hero wing duty rows), tests, `fleet_report.py` hero column.
+- [ ] 8 User battle check.
+
+## Edge Cases
+- Hero lost → rebought by the plan when the job opens again (today's rebuy rule).
+- Hero ship does not fit the field cap (`HomeOne` capacity 30) → same landing problem as dreadnoughts; depends on the flagship landing decision in the bug plan.
+- Two heroes in one job (`Devastator`, `Chimaera`) → both wanted; the job target must not hide the second.
+- Poor tier: hero still wanted (hero first ignores the tier count 0?) → decide in step 2.
+
+## TODO
+- [ ] User: P1–P8.
