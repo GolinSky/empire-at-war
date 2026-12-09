@@ -1,6 +1,6 @@
 ---
 category: Bugs
-status: todo
+status: in-progress
 created: 2026-12-09
 ---
 # Enemy AI: Support Job, Cheap Grade, Saved Money, Assault Reset
@@ -73,24 +73,29 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Evidence: [[TODOs/Bugs/En
 One behaviour change per commit. Every step: telemetry row + test + `battle_gates.py` and `fleet_report.py` on the check battle. Code changes go through Opus 5.5 subagents; one recompile per run.
 
 ### Step 1 — ViscountPrototype job (data)
-- [ ] `RebellionFleetJobs.asset`: row `job 8, grade 0, ship 331` → `job 0, grade 0, ship 331`.
-- [ ] Review `EnemyAi` and `Balance` tests that read the Rebellion job list.
+- [x] `RebellionFleetJobs.asset`: row `job 8, grade 0, ship 331` → `job 0, grade 0, ship 331`. Commit `3a5b5e93b`.
+- [x] Review `EnemyAi` and `Balance` tests that read the Rebellion job list. No change needed.
 - Done when: `fleet_report.py` shows `ViscountPrototype` under Anchor; `SuperHeavy` offers one Rebellion unit.
 
 ### Step 2 — Support job
-- [ ] `FleetJob.Support = 9` (appended). Summary: special-ability ship (jamming, gravity well); flat limit.
-- [ ] `FleetTemplatesData`: field `support` per tier. Values: Poor 0, Medium 1, Rich 1.
-- [ ] `FleetJobsData.Doctrine`: `support` weight, default 1.
-- [ ] `EnemyFleetPlanModel`: Support is a flat job: target = template count (not × wave), not in `GetBill`, does not hold the wave, fill limit = target (no `JOB_FILL_LIMIT` 1.5×). Put the "flat job" rule in one place (`FleetJobExtensions`), not as a second `job == SuperHeavy` branch.
-- [ ] Count owned = alive + queued + waiting reserve (same count the other jobs use).
-- [ ] Job data, added rows only (no row removed):
+- Run A 2026-12-09: commits `0fa407f97` (code, fields, tests), `53622845d` (job rows), `255261a21` (`fleet_report.py`). `EnemyAi` 1,122/1,122; `test_fleet_report.py` 12/12.
+  - `FleetJobExtensions.IsFlat()` (Support) and `IsBesideWave()` (SuperHeavy or flat). Read in `GetTarget`, `IsAtFillLimit`, `CountSharedSlots`, `GetBill`, `Evaluate`, `GetNeed`.
+  - `IsFallbackJobFull` judged only a unit's first job. Now a unit is over the limit only when every own job is full. Side effect: `Gladiator` (CapitalCarrier + Artillery) is full only when both are.
+  - Sensor Jamming needs a live `HardPointType.SensorArray` hardpoint (`SensorJammingSettings.RequiredSubsystem`). `HeavyDreadnoughtShipView` and `MunificentShipView` have none → not data only. Run A2 adds the hardpoint to both prefabs, then the ability.
+- [x] `FleetJob.Support = 9` (appended). Summary: special-ability ship (jamming, gravity well); flat limit.
+- [x] `FleetTemplatesData`: field `support` per tier. Values: Poor 0, Medium 1, Rich 1.
+- [x] `FleetJobsData.Doctrine`: `support` weight, default 1.
+- [x] `EnemyFleetPlanModel`: Support is a flat job: target = template count (not × wave), not in `GetBill`, does not hold the wave, fill limit = target (no `JOB_FILL_LIMIT` 1.5×). Put the "flat job" rule in one place (`FleetJobExtensions`), not as a second `job == SuperHeavy` branch.
+- [x] Count owned = alive + queued + waiting reserve (same count the other jobs use).
+- [x] Job data, added rows only (no row removed):
   - Empire `217` Support Quality (its only job).
   - Rebellion `310` Support Quality; keeps `Anchor` LastResort and `Line` Standard.
   - Republic `5` Support Quality; keeps `Anchor` Cheap.
   - Separatist `102` Support Quality; keeps `Line` Cheap.
+- [ ] Run A2: SensorArray hardpoint on `HeavyDreadnoughtShipView` and `MunificentShipView` (end of `HealthComponent.ShipUnits`, `EntityBindings.Injectables`, ship data health), old-save check.
 - [ ] Ability data: add `DauntlessSensorJamming` (39) to `HeavyDreadnoughtShipData` and `MunificentShipData` through Unity API. Update `ShipAbilitySymmetryTests`, `BalanceInventoryTests`, tooltips and ability icons as they require.
-- [ ] Fallback path already asks the job limit (`IsJobFull`, commit `6af4667cd`) → check it covers Support.
-- [ ] `fleet_report.py`: Support column.
+- [x] Fallback path already asks the job limit (`IsJobFull`, commit `6af4667cd`) → covers Support after the all-jobs-full change; tested.
+- [x] `fleet_report.py`: Support column.
 - Rule: an owned ship counts in every job it has an own grade in → a `Dauntless` bought for `Line` fills Support; no second one is bought for Support.
 - Edge: a full Support job must not block these ships in their other job. A unit is over the limit only when **all** its jobs are full; test with `Dauntless` (Support full, `Line` open → bought).
 - Edge: `CountSharedSlots` gives a two-job unit's spare slot to a firepower job → flat jobs are left out, so Support adds no `Anchor` or `Line` slot.
