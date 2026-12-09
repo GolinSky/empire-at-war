@@ -5,4 +5,5 @@ public enum FixtureUnitType
     Bomber = 4,
     Capital = 7,
     Jammer = 9,
+    Carrier = 11,
 }

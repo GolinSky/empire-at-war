@@ -34,6 +34,9 @@ class FleetJobTests(unittest.TestCase):
     def test_a_later_support_entry_keeps_the_first_own_job(self):
         self.assertEqual(jobs()["Empire"]["Cruiser"], "Line:C")
 
+    def test_a_unit_with_several_jobs_is_labelled_by_its_best_own_grade(self):
+        self.assertEqual(jobs()["Empire"]["Carrier"], "Artillery:S")
+
 
 class ReportTests(unittest.TestCase):
     def test_purchases_show_job_grade_and_the_logged_path(self):

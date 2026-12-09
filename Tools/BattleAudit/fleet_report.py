@@ -4,8 +4,8 @@ Reads BattleTelemetry Loading_<stamp>_ai.csv and, when present, Loading_<stamp>_
 Battle_<stamp>_map.csv (the first map file written within MAP_MAX_DELAY_SECONDS after the loading stamp). Prints per AI
 player and per WINDOW_SECONDS window. Rows a log lacks (release builds write fewer kinds) print `n/a (no rows)`.
 
-Job and grade of a unit come from Assets/Settings/Data/AI/FleetJobs/<Faction>FleetJobs.asset (first own job, as the
-game reports it); unit names from the ShipType / SquadronType enums.
+Job and grade of a unit come from Assets/Settings/Data/AI/FleetJobs/<Faction>FleetJobs.asset (best own grade; the
+game's groupRoster row still names the first own job); unit names from the ShipType / SquadronType enums.
 
     python Tools/BattleAudit/fleet_report.py <stamp | path to *_ai.csv> [--dir <BattleTelemetry dir>]
 """
@@ -37,6 +37,8 @@ JOBS = ["Anchor", "CapitalCarrier", "LightCarrier", "Line", "Artillery", "Screen
         "SuperHeavy", "Support"]
 GRADES = ["Quality", "Standard", "Cheap", "LastResort"]
 WING_JOBS = ("BomberStrike", "FighterCover")
+# Flat jobs (FleetJobExtensions.IsFlat) label a unit only when it has no other own job: a Dauntless reads Line, not Support.
+FLAT_JOBS = ("Support",)
 COMBAT_CATEGORIES = ("Ship",)
 EXTRA_PURCHASE_KINDS = ("heroPurchase", "heroShipPurchase", "patrolWingPurchase", "parallelInterceptor")
 FIELD = re.compile(r"(\w+)=([^;]*)")
@@ -76,7 +78,9 @@ def read_enum(path):
 
 
 def read_fleet_jobs(directory=FLEET_JOBS_DIR, ship_enum=SHIP_ENUM, squadron_enum=SQUADRON_ENUM):
-    """{faction: {unit name: "Job:G"}}: the unit's first entry with an own grade, else its first entry."""
+    """{faction: {unit name: "Job:G"}}: the unit's best own grade (first entry on a tie; a flat job only when the unit
+    has no other own job), else its first entry. A Gladiator with CapitalCarrier Cheap and Artillery Standard reads
+    Artillery:S."""
     ships, squadrons = read_enum(ship_enum), read_enum(squadron_enum)
     result = {}
     for path in sorted(pathlib.Path(directory).glob("*FleetJobs.asset")):
@@ -95,8 +99,10 @@ def read_fleet_jobs(directory=FLEET_JOBS_DIR, ship_enum=SHIP_ENUM, squadron_enum
             label = f"{job_name}:{grade_name[0]}"
             fallback.setdefault(unit, label)
             if grade_name != "LastResort":
-                own.setdefault(unit, label)
-        result[name.group(1)] = {**fallback, **own}
+                rank = (job_name in FLAT_JOBS, int(grade))
+                if unit not in own or rank < own[unit][0]:
+                    own[unit] = (rank, label)
+        result[name.group(1)] = {**fallback, **{unit: label for unit, (_, label) in own.items()}}
     return result
 
 
