@@ -34,7 +34,13 @@ namespace EmpireAtWar.Tests.Editor
             var combat = new AutoPowerCombatSnapshot(entities, roster, service, null, null, _catalog, clock);
             return new EnemyShipAbilityController(entities, service, roster.Get(TestPlayers.Enemy),
                 new ShipAbilityAutoUse(null), combat,
-                new AbilityTargetCoordinator(entities, service, combat, _catalog, clock), _catalog);
+                new AbilityTargetCoordinator(entities, service, combat, _catalog, clock), _catalog,
+                new NoHiddenShips());
+        }
+
+        private sealed class NoHiddenShips : IEnemyHiddenShips
+        {
+            public bool StaysHidden(long entityId) => false;
         }
 
         private static ShipAbilityDefinition CreateRuleDefinition(ShipAbilitySettings settings,

@@ -77,6 +77,22 @@ namespace EmpireAtWar.Tests.Editor
                 Is.EqualTo(AutoPowerRole.None));
         }
 
+
+        // P6 (user 2026-12-09): a ship its owner keeps hidden (the AI's stealth scout) cloaks whenever hostiles are
+        // near; any other ship only when cornered.
+        [TestCase(true, false, true, true)]
+        [TestCase(true, false, false, false)]
+        [TestCase(false, false, true, false)]
+        [TestCase(false, true, true, true)]
+        public void Cloak_StaysHiddenShip_CloaksWithHostilesNear(bool staysHidden, bool cornered, bool hostileNearby,
+            bool expected)
+        {
+            var situation = new AutoPowerSituation(AutoPowerRole.None, hostileNearby, engaged: false, endangered: false,
+                cornered: cornered, travelling: true, staysHidden: staysHidden);
+
+            Assert.That(situation.Wants(AutoPowerRole.Cloak), Is.EqualTo(expected));
+        }
+
         [Test]
         public void SamplesSumPositiveDropsAndExpire()
         {

@@ -10,8 +10,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// AI ship abilities: every AI caster runs the same <see cref="AutoPowerDecider"/> the player's auto-power uses,
-    /// auto-power roles and auto-use rules alike, at the auto-power pace. The AI has no ability rules of its own and
-    /// difficulty does not change ability use.
+    /// auto-power roles and auto-use rules alike, at the auto-power pace. Difficulty does not change ability use. The
+    /// one AI input is <see cref="IEnemyHiddenShips"/>: the stealth scout's Cloak role fires whenever hostiles are near.
     /// </summary>
     public sealed class EnemyShipAbilityController : ITickable
     {
@@ -24,6 +24,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly PlayerSlot _owner;
         private readonly AutoPowerDecider _decider;
         private readonly AutoPowerTuning _tuning;
+        private readonly IEnemyHiddenShips _hiddenShips;
         // The caster's entity is kept beside its facade: the facade resolves its entity through the locator,
         // which throws once the unit has left the battle.
         private readonly List<(IEntity Entity, IAbilityCasterFacade Caster)> _casters =
@@ -36,9 +37,11 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public EnemyShipAbilityController(IEntityLocator entities, ShipAbilityService shipAbilityService,
             PlayerSlot owner, ShipAbilityAutoUse autoUse, AutoPowerCombatSnapshot combat,
-            AbilityTargetCoordinator targets, ShipAbilityCatalog catalog, SimulationModel simulation = null)
+            AbilityTargetCoordinator targets, ShipAbilityCatalog catalog, IEnemyHiddenShips hiddenShips,
+            SimulationModel simulation = null)
         {
             _owner = owner;
+            _hiddenShips = hiddenShips;
             _entities = entities;
             _simulation = simulation;
             _tuning = catalog.AutoPower;
@@ -104,7 +107,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                     continue;
                 }
                 entity.TryGetFacade(out IShipAutoPowerFacade automation);
-                _decider.Check(entity, caster, automation, _now);
+                // P6: the stealth scout cloaks whenever hostiles are near, not only when cornered.
+                _decider.Check(entity, caster, automation, _now, _hiddenShips.StaysHidden(entity.Id));
             }
         }
     }

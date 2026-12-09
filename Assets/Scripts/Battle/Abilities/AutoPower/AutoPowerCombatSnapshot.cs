@@ -99,10 +99,11 @@ namespace EmpireAtWar.Battle.Abilities
 
         public AutoPowerRole Decide(IAbilityCasterFacade caster, IShipAutoPowerFacade automation,
             AutoPowerShieldLoss shieldLoss) =>
-            Assess(caster, automation, shieldLoss, travelling: false).Power;
+            Assess(caster, automation, shieldLoss, travelling: false, staysHidden: false).Power;
 
+        /// <param name="staysHidden">The owner wants the ship cloaked while hostiles are near (the AI's stealth scout).</param>
         public AutoPowerSituation Assess(IAbilityCasterFacade caster, IShipAutoPowerFacade automation,
-            AutoPowerShieldLoss shieldLoss, bool travelling)
+            AutoPowerShieldLoss shieldLoss, bool travelling, bool staysHidden)
         {
             _own.Clear();
             _hostile.Clear();
@@ -150,7 +151,7 @@ namespace EmpireAtWar.Battle.Abilities
                 endangered: heavyLoss && health.ShieldPercentage < _tuning.LowShields,
                 cornered: heavyLoss && health.HullPercentage < _tuning.LastStandHull, travelling,
                 urgent: IsUrgentShieldBoost(health.ShieldPercentage, hasShieldPower && automation.CanRegenerateShields,
-                    shieldsBoosted, hostileShipNearby), hostileShip: hostileShipNearby);
+                    shieldsBoosted, hostileShipNearby), hostileShip: hostileShipNearby, staysHidden: staysHidden);
         }
 
         /// <summary>

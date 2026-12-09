@@ -91,7 +91,7 @@ namespace EmpireAtWar.Battle.Abilities
                     ShipAbilityId.None, AutoPowerShieldLoss.None, null);
                 return;
             }
-            _decider.Check(entity, caster, automation, _now);
+            _decider.Check(entity, caster, automation, _now, staysHidden: false);
         }
 
         private void HandleManualAction(IReadOnlyList<IEntity> casters)

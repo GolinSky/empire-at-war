@@ -67,7 +67,9 @@ namespace EmpireAtWar.Battle.Abilities
 
         /// <summary>One check of one caster; true when it started an ability.</summary>
         /// <param name="automation">Null for a caster without auto-power roles (auto-use rules only).</param>
-        public bool Check(IEntity entity, IAbilityCasterFacade caster, IShipAutoPowerFacade automation, float now)
+        /// <param name="staysHidden">The owner wants the ship cloaked while hostiles are near (the AI's stealth scout).</param>
+        public bool Check(IEntity entity, IAbilityCasterFacade caster, IShipAutoPowerFacade automation, float now,
+            bool staysHidden)
         {
             AutoPowerMonitor monitor = GetMonitor(entity.Id);
             monitor.MarkSeen(now);
@@ -108,7 +110,8 @@ namespace EmpireAtWar.Battle.Abilities
             }
             if (automation == null || !automation.Eligible)
                 return Report(entity, caster, automation, AutoPowerReason.NoAutoPowerRoles, null, shieldLoss, false);
-            AutoPowerSituation situation = _combat.Assess(caster, automation, shieldLoss, IsTravelling(entity));
+            AutoPowerSituation situation = _combat.Assess(caster, automation, shieldLoss, IsTravelling(entity),
+                staysHidden);
             AutoPowerRole only = shieldsBoosted ? AutoPowerRole.Weapons
                 : otherActive ? AutoPowerRole.Shields : AutoPowerRole.None;
             AutoPowerRole decision = Choose(caster, monitor, now, situation, only, busy, out _, out _,

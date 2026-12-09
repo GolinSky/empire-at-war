@@ -20,10 +20,13 @@ namespace EmpireAtWar.Battle.Abilities
         public bool Urgent { get; }
         /// <summary>A visible hostile ship that is not strikecraft is in radar range.</summary>
         public bool HostileShip { get; }
+        /// <summary>The owner wants the ship hidden while hostiles are near (the AI's stealth scout).</summary>
+        public bool StaysHidden { get; }
 
         public AutoPowerSituation(AutoPowerRole power, bool hostileNearby, bool engaged, bool endangered,
-            bool cornered, bool travelling, bool urgent = false, bool hostileShip = false)
+            bool cornered, bool travelling, bool urgent = false, bool hostileShip = false, bool staysHidden = false)
         {
+            StaysHidden = staysHidden;
             Urgent = urgent;
             HostileShip = hostileShip;
             Power = power;
@@ -38,7 +41,7 @@ namespace EmpireAtWar.Battle.Abilities
         {
             switch (role)
             {
-                case AutoPowerRole.Cloak: return Cornered && HostileNearby;
+                case AutoPowerRole.Cloak: return (Cornered || StaysHidden) && HostileNearby;
                 case AutoPowerRole.Defensive: return Endangered && HostileNearby;
                 case AutoPowerRole.Shields:
                 case AutoPowerRole.Weapons: return Power == role;
