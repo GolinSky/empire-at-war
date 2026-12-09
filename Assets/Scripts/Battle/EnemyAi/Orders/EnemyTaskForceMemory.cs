@@ -66,6 +66,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal float DefenseAdvance { get; set; }
         // Kept across decisions so anchored guard/attack orders are not re-issued by a one-ship fluctuation.
         internal IShipEntity HeldAnchor { get; set; }
+        /// <summary>P4: the main force's landed flagship; the body forms around it in every split. Null without one.</summary>
+        internal IShipEntity Leader { get; set; }
         internal bool WasReady { get; set; }
         internal IEntity ReadyTarget { get; set; }
         /// <summary>Retreat anchor of the last retreat order; a new anchor re-orders every ship. Never reset.</summary>

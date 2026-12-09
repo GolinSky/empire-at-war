@@ -389,10 +389,10 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// The main force gathers around its anchor ship. With a gather point the anchor attack-moves there and the rest
-        /// guards it, so the force arrives together; it never stops away from the point (W55). P4: a landed
-        /// <paramref name="flagship"/> is the anchor: the force gathers on it and it leads them to the point.
+        /// guards it, so the force arrives together; it never stops away from the point (W55). P4: the leader
+        /// (<see cref="SetLeader"/>) is the anchor: the force gathers on it and it leads them to the point.
         /// </summary>
-        public void Rally(EnemyStrategicContext context, IShipEntity flagship = null)
+        public void Rally(EnemyStrategicContext context)
         {
             _markerId = -1;
             _markerShips.Clear();
@@ -407,10 +407,16 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _memory.ForgetShip(ship, keepGathering: true);
             }
 
-            IShipEntity anchor = _cohesion.SplitBody(context.Ships, context.Ships.Count, flagship);
+            IShipEntity anchor = _cohesion.SplitBody(context.Ships, context.Ships.Count);
             _cohesion.RallyBody(context, anchor, context.GuardPosition);
             _memory.ActionReason = $"Assembling main force: {_memory.Body.Count}/{context.Ships.Count} ships in the body.";
         }
+
+        /// <summary>
+        /// P4: the main force's landed flagship (null without one): every body split of the following orders (rally,
+        /// strike, capture) forms around it, so stragglers guard it and the force moves with it, not ahead of it.
+        /// </summary>
+        public void SetLeader(IShipEntity flagship) => _memory.Leader = flagship;
 
         private void ForgetLostRallies(EnemyStrategicContext context)
         {

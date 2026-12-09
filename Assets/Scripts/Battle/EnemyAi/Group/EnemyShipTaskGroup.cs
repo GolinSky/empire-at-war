@@ -258,6 +258,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Orders for the decision: the team assault plan, then the request, a rally or the state.</summary>
         private void Act(EnemyTeamRequest request, bool execute, float now)
         {
+            // P4: the body of every order forms around the main force's flagship (none for other groups).
+            Executor.SetLeader(_role.Flagship);
             // G5: the main force assaulting a station joins its team's assault plan; anything else leaves it.
             if (IsMainForce && request == null && Decision.State == EnemyStrategicState.AssaultBase)
             {
@@ -274,7 +276,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             else if (IsMainForce && Decision.State == EnemyStrategicState.Hold && !Context.Snapshot.IsRegrouped)
             {
-                Executor.Rally(Context, _role.Flagship);
+                Executor.Rally(Context);
             }
             else if (execute)
             {

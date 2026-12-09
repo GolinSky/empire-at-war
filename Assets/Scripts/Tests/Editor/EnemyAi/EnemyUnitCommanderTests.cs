@@ -3320,8 +3320,9 @@ namespace EmpireAtWar.Tests.Editor
             Vector3 gather = Vector3.forward * (FleetCohesion.RADIUS * 3f);
             var orders = new FakeOrderService();
 
-            new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance).Rally(
-                Context(new IShipEntity[] { first, second, flagship }, guardPosition: gather), flagship);
+            var executor = new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance);
+            executor.SetLeader(flagship);
+            executor.Rally(Context(new IShipEntity[] { first, second, flagship }, guardPosition: gather));
 
             OrderCall lead = orders.Calls.Single(call => call.Action == UnitOrderAction.AttackMove);
             Assert.That(lead.Point, Is.EqualTo(gather));
