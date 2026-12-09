@@ -14,6 +14,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         private const float FALLBACK_CRITICAL_SECONDS = 120f;
         /// <summary>Critical when the station falls within this many defender arrival times (W36).</summary>
         private const float CRITICAL_ARRIVAL_FACTOR = 2f;
+        /// <summary>
+        /// Never critical with a longer time-to-loss (D6, user 2026-12-09): the arrival time includes the AI's own build
+        /// queue, so in battle 20261208_162443 a station 103–376 s from loss read as critical.
+        /// </summary>
+        internal const float CRITICAL_MAX_SECONDS = 180f;
         private readonly Queue<(float Time, float Loss)> _losses = new Queue<(float, float)>();
         private long _stationId;
         private float _durability;
@@ -39,12 +44,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         public float DefenseAdvantage { get; set; } = float.PositiveInfinity;
         /// <summary>
         /// The station is about to fall: its time-to-loss is below twice the arrival time of the quickest affordable
-        /// defender (<see cref="FALLBACK_CRITICAL_SECONDS"/> while none is known). No durability share: stripped
-        /// shields stay near 0 for a whole siege and made a slow siege read as critical for 19 min (W36).
+        /// defender, at most <see cref="CRITICAL_MAX_SECONDS"/> (<see cref="FALLBACK_CRITICAL_SECONDS"/> while none is
+        /// known). No durability share: stripped shields stay near 0 for a whole siege and made a slow siege read as
+        /// critical for 19 min (W36).
         /// </summary>
         public bool IsStationCritical => HasPressure && EstimatedTimeToLossSeconds < CriticalTimeToLossSeconds;
         public float CriticalTimeToLossSeconds => float.IsPositiveInfinity(DefenderArrivalSeconds)
-            ? FALLBACK_CRITICAL_SECONDS : CRITICAL_ARRIVAL_FACTOR * DefenderArrivalSeconds;
+            ? FALLBACK_CRITICAL_SECONDS
+            : Math.Min(CRITICAL_ARRIVAL_FACTOR * DefenderArrivalSeconds, CRITICAL_MAX_SECONDS);
         /// <summary>Why the station is critical, for telemetry: <c>arrival</c>, <c>fallback</c> or <c>none</c>.</summary>
         public string CriticalCause => !IsStationCritical ? "none" :
             float.IsPositiveInfinity(DefenderArrivalSeconds) ? "fallback" : "arrival";

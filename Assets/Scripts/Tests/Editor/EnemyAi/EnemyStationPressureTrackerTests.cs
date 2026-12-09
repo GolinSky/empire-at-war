@@ -103,6 +103,33 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(tracker.CriticalCause, Is.EqualTo("none"));
         }
 
+        // D6 (user 2026-12-09): battle 20261208_162443, a station 103–376 s from loss read as critical because the
+        // arrival time included the AI's own build queue.
+        [TestCase(100f, 150f, true)]
+        [TestCase(250f, 150f, false)]
+        public void Critical_IsCappedAtTheCriticalMaximum(float timeToLoss, float arrival, bool critical)
+        {
+            EnemyStationPressureTracker tracker = Losing(timeToLoss);
+
+            tracker.DefenderArrivalSeconds = arrival;
+
+            Assert.That(tracker.CriticalTimeToLossSeconds,
+                Is.EqualTo(EnemyStationPressureTracker.CRITICAL_MAX_SECONDS), "Twice the arrival is past the cap.");
+            Assert.That(tracker.IsStationCritical, Is.EqualTo(critical));
+        }
+
+        [Test]
+        public void Critical_WithoutAKnownDefenderKeepsTheFallback()
+        {
+            EnemyStationPressureTracker soon = Losing(100f);
+            EnemyStationPressureTracker later = Losing(150f);
+
+            Assert.That(soon.IsStationCritical, Is.True);
+            Assert.That(soon.CriticalCause, Is.EqualTo("fallback"));
+            Assert.That(later.CriticalTimeToLossSeconds, Is.LessThan(EnemyStationPressureTracker.CRITICAL_MAX_SECONDS));
+            Assert.That(later.IsStationCritical, Is.False, "The fallback stays below the cap.");
+        }
+
         [Test]
         public void NewStationClearsPriorDamageAndKnownThreat()
         {
@@ -123,6 +150,18 @@ namespace EmpireAtWar.Tests.Editor
             tracker.Update(1, 997f, 1000f, 1f);
             tracker.Update(1, 994f, 1000f, 7f);
             Assert.That(tracker.HasPressure, Is.False);
+        }
+
+        /// <summary>A station under a visible attacker, losing at a rate that leaves it <paramref name="timeToLoss"/> s.</summary>
+        private static EnemyStationPressureTracker Losing(float timeToLoss)
+        {
+            const float MAXIMUM = 1000f;
+            var tracker = new EnemyStationPressureTracker();
+            tracker.Update(1, MAXIMUM, MAXIMUM, 0f, 2);
+            tracker.Update(1, MAXIMUM * timeToLoss / (timeToLoss + 1f), MAXIMUM, 1f, 2);
+            Assert.That(tracker.HasPressure, Is.True);
+            Assert.That(tracker.EstimatedTimeToLossSeconds, Is.EqualTo(timeToLoss).Within(0.5f));
+            return tracker;
         }
     }
 }
