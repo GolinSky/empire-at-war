@@ -82,10 +82,17 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Related: [[TODOs/Bugs/Ene
 - P7 `MC50` → `Line` Cheap; capacity 5 → 4. With the grade rule it is bought only when no Standard line ship is in reach.
 - P8 `MC80Freedom`: capacity 8 → 5 and `Line` Cheap, or removed from the Rebel list. User call.
 
-## Steps (draft; refine after the decisions)
-- [ ] 1 Data: job rows for the five hero ships and `MC50` (P1, P7).
-- [ ] 2 Plan: hero-first pick; hero ships removed from `EnemyHeroPurchase`; `!IsHero` filters reviewed (P2).
-- [ ] 3 Hero wings exempt from the floor (P3).
+## Steps
+- User 2026-12-09: no tests per run; one `EnemyAi` run after the last step.
+- [x] 1 Data: job rows for the five hero ships (`dbe7cf8df`), `MC50` and `MC80Freedom` Line Cheap with capacity 4 and 5 (`534c0b92e`) (P1, P7, P8).
+- [x] 2 Plan: hero-first pick; hero ships removed from `EnemyHeroPurchase`; `!IsHero` filters reviewed (P2). Commit `4ccd027d3`; compiled, tests written and not run.
+  - One definition: `EnemyFleetPlanModel.IsMissingHero` (ship entry, `IFleetUnitStatus.IsHero`, offered, owned 0). The job's need is at least a gap of one while its hero is missing, also at target, at the fill limit and at tier count 0.
+  - Two heroes in one job are taken in entry order (`Devastator`, then `Chimaera`).
+  - Out of reach or busy → the job buys its normal entries; row `heroWaiting` (`reason=price|order`). Lacking only room → waited for, kept (not under station pressure).
+  - Minimum fleet first: `EnemyFleetPlanPicker.IsOfferedForPlan`. The order-upgrade purchase never buys a hero.
+  - `fleetPlan` row gains `hero=`; hero ship purchases read `path=plan`; the `heroShipPurchase` event is gone.
+  - Hero ship no longer bought on plan-off ticks (`level1`, `captureWings`, `noJobs`, `emergency`), while another pick is kept, or when its job loses the job comparison → the last two are fixed in Run J.
+- [x] 3 Hero wings exempt from the floor (P3). Commit `e0470fad4`.
 - [ ] 4 Flagship rule in the group planner (`EnemyShipTaskGroupPlanner`); design read first: how the main force gathers and what "moves with it" costs (P4).
 - [ ] 5 Hero wing duty in `Wings` (scout, strike with the main force) (P5).
 - [ ] 6 `StealthCorvette` scout (P6).
