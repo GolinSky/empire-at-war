@@ -218,5 +218,18 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Structure: [[Review/Refac
 - [ ] `fleetPlan` `deficits` log `GetTarget(job)`, but `GetNeed` uses a target with shared slots moved to Line, and ahead picks use the next wave's target → the log shows over-limit picks that are not.
 - [ ] `battle_gates.py`: state switches fail for both Empire AIs (4.53, 5.03 per AI-minute); engage-then-lose fails for every AI.
 
+## Latest player battles (2026-12-08 evening; read 2026-12-09)
+- Logs: `162443` (40 min, Empire AIs + Rebellion AI, full rows), `201517` (45 min, Separatist vs Republic, release), `214852` (release, roster only from min 113).
+- User facts (2026-12-09): `ViscountPrototype` is a battlecruiser, not a dreadnought (only `ViscountDreadnought` is) → it sits wrongly under `SuperHeavy` in `RebellionFleetJobs`. `InterdictorStarDestroyer` is a special-role ship (gravity well: stops hostile ships spawning around it).
+- Ship `MaxCount` is a queue limit, not an ownership cap (`PurchaseLimits.GetQueueLimit`, `EnemyPurchaseMath.GetPurchaseLimit`): only `isUnique` ships exist once. Interdictor (`MaxCount` 3, not unique) → 12 and 7 bought in `162443`, 17 of 19 on the fallback path during `planOff=emergency`; 3–4 landed.
+- Dreadnoughts: Empire AI bought the Executor at min 32.2 (70,594 banked, `path=plan`); no `buildCompleted` or `deployment` row by min 40.5. Republic AI bought Praetor + Mandator at min 21.7 (102k banked); Praetor landed min 23.5. The other Empire AI saved for the Executor from min 12.2 and spent 37,500 meanwhile (Xyston 20,000 at 25,261 banked).
+- Cheap grade still fielded (`162443`, Empire): AI 1 → 7 of 18 (min 10), 6 of 16 (min 20), 4 of 14 (min 37); AI 2 → 9 of 19, 4 of 13, 2 of 11. Cause: the plan picks Cheap on purpose when the bank is 2k–8k (49 Cheap plan picks for AI 1: Procursator 18, QuasarFire 16, Venator 8, Gladiator as carrier 7). They die: QuasarFire 12 landed / 12 lost, Procursator 6 / 6, Venator 4 / 4, Gladiator 10 / 9.
+- Roster label artifact: a multi-job ship shows its first job (Gladiator → `CapitalCarrier:C` even when bought as `Artillery:S`).
+- `battle_gates.py` on `162443`: state switches pass (1.98, 3.19, 2.49 against 4.3; the fails were only in the 4× spectator battles). Engage-then-lose: 4/4, 7/8, 7/10.
+  - Fail 1: main force answering ally station defense, rating 0.50 at min 17.2, stays to min 32.2, 27 ships lost. Ally defense is never dropped for a lost fight (user 2026-12-04). At min 17.93 it switched to `RetreatValue` and back to `Hold` within one second.
+  - Fail 2: main force in `AssaultBase` at rating 0.46 (min 33.2): Assault → Hunt → Hold → Assault → Hold in 52 s, 7 ships lost, no pull-back. Reading, not verified: re-entering `AssaultBase` calls `LocalFight.RestartFight()`, which resets the fight's start rating, so the losing-fight test never trips.
+  - Fails 3–4: zone groups whose fight started with no hostile present (start rating 44.9 and 100); 1 ship lost each. Gate noise.
+- Early switches still fail for every AI (33–37, strike domain); reinforced zones fail for both Empire AIs (4/5, 2/4).
+
 ## Reusable guidance
 - [[Rules/ENEMY_AI_CHANGE_RULES]] written 2026-12-08 from this review (10 rules + tuning facts).
