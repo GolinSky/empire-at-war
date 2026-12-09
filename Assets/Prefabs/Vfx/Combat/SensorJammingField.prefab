@@ -8,6 +8,11 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1670399702337365094, guid: b88f679593772ab4992be65f1cbd6cd5,
+        type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: f6cf3492ec9ea5b4d95a65a6e582086e, type: 2}
     - target: {fileID: 1838102808029866456, guid: b88f679593772ab4992be65f1cbd6cd5,
         type: 3}
       propertyPath: hostileColor.b
