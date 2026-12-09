@@ -57,6 +57,12 @@ Read before adding, fixing or tuning any unit emission: light overlay meshes, hu
 - Lights only on terraces/trench (Titan): top-down view stays dimmer than Tector (0.003 vs 0.005); accepted, flat plates have no light meshes.
 - Dark hull + invisible emission (Resurgent): check albedo mean too (lifted to 0.45 mean) and missing maps with `MapAudit.cs`.
 - AO maps import with `sRGBTexture: 0`.
+- `FarNear` PNGs are linear with no gamma and only 0.02 ambient: every hull looks near-black. Judge hull brightness by albedo mean against Tector (0.56), not by those images.
+- Lights painted into the albedo (Munificent window dots, strips): cut them into a black emissive map (saturated bright texels + bright dots on dark, blobs ≤ 300 texels). Never use the albedo itself as `_EmissionMap` → the whole hull glows.
+- EaW-imported albedos may carry the window mask in alpha (Captor, Dispatcher: ~0.4–1% texels) → emissive = texel hue × alpha (alpha > 0.3). C9979 alpha is a team mask, not lights; check the alpha image first.
+- Legacy `Particles/Unlit` additive light meshes (Lucrehulk M019–M022, M027) barely show and `FarNear` counts them as hull → switch to Ship Light Overlay + premultiply, then `UnitLightsSetup.AssignAll()`. Do **not** run `UnitLightsHullPairing.Run(true)` for one ship: it rebakes `RebellionSpaceStationView` light meshes (1.7k-line diff + new `_HullSpace_HullSpace` asset).
+- Generated window rows on white hulls (DHOmni, albedo ~0.75) need the panel mask's upper lum raised to ~0.97, else rows land only on dark greebles.
+- CIS status (2026-12-09): fixed Recusant 0.0053, Munificent 0.0092 (albedo lifted too), Lucrehulk 0.0086, Captor 0.0095, Dispatcher 0.0077, DHOmni 0.0058, C9979 0.0050. Still dark hull: Recalcitrant 0.12–0.16, PatrolFrigate 0.17, BulwarkII 0.22, RecusantDreadnought 0.23. No light: Lupus, PatrolFrigate. Peleset disabled (skip).
 
 ## Files
 
