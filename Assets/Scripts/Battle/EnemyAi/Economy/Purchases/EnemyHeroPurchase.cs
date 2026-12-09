@@ -8,15 +8,13 @@ namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Hero wings (G8), bought outside the wing cap and the fleet plan once the minimum fleet stands. Not while the
-    /// station is critical or a priority build waits. A hero wing waits while the fleet plan saves for a ship
-    /// (<see cref="EnemyFleetPlanPicker.LeavesSavedMoney"/>; battle 20261206_193905: Vader took the Victory II savings).
-    /// The kept pick is the last tick's: heroes run before this tick's plan pick. Hero ships hold fleet jobs and are
+    /// station is critical or a priority build waits. Exempt from the fleet plan's saved-money floor (user 2026-12-09,
+    /// P3: one wing each, low price; battle 20261209_223547 held hero buys 27 times). Hero ships hold fleet jobs and are
     /// bought by the fleet plan only, before the other entries of their job (user 2026-12-09).
     /// </summary>
     internal sealed class EnemyHeroPurchase : IEnemyPurchaseStep
     {
         private readonly EnemyWingPicker _wings;
-        private readonly EnemyFleetPlanPicker _plan;
         private readonly EnemyProductionDecisionModel _decisionModel;
         private readonly IEconomyModelObserver _economyModel;
         private readonly EnemyStationPressureTracker _stationPressure;
@@ -27,7 +25,6 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         internal EnemyHeroPurchase(
             EnemyWingPicker wings,
-            EnemyFleetPlanPicker plan,
             EnemyProductionDecisionModel decisionModel,
             IEconomyModelObserver economyModel,
             EnemyStationPressureTracker stationPressure,
@@ -37,7 +34,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             PlayerSlot owner)
         {
             _wings = wings;
-            _plan = plan;
             _decisionModel = decisionModel;
             _economyModel = economyModel;
             _stationPressure = stationPressure;
@@ -62,8 +58,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return false;
             }
 
-            if (!_wings.TrySelectHeroWing(out KeyValuePair<SquadronType, FactionData> option) ||
-                !_plan.LeavesSavedMoney("hero", option.Key.ToString(), option.Value.Price))
+            if (!_wings.TrySelectHeroWing(out KeyValuePair<SquadronType, FactionData> option))
             {
                 return false;
             }

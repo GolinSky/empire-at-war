@@ -3498,11 +3498,11 @@ namespace EmpireAtWar.Tests.Editor
 
         // Run G (user 2026-12-09): the floor holds from the moment the Recusant is kept until it is bought; becoming
         // payable does not end it. Battle 20261209_223547: on the payable tick the saving was cleared and the
-        // second-station level and hero steps spent the money before the ship (11 levels, 3 heroes). "hero" and
-        // "allySiege": a waiting satellite stops the payable tick before the ship, so the next tick's early steps meet
-        // the still-kept pick. The floored spender is bought on the tick after the Recusant: the floor ends at the buy.
+        // second-station level and hero steps spent the money before the ship (11 levels, 3 heroes). "allySiege": a
+        // waiting satellite stops the payable tick before the ship, so the next tick's early steps meet the still-kept
+        // pick. The floored spender is bought on the tick after the Recusant: the floor ends at the buy. Hero wings are
+        // exempt from the floor (user 2026-12-09, P3): HeroWing_IsBoughtWhileAFleetPlanPickIsKept.
         [TestCase("secondStationLevel")]
-        [TestCase("hero")]
         [TestCase("allySiege")]
         public void SavedMoney_PayableKeptPick_IsBoughtBeforeAFlooredSpender_ThenTheFloorEnds(string spender)
         {
@@ -3514,21 +3514,7 @@ namespace EmpireAtWar.Tests.Editor
                 UnitCombatProfileCatalog catalog = JobLimitCatalog(definition);
                 float spenderPrice;
                 int keptPrice = SAVED_MONEY_KEPT_PRICE;
-                if (spender == "hero")
-                {
-                    KeyValuePair<SquadronType, FactionData> hero =
-                        definition.Squadrons.FirstOrDefault(wing => wing.Value.IsHero);
-                    Assume.That(hero.Value, Is.Not.Null, "The Separatists field a hero wing.");
-                    SetBackingField(hero.Value, nameof(FactionData.Price), SAVED_MONEY_BANK);
-                    SetBackingField(hero.Value, nameof(FactionData.AvailableLevel), 1);
-                    var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
-                        .GetField("_profiles", PRIVATE_INSTANCE).GetValue(catalog);
-                    profiles[UnitTypeId.Squadron(hero.Key)] = new UnitCombatProfile(ShipClass.HeroStrikecraft, 100f,
-                        0f, new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
-                        new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
-                    spenderPrice = SAVED_MONEY_BANK;
-                }
-                else if (spender == "allySiege")
+                if (spender == "allySiege")
                 {
                     // Money of the kept price is rich enough to fortify an ally (several platform prices).
                     spenderPrice = factionModel.DefendPlatforms.Values.Max(platform => platform.Price);
@@ -3587,9 +3573,56 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // P3 (user 2026-12-09): a hero wing (one each, low price) is exempt from the saved-money floor: it is bought while
+        // the plan keeps the Recusant and the money left would no longer pay it.
+        [Test]
+        public void HeroWing_IsBoughtWhileAFleetPlanPickIsKept()
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                UnitCombatProfileCatalog catalog = JobLimitCatalog(definition);
+                KeyValuePair<SquadronType, FactionData> hero =
+                    definition.Squadrons.FirstOrDefault(wing => wing.Value.IsHero);
+                Assume.That(hero.Value, Is.Not.Null, "The Separatists field a hero wing.");
+                SetBackingField(hero.Value, nameof(FactionData.Price), SAVED_MONEY_BANK);
+                SetBackingField(hero.Value, nameof(FactionData.AvailableLevel), 1);
+                var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
+                    .GetField("_profiles", PRIVATE_INSTANCE).GetValue(catalog);
+                profiles[UnitTypeId.Squadron(hero.Key)] = new UnitCombatProfile(ShipClass.HeroStrikecraft, 100f,
+                    0f, new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
+                    new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
+                var limits = new EnemyUnitLimitModel();
+                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits, reinforcementData,
+                    3, SAVED_MONEY_KEPT_PRICE, out IncomeRateStub income);
+                var economy = new EconomyModelStub(0f);
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 0f,
+                    purchases, new CountingPlacement { HasDefensePosition = false }, catalog, out _,
+                    fleetPlan: fleetPlan, incomeRate: income, economyModel: economy);
+                scheduler.Step(TICK_SECONDS);
+                Assert.That(factionModel.SavedShipPrice, Is.EqualTo((float)SAVED_MONEY_KEPT_PRICE),
+                    "The plan keeps the Recusant.");
+
+                // The bank pays the hero wing; what it leaves no longer pays the kept Recusant.
+                economy.Money = SAVED_MONEY_BANK;
+                Assume.That(economy.Money - hero.Value.Price, Is.LessThan(SAVED_MONEY_KEPT_PRICE));
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(purchases.Purchases.OfType<SquadronUnitRequest>().Any(wing => wing.Key == hero.Key),
+                    Is.True, PurchaseIds(purchases));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
         private static int CountSpenderPurchases(RecordingPurchaseProcessor purchases, string spender) => spender switch
         {
-            "hero" => purchases.Purchases.OfType<SquadronUnitRequest>().Count(),
             "allySiege" => purchases.Purchases.OfType<DefendPlatformUnitRequest>().Count(),
             _ => purchases.Purchases.OfType<SecondStationLevelUnitRequest>().Count()
         };
