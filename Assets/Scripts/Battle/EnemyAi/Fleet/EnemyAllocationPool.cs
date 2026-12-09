@@ -39,9 +39,9 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// Ships the allocator may move: every zone force, and the reserve unless it defends the station, assaults the
-        /// base or answers an allied station or a hostile armada. False when there is none.
+        /// base or answers an allied station or a hostile armada; never a flagship. False when there is none.
         /// </summary>
-        internal bool Collect(IReadOnlyList<IShipEntity> ships, EnemyShipTaskGroup reserve)
+        internal bool Collect(IReadOnlyList<IShipEntity> ships, EnemyShipTaskGroup reserve, EnemyFlagship flagship)
         {
             _ships.Clear();
             _forces.Clear();
@@ -50,6 +50,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (IShipEntity ship in ships)
             {
                 if (reserve.Ships.Contains(ship) && (reserveBusy || ship.CurrentOrder == UnitOrderType.Retreat))
+                {
+                    continue;
+                }
+
+                // P4 (user 2026-12-09): a flagship always stays with the main force; no zone or capture force takes it.
+                if (flagship.IsFlagship(ship))
                 {
                     continue;
                 }

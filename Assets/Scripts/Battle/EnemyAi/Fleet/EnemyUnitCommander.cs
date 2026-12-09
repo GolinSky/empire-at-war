@@ -138,7 +138,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyTaskForceExecutor taskForceExecutor,
             PlayerSlot owner, EnemyPatrolService patrol, EnemyPatrolShipController patrolShips,
             INotifier<BattleState> battleState, EnemyAiScheduler scheduler, IFocusFireSlots focusFire,
-            IEnemyHitAndRunSettings hitAndRunSettings)
+            IEnemyHitAndRunSettings hitAndRunSettings, IEnemyHeroShips heroShips)
         {
             _owner = owner;
             _recorder = new EnemyGroupRecorder(owner);
@@ -159,7 +159,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _deploymentSafety = contextBuilder.DeploymentSafety;
             _scuttle = contextBuilder.Scuttle;
             _taskGroups = new EnemyShipTaskGroupPlanner(contextBuilder, decisionModel, taskForceExecutor, unitOrderService,
-                focusFire, _hitAndRun);
+                focusFire, _hitAndRun, heroShips);
             _unitOrderService = unitOrderService;
             _rally = new EnemyReinforcementRally(_taskGroups, _deploymentSafety, entityLocator);
             _dropRequests = new EnemyReinforcementDropRequest(_recorder);
@@ -379,7 +379,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             if (group.TryTakeRosterReport(BattleClock.CurrentElapsed))
             {
-                _recorder.GroupRoster(group, _entityLocator);
+                _recorder.GroupRoster(group, _entityLocator, group.IsMainForce ? _taskGroups.Flagship : null);
             }
 
             _cycleBodyCount += group.Executor.BodyCount;

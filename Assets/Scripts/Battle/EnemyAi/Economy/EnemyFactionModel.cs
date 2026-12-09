@@ -10,7 +10,7 @@ using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.EnemyAi
 {
-    public class EnemyFactionModel : IModel, IFactionLevelObserver, IEnemyEconomyObserver
+    public class EnemyFactionModel : IModel, IFactionLevelObserver, IEnemyEconomyObserver, IEnemyHeroShips
     {
         public const int MINIMUM_ASSAULT_CAPITALS = 3;
         /// <summary>Fleet job label of a ship the faction's job list does not name (not a missing label).</summary>
@@ -71,6 +71,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool IsAssaultCapital(ShipType type, ShipClass shipClass) =>
             (shipClass is ShipClass.Capital or ShipClass.BattleCruiser or ShipClass.Dreadnought) &&
             ShipFactionData.TryGetValue(type, out FactionData data) && data.AvailableLevel >= 4;
+
+        public bool IsHeroShip(ShipType ship) =>
+            ShipFactionData.TryGetValue(ship, out FactionData data) && data.IsHero;
 
         public string GetFleetJobLabel(ShipType ship)
         {

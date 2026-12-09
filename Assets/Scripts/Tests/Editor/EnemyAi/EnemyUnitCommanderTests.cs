@@ -53,7 +53,7 @@ namespace EmpireAtWar.Tests.Editor
                 var commander = new EnemyUnitCommander(new ShipService(), zones, locator,
                     null, orders, new EnemyStrategicDecisionModel(), context, new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance),
                     owner, patrol, null, battleState, scheduler, UnlimitedFocusFireSlots.Instance,
-                    new TestHitAndRunSettings(TestHitAndRunSettings.OFF));
+                    new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips());
 
                 scheduler.Initialize();
                 Assert.DoesNotThrow(commander.Initialize);
@@ -153,7 +153,7 @@ namespace EmpireAtWar.Tests.Editor
                     new EnemyStrategicDecisionModel(), builder, new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance),
                     roster.Get(TestPlayers.Enemy), null, null, null,
                     new EnemyAiScheduler(new ReplayNotifier<BattleState>(BattleState.Running)), UnlimitedFocusFireSlots.Instance,
-                    new TestHitAndRunSettings(TestHitAndRunSettings.OFF));
+                    new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips());
                 BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
                 var planner = (EnemyShipTaskGroupPlanner)typeof(EnemyUnitCommander)
                     .GetField("_taskGroups", flags).GetValue(commander);
@@ -4483,6 +4483,47 @@ namespace EmpireAtWar.Tests.Editor
                 "The zone's force comes back with its decision state and order memory.");
         }
 
+        // P4 (user 2026-12-09): a hero ship is the main force's flagship; the zone allocator never sends it to a zone,
+        // also where an ordinary ship alone would take the free zone (Allocation_FreeZoneTakesOneShipAndPublishesTheZoneForAllies).
+        [Test]
+        public void Allocation_FlagshipIsNeverSentToAZone()
+        {
+            var (planner, _, _, weak, _, _) = AllocationPlanner(defended: false,
+                heroShips: new TestHeroShips(ShipType.Venator));
+            IShipEntity[] ships = { weak };
+            planner.Reconcile(ships);
+
+            planner.Allocate(ships, new HashSet<string>(), stationPressure: false);
+
+            Assert.That(planner.Groups.Any(group => group.IsCaptureDetachment), Is.False);
+            EnemyShipTaskGroup main = planner.Groups.Single(group => group.IsMainForce);
+            Assert.That(main.Ships, Does.Contain(weak));
+            Assert.That(planner.Flagship, Is.SameAs(weak));
+        }
+
+        // P4: a flagship that sits in a zone force (landed before the rule, or restored) rejoins the main force.
+        [Test]
+        public void Reconcile_FlagshipInAZoneForce_RejoinsTheMainForce()
+        {
+            var (planner, _, _, weak, _, _) = AllocationPlanner(defended: true,
+                heroShips: new TestHeroShips(ShipType.Venator));
+            IShipEntity[] ships = { weak };
+            planner.Reconcile(ships);
+            BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var force = (EnemyShipTaskGroup)typeof(EnemyShipTaskGroupPlanner).GetMethod("GetOrCreateZoneGroup", flags)
+                .Invoke(planner, new object[] { "zone:0" });
+            planner.Groups[0].Ships.Remove(weak);
+            force.Ships.Add(weak);
+            typeof(EnemyShipTaskGroupPlanner).GetMethod("RebuildGroups", flags).Invoke(planner, null);
+
+            planner.Reconcile(ships);
+
+            Assert.That(force.Ships, Is.Empty);
+            Assert.That(planner.Groups.Single().IsMainForce, Is.True);
+            Assert.That(planner.Groups.Single().Ships, Is.EquivalentTo(ships));
+            Assert.That(planner.Flagship, Is.SameAs(weak));
+        }
+
         // W48: a last stand recalls every force into the reserve, which may only defend, guard or fight locally, and
         // holds for its latch time.
         [Test]
@@ -4644,14 +4685,15 @@ namespace EmpireAtWar.Tests.Editor
         /// far away, so the nearest ship to the zone is a strong one.
         /// </summary>
         private static (EnemyShipTaskGroupPlanner Planner, EnemyStrategicContextBuilder Builder, FakeOrderService Orders,
-            FakeShip Weak, FakeShip Strong, FakeShip Second) AllocationPlanner(bool defended)
+            FakeShip Weak, FakeShip Strong, FakeShip Second) AllocationPlanner(bool defended,
+                IEnemyHeroShips heroShips = null)
         {
             var (builder, weak, strong, second) = CaptureProbeBuilder(defended: defended, forPlanner: true);
             weak.WorldPosition = Vector3.right * 5000f;
             var orders = new FakeOrderService();
             var planner = new EnemyShipTaskGroupPlanner(builder, new EnemyStrategicDecisionModel(),
                 new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance), orders,
-                UnlimitedFocusFireSlots.Instance, TestHitAndRunSettings.OFF);
+                UnlimitedFocusFireSlots.Instance, TestHitAndRunSettings.OFF, heroShips ?? new TestHeroShips());
             return (planner, builder, orders, weak, strong, second);
         }
 
@@ -4665,7 +4707,7 @@ namespace EmpireAtWar.Tests.Editor
             FakeOrderService orders = new FakeOrderService();
             var planner = new EnemyShipTaskGroupPlanner(builder, new EnemyStrategicDecisionModel(),
                 new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance), orders,
-                UnlimitedFocusFireSlots.Instance, TestHitAndRunSettings.OFF);
+                UnlimitedFocusFireSlots.Instance, TestHitAndRunSettings.OFF, new TestHeroShips());
             EnemyZoneObjective Zone(string id, bool held = false)
             {
                 var zone = new EnemyZoneObjective();
@@ -4694,7 +4736,7 @@ namespace EmpireAtWar.Tests.Editor
             FakeOrderService orders = new FakeOrderService();
             EnemyShipTaskGroupPlanner planner = new EnemyShipTaskGroupPlanner(builder,
                 new EnemyStrategicDecisionModel(), new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance), orders,
-                UnlimitedFocusFireSlots.Instance, TestHitAndRunSettings.OFF);
+                UnlimitedFocusFireSlots.Instance, TestHitAndRunSettings.OFF, new TestHeroShips());
             IShipEntity[] ships =
             {
                 new FakeShip(Vector3.zero, 1) { CurrentOrder = UnitOrderType.Attack },
@@ -4719,7 +4761,7 @@ namespace EmpireAtWar.Tests.Editor
             FakeOrderService orders = new FakeOrderService();
             var planner = new EnemyShipTaskGroupPlanner(builder,
                 new EnemyStrategicDecisionModel(), new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance), orders,
-                UnlimitedFocusFireSlots.Instance, TestHitAndRunSettings.OFF);
+                UnlimitedFocusFireSlots.Instance, TestHitAndRunSettings.OFF, new TestHeroShips());
             EnemyShipTaskGroup reserve = planner.Groups.Single();
             IShipEntity[] ships = {
                 new FakeShip(Vector3.zero, 1),
@@ -4750,7 +4792,7 @@ namespace EmpireAtWar.Tests.Editor
             FakeOrderService orders = new FakeOrderService();
             var planner = new EnemyShipTaskGroupPlanner(builder,
                 new EnemyStrategicDecisionModel(), new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance), orders,
-                UnlimitedFocusFireSlots.Instance, TestHitAndRunSettings.OFF);
+                UnlimitedFocusFireSlots.Instance, TestHitAndRunSettings.OFF, new TestHeroShips());
             var ships = Enumerable.Range(1, 6).Select(id => (IShipEntity)new FakeShip(
                 Vector3.right * id * 2000f, id) { CurrentOrder = UnitOrderType.Attack }).ToList();
 

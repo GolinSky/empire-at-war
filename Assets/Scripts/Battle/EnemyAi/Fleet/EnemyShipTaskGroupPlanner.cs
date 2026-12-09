@@ -35,6 +35,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly List<string> _zoneReservations = new List<string>();
         private readonly EnemyZoneBlocks _blocks;
         private readonly EnemyGatherPointPicker _gather;
+        private readonly EnemyFlagship _flagship;
         // W49: a zone group emptied for a cycle keeps its builder, decision model and executor memory for its zone.
         private readonly Dictionary<string, EnemyShipTaskGroup> _idleZoneGroups = new Dictionary<string, EnemyShipTaskGroup>();
         private readonly EnemyFallbackRoles _fallback;
@@ -79,11 +80,18 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// to be taken: finished ships land there as one planned wave. Null otherwise and during the opening.
         /// </summary>
         public Vector3? PlannedWaveTarget { get; private set; }
+        /// <summary>
+        /// P4: the main force's flagship, a landed hero ship (<see cref="EnemyFlagship"/>); null without one. Set by
+        /// <see cref="Reconcile"/>.
+        /// </summary>
+        public IShipEntity Flagship { get; private set; }
 
         public EnemyShipTaskGroupPlanner(EnemyStrategicContextBuilder contextBuilder,
             EnemyStrategicDecisionModel decisionModel, EnemyTaskForceExecutor executor,
-            IUnitOrderService orders, IFocusFireSlots focusFire, EnemyHitAndRunTuning hitAndRun)
+            IUnitOrderService orders, IFocusFireSlots focusFire, EnemyHitAndRunTuning hitAndRun,
+            IEnemyHeroShips heroShips)
         {
+            _flagship = contextBuilder.CreateFlagship(heroShips);
             _focusFire = focusFire;
             _hitAndRun = hitAndRun;
             _contextBuilder = contextBuilder;
@@ -112,6 +120,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (EnemyShipTaskGroup group in _zoneGroups)
             {
                 group.Ships.RemoveAll(ship => !_members.Contains(ship));
+                ReturnFlagships(group);
                 // A station about to fall recalls every force.
                 if (!stationPressure || !_contextBuilder.StationCritical)
                 {
@@ -144,6 +153,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     _reserve.Ships.Add(ship);
                 }
             }
+            Flagship = _flagship.Find(_reserve.Ships);
             // A zone force's strike group may pull back to the main fleet body.
             Vector3? mainBody = _reserve.Ships.Count > 0 ? GetCenter(_reserve.Ships) : (Vector3?)null;
             foreach (EnemyShipTaskGroup group in _zoneGroups)
@@ -152,6 +162,20 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             RebuildGroups();
+        }
+
+        /// <summary>P4: a flagship in a zone force (one landed before the rule, or restored) rejoins the main force.</summary>
+        private void ReturnFlagships(EnemyShipTaskGroup group)
+        {
+            for (int i = group.Ships.Count - 1; i >= 0; i--)
+            {
+                IShipEntity ship = group.Ships[i];
+                if (_flagship.IsFlagship(ship))
+                {
+                    group.Ships.RemoveAt(i);
+                    _reserve.Ships.Add(ship);
+                }
+            }
         }
 
         /// <summary>
@@ -175,7 +199,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             PlannedWaveTarget = null;
             _blocks.NoteRetreats(_zoneGroups, now);
             _blocks.Prune(now);
-            if (_allocationPool.Collect(ships, _reserve))
+            if (_allocationPool.Collect(ships, _reserve, _flagship))
             {
                 Vector3 home = _pool.HomeFinder.GetHome(_allocationPool.Ships[0].WorldPosition);
                 IReadOnlyList<EnemyZoneObjective> zones = _pool.PoolZones.CollectPoolZones(home, _allocationPool.GetSpeed(),

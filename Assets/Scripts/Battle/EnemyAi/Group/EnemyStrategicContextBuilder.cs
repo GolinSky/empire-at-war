@@ -378,6 +378,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal EnemyGatherPointPicker CreateGatherPointPicker() =>
             new EnemyGatherPointPicker(this, _owner.Id, _playerRoster, _worldSnapshot, _zones);
 
+        /// <summary>The flagship fact of the fleet planner that owns this builder (P4).</summary>
+        internal EnemyFlagship CreateFlagship(IEnemyHeroShips heroShips) => new EnemyFlagship(_entityLocator, heroShips);
+
         public IEnemyStrikeSituation StrikeSituation => _strike;
 
         /// <summary>Where the reserve waits when no zone needs a force: ahead of home, toward the map center.</summary>

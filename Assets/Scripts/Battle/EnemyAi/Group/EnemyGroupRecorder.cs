@@ -60,7 +60,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// The group's ships by fleet job and grade (<c>jobs=Anchor:Q=1,Line:S=4</c>) and by type, its kind and state.
         /// Built only when the row is due (<see cref="EnemyShipTaskGroup.TryTakeRosterReport"/>).
         /// </summary>
-        internal void GroupRoster(EnemyShipTaskGroup group, IEntityLocator entities)
+        internal void GroupRoster(EnemyShipTaskGroup group, IEntityLocator entities, IShipEntity flagship)
         {
             if (!EnemyAiTelemetry.Writes(GROUP_ROSTER))
             {
@@ -70,6 +70,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             var jobs = new SortedDictionary<string, int>(StringComparer.Ordinal);
             var types = new SortedDictionary<string, int>(StringComparer.Ordinal);
             IEnemyEconomyObserver economy = group.ContextBuilder.Economy;
+            string flagshipType = "none";
             foreach (IShipEntity ship in group.Ships)
             {
                 if (!entities.TryGetEntity(ship.EntityId, out IEntity entity) ||
@@ -81,11 +82,15 @@ namespace EmpireAtWar.Battle.EnemyAi
                 ShipType type = unit.UnitTypeId.ShipType;
                 Count(jobs, economy.GetFleetJobLabel(type));
                 Count(types, type.ToString());
+                if (ship == flagship)
+                {
+                    flagshipType = type.ToString();
+                }
             }
 
             string kind = group.IsMainForce ? "main" : group.IsCaptureDetachment ? "capture" : "zone";
             Record(GROUP_ROSTER, FormattableString.Invariant(
-                $"group={group.Id};kind={kind};zone={group.ContextBuilder.AssignedZoneId ?? "none"};state={group.Decision.State};ships={group.Ships.Count};jobs={Join(jobs)};types={Join(types)}"));
+                $"group={group.Id};kind={kind};zone={group.ContextBuilder.AssignedZoneId ?? "none"};state={group.Decision.State};ships={group.Ships.Count};jobs={Join(jobs)};types={Join(types)};flagship={flagshipType}"));
         }
 
         private static void Count(SortedDictionary<string, int> counts, string key)
