@@ -3585,7 +3585,7 @@ namespace EmpireAtWar.Tests.Editor
             for (float now = 100f; now <= 100f + EnemyFleetLossWatch.EMERGENCY_HOLD_SECONDS; now += 5f)
             {
                 watch.BeginCycle();
-                watch.NoteMainForce(10f, Vector3.one);
+                watch.NoteMainForce(10f, WEAKER_FLEET, Vector3.one);
                 watch.FinishCycle(now);
             }
 
@@ -3629,15 +3629,60 @@ namespace EmpireAtWar.Tests.Editor
             new EnemyFleetLossWatch(TestHitAndRunSettings.Create(fleetEmergencySeconds: 60f),
                 TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard).Get(TestPlayers.Enemy));
 
-        private static void Cycle(EnemyFleetLossWatch watch, float now, bool dying)
+        private const float WEAKER_FLEET = 0.7f;
+        private const float STRONGER_FLEET = 1.5f;
+
+        private static void Cycle(EnemyFleetLossWatch watch, float now, bool dying,
+            float fleetAdvantage = WEAKER_FLEET)
         {
             watch.BeginCycle();
             if (dying)
             {
-                watch.NoteMainForce(10f, Vector3.one);
+                watch.NoteMainForce(10f, fleetAdvantage, Vector3.one);
             }
 
             watch.FinishCycle(now);
+        }
+
+        // Run H (user 2026-12-09): the main force losing its local fight is an emergency only while the whole fleet is
+        // weaker (fleet advantage below EVEN_FIGHT). Battle 20261209_223547: the Empire sat in emergency for 54 % of the
+        // battle with a fleet advantage of 1.8–2.8.
+        [TestCase(STRONGER_FLEET, false)]
+        [TestCase(WEAKER_FLEET, true)]
+        public void FleetEmergency_NeedsAFleetWeakerOverall(float fleetAdvantage, bool expected)
+        {
+            const float HOLD = EnemyFleetLossWatch.EMERGENCY_HOLD_SECONDS;
+            EnemyFleetLossWatch watch = CreateFleetLossWatch();
+
+            for (float now = 0f; now <= HOLD + 5f; now += 5f)
+            {
+                Cycle(watch, now, dying: true, fleetAdvantage);
+            }
+
+            Assert.That(watch.TryGet(false, out _, out _), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void FleetEmergency_TurnsOffAHoldAfterTheFleetAdvantageReachesEven()
+        {
+            const float HOLD = EnemyFleetLossWatch.EMERGENCY_HOLD_SECONDS;
+            EnemyFleetLossWatch watch = CreateFleetLossWatch();
+            for (float now = 0f; now <= HOLD; now += 5f)
+            {
+                Cycle(watch, now, dying: true, WEAKER_FLEET);
+            }
+
+            Assert.That(watch.TryGet(false, out _, out _), Is.True, "Weaker fleet dying for the hold: on.");
+
+            float risen = HOLD + 5f;
+            for (float now = risen; now < risen + HOLD; now += 5f)
+            {
+                Cycle(watch, now, dying: true, EnemyStrategicDecisionModel.EVEN_FIGHT);
+                Assert.That(watch.TryGet(false, out _, out _), Is.True, $"Still held at {now - risen:F0} s.");
+            }
+
+            Cycle(watch, risen + HOLD, dying: true, EnemyStrategicDecisionModel.EVEN_FIGHT);
+            Assert.That(watch.TryGet(false, out _, out _), Is.False, "Even fleet for the hold: off.");
         }
 
         // W47 HoldBackAndCounter: the zone force waits at the hold-back point while the zone is quiet and goes in when
