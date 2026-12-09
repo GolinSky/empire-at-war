@@ -161,6 +161,18 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal void ReleaseKeptPick() => _planSaving.Clear();
 
         /// <summary>
+        /// Run G: the saving for the kept pick ends when that unit's purchase is processed, not when the money first pays
+        /// it; until then <see cref="LeavesSavedMoney"/> holds every spender beside the plan.
+        /// </summary>
+        internal void NoteBought(UnitTypeId unit)
+        {
+            if (_planSaving.TryGet(BattleClock.CurrentElapsed, out FleetPlanPick kept) && kept.Unit.Equals(unit))
+            {
+                _planSaving.Clear();
+            }
+        }
+
+        /// <summary>
         /// The fleet plan's next unit. Under station pressure only the money counts; a fleet that must buy now
         /// (<paramref name="buyNow"/>) may save <see cref="PLAN_SHORT_SAVE_SECONDS"/> of income; a strong one up to the
         /// wave budget. A ship job's Quality and Standard entries may also cost up to the grade reach
@@ -205,6 +217,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             // Step 3: a kept pick stays while its price is within the spend limit or the grade reach, also under station
             // pressure and when urgent (falling income releases it). Once paid it is bought, not re-picked: a fresh pick
             // with the grown reach could chase a dearer unit. Under station pressure it never waits for room alone.
+            // Run G (user 2026-12-09): becoming payable does not end the saving; it ends when the pick is bought
+            // (NoteBought). Battle 20261209_223547: cleared here on the payable tick, the second-station level and hero
+            // steps spent the money before the ship (11 levels, 3 heroes).
             if (_planSaving.TryGet(BattleClock.CurrentElapsed, out FleetPlanPick kept) &&
                 _fleetPlan.GetDeficit(kept.Job) > 0 && CanOrderForPlan(kept.Unit) &&
                 _rules.GetData(kept.Unit).Price <= keepLimit &&
@@ -214,13 +229,6 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 selectedId = kept.Unit;
                 selectedData = _rules.GetData(kept.Unit);
-                if (!FleetPlanSaving.IsWaitedFor(_rules.IsAffordable(selectedData),
-                        _rules.FitsRemainingCapacity(selectedData), selectedData.UnitCapacity,
-                        _rules.PurchaseCapacityLimit))
-                {
-                    _planSaving.Clear();
-                }
-
                 RecordFleetPlan(true, kept, spendLimit, gradeReach, false, true);
                 return true;
             }

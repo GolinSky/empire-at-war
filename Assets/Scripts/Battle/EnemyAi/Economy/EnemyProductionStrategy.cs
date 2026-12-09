@@ -639,6 +639,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _purchaseProcessor.Purchase(request);
             }
 
+            // Run G: the kept plan pick's saving ends here, once its purchase is processed (not on its payable tick).
+            if (category == EnemyProductionCategory.Ship && pickedByPlan)
+            {
+                _plan.NoteBought(pickId);
+            }
+
             if (category == EnemyProductionCategory.Ship && (request is ShipUnitRequest || pickedByPlan))
             {
                 _surplus.TryBuy(moneyBefore, request.FactionData, pickedByPlan, _capacityBlocked);

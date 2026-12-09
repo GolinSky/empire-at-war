@@ -3112,6 +3112,104 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // Run G (user 2026-12-09): the floor holds from the moment the Recusant is kept until it is bought; becoming
+        // payable does not end it. Battle 20261209_223547: on the payable tick the saving was cleared and the
+        // second-station level and hero steps spent the money before the ship (11 levels, 3 heroes). "hero" and
+        // "allySiege": a waiting satellite stops the payable tick before the ship, so the next tick's early steps meet
+        // the still-kept pick. The floored spender is bought on the tick after the Recusant: the floor ends at the buy.
+        [TestCase("secondStationLevel")]
+        [TestCase("hero")]
+        [TestCase("allySiege")]
+        public void SavedMoney_PayableKeptPick_IsBoughtBeforeAFlooredSpender_ThenTheFloorEnds(string spender)
+        {
+            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                UnitCombatProfileCatalog catalog = JobLimitCatalog(definition);
+                float spenderPrice;
+                int keptPrice = SAVED_MONEY_KEPT_PRICE;
+                if (spender == "hero")
+                {
+                    KeyValuePair<SquadronType, FactionData> hero =
+                        definition.Squadrons.FirstOrDefault(wing => wing.Value.IsHero);
+                    Assume.That(hero.Value, Is.Not.Null, "The Separatists field a hero wing.");
+                    SetBackingField(hero.Value, nameof(FactionData.Price), SAVED_MONEY_BANK);
+                    SetBackingField(hero.Value, nameof(FactionData.AvailableLevel), 1);
+                    var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
+                        .GetField("_profiles", PRIVATE_INSTANCE).GetValue(catalog);
+                    profiles[UnitTypeId.Squadron(hero.Key)] = new UnitCombatProfile(ShipClass.HeroStrikecraft, 100f,
+                        0f, new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
+                        new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
+                    spenderPrice = SAVED_MONEY_BANK;
+                }
+                else if (spender == "allySiege")
+                {
+                    // Money of the kept price is rich enough to fortify an ally (several platform prices).
+                    spenderPrice = factionModel.DefendPlatforms.Values.Max(platform => platform.Price);
+                    keptPrice = Math.Max(keptPrice, 5 * (int)spenderPrice);
+                }
+                else
+                {
+                    spenderPrice = factionModel.GetSecondStationLevelFactionData(1).Price;
+                }
+
+                var limits = new EnemyUnitLimitModel();
+                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits, reinforcementData,
+                    3, keptPrice, out IncomeRateStub income);
+                var economy = new EconomyModelStub(0f);
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                var placement = new CountingPlacement
+                {
+                    HasDefensePosition = false, HasAllySiegePosition = spender == "allySiege"
+                };
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 0f,
+                    purchases, placement, catalog, out _, fleetPlan: fleetPlan, incomeRate: income,
+                    economyModel: economy,
+                    secondStation: spender == "secondStationLevel"
+                        ? new SecondStationLevelModel { IsBuilt = true, CurrentLevel = 1 }
+                        : null);
+                scheduler.Step(TICK_SECONDS);
+                Assert.That(factionModel.SavedShipPrice, Is.EqualTo((float)keptPrice), "The plan keeps the Recusant.");
+                Assert.That(purchases.RequestCount, Is.Zero, PurchaseIds(purchases));
+
+                // The money pays the Recusant and the spender alone, not both together. The ally platform is the
+                // picker's choice, so its money is the kept price exactly.
+                economy.Money = spender == "secondStationLevel" ? keptPrice + spenderPrice - 1f : keptPrice;
+                Assume.That(economy.Money, Is.GreaterThanOrEqualTo(spenderPrice), "The money pays the spender alone.");
+                if (spender != "secondStationLevel")
+                {
+                    purchases.PriorityConstructionPending = true;
+                    scheduler.Step(TICK_SECONDS);
+                    purchases.PriorityConstructionPending = false;
+                    Assert.That(purchases.RequestCount, Is.Zero, "The waiting satellite stops the payable tick. " +
+                        PurchaseIds(purchases));
+                }
+
+                scheduler.Step(TICK_SECONDS);
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).FirstOrDefault(),
+                    Is.EqualTo(ShipType.Recusant), PurchaseIds(purchases));
+                Assert.That(CountSpenderPurchases(purchases, spender), Is.Zero, PurchaseIds(purchases));
+
+                scheduler.Step(TICK_SECONDS);
+                Assert.That(CountSpenderPurchases(purchases, spender), Is.EqualTo(1),
+                    "The floor ended with the Recusant's purchase. " + PurchaseIds(purchases));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        private static int CountSpenderPurchases(RecordingPurchaseProcessor purchases, string spender) => spender switch
+        {
+            "hero" => purchases.Purchases.OfType<SquadronUnitRequest>().Count(),
+            "allySiege" => purchases.Purchases.OfType<DefendPlatformUnitRequest>().Count(),
+            _ => purchases.Purchases.OfType<SecondStationLevelUnitRequest>().Count()
+        };
+
         /// <summary>
         /// Plan Step 4 fixture, level 5: one Line job whose only entry is the Recusant (Standard) at
         /// <paramref name="keptPrice"/>; the Munificent (2,000) has no job, so it is the fallback ship. Both from level 4,
