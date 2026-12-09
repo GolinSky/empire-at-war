@@ -29,8 +29,8 @@ namespace EmpireAtWar.Tests.Weapon
             return profile;
         }
 
-        internal static ImpactEffects Impacts(IImpactVfx view) =>
-            new ImpactEffects(view, LoadDamageMatrix());
+        internal static ImpactEffects Impacts(IImpactVfx view, IFighterExplosionPool explosions = null) =>
+            new ImpactEffects(view, LoadDamageMatrix(), explosions);
 
         internal static float Launch(BoltFlightBatch flights, BoltShot prefab, WeaponProfile profile, Transform muzzle,
             Transform target, IHealthModelObserver health, ImpactEffects impacts, bool isHit = false,
@@ -57,6 +57,13 @@ namespace EmpireAtWar.Tests.Weapon
 
             public void Emit(ImpactSurface surface, Vector3 position, Vector3 direction, float size) =>
                 Positions.Add(position);
+        }
+
+        internal sealed class RecordingExplosionPool : IFighterExplosionPool
+        {
+            public readonly List<Vector3> Positions = new List<Vector3>();
+
+            public void Play(Vector3 position, float size) => Positions.Add(position);
         }
 
         internal sealed class VisualHealth : IHealthModelObserver, IShieldTarget

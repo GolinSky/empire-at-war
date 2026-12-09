@@ -16,6 +16,7 @@ namespace EmpireAtWar.Battle.Combat
         private Transform _muzzle;
         private Transform _target;
 
+        private Transform _hullAnchor;
         private Vector3 _aimOffset;
         private Vector3 _lastOrigin;
         private Vector3 _lastAimPoint;
@@ -40,7 +41,7 @@ namespace EmpireAtWar.Battle.Combat
             // Ability damage is resolved by its presenter immediately after this call.
             CaptureImpact();
             ApplyProfile(profile);
-            StartBeam(muzzle, target, Vector3.zero, holdDuration);
+            StartBeam(muzzle, target, Vector3.zero, holdDuration, FindBeamHullAnchor(muzzle.position));
         }
 
         protected override float Play(Transform muzzle, Transform target, Vector3 aimOffset, WeaponProfile profile)
@@ -58,15 +59,16 @@ namespace EmpireAtWar.Battle.Combat
             beam.widthMultiplier = profile.Size.x;
         }
 
-        private void StartBeam(Transform muzzle, Transform target, Vector3 aimOffset, float hold)
+        private void StartBeam(Transform muzzle, Transform target, Vector3 aimOffset, float hold, Transform hullAnchor = null)
         {
             _muzzle = muzzle;
             _target = target;
+            _hullAnchor = hullAnchor;
             _aimOffset = aimOffset;
             _currentHoldDuration = hold;
             _startTime = Time.time;
             _lastOrigin = muzzle.position;
-            _lastAimPoint = ResolveAimPoint(_lastOrigin, target.position + aimOffset);
+            _lastAimPoint = ResolveAimPoint(_lastOrigin, GetTargetPoint());
             beam.positionCount = 2;
             beam.SetPosition(0, _lastOrigin);
             beam.SetPosition(1, _lastOrigin);
@@ -99,80 +101,119 @@ namespace EmpireAtWar.Battle.Combat
 #endif
         }
 
+        private Vector3 GetTargetPoint() =>
+            _hullAnchor != null && _hullAnchor.gameObject.activeInHierarchy && HasArmorImpact
+                ? _hullAnchor.position
+                : _target.position + _aimOffset;
+
         private void UpdateBeam()
         {
             if (_isStopping)
             {
-                if (visuals != null) visuals.Tick(_lastOrigin, beam.GetPosition(1), false, false);
+                if (visuals != null)
+                {
+                    visuals.Tick(_lastOrigin, beam.GetPosition(1), false, false);
+                }
                 else
                 {
                     float fade = Mathf.Clamp01((Time.time - _stopTime) / fadeDuration);
                     SetOpacity(1f - fade);
-                    if (fade >= 1f) beam.enabled = false;
+                    if (fade >= 1f)
+                    {
+                        beam.enabled = false;
+                    }
                 }
                 return;
             }
+
             // Keep the last known points when the shooter or the target is destroyed mid-beam.
-            if (_muzzle != null) _lastOrigin = _muzzle.position;
-            if (_target != null && !IsImpactTargetDestroyed)
-                _lastAimPoint = ResolveAimPoint(_lastOrigin, _target.position + _aimOffset);
+            if (_muzzle != null)
+            {
+                _lastOrigin = _muzzle.position;
+            }
+            bool targetPresent = _target != null && _target.gameObject.activeInHierarchy;
+            if (targetPresent && !IsImpactTargetDestroyed)
+            {
+                _lastAimPoint = ResolveAimPoint(_lastOrigin, GetTargetPoint());
+            }
 
             float elapsed = Time.time - _startTime;
-            if (fadeDuration > 0f) SetOpacity(Mathf.Clamp01(elapsed / fadeDuration));
+            if (fadeDuration > 0f)
+            {
+                SetOpacity(Mathf.Clamp01(elapsed / fadeDuration));
+            }
             float growth = Mathf.Clamp01(elapsed / growthDuration);
             Vector3 end = Vector3.Lerp(_lastOrigin, _lastAimPoint, growth);
             beam.SetPosition(0, _lastOrigin);
             beam.SetPosition(1, end);
 
-            hitEffect.transform.position = end;
-            if (growth >= 1f && !_isHitPlaying)
+            bool hasContact = growth >= 1f && targetPresent && HasLiveImpactTarget;
+            if (hasContact && !_isHitPlaying)
             {
-                CaptureImpact();
                 _isHitPlaying = true;
-                if (HasArmorImpact) hitEffect.Play(true);
                 CompleteImpact(end, _lastAimPoint - _lastOrigin);
                 _nextShieldContactTime = Time.time + SHIELD_CONTACT_INTERVAL;
             }
-            else if (_isHitPlaying && !IsImpactTargetDestroyed && Time.time >= _nextShieldContactTime)
+            else if (hasContact && Time.time >= _nextShieldContactTime)
             {
-                // Pulses only reach a live shield; once shields drop, the armor effects below take over.
                 SustainImpact(end);
                 _nextShieldContactTime = Time.time + SHIELD_CONTACT_INTERVAL;
-            }
-
-            if (_isHitPlaying)
-            {
-                if (HasArmorImpact && !hitEffect.isPlaying) hitEffect.Play(true);
-                else if (!HasArmorImpact && hitEffect.isPlaying)
-                    hitEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             }
 
             if (elapsed >= growthDuration + _currentHoldDuration)
             {
                 StopBeam();
+                return;
             }
+
             if (visuals != null)
-                visuals.Tick(_lastOrigin, end, _isHitPlaying && !IsImpactTargetDestroyed, HasArmorImpact);
+            {
+                visuals.Tick(_lastOrigin, end, hasContact, hasContact && HasArmorImpact);
+            }
+            else if (hasContact && HasArmorImpact)
+            {
+                hitEffect.transform.position = end;
+                if (!hitEffect.isPlaying)
+                {
+                    hitEffect.Play(true);
+                }
+            }
+            else if (hitEffect.isPlaying)
+            {
+                hitEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            }
         }
 
         public void StopBeam()
         {
-            if (_isStopping) return;
+            if (_isStopping || !beam.enabled)
+            {
+                return;
+            }
+
+            _isStopping = true;
+            if (_isHitPlaying && HasLiveImpactTarget && _target != null && _target.gameObject.activeInHierarchy)
+            {
+                PlayBeamEndExplosion(beam.GetPosition(1));
+            }
+
             if (visuals != null)
             {
                 visuals.Stop();
-                _isStopping = true;
             }
             else if (fadeDuration > 0f)
             {
                 _beamColor = beam.startColor;
                 _stopTime = Time.time;
-                _isStopping = true;
             }
-            else beam.enabled = false;
+            else
+            {
+                beam.enabled = false;
+            }
             hitEffect.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             _muzzle = null;
             _target = null;
+            _hullAnchor = null;
         }
 
         public override float GetFlightSeconds(Vector3 muzzle, Vector3 aimPoint, WeaponProfile profile,
@@ -195,7 +236,14 @@ namespace EmpireAtWar.Battle.Combat
         {
             beam.enabled = false;
             _isStopping = false;
-            if (visuals != null) visuals.ResetVisuals();
+            _isHitPlaying = false;
+            _muzzle = null;
+            _target = null;
+            _hullAnchor = null;
+            if (visuals != null)
+            {
+                visuals.ResetVisuals();
+            }
             hitEffect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
 

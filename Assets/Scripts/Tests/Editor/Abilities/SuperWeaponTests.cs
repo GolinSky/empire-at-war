@@ -391,7 +391,7 @@ namespace EmpireAtWar.Tests.Editor
         private static SuperWeaponFireService CreateFireService(EntityLocator entities, SuperWeaponData data,
             IWorldSfxService worldSfx = null, BoltFlightBatch boltFlights = null) =>
             new SuperWeaponFireService(entities, null, TestPlayers.CreateTeamGame(), new PlayerRegistry(), data,
-                new ImpactEffects(null, null), boltFlights, worldSfx ?? new RecordingWorldSfx(), LoadSfx());
+                new ImpactEffects(null, null, null), boltFlights, worldSfx ?? new RecordingWorldSfx(), LoadSfx());
 
         private sealed class RecordingWorldSfx : IWorldSfxService
         {

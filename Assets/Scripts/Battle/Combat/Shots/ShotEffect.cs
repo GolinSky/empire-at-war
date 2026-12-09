@@ -46,6 +46,8 @@ namespace EmpireAtWar.Battle.Combat
             _impactPresenter.ResolveSurface(_impactTarget, _impactDamageType) == ImpactSurface.Armor;
         protected bool IsImpactTargetDestroyed => _impactTarget != null && _impactTarget.IsDestroyed;
 
+        protected bool HasLiveImpactTarget => _impactTarget != null && !_impactTarget.IsDestroyed;
+
         public void PrepareImpact(ImpactEffects presenter, IHealthModelObserver target,
             DamageType damageType, float damage, float size, bool isHit)
         {
@@ -80,6 +82,39 @@ namespace EmpireAtWar.Battle.Combat
         {
             if (_impactTarget == null) return;
             _impactPresenter.Sustain(_impactTarget, _impactDamageType, position, _impactDamage);
+        }
+
+        protected void PlayBeamEndExplosion(Vector3 position)
+        {
+            _impactPresenter.PlayBeamEndExplosion(position, _impactSize);
+        }
+
+        // A sustained ability targets the whole unit, so aim at its nearest authored hull spot.
+        protected Transform FindBeamHullAnchor(Vector3 origin)
+        {
+            if (_impactTarget is not IHullBlastSpots spots)
+            {
+                return null;
+            }
+
+            Transform nearest = null;
+            float nearestDistance = float.PositiveInfinity;
+            for (int i = 0; i < spots.SpotCount; i++)
+            {
+                if (!spots.TryGetSpot(i, out Transform anchor, out _) || anchor == null)
+                {
+                    continue;
+                }
+
+                float distance = (anchor.position - origin).sqrMagnitude;
+                if (distance < nearestDistance)
+                {
+                    nearestDistance = distance;
+                    nearest = anchor;
+                }
+            }
+
+            return nearest;
         }
 
         protected Vector3 ResolveAimPoint(Vector3 origin, Vector3 target)

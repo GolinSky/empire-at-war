@@ -336,7 +336,7 @@ namespace EmpireAtWar.Tests.Editor
             var matrix = UnityEditor.AssetDatabase.LoadAssetAtPath<DamageMatrixData>(
                 "Assets/Settings/Data/Models/Weapon/DamageMatrixData.asset");
             var ability = new LuckyShotAbility(settings, entities,
-                new ImpactEffects(null, matrix), vision,
+                new ImpactEffects(null, matrix, null), vision,
                 new OnlineSession(authority, TestPlayers.Human));
             var service = new ShipAbilityService(new SingleAbilityFactory(ability), relations, vision);
             var muzzle = new GameObject("LukeMuzzle");

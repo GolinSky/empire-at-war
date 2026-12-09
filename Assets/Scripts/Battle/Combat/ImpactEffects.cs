@@ -9,10 +9,13 @@ namespace EmpireAtWar.Battle.Combat
 
         private readonly DamageMatrixData _damageMatrix;
 
-        public ImpactEffects(IImpactVfx view, DamageMatrixData damageMatrix)
+        private readonly IFighterExplosionPool _explosions;
+
+        public ImpactEffects(IImpactVfx view, DamageMatrixData damageMatrix, IFighterExplosionPool explosions)
         {
             _view = view;
             _damageMatrix = damageMatrix;
+            _explosions = explosions;
         }
 
         public ImpactSurface ResolveSurface(IHealthModelObserver target, DamageType damageType)
@@ -26,6 +29,11 @@ namespace EmpireAtWar.Battle.Combat
         {
             if (surface != ImpactSurface.None)
                 _view.Emit(surface, position, direction, size);
+        }
+
+        internal void PlayBeamEndExplosion(Vector3 position, float impactSize)
+        {
+            _explosions.Play(position, Mathf.Clamp(impactSize * 2f, 0.6f, 2.5f));
         }
 
         public Vector3 GetImpactPosition(IHealthModelObserver target, DamageType damageType,

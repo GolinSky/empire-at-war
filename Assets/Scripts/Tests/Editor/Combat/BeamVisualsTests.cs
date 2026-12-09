@@ -161,6 +161,48 @@ namespace EmpireAtWar.Tests.Weapon
             Assert.That(_visuals.IsComplete, Is.False);
         }
 
+        [TestCase(true, true, true, false, 1)]
+        [TestCase(false, true, true, false, 1)]
+        [TestCase(true, false, true, false, 0)]
+        [TestCase(true, true, false, false, 0)]
+        [TestCase(true, true, true, true, 0)]
+        public void BeamShot_EndsWithOneExplosionOnlyAtLiveContact(bool shielded, bool hit, bool reachesTarget,
+            bool targetDies, int expectedExplosions)
+        {
+            var health = new BoltTestRig.VisualHealth { HasShields = shielded };
+            var explosions = new BoltTestRig.RecordingExplosionPool();
+            var impacts = BoltTestRig.Impacts(new BoltTestRig.RecordingImpactView(), explosions);
+            BeamShot shot = CreateBeamShot();
+            shot.PrepareImpact(impacts, health, DamageType.Laser, 150f, 1f, hit);
+            GameObject target = new GameObject("Beam target");
+            target.transform.SetParent(_root.transform);
+            target.transform.position = Vector3.forward * 100f;
+            shot.PlayBeam(_root.transform, target.transform, 6f, new WeaponProfile());
+            if (reachesTarget)
+            {
+                SetField(shot, "_startTime", Time.time - 1f);
+                UpdateBeam(shot);
+            }
+
+            Assert.That(_contact.isEmitting, Is.EqualTo(hit && reachesTarget));
+            health.IsDestroyed = targetDies;
+            if (targetDies)
+            {
+                UpdateBeam(shot);
+                Assert.That(_contact.isEmitting, Is.False);
+            }
+
+            shot.StopBeam();
+            shot.StopBeam();
+
+            Assert.That(_contact.isEmitting, Is.False);
+            Assert.That(explosions.Positions, Has.Count.EqualTo(expectedExplosions));
+            if (expectedExplosions > 0)
+            {
+                Assert.That(explosions.Positions[0], Is.EqualTo(Vector3.forward * (shielded ? 40f : 100f)));
+            }
+        }
+
         private BeamShot CreateBeamShot()
         {
             BeamShot shot = _root.AddComponent<BeamShot>();
