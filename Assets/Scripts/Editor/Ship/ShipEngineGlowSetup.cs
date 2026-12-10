@@ -73,7 +73,7 @@ namespace EmpireAtWar.Editor.Ship
             "Assets/Art/Materials/Models/RebellionShips/MediatorBattlecruiser/MediatorBattlecruiser_ThrusterGlow.mat",
             "Assets/Art/Materials/Models/RebellionShips/Nebula/Nebula_M023.mat",
             "Assets/Art/Materials/Models/RebellionShips/Nebula/Nebula_M024.mat",
-            "Assets/Art/Materials/Models/RebellionShips/QuasarFire/QuasarFire_M011.mat",
+            "Assets/Art/Materials/Models/EmpireShips/QuasarFire/QuasarFire_M011.mat",
             "Assets/Art/Materials/Models/RebellionShips/ViscountDreadnought/ViscountDreadnought_M054.mat",
             "Assets/Art/Materials/Models/RebellionShips/ViscountDreadnought/ViscountDreadnought_M052.mat",
             "Assets/Art/Materials/Models/RebellionShips/ViscountDreadnought/ViscountDreadnought_M050.mat",
