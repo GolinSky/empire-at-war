@@ -402,12 +402,22 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
-        /// H1: <paramref name="position"/> lies near <paramref name="station"/> by the <see cref="IsNearHostileBase"/>
-        /// margin; false without a station.
+        /// H1: <paramref name="position"/> lies inside <paramref name="station"/>'s gun reach
+        /// (<see cref="EnemyTeamAssaultStaging.GetStationReach"/>), at least the <see cref="IsNearHostileBase"/> margin;
+        /// false without a station. Battle 20261210_175810: 49 of 92 must-spend hunt points lay 1,000–1,500 from a
+        /// station, outside the 900 margin but under a level-5 station's guns (reach about 1,240).
         /// </summary>
-        internal bool IsNearBase(Vector3 position, IEntity station) =>
-            station != null && EnemyZoneGeometry.PlanarDistance(position,
-                station.GetFacade<IEntityTransformFacade>().Transform.position) <= BASE_EXCLUSION_MARGIN;
+        internal bool IsNearBase(Vector3 position, IEntity station)
+        {
+            if (station == null)
+            {
+                return false;
+            }
+
+            Vector3 stationPosition = station.GetFacade<IEntityTransformFacade>().Transform.position;
+            return EnemyZoneGeometry.PlanarDistance(position, stationPosition) <= Mathf.Max(BASE_EXCLUSION_MARGIN,
+                EnemyTeamAssaultStaging.GetStationReach(station, stationPosition));
+        }
 
         internal IEntity FindClosestEntity(Predicate<IEntity> hasRole, Predicate<PlayerId> includeOwner, Vector3 origin)
         {

@@ -3332,10 +3332,14 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         // H1 (battles 20261210_165856, _171153): the must-spend hunt was fought under the hostile station's guns. The
-        // snapshot marks a hunt target that stands at the hostile base target; one in open space is not marked.
-        [TestCase(true)]
-        [TestCase(false)]
-        public void HuntTargetAtTheHostileBase_MarksTheEnemyFleetAtBase(bool atBase)
+        // snapshot marks a hunt target inside the hostile base target's gun reach (at least the base margin); one beyond
+        // it is not marked. Battle 20261210_175810: 49 of 92 hunt points lay 1,000-1,500 from a station, beyond the margin.
+        [TestCase(300f, 0f, true, TestName = "HuntTargetAtTheHostileBase_BesideTheStation_IsMarked")]
+        [TestCase(2500f, 0f, false, TestName = "HuntTargetAtTheHostileBase_InOpenSpace_IsNotMarked")]
+        [TestCase(1100f, 1200f, true, TestName = "HuntTargetAtTheHostileBase_BeyondTheMarginInsideTheGuns_IsMarked")]
+        [TestCase(1100f, 1000f, false, TestName = "HuntTargetAtTheHostileBase_BeyondTheGuns_IsNotMarked")]
+        public void HuntTargetAtTheHostileBase_MarksTheEnemyFleetAtBase(float distanceFromStation, float stationReach,
+            bool atBase)
         {
             var views = new List<GameObject>();
             var hazards = new TestHazards();
@@ -3366,10 +3370,12 @@ namespace EmpireAtWar.Tests.Editor
                 FakeEntity hostileBase = AddEntity("Hostile station", 2, hostileBasePosition, TestPlayers.Human);
                 hostileBase.IsUnit = false;
                 hostileBase.IsBase = true;
+                // The fake station has no hull facade: its gun reach is its weapon range.
+                hostileBase.WeaponRange = stationReach;
                 FakeEntity ownShip = AddEntity("Own ship", 3, Vector3.right * 500f, owner.Id);
                 var ships = new IShipEntity[] { new FakeShip(Vector3.right * 500f, ownShip.Id) };
                 FakeEntity hostileShip = AddEntity("Hostile ship", 4,
-                    atBase ? hostileBasePosition + Vector3.left * 300f : Vector3.right * 2500f, TestPlayers.Human);
+                    hostileBasePosition + Vector3.left * distanceFromStation, TestPlayers.Human);
                 Report(hostileShip);
 
                 var snapshot = new AiWorldSnapshot(locator);

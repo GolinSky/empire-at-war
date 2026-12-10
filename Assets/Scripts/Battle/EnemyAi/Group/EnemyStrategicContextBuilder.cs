@@ -980,7 +980,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool canHunt = enemyFleetTarget != null && (!securedCenter || canAssault || pressesAdvantage) &&
                 !_targets.IsNearHostileBase(enemyFleetTarget.GetFacade<IEntityTransformFacade>().Transform.position) &&
                 RateAtTarget(enemyFleetTarget, ratings.TradeCorrection) >= profile.HuntAdvantage;
-            // H1: the hunt would be fought inside the base the assault targets.
+            // H1: the hunt would be fought inside the gun reach of the base the assault targets.
             fleetAtBase = enemyFleetTarget != null && _targets.IsNearBase(
                 enemyFleetTarget.GetFacade<IEntityTransformFacade>().Transform.position, enemyBaseTarget);
             // P3: no visible fleet ship → hunt the remembered fleet at its last known center, rated by its strength

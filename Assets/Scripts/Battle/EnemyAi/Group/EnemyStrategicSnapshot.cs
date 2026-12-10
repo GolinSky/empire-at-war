@@ -116,8 +116,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool IsLatePhase { get; }
 
         /// <summary>
-        /// H1: the hunt would be fought inside the hostile base target: the hunt target (or, with none visible, the
-        /// remembered enemy fleet) stands near the focus enemy's base. False with neither.
+        /// H1: the hunt would be fought inside the base target's gun reach: the hunt target (or, with none visible, the
+        /// remembered enemy fleet) stands inside the focus enemy's base guns. False with neither.
         /// </summary>
         public bool EnemyFleetAtBase { get; }
 
