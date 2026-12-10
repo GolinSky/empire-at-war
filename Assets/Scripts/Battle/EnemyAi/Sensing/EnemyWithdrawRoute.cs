@@ -58,6 +58,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             _includeWithdrawBlocker = IncludeWithdrawBlocker;
         }
 
+        /// <summary>Why the last <see cref="FindWithdrawPoint"/> call found no point; None when it found one (telemetry).</summary>
+        internal EnemyWithdrawBlock LastBlock { get; private set; }
+
         /// <summary>
         /// Where an outmatched group pulls back to: the nearest uncontested team-held zone with no known hostile near
         /// it, otherwise home. Null (fight in place) while defending the station or a held zone, with no local fight,
@@ -67,8 +70,19 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// it pulls back even under fire.</param>
         internal Vector3? FindWithdrawPoint(Vector3 origin, Vector3 home, bool losingFight = false)
         {
-            if (_group.OwnShips.Count == 0 || _group.LocalThreatForce.IsEmpty || _stationPressure.HasPressure)
+            if (_group.OwnShips.Count == 0)
             {
+                LastBlock = EnemyWithdrawBlock.NoOwnShips;
+                return null;
+            }
+            if (_group.LocalThreatForce.IsEmpty)
+            {
+                LastBlock = EnemyWithdrawBlock.NoLocalThreat;
+                return null;
+            }
+            if (_stationPressure.HasPressure)
+            {
+                LastBlock = EnemyWithdrawBlock.StationPressure;
                 return null;
             }
             // N4 (2026-11-30 battle): a fleet already under the hostiles' guns dies on the way out (9 ships lost
@@ -76,6 +90,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // 2026-12-05: staying blocked every losing-fight pull-back, 19 of 32 in the spectator runs).
             if (!losingFight && IsFleetUnderFire(BattleClock.CurrentElapsed))
             {
+                LastBlock = EnemyWithdrawBlock.UnderFire;
                 return null;
             }
 
@@ -84,6 +99,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (_playerRoster.IsAllied(_owner.Id, station.Owner) &&
                     EnemyZoneGeometry.PlanarDistance(origin, station.Position) <= LOCAL_ENGAGEMENT_RADIUS)
                 {
+                    LastBlock = EnemyWithdrawBlock.AlliedStation;
                     return null;
                 }
             }
@@ -103,6 +119,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
                 if (EnemyZoneGeometry.IsInZone(zone, origin))
                 {
+                    LastBlock = EnemyWithdrawBlock.InAlliedZone;
                     return null;
                 }
 
@@ -133,11 +150,23 @@ namespace EmpireAtWar.Battle.EnemyAi
                 bestDistance = distance;
                 bestCost = cost;
             }
-            if (!best.HasValue || bestDistance <= FleetCohesion.RADIUS || IsCutOff(origin, best.Value))
+            if (!best.HasValue)
             {
+                LastBlock = EnemyWithdrawBlock.NoCandidate;
+                return null;
+            }
+            if (bestDistance <= FleetCohesion.RADIUS)
+            {
+                LastBlock = EnemyWithdrawBlock.AtPoint;
+                return null;
+            }
+            if (IsCutOff(origin, best.Value))
+            {
+                LastBlock = EnemyWithdrawBlock.CutOff;
                 return null;
             }
 
+            LastBlock = EnemyWithdrawBlock.None;
             return best;
         }
 

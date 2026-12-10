@@ -52,6 +52,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         public int TeamHeldZones { get; }
         /// <summary>The group was sent to one zone by the allocator, which already sized it: it commits every ship.</summary>
         public bool IsZoneForce { get; set; }
+        /// <summary>Why this build's withdraw point search found none; None when it found one (<c>withdraw=</c> telemetry).</summary>
+        public EnemyWithdrawBlock WithdrawBlock { get; set; }
         /// <summary>
         /// Zone macro for ships (user 2026-12-07): the known hostile squadron near a zone force's capture objective
         /// its anti-strikecraft escorts attack, one attacking team strikecraft first, else the nearest; null when none.

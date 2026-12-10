@@ -135,6 +135,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
                 details = assignments.ToString();
             }
+            if (context != null)
+            {
+                // Why the group's withdraw point search found none (last field).
+                details += "; withdraw=" + EnemyWithdrawBlockLabels.ToLabel(context.WithdrawBlock);
+            }
             details = details.Replace("\"", "\"\"");
             AiTelemetryLog.AppendLine(string.Format(CultureInfo.InvariantCulture,
                 "{0:F1},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10:F2},{11:F2},{12},{13:F2},,,,,,\"{14}\"",

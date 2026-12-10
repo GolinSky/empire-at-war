@@ -289,6 +289,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal Vector3? FindWithdrawPoint(Vector3 origin, Vector3 home, bool losingFight = false) =>
             _withdraw.FindWithdrawPoint(origin, home, losingFight);
 
+        /// <inheritdoc cref="EnemyWithdrawRoute.LastBlock"/>
+        internal EnemyWithdrawBlock LastWithdrawBlock => _withdraw.LastBlock;
+
         /// <inheritdoc cref="EnemyWithdrawRoute.CrossesHostileGround"/>
         internal bool CrossesHostileGround(Vector3 origin, Vector3 destination) =>
             _withdraw.CrossesHostileGround(origin, destination);

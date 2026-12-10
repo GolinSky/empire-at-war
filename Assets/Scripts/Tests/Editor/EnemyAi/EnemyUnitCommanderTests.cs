@@ -4512,6 +4512,92 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // Telemetry: the withdraw point search names why it found no point (withdraw= in decision and sample rows).
+        [Test]
+        public void WithdrawBlock_NamesWhyTheLastSearchFoundNoPoint()
+        {
+            var views = new List<GameObject>();
+            try
+            {
+                PlayerRoster roster = TestPlayers.CreateDuel();
+                PlayerSlot owner = roster.Get(TestPlayers.Enemy);
+                var locator = new EntityLocator();
+                var intel = new TeamIntelRegistry();
+                EnemyStrategicContextBuilder builder = CreateContextBuilder(null, null,
+                    Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster, null, intel,
+                    new VisionService(roster, false, () => 0f), owner, null, new TestHazards(), null, null,
+                    new EnemyStationPressureTracker(), CreateRecovery(roster));
+                EnemyRouteSafety routeSafety = builder.RouteSafety;
+                Vector3 home = Vector3.right * 3000f;
+
+                Assert.That(routeSafety.FindWithdrawPoint(Vector3.zero, home), Is.Null);
+                Assert.That(routeSafety.LastWithdrawBlock, Is.EqualTo(EnemyWithdrawBlock.NoOwnShips));
+
+                builder.Group.OwnShips.Add(new FakeShip(Vector3.zero, 1));
+                builder.Group.OwnForce.AddNew(Profile(1f, 0.01f), false);
+                Assert.That(routeSafety.FindWithdrawPoint(Vector3.zero, home), Is.Null);
+                Assert.That(routeSafety.LastWithdrawBlock, Is.EqualTo(EnemyWithdrawBlock.NoLocalThreat));
+
+                builder.Group.LocalThreatForce.AddNew(Profile(100f, 10f), false);
+                Assert.That(routeSafety.FindWithdrawPoint(Vector3.zero, home), Is.EqualTo(home));
+                Assert.That(routeSafety.LastWithdrawBlock, Is.EqualTo(EnemyWithdrawBlock.None));
+
+                Assert.That(routeSafety.FindWithdrawPoint(Vector3.zero, Vector3.right), Is.Null);
+                Assert.That(routeSafety.LastWithdrawBlock, Is.EqualTo(EnemyWithdrawBlock.AtPoint));
+
+                // A strong hostile ahead on the way home, out of its weapon reach of the group.
+                FakeEntity blocker = AddEntity("Blocker", 10, Vector3.right * 1500f);
+                blocker.WeaponRange = 100f;
+                Report(blocker);
+                RefreshTeamPicture(builder, BattleClock.CurrentElapsed);
+                Assert.That(routeSafety.FindWithdrawPoint(Vector3.zero, home), Is.Null);
+                Assert.That(routeSafety.LastWithdrawBlock, Is.EqualTo(EnemyWithdrawBlock.CutOff));
+
+                // A hostile whose guns reach the group: it stays, unless the fight is lost.
+                FakeEntity gun = AddEntity("Gun", 11, Vector3.right * 100f);
+                gun.WeaponRange = 500f;
+                Report(gun);
+                Assert.That(routeSafety.FindWithdrawPoint(Vector3.zero, home), Is.Null);
+                Assert.That(routeSafety.LastWithdrawBlock, Is.EqualTo(EnemyWithdrawBlock.UnderFire));
+                Assert.That(routeSafety.FindWithdrawPoint(Vector3.zero, home, losingFight: true), Is.Null);
+                Assert.That(routeSafety.LastWithdrawBlock, Is.EqualTo(EnemyWithdrawBlock.CutOff),
+                    "A lost fight skips the under-fire check; the later checks keep their order.");
+
+                FakeEntity AddEntity(string name, long id, Vector3 position)
+                {
+                    var view = new GameObject(name);
+                    views.Add(view);
+                    view.transform.position = position;
+                    var entity = new FakeEntity(new FakeHealthModel(view.transform) { Hull = 10000f, Shields = 0f },
+                        TestPlayers.Human, id);
+                    locator.AddEntity(entity);
+                    return entity;
+                }
+
+                void Report(FakeEntity entity)
+                {
+                    Vector3 position = entity.GetFacade<IEntityTransformFacade>().Transform.position;
+                    intel.Get(owner.Team).Report(new HostileSighting(entity.Id, entity.UnitTypeId, entity.Owner,
+                        new FormationPoint(position.x, position.z), entity.Health().Hull, 0f, 1f, BattleClock.CurrentElapsed));
+                }
+
+                UnitCombatProfile Profile(float hull, float capitalDps)
+                {
+                    var damage = new float[ForceComposition.ClassSlots];
+                    damage[(int)ShipClass.Capital] = capitalDps;
+                    return new UnitCombatProfile(ShipClass.Capital, hull, 0f, damage, damage,
+                        new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
+                }
+            }
+            finally
+            {
+                foreach (GameObject view in views)
+                {
+                    UnityEngine.Object.DestroyImmediate(view);
+                }
+            }
+        }
+
         [Test]
         public void CaptureSelection_InactiveCandidateDoesNotStallBeforeCaptureStarts()
         {

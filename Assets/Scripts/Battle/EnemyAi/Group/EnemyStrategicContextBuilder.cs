@@ -793,6 +793,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 EnemyStrategicDecisionModel.IsLosingFight(liveLocal, _localFight.FightStartRaw) ||
                 AssignedZoneId != null && !_group.LocalThreatForce.IsEmpty &&
                 EnemyStrategicDecisionModel.IsCaptureFightLost(liveLocal));
+            // This call's reason, before the strike situation searches again.
+            EnemyWithdrawBlock withdrawBlock = _routeSafety.LastWithdrawBlock;
             // W49: a group already retreating keeps the point it retreats to until it gets there.
             bool retreating = _group.GroupScoped && !_stationPressure.HasPressure && IsRetreating(ownShips);
             // A kept point whose route now crosses hostile ground is dropped for a new one (2026-11-28: retreats kept
@@ -809,7 +811,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool reachedRetreatPoint = !retreating || !_retreatPoint.HasValue ||
                 EnemyZoneGeometry.PlanarDistance(origin, _retreatPoint.Value) <= FleetCohesion.RADIUS;
             Vector3? retreatAnchor = withdrawPoint ?? _routeSafety.FindRetreatAnchor(origin, focus.OwnBase);
-            return new EnemyRetreatPlan(withdrawPoint, retreatAnchor, reachedRetreatPoint);
+            return new EnemyRetreatPlan(withdrawPoint, retreatAnchor, reachedRetreatPoint, withdrawBlock);
         }
 
         /// <summary>
@@ -1134,6 +1136,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 RouteVia = _routeSafety.RouteVia,
                 IsZoneForce = AssignedZoneId != null,
+                WithdrawBlock = retreat.WithdrawBlock,
                 LocalFocusQueue = _targets.LocalFocusQueue.Count == 0
                     ? Array.Empty<IEntity>() : new List<IEntity>(_targets.LocalFocusQueue),
                 ZoneStrikecraftTarget = AssignedZoneId != null && captureObjective != null
