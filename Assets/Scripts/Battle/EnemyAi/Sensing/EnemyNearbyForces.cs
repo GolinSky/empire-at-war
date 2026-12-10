@@ -100,7 +100,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// W62: known hostile stations within <paramref name="radius"/> fight in a local fight there. A station seen
-        /// once stays known while it stands, like a platform.
+        /// once stays known while it stands, like a platform. The base-defense ratings use
+        /// <see cref="AddStandingHostileBases"/> instead.
         /// </summary>
         internal void AddHostileStations(ForceComposition force, Vector3 center, float radius)
         {
@@ -124,6 +125,25 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
 
                 _forceBuilder.AddStation(force, station.Entity);
+            }
+        }
+
+        /// <summary>
+        /// H2: every standing hostile player base within <paramref name="radius"/>, seen or not, for the base-defense
+        /// ratings (assault, intercept). The AI is given the base as its assault target and knows where it stands; battle
+        /// 20261210_171153 rated a never-seen 4.2M station <c>assaultRaw</c> 24–58 while it skipped it.
+        /// </summary>
+        internal void AddStandingHostileBases(ForceComposition force, Vector3 center, float radius)
+        {
+            IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
+            for (int i = 0; i < bases.Count; i++)
+            {
+                AiWorldSnapshot.Entry station = bases[i];
+                if (_playerRoster.IsHostile(_owner.Id, station.Owner) && !station.Entity.Status.IsDestroyed &&
+                    EnemyZoneGeometry.PlanarDistance(station.Position, center) <= radius)
+                {
+                    _forceBuilder.AddStation(force, station.Entity);
+                }
             }
         }
 

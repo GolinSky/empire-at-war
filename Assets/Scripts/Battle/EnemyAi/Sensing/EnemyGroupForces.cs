@@ -180,7 +180,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// Assault rating at a hostile base: <see cref="RateReachAt"/> with the team's structures, plus the base's own
-        /// defense on the hostile side (known stations, armed platforms and the repairers covering it). Without them a
+        /// defense on the hostile side (the standing station, seen or not (H2), known armed platforms and the repairers
+        /// covering it). Without them a
         /// capped fleet rated 2–6 at a level-5 station whose fight it lost at 0.55–1.2 (verification battles 2026-12-05):
         /// it assaulted, lost and never damaged the station. Fleets, credits turned into ships within the reach window
         /// and income count on both sides as in every reach rating; the difficulty's attack ratio judges the result.
@@ -215,15 +216,15 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// A hostile base's own defense at <paramref name="area"/> into <see cref="ReachHostileForce"/>: known armed
-        /// platforms and stations within <see cref="EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS"/>, and the
-        /// repairers covering it.
+        /// platforms and every standing hostile station (H2: seen or not) within
+        /// <see cref="EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS"/>, and the known repairers covering it.
         /// </summary>
         private void AddHostileBaseDefense(Vector3 area)
         {
             const float RADIUS = EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS;
             EnemyStructureScan.AddArmedStructures(ReachHostileForce, _worldSnapshot, _playerRoster, _vision,
                 _forceBuilder, _intel, _owner.Id, area, RADIUS);
-            _nearby.AddHostileStations(ReachHostileForce, area, RADIUS);
+            _nearby.AddStandingHostileBases(ReachHostileForce, area, RADIUS);
             EnemyStructureScan.AddHostileRepairSources(ReachHostileForce, _worldSnapshot, _playerRoster, _vision, _intel,
                 _owner.Id, area);
         }

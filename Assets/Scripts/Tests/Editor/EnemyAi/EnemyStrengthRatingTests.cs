@@ -636,6 +636,49 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(scene.RateFight(Vector3.zero), Is.LessThan(without));
         }
 
+        // H2 (battle 20261210_171153): a losing fleet rated a never-seen 4.2M station assaultRaw 24-58. The assault
+        // rating counts the standing hostile base whether or not it was ever seen.
+        [Test]
+        public void AssaultRating_CountsAStandingHostileBaseWhetherOrNotItWasSeen()
+        {
+            Vector3 basePosition = Vector3.right * 2000f;
+            Scene empty = CreateScene(fogEnabled: true);
+            Scene scene = CreateScene(fogEnabled: true);
+            StubEntity station = scene.AddStation(10, TestPlayers.Human, basePosition, 50000f);
+            HostileIntelModel intel = scene.Intel.Get(scene.Roster.Get(TestPlayers.Enemy).Team);
+            Assert.That(scene.Vision.IsVisible(TestPlayers.Enemy, basePosition), Is.False, "Under fog.");
+            Assert.That(intel.IsStructureKnown(station.Id), Is.False, "Never seen.");
+            float RateAssault(Scene rated)
+            {
+                var own = new ForceComposition();
+                own.Add(rated.Profile, 1000f, 0f, 1f);
+                rated.RefreshPicture(0f);
+                return rated.Builder.Group.RateAssaultAt(own, 1000f, basePosition);
+            }
+
+            float without = RateAssault(empty);
+            float unseen = RateAssault(scene);
+            intel.RememberStructure(station.Id);
+            float seen = RateAssault(scene);
+
+            Assert.That(seen, Is.LessThan(without), "The base defends itself.");
+            Assert.That(unseen, Is.EqualTo(seen).Within(1e-4f), "Seen or not, the standing base counts the same.");
+        }
+
+        // H2: the local fight keeps counting only hostile stations it has seen.
+        [Test]
+        public void LocalRating_IgnoresANeverSeenHostileStation()
+        {
+            Scene scene = CreateScene(fogEnabled: true);
+            scene.AddShip(1, TestPlayers.Enemy, Vector3.zero, 1000f);
+            scene.AddShip(2, TestPlayers.Human, Vector3.right * 300f, 1000f);
+            float without = scene.RateFight(Vector3.zero);
+
+            scene.AddStation(10, TestPlayers.Human, Vector3.right * 600f, 5000f);
+
+            Assert.That(scene.RateFight(Vector3.zero), Is.EqualTo(without).Within(1e-4f));
+        }
+
         [Test]
         public void SeenHostileStation_IsNoShipSightingAndNoFleetStrength()
         {
@@ -685,7 +728,7 @@ namespace EmpireAtWar.Tests.Editor
                 hasStationPressure: stationPressure, hasGuardSite: hasGuardSite,
                 canDisengage: canDisengage, isLateGame: isLateGame, hasReachedRetreatPoint: reachedRetreatPoint);
 
-        private Scene CreateScene()
+        private Scene CreateScene(bool fogEnabled = false)
         {
             PlayerRoster roster = TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard);
             var catalog = new UnitCombatProfileCatalog(null, null, null, null);
@@ -697,7 +740,7 @@ namespace EmpireAtWar.Tests.Editor
                 speed: SHIP_SPEED, price: 1000f);
             ((Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog).GetField("_profiles", PRIVATE)
                 .GetValue(catalog)).Add(UnitTypeId.Ship(ShipType.Venator), profile);
-            return new Scene(roster, catalog, _views) { Profile = profile };
+            return new Scene(roster, catalog, _views, fogEnabled) { Profile = profile };
         }
 
         private sealed class Scene
@@ -712,12 +755,12 @@ namespace EmpireAtWar.Tests.Editor
             public UnitCombatProfile Profile;
             private readonly List<GameObject> _views;
 
-            public Scene(PlayerRoster roster, UnitCombatProfileCatalog catalog, List<GameObject> views)
+            public Scene(PlayerRoster roster, UnitCombatProfileCatalog catalog, List<GameObject> views, bool fogEnabled)
             {
                 Roster = roster;
                 _views = views;
                 World = new AiWorldSnapshot(Locator);
-                Vision = new VisionService(roster, false, () => 0f);
+                Vision = new VisionService(roster, fogEnabled, () => 0f);
                 var zones = new EmptyZones();
                 Builder = new EnemyStrategicContextBuilder(null, null, Array.Empty<IEnemyCaptureObjectiveSource>(),
                     Locator, null, roster, new ForceCompositionBuilder(Locator, catalog, World), Intel, Vision,
