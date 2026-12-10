@@ -545,17 +545,17 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyContextRatings ratings = RateFleet(ownShips, focus, localOrigin, ships == null, fleetInvestment, now);
             EnemyAssaultGateResult assault = RateAssaultGate(ownShips.Count, focus, ratings, assaultInvestment,
                 hasZoneMajority, center, securedCenter, preferStrategicObjectives);
-            bool canHunt = SampleAdvantageAndDecideHunt(ratings, enemyFleetTarget, securedCenter, assault.CanAssault,
-                focus.Origin, now, out Vector3? huntPoint);
+            bool canHunt = SampleAdvantageAndDecideHunt(ratings, enemyFleetTarget, focus.EnemyBaseTarget, securedCenter,
+                assault.CanAssault, focus.Origin, now, out Vector3? huntPoint, out bool fleetAtBase);
             IEntity assaultTarget = focus.EnemyBaseTarget == null
                 ? null : _targets.FindAssaultTarget(focus.EnemyBaseTarget, focus.Origin, now);
             float strengthRatio = RateStrengthMark(ownShips, focus.FocusEnemy, now);
             // G3: only the main force is sent; an own station under pressure keeps the normal defense rules.
             bool mustSpend = preferStrategicObjectives && _faction.MustSpend && !_stationPressure.HasPressure;
-            AssaultGate += EnemyAssaultGateText.Mark(strengthRatio, mustSpend);
+            AssaultGate += EnemyAssaultGateText.Mark(strengthRatio, mustSpend, fleetAtBase);
             EnemyStrategicSnapshot snapshot = CreateSnapshot(ownShips, focus, focusTeamShipCount, ownedCapturableZoneCount,
                 ratings, baseThreatRatio, captureObjective, retreat, guardPosition, center, securedCenter, assault, canHunt,
-                strengthRatio, mustSpend, preferStrategicObjectives);
+                strengthRatio, mustSpend, preferStrategicObjectives, fleetAtBase);
             CollectShipAndTargetForces(ownShips, enemyFleetTarget, focus.EnemyBaseTarget, assaultTarget, defenseTarget, now);
             return AssembleContext(snapshot, ownShips, focus, captureObjective, guardPosition, enemyFleetTarget,
                 defenseTarget, retreat, ratings, hostileEconomyPressure, teamHeldZones, assaultTarget, huntPoint);
@@ -966,7 +966,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// fleet; a lost local fight turns the local threat into the last-stand target. Returns whether the group may hunt.
         /// </summary>
         private bool SampleAdvantageAndDecideHunt(in EnemyContextRatings ratings, IEntity enemyFleetTarget,
-            bool securedCenter, bool canAssault, Vector3 origin, float now, out Vector3? huntPoint)
+            IEntity enemyBaseTarget, bool securedCenter, bool canAssault, Vector3 origin, float now,
+            out Vector3? huntPoint, out bool fleetAtBase)
         {
             EnemyAiDifficultyProfile profile = EnemyAiDifficultyProfile.Get(_owner.Difficulty);
             float retreatLine = profile.RetreatAdvantage;
@@ -979,12 +980,16 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool canHunt = enemyFleetTarget != null && (!securedCenter || canAssault || pressesAdvantage) &&
                 !_targets.IsNearHostileBase(enemyFleetTarget.GetFacade<IEntityTransformFacade>().Transform.position) &&
                 RateAtTarget(enemyFleetTarget, ratings.TradeCorrection) >= profile.HuntAdvantage;
+            // H1: the hunt would be fought inside the base the assault targets.
+            fleetAtBase = enemyFleetTarget != null && _targets.IsNearBase(
+                enemyFleetTarget.GetFacade<IEntityTransformFacade>().Transform.position, enemyBaseTarget);
             // P3: no visible fleet ship → hunt the remembered fleet at its last known center, rated by its strength
             // times the intel confidence there (an old sighting weighs less).
             huntPoint = null;
             if (enemyFleetTarget == null && _group.GroupScoped &&
                 _targets.TryGetRememberedFleet(now, out HostileArmada rememberedFleet, out float fleetConfidence))
             {
+                fleetAtBase = _targets.IsNearBase(rememberedFleet.Center, enemyBaseTarget);
                 _rememberedFleetForce.Clear();
                 _rememberedFleetForce.AddShare(rememberedFleet.Strength, fleetConfidence);
                 EnemyHuntMemoryOutcome outcome = !(!securedCenter || canAssault || pressesAdvantage)
@@ -1011,7 +1016,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             int focusTeamShipCount, int ownedCapturableZoneCount, in EnemyContextRatings ratings, float baseThreatRatio,
             EnemyCaptureObjective captureObjective, in EnemyRetreatPlan retreat, Vector3? guardPosition,
             ReinforcementZone center, bool securedCenter, in EnemyAssaultGateResult assault, bool canHunt,
-            float strengthRatio, bool mustSpend, bool preferStrategicObjectives) =>
+            float strengthRatio, bool mustSpend, bool preferStrategicObjectives, bool fleetAtBase) =>
             new EnemyStrategicSnapshot(
                 victoryCondition: _gameModel.VictoryCondition,
                 difficulty: _owner.Difficulty,
@@ -1054,7 +1059,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 strengthRatio: strengthRatio,
                 mustSpend: mustSpend,
                 fightStartLocal: _localFight.FightStartRaw,
-                isLatePhase: EnemyStrategicDecisionModel.IsLatePhase(_faction.CurrentLevel, BattleClock.CurrentElapsed));
+                isLatePhase: EnemyStrategicDecisionModel.IsLatePhase(_faction.CurrentLevel, BattleClock.CurrentElapsed),
+                enemyFleetAtBase: fleetAtBase);
 
         /// <summary>
         /// Each ship's force (carriers with their guarding wings) for the order receivers, and the forces of the targets

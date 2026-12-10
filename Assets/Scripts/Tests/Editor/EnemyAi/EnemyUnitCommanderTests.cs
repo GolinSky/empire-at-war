@@ -3331,6 +3331,89 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // H1 (battles 20261210_165856, _171153): the must-spend hunt was fought under the hostile station's guns. The
+        // snapshot marks a hunt target that stands at the hostile base target; one in open space is not marked.
+        [TestCase(true)]
+        [TestCase(false)]
+        public void HuntTargetAtTheHostileBase_MarksTheEnemyFleetAtBase(bool atBase)
+        {
+            var views = new List<GameObject>();
+            var hazards = new TestHazards();
+            var navigation = new ShipNavigationService(new RetreatObstacleProvider(), hazards, new OfflineSession(PlayerId.None),
+                new BattleClock(null));
+            var game = new BattleSession();
+            try
+            {
+                PlayerRoster roster = TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard);
+                PlayerSlot owner = roster.Get(TestPlayers.Enemy);
+                var locator = new EntityLocator();
+                var intel = new TeamIntelRegistry();
+                var zones = new WithdrawalZones();
+                var pressure = new EnemyStationPressureTracker();
+                var production = new WithdrawalProduction();
+                var catalog = new UnitCombatProfileCatalog(null, null, null, null);
+                var damage = new float[ForceComposition.ClassSlots];
+                damage[(int)ShipClass.Capital] = 100f;
+                var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
+                    .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog);
+                profiles.Add(UnitTypeId.Ship(ShipType.Venator), new UnitCombatProfile(ShipClass.Capital,
+                    10000f, 0f, damage, damage, new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>()));
+
+                FakeEntity ownBase = AddEntity("Own station", 1, Vector3.zero, owner.Id);
+                ownBase.IsUnit = false;
+                ownBase.IsBase = true;
+                Vector3 hostileBasePosition = Vector3.right * 5000f;
+                FakeEntity hostileBase = AddEntity("Hostile station", 2, hostileBasePosition, TestPlayers.Human);
+                hostileBase.IsUnit = false;
+                hostileBase.IsBase = true;
+                FakeEntity ownShip = AddEntity("Own ship", 3, Vector3.right * 500f, owner.Id);
+                var ships = new IShipEntity[] { new FakeShip(Vector3.right * 500f, ownShip.Id) };
+                FakeEntity hostileShip = AddEntity("Hostile ship", 4,
+                    atBase ? hostileBasePosition + Vector3.left * 300f : Vector3.right * 2500f, TestPlayers.Human);
+                Report(hostileShip);
+
+                var snapshot = new AiWorldSnapshot(locator);
+                var heldZones = new ZoneSource(roster);
+                var recovery = new EnemyRecoveryAnchor(zones, heldZones, roster, locator,
+                    null, null, intel, owner, production, pressure, snapshot);
+                var builder = CreateContextBuilder(null, zones, Array.Empty<IEnemyCaptureObjectiveSource>(),
+                    locator, game, roster, catalog, intel,
+                    new VisionService(roster, false, () => 0f), owner, production, hazards,
+                    heldZones, navigation, pressure, recovery, snapshot);
+                EnemyStrategicContext context = builder.CreateGroupBuilder().Build(ships);
+
+                Assert.That(context.EnemyFleetTarget, Is.SameAs(hostileShip));
+                Assert.That(context.EnemyBaseTarget, Is.SameAs(hostileBase));
+                Assert.That(context.Snapshot.EnemyFleetAtBase, Is.EqualTo(atBase));
+                Assert.That(context.AssaultGate, Does.Contain($"fleetAtBase={atBase}"));
+
+                FakeEntity AddEntity(string name, long id, Vector3 position, PlayerId player)
+                {
+                    var view = new GameObject(name);
+                    views.Add(view);
+                    view.transform.position = position;
+                    var entity = new FakeEntity(new FakeHealthModel(view.transform) { Hull = 10000f, Shields = 0f }, player, id);
+                    locator.AddEntity(entity);
+                    return entity;
+                }
+
+                void Report(FakeEntity entity)
+                {
+                    Vector3 position = entity.GetFacade<IEntityTransformFacade>().Transform.position;
+                    intel.Get(owner.Team).Report(new HostileSighting(entity.Id, entity.UnitTypeId, entity.Owner,
+                        new FormationPoint(position.x, position.z), entity.Health().Hull, 0f, 1f, BattleClock.CurrentElapsed));
+                }
+            }
+            finally
+            {
+                navigation.Dispose();
+                foreach (GameObject view in views)
+                {
+                    UnityEngine.Object.DestroyImmediate(view);
+                }
+            }
+        }
+
         [Test]
         public void CriticalStation_RecoveryKeepsLocalPressureAnchorInsteadOfMovingToARelay()
         {

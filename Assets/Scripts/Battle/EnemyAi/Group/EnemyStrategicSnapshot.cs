@@ -115,6 +115,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public bool IsLatePhase { get; }
 
+        /// <summary>
+        /// H1: the hunt would be fought inside the hostile base target: the hunt target (or, with none visible, the
+        /// remembered enemy fleet) stands near the focus enemy's base. False with neither.
+        /// </summary>
+        public bool EnemyFleetAtBase { get; }
+
         public EnemyStrategicSnapshot(
             BattleVictoryCondition victoryCondition,
             EnemyAiDifficulty difficulty,
@@ -141,8 +147,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool hasReachedRetreatPoint = true, float tradeCorrection = 1f, bool isEndGame = false,
             bool joinsAllyAssault = false, EnemyStrikePhase strikePhase = EnemyStrikePhase.Idle,
             float strengthRatio = CombatMatchup.MAX_ADVANTAGE, bool mustSpend = false,
-            float fightStartLocal = float.NaN, bool isLatePhase = false, bool hasSabotageTarget = false)
+            float fightStartLocal = float.NaN, bool isLatePhase = false, bool hasSabotageTarget = false,
+            bool enemyFleetAtBase = false)
         {
+            EnemyFleetAtBase = enemyFleetAtBase;
             HasSabotageTarget = hasSabotageTarget;
             FightStartLocal = fightStartLocal;
             IsLatePhase = isLatePhase;

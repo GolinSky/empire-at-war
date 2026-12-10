@@ -5,14 +5,17 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// <summary>The group attacks the enemy fleet, or attack-moves to where it was last seen.</summary>
     internal sealed class EnemyHuntFleetState : EnemyGroupState
     {
+        // H1: an enemy fleet sheltering at its base is no must-spend hunt; EnemyAssaultBaseState.MustSpendFleetAtBase
+        // takes the hunt's place and assaults the base (battles 20261210_165856 and _171153).
         public static readonly EnemyStrategicRule MustSpend = new EnemyStrategicRule(EnemyStrategicState.HuntFleet, 0.88f,
             "Must spend: the reserve is full, so the whole fleet attacks the enemy fleet.",
             (s, p) => ResponseCurve.When(s.MustSpend && !s.JoinsAllyAssault && s.EnemyShipCount > 0 &&
-                s.FleetAdvantage >= EnemyStrategicDecisionModel.MUST_SPEND_HUNT_ADVANTAGE));
+                !s.EnemyFleetAtBase && s.FleetAdvantage >= EnemyStrategicDecisionModel.MUST_SPEND_HUNT_ADVANTAGE));
 
         public static readonly EnemyStrategicRule MustSpendLastResort = new EnemyStrategicRule(EnemyStrategicState.HuntFleet, 0.845f,
             "Must spend: nothing else is left to attack, so the whole fleet attacks the enemy fleet.",
-            (s, p) => ResponseCurve.When(s.MustSpend && !s.JoinsAllyAssault && s.EnemyShipCount > 0));
+            (s, p) => ResponseCurve.When(s.MustSpend && !s.JoinsAllyAssault && s.EnemyShipCount > 0 &&
+                !s.EnemyFleetAtBase));
 
         public static readonly EnemyStrategicRule PressAdvantage = new EnemyStrategicRule(EnemyStrategicState.HuntFleet, 0.75f,
             "The fleet clearly outmatches the enemy fleet, so it presses the advantage and hunts it.",

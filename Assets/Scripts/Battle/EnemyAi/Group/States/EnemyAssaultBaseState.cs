@@ -16,6 +16,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             (s, p) => ResponseCurve.When(s.IsEndGame && s.CanAssaultBase && s.HasEnemyBaseTarget &&
                 !s.JoinsAllyAssault) * ResponseCurve.AtLeast(s.FleetAdvantage, p.RequiredAttackRatio));
 
+        // H1 (battles 20261210_165856, _171153): the must-spend hunt fought the loser's fleet inside its base in 80-90 %
+        // of the rows and never targeted the station (full hull after 46 min). There the fleet and the base are one
+        // fight, so the assault takes the hunt's place (same score; the must-spend hunts are off while the fleet shelters).
+        public static readonly EnemyStrategicRule MustSpendFleetAtBase = new EnemyStrategicRule(EnemyStrategicState.AssaultBase, 0.88f,
+            "Must spend: the enemy fleet shelters at its base, so the whole fleet assaults the base.",
+            (s, p) => ResponseCurve.When(s.MustSpend && !s.JoinsAllyAssault && s.HasEnemyBaseTarget &&
+                s.EnemyFleetAtBase && s.FleetAdvantage >= EnemyStrategicDecisionModel.MUST_SPEND_HUNT_ADVANTAGE));
+
         public static readonly EnemyStrategicRule MustSpend = new EnemyStrategicRule(EnemyStrategicState.AssaultBase, 0.85f,
             "Must spend: the reserve is full, so the whole fleet assaults the enemy base.",
             (s, p) => ResponseCurve.When(s.MustSpend && !s.JoinsAllyAssault && s.HasEnemyBaseTarget &&

@@ -1031,6 +1031,56 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(decision.CommittedShipCount, Is.EqualTo(10));
         }
 
+        // H1 (battles 20261210_165856, _171153, DestroyEnemyFleet): the must-spend hunt fought the losing fleet inside
+        // its base and never targeted the station. A fleet sheltering at its base turns the hunt into a base assault.
+        [TestCase(true, EnemyStrategicState.AssaultBase)]
+        [TestCase(false, EnemyStrategicState.HuntFleet)]
+        public void MustSpend_EnemyFleetAtItsBase_AssaultsTheBaseInsteadOfHunting(bool enemyFleetAtBase,
+            EnemyStrategicState expected)
+        {
+            float ratio = EnemyAiDifficultyProfile.Get(EnemyAiDifficulty.UltraHard).RequiredAttackRatio;
+            EnemyStrategicDecision decision = new EnemyStrategicDecisionModel().Evaluate(
+                CreateSnapshot(BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard,
+                    ownShipCount: 6, enemyShipCount: 10, ownedCapturableZoneCount: 2, fleetAdvantage: ratio * 2f,
+                    hasCaptureTarget: true, canAssaultBase: false, canHuntFleet: false, mustSpend: true,
+                    enemyFleetAtBase: enemyFleetAtBase));
+
+            Assert.That(decision.State, Is.EqualTo(expected));
+            Assert.That(decision.Reason, Is.EqualTo(enemyFleetAtBase
+                ? EnemyAssaultBaseState.MustSpendFleetAtBase.Reason : EnemyHuntFleetState.MustSpend.Reason));
+            Assert.That(decision.CommittedShipCount, Is.EqualTo(6), "The whole fleet goes.");
+        }
+
+        // H1: below an even fight neither the base assault nor a must-spend hunt into the base: a zone comes first; with
+        // nothing else to attack the fleet holds instead of the last-resort hunt under the station's guns.
+        [TestCase(true, EnemyStrategicState.CaptureZone)]
+        [TestCase(false, EnemyStrategicState.Hold)]
+        public void MustSpend_EnemyFleetAtItsBase_BelowAnEvenFight_NeitherAssaultsNorHunts(bool captureTarget,
+            EnemyStrategicState expected)
+        {
+            EnemyStrategicDecision decision = new EnemyStrategicDecisionModel().Evaluate(
+                CreateSnapshot(BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard,
+                    ownShipCount: 6, enemyShipCount: 10, ownedCapturableZoneCount: 2,
+                    fleetAdvantage: EnemyStrategicDecisionModel.MUST_SPEND_HUNT_ADVANTAGE * 0.5f,
+                    hasCaptureTarget: captureTarget, canAssaultBase: false, canHuntFleet: false, mustSpend: true,
+                    enemyFleetAtBase: true));
+
+            Assert.That(decision.State, Is.EqualTo(expected));
+        }
+
+        // H1 + L1: a joined allied assault stays the task whether or not the enemy fleet shelters at its base.
+        [Test]
+        public void MustSpend_EnemyFleetAtItsBase_KeepsAJoinedAlliedAssault()
+        {
+            EnemyStrategicDecision decision = new EnemyStrategicDecisionModel().Evaluate(
+                CreateSnapshot(BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard,
+                    ownShipCount: 10, enemyShipCount: 25, ownedCapturableZoneCount: 2, fleetAdvantage: 2f,
+                    hasCaptureTarget: true, joinsAllyAssault: true, mustSpend: true, enemyFleetAtBase: true));
+
+            Assert.That(decision.State, Is.EqualTo(EnemyStrategicState.AssaultBase));
+            Assert.That(decision.Reason, Is.EqualTo("Joining an allied assault."));
+        }
+
         // L3 (2026-11-30 battle): the smoothed local rating lagged (raw 1.13, smoothed 0.27) and started a retreat.
         [Test]
         public void Disengage_NeedsTheLiveLocalRatingBelowTheRetreatLine()
@@ -1103,7 +1153,7 @@ namespace EmpireAtWar.Tests.Editor
             bool hasEconomyRaidTarget = false,
             bool isStationCritical = false, bool canAssaultBase = true, bool canHuntFleet = true,
             bool hasSecuredCenter = false, bool isEndGame = false, bool joinsAllyAssault = false,
-            bool mustSpend = false)
+            bool mustSpend = false, bool enemyFleetAtBase = false)
         {
             return new EnemyStrategicSnapshot(
                 victoryCondition: victoryCondition,
@@ -1128,7 +1178,8 @@ namespace EmpireAtWar.Tests.Editor
                 canAssaultBase: canAssaultBase, canHuntFleet: canHuntFleet,
                 hasSecuredCenter: hasSecuredCenter, hasGuardSite: hasSecuredCenter,
                 isCenterGuardGoal: hasSecuredCenter && !canAssaultBase,
-                isEndGame: isEndGame, joinsAllyAssault: joinsAllyAssault, mustSpend: mustSpend);
+                isEndGame: isEndGame, joinsAllyAssault: joinsAllyAssault, mustSpend: mustSpend,
+                enemyFleetAtBase: enemyFleetAtBase);
         }
     }
 }

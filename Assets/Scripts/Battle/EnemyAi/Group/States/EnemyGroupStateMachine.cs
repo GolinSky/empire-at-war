@@ -10,7 +10,8 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// minimum hold of the current state → otherwise the highest-scoring rule, with a hysteresis bonus for the current
     /// state. The states decide each of these for themselves; the machine only switches.
     /// The rule order decides ties: the first rule with the highest score wins, so an earlier rule wins an equal score
-    /// (AssaultBase 0.75 before HuntFleet 0.75, AssaultBase 0.5 before HuntFleet 0.5).
+    /// (AssaultBase 0.75 before HuntFleet 0.75, AssaultBase 0.5 before HuntFleet 0.5; the 0.88 must-spend pair never
+    /// scores together: <see cref="EnemyStrategicSnapshot.EnemyFleetAtBase"/> picks one).
     /// </summary>
     internal sealed class EnemyGroupStateMachine
     {
@@ -38,6 +39,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyRebuildFleetState.NoShips,
             EnemyDefendBaseState.UnderAttack,
             EnemyAssaultBaseState.EndGame,
+            EnemyAssaultBaseState.MustSpendFleetAtBase,
             EnemyHuntFleetState.MustSpend,
             EnemyCaptureZoneState.MustSpend,
             EnemyRaidStructuresState.MustSpend,
@@ -240,7 +242,9 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private static bool PrefersHuntOverAssault(EnemyStrategicSnapshot snapshot) =>
             snapshot.VictoryCondition == BattleVictoryCondition.DestroyEnemyFleet && !snapshot.IsEndGame &&
-            !snapshot.JoinsAllyAssault;
+            !snapshot.JoinsAllyAssault &&
+            // H1: a must-spend hunt of a fleet sheltering at its base is fought there; the assault is that fight.
+            !(snapshot.MustSpend && snapshot.EnemyFleetAtBase);
 
         private bool IsSwitchHeld(EnemyStrategicState state, EnemyStrategicSnapshot snapshot, float lastStateScore,
             float now)

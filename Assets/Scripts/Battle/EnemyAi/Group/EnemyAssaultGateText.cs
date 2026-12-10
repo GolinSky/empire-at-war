@@ -10,9 +10,12 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// </summary>
     internal static class EnemyAssaultGateText
     {
-        /// <summary>The builder's strength mark and must-spend flag, appended to its gate rating.</summary>
-        internal static string Mark(float strengthRatio, bool mustSpend) =>
-            FormattableString.Invariant($";mark={strengthRatio:F2};mustSpend={mustSpend}");
+        /// <summary>
+        /// The builder's strength mark, must-spend flag and (H1) whether the enemy fleet shelters at the base target,
+        /// appended to its gate rating.
+        /// </summary>
+        internal static string Mark(float strengthRatio, bool mustSpend, bool fleetAtBase) =>
+            FormattableString.Invariant($";mark={strengthRatio:F2};mustSpend={mustSpend};fleetAtBase={fleetAtBase}");
 
         internal static void CanAssemble(EnemyStrategicContext context, bool canAssemble) =>
             context.AssaultGate += $";canAssemble={canAssemble}";

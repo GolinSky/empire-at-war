@@ -401,6 +401,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             return false;
         }
 
+        /// <summary>
+        /// H1: <paramref name="position"/> lies near <paramref name="station"/> by the <see cref="IsNearHostileBase"/>
+        /// margin; false without a station.
+        /// </summary>
+        internal bool IsNearBase(Vector3 position, IEntity station) =>
+            station != null && EnemyZoneGeometry.PlanarDistance(position,
+                station.GetFacade<IEntityTransformFacade>().Transform.position) <= BASE_EXCLUSION_MARGIN;
+
         internal IEntity FindClosestEntity(Predicate<IEntity> hasRole, Predicate<PlayerId> includeOwner, Vector3 origin)
         {
             IEntity closest = null;
