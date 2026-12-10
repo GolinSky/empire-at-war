@@ -455,6 +455,32 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 - Check in the next battle: `push=True` rows with `canAssault=True` and no plan; `stageStart=` / `stageAge=` at every staging start; no `response=intercept` at a hostile base; staging share of `AssaultBase` samples (was 37 % / 27 %).
 - Tuning values for the user: rejoin window 120 s; map edge margin 800.
 
+### Spectator check after Run M (2026-12-10, agent, user asked for it)
+- Setup: 4 AIs, all UltraHard, Medium map (±3000), fast speed (4×), 46 battle min each, source `b42640d16`, 0 console errors. Runner: scratch `run_battle.sh <label> <min> <Faction:team>...` (not in the repo).
+- Battle 1 `20261210_165856`: Empire + Empire (`Player0/1`) vs Republic + Republic (`Player2/3`). Lost ships 39 / 29 vs 120 / 127. No station dead; `Player3` station 284k hull at the end.
+- Battle 2 `20261210_171153`: Empire + Rebellion vs Republic + Separatist. Lost ships 41 / 54 vs 121 / 127. No station dead; both losing stations at full hull (1,620k).
+- Full EditMode suite before the battles: 6,252/6,252 + `EditorPlayMode` 7/7, after 7 fix commits for 20 older asset/data failures (`9d9f7c974` `0d02b6e9d` `ea3ac01ec` `ac924a49b` `40e8a1077` `66275bcfd` `b42640d16`).
+
+#### Run M fixes in these battles
+- G2: one team assault (battle 1, 2,516 s): staging 46–48 s, one `stageStart=coordinated`, no restart, final leg before the 60 s timeout. Battle 2: assaults alone (`teamAssault=None`).
+- G3: 25 staging rows, max |coordinate| 1,804 → none outside the map margin.
+- G4: main rows under an intercept → `localRaw` median 1.52 / 1.37 (battle 1), 1.44 / 0.97 (battle 2); under 0.8 in 2–9 %. Losses in `Hold/intercept` 6, 4 (battle 1), 11 (battle 2 `Player1`). Was median 0.42–0.60 and 56 losses.
+- G1: `push=True` + `canAssault=True` with no plan in 73 / 89 rows (battle 1) and 20 / 8 (battle 2), all in the first 10 min → state stayed `Hold` (armada intercept), `EngageLocal`, `Consolidate`. The idle-enemy case of battle 3 did not occur.
+
+#### New findings
+- H1 **Leader cannot finish** (both battles; same as G6 and the 2026-12-05 sweep):
+  - From ~1,200–1,400 s the winners field 3–7 ships (`live=90–111/120`, `capacity=478–480/480`), `heldCapitals` 17–29, money 350k–676k at the end, income 683–690.
+  - Their ratings: fleet 1.6–2.5, `localRaw` 0.40–0.60, `assaultRaw` 0.31–0.86 → `canAssault` 0 in every 3–5 min window after 900–1,080 s.
+  - State: `HuntFleet` "Must spend: the reserve is full, so the whole fleet attacks the enemy fleet." 190 / 194 rows (battle 1), 196 / 84 (battle 2) at `localRaw` median 0.45–0.59. `AssaultBase` only by must-spend (29 / 26 rows, battle 1).
+  - End rosters: `Allegiance`+`Executor`+`Xyston` (3 ships); `Allegiance`×3+`Executor`; `HomeOne`+`Mediator`×2+`Viscount`.
+- H2 **A base never seen rates as undefended**: battle 2 `Player2` (Republic, 8–11 ships, losing) → `assaultRaw` median 24.65 / 58.47 / 37.03 in 2,100–2,766 s against stations at 4,205k (hull + shields); `canAssault` 67/67 in 2,100–2,400. `EnemyNearbyForces.AddHostileStations` skips a station that was never visible. It did not assault only because it answered allied station pressure / `DefendBase`. G1 widens this: no reinforcement plan needed at `assaultRaw` ≥ 2.5.
+  - Proposed: a standing hostile player base always counts in `RateAssaultAt` (its position is known from the start; it is the assault target).
+- H3 Intercept scan radius (small): 10/14, 9/12 (battle 1) and 9/12, 9/12 (battle 2) intercept points lie 1,002–1,488 from a hostile station, just outside the 1,000 scan of G4. Station reach incl. hull ≈ 1,240 (from the 1,638 stand-off in battle 3; not measured here). Ratings there were fine (see G4 above).
+  - Proposed: count a hostile station when the armada is inside its hull radius + weapon range, not a fixed 1,000.
+- Still failing gates (older items): engage-then-lose pulled back 2/3, 2/4, 1/6 (battle 1), 3/5, 3/8, 5/9, 2/8 (battle 2); early strike switches 12–78 per AI; state switches 4.49 / 4.68 per AI-min for the battle 2 winners (limit 4.3; 4× battles ran high before).
+- `battle_gates.py` "home mine never" for battle 1 `Player0`: the log has `siteBuild kind=mine;started=True` at 52.9 s → tool reading, not verified.
+- Losing side: `DefendBase` 43–52 % of main-force time, top loss cause (60, 72, 73 ships).
+
 ## Run Order
 1. Run A: Step 1 (data) + Step 2.
 2. Run B: Step 3.
@@ -478,5 +504,8 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 - [x] G1–G4 (Run M): `7fa9e7630`, `97918672b`, `96c764d7f`, `a6f6fcc83`, `5111413da`.
 - [ ] User: battle check of Run M (attack start time with the human idle, staging share, no intercept into a hostile base).
 - [ ] User: approve F1.2, G5 / F3.
+- [x] Spectator check after Run M: battles `165856`, `171153` (section above).
+- [ ] User: approve H2 (unseen base counts in the assault rating) and H3 (intercept scan by station reach).
+- [ ] User: H1 / G6 decision, how the leader finishes at the field cap.
 - [ ] User: G6, is a 3–4 ship super-heavy fleet at the field cap wanted?
 - [x] `Imperator` CapitalCarrier grade: Quality (user: with Venator II and Secutor).
