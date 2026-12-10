@@ -365,6 +365,81 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 - `60c3e5210`: `battle_gates.py` engage-then-lose takes the losing line from the latest `start` or `restart` row; `test_battle_gates.py` 27/27; old log `113402` unchanged (5/8, 2/6, 5/7).
 - Left for the user's next battle: retreats entered at ≥ 0.8 → 0; `Hold` ↔ `AssaultBase` switches under 30 s apart → 0; `finalLeg=False` share of `AssaultBase`; `Imperator` bought.
 
+### User battle 3 — `20261210_134157` (2026-12-10, read only, no code)
+- Log: `Loading_20261210_134157_ai.csv`, 4,512 s, source `0ed0944fc` (Run L in). Medium map, seed 144182492, `DestroyEnemyFleet`.
+- Sides: human `Player0` + AI `Player2` (Republic) vs AI `Player1` + `Player3` (Empire). Stations: human (2351, 1530), `Player2` (−150, 2801).
+- User: left the battle near the end, came back, asks whether the enemy attacked the station and whether that attack was long.
+
+#### Timeline of the human's absence
+- 2,294 s: last manual order. Automatic abilities until 2,563 s → the human fleet fought on alone and was gone by then (visible hostile ships 27 → 3).
+- 2,560–2,950 (6.5 min): no assault. `assaultRaw` ≥ 3 in 46/50 (`Player1`) and 62/62 (`Player3`) samples, fleet advantage ≥ 4, zone majority and secured center in all → `canAssault=False` in 47/50 and 56/62. Only closed term: `reinforcementPlan=False` (46/50, 56/62).
+- 2,951–3,070: `Player3` alone assaults the human station (gate opened when its unit capacity filled → `capitalCapped=True`). Nearest ship 626 from the station. `Player2`'s fleet (12–16 ships) comes to defend → `assaultRaw` 6.46 → 0.90 → assault dropped. Correct behaviour.
+- 3,070–3,454 (6.4 min): both enemy fleets fight `Player2` at its base under the armada answer `Hold / Intercept: … threatens its None`. `Player2` main force 12 → 1 ships; its station shields 1.6 M → 0.
+- 3,454: second assault on the human station (`Must spend: the reserve is full`). 4 ships per fleet.
+  - 3,512–3,657: staging 1,300 from the station (145 s; the 60 s wait restarted once).
+  - 3,657: final leg. 3,690: first `allyDefense requester=Player0`.
+  - 3,740–3,830: back to staging (90 s). 3,830: final leg.
+  - ≈ 3,880: human station destroyed (last `allyDefense` for `Player0` 3,882; `Player1` pathfinder and rally retarget to (−150, 2801) at 3,880; `StationIncomeSource` 175 → 140 at 3,894, same step `Player2` shows when its last station dies).
+- 3,880–4,190: `Player2`'s station (already 20 % hull) and its second base (`entity=276`) destroyed.
+- 4,333 s: the human's first manual order after the break.
+
+#### Answer: the attack itself was short, its start was late
+- Under fire ≈ 190 s (3,690 → 3,880). Decision → kill 425 s, of which 235 s waiting in staging.
+- First attempt 657 s after the last human order; the kill 1,586 s (26 min) after it.
+- Station kill rate with 7–8 ships ≈ 21,000 hull/s (`entity=276`: 2.47 M in 116 s).
+
+#### G1 — A base assault needs a reinforcement plan even at `assaultRaw` ≥ 3
+- `EnemyStrategicContextBuilder.RateAssaultGate`: `assaultPlanned = assaultRaw >= 1 && (allyAssault || HasAssaultReinforcementPlan && (zoneMajority || decisiveSurplus || endGame))`.
+- `pushes` (`assaultRaw >= PUSH_ADVANTAGE` 2.5) only waives the center term, not the plan term.
+- `EnemyProductionService`: plan = `IsAssaultCapitalCapped || hasCapitalBuilding && (hasHeldReserve || …)` → below the capacity cap the fleet waits for a capital in the queue plus a held reserve.
+- Cost in this battle: 6.5 min at 4–10× fleet advantage against a base with no fleet.
+- Proposed: `assaultPlanned` also true when `pushes` (rating includes the base's guns and platforms). Row: existing `canAssault=` fields. Test: plan false + `assaultRaw` 3 → `canAssault`.
+
+#### G2 — Team assault staging restarts when one fleet leaves `AssaultBase` for a few seconds (was F2.3)
+- 3,539: `Player1` → `Consolidate` 56 s → back → `staged=False` → second 60 s wait. Total 145 s at the staging point.
+- 3,740–3,742: both fleets drop `staged=True;finalLeg=True` → `False;False` while they fire on the station; no `stateSwitch` row at that time, roles unchanged. Cause not identified from the log (hostile count 4 → 7 → 11 in the same samples). Needs a row on assault create/delete.
+- 3,758: lead `Player3` → `Consolidate` 7 s → back at 3,765 → roles swap (`Player1` Lead, `Player3` Flank), consistent with `Leave()` deleting the assault. Final leg again at 3,830 → 90 s lost in total.
+- Staging share of `AssaultBase` samples: `Player1` 38/102 (37 %), `Player3` 39/143 (27 %).
+- Proposed: (a) an assault whose final leg started stays in its final leg for a fleet that rejoins inside `ASSAULT_RETRY_SECONDS`; (b) `StartedAt` survives a leave shorter than the stage timeout.
+
+#### G3 — Flank staging point outside the map
+- 3,740–3,756: `Player1` flank staging `orderDestination=(3614–3632, 493–497)`; `map_max` 3450.
+- `EnemyTeamAssaultStaging.GetFlankStaging` only checks the distance to the center (`limit = distance(station, center) + standOff * 0.5`), not the map rectangle.
+- Not verified: where the ships actually went (nearest ship to the station in that minute: 171).
+- Proposed: skip flank angles whose point lies outside the map bounds.
+
+#### G4 — Armada intercept rates ships only, also when the armada stands at its own station
+- 3,070–3,454: `armadaResponse response=intercept;asset=None` with `mobile` 1.36–5.41; the same fleets' `localRaw` median 0.60 (`Player1`, 44/49 samples under 0.8) and 0.42 (`Player3`, 34/34 under 0.8).
+- Intercept points 113–813 from `Player2`'s station → the station and platforms fire, the rating does not count them (`RateAgainstArmada(…, false)`).
+- State is `Hold` (team answer) → the retreat rule of the state machine does not run.
+- `battle_gates.py` losses: `Hold/intercept` is `Player1`'s top cause, 56 of 111.
+- Outcome here was still a win for the enemy (the ally's fleet died first), so this is a cost, not a lost battle.
+- Proposed: rate an intercept at the armada's position with hostile stations/platforms in reach (same rating the assault gate uses), or drop the intercept when `localRaw` < `RetreatAdvantage` for `MIN_STATE_SECONDS`.
+
+#### G5 — Ally AI flips between its own base and the human's
+- `Player2` main force 3,680–3,900: 22 switches `DefendBase` ↔ `Hold / Answering an allied station under pressure`, 1–8 s apart, with 3–5 ships and its own station at 20–45 % hull.
+- `Player2` lost 194 ships (`Hold/hold` 58, `DefendBase` 52); new ships entered the base fight one at a time (`RebuildFleet` → `EngageLocal` at `localRaw` 0.01, 5 loops 3,453–3,640).
+- Proposed: ally defense is not taken while the own station is under pressure (own base first), plus the answer hold from F3.
+
+#### G6 — Observation: fleet size at the field cap
+- Field cap 120 (`live=116/120`): `Executor` 50 + 2 `Allegiance` 40 + `Xyston` → 3–4 ships per enemy fleet from 3,200 s.
+- Purchase capacity 480/480 from 3,015 s (`Player3`) and 3,700 s (`Player1`); `heldCapitals` 16–18 wait in reserve.
+- Money at the end: `Player1` 486,453, `Player3` 633,543 (income 795/s). Nothing left to buy.
+- No change proposed; user decides whether a 4-ship super-heavy fleet is wanted.
+
+#### Run L numbers in this battle
+- Main-force retreats: 17 in 75 min (battle 2: 28 in 53 min). `RetreatValue` share 4 % (was 9 %).
+- Entered at `localRaw` ≥ 0.8: 8 of 17 (`Player1` 2, `Player2` 3, `Player3` 3), all `losingFight` → F1.2 (losing needs raw < 0.8) still open.
+- `localRating event=restart` rows: 94 / 104 / 114 → the 60 s expiry runs.
+- Human push: 16 pushes, 10 ends, 0 started inside 20 s of an end, 2 `held` rows → F2.1 holds.
+- Ally `Hold` ↔ `AssaultBase`: 0 switches; `Player2` never assaulted and `humanInFight=True` never occurred → F2.2 not exercised.
+- `Imperator`: 10 bought by `Player2` (`Secutor` 24, `Tector` 15, `Resolute` 12) → F6 works.
+- `battle_gates.py`: early switches FAIL (strike 16 / 31 / 27); engage-then-lose FAIL (4/6, 3/7, 4/8 pulled back); gaps < 2 s FAIL `Player1` 11 %; reinforced zones FAIL `Player2` 8/10; other gates PASS.
+- Main switches under 8 s after the previous: 28/106, 53/132, 29/99 → F3 still open.
+
+#### Proposed order (not approved)
+1. G1 (assault without a plan at `assaultRaw` ≥ 2.5) → 2. G2 (staging survives a short leave) → 3. G3 (flank point inside the map) → 4. G4 (intercept rating) → 5. F1.2 → 6. G5 / F3.
+
 ## Run Order
 1. Run A: Step 1 (data) + Step 2.
 2. Run B: Step 3.
@@ -384,5 +459,7 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 - [x] User 2026-12-09: D2a Sensor Jamming, D2b `Munificent`, D6 and D7 accepted; D3 changed to the money + income rule.
 - [ ] User: confirm the wait values (30 s, 90 s from level 4) after the check battle.
 - [x] User 2026-12-10: "Yes, start 1–4" → Run L done.
-- [ ] User: next battle check of Run L (retreats at ≥ 0.8, ally flips, staging share, `Imperator` bought).
+- [x] Battle 3 `20261210_134157` read: F2.1 and F6 hold; retreats 28 → 17 but 8 still enter at ≥ 0.8; F2.2 not exercised.
+- [ ] User: approve G1–G5 from "User battle 3" (order: G1, G2, G3, G4, F1.2, G5 / F3).
+- [ ] User: G6, is a 3–4 ship super-heavy fleet at the field cap wanted?
 - [x] `Imperator` CapitalCarrier grade: Quality (user: with Venator II and Secutor).
