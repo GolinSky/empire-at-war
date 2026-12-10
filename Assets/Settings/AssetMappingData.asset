@@ -499,7 +499,7 @@ MonoBehaviour:
         m_EditorAssetChanged: 0
     - key: VenatorIIShipView
       value:
-        m_AssetGUID: d9d6eb346b0497649911724f20048daf
+        m_AssetGUID: 5fb6c0eba1e0a5b44a333948f634c260
         m_SubObjectName: 
         m_SubObjectType: 
         m_SubObjectGUID: 

@@ -56,12 +56,15 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void SavedMapping_KeepsVenatorIIAliasAndBaseMiningFacilityKey()
+        public void SavedMapping_KeepsSeparateVenatorIIAndResoluteViewsAndBaseMiningFacilityKey()
         {
             AssetMappingData mapping = AssetDatabase.LoadAssetAtPath<AssetMappingData>("Assets/Settings/AssetMappingData.asset");
             SerializedProperty mappings = new SerializedObject(mapping).FindProperty("assetMappings.keyValue");
 
-            Assert.That(AssetMappingContextMenu.FindMappedGuid(mappings, "VenatorIIShipView"), Is.EqualTo(RESOLUTE_GUID));
+            string venatorGuid = AssetMappingContextMenu.FindMappedGuid(mappings, "VenatorIIShipView");
+            Assert.That(AssetDatabase.GUIDToAssetPath(venatorGuid),
+                Is.EqualTo("Assets/Prefabs/Models/Ships/Republic/View/VenatorIIShipView.prefab"));
+            Assert.That(AssetMappingContextMenu.FindMappedGuid(mappings, "ResoluteShipView"), Is.EqualTo(RESOLUTE_GUID));
             Assert.That(AssetDatabase.GUIDToAssetPath(AssetMappingContextMenu.FindMappedGuid(mappings, "MiningFacilityData")),
                 Does.Not.Contain("Asteroid"));
         }

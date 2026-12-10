@@ -220,6 +220,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5fb6c0eba1e0a5b44a333948f634c260
+    m_Address: VenatorIIShipView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 602616906d6d9844aa9086252a1423f4
     m_Address: ArquitensReinforcementView
     m_ReadOnly: 0
