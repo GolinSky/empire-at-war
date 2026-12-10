@@ -200,6 +200,23 @@ class EngageThenLoseTests(unittest.TestCase):
         rows[-1] = ai(100, "localRating", "group=1; event=start; raw=14.5; own=2/1250; hostile=1/0")
         self.assertEqual(battle_gates.engage_then_lose(rows, "Player1"), "0/1 pulled back FAIL")
 
+    # d13573241: the AI retakes a start rating older than 60 s; the losing line follows the restart row.
+    @staticmethod
+    def restarted_fight(drop_raw):
+        return [ai(100, "localRating", "group=1; event=start; raw=4.5; startRaw=4.5; own=4/4000; hostile=3/2000"),
+                ai(101, "stateSwitch", "group=1; from=Hold; to=EngageLocal"),
+                ai(160, "localRating", "group=1; event=restart; raw=1.2; startRaw=1.2; fightSeconds=60"),
+                ai(170, "localRating", f"group=1; event=change; raw={drop_raw}; startRaw=1.2"),
+                ai(300, "localRating", "group=1; event=end; raw=0.3")]
+
+    def test_a_drop_under_the_original_line_but_not_the_restarted_one_is_no_event(self):
+        self.assertEqual(battle_gates.engage_then_lose(self.restarted_fight(0.9), "Player1"),
+                         "0/0 pulled back PASS")
+
+    def test_a_drop_under_the_restarted_line_without_pull_back_fails(self):
+        self.assertEqual(battle_gates.engage_then_lose(self.restarted_fight(0.5), "Player1"),
+                         "0/1 pulled back FAIL")
+
 
 class LossesTests(unittest.TestCase):
     def test_losses_by_state_and_answer_with_unattributed_rest(self):

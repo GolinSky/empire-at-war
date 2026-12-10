@@ -213,8 +213,8 @@ def fight_windows(rows, last_time):
 def engage_then_lose(ai_rows, player):
     """
     Fights that started at raw >= 1 and whose rating then fell to the AI's losing-fight line (raw <= start / 2 and
-    raw < 1), outside a station defense (no retreat there by design). PASS when each one pulled back
-    (RetreatValue) or ended within PULL_BACK_SECONDS of that drop. A long fight the group keeps winning or one
+    raw < 1; a localRating restart row replaces the start from that row on), outside a station defense (no retreat
+    there by design). PASS when each one pulled back (RetreatValue) or ended within PULL_BACK_SECONDS of that drop. A long fight the group keeps winning or one
     reinforced back above the line is no event, nor is a fight that started with no real hostile
     (start raw >= NO_HOSTILE_START_RAW).
     """
@@ -235,6 +235,8 @@ def engage_then_lose(ai_rows, player):
         for row, time, values in in_fight:
             if row["kind"] == "stateSwitch":
                 state = values.get("to")
+            elif row["kind"] == "localRating" and values.get("event") == "restart":
+                start_raw = float(values["raw"])  # the AI retakes an aged start rating; the line follows it
             elif row["kind"] == "localRating" and values.get("event") == "change":
                 raw = float(values.get("raw", "1"))
                 if raw < 1.0 and raw * LOSING_FIGHT_DROP <= start_raw and state != DEFEND_STATE:
