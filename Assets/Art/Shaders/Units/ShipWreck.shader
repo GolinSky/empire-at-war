@@ -20,6 +20,7 @@ Shader "EmpireAtWar/Ship Wreck"
         _BumpScale("Normal Strength", Float) = 1.0
         [NoScaleOffset] _OcclusionMap("Occlusion (G)", 2D) = "white" {}
         _OcclusionStrength("Occlusion Strength", Range(0.0, 1.0)) = 1.0
+        [Enum(UV0, 0, UV2, 1)] _OcclusionUV("Occlusion UV Set", Float) = 0
         [NoScaleOffset] _EmissionMap("Emission", 2D) = "white" {}
         [HDR] _EmissionColor("Emission Color", Color) = (0, 0, 0, 1)
 

@@ -49,6 +49,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _HullMarkingMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _MainTex:
         m_Texture: {fileID: 2800000, guid: 580e5476516bd954ca7cbc6461f8c7f0, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -58,7 +62,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _OcclusionMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 32c13e39974654d46a8d615dd2aea854, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _TeamMaskMap:
@@ -79,9 +83,13 @@ Material:
     - _DstBlendAlpha: 0
     - _HullDamageMarkScale: 0.2153512
     - _HullDamageOpacityScale: 1
+    - _HullMarkingDiameter: 1
+    - _HullMarkingSpacing: 1
     - _Metallic: 0.1
-    - _OcclusionStrength: 1
+    - _OcclusionStrength: 0.65
+    - _OcclusionUV: 1
     - _QueueOffset: 0
+    - _RadialHullMarkings: 0
     - _SampleGI: 0
     - _Smoothness: 0.3
     - _SrcBlend: 1
@@ -101,5 +109,6 @@ Material:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _HullMarkingInk: {r: 1, g: 1, b: 1, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

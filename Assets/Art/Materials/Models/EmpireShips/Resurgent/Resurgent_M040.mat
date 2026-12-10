@@ -45,7 +45,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _OcclusionMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: b4e972db62a6704499a620118169670b, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _TeamMaskMap:
@@ -61,7 +61,8 @@ Material:
     - _HullMarkingDiameter: 1
     - _HullMarkingSpacing: 1
     - _Metallic: 0.1
-    - _OcclusionStrength: 1
+    - _OcclusionStrength: 0.65
+    - _OcclusionUV: 1
     - _RadialHullMarkings: 0
     - _Smoothness: 0.25
     - _TeamEmissionTint: 0.5

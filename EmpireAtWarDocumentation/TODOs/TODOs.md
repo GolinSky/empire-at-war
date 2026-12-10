@@ -361,6 +361,7 @@ Code complete; only user acceptance left. Gates → [[TODOs/User_Acceptance_Queu
 
 ### Bugs
 
+- [ ] **Ship AO re-baked on UV2: 103 maps, no shared texels** → [[Review/Bugs/Ship_AO_UV2_Rebake|Ship AO UV2 Rebake]] — 2026-12-10: `_OcclusionUV` switch in Ship Lit/Wreck, UV2 layout + import unwrap, raycast baker ([[AssetPipeline/Guides/SHIP_AO_BAKE]]); UV2 sharing ≤ 1.0× on all 103 (UV0 up to 280×). Tests not run. Gate: in-game look.
 - [ ] **Squadron class rebalance: Avenger interceptor, Belbullab fighter, V-19 price cut** → [[Review/Bugs/Squadron_Class_Rebalance|Squadron Class Rebalance]] — 2026-12-01: implemented and verified in Unity EditMode. Battle acceptance pending.
 - [ ] **Shield impact spam, beam-on-shield rings, laser white line at distance, tractor beam look** → [[Review/Bugs/Shield_And_Beam_Vfx_Fixes]]
   - 2026-11-29: implemented. Shield contact spots (merge, no eviction, repeating rings, 1 material write/frame); beams re-pulse shields every 0.2 s + `ShieldContact` flare; laser 3 px min width in shader + core fade at distance; tractor wide (3.5) white glow, no core. Tests: Combat, Health, Composition, TractorBeamSettingsTests pass. Gate: in-game look.

@@ -74,7 +74,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _OcclusionMap:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 56465db3ff0ae3642bdc4d2360e3d13b, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _ParallaxMap:
@@ -127,7 +127,8 @@ Material:
     - _HullMarkingSpacing: 1
     - _Metallic: 0
     - _Mode: 0
-    - _OcclusionStrength: 1
+    - _OcclusionStrength: 0.65
+    - _OcclusionUV: 1
     - _Parallax: 0.02
     - _QueueOffset: 0
     - _RadialHullMarkings: 0

@@ -5,6 +5,10 @@ created: "2026-10-29\r"
 ---
 # User Acceptance Queue
 
+## Ship AO UV2 Rebake
+
+- [ ] [[Review/Bugs/Ship_AO_UV2_Rebake]] — In battle: check AO on Resurgent, ISD I, Titan, Xyston, a CIS/Rebel/Republic station, defense satellites and a wreck; no blotches, black patches or seams on visible hull.
+
 ## Squadron Class Rebalance
 
 - [ ] [[Review/Bugs/Squadron_Class_Rebalance]] — In battle: compare Avenger with TIE Interceptor, Defender, X-Wing and A-Wing; compare Belbullab with Vulture and ARC-170; check V-19 purchase value and CIS/Resurgent carrier launches.

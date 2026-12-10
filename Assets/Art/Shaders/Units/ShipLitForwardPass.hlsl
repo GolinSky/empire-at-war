@@ -26,6 +26,7 @@ struct Attributes
     float3 normalOS   : NORMAL;
     float4 tangentOS  : TANGENT;    // w = handedness of the tangent frame (+1 or -1)
     float2 texcoord   : TEXCOORD0;
+    float2 texcoord1  : TEXCOORD1;    // UV2: unique layout for baked AO (ShipAoUv2Postprocessor)
     UNITY_VERTEX_INPUT_INSTANCE_ID  // lets instanced draws know which instance this vertex belongs to
 };
 
@@ -49,6 +50,7 @@ struct Varyings
 #endif
     float3 positionDamage         : TEXCOORD8;   // hull damage pattern space (ShipHullDamage.hlsl)
     nointerpolation half hullDamageLevel : TEXCOORD9; // 0 = intact, 1 = destroyed; same for the whole draw
+    float2 occlusionUV            : TEXCOORD10;  // UV0 or UV2, chosen by _OcclusionUV
     UNITY_VERTEX_INPUT_INSTANCE_ID
     UNITY_VERTEX_OUTPUT_STEREO                   // VR single-pass support; costs nothing otherwise
 };
@@ -68,6 +70,7 @@ Varyings ShipLitPassVertex(Attributes input)
     output.positionCS = positionInputs.positionCS;
     output.positionWS = positionInputs.positionWS;
     output.uv = TRANSFORM_TEX(input.texcoord, _BaseMap);   // applies the material's tiling/offset
+    output.occlusionUV = _OcclusionUV > 0.5h ? input.texcoord1 : output.uv;
     output.normalWS = normalInputs.normalWS;
 
     // Mirrored (negatively scaled) meshes flip the tangent frame; GetOddNegativeScale() corrects it.
@@ -161,7 +164,7 @@ SurfaceData CreateSurfaceData(Varyings input)
     half4 packedNormal = SAMPLE_TEXTURE2D(_BumpMap, sampler_BaseMap, input.uv);
     surface.normalTS = UnpackNormalScale(packedNormal, _BumpScale);
 
-    half occlusion = SAMPLE_TEXTURE2D(_OcclusionMap, sampler_BaseMap, input.uv).g;
+    half occlusion = SAMPLE_TEXTURE2D(_OcclusionMap, sampler_BaseMap, input.occlusionUV).g;
     surface.occlusion = lerp(1.0h, occlusion, _OcclusionStrength);
 
     half3 emission = SAMPLE_TEXTURE2D(_EmissionMap, sampler_BaseMap, input.uv).rgb * _EmissionColor.rgb;

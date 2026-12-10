@@ -19,6 +19,7 @@ struct WreckAttributes
     float3 normalOS   : NORMAL;
     float4 tangentOS  : TANGENT;
     float2 texcoord   : TEXCOORD0;
+    float2 texcoord1  : TEXCOORD1;
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
@@ -42,6 +43,7 @@ struct WreckVaryings
     nointerpolation half hullDamageLevel : TEXCOORD9;
     float3 restPositionOS         : TEXCOORD10;  // undeformed position: dissolve pattern and torn edge stick to the hull
     float part                    : TEXCOORD11;  // interpolated on purpose: fractional on triangles torn by a cut
+    float2 occlusionUV            : TEXCOORD12;
     UNITY_VERTEX_INPUT_INSTANCE_ID
     UNITY_VERTEX_OUTPUT_STEREO
 };
@@ -55,6 +57,7 @@ WreckVaryings ShipWreckPassVertex(WreckAttributes input)
     lit.normalOS = input.normalOS;
     lit.tangentOS = input.tangentOS;
     lit.texcoord = input.texcoord;
+    lit.texcoord1 = input.texcoord1;
     float part = ApplyWreckDeformation(lit.positionOS.xyz, lit.normalOS, lit.tangentOS.xyz);
     UNITY_TRANSFER_INSTANCE_ID(input, lit);
 
@@ -65,6 +68,7 @@ WreckVaryings ShipWreckPassVertex(WreckAttributes input)
     UNITY_TRANSFER_VERTEX_OUTPUT_STEREO(litOutput, output);
     output.positionCS = litOutput.positionCS;
     output.uv = litOutput.uv;
+    output.occlusionUV = litOutput.occlusionUV;
     output.positionWS = litOutput.positionWS;
     output.normalWS = litOutput.normalWS;
     output.tangentWS = litOutput.tangentWS;
@@ -89,6 +93,7 @@ Varyings ToLitVaryings(WreckVaryings input, bool isFrontFace)
     Varyings lit = (Varyings)0;
     lit.positionCS = input.positionCS;
     lit.uv = input.uv;
+    lit.occlusionUV = input.occlusionUV;
     lit.positionWS = input.positionWS;
     // The inside of an open chunk is lit as if it faced the camera.
     lit.normalWS = isFrontFace ? input.normalWS : -input.normalWS;

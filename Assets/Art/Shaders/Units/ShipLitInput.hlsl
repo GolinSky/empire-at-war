@@ -42,6 +42,7 @@ CBUFFER_START(UnityPerMaterial)
     half _Metallic;
     half _Smoothness;
     half _OcclusionStrength;
+    half _OcclusionUV;          // 0 = AO map on UV0; 1 = AO baked on the unique UV2 layout (ShipAoBaker)
     half4 _EmissionColor;
     half _TeamMaskStrength;
     half _TeamRimStrength;
