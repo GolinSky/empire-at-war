@@ -68,8 +68,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return;
             }
 
-            float standOff = (station.TryGetFacade(out IStationHullFacade hull) ? hull.GetHullRadius(stationPosition) : 0f) +
-                GetWeaponRange(station) + ASSAULT_STAGE_MARGIN;
+            float standOff = GetStationReach(station, stationPosition) + ASSAULT_STAGE_MARGIN;
             Vector3 staging = role == TeamAssaultRole.Lead
                 ? ClampToMap(stationPosition + bearing * standOff)
                 : GetFlankStaging(stationPosition, bearing, standOff);
@@ -95,6 +94,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal static float GetWeaponRange(IEntity entity) =>
             entity.TryGetFacade(out IUnitCombatObserverFacade combat) ? combat.WeaponRange :
             entity.TryGetFacade(out IWeaponReachFacade reach) ? reach.WeaponRange : 0f;
+
+        /// <summary>How far from its center a station's guns reach: hull radius + weapon range.</summary>
+        internal static float GetStationReach(IEntity station, Vector3 stationPosition) =>
+            (station.TryGetFacade(out IStationHullFacade hull) ? hull.GetHullRadius(stationPosition) : 0f) +
+            GetWeaponRange(station);
 
         /// <summary>
         /// The flank's staging point: opposite the lead's bearing, unless that lies outward of the station (farther from

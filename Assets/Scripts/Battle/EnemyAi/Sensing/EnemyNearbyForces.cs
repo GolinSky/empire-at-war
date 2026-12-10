@@ -132,15 +132,24 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// H2: every standing hostile player base within <paramref name="radius"/>, seen or not, for the base-defense
         /// ratings (assault, intercept). The AI is given the base as its assault target and knows where it stands; battle
         /// 20261210_171153 rated a never-seen 4.2M station <c>assaultRaw</c> 24–58 while it skipped it.
+        /// H3: <paramref name="byStationReach"/> widens the radius to each station's own reach
+        /// (<see cref="EnemyTeamAssaultStaging.GetStationReach"/>) where that is larger.
         /// </summary>
-        internal void AddStandingHostileBases(ForceComposition force, Vector3 center, float radius)
+        internal void AddStandingHostileBases(ForceComposition force, Vector3 center, float radius, bool byStationReach)
         {
             IReadOnlyList<AiWorldSnapshot.Entry> bases = _worldSnapshot.Bases;
             for (int i = 0; i < bases.Count; i++)
             {
                 AiWorldSnapshot.Entry station = bases[i];
-                if (_playerRoster.IsHostile(_owner.Id, station.Owner) && !station.Entity.Status.IsDestroyed &&
-                    EnemyZoneGeometry.PlanarDistance(station.Position, center) <= radius)
+                if (!_playerRoster.IsHostile(_owner.Id, station.Owner) || station.Entity.Status.IsDestroyed)
+                {
+                    continue;
+                }
+
+                float reach = byStationReach
+                    ? Mathf.Max(radius, EnemyTeamAssaultStaging.GetStationReach(station.Entity, station.Position))
+                    : radius;
+                if (EnemyZoneGeometry.PlanarDistance(station.Position, center) <= reach)
                 {
                     _forceBuilder.AddStation(force, station.Entity);
                 }

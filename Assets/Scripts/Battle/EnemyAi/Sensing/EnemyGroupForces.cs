@@ -193,7 +193,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyStructureScan.AddAlliedArmedStructures(ReachOwnForce, _worldSnapshot, _playerRoster, _forceBuilder,
                 _owner.Id, area, RADIUS);
             _nearby.AddTeamStations(ReachOwnForce, area, RADIUS);
-            AddHostileBaseDefense(area);
+            AddHostileBaseDefense(area, byStationReach: false);
             return EnemyFleetRating.Rate(ReachOwnForce, ReachHostileForce, own, ownValue, OwnCredits,
                 HostileIncomeCredits, RatedOwnForce, RatedHostileForce);
         }
@@ -202,14 +202,16 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// G4: intercept rating against an armada. Fleets as in <see cref="RateReachAt"/> at <paramref name="area"/>
         /// without structures; the hostile side adds the base defense within
         /// <see cref="EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS"/> of <paramref name="fight"/>, where the
-        /// intercept fights. Own platforms and stations stay out: away from them the ships must win alone. Battle
-        /// 20261210_134157: intercepts into a hostile base rated 1.36–5.41 on ships alone while the local fight there
-        /// rated 0.42–0.60; 56 of 111 ships lost.
+        /// intercept fights, and (H3) every station whose guns reach <paramref name="fight"/>. Own platforms and stations
+        /// stay out: away from them the ships must win alone. Battle 20261210_134157: intercepts into a hostile base
+        /// rated 1.36–5.41 on ships alone while the local fight there rated 0.42–0.60; 56 of 111 ships lost. Battles
+        /// 20261210_165856/_171153: 9–10 of 12–14 intercept points lay 1,002–1,488 from a station, beyond the fixed
+        /// radius but inside a level-5 station's reach.
         /// </summary>
         internal float RateInterceptAt(ForceComposition own, float ownValue, Vector3 area, Vector3 fight)
         {
             CollectReach(own, area, false);
-            AddHostileBaseDefense(fight);
+            AddHostileBaseDefense(fight, byStationReach: true);
             return EnemyFleetRating.Rate(ReachOwnForce, ReachHostileForce, own, ownValue, OwnCredits,
                 HostileIncomeCredits, RatedOwnForce, RatedHostileForce);
         }
@@ -217,14 +219,15 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>
         /// A hostile base's own defense at <paramref name="area"/> into <see cref="ReachHostileForce"/>: known armed
         /// platforms and every standing hostile station (H2: seen or not) within
-        /// <see cref="EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS"/>, and the known repairers covering it.
+        /// <see cref="EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS"/>, or (H3, <paramref name="byStationReach"/>)
+        /// within the station's own reach where that is larger, and the known repairers covering it.
         /// </summary>
-        private void AddHostileBaseDefense(Vector3 area)
+        private void AddHostileBaseDefense(Vector3 area, bool byStationReach)
         {
             const float RADIUS = EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS;
             EnemyStructureScan.AddArmedStructures(ReachHostileForce, _worldSnapshot, _playerRoster, _vision,
                 _forceBuilder, _intel, _owner.Id, area, RADIUS);
-            _nearby.AddStandingHostileBases(ReachHostileForce, area, RADIUS);
+            _nearby.AddStandingHostileBases(ReachHostileForce, area, RADIUS, byStationReach);
             EnemyStructureScan.AddHostileRepairSources(ReachHostileForce, _worldSnapshot, _playerRoster, _vision, _intel,
                 _owner.Id, area);
         }

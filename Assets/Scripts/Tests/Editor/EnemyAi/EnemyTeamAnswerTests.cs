@@ -206,6 +206,37 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(answer.Type, Is.EqualTo(TacticalMarkerType.Attack), "Ships alone, beaten by far: intercept.");
         }
 
+        // H3 (battles 20261210_165856, _171153): 9-10 of 12-14 intercept points lay 1,002-1,488 from a hostile station,
+        // outside the fixed 1,000 scan but inside its guns. A station counts when its reach covers the armada.
+        [TestCase(true, TestName = "ArmadaAnswer_ArmadaInsideAFarStationsReachIsNotIntercepted")]
+        [TestCase(false, TestName = "ArmadaAnswer_ArmadaOutsideAFarStationsReachIsIntercepted")]
+        public void ArmadaAnswer_InterceptRatingCountsAStationWhoseGunsReachTheArmada(bool insideReach)
+        {
+            Scene scene = CreateScene(TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard), TestPlayers.Enemy);
+            Vector3 position = Vector3.left * 3000f;
+            var armada = new ArmadaSetup(position, new[]
+            {
+                scene.AddShip(2, TestPlayers.Human, position, 1000f), scene.AddShip(3, TestPlayers.Human, position, 1000f)
+            });
+            scene.AddOwnShip(1, position + Vector3.right * 200f, 100000f);
+            const float RADIUS = EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS;
+            float distance = RADIUS * 1.1f;
+            StubEntity station = scene.AddStation(40, TestPlayers.Human, position + Vector3.back * distance, 1e9f);
+            station.HasCombat = true;
+            station.WeaponRange = insideReach ? distance * 1.2f : RADIUS * 0.5f;
+
+            TacticalMarker answer = scene.RespondToArmada(armada, position, 1000f, 0f);
+
+            if (insideReach)
+            {
+                Assert.That(answer, Is.Null, "The station's guns reach the intercept: no answer.");
+                return;
+            }
+
+            Assert.That(answer, Is.Not.Null);
+            Assert.That(answer.Type, Is.EqualTo(TacticalMarkerType.Attack), "Out of the station's reach: intercept.");
+        }
+
         // User 2026-12-07: the AI joins its human ally's fight and keeps the push for the push hold (20 s) even when
         // the rating dips; past the hold an outmatched push ends.
         [Test]
