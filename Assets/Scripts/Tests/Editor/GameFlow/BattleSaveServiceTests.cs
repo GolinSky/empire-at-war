@@ -670,7 +670,10 @@ namespace EmpireAtWar.Tests.Editor
             BattleDefinition battle = SkirmishPreset.Create(new[] { human, defaults.Slots[1] }, defaults.Map.Planet,
                 defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, 0).Build();
             int hardPointCount = assets.LoadComponent<ShipEntity>("SecutorShipView").Bindings.Health[0].ShipUnits.Count;
-            HangarSave hangar = HangarSave.Create(new[] { 6, 3 }, 1f, Array.Empty<LaunchedSquadronSave>());
+            ShipData secutor = assets.Load<ShipData>(
+                assets.Load<ShipsData>(nameof(ShipsData)).GetShipDataPath(ShipType.Secutor));
+            HangarSave hangar = HangarSave.Create(secutor.HangarBays.Select(bay => bay.Reserve).ToArray(), 1f,
+                Array.Empty<LaunchedSquadronSave>());
             UnitSave ship = UnitSave.Create(1, human.Id, UnitTypeId.Ship(ShipType.Secutor), Vector3.zero,
                 Quaternion.identity, UnitHealthSave.ForShip(1f, 1f, Enumerable.Repeat(1f, hardPointCount).ToArray()),
                 null).WithHangar(hangar);
