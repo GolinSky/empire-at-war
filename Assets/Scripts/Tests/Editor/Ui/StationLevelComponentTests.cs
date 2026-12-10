@@ -9,6 +9,7 @@ using EmpireAtWar.Editor.Rendering;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.TestTools.Utils;
 using SpaceStationEntity = EmpireAtWar.Battle.Entities.SpaceStations.SpaceStation;
 
 namespace EmpireAtWar.Tests.Editor
@@ -362,15 +363,20 @@ namespace EmpireAtWar.Tests.Editor
             var renderer = raw.GetComponentsInChildren<MeshRenderer>(true).Single(r => r.name == "Level_0" + level);
             var source = renderer.GetComponent<MeshFilter>().sharedMesh;
             var repaired = AssetDatabase.LoadAssetAtPath<Mesh>(folder + name + "Hull.asset");
-            Assert.That(repaired.vertices, Is.EqualTo(source.vertices));
-            Assert.That(repaired.triangles, Is.EqualTo(source.triangles));
-            Assert.That(repaired.normals, Is.EqualTo(source.normals));
+            // The AO UV2 unwrap (ShipAoUv2Postprocessor) splits vertices on UV2 seams but keeps the triangle order,
+            // so the hull is compared corner by corner; its normals keep float noise below 1e-5.
+            int[] sourceTriangles = source.triangles;
+            int[] repairedTriangles = repaired.triangles;
+            Assert.That(repairedTriangles.Length, Is.EqualTo(sourceTriangles.Length));
+            Assert.That(Corners(repaired.vertices, repairedTriangles), Is.EqualTo(Corners(source.vertices, sourceTriangles)));
+            Assert.That(Corners(repaired.normals, repairedTriangles), Is.EqualTo(Corners(source.normals, sourceTriangles))
+                .Using(new Vector3EqualityComparer(1e-5f)));
             Assert.That(repaired.bounds, Is.EqualTo(source.bounds));
-            var before = source.uv;
-            var after = repaired.uv;
+            var before = Corners(source.uv, sourceTriangles);
+            var after = Corners(repaired.uv, repairedTriangles);
             var changed = Enumerable.Range(0, before.Length).Where(i => before[i] != after[i]).ToArray();
             Assert.That(changed.Length, Is.GreaterThan(100));
-            var points = source.vertices.Select(renderer.transform.TransformPoint).ToArray();
+            var points = Corners(source.vertices, sourceTriangles).Select(renderer.transform.TransformPoint).ToArray();
             foreach (int index in changed)
             {
                 Assert.That(after[index].x, Is.InRange(.36f, .67f));
@@ -378,9 +384,11 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(points[index].y, Is.InRange(3.02f, 5.05f));
                 foreach (int other in changed.Where(j => j > index && Vector3.Distance(points[index], points[j]) < .00003f))
                     Assert.That(Vector2.Distance(after[index], after[other]), Is.LessThan(.00001f),
-                        "Dome UV join at vertices " + index + " / " + other);
+                        "Dome UV join at corners " + index + " / " + other);
             }
             Assert.That(repaired.tangents.All(t => !float.IsNaN(t.x) && !float.IsNaN(t.y) && !float.IsNaN(t.z)), Is.True);
+
+            static T[] Corners<T>(T[] values, int[] triangles) => triangles.Select(vertex => values[vertex]).ToArray();
         }
 
         // Anchor names carry the source weapon class: FPnn_TYPE_00, HPnn_SHG_Bone for the shield generator, or GPnn_TYPE_00 for added mounts.
