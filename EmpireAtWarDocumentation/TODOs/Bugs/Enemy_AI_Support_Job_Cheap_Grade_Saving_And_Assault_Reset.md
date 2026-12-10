@@ -262,6 +262,10 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
   - `landingHeldForStronger` row gains `flagship=`, `missingCapacity=`.
 - Rebel data, commit `534c0b92e`: `MC50` and `MC80Freedom` Line Cheap; capacity 5 → 4 and 8 → 5 (`RebellionFaction.asset` is the only place capacity lives).
 - [ ] Losing group with no safe withdraw point falls back to its own station.
+  - Source 2026-12-10: `EnemyWithdrawRoute.FindWithdrawPoint` checks the cut-off once, for the cheapest candidate only, and returns no point without trying the next. Home is already a candidate.
+  - Not proven that the `162443` case was the cut-off: the anchor was already missing at 1,986 s with rating 1.50 (not losing).
+  - User 2026-12-10: log the reason only, no behaviour change. Commit `9542e4a20`: `decision` and `sample` rows end with `withdraw=<none|noOwnShips|noLocalThreat|stationPressure|underFire|alliedStation|inAlliedZone|noCandidate|atPoint|cutOff>` (`EnemyWithdrawBlock`, carried through `EnemyRetreatPlan.WithdrawBlock`). `EnemyUnitCommanderTests` 247/247.
+  - Next: read `withdraw=` in the user's next battle log, then decide the fix (cut-off check per candidate).
 - [ ] Hold on the gate inputs `canAssemble`, `reinforcementPlan`, `endGame`.
 - [x] Ability controller finishes a round of casters before restarting (4× speed). Accepted.
 - User 2026-12-09: no more spectator battles for now; the user checks battles.
