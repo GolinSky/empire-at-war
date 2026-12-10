@@ -42,6 +42,7 @@ GameObject:
   - component: {fileID: 7184781568072550590}
   - component: {fileID: 4666133203107666639}
   - component: {fileID: 4996876716548382731}
+  - component: {fileID: 3382353758396169363}
   m_Layer: 0
   m_Name: HP03_IC_Lights
   m_TagString: Untagged
@@ -121,6 +122,28 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &3382353758396169363
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 317691509131973352}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 6619803234244228205, guid: 708bf193a0f9fea4e837e46a1120a000, type: 3}
 --- !u!1 &871524587207855650
 GameObject:
   m_ObjectHideFlags: 0
@@ -3141,6 +3164,7 @@ GameObject:
   - component: {fileID: 1170737044525127115}
   - component: {fileID: 6572724678014054370}
   - component: {fileID: 4464351998816922565}
+  - component: {fileID: 3943398577097818313}
   m_Layer: 0
   m_Name: HP03_IC_Lights
   m_TagString: Untagged
@@ -3220,6 +3244,28 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!64 &3943398577097818313
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7404964556733076916}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 6619803234244228205, guid: 708bf193a0f9fea4e837e46a1120a000, type: 3}
 --- !u!1 &7473962074454541298
 GameObject:
   m_ObjectHideFlags: 0
