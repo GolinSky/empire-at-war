@@ -29,6 +29,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal const float FIGHT_CENTER_STEP = 150f;
         /// <summary>An assault entered within this long of the group's last assault keeps that fight's start rating.</summary>
         internal const float ASSAULT_REENTRY_SECONDS = 60f;
+        /// <summary>
+        /// A running fight's start rating at least this old is taken again from the live rating, so a losing fight means
+        /// "halved within the last minute". Battle 20261210_113402: a start of 4.52 from 184 s was still read at 860 s
+        /// and 1.61 from 411 s at 1,499 s; 13 of 28 main-force retreats were forced at a live rating of 0.70–0.99.
+        /// </summary>
+        internal const float FIGHT_START_MAX_AGE_SECONDS = 60f;
 
         private readonly PlayerSlot _owner;
         private readonly IPlayerRoster _playerRoster;
@@ -277,9 +283,10 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// P1c: notes the group's live local rating <paramref name="raw"/>. A fight starts when hostiles stand in the
-        /// local threat force and ends when none are left; <see cref="FightStartRaw"/> keeps the rating at its start.
-        /// One <c>localRating</c> row at the start, on each change to at least twice or at most half the last reported
-        /// rating, and at the end.
+        /// local threat force and ends when none are left; <see cref="FightStartRaw"/> keeps the rating at its start and
+        /// is taken again once it is <see cref="FIGHT_START_MAX_AGE_SECONDS"/> old.
+        /// One <c>localRating</c> row at the start, at each restart, on each change to at least twice or at most half the
+        /// last reported rating, and at the end.
         /// </summary>
         internal void NoteRating(float raw, Vector3 origin, float now)
         {
@@ -308,6 +315,14 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _fightStartedAt = now;
                 _lastReportedRaw = raw;
                 RecordRating("start", raw, origin, now);
+                return;
+            }
+            if (now - _fightStartedAt >= FIGHT_START_MAX_AGE_SECONDS)
+            {
+                FightStartRaw = raw;
+                _fightStartedAt = now;
+                _lastReportedRaw = raw;
+                RecordRating("restart", raw, origin, now);
                 return;
             }
             if (raw < _lastReportedRaw * EnemyStrategicDecisionModel.LOSING_FIGHT_DROP &&

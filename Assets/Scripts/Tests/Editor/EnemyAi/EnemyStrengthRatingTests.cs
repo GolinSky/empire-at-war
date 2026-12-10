@@ -480,8 +480,10 @@ namespace EmpireAtWar.Tests.Editor
             float live = LiveAboveTheRetreatLine();
             float start = Math.Max(EnemyStrategicDecisionModel.EVEN_FIGHT,
                 live * EnemyStrategicDecisionModel.LOSING_FIGHT_DROP * 2f);
-            EnemyLocalFightBuilder fight = AssaultThenLeave(start, live, leftAt: 30f);
-            float reentry = 30f + EnemyLocalFightBuilder.ASSAULT_REENTRY_SECONDS * 0.5f;
+            // Re-entered before the start rating's own age limit (FIGHT_START_MAX_AGE_SECONDS) takes a new start.
+            EnemyLocalFightBuilder fight = AssaultThenLeave(start, live, leftAt: 20f);
+            float reentry = 20f + EnemyLocalFightBuilder.ASSAULT_REENTRY_SECONDS * 0.5f;
+            Assert.That(reentry, Is.LessThan(EnemyLocalFightBuilder.FIGHT_START_MAX_AGE_SECONDS));
 
             fight.NoteAssault(true, reentry);
             fight.NoteRating(live, Vector3.zero, reentry);
@@ -511,6 +513,51 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(fight.FightStartRaw, Is.EqualTo(live));
             Assert.That(new EnemyStrategicDecisionModel().Evaluate(FightSnapshot(live, fight.FightStartRaw),
                 now: reentry).State, Is.Not.EqualTo(EnemyStrategicState.RetreatValue));
+        }
+
+        // Battle 20261210_113402: a start rating of 4.52 from 184 s was still read at 860 s, so a fight held just under
+        // even for minutes counted as lost. A start at least FIGHT_START_MAX_AGE_SECONDS old is taken again.
+        [Test]
+        public void FightStartRating_OlderThanItsMaxAge_IsTakenAgainSoASteadyFightUnderEvenIsNotLosing()
+        {
+            const float EVEN = EnemyStrategicDecisionModel.EVEN_FIGHT;
+            const float MAX_AGE = EnemyLocalFightBuilder.FIGHT_START_MAX_AGE_SECONDS;
+            float live = EVEN * 0.9f;
+            EnemyLocalFightBuilder fight = StartFight();
+            fight.NoteRating(EVEN * 4f, Vector3.zero, 0f);
+            fight.NoteRating(live, Vector3.zero, MAX_AGE * 0.5f);
+            Assert.That(EnemyStrategicDecisionModel.IsLosingFight(live, fight.FightStartRaw), Is.True,
+                "Inside the max age the high start still makes the drop a losing fight.");
+
+            fight.NoteRating(live, Vector3.zero, MAX_AGE);
+
+            Assert.That(fight.FightStartRaw, Is.EqualTo(live), "The old start is taken again from the live rating.");
+            Assert.That(EnemyStrategicDecisionModel.IsLosingFight(live, fight.FightStartRaw), Is.False);
+        }
+
+        [Test]
+        public void FightStartRating_HalvedInsideItsMaxAge_IsStillALosingFight()
+        {
+            const float EVEN = EnemyStrategicDecisionModel.EVEN_FIGHT;
+            float start = EVEN * 1.6f;
+            float live = start / EnemyStrategicDecisionModel.LOSING_FIGHT_DROP * 0.9f;
+            EnemyLocalFightBuilder fight = StartFight();
+            fight.NoteRating(start, Vector3.zero, 0f);
+
+            fight.NoteRating(live, Vector3.zero, EnemyLocalFightBuilder.FIGHT_START_MAX_AGE_SECONDS * 0.9f);
+
+            Assert.That(fight.FightStartRaw, Is.EqualTo(start));
+            Assert.That(EnemyStrategicDecisionModel.IsLosingFight(live, fight.FightStartRaw), Is.True);
+        }
+
+        /// <summary>A group ship with a hostile in its local fight; no rating noted yet.</summary>
+        private EnemyLocalFightBuilder StartFight()
+        {
+            Scene scene = CreateScene();
+            scene.AddShip(1, TestPlayers.Enemy, Vector3.zero, 1000f);
+            scene.AddShip(2, TestPlayers.Human, Vector3.right * 300f, 200f);
+            scene.RateGroupFight(1, null);
+            return scene.Builder.LocalFight;
         }
 
         /// <summary>Between the retreat line and an even fight: only a losing fight pulls the group back.</summary>
