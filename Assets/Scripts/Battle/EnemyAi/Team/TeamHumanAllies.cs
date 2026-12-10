@@ -17,6 +17,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         public IReadOnlyList<IEntity> Ships => _ships;
         /// <summary>The hostile station the human allies siege (G2 latch); 0 when none.</summary>
         public long SiegeStationId { get; private set; }
+        /// <summary>The evidence the siege station showed last (<see cref="EnemyAllySiegeLatch.Evidence"/>).</summary>
+        public AllySiegeEvidence SiegeEvidence { get; private set; }
+
+        /// <summary>The human allies fire on the siege station or fight its defenders, not only order an attack.</summary>
+        public bool SiegeInFight => (SiegeEvidence & (AllySiegeEvidence.Damage | AllySiegeEvidence.Fight)) != 0;
 
         /// <summary>Center of the allied human ships within two engagement radii of the station; null when none.</summary>
         public Vector3? GetCenterNear(Vector3 station)
@@ -41,6 +46,10 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         internal void AddShip(IEntity ship) => _ships.Add(ship);
 
-        internal void SetSiegeStation(long stationId) => SiegeStationId = stationId;
+        internal void SetSiegeStation(long stationId, AllySiegeEvidence evidence)
+        {
+            SiegeStationId = stationId;
+            SiegeEvidence = evidence;
+        }
     }
 }

@@ -26,7 +26,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal static void TeamAssault(EnemyStrategicContext context, TeamAssaultRole role) =>
             context.AssaultGate += $";teamAssault={role}";
 
-        internal static void Staged(EnemyStrategicContext context, bool staged, bool finalLeg) =>
-            context.AssaultGate += $";staged={staged};finalLeg={finalLeg}";
+        /// <summary><c>humanInFight</c>: the human lead fires on the station or fights its defenders (starts the final leg).</summary>
+        internal static void Staged(EnemyStrategicContext context, bool staged, bool finalLeg, bool humanInFight) =>
+            context.AssaultGate += $";staged={staged};finalLeg={finalLeg};humanInFight={humanInFight}";
     }
 }

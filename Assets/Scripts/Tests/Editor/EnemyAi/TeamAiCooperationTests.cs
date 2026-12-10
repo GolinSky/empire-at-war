@@ -306,7 +306,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(bearing, Is.EqualTo(Vector3.forward), "The bearing stays on the human lead.");
             }
 
-            Assert.That(cooperation.CanStartFinalLeg(STATION, now), Is.True,
+            Assert.That(cooperation.CanStartFinalLeg(STATION, now, false), Is.True,
                 "The staging clock runs from the start of the team assault; the ally without the siege did not restart it.");
 
             float reportedAt = now - 1f;

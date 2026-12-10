@@ -46,9 +46,47 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(role, Is.EqualTo(TeamAssaultRole.Flank));
             Assert.That(Vector3.Distance(bearing, Vector3.left), Is.LessThan(1e-3f));
-            Assert.That(team.CanStartFinalLeg(STATION, 1f), Is.False, "The flank first reaches its staging point.");
+            Assert.That(team.CanStartFinalLeg(STATION, 1f, false), Is.False,
+                "The flank first reaches its staging point.");
             team.ReportStaged(FIRST, STATION, true);
-            Assert.That(team.CanStartFinalLeg(STATION, 2f), Is.True);
+            Assert.That(team.CanStartFinalLeg(STATION, 2f, false), Is.True);
+        }
+
+        // Battle 20261210_113402: 117 of 148 AssaultBase samples held at the staging point while the human already
+        // fought at the station. A human lead in the fight starts the final leg at once; orders alone still stage.
+        [Test]
+        public void AHumanLeadInTheFightStartsTheFinalLegAtOnce()
+        {
+            var team = new TeamAiCooperation();
+            team.JoinAssault(FIRST, STATION, STATION_POSITION, new Vector3(0f, 0f, 3000f), new Vector3(-2000f, 0f, 0f),
+                0f, out _);
+
+            Assert.That(team.CanStartFinalLeg(STATION, 1f, humanLeadInFight: true), Is.True, "Not staged, still goes in.");
+        }
+
+        [Test]
+        public void AHumanSiegeKnownByOrdersOnlyStillWaitsForStagingOrTheTimeout()
+        {
+            var team = new TeamAiCooperation();
+            team.JoinAssault(FIRST, STATION, STATION_POSITION, new Vector3(0f, 0f, 3000f), new Vector3(-2000f, 0f, 0f),
+                0f, out _);
+
+            Assert.That(team.CanStartFinalLeg(STATION, 1f, humanLeadInFight: false), Is.False);
+            Assert.That(team.CanStartFinalLeg(STATION, TeamAiCooperation.ASSAULT_STAGE_TIMEOUT_SECONDS, false), Is.True);
+        }
+
+        [Test]
+        public void AnAiLedTeamAssaultIgnoresTheHumanFightFact()
+        {
+            var team = new TeamAiCooperation();
+            team.JoinAssault(FIRST, STATION, STATION_POSITION, Vector3.forward * 3000f, null, 0f, out _);
+            team.JoinAssault(SECOND, STATION, STATION_POSITION, Vector3.right * 3000f, null, 0f, out _);
+
+            Assert.That(team.CanStartFinalLeg(STATION, 1f, humanLeadInFight: true), Is.False,
+                "An AI lead and flank still wait for staging.");
+            team.ReportStaged(FIRST, STATION, true);
+            team.ReportStaged(SECOND, STATION, true);
+            Assert.That(team.CanStartFinalLeg(STATION, 2f, false), Is.True);
         }
 
         [Test]
@@ -58,11 +96,11 @@ namespace EmpireAtWar.Tests.Editor
             team.JoinAssault(FIRST, STATION, STATION_POSITION, Vector3.forward * 3000f, null, 0f, out _);
             team.JoinAssault(SECOND, STATION, STATION_POSITION, Vector3.right * 3000f, null, 0f, out _);
             team.ReportStaged(FIRST, STATION, true);
-            Assert.That(team.CanStartFinalLeg(STATION, 5f), Is.False);
+            Assert.That(team.CanStartFinalLeg(STATION, 5f, false), Is.False);
             team.ReportStaged(SECOND, STATION, true);
-            Assert.That(team.CanStartFinalLeg(STATION, 6f), Is.True);
+            Assert.That(team.CanStartFinalLeg(STATION, 6f, false), Is.True);
             team.ReportStaged(SECOND, STATION, false);
-            Assert.That(team.CanStartFinalLeg(STATION, 7f), Is.True, "Once started the final leg stays started.");
+            Assert.That(team.CanStartFinalLeg(STATION, 7f, false), Is.True, "Once started the final leg stays started.");
 
             var slow = new TeamAiCooperation();
             slow.JoinAssault(FIRST, STATION, STATION_POSITION, Vector3.forward * 3000f, null, 0f, out _);
@@ -72,7 +110,7 @@ namespace EmpireAtWar.Tests.Editor
                 slow.JoinAssault(FIRST, STATION, STATION_POSITION, Vector3.forward * 3000f, null, now, out _);
                 slow.JoinAssault(SECOND, STATION, STATION_POSITION, Vector3.right * 3000f, null, now, out _);
             }
-            Assert.That(slow.CanStartFinalLeg(STATION, TeamAiCooperation.ASSAULT_STAGE_TIMEOUT_SECONDS), Is.True);
+            Assert.That(slow.CanStartFinalLeg(STATION, TeamAiCooperation.ASSAULT_STAGE_TIMEOUT_SECONDS, false), Is.True);
         }
 
         // L6 (2026-11-30 battle): the AI assaulted alone from 1245 s; when the human siege began at 1341 s the old start
@@ -85,8 +123,9 @@ namespace EmpireAtWar.Tests.Editor
             float later = TeamAiCooperation.ASSAULT_STAGE_TIMEOUT_SECONDS * 2f;
             team.JoinAssault(FIRST, STATION, STATION_POSITION, Vector3.forward * 3000f, Vector3.left * 2000f, later, out _);
 
-            Assert.That(team.CanStartFinalLeg(STATION, later + 1f), Is.False);
-            Assert.That(team.CanStartFinalLeg(STATION, later + TeamAiCooperation.ASSAULT_STAGE_TIMEOUT_SECONDS), Is.True);
+            Assert.That(team.CanStartFinalLeg(STATION, later + 1f, false), Is.False);
+            Assert.That(team.CanStartFinalLeg(STATION, later + TeamAiCooperation.ASSAULT_STAGE_TIMEOUT_SECONDS, false),
+                Is.True);
         }
 
         [Test]

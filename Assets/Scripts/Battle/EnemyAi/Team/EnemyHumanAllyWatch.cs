@@ -115,7 +115,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal IEntity FindAllyAssaultStation(Vector3 origin, float now)
         {
             IEntity station = FindSiegedStation(origin, now);
-            _humanAllies.SetSiegeStation(_siegeLatch.StationId);
+            _humanAllies.SetSiegeStation(_siegeLatch.StationId, _siegeLatch.Evidence);
             return station;
         }
 

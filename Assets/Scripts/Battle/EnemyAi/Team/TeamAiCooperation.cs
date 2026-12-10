@@ -466,9 +466,12 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// G5: the final leg starts together: once every fresh AI of the assault is staged, a human lead is already in
-        /// the fight, or <see cref="ASSAULT_STAGE_TIMEOUT_SECONDS"/> passed. It stays started for the assault's life.
+        /// the fight (<paramref name="humanLeadInFight"/>: fire on the station or a fight with its defenders, not orders
+        /// alone), or <see cref="ASSAULT_STAGE_TIMEOUT_SECONDS"/> passed. It stays started for the assault's life.
+        /// Battle 20261210_113402: 117 of 148 AssaultBase samples held at the staging point while the human already
+        /// fought at the station.
         /// </summary>
-        public bool CanStartFinalLeg(long stationId, float now)
+        public bool CanStartFinalLeg(long stationId, float now, bool humanLeadInFight)
         {
             if (!_assaults.TryGetValue(stationId, out TeamAssault assault))
             {
@@ -489,7 +492,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
             }
 
-            assault.FinalLegStarted = allStaged || now - assault.StartedAt >= ASSAULT_STAGE_TIMEOUT_SECONDS;
+            assault.FinalLegStarted = allStaged || assault.HumanLead && humanLeadInFight ||
+                now - assault.StartedAt >= ASSAULT_STAGE_TIMEOUT_SECONDS;
             return assault.FinalLegStarted;
         }
 

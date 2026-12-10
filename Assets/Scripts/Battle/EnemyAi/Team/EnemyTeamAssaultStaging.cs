@@ -50,6 +50,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             Vector3 approach = ToVector(EnemyStrategicContextBuilder.CalculateFleetCenter(context.Ships));
             Vector3? humanSiegeFrom = context.Snapshot.JoinsAllyAssault && _humanAllies.SiegeStationId == station.Id
                 ? _humanAllies.GetCenterNear(stationPosition) : null;
+            bool humanLeadInFight = humanSiegeFrom.HasValue && _humanAllies.SiegeInFight;
             TeamAiCooperation cooperation = _teamPicture.Cooperation;
             TeamAssaultRole role = cooperation.JoinAssault(_owner.Id, station.Id, stationPosition, approach,
                 humanSiegeFrom, now, out Vector3 bearing);
@@ -68,12 +69,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool staged = EnemyZoneGeometry.PlanarDistance(approach, staging) <= FleetCohesion.RADIUS ||
                 EnemyZoneGeometry.PlanarDistance(approach, stationPosition) <= standOff;
             cooperation.ReportStaged(_owner.Id, station.Id, staged);
-            if (!cooperation.CanStartFinalLeg(station.Id, now))
+            if (!cooperation.CanStartFinalLeg(station.Id, now, humanLeadInFight))
             {
                 context.AssaultStaging = staging;
             }
 
-            EnemyAssaultGateText.Staged(context, staged, context.AssaultStaging == null);
+            EnemyAssaultGateText.Staged(context, staged, context.AssaultStaging == null, humanLeadInFight);
         }
 
         internal void Leave() => _teamPicture.Cooperation.LeaveAssault(_owner.Id);
