@@ -437,8 +437,23 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 - `battle_gates.py`: early switches FAIL (strike 16 / 31 / 27); engage-then-lose FAIL (4/6, 3/7, 4/8 pulled back); gaps < 2 s FAIL `Player1` 11 %; reinforced zones FAIL `Player2` 8/10; other gates PASS.
 - Main switches under 8 s after the previous: 28/106, 53/132, 29/99 → F3 still open.
 
-#### Proposed order (not approved)
-1. G1 (assault without a plan at `assaultRaw` ≥ 2.5) → 2. G2 (staging survives a short leave) → 3. G3 (flank point inside the map) → 4. G4 (intercept rating) → 5. F1.2 → 6. G5 / F3.
+#### Proposed order
+1. G1 → 2. G2 → 3. G3 → 4. G4 (Run M, done) → 5. F1.2 → 6. G5 / F3 (not approved).
+
+### Run M — G1–G4 (2026-12-10, user approved "start 1–4")
+- G1 `7fa9e7630`: `EnemyStrategicContextBuilder.IsAssaultPlanned` → `assaultRaw` ≥ `PUSH_ADVANTAGE` (2.5) passes the plan term like an allied assault. Other `canAssault` terms unchanged. `HasAssaultCapitals` already passed at 2.5. Gate text adds `push=`.
+- G4 `97918672b`: `EnemyGroupForces.RateInterceptAt(own, value, area, fight)` → fleets at the reach area as before + hostile armed platforms, stations and repairers within `LOCAL_ENGAGEMENT_RADIUS` (1000) of `armada.Center`. Own structures stay out. `EnemyArmadaAnswer.RateIntercept` feeds `SelectArmadaResponse` and `BeatsNearbyArmada`; `armadaResponse mobile=` carries it.
+  - An armada beside a hostile base that threatens no asset → not answerable → `response=none` (not `noAssetOutmatched`).
+- G3 `96c764d7f`: flank candidates must lie `MAP_EDGE_MARGIN` (= `FleetCohesion.RADIUS`, 800) inside `IMapModelObserver.SizeRange` and pass the center test; lead point and fallback clamped with `ShipAvoidancePlanner.ClampToMap`. `EnemyStrategicContextBuilder` takes `IMapModelObserver` (last constructor parameter). Test support `Tests/Editor/Support/TestMap.cs`.
+  - Read: `ShipMoveComponent.SetTargetPosition` and `TacticalMarkerRegistry` clamp destinations to the map → ships stopped at the edge; staging was measured against the unclamped point → likely `staged=False` until the 60 s timeout (not confirmed from the log).
+- G2 `a6f6fcc83` (+ test setups `5111413da`):
+  - `TeamAiCooperation.ASSAULT_REJOIN_SECONDS` 120: the assault record lives until no member joined for 120 s. A rejoin coordinated within the window, or a replaced AI lead → `StartedAt` and `FinalLegStarted` kept. A lapsed human lead still restarts. `LeaveAssault` takes no time.
+  - `EnemyAssaultBaseState.Execute` did attack-move a force inside the stand-off to the staging point (`Cohesion.HoldAtPoint`). Now: inside the stand-off → no `AssaultStaging`, counts as staged.
+  - Gate text adds `inStandOff=`, `stageStart=new|coordinated|lead|kept`, `stageAge=`. `finalLeg=` now reads the team's final leg (before: "no staging point").
+- Verification: recompile 0 errors; `EnemyAi` 1,267/1,267, `DependencyDirectionTests` 4/4, `Composition` 52/52.
+- Not run: `battle_gates.py` before/after (no new battle log yet).
+- Check in the next battle: `push=True` rows with `canAssault=True` and no plan; `stageStart=` / `stageAge=` at every staging start; no `response=intercept` at a hostile base; staging share of `AssaultBase` samples (was 37 % / 27 %).
+- Tuning values for the user: rejoin window 120 s; map edge margin 800.
 
 ## Run Order
 1. Run A: Step 1 (data) + Step 2.
@@ -460,6 +475,8 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 - [ ] User: confirm the wait values (30 s, 90 s from level 4) after the check battle.
 - [x] User 2026-12-10: "Yes, start 1–4" → Run L done.
 - [x] Battle 3 `20261210_134157` read: F2.1 and F6 hold; retreats 28 → 17 but 8 still enter at ≥ 0.8; F2.2 not exercised.
-- [ ] User: approve G1–G5 from "User battle 3" (order: G1, G2, G3, G4, F1.2, G5 / F3).
+- [x] G1–G4 (Run M): `7fa9e7630`, `97918672b`, `96c764d7f`, `a6f6fcc83`, `5111413da`.
+- [ ] User: battle check of Run M (attack start time with the human idle, staging share, no intercept into a hostile base).
+- [ ] User: approve F1.2, G5 / F3.
 - [ ] User: G6, is a 3–4 ship super-heavy fleet at the field cap wanted?
 - [x] `Imperator` CapitalCarrier grade: Quality (user: with Venator II and Secutor).
