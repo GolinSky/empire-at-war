@@ -265,10 +265,86 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
   - Source 2026-12-10: `EnemyWithdrawRoute.FindWithdrawPoint` checks the cut-off once, for the cheapest candidate only, and returns no point without trying the next. Home is already a candidate.
   - Not proven that the `162443` case was the cut-off: the anchor was already missing at 1,986 s with rating 1.50 (not losing).
   - User 2026-12-10: log the reason only, no behaviour change. Commit `9542e4a20`: `decision` and `sample` rows end with `withdraw=<none|noOwnShips|noLocalThreat|stationPressure|underFire|alliedStation|inAlliedZone|noCandidate|atPoint|cutOff>` (`EnemyWithdrawBlock`, carried through `EnemyRetreatPlan.WithdrawBlock`). `EnemyUnitCommanderTests` 247/247.
-  - Next: read `withdraw=` in the user's next battle log, then decide the fix (cut-off check per candidate).
+  - Battle `20261210_113402`: `cutOff` blocked 1 of 37 samples (F5 below) → no change recommended; the opposite problem (retreat at near-even odds, F1) dominates.
 - [ ] Hold on the gate inputs `canAssemble`, `reinforcementPlan`, `endGame`.
 - [x] Ability controller finishes a round of casters before restarting (4× speed). Accepted.
 - User 2026-12-09: no more spectator battles for now; the user checks battles.
+
+### User battle 2 — `20261210_113402` (2026-12-10)
+- Log: `BattleTelemetry/Loading_20261210_113402_ai.csv`, 53 min. Human `Player0` Empire + AI `Player2` Empire beat AI `Player1` + `Player3` Republic (both Republic stations lost).
+- User 2026-12-10: "too much retreat when need to attack". Plan only; nothing below is implemented.
+- Main-force time by state:
+
+| AI | Hold | DefendBase | AssaultBase | RetreatValue | Engage + Hunt + Raid |
+|---|---|---|---|---|---|
+| `Player1` (enemy) | 54 % | 23 % | 1 % | 9 % | 4 % |
+| `Player3` (enemy) | 36 % | 34 % | 0 % | 9 % | 11 % |
+| `Player2` (ally) | 56 % | 5 % | 21 % | 4 % | 9 % |
+
+#### F1 — Retreat line is 1.0, not the profile's 0.5–0.8 (all three AIs)
+- 28 main-force retreats; 25 by `losingFight`, 3 by `disengage`.
+- 13 of 28 entered at local rating ≥ 0.70; 5 at 0.90–0.99 (`Player1` 777 s: 0.99, `Player3` 732 s: 0.98, 2,923 s: 0.95).
+- 17 of 28 entered with fleet advantage ≥ 1.5 (`Player3` 2,583 s: 18 ships against 9, fleet 7.62, local 0.81).
+- Cause: `EnemyStrategicDecisionModel.IsLosingFight` = `raw < EVEN_FIGHT && raw * 2 <= startRaw`. The start rating never expires outside an assault entry:
+  - `Player3`: start 4.52 taken at 184 s (own value 2,500, hostile value 0) still used at 860 s.
+  - `Player2`: start 1.61 taken at 411 s still used at 1,499 s (1,088 s old).
+  - 14 of 25 losing-fight retreats used a start rating older than 180 s.
+  - Any start ≥ 2.0 → every later dip under 1.0 forces a retreat for the rest of that "fight".
+- Cost: the retreat latches up to 45 s (`MAX_RETREAT_LATCH_SECONDS`); losses in `RetreatValue`: `Player1` 18, `Player3` 13, `Player2` 6.
+- Retreat → re-engage → retreat loops: `Player3` 2,570 s (11 s), 2,583 s (9 s), 2,923 s (10 s), 2,950 s (6 s); `Player2` 1,130 s (13 s), 1,146 s (5 s).
+- Known since battle `20261206_181755` (one fight 1,100 s on start 2.11); Step 5 fixed it for assault entries only (`NoteAssault`).
+- Proposed, one commit each:
+  1. [ ] Fight start rating ages out: `EnemyLocalFightBuilder` takes a new start rating when the current one is older than 60 s (`FIGHT_START_MAX_AGE_SECONDS`, same length as `ASSAULT_REENTRY_SECONDS`). "Losing" then means "halved within the last minute". Row: `localRating event=restart`.
+  2. [ ] Losing fight needs a real deficit: `raw < EVEN_FIGHT` → `raw < CAPTURE_PULL_BACK_ADVANTAGE` (0.8, existing constant). Only if retreats at 0.8–1.0 remain after item 1.
+- Check: retreats entered at ≥ 0.8 → 0; retreats with fleet advantage ≥ 1.5 → few; losses per minute not higher than this battle.
+
+#### F2 — Ally AI walks between two points instead of attacking (`Player2`)
+- 46 `Hold` ↔ `AssaultBase` switches; 15 less than 10 s apart, 30 less than 30 s apart; fastest 0.5 s (2,095.3 → 2,095.8 → 2,096.4 s).
+- The two destinations lie 2,000–2,300 units apart: assault staging (3,427 −221) and the human's fight (3,215 2,105).
+- `Hold` here = "Push: joining the human ally's fight" (`EnemyHumanPushAnswer`), 1,138 s = 40 % of the battle.
+- Cause 1, no hold on the override: the push answer replaces the state outside `EnemyGroupStateMachine`; the machine stays in `AssaultBase` (`stateHeldSeconds` keeps counting 12.1 → 12.7 → 13.2), so `MIN_STATE_SECONDS` never applies. The push ended 26 times: `outmatched` 18, `noFight` 4, `blocked` 4. `HUMAN_PUSH_HOLD_SECONDS` 20 holds a taken push only; nothing stops the next push 0.5 s after one ended. Breaks `Rules/ENEMY_AI_CHANGE_RULES` "every switch gets a hold".
+- Cause 2, the assault never leaves staging: 117 of 148 `AssaultBase` samples read `teamAssault=Flank;staged=False;finalLeg=False` (392 s staging, 188 s of attack orders).
+  - The AI is the flank of the human's siege and stages on the far side of the station, while the human already fights (`siege=orders|damage|fight`).
+  - Every push override calls `EnemyTeamAssaultStaging.Leave()` → last member gone → `TeamAiCooperation` deletes the assault → `StartedAt` resets → `ASSAULT_STAGE_TIMEOUT_SECONDS` (60) never runs out.
+- `canAssault=True` in 24/24 and 20/20 samples at 2,306–2,516 s; the fleet stayed in the push.
+- Proposed, one commit each:
+  1. [ ] Push rejoin hold: after a push ends, no new push for 20 s (`HUMAN_PUSH_REJOIN_SECONDS`). Row: `humanPush event=held`.
+  2. [ ] No staging beside a fighting human: when the human siege reports `damage` or `fight`, the final leg starts at once; the AI attacks the station from its own side.
+  3. [ ] Staging clock survives a short leave: `TeamAiCooperation` keeps an empty assault 60 s, so `StartedAt` is not reset by a brief override.
+- Check: `Hold` ↔ `AssaultBase` switches under 30 s apart → 0; `staged=False;finalLeg=False` share of `AssaultBase` < 30 %.
+
+#### F3 — State switches inside the 8 s minimum (all three AIs)
+- Main-force switches less than 8 s after the previous one: `Player1` 30 of 84, `Player2` 46 of 128, `Player3` 45 of 110.
+- `battle_gates.py`: early switches FAIL (strike 53 / 59 / 45); engage-then-lose FAIL (5/8, 2/6, 5/7 pulled back).
+- Sources: forced states (`losingFight`, F1), answer overrides (F2), strike switches (open since `223547`).
+- [ ] Recount after F1 and F2; decide then.
+
+#### F4 — Enemy side defended for the whole battle (no change proposed)
+- `Player1`: 866 s answering `Player3`'s pressed station, 50 of its 150 losses there (`Hold/allyDefense`). `Player3`: 50 of 171 losses in `DefendBase`.
+- Strength mark 0.14–0.6 for most of the battle (enemy 20–28 ships against 7–15): staying home matches the 2026-12-04 decision (ally defense holds a lost fight).
+- `fleetAdvantage` read 1.5–7 at the same time; the value is not comparable with `mark`. Do not use it alone as "should attack".
+- Not explained by the log: `Player1` 495 s in `DefendBase` with "No recent station pressure" (1,337–2,281 s, 4–12 ships). [ ] Verify the source of that state before any change.
+
+#### F5 — Withdraw reasons (answers the open decision above)
+- Main force in a local fight below 0.6 and not retreating: 37 samples ≈ 3 min over three AIs.
+- Reasons: `atPoint` 11, `inAlliedZone` 8, `noOwnShips` 7, `stationPressure` 4, `underFire` 3, `alliedStation` 3, `cutOff` 1.
+- The cut-off blocked one sample → the per-candidate cut-off fix is not worth a change on this evidence.
+
+#### F6 — Imperator never bought (user 2026-12-10)
+- User: "no imperator - maybe enable hangar deployment - as it is same ship as isd I - so we can use it with venator II and secutor as capital carrier".
+- Battle: Republic AIs bought `Tector` 37, `Secutor` 32, `Rothana` 1, `Imperator` 0.
+- `RepublicFleetJobs`: `Imperator` (10) = Anchor Standard beside `Tector` (210) and `Rothana` (7), all 7,000 credits. The pick takes the best value per credit → `Tector` 236 pick rows, `Rothana` 19, `Imperator` 0.
+- `ImperatorShipData`: 3 hangar bays (ARC-170, Y-Wing, V-Wing; reserve 2, `maxActive` 1 each) and `HangarMaxActive` 0 → never launches. `ISDIShipData`: 3 bays, `HangarMaxActive` 3.
+- `ImperatorShipView.prefab` already has `HangarComponent`, `HangarLaunchPoint` and `Hangar` objects, like `ISDIShipView.prefab`.
+- CapitalCarrier rows today: Quality `VenatorII` (6,500), `Secutor` (15,000), `Resolute` (hero); Standard `Venator`; LastResort `Acclamator`.
+- Proposed (data only):
+  1. [ ] `ImperatorShipData.HangarMaxActive` 0 → 3.
+  2. [ ] `RepublicFleetJobs`: add `Imperator` CapitalCarrier Quality (user: with Venator II and Secutor); keep its Anchor Standard row.
+- Checks at implementation: `EveryUnitPrefab_EveryHardPointIsAHealthUnit` (`Ships`); Hangar hardpoint present; `Balance` category; value per credit of `Imperator` against `VenatorII` (6 squadrons in reserve against the Venator II's count), else it loses that tie too.
+- `ImperatorShipData.asset`, `ImperatorShipView.prefab` and `RepublicFaction.asset` carry uncommitted edits of another session (weapon loadout; one unit level 4 → 2, capacity 15 → 25). Commit only the hangar line, or wait for that session's commit.
+
+#### Proposed order
+1. F1.1 (fight start ages out) → 2. F2.1 (push rejoin hold) → 3. F2.2 (no staging beside a fighting human) → 4. F6 (Imperator data) → 5. user battle → 6. F1.2, F2.3, F3 only if the numbers still fail.
 
 ## Run Order
 1. Run A: Step 1 (data) + Step 2.
@@ -288,3 +364,5 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 ## TODO
 - [x] User 2026-12-09: D2a Sensor Jamming, D2b `Munificent`, D6 and D7 accepted; D3 changed to the money + income rule.
 - [ ] User: confirm the wait values (30 s, 90 s from level 4) after the check battle.
+- [ ] User: approve the proposed order of battle `20261210_113402` (F1.1 → F2.1 → F2.2 → F6).
+- [ ] User: `Imperator` CapitalCarrier grade: Quality (beside Venator II and Secutor) or Standard (beside Venator).
