@@ -92,7 +92,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
                         continue;
                     }
-                    float value = RateAgainstArmada(_group.OwnForce, _group.OwnForceValue, candidate, true);
+                    float value = RateAgainstArmada(candidate);
                     if (isCurrent)
                     {
                         current = candidate;
@@ -126,8 +126,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return null;
             }
             float advantage = armada == current ? currentValue : bestValue;
-            // The platforms at the asset fight only where they stand: away from them the ships must win alone.
-            float mobile = RateAgainstArmada(_group.OwnForce, _group.OwnForceValue, armada, false);
+            // The platforms at the asset fight only where they stand: away from them the ships must win alone, against
+            // the armada and any hostile base beside it (G4).
+            float mobile = RateIntercept(armada);
             bool wasIntercept = _armadaMarker != null && _armadaMarker.Type == TacticalMarkerType.Attack;
             bool intercept = EnemyStrikeRules.KeepsIntercept(wasIntercept, mobile, profile.RequiredAttackRatio);
             // A response is kept for ARMADA_RESPONSE_HOLD_SECONDS: gather and intercept flipped every 3–40 s (W37).
@@ -188,8 +189,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyStrikeRules.IsArmada(candidate, CombatMatchup.Advantage(_group.OwnForce, candidate.Strength));
 
         private bool BeatsNearbyArmada(HostileArmada candidate, EnemyAiDifficultyProfile profile) =>
-            IsNearGroup(candidate) &&
-            RateAgainstArmada(_group.OwnForce, _group.OwnForceValue, candidate, false) >= profile.RequiredAttackRatio;
+            IsNearGroup(candidate) && RateIntercept(candidate) >= profile.RequiredAttackRatio;
 
         private bool IsNearGroup(HostileArmada armada)
         {
@@ -264,7 +264,17 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         // W7: same rating as EnemyFleetSituationAssessor.UpdateArmadaSituation uses at the armada's asset.
-        private float RateAgainstArmada(ForceComposition own, float ownValue, HostileArmada armada, bool atAsset) =>
-            _group.RateReachAt(own, ownValue, armada.ThreatensAsset ? armada.AssetPosition : armada.Center, atAsset);
+        private float RateAgainstArmada(HostileArmada armada) =>
+            _group.RateReachAt(_group.OwnForce, _group.OwnForceValue, GetReachArea(armada), true);
+
+        /// <summary>
+        /// G4: the intercept fights at the armada: the team's ships alone against the armada plus the hostile stations,
+        /// armed platforms and repairers beside it (battle 20261210_134157: intercepts into a hostile base).
+        /// </summary>
+        private float RateIntercept(HostileArmada armada) =>
+            _group.RateInterceptAt(_group.OwnForce, _group.OwnForceValue, GetReachArea(armada), armada.Center);
+
+        private static Vector3 GetReachArea(HostileArmada armada) =>
+            armada.ThreatensAsset ? armada.AssetPosition : armada.Center;
     }
 }

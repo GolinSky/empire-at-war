@@ -175,6 +175,37 @@ namespace EmpireAtWar.Tests.Editor
                 "After the minimum time the clearly more urgent armada is answered.");
         }
 
+        // G4, battle 20261210_134157: intercepts into a hostile base rated the ships alone (mobile 1.36–5.41) while the
+        // fight there rated 0.42–0.60. The intercept rating counts the hostile station beside the armada.
+        [TestCase(false, TestName = "ArmadaAnswer_NearbyArmadaInOpenSpaceIsIntercepted")]
+        [TestCase(true, TestName = "ArmadaAnswer_NearbyArmadaBesideAHostileStationIsNotIntercepted")]
+        public void ArmadaAnswer_InterceptRatingCountsTheHostileBaseBesideTheArmada(bool besideHostileStation)
+        {
+            Scene scene = CreateScene(TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard), TestPlayers.Enemy);
+            Vector3 position = Vector3.left * 3000f;
+            var armada = new ArmadaSetup(position, new[]
+            {
+                scene.AddShip(2, TestPlayers.Human, position, 1000f), scene.AddShip(3, TestPlayers.Human, position, 1000f)
+            });
+            // The ships alone are beaten by far; no own station: the armada threatens no asset.
+            scene.AddOwnShip(1, position + Vector3.right * 200f, 100000f);
+            if (besideHostileStation)
+            {
+                scene.AddStation(40, TestPlayers.Human, position + Vector3.back * 300f, 1e9f);
+            }
+
+            TacticalMarker answer = scene.RespondToArmada(armada, position, 1000f, 0f);
+
+            if (besideHostileStation)
+            {
+                Assert.That(answer, Is.Null, "The hostile station fights the intercept too: no answer.");
+                return;
+            }
+
+            Assert.That(answer, Is.Not.Null);
+            Assert.That(answer.Type, Is.EqualTo(TacticalMarkerType.Attack), "Ships alone, beaten by far: intercept.");
+        }
+
         // User 2026-12-07: the AI joins its human ally's fight and keeps the push for the push hold (20 s) even when
         // the rating dips; past the hold an outmatched push ends.
         [Test]

@@ -192,13 +192,40 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyStructureScan.AddAlliedArmedStructures(ReachOwnForce, _worldSnapshot, _playerRoster, _forceBuilder,
                 _owner.Id, area, RADIUS);
             _nearby.AddTeamStations(ReachOwnForce, area, RADIUS);
+            AddHostileBaseDefense(area);
+            return EnemyFleetRating.Rate(ReachOwnForce, ReachHostileForce, own, ownValue, OwnCredits,
+                HostileIncomeCredits, RatedOwnForce, RatedHostileForce);
+        }
+
+        /// <summary>
+        /// G4: intercept rating against an armada. Fleets as in <see cref="RateReachAt"/> at <paramref name="area"/>
+        /// without structures; the hostile side adds the base defense within
+        /// <see cref="EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS"/> of <paramref name="fight"/>, where the
+        /// intercept fights. Own platforms and stations stay out: away from them the ships must win alone. Battle
+        /// 20261210_134157: intercepts into a hostile base rated 1.36–5.41 on ships alone while the local fight there
+        /// rated 0.42–0.60; 56 of 111 ships lost.
+        /// </summary>
+        internal float RateInterceptAt(ForceComposition own, float ownValue, Vector3 area, Vector3 fight)
+        {
+            CollectReach(own, area, false);
+            AddHostileBaseDefense(fight);
+            return EnemyFleetRating.Rate(ReachOwnForce, ReachHostileForce, own, ownValue, OwnCredits,
+                HostileIncomeCredits, RatedOwnForce, RatedHostileForce);
+        }
+
+        /// <summary>
+        /// A hostile base's own defense at <paramref name="area"/> into <see cref="ReachHostileForce"/>: known armed
+        /// platforms and stations within <see cref="EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS"/>, and the
+        /// repairers covering it.
+        /// </summary>
+        private void AddHostileBaseDefense(Vector3 area)
+        {
+            const float RADIUS = EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS;
             EnemyStructureScan.AddArmedStructures(ReachHostileForce, _worldSnapshot, _playerRoster, _vision,
                 _forceBuilder, _intel, _owner.Id, area, RADIUS);
             _nearby.AddHostileStations(ReachHostileForce, area, RADIUS);
             EnemyStructureScan.AddHostileRepairSources(ReachHostileForce, _worldSnapshot, _playerRoster, _vision, _intel,
                 _owner.Id, area);
-            return EnemyFleetRating.Rate(ReachOwnForce, ReachHostileForce, own, ownValue, OwnCredits,
-                HostileIncomeCredits, RatedOwnForce, RatedHostileForce);
         }
 
         /// <summary>
