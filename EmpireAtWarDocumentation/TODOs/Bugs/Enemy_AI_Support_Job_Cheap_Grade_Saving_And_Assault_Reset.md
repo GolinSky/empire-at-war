@@ -294,7 +294,7 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 - Retreat → re-engage → retreat loops: `Player3` 2,570 s (11 s), 2,583 s (9 s), 2,923 s (10 s), 2,950 s (6 s); `Player2` 1,130 s (13 s), 1,146 s (5 s).
 - Known since battle `20261206_181755` (one fight 1,100 s on start 2.11); Step 5 fixed it for assault entries only (`NoteAssault`).
 - Proposed, one commit each:
-  1. [ ] Fight start rating ages out: `EnemyLocalFightBuilder` takes a new start rating when the current one is older than 60 s (`FIGHT_START_MAX_AGE_SECONDS`, same length as `ASSAULT_REENTRY_SECONDS`). "Losing" then means "halved within the last minute". Row: `localRating event=restart`.
+  1. [x] Fight start rating ages out (`d13573241`): `EnemyLocalFightBuilder` takes a new start rating when the current one is older than 60 s (`FIGHT_START_MAX_AGE_SECONDS`, same length as `ASSAULT_REENTRY_SECONDS`). "Losing" then means "halved within the last minute". Row: `localRating event=restart`.
   2. [ ] Losing fight needs a real deficit: `raw < EVEN_FIGHT` → `raw < CAPTURE_PULL_BACK_ADVANTAGE` (0.8, existing constant). Only if retreats at 0.8–1.0 remain after item 1.
 - Check: retreats entered at ≥ 0.8 → 0; retreats with fleet advantage ≥ 1.5 → few; losses per minute not higher than this battle.
 
@@ -308,8 +308,8 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
   - Every push override calls `EnemyTeamAssaultStaging.Leave()` → last member gone → `TeamAiCooperation` deletes the assault → `StartedAt` resets → `ASSAULT_STAGE_TIMEOUT_SECONDS` (60) never runs out.
 - `canAssault=True` in 24/24 and 20/20 samples at 2,306–2,516 s; the fleet stayed in the push.
 - Proposed, one commit each:
-  1. [ ] Push rejoin hold: after a push ends, no new push for 20 s (`HUMAN_PUSH_REJOIN_SECONDS`). Row: `humanPush event=held`.
-  2. [ ] No staging beside a fighting human: when the human siege reports `damage` or `fight`, the final leg starts at once; the AI attacks the station from its own side.
+  1. [x] Push rejoin hold (`2762b60bd`): after a push ends, no new push for 20 s (`HUMAN_PUSH_REJOIN_SECONDS`). Row: `humanPush event=held`.
+  2. [x] No staging beside a fighting human (`703e18927`): when the human siege reports `damage` or `fight`, the final leg starts at once; the AI attacks the station from its own side.
   3. [ ] Staging clock survives a short leave: `TeamAiCooperation` keeps an empty assault 60 s, so `StartedAt` is not reset by a brief override.
 - Check: `Hold` ↔ `AssaultBase` switches under 30 s apart → 0; `staged=False;finalLeg=False` share of `AssaultBase` < 30 %.
 
@@ -338,13 +338,32 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 - `ImperatorShipView.prefab` already has `HangarComponent`, `HangarLaunchPoint` and `Hangar` objects, like `ISDIShipView.prefab`.
 - CapitalCarrier rows today: Quality `VenatorII` (6,500), `Secutor` (15,000), `Resolute` (hero); Standard `Venator`; LastResort `Acclamator`.
 - Proposed (data only):
-  1. [ ] `ImperatorShipData.HangarMaxActive` 0 → 3.
-  2. [ ] `RepublicFleetJobs`: add `Imperator` CapitalCarrier Quality (user: with Venator II and Secutor); keep its Anchor Standard row.
+  1. [x] `ImperatorShipData.HangarMaxActive` 0 → 3 (`8c3630f28`).
+  2. [x] `RepublicFleetJobs`: add `Imperator` CapitalCarrier Quality (user: with Venator II and Secutor); keep its Anchor Standard row.
 - Checks at implementation: `EveryUnitPrefab_EveryHardPointIsAHealthUnit` (`Ships`); Hangar hardpoint present; `Balance` category; value per credit of `Imperator` against `VenatorII` (6 squadrons in reserve against the Venator II's count), else it loses that tie too.
 - `ImperatorShipData.asset`, `ImperatorShipView.prefab` and `RepublicFaction.asset` carry uncommitted edits of another session (weapon loadout; one unit level 4 → 2, capacity 15 → 25). Commit only the hangar line, or wait for that session's commit.
 
 #### Proposed order
 1. F1.1 (fight start ages out) → 2. F2.1 (push rejoin hold) → 3. F2.2 (no staging beside a fighting human) → 4. F6 (Imperator data) → 5. user battle → 6. F1.2, F2.3, F3 only if the numbers still fail.
+
+#### Run L — steps 1–4 implemented (user 2026-12-10: "Yes, start 1–4")
+- [x] F1.1 `d13573241`: `EnemyLocalFightBuilder.FIGHT_START_MAX_AGE_SECONDS` 60; `NoteRating` retakes the start from the live rating; row `localRating event=restart`. `fightSeconds` now counts from the last restart. Trade recorder untouched.
+  - Tests: `FightStartRating_OlderThanItsMaxAge_IsTakenAgainSoASteadyFightUnderEvenIsNotLosing`, `FightStartRating_HalvedInsideItsMaxAge_IsStillALosingFight` (`EnemyStrengthRatingTests`).
+  - Test changed: `AssaultReentry_WithinTheReentryTime_KeepsTheFightStartAndPullsBack` re-entered at exactly 60 s → now 50 s, with an assert that it stays under the max age.
+- [x] F2.1 `2762b60bd`: `EnemyHumanPushAnswer.HUMAN_PUSH_REJOIN_SECONDS` 20, second `EnemyAnswerHold` started in `ClearHumanPush` (any end cause); a running push is not affected. Row `humanPush event=held;secondsLeft=`. Test `HumanPush_EndedPushIsNotRetakenInsideTheRejoinHold`.
+- [x] F2.2 `703e18927`: `TeamAiCooperation.CanStartFinalLeg(stationId, now, humanLeadInFight)` starts on `HumanLead && humanLeadInFight`; `TeamHumanAllies.SiegeEvidence` / `SiegeInFight` (Damage or Fight) fed from the siege latch. Orders-only siege still stages; AI lead + flank unchanged. Gate text gains `humanInFight=`.
+  - Tests: `AHumanLeadInTheFightStartsTheFinalLegAtOnce`, `AHumanSiegeKnownByOrdersOnlyStillWaitsForStagingOrTheTimeout`, `AnAiLedTeamAssaultIgnoresTheHumanFightFact`.
+  - Not covered by a test: the evidence → bool line inside `EnemyTeamAssaultStaging.Update`.
+- [x] F6 `8c3630f28`: `ImperatorShipData.HangarMaxActive` 0 → 3, `roles` 33 → 97 (Carrier flag, required by `ShipRoleValidationTests` once the hangar launches; ISD I has it); `RepublicFleetJobs` + `Imperator` CapitalCarrier Quality; Anchor Standard row kept.
+  - Committed through a temporary index: only these lines; the other session's weapon-loadout edits stay uncommitted in the working copy.
+  - Prefab: 32 hardpoints, all in `HealthComponent.ShipUnits` and `EntityBindings.Injectables`, Hangar included.
+  - Saves: no migration; the ship cap is read from data at load.
+  - Value per credit (live data, includes the other session's loadout): `Resolute` 1.287, `VenatorII` 1.285, `Imperator` 1.217, `Secutor` 1.043. The first three tie inside the 10 % share → the fewest-owned wins → `Imperator` about one carrier pick in three. `Secutor` falls outside the tie.
+- Tests, one run at the end: `EnemyAi` 1,254/1,254, `Balance` 79/79, `RealEntityCompositionTests` 49/49, `DependencyDirectionTests` 4/4.
+- `ShipRoleValidationTests` 9/10: `Carrier_HasEnoughHangarBaysAndLaunchesSquadrons` fails on `RecusantDreadnoughtShipData` (2 bays, max active 1; data from commit `c15ccd07e`, another session). Not from this run; reported to the user.
+- Not run: `Ships` category beyond that fixture, full suite, `battle_gates.py` on a battle after the change.
+- `60c3e5210`: `battle_gates.py` engage-then-lose takes the losing line from the latest `start` or `restart` row; `test_battle_gates.py` 27/27; old log `113402` unchanged (5/8, 2/6, 5/7).
+- Left for the user's next battle: retreats entered at ≥ 0.8 → 0; `Hold` ↔ `AssaultBase` switches under 30 s apart → 0; `finalLeg=False` share of `AssaultBase`; `Imperator` bought.
 
 ## Run Order
 1. Run A: Step 1 (data) + Step 2.
@@ -364,5 +383,6 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 ## TODO
 - [x] User 2026-12-09: D2a Sensor Jamming, D2b `Munificent`, D6 and D7 accepted; D3 changed to the money + income rule.
 - [ ] User: confirm the wait values (30 s, 90 s from level 4) after the check battle.
-- [ ] User: approve the proposed order of battle `20261210_113402` (F1.1 → F2.1 → F2.2 → F6).
-- [ ] User: `Imperator` CapitalCarrier grade: Quality (beside Venator II and Secutor) or Standard (beside Venator).
+- [x] User 2026-12-10: "Yes, start 1–4" → Run L done.
+- [ ] User: next battle check of Run L (retreats at ≥ 0.8, ally flips, staging share, `Imperator` bought).
+- [x] `Imperator` CapitalCarrier grade: Quality (user: with Venator II and Secutor).
