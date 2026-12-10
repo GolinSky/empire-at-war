@@ -346,10 +346,10 @@ namespace EmpireAtWar.Tests.Editor
         {
             const float HALF_SIZE = 3000f;
             Scene scene = CreateScene(TestPlayers.CreateTeamGame(), TestPlayers.Enemy, mapHalfSize: HALF_SIZE);
-            Vector3 stationPosition = new Vector3(1500f, 0f, 1500f);
+            Vector3 stationPosition = new Vector3(1500f, 0f, 1000f);
             StubEntity station = AddArmedStation(scene, stationPosition);
-            // The lead approaches from the north edge: its own bearing points outside the map.
-            Vector3 fleet = new Vector3(1500f, 0f, 2800f);
+            // The lead approaches from the north edge, outside the stand-off: its own staging point lies outside the map.
+            Vector3 fleet = new Vector3(1500f, 0f, 2600f);
             Assert.That(scene.Stage(station, fleet, 0f), Is.Null, "Alone: no team assault, no staging.");
             scene.Picture.Cooperation.JoinAssault(TestPlayers.SecondEnemy, station.Id, stationPosition,
                 Vector3.left * 2000f, null, 0f, out _);

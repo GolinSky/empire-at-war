@@ -153,11 +153,18 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(team.JoinAssault(FIRST, STATION, STATION_POSITION, Vector3.forward * 3000f, null, 1f, out _),
                 Is.EqualTo(TeamAssaultRole.None), "Alone meanwhile.");
             float back = TIMEOUT * 0.5f;
+            // FIRST stays in the assault: it joins every decision cycle.
+            team.JoinAssault(FIRST, STATION, STATION_POSITION, Vector3.forward * 3000f, null, back - 1f, out _);
 
             Assert.That(team.JoinAssault(SECOND, STATION, STATION_POSITION, Vector3.right * 3000f, null, back, out _),
                 Is.EqualTo(TeamAssaultRole.Flank));
             Assert.That(team.GetStageStart(STATION, back, out float age), Is.EqualTo(TeamAiCooperation.STAGE_START_KEPT));
             Assert.That(age, Is.EqualTo(back), "The clock still counts from the first coordination.");
+            for (float now = back + 5f; now < TIMEOUT; now += 5f)
+            {
+                team.JoinAssault(FIRST, STATION, STATION_POSITION, Vector3.forward * 3000f, null, now, out _);
+                team.JoinAssault(SECOND, STATION, STATION_POSITION, Vector3.right * 3000f, null, now, out _);
+            }
             Assert.That(team.CanStartFinalLeg(STATION, TIMEOUT - 1f, false), Is.False);
             Assert.That(team.CanStartFinalLeg(STATION, TIMEOUT, false), Is.True,
                 "The timeout counts from the first coordination, not from the rejoin.");
