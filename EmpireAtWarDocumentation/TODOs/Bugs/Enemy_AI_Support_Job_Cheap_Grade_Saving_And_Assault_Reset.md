@@ -477,6 +477,24 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
   - Proposed: a standing hostile player base always counts in `RateAssaultAt` (its position is known from the start; it is the assault target).
 - H3 Intercept scan radius (small): 10/14, 9/12 (battle 1) and 9/12, 9/12 (battle 2) intercept points lie 1,002–1,488 from a hostile station, just outside the 1,000 scan of G4. Station reach incl. hull ≈ 1,240 (from the 1,638 stand-off in battle 3; not measured here). Ratings there were fine (see G4 above).
   - Proposed: count a hostile station when the armada is inside its hull radius + weapon range, not a fixed 1,000.
+### Run N — H1–H3 (2026-12-10, user: "fix all 3 issues")
+- H2 `a8c2e1629`: `EnemyNearbyForces.AddStandingHostileBases` → every standing hostile player base counts in `RateAssaultAt` / `RateInterceptAt`, seen or not. Local fights keep `AddHostileStations` (seen/known). Trade-off: the AI knows an unscouted station's level.
+- H3 `0214bd84e`: `RateInterceptAt` counts a station within max(`LOCAL_ENGAGEMENT_RADIUS`, hull radius + weapon range); shared `EnemyTeamAssaultStaging.GetStationReach`.
+- H1, three commits:
+  - `6f173ffd7`: snapshot fact `EnemyFleetAtBase` (hunt target, or the remembered fleet, at the base target); `EnemyAssaultBaseState.MustSpendFleetAtBase` 0.88 "Must spend: the enemy fleet shelters at its base, so the whole fleet assaults the base."; the two must-spend hunts are off while it is true; `PrefersHuntOverAssault` no longer swaps this assault back (both evidence battles were `DestroyEnemyFleet`). Gate text `fleetAtBase=`.
+  - `fb807bb8c`: `EnemyTargetFinder.IsNearBase` → within max(`BASE_EXCLUSION_MARGIN` 900, station reach).
+  - `7d54f009c`: `EnemyAssaultBaseState.MustSpendEndGame` 0.88, before the must-spend hunt in the rule order: `MustSpend && IsEndGame && HasEnemyBaseTarget && FleetAdvantage ≥ 1`, no `CanAssaultBase`. "Must spend in the end game: nothing is left to buy, so the whole fleet assaults the enemy base." Outside the end game the order stays fleet → zone → income → base.
+  - Changed expectations: `EndGame_OpenAssaultGateBeatsTheMustSpendHunt` closed-gate case → `AssaultBase`; `Rules_AreScoredByWeight_AssaultBeforeHuntOnEqualWeight` allows two equal `AssaultBase` rules and checks `MustSpendEndGame` before the must-spend hunt.
+  - Below the must-spend line with the fleet at base and no zone or raid target → `Hold` (was: last-resort hunt into the base).
+- Verification: `EnemyAi` 1,285/1,285 after the last commit; recompile 0 errors.
+
+#### Check battles (agent, 4 UltraHard AIs, Medium, 4×, 46 min, 0 console errors)
+- `20261210_175810` (Empire + Rebellion vs Republic + Separatist; source `0214bd84e`): `mustSpend` + `fleetAtBase` in 1 row; hunts fought 1,000–1,500 from a station in 49/92 rows → reach refinement `fb807bb8c`. `assaultRaw` 0.12–0.85 for all AIs from the first second (H2). No station damaged.
+- `20261210_181431` (Empire + Empire vs Republic + Republic; source `fb807bb8c`): sheltering assault 9 rows (`Player0`), 0 (`Player1`, 80 must-spend hunts, target at the other base or outside the reach). No station damaged; winners 16–19 held capitals, 275k–280k → end-game rule `7d54f009c`.
+- `20261210_183115` (same lineup; source `7d54f009c`): winners `AssaultBase` 34 % / 35 % of main-force time (was 2–4 %): end-game assault 156 / 188 rows, sheltering assault 47 / 35. `Player2`'s station (entity 3) destroyed at ~2,235 s; its second station (entity 282, built 2,248 s) at 168k hull at 2,429 s, gone after. `Player3`'s station 1,361k of 1,620k hull at the end. Losses: winners 37 / 37 (in `AssaultBase` 7 / 9), losers 175 / 133. State switches 2.95 / 3.13 per AI-min PASS (was 4.5–5.2 FAIL).
+- Not solved: the battle still ran 46 min without ending; winners ended with 512k–537k credits and 21–25 held capitals at 4–7 ships on the field (G6, field cap).
+- Field capacity and price per ship (from `production-wait` rows): Executor 50 / 70,000; Viscount 50 / 80,500; Mandator 35 / 40,000; Xyston 25 / 20,000; Allegiance 20 / 15,000; Invincible 18 / 14,000; ISD I 10 / 7,000; Victory II 5 / 5,200. Field cap 120, purchase capacity 480.
+
 - Still failing gates (older items): engage-then-lose pulled back 2/3, 2/4, 1/6 (battle 1), 3/5, 3/8, 5/9, 2/8 (battle 2); early strike switches 12–78 per AI; state switches 4.49 / 4.68 per AI-min for the battle 2 winners (limit 4.3; 4× battles ran high before).
 - `battle_gates.py` "home mine never" for battle 1 `Player0`: the log has `siteBuild kind=mine;started=True` at 52.9 s → tool reading, not verified.
 - Losing side: `DefendBase` 43–52 % of main-force time, top loss cause (60, 72, 73 ships).
@@ -505,7 +523,8 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 - [ ] User: battle check of Run M (attack start time with the human idle, staging share, no intercept into a hostile base).
 - [ ] User: approve F1.2, G5 / F3.
 - [x] Spectator check after Run M: battles `165856`, `171153` (section above).
-- [ ] User: approve H2 (unseen base counts in the assault rating) and H3 (intercept scan by station reach).
-- [ ] User: H1 / G6 decision, how the leader finishes at the field cap.
+- [x] H1–H3 (Run N): `6f173ffd7`, `fb807bb8c`, `7d54f009c`, `a8c2e1629`, `0214bd84e`; check battles `175810`, `181431`, `183115`.
+- [ ] User: battle check of Run N (rich AI in the end game attacks the base; an unscouted base is not rushed).
+- [ ] User: G6, field cap: winners end with 4–7 ships, 21–25 held capitals and 500k+ credits.
 - [ ] User: G6, is a 3–4 ship super-heavy fleet at the field cap wanted?
 - [x] `Imperator` CapitalCarrier grade: Quality (user: with Venator II and Secutor).
