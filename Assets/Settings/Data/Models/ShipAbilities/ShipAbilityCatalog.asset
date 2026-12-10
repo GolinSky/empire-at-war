@@ -530,16 +530,16 @@ MonoBehaviour:
       type: {class: SuperlaserSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
         damageType: 17
-        damage: 65520
+        damage: 80000
         beamColor: {r: 1, g: 0.12, b: 0.08, a: 1}
-        vsStation: 4
-        vsStructure: 2
-        vsDreadnought: 1.5
+        vsStation: 3.276
+        vsStructure: 1.638
+        vsDreadnought: 1
         vsBattleCruiser: 1
-        vsCapital: 0.8
-        vsHeavyCruiser: 0.6
-        vsCruiser: 0.5
-        vsOther: 0.2
+        vsCapital: 1
+        vsHeavyCruiser: 0.4914
+        vsCruiser: 0.4095
+        vsOther: 0.1638
     - rid: 6801466862182334539
       type: {class: IonPulseSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:

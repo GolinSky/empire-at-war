@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
@@ -89,6 +91,41 @@ namespace EmpireAtWar.Tests.Editor
             {
                 ShipData other = AssetDatabase.LoadAssetAtPath<ShipData>($"Assets/Settings/Data/Ship/Empire/{line}.asset");
                 Assert.That(xyston.Hull + xyston.Shields, Is.LessThan(other.Hull + other.Shields), line);
+            }
+        }
+
+
+        [Test]
+        public void Superlaser_OneShotsNonHeroCapitalsButNotChimaeraOrDevastator()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(CATALOG);
+            var settings = (SuperlaserSettings)catalog.Get(ShipAbilityId.XystonSuperlaser).Settings;
+            float vsCapital = settings.Damage * settings.VsCapital;
+
+            // Battlecruisers and dreadnoughts take the capital beam, never more.
+            Assert.That(settings.VsBattleCruiser, Is.EqualTo(settings.VsCapital));
+            Assert.That(settings.VsDreadnought, Is.EqualTo(settings.VsCapital));
+
+            ShipsData shipsData = AssetDatabase.LoadAssetAtPath<ShipsData>("Assets/Settings/Data/Ship/Shared/ShipsData.asset");
+            int nonHeroCapitals = 0;
+            foreach (string guid in AssetDatabase.FindAssets("t:" + nameof(FactionDefinition), new[] { "Assets/Settings/Data/Factions" }))
+            {
+                var faction = AssetDatabase.LoadAssetAtPath<FactionDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                foreach (KeyValuePair<ShipType, FactionData> ship in faction.Ships)
+                {
+                    var data = AssetDatabase.LoadAssetAtPath<ShipData>(AssetDatabase.GUIDToAssetPath(shipsData.GetShipDataPath(ship.Key)));
+                    if (data.ShipClass != ShipClass.Capital || ship.Value.IsHero) continue;
+                    nonHeroCapitals++;
+                    Assert.That(vsCapital, Is.GreaterThanOrEqualTo(data.Hull + data.Shields), $"{ship.Key} survives the beam.");
+                }
+            }
+            Assert.That(nonHeroCapitals, Is.GreaterThan(0));
+
+            // The hero Star Destroyers survive one shot.
+            foreach (ShipType hero in new[] { ShipType.Chimaera, ShipType.Devastator })
+            {
+                var data = AssetDatabase.LoadAssetAtPath<ShipData>(AssetDatabase.GUIDToAssetPath(shipsData.GetShipDataPath(hero)));
+                Assert.That(vsCapital, Is.LessThan(data.Hull + data.Shields), $"{hero} dies to one beam.");
             }
         }
 
