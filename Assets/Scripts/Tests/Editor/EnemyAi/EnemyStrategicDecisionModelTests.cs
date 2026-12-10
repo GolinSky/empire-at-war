@@ -772,9 +772,10 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         // Faction sweep 2026-12-05: the losing side kept landing a few ships, so the must-spend hunt always had a target
-        // and the leader never attacked the base. With the assault gate open, the end game goes for the base.
+        // and the leader never attacked the base. With the assault gate open, the end game goes for the base. H1
+        // (battle 20261210_181431): with must-spend the gate need not open; MustSpendEndGame assaults (was HuntFleet).
         [TestCase(true, EnemyStrategicState.AssaultBase)]
-        [TestCase(false, EnemyStrategicState.HuntFleet)]
+        [TestCase(false, EnemyStrategicState.AssaultBase)]
         public void EndGame_OpenAssaultGateBeatsTheMustSpendHunt(bool canAssault, EnemyStrategicState expected)
         {
             float ratio = EnemyAiDifficultyProfile.Get(EnemyAiDifficulty.UltraHard).RequiredAttackRatio;
@@ -1066,6 +1067,55 @@ namespace EmpireAtWar.Tests.Editor
                     enemyFleetAtBase: true));
 
             Assert.That(decision.State, Is.EqualTo(expected));
+        }
+
+        // H1 (battles 20261210_175810, _181431): the end game with must-spend never opened the assault gate, so the winner
+        // hunted for 46 min and no station was damaged. There nothing is left to buy: the base goes first.
+        [TestCase(true, EnemyStrategicState.AssaultBase)]
+        [TestCase(false, EnemyStrategicState.HuntFleet)]
+        public void MustSpend_InTheEndGame_AssaultsTheBaseBeforeHunting(bool isEndGame, EnemyStrategicState expected)
+        {
+            EnemyStrategicDecision decision = new EnemyStrategicDecisionModel().Evaluate(
+                CreateSnapshot(BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard,
+                    ownShipCount: 6, enemyShipCount: 10, ownedCapturableZoneCount: 2,
+                    fleetAdvantage: EnemyStrategicDecisionModel.MUST_SPEND_HUNT_ADVANTAGE, hasCaptureTarget: true,
+                    canAssaultBase: false, canHuntFleet: false, isEndGame: isEndGame, mustSpend: true));
+
+            Assert.That(decision.State, Is.EqualTo(expected));
+            Assert.That(decision.Reason, Is.EqualTo(isEndGame
+                ? EnemyAssaultBaseState.MustSpendEndGame.Reason : EnemyHuntFleetState.MustSpend.Reason));
+            Assert.That(decision.CommittedShipCount, Is.EqualTo(6), "The whole fleet goes.");
+        }
+
+        // H1: below the must-spend line the end game keeps the must-spend order: a zone, else the last-resort hunt.
+        [TestCase(true, EnemyStrategicState.CaptureZone)]
+        [TestCase(false, EnemyStrategicState.HuntFleet)]
+        public void MustSpend_InTheEndGame_BelowTheMustSpendLine_DoesNotAssault(bool captureTarget,
+            EnemyStrategicState expected)
+        {
+            EnemyStrategicDecision decision = new EnemyStrategicDecisionModel().Evaluate(
+                CreateSnapshot(BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard,
+                    ownShipCount: 6, enemyShipCount: 10, ownedCapturableZoneCount: 2,
+                    fleetAdvantage: EnemyStrategicDecisionModel.MUST_SPEND_HUNT_ADVANTAGE * 0.5f,
+                    hasCaptureTarget: captureTarget, canAssaultBase: false, canHuntFleet: false, isEndGame: true,
+                    mustSpend: true));
+
+            Assert.That(decision.State, Is.EqualTo(expected));
+            Assert.That(decision.Reason, Is.Not.EqualTo(EnemyAssaultBaseState.MustSpendEndGame.Reason));
+        }
+
+        // H1 + L1: a joined allied assault stays the task in the end game.
+        [Test]
+        public void MustSpend_InTheEndGame_KeepsAJoinedAlliedAssault()
+        {
+            EnemyStrategicDecision decision = new EnemyStrategicDecisionModel().Evaluate(
+                CreateSnapshot(BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard,
+                    ownShipCount: 10, enemyShipCount: 25, ownedCapturableZoneCount: 2, fleetAdvantage: 2f,
+                    hasCaptureTarget: true, canAssaultBase: false, isEndGame: true, joinsAllyAssault: true,
+                    mustSpend: true));
+
+            Assert.That(decision.State, Is.EqualTo(EnemyStrategicState.AssaultBase));
+            Assert.That(decision.Reason, Is.EqualTo("Joining an allied assault."));
         }
 
         // H1 + L1: a joined allied assault stays the task whether or not the enemy fleet shelters at its base.

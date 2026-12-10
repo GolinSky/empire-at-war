@@ -10,8 +10,9 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// minimum hold of the current state → otherwise the highest-scoring rule, with a hysteresis bonus for the current
     /// state. The states decide each of these for themselves; the machine only switches.
     /// The rule order decides ties: the first rule with the highest score wins, so an earlier rule wins an equal score
-    /// (AssaultBase 0.75 before HuntFleet 0.75, AssaultBase 0.5 before HuntFleet 0.5; the 0.88 must-spend pair never
-    /// scores together: <see cref="EnemyStrategicSnapshot.EnemyFleetAtBase"/> picks one).
+    /// (AssaultBase 0.75 before HuntFleet 0.75, AssaultBase 0.5 before HuntFleet 0.5, the must-spend end-game assault
+    /// 0.88 before the must-spend hunt 0.88; the sheltering assault 0.88 and that hunt never score together:
+    /// <see cref="EnemyStrategicSnapshot.EnemyFleetAtBase"/> picks one).
     /// </summary>
     internal sealed class EnemyGroupStateMachine
     {
@@ -40,6 +41,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyDefendBaseState.UnderAttack,
             EnemyAssaultBaseState.EndGame,
             EnemyAssaultBaseState.MustSpendFleetAtBase,
+            EnemyAssaultBaseState.MustSpendEndGame,
             EnemyHuntFleetState.MustSpend,
             EnemyCaptureZoneState.MustSpend,
             EnemyRaidStructuresState.MustSpend,

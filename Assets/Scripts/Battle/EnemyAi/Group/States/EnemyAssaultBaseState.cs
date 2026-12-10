@@ -7,6 +7,9 @@ namespace EmpireAtWar.Battle.EnemyAi
     {
         // G3 (D2): a rich AI at the cap always attacks, one place then the next; the enemy fleet first, then a zone to
         // take, then hostile income, then the base. Losses are accepted: the reserve and money turn into ships.
+        // Exception, the end game: must-spend there means nothing is left to buy, so the base goes first even with the
+        // assault gate closed (MustSpendEndGame). Battles 20261210_175810 and 20261210_181431: no station damaged in
+        // 46 min while the winners held 16-29 capitals and banked 150k-280k.
         // L1: a joined allied assault already is the offensive task; must-spend never pulls the fleet off it.
         // End game with the assault gate open: the base goes first. The losing side keeps landing a few ships at
         // home, so a hunt or must-spend hunt always had a target and the base was never attacked (faction sweep
@@ -24,6 +27,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             "Must spend: the enemy fleet shelters at its base, so the whole fleet assaults the base.",
             (s, p) => ResponseCurve.When(s.MustSpend && !s.JoinsAllyAssault && s.HasEnemyBaseTarget &&
                 s.EnemyFleetAtBase && s.FleetAdvantage >= EnemyStrategicDecisionModel.MUST_SPEND_HUNT_ADVANTAGE));
+
+        // H1 end game: top-level station, cap full or surplus banked, and money for a whole fleet replacement. The
+        // assault gate stayed shut (assaultRaw 0.19-0.58) and EndGame never fired; must-spend accepts the losses. Same
+        // score as the must-spend hunt, earlier in the rule order, so the assault wins.
+        public static readonly EnemyStrategicRule MustSpendEndGame = new EnemyStrategicRule(EnemyStrategicState.AssaultBase, 0.88f,
+            "Must spend in the end game: nothing is left to buy, so the whole fleet assaults the enemy base.",
+            (s, p) => ResponseCurve.When(s.MustSpend && s.IsEndGame && !s.JoinsAllyAssault && s.HasEnemyBaseTarget &&
+                s.FleetAdvantage >= EnemyStrategicDecisionModel.MUST_SPEND_HUNT_ADVANTAGE));
 
         public static readonly EnemyStrategicRule MustSpend = new EnemyStrategicRule(EnemyStrategicState.AssaultBase, 0.85f,
             "Must spend: the reserve is full, so the whole fleet assaults the enemy base.",

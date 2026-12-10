@@ -96,10 +96,15 @@ namespace EmpireAtWar.Tests.Editor
                 if (earlier.Weight == later.Weight)
                 {
                     Assert.That(earlier.State, Is.EqualTo(EnemyStrategicState.AssaultBase), $"rule {i - 1}");
-                    Assert.That(later.State, Is.EqualTo(EnemyStrategicState.HuntFleet), $"rule {i}");
+                    // Two equal AssaultBase rules pick the same state; order matters only against a hunt.
+                    Assert.That(later.State == EnemyStrategicState.HuntFleet ||
+                        later.State == EnemyStrategicState.AssaultBase, Is.True, $"rule {i}");
                 }
             }
             Assert.That(rules[rules.Count - 1], Is.SameAs(EnemyHoldState.NoTarget), "Hold is the fallback rule.");
+            var order = new List<EnemyStrategicRule>(rules);
+            Assert.That(order.IndexOf(EnemyAssaultBaseState.MustSpendEndGame),
+                Is.LessThan(order.IndexOf(EnemyHuntFleetState.MustSpend)), "H1: the end-game assault wins the 0.88 tie.");
         }
 
         [Test]
