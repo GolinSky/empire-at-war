@@ -103,5 +103,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>The human push ended.</summary>
         internal void HumanPushEnded(string cause) =>
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "humanPush", "event=end;cause=" + cause);
+
+        /// <summary>A new push was held back after the last push ended; <paramref name="secondsLeft"/> of the hold remain.</summary>
+        internal void HumanPushHeld(float secondsLeft) =>
+            EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "humanPush", FormattableString.Invariant(
+                $"event=held;secondsLeft={secondsLeft:F1}"));
     }
 }

@@ -12,7 +12,7 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// allied human ships fight hostiles and this fleet together with the allies there beats the hostiles there (attack
     /// ratio), the main force joins that fight. The push is kept <see cref="HUMAN_PUSH_HOLD_SECONDS"/> once taken and
     /// outlives a short lull (<see cref="EnemyArmadaAnswer.ARMADA_LOSS_GRACE_SECONDS"/>). Never while the own station is
-    /// pressed or the fleet retreats.
+    /// pressed or the fleet retreats, and not again within <see cref="HUMAN_PUSH_REJOIN_SECONDS"/> of a push's end.
     /// </summary>
     internal sealed class EnemyHumanPushAnswer : EnemyTeamAnswer
     {
@@ -22,6 +22,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         private const int HUMAN_PUSH_MIN_SHIPS = 3;
         /// <summary>A taken push is kept this long even when the rating dips.</summary>
         private const float HUMAN_PUSH_HOLD_SECONDS = 20f;
+        /// <summary>
+        /// After a push ends no new push starts for this long. Battle 20261210_113402: the push overrides the group state
+        /// outside its minimum state time; the ally AI switched 46 times between the push and AssaultBase, as fast as
+        /// 0.5 s apart, and the push ended 26 times (outmatched 18, noFight 4, blocked 4) and restarted at once.
+        /// </summary>
+        internal const float HUMAN_PUSH_REJOIN_SECONDS = 20f;
         /// <summary>A human ship counts as fighting while its target stands within this multiple of its weapon range.</summary>
         private const float HUMAN_PUSH_REACH_SCALE = 1.5f;
         private const string HUMAN_PUSH_REASON = "Push: joining the human ally's fight; together the team beats it.";
@@ -36,9 +42,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly ForceComposition _humanPushHostiles = new ForceComposition();
         // Started: when the push was taken (hold). LastSeen: when the human allies were last seen fighting (grace).
         private readonly EnemyAnswerHold _hold = new EnemyAnswerHold();
+        // Started: when the last push ended (rejoin hold).
+        private readonly EnemyAnswerHold _rejoin = new EnemyAnswerHold();
         private readonly EnemyTeamAnswerRecorder _recorder;
         private TacticalMarker _humanPushMarker;
         private IEntity _humanPushTarget;
+        // The current rejoin hold already wrote its held row.
+        private bool _rejoinHeldRecorded;
 
         public EnemyHumanPushAnswer(PlayerSlot owner, IPlayerRoster playerRoster, AiWorldSnapshot worldSnapshot,
             EnemyStationPressureTracker stationPressure, EnemyGroupForces group, EnemyNearbyForces nearby)
@@ -65,7 +75,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // 485–1011 s offensives. Only a pressed own station or a retreat keeps the fleet out now.
             if (_stationPressure.HasPressure || _group.OwnShips.Count == 0 || planned == EnemyStrategicState.RetreatValue)
             {
-                ClearHumanPush("blocked");
+                ClearHumanPush("blocked", now);
                 return null;
             }
             int fighting = 0;
@@ -100,7 +110,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     target = _humanPushTarget;
                     return _humanPushMarker;
                 }
-                ClearHumanPush("noFight");
+                ClearHumanPush("noFight", now);
                 return null;
             }
             Vector3 center = sum / fighting;
@@ -111,11 +121,17 @@ namespace EmpireAtWar.Battle.EnemyAi
                 : CombatMatchup.Advantage(_humanPushAllies, _humanPushHostiles);
             if (advantage < EnemyAiDifficultyProfile.Get(_owner.Difficulty).RequiredAttackRatio && !held)
             {
-                ClearHumanPush("outmatched");
+                ClearHumanPush("outmatched", now);
                 return null;
             }
             if (_humanPushMarker == null)
             {
+                if (_rejoin.IsHeld(now, HUMAN_PUSH_REJOIN_SECONDS))
+                {
+                    RecordRejoinHeld(now);
+                    return null;
+                }
+
                 _hold.Start(now);
             }
 
@@ -140,7 +156,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _humanPushMarker != null && (held || _hold.InGrace(now, EnemyArmadaAnswer.ARMADA_LOSS_GRACE_SECONDS)) &&
             _humanPushTarget != null && !_humanPushTarget.Status.IsDestroyed;
 
-        private void ClearHumanPush(string cause)
+        private void ClearHumanPush(string cause, float now)
         {
             if (_humanPushMarker == null)
             {
@@ -149,7 +165,21 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             _humanPushMarker = null;
             _humanPushTarget = null;
+            _rejoin.Start(now);
+            _rejoinHeldRecorded = false;
             _recorder.HumanPushEnded(cause);
+        }
+
+        /// <summary>One <c>humanPush</c> <c>event=held</c> row per rejoin hold, with the seconds it has left.</summary>
+        private void RecordRejoinHeld(float now)
+        {
+            if (_rejoinHeldRecorded)
+            {
+                return;
+            }
+
+            _rejoinHeldRecorded = true;
+            _recorder.HumanPushHeld(HUMAN_PUSH_REJOIN_SECONDS - (now - _rejoin.Started));
         }
     }
 }

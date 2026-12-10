@@ -210,6 +210,40 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(Push(1e7f, 21f, out _), Is.Null, "Outmatched past the hold: the push ends.");
         }
 
+        // Battle 20261210_113402: the ally AI ended and retook the push 26 times, as fast as 0.5 s apart. After a push
+        // ends, the same fight is not joined again inside the rejoin hold, and is joined again after it.
+        [Test]
+        public void HumanPush_EndedPushIsNotRetakenInsideTheRejoinHold()
+        {
+            Scene scene = CreateScene(TestPlayers.CreateTeamGame(), TestPlayers.Ally);
+            Vector3 hostilePosition = Vector3.right * 100f;
+            StubEntity hostile = scene.AddShip(20, TestPlayers.Enemy, hostilePosition, 100f);
+            for (int i = 0; i < 3; i++)
+            {
+                StubEntity human = scene.AddShip(30 + i, TestPlayers.Human, Vector3.forward * (50f * i), 1000f);
+                human.HasCombat = true;
+                human.Target = hostile;
+                human.WeaponRange = 500f;
+            }
+
+            scene.AddOwnShip(1, Vector3.left * 200f, 1000f);
+            TacticalMarker Push(float hostileHull, float now)
+            {
+                scene.Report(hostile, hostilePosition, hostileHull, now);
+                _clock.Restore(now);
+                scene.Picture.Refresh(now);
+                return scene.SelectHumanPush(EnemyStrategicState.Hold, out _);
+            }
+
+            const float REJOIN = EnemyHumanPushAnswer.HUMAN_PUSH_REJOIN_SECONDS;
+            Assert.That(Push(100f, 0f), Is.Not.Null, "The AI joins the human's fight.");
+            float ended = 30f;
+            Assert.That(Push(1e7f, ended), Is.Null, "Outmatched past the push hold: the push ends.");
+
+            Assert.That(Push(100f, ended + REJOIN * 0.5f), Is.Null, "The same winning fight inside the rejoin hold.");
+            Assert.That(Push(100f, ended + REJOIN + 1f), Is.Not.Null, "After the rejoin hold the push is taken again.");
+        }
+
         // Battle 20261207_125225: the flank stages opposite the lead unless that lies outward of the station; then the
         // sides are tried, +90° first.
         [Test]
