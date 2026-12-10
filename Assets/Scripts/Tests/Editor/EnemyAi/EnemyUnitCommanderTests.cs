@@ -2364,6 +2364,26 @@ namespace EmpireAtWar.Tests.Editor
                 assaultRaw), Is.EqualTo(expected));
         }
 
+
+        // Battle 20261210_134157: two fleets rated the human base at assaultRaw >= 3 and idled 6.5 min because no
+        // reinforcement plan stood. A push (PUSH_ADVANTAGE, the base's defense included) needs no plan; below it the
+        // plan term stays.
+        [TestCase(EnemyStrategicContextBuilder.PUSH_ADVANTAGE, false, false, false, false, false, true,
+            TestName = "AssaultPlan_PushNeedsNoReinforcementPlan")]
+        [TestCase(EnemyStrategicContextBuilder.PUSH_ADVANTAGE * 0.9f, false, false, true, true, true, false,
+            TestName = "AssaultPlan_BelowPushWithoutPlanFails")]
+        [TestCase(EnemyStrategicContextBuilder.PUSH_ADVANTAGE * 0.9f, false, true, true, false, false, true,
+            TestName = "AssaultPlan_BelowPushWithPlanAndZoneMajorityPasses")]
+        [TestCase(EnemyStrategicContextBuilder.PUSH_ADVANTAGE * 0.9f, true, false, false, false, false, true,
+            TestName = "AssaultPlan_AllyAssaultNeedsNoPlan")]
+        [TestCase(0.9f, true, true, true, true, true, false, TestName = "AssaultPlan_BelowEvenFails")]
+        public void AssaultPlanGate(float assaultRaw, bool allyAssault, bool plan, bool zoneMajority, bool decisive,
+            bool endGame, bool expected)
+        {
+            Assert.That(EnemyStrategicContextBuilder.IsAssaultPlanned(assaultRaw, allyAssault, plan, zoneMajority,
+                decisive, endGame), Is.EqualTo(expected));
+        }
+
         // S5: an allied station's defence attacks the known attacker instead of attack-moving to the station.
         [Test]
         public void AllyDefenseAnswer_AttacksTheKnownAttacker()
