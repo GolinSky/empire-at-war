@@ -362,6 +362,25 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(staging.Value.z, Is.GreaterThan(stationPosition.z));
         }
 
+        // G2 / L6, battle 20261210_134157: both fleets were sent back to staging while they fired on the station. A force
+        // inside the stand-off gets no staging point while its partner is still on the way, and counts as staged.
+        [Test]
+        public void TeamAssault_ForceInsideTheStandOffGetsNoStagingPoint()
+        {
+            Scene scene = CreateScene(TestPlayers.CreateTeamGame(), TestPlayers.Enemy, centerZone: Vector3.zero);
+            Vector3 stationPosition = Vector3.right * 2000f;
+            StubEntity station = AddArmedStation(scene, stationPosition);
+            scene.Picture.Cooperation.JoinAssault(TestPlayers.SecondEnemy, station.Id, stationPosition,
+                Vector3.right * 6000f, null, 0f, out _);
+
+            EnemyStrategicContext context = scene.RunTeamAssault(station, stationPosition + Vector3.forward * 300f, 0f);
+
+            Assert.That(context.AssaultStaging.HasValue, Is.False, "In the fight: never pulled back out to stage.");
+            Assert.That(context.AssaultGate, Does.Contain("staged=True;finalLeg=False"),
+                "The partner is still on its way: the final leg has not started.");
+            Assert.That(context.AssaultGate, Does.Contain("inStandOff=True"));
+        }
+
         /// <summary>A hostile station with 1000 weapon reach: stand-off 1400 (reach + the 400 stage margin).</summary>
         private static StubEntity AddArmedStation(Scene scene, Vector3 position)
         {

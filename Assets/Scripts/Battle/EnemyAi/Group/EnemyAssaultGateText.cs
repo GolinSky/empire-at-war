@@ -26,8 +26,15 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal static void TeamAssault(EnemyStrategicContext context, TeamAssaultRole role) =>
             context.AssaultGate += $";teamAssault={role}";
 
-        /// <summary><c>humanInFight</c>: the human lead fires on the station or fights its defenders (starts the final leg).</summary>
-        internal static void Staged(EnemyStrategicContext context, bool staged, bool finalLeg, bool humanInFight) =>
-            context.AssaultGate += $";staged={staged};finalLeg={finalLeg};humanInFight={humanInFight}";
+        /// <summary>
+        /// <c>humanInFight</c>: the human lead fires on the station or fights its defenders (starts the final leg).
+        /// G2: <c>inStandOff</c>: the force is inside the stand-off and fights without a staging point;
+        /// <c>stageStart</c>: why the staging clock last started (or <c>kept</c> after a rejoin); <c>stageAge</c>: its
+        /// age in seconds.
+        /// </summary>
+        internal static void Staged(EnemyStrategicContext context, bool staged, bool finalLeg, bool humanInFight,
+            bool inStandOff, string stageStart, float stageAge) =>
+            context.AssaultGate += FormattableString.Invariant(
+                $";staged={staged};finalLeg={finalLeg};humanInFight={humanInFight};inStandOff={inStandOff};stageStart={stageStart};stageAge={stageAge:F0}");
     }
 }

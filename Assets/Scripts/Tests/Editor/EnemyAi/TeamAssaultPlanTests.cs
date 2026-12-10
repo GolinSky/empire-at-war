@@ -139,5 +139,70 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(team.JoinAssault(SECOND, STATION, STATION_POSITION, Vector3.right * 3000f, null, 1f, out _),
                 Is.EqualTo(TeamAssaultRole.None), "Alone again.");
         }
+
+        // G2, battle 20261210_134157: a 56 s leave of one fleet restarted the 60 s staging wait. A member back within the
+        // rejoin window finds the running clock.
+        [Test]
+        public void AMemberBackWithinTheRejoinWindowKeepsTheStagingClock()
+        {
+            const float TIMEOUT = TeamAiCooperation.ASSAULT_STAGE_TIMEOUT_SECONDS;
+            var team = new TeamAiCooperation();
+            team.JoinAssault(FIRST, STATION, STATION_POSITION, Vector3.forward * 3000f, null, 0f, out _);
+            team.JoinAssault(SECOND, STATION, STATION_POSITION, Vector3.right * 3000f, null, 0f, out _);
+            team.LeaveAssault(SECOND);
+            Assert.That(team.JoinAssault(FIRST, STATION, STATION_POSITION, Vector3.forward * 3000f, null, 1f, out _),
+                Is.EqualTo(TeamAssaultRole.None), "Alone meanwhile.");
+            float back = TIMEOUT * 0.5f;
+
+            Assert.That(team.JoinAssault(SECOND, STATION, STATION_POSITION, Vector3.right * 3000f, null, back, out _),
+                Is.EqualTo(TeamAssaultRole.Flank));
+            Assert.That(team.GetStageStart(STATION, back, out float age), Is.EqualTo(TeamAiCooperation.STAGE_START_KEPT));
+            Assert.That(age, Is.EqualTo(back), "The clock still counts from the first coordination.");
+            Assert.That(team.CanStartFinalLeg(STATION, TIMEOUT - 1f, false), Is.False);
+            Assert.That(team.CanStartFinalLeg(STATION, TIMEOUT, false), Is.True,
+                "The timeout counts from the first coordination, not from the rejoin.");
+        }
+
+        // G2, battle 20261210_134157: a 7 s leave of the lead sent both fleets back to staging while they fired on the
+        // station. A lead back within the rejoin window finds the final leg still started.
+        [Test]
+        public void ALeadBackWithinTheRejoinWindowFindsTheFinalLegStarted()
+        {
+            var team = new TeamAiCooperation();
+            team.JoinAssault(FIRST, STATION, STATION_POSITION, Vector3.forward * 3000f, null, 0f, out _);
+            team.JoinAssault(SECOND, STATION, STATION_POSITION, Vector3.right * 3000f, null, 0f, out _);
+            team.ReportStaged(FIRST, STATION, true);
+            team.ReportStaged(SECOND, STATION, true);
+            Assert.That(team.CanStartFinalLeg(STATION, 1f, false), Is.True);
+
+            team.LeaveAssault(FIRST);
+            team.JoinAssault(SECOND, STATION, STATION_POSITION, Vector3.right * 3000f, null, 5f, out _);
+            team.JoinAssault(FIRST, STATION, STATION_POSITION, Vector3.forward * 3000f, null, 10f, out _);
+
+            Assert.That(team.CanStartFinalLeg(STATION, 10f, false), Is.True,
+                "The returned lead is not staged; the final leg is still started.");
+        }
+
+        [Test]
+        public void EveryoneAwayLongerThanTheRejoinWindowStartsAFreshAssault()
+        {
+            var team = new TeamAiCooperation();
+            team.JoinAssault(FIRST, STATION, STATION_POSITION, Vector3.forward * 3000f, null, 0f, out _);
+            team.JoinAssault(SECOND, STATION, STATION_POSITION, Vector3.right * 3000f, null, 0f, out _);
+            team.ReportStaged(FIRST, STATION, true);
+            team.ReportStaged(SECOND, STATION, true);
+            Assert.That(team.CanStartFinalLeg(STATION, 1f, false), Is.True);
+            team.LeaveAssault(FIRST);
+            team.LeaveAssault(SECOND);
+            float back = TeamAiCooperation.ASSAULT_REJOIN_SECONDS + 1f;
+
+            team.JoinAssault(FIRST, STATION, STATION_POSITION, Vector3.forward * 3000f, null, back, out _);
+            team.JoinAssault(SECOND, STATION, STATION_POSITION, Vector3.right * 3000f, null, back, out _);
+
+            Assert.That(team.GetStageStart(STATION, back, out _), Is.EqualTo(TeamAiCooperation.STAGE_START_COORDINATED));
+            Assert.That(team.CanStartFinalLeg(STATION, back + 1f, false), Is.False, "A new staging wait.");
+            Assert.That(team.CanStartFinalLeg(STATION, back + TeamAiCooperation.ASSAULT_STAGE_TIMEOUT_SECONDS, false),
+                Is.True);
+        }
     }
 }

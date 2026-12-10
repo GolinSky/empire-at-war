@@ -73,16 +73,20 @@ namespace EmpireAtWar.Battle.EnemyAi
             Vector3 staging = role == TeamAssaultRole.Lead
                 ? ClampToMap(stationPosition + bearing * standOff)
                 : GetFlankStaging(stationPosition, bearing, standOff);
-            // L6: a force already inside the stand-off is in the fight; it is never pulled back out to stage.
-            bool staged = EnemyZoneGeometry.PlanarDistance(approach, staging) <= FleetCohesion.RADIUS ||
-                EnemyZoneGeometry.PlanarDistance(approach, stationPosition) <= standOff;
+            // L6: a force already inside the stand-off is in the fight; it is never pulled back out to stage. G2 (battle
+            // 20261210_134157: both fleets sent back to staging while they fired on the station): it gets no staging
+            // point, so the state attacks, and it counts as staged.
+            bool inStandOff = EnemyZoneGeometry.PlanarDistance(approach, stationPosition) <= standOff;
+            bool staged = inStandOff || EnemyZoneGeometry.PlanarDistance(approach, staging) <= FleetCohesion.RADIUS;
             cooperation.ReportStaged(_owner.Id, station.Id, staged);
-            if (!cooperation.CanStartFinalLeg(station.Id, now, humanLeadInFight))
+            bool finalLeg = cooperation.CanStartFinalLeg(station.Id, now, humanLeadInFight);
+            if (!finalLeg && !inStandOff)
             {
                 context.AssaultStaging = staging;
             }
 
-            EnemyAssaultGateText.Staged(context, staged, context.AssaultStaging == null, humanLeadInFight);
+            string stageStart = cooperation.GetStageStart(station.Id, now, out float stageAge);
+            EnemyAssaultGateText.Staged(context, staged, finalLeg, humanLeadInFight, inStandOff, stageStart, stageAge);
         }
 
         internal void Leave() => _teamPicture.Cooperation.LeaveAssault(_owner.Id);

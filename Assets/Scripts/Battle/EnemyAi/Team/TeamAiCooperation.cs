@@ -29,6 +29,21 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly List<long> _staleAssaults = new List<long>();
         /// <summary>A flank or lead waits at its staging point at most this long for the other side.</summary>
         public const float ASSAULT_STAGE_TIMEOUT_SECONDS = 60f;
+        /// <summary>
+        /// G2: a team assault keeps its staging clock, its coordination and its started final leg while a member joined
+        /// it within this time; a leave, a lead swap or an empty assault shorter than this restarts nothing. Battle
+        /// 20261210_134157: a 56 s leave restarted the 60 s wait, and a 7 s leave of the lead sent both fleets back to
+        /// staging while they fired on the station.
+        /// </summary>
+        public const float ASSAULT_REJOIN_SECONDS = 120f;
+        /// <summary>Why the staging clock last started (team assault gate text <c>stageStart=</c>): a new assault.</summary>
+        internal const string STAGE_START_NEW = "new";
+        /// <summary>The assault became a team assault (first time within <see cref="ASSAULT_REJOIN_SECONDS"/>).</summary>
+        internal const string STAGE_START_COORDINATED = "coordinated";
+        /// <summary>A lapsed human lead handed over to an AI lead.</summary>
+        internal const string STAGE_START_LEAD = "lead";
+        /// <summary>A rejoin or a lead swap within <see cref="ASSAULT_REJOIN_SECONDS"/> kept the running clock.</summary>
+        internal const string STAGE_START_KEPT = "kept";
 
         public PlayerId FocusEnemy { get; set; }
 
@@ -380,11 +395,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         public TeamAssaultRole JoinAssault(PlayerId player, long stationId, Vector3 station, Vector3 approach,
             Vector3? humanSiegeFrom, float now, out Vector3 bearing)
         {
+            ForgetLapsedAssaults(now);
             if (!_assaults.TryGetValue(stationId, out TeamAssault assault))
             {
-                assault = new TeamAssault { StartedAt = now };
+                assault = new TeamAssault { StartedAt = now, StageStart = STAGE_START_NEW };
                 _assaults.Add(stationId, assault);
             }
+            assault.LastJoinedAt = now;
             PruneMembers(assault, now);
             // P2: the human siege is a team fact. A member keeps its last siege report, so an ally that does not see
             // the siege no longer flips the lead, final leg and staging clock every cycle.
@@ -405,10 +422,21 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (assault.HumanLead || assault.Lead.IsNone || !assault.Members.ContainsKey(assault.Lead))
                 {
+                    // G2: an AI lead that left is replaced and keeps the running clock; only a lapsed human lead
+                    // restarts it (its bearing is gone).
+                    if (assault.HumanLead)
+                    {
+                        assault.FinalLegStarted = false;
+                        assault.StartedAt = now;
+                        assault.StageStart = STAGE_START_LEAD;
+                    }
+                    else if (!assault.Lead.IsNone)
+                    {
+                        assault.StageStart = STAGE_START_KEPT;
+                    }
+
                     assault.HumanLead = false;
                     assault.Lead = player;
-                    assault.FinalLegStarted = false;
-                    assault.StartedAt = now;
                 }
                 if (assault.Lead == player)
                 {
@@ -417,14 +445,28 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             bearing = assault.Bearing;
             // L6 (2026-11-30 battle): the staging clock starts when the assault becomes a team assault, not when the
-            // first AI attacked alone (its old start had already used up the timeout, so nobody staged).
+            // first AI attacked alone (its old start had already used up the timeout, so nobody staged). G2: an
+            // assault coordinated within ASSAULT_REJOIN_SECONDS keeps its clock and final leg when a member returns.
             bool coordinated = assault.HumanLead || assault.Members.Count >= 2;
             if (coordinated && !assault.Coordinated)
             {
-                assault.StartedAt = now;
-                assault.FinalLegStarted = false;
+                if (now - assault.CoordinatedAt <= ASSAULT_REJOIN_SECONDS)
+                {
+                    assault.StageStart = STAGE_START_KEPT;
+                }
+                else
+                {
+                    assault.StartedAt = now;
+                    assault.FinalLegStarted = false;
+                    assault.StageStart = STAGE_START_COORDINATED;
+                }
             }
             assault.Coordinated = coordinated;
+            if (coordinated)
+            {
+                assault.CoordinatedAt = now;
+            }
+
             if (assault.HumanLead)
             {
                 return TeamAssaultRole.Flank;
@@ -467,7 +509,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>
         /// G5: the final leg starts together: once every fresh AI of the assault is staged, a human lead is already in
         /// the fight (<paramref name="humanLeadInFight"/>: fire on the station or a fight with its defenders, not orders
-        /// alone), or <see cref="ASSAULT_STAGE_TIMEOUT_SECONDS"/> passed. It stays started for the assault's life.
+        /// alone), or <see cref="ASSAULT_STAGE_TIMEOUT_SECONDS"/> passed. It stays started for the assault's life, short
+        /// leaves within <see cref="ASSAULT_REJOIN_SECONDS"/> included (G2).
         /// Battle 20261210_113402: 117 of 148 AssaultBase samples held at the staging point while the human already
         /// fought at the station.
         /// </summary>
@@ -497,14 +540,42 @@ namespace EmpireAtWar.Battle.EnemyAi
             return assault.FinalLegStarted;
         }
 
-        /// <summary>The AI no longer assaults a station: it leaves every team assault.</summary>
+
+        /// <summary>
+        /// G2 telemetry: why the staging clock of the assault on <paramref name="stationId"/> last started
+        /// (<see cref="STAGE_START_NEW"/>, <see cref="STAGE_START_COORDINATED"/>, <see cref="STAGE_START_LEAD"/>) or that
+        /// a rejoin kept it (<see cref="STAGE_START_KEPT"/>); <paramref name="age"/> is the clock's age. Called after
+        /// <see cref="JoinAssault"/> for that station.
+        /// </summary>
+        public string GetStageStart(long stationId, float now, out float age)
+        {
+            TeamAssault assault = _assaults[stationId];
+            age = now - assault.StartedAt;
+            return assault.StageStart;
+        }
+
+        /// <summary>
+        /// The AI no longer assaults a station: it leaves every team assault. G2: the assault itself stays for
+        /// <see cref="ASSAULT_REJOIN_SECONDS"/> after its last join, so a short leave restarts nothing.
+        /// </summary>
         public void LeaveAssault(PlayerId player)
+        {
+            foreach (KeyValuePair<long, TeamAssault> pair in _assaults)
+            {
+                pair.Value.Members.Remove(player);
+            }
+        }
+
+        /// <summary>
+        /// G2: an assault nobody joined within <see cref="ASSAULT_REJOIN_SECONDS"/> is forgotten; the next join starts a
+        /// new one with a new staging wait.
+        /// </summary>
+        private void ForgetLapsedAssaults(float now)
         {
             _staleAssaults.Clear();
             foreach (KeyValuePair<long, TeamAssault> pair in _assaults)
             {
-                pair.Value.Members.Remove(player);
-                if (pair.Value.Members.Count == 0)
+                if (now - pair.Value.LastJoinedAt > ASSAULT_REJOIN_SECONDS)
                 {
                     _staleAssaults.Add(pair.Key);
                 }
@@ -610,8 +681,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             public bool HumanLead;
             public Vector3 Bearing = Vector3.forward;
             public float StartedAt;
+            /// <summary>Why <see cref="StartedAt"/> was last set, or that a rejoin kept it (STAGE_START_*).</summary>
+            public string StageStart;
             public bool FinalLegStarted;
             public bool Coordinated;
+            /// <summary>Last join at which the assault was coordinated; negative infinity when never.</summary>
+            public float CoordinatedAt = float.NegativeInfinity;
+            /// <summary>Last join by any member (G2 rejoin window).</summary>
+            public float LastJoinedAt;
         }
 
         private struct AssaultMember
