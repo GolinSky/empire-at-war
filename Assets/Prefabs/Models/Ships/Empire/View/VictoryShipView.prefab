@@ -57,7 +57,7 @@ MonoBehaviour:
     <Min>k__BackingField: -154
     <Max>k__BackingField: 106
   mainBattery: 0
-  <WeaponType>k__BackingField: 5
+  <WeaponType>k__BackingField: 3
 --- !u!1 &15926973625801887
 GameObject:
   m_ObjectHideFlags: 0
@@ -16734,7 +16734,7 @@ MonoBehaviour:
     <Min>k__BackingField: -91
     <Max>k__BackingField: 92
   mainBattery: 0
-  <WeaponType>k__BackingField: 5
+  <WeaponType>k__BackingField: 3
 --- !u!1 &5631694575607817989
 GameObject:
   m_ObjectHideFlags: 0
@@ -16854,7 +16854,7 @@ MonoBehaviour:
     <Min>k__BackingField: -42
     <Max>k__BackingField: 129
   mainBattery: 0
-  <WeaponType>k__BackingField: 5
+  <WeaponType>k__BackingField: 3
 --- !u!1 &5895938977360534613
 GameObject:
   m_ObjectHideFlags: 0
@@ -17243,7 +17243,7 @@ MonoBehaviour:
     <Min>k__BackingField: -90
     <Max>k__BackingField: 90
   mainBattery: 0
-  <WeaponType>k__BackingField: 5
+  <WeaponType>k__BackingField: 3
 --- !u!1 &7084892980757991083
 GameObject:
   m_ObjectHideFlags: 0

@@ -105,7 +105,7 @@ MonoBehaviour:
         isUnique: 0
         <Name>k__BackingField: "Darth Vader \u2014 Devastator"
         <MaxCount>k__BackingField: 1
-        <AvailableLevel>k__BackingField: 4
+        <AvailableLevel>k__BackingField: 3
         <Price>k__BackingField: 12000
         <BuildTime>k__BackingField: 70
         <UnitCapacity>k__BackingField: 10

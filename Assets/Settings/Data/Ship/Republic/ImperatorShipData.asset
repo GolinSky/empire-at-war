@@ -75,10 +75,10 @@ MonoBehaviour:
     count: 14
   - weaponType: 14
     count: 4
-  - weaponType: 37
-    count: 2
   - weaponType: 91
-    count: 2
+    count: 4
   - weaponType: 94
-    count: 6
+    count: 2
+  - weaponType: 129
+    count: 4
   roles: 97

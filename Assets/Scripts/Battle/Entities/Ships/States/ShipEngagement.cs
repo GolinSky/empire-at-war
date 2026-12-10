@@ -2,6 +2,7 @@ using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Core;
@@ -215,11 +216,15 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public static bool IsInRange(IShipMovement movement, IWeaponComponent weapon, IEntity target,
             Vector3 targetPosition)
         {
-            float distance = movement.GetRange(targetPosition);
+            float centerDistance = movement.GetRange(targetPosition);
             if (UsesCloseSiegeApproach(movement, weapon, target))
-                return distance <= SiegeStandoffDistance(movement, target, targetPosition) + SIEGE_CLEARANCE_MARGIN;
+            {
+                return centerDistance <=
+                       SiegeStandoffDistance(movement, target, targetPosition) + SIEGE_CLEARANCE_MARGIN;
+            }
 
-            return weapon.HasEnoughRange(distance, ContactDistance(movement, target), target.Status.ShipClass);
+            return weapon.HasEnoughRange(GunDistance(centerDistance, movement.CurrentPosition, target),
+                ContactDistance(movement, target), target.Status.ShipClass);
         }
 
         /// <summary>
@@ -229,14 +234,21 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public static bool IsInReach(IShipMovement movement, IWeaponComponent weapon, IEntity target,
             Vector3 targetPosition, float reachFactor = 1f)
         {
-            float distance = movement.GetRange(targetPosition) / reachFactor;
+            float centerDistance = movement.GetRange(targetPosition);
             if (UsesCloseSiegeApproach(movement, weapon, target))
-                return distance <= SiegeStandoffDistance(movement, target, targetPosition) + SIEGE_CLEARANCE_MARGIN;
+            {
+                return centerDistance / reachFactor <=
+                       SiegeStandoffDistance(movement, target, targetPosition) + SIEGE_CLEARANCE_MARGIN;
+            }
 
+            float distance = GunDistance(centerDistance, movement.CurrentPosition, target) / reachFactor;
             if (weapon is IArtilleryCapability artillery)
             {
                 float artilleryRange = artillery.GetArtilleryRange(target.Status.ShipClass);
-                if (artilleryRange > 0f && distance <= artilleryRange) return true;
+                if (artilleryRange > 0f && distance <= artilleryRange)
+                {
+                    return true;
+                }
             }
 
             return weapon.IsWithinReach(distance, ContactDistance(movement, target), target.Status.ShipClass);
@@ -257,12 +269,16 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public static bool IsInReachFrom(Vector3 origin, IShipMovement movement, IWeaponComponent weapon,
             IEntity target)
         {
-            float distance = PlanarGeometry.Distance(origin,
+            float centerDistance = PlanarGeometry.Distance(origin,
                 target.GetFacade<IEntityTransformFacade>().Transform.position);
+            float distance = GunDistance(centerDistance, origin, target);
             if (weapon is IArtilleryCapability artillery)
             {
                 float artilleryRange = artillery.GetArtilleryRange(target.Status.ShipClass);
-                if (artilleryRange > 0f && distance <= artilleryRange) return true;
+                if (artilleryRange > 0f && distance <= artilleryRange)
+                {
+                    return true;
+                }
             }
 
             return weapon.IsWithinReach(distance, ContactDistance(movement, target), target.Status.ShipClass);
@@ -336,6 +352,43 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 ? footprint.NavigationRadius
                 : 0f;
             return movement.NavigationRadius + targetRadius;
+        }
+
+
+        /// <summary>
+        /// Planar distance the guns have to cover from <paramref name="origin"/>. A station's hardpoints sit up to a
+        /// few hundred units off its center, so its nearest standing hardpoint counts when that is closer than the
+        /// center; measured to the center, ships closed in far past gun range (user 2026-12-10). Every other target,
+        /// and a station with no standing hardpoint, is measured to its center.
+        /// </summary>
+        public static float GunDistance(float centerDistance, Vector3 origin, IEntity target)
+        {
+            if (!target.TryGetFacade(out IStationHullFacade _) ||
+                !target.TryGetFacade(out IHardPointsFacade facade))
+            {
+                return centerDistance;
+            }
+
+            IReadOnlyList<IHardPointStatus> hardPoints = facade.HardPoints;
+            float nearestSquared = centerDistance * centerDistance;
+            bool isNearer = false;
+            for (int i = 0; i < hardPoints.Count; i++)
+            {
+                IHardPointStatus hardPoint = hardPoints[i];
+                if (!hardPoint.IsInstalled || hardPoint.IsDestroyed)
+                {
+                    continue;
+                }
+
+                float distanceSquared = PlanarGeometry.DistanceSquared(origin, hardPoint.Position);
+                if (distanceSquared < nearestSquared)
+                {
+                    nearestSquared = distanceSquared;
+                    isNearer = true;
+                }
+            }
+
+            return isNearer ? Mathf.Sqrt(nearestSquared) : centerDistance;
         }
 
         /// <summary>

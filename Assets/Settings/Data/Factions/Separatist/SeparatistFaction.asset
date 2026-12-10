@@ -185,7 +185,7 @@ MonoBehaviour:
         isUnique: 0
         <Name>k__BackingField: Bulwark Mk1
         <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 4
+        <AvailableLevel>k__BackingField: 3
         <Price>k__BackingField: 6000
         <BuildTime>k__BackingField: 45
         <UnitCapacity>k__BackingField: 8
@@ -297,7 +297,7 @@ MonoBehaviour:
         isUnique: 0
         <Name>k__BackingField: "Invisible Hand \u2014 Grievous"
         <MaxCount>k__BackingField: 1
-        <AvailableLevel>k__BackingField: 4
+        <AvailableLevel>k__BackingField: 3
         <Price>k__BackingField: 10500
         <BuildTime>k__BackingField: 70
         <UnitCapacity>k__BackingField: 8

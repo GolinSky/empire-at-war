@@ -440,7 +440,7 @@ MonoBehaviour:
     <Min>k__BackingField: -17
     <Max>k__BackingField: 151
   mainBattery: 0
-  <WeaponType>k__BackingField: 37
+  <WeaponType>k__BackingField: 91
 --- !u!135 &4427590004043022937
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -986,7 +986,7 @@ MonoBehaviour:
     <Min>k__BackingField: -165
     <Max>k__BackingField: 19
   mainBattery: 0
-  <WeaponType>k__BackingField: 37
+  <WeaponType>k__BackingField: 91
 --- !u!135 &2066444728763407820
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -6023,7 +6023,7 @@ MonoBehaviour:
     <Min>k__BackingField: -125
     <Max>k__BackingField: 19
   mainBattery: 0
-  <WeaponType>k__BackingField: 94
+  <WeaponType>k__BackingField: 129
 --- !u!135 &4003378627771429784
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -6103,7 +6103,7 @@ MonoBehaviour:
     <Min>k__BackingField: -16
     <Max>k__BackingField: 154
   mainBattery: 0
-  <WeaponType>k__BackingField: 94
+  <WeaponType>k__BackingField: 129
 --- !u!135 &97305590665542423
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -6717,7 +6717,7 @@ MonoBehaviour:
     <Min>k__BackingField: -153
     <Max>k__BackingField: 17
   mainBattery: 0
-  <WeaponType>k__BackingField: 94
+  <WeaponType>k__BackingField: 129
 --- !u!135 &7279041277309850690
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -7667,7 +7667,7 @@ MonoBehaviour:
     <Min>k__BackingField: -18
     <Max>k__BackingField: 126
   mainBattery: 0
-  <WeaponType>k__BackingField: 94
+  <WeaponType>k__BackingField: 129
 --- !u!135 &6624121844417724778
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -12680,7 +12680,6 @@ MonoBehaviour:
   hangarHardPoint: {fileID: 2653857604486343410}
   bayHardPoints: []
   bayLaunchPoints: []
-  isDestroyable: 1
 --- !u!1 &4491833434800477522
 GameObject:
   m_ObjectHideFlags: 0

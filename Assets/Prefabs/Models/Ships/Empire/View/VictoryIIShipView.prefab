@@ -5399,7 +5399,7 @@ MonoBehaviour:
     <Min>k__BackingField: -149
     <Max>k__BackingField: 165
   mainBattery: 0
-  <WeaponType>k__BackingField: 3
+  <WeaponType>k__BackingField: 89
 --- !u!1 &1888123947161813112
 GameObject:
   m_ObjectHideFlags: 0
@@ -12151,7 +12151,7 @@ MonoBehaviour:
     <Min>k__BackingField: -159
     <Max>k__BackingField: 150
   mainBattery: 0
-  <WeaponType>k__BackingField: 3
+  <WeaponType>k__BackingField: 89
 --- !u!1 &6497074122774314583
 GameObject:
   m_ObjectHideFlags: 0

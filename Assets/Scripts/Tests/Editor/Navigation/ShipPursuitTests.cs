@@ -820,6 +820,30 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(_movement.LookTarget, Is.SameAs(_target));
         }
 
+
+        [Test]
+        public void Attack_StationIsMeasuredToItsNearestStandingHardPoint()
+        {
+            // The station center is 500 away and the guns reach 100. Hardpoints nearer than the standing one are
+            // destroyed or not installed yet, so only the one at x = 150 counts.
+            AttackTargetState state = new AttackTargetState(null, _weapon, _movement, FreeFocusFireClaim.Instance);
+            _target.HardPoints = new StationHardPoints(
+                new StationHardPoint(new Vector3(90f, 0f, 0f)) { IsDestroyed = true },
+                new StationHardPoint(new Vector3(95f, 0f, 0f)) { IsInstalled = false },
+                new StationHardPoint(new Vector3(150f, 0f, 0f)));
+            _movement.CurrentPosition = new Vector3(40f, 0f, 0f);
+            state.SetData(_target);
+
+            state.Tick(0.1f);
+            Assert.That(_movement.MoveCount, Is.EqualTo(1), "110 from the standing hardpoint: still closing.");
+
+            _movement.CurrentPosition = new Vector3(50f, 0f, 0f);
+            state.Tick(0.1f);
+
+            Assert.That(_movement.HeldTarget, Is.SameAs(_target), "100 from the hardpoint, 450 from the center.");
+            Assert.That(_movement.LookTarget, Is.SameAs(_target));
+        }
+
         [TestCase(185f, 190f)]
         [TestCase(205f, 210f)]
         public void Attack_ArtilleryUsesContactFloorAndOrdinaryEngagementWhenLauncherCannotReach(
@@ -2301,6 +2325,8 @@ namespace EmpireAtWar.Tests.Movement
             public bool HasHealthFacade { get; set; }
             // Mobile units (ships, squadrons) take orders; structures such as satellites do not.
             public bool HasOrders { get; set; }
+            /// <summary>Null: the target exposes no hardpoints.</summary>
+            public StationHardPoints HardPoints { get; set; }
             public UnitOrderType CurrentOrder => UnitOrderType.None;
             public IEntity AttackTarget => null;
             public float HullBottom => -1f;
@@ -2315,11 +2341,52 @@ namespace EmpireAtWar.Tests.Movement
             public bool TryGetFacade<T>(out T facade) where T : IEntityFacade
             { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
 
+                if (HardPoints is T hardPoints)
+                { facade = hardPoints; return true; }
                 if ((HasStationHull || typeof(T) != typeof(IStationHullFacade)) &&
                     (HasHealthFacade || typeof(T) != typeof(IDamageableFacade)) &&
                     (HasOrders || typeof(T) != typeof(IUnitOrderObserverFacade)) && this is T found)
                 { facade = found; return true; }
                 facade = default;
+                return false;
+            }
+        }
+
+        private sealed class StationHardPoints : IHardPointsFacade
+        {
+            public StationHardPoints(params IHardPointStatus[] hardPoints) => HardPoints = hardPoints;
+
+            public IReadOnlyList<IHardPointStatus> HardPoints { get; }
+        }
+
+        private sealed class StationHardPoint : IHardPointStatus
+        {
+            public StationHardPoint(Vector3 position) => Position = position;
+
+            public event Action OnHardPointHealthChanged { add { } remove { } }
+            public event Action OnDestroyed { add { } remove { } }
+
+            public HardPointType HardPointType => HardPointType.Weapon;
+            public float HealthPercentage => 1f;
+            public int Id => 0;
+            public int Generation => 0;
+            public bool IsDestroyed { get; set; }
+            public Vector3 Position { get; }
+            public Transform Transform => null;
+            public Transform Pivot => null;
+            public float Health => 1f;
+            public float MaxHealth => 1f;
+            public bool IsInstalled { get; set; } = true;
+
+            public bool TryGetWeaponType(out WeaponType weaponType)
+            {
+                weaponType = default;
+                return false;
+            }
+
+            public bool TryGetWeaponProfile(out WeaponProfile profile)
+            {
+                profile = null;
                 return false;
             }
         }

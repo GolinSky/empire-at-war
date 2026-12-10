@@ -403,9 +403,12 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _usesArtillery = useArtillery;
             if (!useArtillery) return false;
 
-            float distanceSquared = PlanarGeometry.DistanceSquared(_shipMoveComponent.CurrentPosition, targetPosition);
+            // A station is measured to its nearest standing hardpoint, as in ShipEngagement.IsInReach.
+            Vector3 position = _shipMoveComponent.CurrentPosition;
+            float distance = ShipEngagement.GunDistance(PlanarGeometry.Distance(position, targetPosition), position,
+                _mainTargetEntity);
             float holdReach = _isHolding ? _artilleryReach * ShipEngagement.HELD_REACH_FACTOR : _artilleryReach;
-            if ((_isHolding ? IsInHeldReach : IsInReach) || distanceSquared <= holdReach * holdReach)
+            if ((_isHolding ? IsInHeldReach : IsInReach) || distance <= holdReach)
             {
                 HoldAndLookAtTarget("artilleryInReach");
                 return true;
@@ -429,7 +432,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             }
 
             float approachDistance = Mathf.Max(_artilleryReach * ARTILLERY_APPROACH_FACTOR, contact);
-            Vector3 fromTarget = _shipMoveComponent.CurrentPosition - targetPosition;
+            Vector3 fromTarget = position - targetPosition;
             Vector3 bearing = PlanarGeometry.NormalizeDirection(
                 _hasHeldPosition ? fromTarget : _formationOffset, fromTarget);
             if (_stallAttempt > 0)

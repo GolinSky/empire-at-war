@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
@@ -186,6 +187,39 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(scanner.LastScan, Is.EquivalentTo(new IEntity[] { alive }));
         }
 
+
+        [Test]
+        public void Scan_DetectsAStationFromItsHullEdge()
+        {
+            // Both far station centers are outside the radar range; only the first hull reaches into it.
+            FakeEntity station = AddEntity(1, TestPlayers.Enemy, new Vector3(RANGE + 50f, 0f, 0f), hullRadius: 60f);
+            AddEntity(2, TestPlayers.Enemy, new Vector3(0f, 0f, RANGE + 70f), hullRadius: 60f);
+            AddEntity(3, TestPlayers.Enemy, new Vector3(-(RANGE + 50f), 0f, 0f));
+            AddEntity(4, TestPlayers.Human, new Vector3(RANGE + 50f, 0f, 10f), hullRadius: 60f);
+            FakeEntity centerInRange = AddEntity(5, TestPlayers.Enemy, new Vector3(10f, 0f, 0f), hullRadius: 60f);
+            FakeScanner scanner = Register(TestPlayers.Human, Vector3.zero);
+
+            TickUntilScanned(scanner);
+
+            Assert.That(scanner.LastScan, Is.EquivalentTo(new IEntity[] { station, centerInRange }));
+        }
+
+        [Test]
+        public void Scan_DestroyedOrRemovedStation_IsNoLongerDetectedByItsHull()
+        {
+            FakeEntity destroyed = AddEntity(1, TestPlayers.Enemy, new Vector3(RANGE + 50f, 0f, 0f), hullRadius: 60f);
+            FakeEntity removed = AddEntity(2, TestPlayers.Enemy, new Vector3(0f, 0f, RANGE + 50f), hullRadius: 60f);
+            FakeScanner scanner = Register(TestPlayers.Human, Vector3.zero);
+            TickUntilScanned(scanner);
+            Assert.That(scanner.LastScan, Is.EquivalentTo(new IEntity[] { destroyed, removed }));
+
+            destroyed.Health.IsDestroyedValue = true;
+            _locator.RemoveEntity(removed);
+            TickUntilScanned(scanner);
+
+            Assert.That(scanner.LastScan, Is.Empty);
+        }
+
         [Test]
         public void Scan_AfterTargetRemoval_KeepsRemainingTargetsMapped()
         {
@@ -297,12 +331,13 @@ namespace EmpireAtWar.Tests.Editor
             return scanner;
         }
 
-        private FakeEntity AddEntity(long id, PlayerId owner, Vector3 position)
+        private FakeEntity AddEntity(long id, PlayerId owner, Vector3 position, float hullRadius = 0f)
         {
             GameObject gameObject = new GameObject($"RadarTarget{id}");
             _gameObjects.Add(gameObject);
             gameObject.transform.position = position;
-            FakeEntity entity = new FakeEntity(id, owner, new EntityTransformFacade(gameObject.transform));
+            FakeEntity entity = new FakeEntity(id, owner, new EntityTransformFacade(gameObject.transform),
+                hullRadius > 0f ? new FakeStationHull(hullRadius) : null);
             _locator.AddEntity(entity);
             return entity;
         }
@@ -367,17 +402,21 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class FakeEntity : IEntity
         {
             private readonly IEntityTransformFacade _transformFacade;
+            // Null for anything but a station.
+            private readonly IStationHullFacade _hullFacade;
 
             public long Id { get; }
             public FakeHealth Health { get; } = new FakeHealth();
             public IEntityStatus Status => Health;
             public PlayerId Owner { get; }
 
-            public FakeEntity(long id, PlayerId owner, IEntityTransformFacade transformFacade)
+            public FakeEntity(long id, PlayerId owner, IEntityTransformFacade transformFacade,
+                IStationHullFacade hullFacade)
             {
                 Id = id;
                 Owner = owner;
                 _transformFacade = transformFacade;
+                _hullFacade = hullFacade;
             }
 
             public TFacade GetFacade<TFacade>() where TFacade : IEntityFacade
@@ -396,9 +435,27 @@ namespace EmpireAtWar.Tests.Editor
                     return true;
                 }
 
+                if (_hullFacade is TFacade hullFacade)
+                {
+                    entityFacade = hullFacade;
+                    return true;
+                }
+
                 entityFacade = default;
                 return false;
             }
+        }
+
+        private sealed class FakeStationHull : IStationHullFacade
+        {
+            private readonly float _radius;
+
+            public FakeStationHull(float radius) => _radius = radius;
+
+            public float HullBottom => -1f;
+            public float HullTop => 1f;
+            public float GetHullRadius(Vector3 center) => _radius;
+            public bool IsHullBox(Collider collider) => false;
         }
 
         private sealed class FakeHealth : IHealthModelObserver

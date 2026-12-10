@@ -187,6 +187,14 @@
   },
   "active": "e17a8edeb3fbb227",
   "lastOpenFiles": [
+    "Review/Bugs/Ship_AO_UV2_Rebake.md",
+    "AssetPipeline/Guides/SHIP_AO_BAKE.md",
+    "Review/Features/Enemy_AI_Heroes_Lead_Fleet_And_Ships_Without_Job.md",
+    "TODOs/Features/Random_Sun_Lens_Flare.md",
+    "TODOs/Features/Enemy_AI_Heroes_Lead_Fleet_And_Ships_Without_Job.md",
+    "TODOs/Bugs/Enemy_AI_Support_Job_Cheap_Grade_Saving_And_Assault_Reset.md",
+    "TODOs/Bugs/Enemy_AI_Fleet_Quality_Spawn_Facing_And_Platforms.md",
+    "Rules/ENEMY_AI_CHANGE_RULES.md",
     "Review/Refactoring/Enemy_AI_Layers_And_Group_States - Team Answers.png",
     "Review/Refactoring/Enemy_AI_Layers_And_Group_States - Layers.png",
     "Review/Refactoring/Enemy_AI_Layers_And_Group_States - Research.md",
@@ -210,13 +218,6 @@
     "Rules/CODE_RULES.md",
     "TODOs/Refactoring/Clean_Architecture_Review/Q8_Todo_Review_Sweep.md",
     "TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Brief.md",
-    "TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Prep.md",
-    "TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Prep - Project Organization.md",
-    "TODOs/Refactoring/Clean_Architecture_Refactor_Waves.md",
-    "TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W8-d Prep.md",
-    "TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W8 Brief - 1.md",
-    "TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W6 Prep - Classes.md",
-    "TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W7 Brief.md",
     "TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W6 Prep.md.tmp.38892.117a384e8c51",
     "TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W5 Prep.md.tmp.38892.f993d00a93f9",
     "TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Prep - Project Organization.md.tmp.38892.b8167b4d6126",
@@ -231,7 +232,6 @@
     "TODOs/Features/Auto_Ability_Target_Coordinator.png",
     "Done/Features/Chimaera_Hero_Capital_Refs/Chimaera_Rusty_Ref.webp",
     "Done/Features/Chimaera_Hero_Capital_Refs/Chimaera_Emblem.png",
-    "TODOs/Features/Chimaera_Hero_Capital_Refs/Chimaera_Rusty_Ref.webp",
-    "TODOs/Features/Chimaera_Hero_Capital_Refs/Chimaera_Emblem.png"
+    "TODOs/Features/Chimaera_Hero_Capital_Refs/Chimaera_Rusty_Ref.webp"
   ]
 }

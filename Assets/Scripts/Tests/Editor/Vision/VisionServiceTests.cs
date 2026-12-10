@@ -1,5 +1,6 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Vision;
 using System.Collections.Generic;
 using NUnit.Framework;
@@ -207,12 +208,46 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(_vision.IsVisible(TestPlayers.Human, target), Is.False);
         }
 
+
+        [Test]
+        public void Station_IsVisibleOnceVisionReachesItsHull()
+        {
+            _vision.Register(TestPlayers.Human, CreateSource(Vector3.zero), 100f);
+            Transform center = CreateSource(new Vector3(150f, 0f, 0f));
+            var station = new Entity(null, null, new IEntityFacade[]
+            {
+                new EntityTransformFacade(center), new FakeStationHull(60f)
+            }, TestPlayers.Enemy, 42, null);
+            var smallStation = new Entity(null, null, new IEntityFacade[]
+            {
+                new EntityTransformFacade(center), new FakeStationHull(40f)
+            }, TestPlayers.Enemy, 43, null);
+
+            Assert.That(_vision.IsVisible(TestPlayers.Human, center.position), Is.False);
+            Assert.That(_vision.IsVisible(TestPlayers.Human, station), Is.True);
+            Assert.That(_vision.IsVisible(TestPlayers.Human, smallStation), Is.False);
+            Assert.That(_vision.IsVisible(TestPlayers.Enemy, station), Is.False);
+        }
+
         private Transform CreateSource(Vector3 position)
         {
             Transform source = new GameObject("Source").transform;
             source.SetParent(_root.transform);
             source.position = position;
             return source;
+        }
+
+
+        private sealed class FakeStationHull : IStationHullFacade
+        {
+            private readonly float _radius;
+
+            public FakeStationHull(float radius) => _radius = radius;
+
+            public float HullBottom => -1f;
+            public float HullTop => 1f;
+            public float GetHullRadius(Vector3 center) => _radius;
+            public bool IsHullBox(Collider collider) => false;
         }
     }
 }

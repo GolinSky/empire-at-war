@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Players;
 using Unity.Collections;
 using Unity.Jobs;
@@ -16,7 +17,8 @@ namespace EmpireAtWar.Battle.Vision
     /// Runs every radar due this frame as one Burst batch over entity positions.
     /// Due radars are counted per fixed step (staggered so they never all scan together) but scanned once per frame in
     /// <see cref="Tick"/>, so a low frame rate does not rebuild the snapshot once per fixed step.
-    /// Detected = hostile, not destroyed, has units, not cloaked, planar center within range.
+    /// Detected = hostile, not destroyed, has units, not cloaked, planar center within range; a station counts from
+    /// its hull edge.
     /// </summary>
     public sealed class RadarScanService : IInitializable, IFixedTickable, ITickable, IOrderedDisposable
     {
@@ -42,6 +44,9 @@ namespace EmpireAtWar.Battle.Vision
         private readonly Dictionary<PlayerId, int> _ownerSlots = new Dictionary<PlayerId, int>();
         private readonly List<PlayerId> _slotOwners = new List<PlayerId>();
         private readonly List<IEntity> _detected = new List<IEntity>();
+        // Stations among the targets, with their hulls at the same index (see DetectStationHulls).
+        private readonly List<IEntity> _stations = new List<IEntity>();
+        private readonly List<IStationHullFacade> _stationHulls = new List<IStationHullFacade>();
 
         private TransformAccessArray _targetTransforms;
         private NativeList<float> _targetPositionX;
@@ -180,6 +185,7 @@ namespace EmpireAtWar.Battle.Vision
                 }
             }
 
+            DetectStationHulls(wordsPerQuery);
             DeliverResults(wordsPerQuery);
         }
 
@@ -229,6 +235,45 @@ namespace EmpireAtWar.Battle.Vision
                 DetectedBits = _detectedBits.AsArray(),
                 WordsPerQuery = wordsPerQuery
             }.Schedule(_dueRadars.Count, DETECTION_BATCH_SIZE, positions);
+        }
+
+
+        // The Burst pass tests target centers. A station is hundreds of units wide, so a radar also detects it when
+        // its hull edge is in range. Stations are few: this pass costs (stations × due radars) on the main thread and
+        // leaves the job's data layout alone.
+        private void DetectStationHulls(int wordsPerQuery)
+        {
+            for (int station = 0; station < _stations.Count; station++)
+            {
+                int target = _targetIndices[_stations[station]];
+                int word = target / BITS_PER_WORD;
+                ulong bit = 1ul << (target % BITS_PER_WORD);
+                float x = _targetPositionX[target];
+                float z = _targetPositionZ[target];
+                // Read on the first radar that may detect the station: a destroyed one is eligible for none.
+                float hullRadius = -1f;
+                for (int query = 0; query < _queries.Length; query++)
+                {
+                    RadarQuery radar = _queries[query];
+                    int result = query * wordsPerQuery + word;
+                    if ((_eligibleBits[radar.OwnerSlot * wordsPerQuery + word] & bit) == 0 ||
+                        (_detectedBits[result] & bit) != 0)
+                    {
+                        continue;
+                    }
+
+                    if (hullRadius < 0f)
+                    {
+                        hullRadius = _stationHulls[station].GetHullRadius(new Vector3(x, 0f, z));
+                    }
+
+                    float gap = math.distance(new float2(x, z), radar.Center) - hullRadius;
+                    if (gap <= 0f || gap * gap <= radar.RangeSquared)
+                    {
+                        _detectedBits[result] = _detectedBits[result] | bit;
+                    }
+                }
+            }
         }
 
         private void DeliverResults(int wordsPerQuery)
@@ -308,6 +353,11 @@ namespace EmpireAtWar.Battle.Vision
             _targetIndices.Add(entity, _targets.Count);
             _targets.Add(entity);
             _targetTransforms.Add(entity.GetFacade<IEntityTransformFacade>().Transform);
+            if (entity.TryGetFacade(out IStationHullFacade hull))
+            {
+                _stations.Add(entity);
+                _stationHulls.Add(hull);
+            }
         }
 
         private void RemoveTarget(IEntity entity)
@@ -322,6 +372,13 @@ namespace EmpireAtWar.Battle.Vision
             if (index != last)
             {
                 _targetIndices[moved] = index;
+            }
+
+            int station = _stations.IndexOf(entity);
+            if (station >= 0)
+            {
+                _stations.RemoveAt(station);
+                _stationHulls.RemoveAt(station);
             }
         }
 
