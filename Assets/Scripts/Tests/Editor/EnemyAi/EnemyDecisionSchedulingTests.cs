@@ -189,7 +189,7 @@ namespace EmpireAtWar.Tests.Editor
             var pictures = new TeamAiPictureRegistry(intelRegistry, roster, new TestZoneSource(), catalog, snapshot);
             var builder = new EnemyStrategicContextBuilder(null, null, Array.Empty<IEnemyCaptureObjectiveSource>(),
                 entities, null, roster, null, intelRegistry, null, owner, null, null, null, null, null, null,
-                snapshot, pictures, new EnemyFactionModel(null, null), new PlayerRegistry());
+                snapshot, pictures, new EnemyFactionModel(null, null), new PlayerRegistry(), new TestMap());
             var ships = new ShipService();
             var commander = new EnemyUnitCommander(ships, new TestZonesSystem(), entities, null, null, null, builder, null,
                 owner, null, null, battleState, scheduler, UnlimitedFocusFireSlots.Instance,
@@ -494,7 +494,7 @@ namespace EmpireAtWar.Tests.Editor
                 new ForceCompositionBuilder(entities, catalog, snapshot), intelRegistry,
                 new VisionService(roster, false, () => 0f), owner, production, new TestHazards(), zones,
                 navigation, pressure, recovery, snapshot, new TeamAiPictureRegistry(intelRegistry, roster, zones, catalog, snapshot), new EnemyFactionModel(null, null),
-                new PlayerRegistry());
+                new PlayerRegistry(), new TestMap());
             var commander = new EnemyUnitCommander(shipService, zoneSystem, entities, game, orders,
                 new EnemyStrategicDecisionModel(), builder, new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance),
                 owner, patrol, patrolShips, battleState, scheduler, UnlimitedFocusFireSlots.Instance,
@@ -606,7 +606,7 @@ namespace EmpireAtWar.Tests.Editor
                 new ForceCompositionBuilder(entities, catalog, snapshot), intelRegistry,
                 new VisionService(roster, false, () => 0f), owner, production, new TestHazards(), zones,
                 navigation, pressure, recovery, snapshot, new TeamAiPictureRegistry(intelRegistry, roster, zones, catalog, snapshot), new EnemyFactionModel(null, null),
-                new PlayerRegistry());
+                new PlayerRegistry(), new TestMap());
             var commander = new EnemyUnitCommander(shipService, zoneSystem, entities, game, orders,
                 new EnemyStrategicDecisionModel(), builder, new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance),
                 owner, patrol, patrolShips, battleState, scheduler, UnlimitedFocusFireSlots.Instance,
@@ -678,7 +678,7 @@ namespace EmpireAtWar.Tests.Editor
             var pictures = new TeamAiPictureRegistry(intelRegistry, roster, new TestZoneSource(), catalog, snapshot);
             var builder = new EnemyStrategicContextBuilder(null, null, Array.Empty<IEnemyCaptureObjectiveSource>(),
                 entities, null, roster, null, intelRegistry, null, owner, null, null, null, null, null, null,
-                snapshot, pictures, new EnemyFactionModel(null, null), new PlayerRegistry());
+                snapshot, pictures, new EnemyFactionModel(null, null), new PlayerRegistry(), new TestMap());
             var commander = new EnemyUnitCommander(null, null, entities, null, null, null, builder, null,
                 owner, null, null, null, scheduler, UnlimitedFocusFireSlots.Instance,
                 new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips(), null);

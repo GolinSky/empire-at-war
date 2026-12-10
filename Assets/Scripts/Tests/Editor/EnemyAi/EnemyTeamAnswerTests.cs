@@ -312,6 +312,72 @@ namespace EmpireAtWar.Tests.Editor
                 "The +90° side is tried before -90°.");
         }
 
+        // G3, battle 20261210_134157: a flank staging point lay 160+ outside the map; it passed the center test. The
+        // map here is ±3000 with the center zone near its north edge: opposite the lead (north) and +90° (east) lie
+        // outside, -90° (west) inside.
+        [Test]
+        public void FlankStaging_OppositePointOutsideTheMapFallsToTheNextCandidateInside()
+        {
+            const float HALF_SIZE = 3000f;
+            Vector3 center = new Vector3(0f, 0f, 1500f);
+            Scene scene = CreateScene(TestPlayers.CreateTeamGame(), TestPlayers.Enemy, centerZone: center,
+                mapHalfSize: HALF_SIZE);
+            Vector3 stationPosition = new Vector3(1500f, 0f, 1500f);
+            StubEntity station = AddArmedStation(scene, stationPosition);
+            scene.Picture.Cooperation.JoinAssault(TestPlayers.SecondEnemy, station.Id, stationPosition,
+                new Vector3(1500f, 0f, 0f), null, 0f, out Vector3 bearing);
+
+            Vector3 staging = scene.StageFlank(station, Vector3.left * 2000f, 0f);
+
+            float standOff = EnemyZoneGeometry.PlanarDistance(staging, stationPosition);
+            Vector3 opposite = stationPosition - bearing * standOff;
+            Assert.That(EnemyZoneGeometry.PlanarDistance(opposite, center),
+                Is.LessThanOrEqualTo(EnemyZoneGeometry.PlanarDistance(stationPosition, center) + standOff * 0.5f),
+                "Setup: the opposite point passes the center test.");
+            Assert.That(Mathf.Abs(opposite.z), Is.GreaterThan(HALF_SIZE - EnemyTeamAssaultStaging.MAP_EDGE_MARGIN),
+                "Setup: the opposite point lies outside the map margin.");
+            AssertPlanar(staging, stationPosition + Quaternion.AngleAxis(-90f, Vector3.up) * -bearing * standOff,
+                "The first candidate inside the map: -90°.");
+            AssertInsideMap(staging, HALF_SIZE);
+        }
+
+        [Test]
+        public void LeadStaging_IsClampedInsideTheMap()
+        {
+            const float HALF_SIZE = 3000f;
+            Scene scene = CreateScene(TestPlayers.CreateTeamGame(), TestPlayers.Enemy, mapHalfSize: HALF_SIZE);
+            Vector3 stationPosition = new Vector3(1500f, 0f, 1500f);
+            StubEntity station = AddArmedStation(scene, stationPosition);
+            // The lead approaches from the north edge: its own bearing points outside the map.
+            Vector3 fleet = new Vector3(1500f, 0f, 2800f);
+            Assert.That(scene.Stage(station, fleet, 0f), Is.Null, "Alone: no team assault, no staging.");
+            scene.Picture.Cooperation.JoinAssault(TestPlayers.SecondEnemy, station.Id, stationPosition,
+                Vector3.left * 2000f, null, 0f, out _);
+
+            Vector3? staging = scene.Stage(station, fleet, 1f);
+
+            Assert.That(staging.HasValue, Is.True, "The lead holds at its staging point.");
+            AssertInsideMap(staging.Value, HALF_SIZE);
+            Assert.That(staging.Value.x, Is.EqualTo(stationPosition.x).Within(0.5f), "On the lead's own bearing.");
+            Assert.That(staging.Value.z, Is.GreaterThan(stationPosition.z));
+        }
+
+        /// <summary>A hostile station with 1000 weapon reach: stand-off 1400 (reach + the 400 stage margin).</summary>
+        private static StubEntity AddArmedStation(Scene scene, Vector3 position)
+        {
+            StubEntity station = scene.AddStation(50, TestPlayers.Human, position, 5000f);
+            station.HasCombat = true;
+            station.WeaponRange = 1000f;
+            return station;
+        }
+
+        private static void AssertInsideMap(Vector3 point, float halfSize)
+        {
+            float limit = halfSize - EnemyTeamAssaultStaging.MAP_EDGE_MARGIN + 0.5f;
+            Assert.That(Mathf.Abs(point.x), Is.LessThanOrEqualTo(limit), "Inside the map margin (x).");
+            Assert.That(Mathf.Abs(point.z), Is.LessThanOrEqualTo(limit), "Inside the map margin (z).");
+        }
+
         // Step 5: an intercept is dropped while the group loses the fight it stands in; ally defense never is.
         [Test]
         public void LostFight_DefersOnlyAnInterceptAndNeverAllyDefense()
@@ -387,7 +453,8 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(actual.z, Is.EqualTo(expected.z).Within(0.5f), message);
         }
 
-        private Scene CreateScene(PlayerRoster roster, PlayerId owner, Vector3? centerZone = null)
+        private Scene CreateScene(PlayerRoster roster, PlayerId owner, Vector3? centerZone = null,
+            float mapHalfSize = TestMap.WIDE_HALF_SIZE)
         {
             var catalog = new UnitCombatProfileCatalog(null, null, null, null);
             var damage = new float[ForceComposition.ClassSlots];
@@ -406,7 +473,7 @@ namespace EmpireAtWar.Tests.Editor
                     new ReinforcementZoneModel(roster, PlayerId.None, 10f, 1f, true), isMain: true));
             }
 
-            return new Scene(roster, owner, catalog, zones, _views, _clock) { Profile = profile };
+            return new Scene(roster, owner, catalog, zones, new TestMap(mapHalfSize), _views, _clock) { Profile = profile };
         }
 
         private readonly struct ArmadaSetup
@@ -437,7 +504,7 @@ namespace EmpireAtWar.Tests.Editor
             private readonly BattleClock _clock;
 
             public Scene(PlayerRoster roster, PlayerId owner, UnitCombatProfileCatalog catalog, ZoneSource zones,
-                List<GameObject> views, BattleClock clock)
+                TestMap map, List<GameObject> views, BattleClock clock)
             {
                 Roster = roster;
                 Owner = roster.Get(owner);
@@ -449,7 +516,7 @@ namespace EmpireAtWar.Tests.Editor
                 Builder = new EnemyStrategicContextBuilder(null, null, Array.Empty<IEnemyCaptureObjectiveSource>(),
                     Locator, null, roster, new ForceCompositionBuilder(Locator, catalog, World), Intel, Vision,
                     Owner, null, null, zones, null, new EnemyStationPressureTracker(), null,
-                    World, pictures, new EnemyFactionModel(null, null), new PlayerRegistry());
+                    World, pictures, new EnemyFactionModel(null, null), new PlayerRegistry(), map);
                 Picture = pictures.GetOrCreate(Owner);
             }
 
@@ -472,11 +539,22 @@ namespace EmpireAtWar.Tests.Editor
             /// <summary>Runs the team assault for an AI force at <paramref name="fleet"/> and returns its staging point.</summary>
             public Vector3 StageFlank(StubEntity station, Vector3 fleet, float now)
             {
+                Vector3? staging = Stage(station, fleet, now);
+                Assert.That(staging.HasValue, Is.True, "The flank holds at a staging point.");
+                return staging.Value;
+            }
+
+            /// <summary>The team assault's staging point for an AI force at <paramref name="fleet"/>; null without one.</summary>
+            public Vector3? Stage(StubEntity station, Vector3 fleet, float now) =>
+                RunTeamAssault(station, fleet, now).AssaultStaging;
+
+            /// <summary>Runs the team assault for an AI force at <paramref name="fleet"/>; returns its context.</summary>
+            public EnemyStrategicContext RunTeamAssault(StubEntity station, Vector3 fleet, float now)
+            {
                 var ships = new IShipEntity[] { new StubShip(1, Owner.Id, fleet) };
                 var context = new EnemyStrategicContext(ships, null, station, null, default, default, null, null);
                 Builder.TeamAssault.Update(context, now);
-                Assert.That(context.AssaultStaging.HasValue, Is.True, "The flank holds at a staging point.");
-                return context.AssaultStaging.Value;
+                return context;
             }
 
             /// <summary>Own station at <paramref name="station"/>, two hostile ships 600 in front of it, a strong own group beside them.</summary>

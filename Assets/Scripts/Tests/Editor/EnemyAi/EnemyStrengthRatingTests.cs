@@ -723,7 +723,7 @@ namespace EmpireAtWar.Tests.Editor
                     Locator, null, roster, new ForceCompositionBuilder(Locator, catalog, World), Intel, Vision,
                     roster.Get(TestPlayers.Enemy), null, null, zones, null, new EnemyStationPressureTracker(), null,
                     World, new TeamAiPictureRegistry(Intel, roster, zones, catalog, World), new EnemyFactionModel(null, null),
-                    new PlayerRegistry());
+                    new PlayerRegistry(), new TestMap());
             }
 
             public StubEntity AddShip(long id, PlayerId owner, Vector3 position, float hull, bool report = true)

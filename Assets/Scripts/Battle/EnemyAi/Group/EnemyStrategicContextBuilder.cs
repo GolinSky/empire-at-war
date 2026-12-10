@@ -94,6 +94,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly IHazardService _hazards;
         private readonly IReinforcementZoneSource _zones;
         private readonly IShipNavigationService _navigation;
+        private readonly IMapModelObserver _map;
         // W47: per-player zone memory and the hold/plan inputs of the pool zones; shared by every group builder.
         private readonly EnemyZoneCaution _zoneCaution;
         private readonly EnemyZoneHoldAssessor _zoneHold;
@@ -181,9 +182,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyStationPressureTracker stationPressure,
             EnemyRecoveryAnchor recovery,
             AiWorldSnapshot worldSnapshot,
-            TeamAiPictureRegistry teamPictures, IEnemyEconomyObserver faction, IPlayerRegistry playerRegistry)
+            TeamAiPictureRegistry teamPictures, IEnemyEconomyObserver faction, IPlayerRegistry playerRegistry,
+            IMapModelObserver map)
         {
             _playerRegistry = playerRegistry;
+            _map = map;
             _vision = vision;
             _hazards = hazards;
             _intel = intelRegistry.Get(owner.Team);
@@ -239,6 +242,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _hazards = source._hazards;
             _zones = source._zones;
             _navigation = source._navigation;
+            _map = source._map;
             _owner = source._owner;
             _faction = source._faction;
             _productionAccess = source._productionAccess;
@@ -289,7 +293,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             var humanAllies = new TeamHumanAllies();
             _humanAllyWatch = new EnemyHumanAllyWatch(_owner, _playerRoster, _worldSnapshot, _teamPicture, _forceBuilder,
                 _intel, _nearby, _targets, humanAllies);
-            _teamAssault = new EnemyTeamAssaultStaging(_owner, _teamPicture, _zones, humanAllies);
+            _teamAssault = new EnemyTeamAssaultStaging(_owner, _teamPicture, _zones, humanAllies, _map);
             _baseThreat = new EnemyBaseThreatBuilder(_owner, _playerRoster, _intel, _entityLocator, _vision,
                 _worldSnapshot, _stationPressure, _forceBuilder);
             _homeFinder = new EnemyHomeFinder(_owner, _productionAccess, _worldSnapshot, _stationPressure,

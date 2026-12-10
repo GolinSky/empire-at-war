@@ -222,7 +222,7 @@ namespace EmpireAtWar.Tests.Editor
                     new ForceCompositionBuilder(_entities, catalog, _world), _intel, vision, _owner, production,
                     new TestHazards(), zones, navigation, pressure, recovery, _world,
                     new TeamAiPictureRegistry(_intel, roster, zones, catalog, _world), new EnemyFactionModel(null, null),
-                    new PlayerRegistry());
+                    new PlayerRegistry(), new TestMap());
                 var orders = new CountingOrders();
                 Group = new EnemyShipTaskGroup(1, _builder, new EnemyStrategicDecisionModel(),
                     new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance),

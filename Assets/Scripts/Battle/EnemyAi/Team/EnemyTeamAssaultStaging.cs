@@ -2,6 +2,7 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Map;
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Players;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using UnityEngine;
@@ -18,19 +19,26 @@ namespace EmpireAtWar.Battle.EnemyAi
         private const float ASSAULT_STAGE_MARGIN = 400f;
         /// <summary>Turns from the point opposite the lead a flank tries, in order (<see cref="GetFlankStaging"/>).</summary>
         private static readonly float[] FLANK_STAGING_ANGLES = { 0f, 90f, -90f, 135f, -135f };
+        /// <summary>
+        /// G3: a staging point keeps this far inside the map edge, so the fleet body (<see cref="FleetCohesion.RADIUS"/>)
+        /// fits. Battle 20261210_134157: a flank staging point lay 160+ outside the map.
+        /// </summary>
+        internal const float MAP_EDGE_MARGIN = FleetCohesion.RADIUS;
 
         private readonly PlayerSlot _owner;
         private readonly TeamAiPicture _teamPicture;
         private readonly IReinforcementZoneSource _zones;
         private readonly TeamHumanAllies _humanAllies;
+        private readonly IMapModelObserver _map;
 
         public EnemyTeamAssaultStaging(PlayerSlot owner, TeamAiPicture teamPicture, IReinforcementZoneSource zones,
-            TeamHumanAllies humanAllies)
+            TeamHumanAllies humanAllies, IMapModelObserver map)
         {
             _owner = owner;
             _teamPicture = teamPicture;
             _zones = zones;
             _humanAllies = humanAllies;
+            _map = map;
         }
 
         /// <summary>
@@ -63,7 +71,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             float standOff = (station.TryGetFacade(out IStationHullFacade hull) ? hull.GetHullRadius(stationPosition) : 0f) +
                 GetWeaponRange(station) + ASSAULT_STAGE_MARGIN;
             Vector3 staging = role == TeamAssaultRole.Lead
-                ? stationPosition + bearing * standOff
+                ? ClampToMap(stationPosition + bearing * standOff)
                 : GetFlankStaging(stationPosition, bearing, standOff);
             // L6: a force already inside the stand-off is in the fight; it is never pulled back out to stage.
             bool staged = EnemyZoneGeometry.PlanarDistance(approach, staging) <= FleetCohesion.RADIUS ||
@@ -88,25 +96,36 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// The flank's staging point: opposite the lead's bearing, unless that lies outward of the station (farther from
         /// the center zone than the station plus half the stand-off). Battle 20261207_125225: a station near the map edge
         /// put the flank 500 outside the map; the ally waited out the 60 s timeout and attacked alone. Then the sides
-        /// (±90°), then ±45° from the lead's bearing; else beside the lead.
+        /// (±90°), then ±45° from the lead's bearing; else beside the lead. G3 (battle 20261210_134157: a point 160+
+        /// outside the map passed the center test): every candidate must also lie <see cref="MAP_EDGE_MARGIN"/> inside
+        /// the map; the fallback beside the lead is clamped into it.
         /// </summary>
         private Vector3 GetFlankStaging(Vector3 station, Vector3 bearing, float standOff)
         {
-            if (!(EnemyZoneGeometry.GetCenterPosition(_zones.Zones) is Vector3 center))
-            {
-                return station - bearing * standOff;
-            }
-
-            float limit = EnemyZoneGeometry.PlanarDistance(station, center) + standOff * 0.5f;
+            Vector3? center = EnemyZoneGeometry.GetCenterPosition(_zones.Zones);
+            float limit = center.HasValue
+                ? EnemyZoneGeometry.PlanarDistance(station, center.Value) + standOff * 0.5f
+                : float.PositiveInfinity;
             foreach (float angle in FLANK_STAGING_ANGLES)
             {
                 Vector3 staging = station + Quaternion.AngleAxis(angle, Vector3.up) * -bearing * standOff;
-                if (EnemyZoneGeometry.PlanarDistance(staging, center) <= limit)
+                if (IsInsideMap(staging) &&
+                    (!center.HasValue || EnemyZoneGeometry.PlanarDistance(staging, center.Value) <= limit))
                 {
                     return staging;
                 }
             }
-            return station + bearing * standOff;
+            return ClampToMap(station + bearing * standOff);
         }
+
+        /// <summary>G3: <paramref name="point"/> lies at least <see cref="MAP_EDGE_MARGIN"/> inside the map edge.</summary>
+        private bool IsInsideMap(Vector3 point)
+        {
+            Vector3 clamped = ClampToMap(point);
+            return Mathf.Approximately(clamped.x, point.x) && Mathf.Approximately(clamped.z, point.z);
+        }
+
+        private Vector3 ClampToMap(Vector3 point) =>
+            ShipAvoidancePlanner.ClampToMap(point, _map.SizeRange, MAP_EDGE_MARGIN);
     }
 }

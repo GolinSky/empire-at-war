@@ -5505,7 +5505,7 @@ namespace EmpireAtWar.Tests.Editor
             return new EnemyStrategicContextBuilder(ships, reinforcementZones, captureSources, entities, game, roster,
                 new ForceCompositionBuilder(entities, catalog, snapshot), intel, vision, owner, production, hazards, zones,
                 navigation, pressure, recovery, snapshot, new TeamAiPictureRegistry(intel, roster, zones, catalog, snapshot), new EnemyFactionModel(null, null),
-                new PlayerRegistry());
+                new PlayerRegistry(), new TestMap());
         }
 
         // Profiles the default FakeEntity ship type so Build() does not load ship assets.
