@@ -1,0 +1,22 @@
+{
+    "name": "Sandbox.ShipAvoidance",
+    "rootNamespace": "EmpireAtWar.Sandbox.ShipAvoidance",
+    "references": [
+        "Nebukam.ORCA",
+        "Nebukam.Common",
+        "Nebukam.JobAssist",
+        "Unity.Mathematics",
+        "Unity.Collections"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

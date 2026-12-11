@@ -187,6 +187,8 @@
   },
   "active": "e17a8edeb3fbb227",
   "lastOpenFiles": [
+    "TODOs/Features/Ship_Speed_Planning_SIPP.md",
+    "TODOs/Features/Ship_Avoidance_NOrca.md",
     "TODOs/Features/Ship_Height_Avoidance.md",
     "TODOs/Bugs/Ship_Overlap_At_Combat_Stops.md",
     "Review/Bugs/Ship_AO_UV2_Rebake.md",
@@ -216,8 +218,6 @@
     "TODOs/Bugs/Enemy_AI_Decision_Churn_And_Fleet_Focus.md",
     "Done/Refactoring/Injection_And_Guard_Conventions.md",
     "Done/Refactoring/Type_File_Split_And_Placement.md",
-    "TODOs/Refactoring/Clean_Architecture_Review/Q8_Todo_Review_Sweep - Lists.md",
-    "Rules/CODE_RULES.md",
     "TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W6 Prep.md.tmp.38892.117a384e8c51",
     "TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W5 Prep.md.tmp.38892.f993d00a93f9",
     "TODOs/Refactoring/Clean_Architecture_Refactor_Waves - W9 Prep - Project Organization.md.tmp.38892.b8167b4d6126",

@@ -1,6 +1,6 @@
 ---
 category: Features
-status: in-progress
+status: blocked
 created: 2026-12-11
 ---
 # Ship Avoidance While Moving (trajectory first, height last)
@@ -11,6 +11,46 @@ created: 2026-12-11
 - **Far away:** the ship bends its flight early (trajectory sampling, DWA-inspired).
 - **Close, last resort:** the ship shifts its height past what the bend could not clear.
 - A ship that stops on a taken spot stops at a free height.
+
+> **SUPERSEDED 2026-12-11** by [[TODOs/Features/Ship_Avoidance_NOrca]] (N:ORCA library, user request). Not completed: the home-made solver failed in game. This note stays as evidence (logs, baseline, trial results). K0, A0, the agent shell and the telemetry are reused; H1–H4 are cancelled.
+
+## STOPPED (user, 2026-12-11)
+
+- **The approach failed in game. Stopped by the user. No further fixes to this code.**
+- Verdict: the home-made trajectory sampling (DWA-inspired rollout + bend heading) does not work. Reinventing the wheel went wrong. Bending the steering of slow-turning ships does not dodge anything.
+- User test 1 (log `Loading_20261211_161558`): ISD II vs Chimaera head-on.
+  - Bend/clear flipped every 0.2 s (Munificent 145: 30+ flips in 10 s).
+  - The ISD II crawled ~0.3 units per 0.2 s, moved 55 units sideways in 20 s, then met the Chimaera at 53 units apart (contact 165).
+  - Ships turned in place and looped: bend → pivot → bend dropped → bend again.
+- Fix attempt `a02971ad9` (smallest bend first, rollout at route speed, no bend below pivot speed) did not help.
+- User test 2 (log `Loading_20261211_164043`):
+  - ISD II 227: 24 avoid events, 26 turn reversals. The bend side flips right/left every 0.2–0.4 s (right 45° → left 22° → right 23° → left 67° → right 90° → left 45°), the hull crawls ~1 unit per snapshot.
+  - At 158–161 s: 6 side flips in 3 s, ship nearly stationary (~3 units moved).
+  - Battle total: 279 bends, 53 blocked.
+- Root problem: a 10°/s, 5°/s² capital cannot change heading inside a 0.2 s decision loop; each new snapshot sees a different pose and picks another side. Every bend slows the hull for its turn, so it neither passes nor gets out of the way.
+- Code state: K0–A2 committed (`6e500d2a3`, `a02971ad9`), **active by default**. Off switch: cheat panel → Debug → "Ship avoidance while moving". Decide: revert, or keep it off.
+- Next: user chooses a different approach (proven library or design, not another home-made steering layer). H1–H4 cancelled with this approach.
+
+## Library Trial: N:ORCA (2026-12-11, user request)
+
+- User: ready-made solution only, free only. Checked: N:ORCA (fits: jobs + Burst, layers, height exclusion), RVO2 C# (2D only, no layers), RVO2-Unity (stale 2019), `NavMeshAgent` (needs Unity navmesh). Paid assets not checked further (user).
+- Installed in `Assets/Sandbox/ShipAvoidance/NOrca/` (source unchanged, Editor-only assemblies, 4 unused helper files left out; details in the folder `README.md`). Compiles against Collections 6.4 / Burst 1.8.29 with 0 errors.
+- Scene `Assets/Sandbox/ShipAvoidance/ShipAvoidanceSandbox.unity`: 6 scenarios, real values of Tartan, Nebulon-B, Gladiator, ISD II, Chimaera; ships fly forward only and turn at their real rate. Library = black box: position, velocity, wanted velocity in → safe velocity out.
+- Headless run (50 Hz, no Play Mode), avoidance off → on:
+
+| Scenario | Overlap ship-seconds | Time to arrive | Note |
+|---|---|---|---|
+| 2 corvettes head-on | 1.2 → 0 | 13.1 → 13.5 s | 1 turn reversal each |
+| 6 × 6 corvettes crossing | 16.4 → 0 | 17.1 → 25.8 s | 82 turn reversals, worst ship 14 → weave |
+| Group through 4 standing cruisers | 31.4 → 0 | 27.1 s → **3 cruisers never arrive** | they stop in front of gaps too narrow for them; the library does not route around |
+| ISD II vs Chimaera head-on, capitals steer | 15.7 → 0 | 61.0 → 70.3 s | 1 turn reversal each; no flip-flop |
+| ISD II vs Chimaera, capitals hold course | 15.7 → 15.7 | 61.0 s | nothing avoids |
+| 4 Gladiators across a moving ISD II | 29.0 → 0 | 51.0 → 62.9 s | 8 reversals, worst ship 3 |
+| Corvettes above an ISD II (other height) | 0 → 0 | 41.0 s | ignored, as wanted |
+
+- Limits found: no per-ship priority (every pair shares 50/50); no route around a blocked line (needs the route planner); `job-assist` has no license text; last library commit 2024-07-30.
+- Not verified: the battle route follower instead of the sandbox motion model; a 0.2 s decision interval; visuals in Play Mode (user check).
+- 2026-12-11: user asked for the battle plan → [[TODOs/Features/Ship_Avoidance_NOrca]].
 
 ## Status
 
@@ -31,6 +71,7 @@ created: 2026-12-11
   - Telemetry: `_avoidance.csv` one row per snapshot (`flying,standing,flyingInContact,standingInContact,bends,blocked,saturated`); `avoid:bend side= yaw=` / `avoid:clear` movement rows in `_ai_orders.csv`.
   - Dev toggle: cheat panel → Debug → "Ship avoidance while moving" (`ShipNavigationService.IsAvoidanceEnabled`).
 - **A2** map obstacles: non-ship `ObstacleContact`s copied per snapshot; a bend that enters one on the hull's layer is disqualified, the route steering never.
+- User test 2026-12-11 16:15 (ISD II vs Chimaera head-on, log `Loading_20261211_161558`): bend/clear flip-flop every 0.2 s, ships spinning in place, no real dodge. Fixed same day (`a02971ad9`): bends tried smallest first (`BEND_SAMPLES` 4 shares of the largest), rollout starts at route speed, no bend below `PIVOT_SPEED`. Needs a user retest.
 - Finding for A3: a hull already deep in an overlap leaves it soonest on its route — a 90° bend slows it (pursuit turn speed limit). Bends mostly act **before** contact. Expect gains on crossing / head-on / overtaking pairs, little on pairs already stacked.
 - Tests (all run 2026-12-11): `ShipAvoidanceJobTests` 17/17 (head-on, crossing, overtaking, standing in the way, overlap keeps route, one yields, side kept, default right, destination not avoided, other layer, hyperspace, paused order, free route, obstacle one side, both sides blocked, rollout parity), `ShipPursuitFollowerTests` 14/14 (+4 bend), `ShipRotationKinematicsTests` 15/15, category `Navigation` 493/493, `Composition` 52/52, `CheatServiceTests` 6/6, `CheatPresenterTests` 6/6, `DependencyDirectionTests` 4/4, `test_ship_overlap.py` 8/8.
 - `Ships` 717/719: 2 failures in `ForwardMainBatteryTests.SavedSeparatistForwardMountsConvergeAheadOfHull` (Providence 33 vs 17, Invincible 54 vs 26) — pin mount counts on prefabs changed by balance commits `b07569d6f` / `54c2c9f25`; not this work.
@@ -269,7 +310,7 @@ created: 2026-12-11
 - [x] K0 kinematics scalar core (guard fixtures green).
 - [x] A0 baseline: script + test, live Y. Seeds and gates are run procedure for A3.
 - [x] A1 far layer + A2 map obstacles (uncommitted).
-- [ ] Commit K0–A2 apart from the uncommitted S0 / S1-revert edits in `ShipMoveComponent.cs` and `ShipNavigationService.cs`.
+- [x] Committed `6e500d2a3` (2026-12-11), together with the S1 revert (same files).
 - [ ] A3 battle, go / no-go, weave gate.
 - [ ] H1 live height. H2 height band. H3 height shift. H4 stop at a free height.
 - [ ] Tests; second battle measurement.
