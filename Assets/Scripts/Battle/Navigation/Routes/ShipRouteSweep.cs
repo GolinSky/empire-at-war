@@ -91,6 +91,50 @@ namespace EmpireAtWar.Battle.Navigation
             float speed) =>
             FirstHit(route, new[] { blocker }, halfLength, halfWidth, speed, out _, out _, out _);
 
+        /// <summary>
+        /// T6: every standing hull in <paramref name="boxes"/> the padded own hull touches on the rest of
+        /// <paramref name="route"/> (from <paramref name="fromDistance"/>), as indices into <paramref name="boxes"/>.
+        /// Hulls it touches now or where the route ends are left out, as in <see cref="FirstHit"/>.
+        /// </summary>
+        public static void CollectHits(ShipRoute route, float fromDistance, IReadOnlyList<ShipHullBox> boxes,
+            float halfLength, float halfWidth, List<int> hits)
+        {
+            hits.Clear();
+            if (boxes.Count == 0 || fromDistance >= route.Length) return;
+            float step = Mathf.Max(halfLength, MIN_STEP);
+            ShipHullBox now = Pose(route, fromDistance, halfLength, halfWidth, out _);
+            ShipHullBox end = Pose(route, route.Length, halfLength, halfWidth, out _);
+            float reach = now.BoundingRadius + 0.5f * step;
+            Bounds(route.Samples, out Vector2 min, out Vector2 max);
+            var near = new List<int>();
+            for (int i = 0; i < boxes.Count; i++)
+            {
+                ShipHullBox box = boxes[i];
+                float r = reach + box.BoundingRadius;
+                if (box.Center.x + r < min.x || box.Center.x - r > max.x || box.Center.y + r < min.y ||
+                    box.Center.y - r > max.y || ShipHullBox.Overlaps(now, box) || ShipHullBox.Overlaps(end, box))
+                    continue;
+                near.Add(i);
+            }
+            int count = Mathf.CeilToInt((route.Length - fromDistance) / step);
+            int piece = 0;
+            for (int k = 0; k <= count && near.Count > 0; k++)
+            {
+                float at = Mathf.Min(fromDistance + k * step, route.Length);
+                Vector3 point = route.EvaluateDistance(at, ref piece, out Vector3 tangent, out _);
+                var center = new Vector2(point.x, point.z);
+                ShipHullBox hull = At(center, Direction(tangent), halfLength + 0.5f * step, halfWidth);
+                for (int n = near.Count - 1; n >= 0; n--)
+                {
+                    ShipHullBox box = boxes[near[n]];
+                    float touch = reach + box.BoundingRadius;
+                    if ((box.Center - center).sqrMagnitude > touch * touch || !ShipHullBox.Overlaps(hull, box)) continue;
+                    hits.Add(near[n]);
+                    near.RemoveAt(n);
+                }
+            }
+        }
+
         // The blockers whose whole future reach (bounds) comes within <reach> of the route's bounds.
         private static List<int> Near(ShipRoute route, IReadOnlyList<ShipRouteBlocker> blockers, float reach)
         {

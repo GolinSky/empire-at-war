@@ -202,7 +202,7 @@ namespace EmpireAtWar.Battle.Navigation
             _hazards = hazards;
             _session = session;
             _clock = clock;
-            _avoidance = new ShipAvoidanceCoordinator(mapObstacleContactProvider);
+            _avoidance = new ShipAvoidanceCoordinator();
         }
 
         public ShipNavigationPlan Plan(

@@ -11,7 +11,7 @@ namespace EmpireAtWar.Battle.Navigation
         Delayed,
         /// <summary>No plan found: it holds (brakes to a stop) and others plan around it.</summary>
         Holding,
-        /// <summary>Took a side lane around traffic this tick (P4).</summary>
-        SideLane
+        /// <summary>Asked to rebuild its route this tick: a hull parked, or a slot landed, on it (T6).</summary>
+        Rerouted
     }
 }

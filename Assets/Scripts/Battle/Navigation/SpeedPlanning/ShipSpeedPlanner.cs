@@ -51,27 +51,13 @@ namespace EmpireAtWar.Battle.Navigation
         public int LastExpansions { get; private set; }
         /// <summary>The last plan had another hull somewhere on its route in its window (debug cheat, telemetry).</summary>
         public bool LastSawTraffic { get; private set; }
-        /// <summary>Route distances where the first run of segments with traffic starts and ends (side lanes).</summary>
-        public float LastTrafficStart { get; private set; }
-        public float LastTrafficEnd { get; private set; }
-
-        private void FindBlockedStretch(float startDistance, float segmentLength)
+        private bool HasTraffic()
         {
-            int first = -1;
-            int last = -1;
             for (int j = 0; j < _segmentCount; j++)
             {
-                if (_blocked[j].Count == 0)
-                {
-                    if (first >= 0) break;
-                    continue;
-                }
-                if (first < 0) first = j;
-                last = j;
+                if (_blocked[j].Count > 0) return true;
             }
-            LastSawTraffic = first >= 0;
-            LastTrafficStart = startDistance + Mathf.Max(first, 0) * segmentLength;
-            LastTrafficEnd = startDistance + (last + 1) * segmentLength;
+            return false;
         }
 
         /// <summary>
@@ -85,16 +71,7 @@ namespace EmpireAtWar.Battle.Navigation
             // cascaded). Without it only when nothing else works.
             ShipSpeedProfile profile = PlanWithMargin(request, request.Margin);
             if (profile != null || request.Margin <= 0f) return profile;
-            bool sawTraffic = LastSawTraffic;
-            float trafficStart = LastTrafficStart;
-            float trafficEnd = LastTrafficEnd;
-            profile = PlanWithMargin(request, 0f);
-            if (profile != null) return profile;
-            // Side lanes go around what blocked the padded plan.
-            LastSawTraffic = sawTraffic;
-            LastTrafficStart = trafficStart;
-            LastTrafficEnd = trafficEnd;
-            return null;
+            return PlanWithMargin(request, 0f);
         }
 
         private ShipSpeedProfile PlanWithMargin(in ShipSpeedRequest request, float margin)
@@ -122,7 +99,7 @@ namespace EmpireAtWar.Battle.Navigation
             // Blocks covering now on the start segment cannot be planned around (the hull is already there).
             DropBlocksAt(0, 0);
             DropBlocksAt(WaitList(0), 0);
-            FindBlockedStretch(request.StartDistance, segmentLength);
+            LastSawTraffic = HasTraffic();
             BuildPrimitives();
 
             // First from the level at or above the real speed: planning from the level below made the follower brake to

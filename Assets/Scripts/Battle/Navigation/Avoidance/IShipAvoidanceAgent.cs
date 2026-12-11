@@ -25,9 +25,9 @@ namespace EmpireAtWar.Battle.Navigation
         void SetSpeedPlan(int revision, ShipSpeedProfile profile);
 
         /// <summary>
-        /// Side lane (P4): flies <paramref name="lane"/> instead of the current route, same order and destination.
-        /// Returns the new revision; -1 when refused (older revision, braking, pivoting).
+        /// T6: rebuilds the route to the same destination (same order), now round what parked on it. Ignored when
+        /// <paramref name="revision"/> is not the current route's.
         /// </summary>
-        int FlySideLane(int revision, ShipRoute lane);
+        void Reroute(int revision);
     }
 }

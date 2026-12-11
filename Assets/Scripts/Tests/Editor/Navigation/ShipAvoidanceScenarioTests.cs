@@ -171,7 +171,7 @@ namespace EmpireAtWar.Tests.Movement
             DisposeShips();
             build();
             var trace = new TraceView();
-            var coordinator = new ShipAvoidanceCoordinator(new NoMapObstacles())
+            var coordinator = new ShipAvoidanceCoordinator()
             {
                 IsEnabled = avoidance,
                 DebugView = avoidance ? trace : null
@@ -187,7 +187,7 @@ namespace EmpireAtWar.Tests.Movement
                     bool eventful = false;
                     foreach (ShipAvoidanceDebugShip ship in trace.Ships)
                         eventful |= ship.State == ShipAvoidanceDebugState.Holding ||
-                            ship.State == ShipAvoidanceDebugState.SideLane;
+                            ship.State == ShipAvoidanceDebugState.Rerouted;
                     if (avoidance && (Mathf.Repeat(time, 5f) < FRAME || eventful && Mathf.Repeat(time, 0.2f) < FRAME))
                     {
                         var line = new System.Text.StringBuilder($"TRACE t={time:F0}");
@@ -271,11 +271,6 @@ namespace EmpireAtWar.Tests.Movement
             ShipData data = AssetDatabase.LoadAssetAtPath<ShipData>(path);
             Assert.That(data, Is.Not.Null, path);
             return data;
-        }
-
-        private sealed class NoMapObstacles : IMapObstacleContactProvider
-        {
-            public void CopyContacts(List<ObstacleContact> destination) => destination.Clear();
         }
 
         private sealed class TraceView : IShipAvoidanceDebugView
@@ -399,16 +394,12 @@ namespace EmpireAtWar.Tests.Movement
 
             // Trace: why a ship does not plan (pivoting, braking, no route).
             public string Flags => (_motion.IsTurningToRoute ? " pivot" : "") + (_motion.IsBraking ? " brake" : "") +
-                (_motion.HasRoute ? "" : " noRoute") + (Lanes > 0 ? $" lanes={Lanes}" : "");
+                (_motion.HasRoute ? "" : " noRoute") + (Reroutes > 0 ? $" reroutes={Reroutes}" : "");
 
-            public int FlySideLane(int revision, ShipRoute lane)
-            {
-                int laneRevision = _motion.FlyLane(revision, lane);
-                if (laneRevision >= 0) Lanes++;
-                return laneRevision;
-            }
+            // Straight scripted routes without a navigation service: a rebuild request is only counted (T6).
+            public void Reroute(int revision) => Reroutes++;
 
-            public int Lanes { get; private set; }
+            public int Reroutes { get; private set; }
 
             public void Step(float deltaTime)
             {

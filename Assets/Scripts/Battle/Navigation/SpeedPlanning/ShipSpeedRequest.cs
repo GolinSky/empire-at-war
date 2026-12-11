@@ -47,8 +47,5 @@ namespace EmpireAtWar.Battle.Navigation
             WindowSeconds = windowSeconds;
         }
 
-        public ShipSpeedRequest WithRoute(ShipRoute route, float startDistance) =>
-            new ShipSpeedRequest(Owner, HullNow, route, startDistance, StartSpeed, RouteSpeed, Acceleration, HalfLength,
-                HalfWidth, Span, WindowSeconds, IgnoreHeld, Margin, Order);
     }
 }

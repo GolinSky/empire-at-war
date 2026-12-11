@@ -166,7 +166,12 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         public void SetSpeedPlan(int revision, ShipSpeedProfile profile) => _motion.SetSpeedPlan(revision, profile);
 
-        public int FlySideLane(int revision, ShipRoute lane) => _motion.FlyLane(revision, lane);
+        // T6 (plan Ship_Speed_Planning_SIPP): the same destination planned again, round what parked on the route since.
+        public void Reroute(int revision)
+        {
+            if (revision != _motion.AvoidanceRevision || !_motion.HasRoute || _modifiers.IsAnchored) return;
+            QueuePlan(Model.Destination.ToUnity(), preserveCourse: true);
+        }
 
         public float HullHalfLength => Model.HullHalfLength;
         public float HullHalfWidth => Model.HullHalfWidth;
