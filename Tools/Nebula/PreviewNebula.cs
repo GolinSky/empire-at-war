@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 
 public static class PreviewNebula
 {
-    public static void Run(string label = "preview")
+    public static void Run(string label = "preview", int firstVariant = 0)
     {
         const string OUTPUT = "output/NebulaRebuild/";
         Directory.CreateDirectory(OUTPUT);
@@ -22,6 +22,7 @@ public static class PreviewNebula
             var cameraRoot = Clone(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/View/Camera/Main Camera.prefab"),null,scene);
             var camera = cameraRoot.GetComponent<Camera>();
             camera.scene = scene;
+            camera.overrideSceneCullingMask = EditorSceneManager.GetSceneCullingMask(scene);
             camera.enabled = false;
             camera.transform.position = new Vector3(0,500,-1600);
             camera.clearFlags = CameraClearFlags.SolidColor;
@@ -41,7 +42,11 @@ public static class PreviewNebula
             light.type = LightType.Directional;
             light.intensity = 1.5f;
             light.transform.rotation = Quaternion.Euler(30,-30,0);
-            var background = Clone(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Vfx/Nebula/SkirmishVfx.prefab"),null,scene);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Vfx/Nebula/SkirmishVfx.prefab");
+            var selector = prefab.GetComponentInChildren<EmpireAtWar.Battle.Map.MatchNebula>(true);
+            using var serialized = new SerializedObject(selector);
+            var variants = serialized.FindProperty("variants");
+            var background = Clone(prefab, null, scene);
             var renderer = background.GetComponentsInChildren<MeshRenderer>().Single(r => r.name == "Nebula Volume");
             foreach (var stars in background.GetComponentsInChildren<ParticleSystem>())
             {
@@ -52,9 +57,11 @@ public static class PreviewNebula
             var planet = Clone(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/View/Planets/CoruscantPlanet.prefab"),null,scene);
             planet.transform.localPosition *= 6;
             planet.transform.localScale *= 6;
-            foreach (string variant in new[] { "AzureRift", "VioletPillars", "EmberWings", "JadeHalo", "RoseHourglass", "FrostStreams" })
+            for (int i = firstVariant; i < variants.arraySize; i++)
             {
-                renderer.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Materials/Vfx/Nebula/" + variant + ".mat");
+                var material = (Material)variants.GetArrayElementAtIndex(i).objectReferenceValue;
+                string variant = material.name;
+                renderer.sharedMaterial = material;
                 foreach (string framing in new[] { "background", "planet", "pan" })
                 {
                     planet.SetActive(framing != "background");

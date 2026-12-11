@@ -53,6 +53,16 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 1cb6c89593e84b245ab588177ee8043f, type: 2}
   - {fileID: 2100000, guid: fd31a3d6d0204a146844e5d014a15bcc, type: 2}
   - {fileID: 2100000, guid: 6a9d89deeeadca643a2f6963b7394431, type: 2}
+  - {fileID: 2100000, guid: 5a002902cbe42004fa594ffa1262d056, type: 2}
+  - {fileID: 2100000, guid: 0742e7b4c306da94ab54a5305caa16b1, type: 2}
+  - {fileID: 2100000, guid: 4f152c723dea84f4197241ce6ad4938f, type: 2}
+  - {fileID: 2100000, guid: edac1b8cb1c637a45a2ecae2e2983208, type: 2}
+  - {fileID: 2100000, guid: 90a482f0f7f80f742b5d70adb4e603fb, type: 2}
+  - {fileID: 2100000, guid: 20d07aff833eb504fb8093b5ba11e3af, type: 2}
+  - {fileID: 2100000, guid: bd3b9151a0f37634ca4cbc8ec4a390b4, type: 2}
+  - {fileID: 2100000, guid: d62adb1113e75b24987d232e6be3b0a7, type: 2}
+  - {fileID: 2100000, guid: 6af98c9fd03047549bb2c201a1d7b603, type: 2}
+  - {fileID: 2100000, guid: dc99514ce2f6be54d83b49fa4e4f82cf, type: 2}
   impostorShader: {fileID: 4800000, guid: acf93349876c1cd4daf2b7d681af7227, type: 3}
 --- !u!1 &8915766256092184136
 GameObject:

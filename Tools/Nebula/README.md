@@ -1,10 +1,10 @@
 # Match nebula
 
 - `SkirmishVfx.prefab` contains a single raymarched volume and a baked full-sky star mesh.
-- `MatchNebula.Awake` chooses one of six compositions once per match (Azure Rift, Violet Pillars, Ember Wings, Jade Halo, Rose Hourglass, Frost Streams); the previous selection is excluded within the session.
+- `MatchNebula.Awake` chooses one of the 16 compositions assigned to the cloud prefab once per match. The previous selection is excluded within the session.
 - Selection uses its own random stream. Re-enabling the object does not change the composition.
-- Six distinct baked 3D fields (`_Variant` 0–5 in the bake compute shader) contain cool emission, warm emission, absorbing dust, and diffuse extinction.
-- Fields: 512 × 320 × 48, RGBA32, 30 MiB in memory / ~60 MB on disk each; CPU readability disabled. Baking runs in the Editor, never during a match.
+- Each baked field contains cool emission, warm emission, and absorbing dust. The fourth channel stores diffuse extinction for `Bake` and backlight for `BakeReference`.
+- Original fields use 512 × 320 × 48 (30 MiB each). The ten newer fields use 320 × 200 × 32 (7.8 MiB each). Both use RGBA32 with CPU readability disabled. Baking runs in the Editor.
 - Rendering: 128 samples, premultiplied emission/transmittance, opaque depth clipping; queue 2560 follows stars at 2550 and precedes planet clouds/atmosphere.
 - Stars: one baked mesh (`Art/Models/Vfx/StarSphere.asset`, 30,000 fine + 300 bright) on a full sphere centered on the camera by `NebulaStars.shader`; one draw, no per-frame CPU. Rebuild: menu `Empire At War/Rendering/Rebuild Star Sphere` (`StarSphereMeshBuilder`).
 - Internal drift moves fine turbulence slowly; the composition stays fixed in world space for camera parallax.
@@ -15,14 +15,15 @@ Run from the repository root with Unity open:
 
 ```powershell
 unity command script run --file Tools/Nebula/BuildNebula.cs --entry BuildNebula.Run --timeout 150 --json
+unity command script run --file Tools/Nebula/BuildNebula.cs --entry BuildNebula.BuildReferenceVariants --timeout 120 --json
 unity command script run --file Tools/Nebula/PreviewNebula.cs --entry PreviewNebula.Run --args '["final"]' --json
 ```
 
-- Builder preserves prefab root identities and existing material/texture GUIDs; it saves all generated assets.
+- `BuildReferenceVariants` bakes the ten additions and keeps the original six fields intact. `Run` rebuilds all fields and the star mesh. Both preserve existing asset GUIDs and the configured volume renderer and impostor references.
 - Shape authoring: `Assets/Art/Shaders/Vfx/NebulaFilamentBake.compute`.
-- Palette/emission/extinction: `Assets/Art/Materials/Vfx/Nebula/{AzureRift,VioletPillars,EmberWings,JadeHalo,RoseHourglass,FrostStreams}.mat`.
+- Palette, emission, and extinction live in `BuildNebula.cs` and the generated materials in `Assets/Art/Materials/Vfx/Nebula/`.
 - Builder restores its authored material values; update those values in `BuildNebula.cs` when changing the default art direction.
-- Previews use the gameplay camera and Coruscant post-processing in an isolated preview scene. Output: `output/NebulaRebuild/`.
+- Previews read the current prefab rotation and use the gameplay camera and Coruscant post-processing. Output is `output/NebulaRebuild/`. Pass `'["preview",6]'` to preview only the ten newer fields.
 
 ## Variants added — 2026-11-25
 

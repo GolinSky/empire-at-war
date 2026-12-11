@@ -23,7 +23,9 @@ namespace EmpireAtWar.Tests.Editor
             var seen = new HashSet<int>();
             int previous = -1;
             var randomState = Random.state;
-            for (int i = 0; i < 60; i++)
+            const int MIN_MATCHES = 60;
+            int maxMatches = Mathf.Max(MIN_MATCHES, variantCount * 32);
+            for (int i = 0; i < maxMatches; i++)
             {
                 var instance = Object.Instantiate(source);
                 try
@@ -37,6 +39,7 @@ namespace EmpireAtWar.Tests.Editor
                     Assert.That(instance.GetComponentInChildren<MeshRenderer>().sharedMaterial,Is.Not.Null);
                 }
                 finally { Object.DestroyImmediate(instance); }
+                if (i + 1 >= MIN_MATCHES && seen.Count == variantCount) break;
             }
             Assert.That(seen.Count,Is.EqualTo(variantCount));
             Assert.That(Random.state,Is.EqualTo(randomState));
