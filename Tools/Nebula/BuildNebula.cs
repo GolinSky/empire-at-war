@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -16,7 +15,9 @@ public static class BuildNebula
     private const int DEPTH = 48;
     private const int ORIGINAL_VARIANT_COUNT = 6;
     private const string IMAGE_FIELD_PROPERTY = "_ImageField";
-    private const string REFERENCE_FOLDER = "Tools/Nebula/References/";
+    private const string PICTURE_FOLDER = "Assets/Art/Textures/Vfx/Nebula/Pictures/";
+    private const string PICTURE_PROPERTY = "_Picture";
+    private const int PICTURE_MAX_SIZE = 2048;
     private const int REFERENCE_WIDTH = 384;
     private const int REFERENCE_HEIGHT = 272;
     private const int REFERENCE_DEPTH = 24;
@@ -80,29 +81,41 @@ public static class BuildNebula
         for (int i = 0; i < looks.Length; i++)
         {
             var look = looks[i];
-            var picture = new Texture2D(2, 2, TextureFormat.RGBA32, false, true);
-            try
-            {
-                picture.LoadImage(File.ReadAllBytes(REFERENCE_FOLDER + look.Name + ".png"));
-                picture.wrapMode = TextureWrapMode.Clamp;
-                var texture = Bake(bake, ORIGINAL_VARIANT_COUNT + i, look.Name, REFERENCE_WIDTH, REFERENCE_HEIGHT, REFERENCE_DEPTH, picture);
-                materials[i] = SaveMaterial(shader, texture, look.Name, Color.white, Color.white, look.Emission, look.Extinction, true);
-            }
-            finally { UnityEngine.Object.DestroyImmediate(picture); }
+            var picture = ImportPicture(PICTURE_FOLDER + look.Name + ".png");
+            var texture = Bake(bake, ORIGINAL_VARIANT_COUNT + i, look.Name, REFERENCE_WIDTH, REFERENCE_HEIGHT, REFERENCE_DEPTH, picture);
+            materials[i] = SaveMaterial(shader, texture, look.Name, Color.white, Color.white, look.Emission, look.Extinction, picture);
         }
 
         return materials;
+    }
+
+    // Shaders read the stored sRGB values and apply their own curve, so the import stays linear.
+    private static Texture2D ImportPicture(string path)
+    {
+        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+        var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+        importer.textureType = TextureImporterType.Default;
+        importer.sRGBTexture = false;
+        importer.alphaSource = TextureImporterAlphaSource.FromInput;
+        importer.alphaIsTransparency = false;
+        importer.mipmapEnabled = true;
+        importer.wrapMode = TextureWrapMode.Clamp;
+        importer.filterMode = FilterMode.Trilinear;
+        importer.maxTextureSize = PICTURE_MAX_SIZE;
+        importer.textureCompression = TextureImporterCompression.CompressedHQ;
+        importer.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
     }
 
     private static Material BakeMaterial(ComputeShader bake, Shader shader, int variant, string name, Color cool,
         Color warm, float emission, float extinction, int width, int height, int depth)
     {
         var texture = Bake(bake, variant, name, width, height, depth, null);
-        return SaveMaterial(shader, texture, name, cool, warm, emission, extinction, false);
+        return SaveMaterial(shader, texture, name, cool, warm, emission, extinction, null);
     }
 
     private static Material SaveMaterial(Shader shader, Texture3D texture, string name, Color cool, Color warm,
-        float emission, float extinction, bool imageField)
+        float emission, float extinction, Texture2D picture)
     {
         string path = MATERIAL_FOLDER + name + ".mat";
         var material = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -116,7 +129,8 @@ public static class BuildNebula
         material.SetTexture("_DetailTex", AssetDatabase.LoadAssetAtPath<Texture3D>("Assets/Art/Textures/Particles/NebulaVolumeNoise3D.asset"));
         material.SetColor("_CoolColor", cool);
         material.SetColor("_WarmColor", warm);
-        material.SetFloat(IMAGE_FIELD_PROPERTY, imageField ? 1 : 0);
+        material.SetFloat(IMAGE_FIELD_PROPERTY, picture != null ? 1 : 0);
+        material.SetTexture(PICTURE_PROPERTY, picture);
         material.SetColor("_DustColor", new Color(0.004f, 0.005f, 0.009f));
         material.SetFloat("_Emission", emission);
         material.SetFloat("_Extinction", extinction);

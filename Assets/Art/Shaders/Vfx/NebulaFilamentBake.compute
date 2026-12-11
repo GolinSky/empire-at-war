@@ -94,21 +94,19 @@ float Shape(float3 p)
     return max(shell, wing / 0.43);
 }
 
-// Reference nebulae: the prepared picture (Tools/Nebula/References) gives colour and silhouette;
-// the bake gives it depth. Each column holds a soft slab whose integrated light equals the picture.
+// Picture nebulae: the volume shader takes colour from the full-resolution picture
+// (Art/Textures/Vfx/Nebula/Pictures). The bake stores only how that light spreads through depth:
+// each column holds a soft slab whose weights integrate to the same value everywhere.
 Texture2D<float4> _Reference;
 SamplerState sampler_linear_clamp;
 static const float IMAGE_LIGHT_SCALE = 0.25;
+static const float PICTURE_WEIGHT_RANGE = 6; // NebulaFilamentVolume.shader multiplies it back
 
 void BakeImageField(uint3 id)
 {
     float3 p = (id + 0.5) / _Resolution - 0.5;
     float3 seed = float3(17.4, 42.8, 9.3) * (_Variant + 1);
-    // Small depth-dependent shear: layers differ slightly, so the cloud parallaxes like a volume.
-    float2 shear = float2(Fbm(p * float3(5, 5, 3) + seed), Fbm(p * float3(5, 5, 3) + seed + 19)) - 0.5;
-    float4 picture = _Reference.SampleLevel(sampler_linear_clamp, p.xy + 0.5 + shear * 0.012, 0);
-    // Below 2.2 on purpose: lifts the dim slate and teal bodies the battle tonemapper would crush.
-    float3 light = pow(picture.rgb, 1.7);
+    float4 picture = _Reference.SampleLevel(sampler_linear_clamp, p.xy + 0.5, 0);
     float brightness = dot(picture.rgb, float3(0.2126, 0.7152, 0.0722));
 
     // Bright gas is thick, faint gas is a thin sheet; the sheet bends through depth.
@@ -121,11 +119,11 @@ void BakeImageField(uint3 id)
     float clumps = lerp(0.5, 1.5, Fbm(p * float3(14, 14, 5) + seed + 41));
     float column = sigma * 2.5066; // integral of the profile over depth
 
-    float3 emission = light * profile * clumps / column * IMAGE_LIGHT_SCALE;
+    float weight = profile * clumps / column * IMAGE_LIGHT_SCALE / PICTURE_WEIGHT_RANGE;
     // Dust sits on the near side of the slab (-z faces the camera).
     float dust = picture.a * profile * (1 - smoothstep(-0.2, 0.5, offset)) * clumps;
-    // sqrt keeps faint gas out of 8-bit banding; the volume shader squares it back.
-    uint4 bytes = (uint4)round(float4(sqrt(saturate(emission)), saturate(dust)) * 255);
+    // sqrt keeps thin sheets out of 8-bit banding; the volume shader squares it back.
+    uint4 bytes = (uint4)round(float4(sqrt(saturate(weight)), 0, 0, saturate(dust)) * 255);
     _Voxels[id.x + _Resolution.x * (id.y + _Resolution.y * id.z)] = bytes.x | (bytes.y << 8) | (bytes.z << 16) | (bytes.w << 24);
 }
 

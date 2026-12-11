@@ -3,17 +3,18 @@
 - `SkirmishVfx.prefab` contains a single raymarched volume and a baked full-sky star mesh.
 - `MatchNebula.Awake` chooses one of the 16 compositions assigned to the cloud prefab once per match. The previous selection is excluded within the session.
 - Selection uses its own random stream. Re-enabling the object does not change the composition.
-- Procedural fields (0–5) store cool emission, warm emission, absorbing dust and gas density. Picture fields (6–15, material `_ImageField` = 1) store sqrt(light colour) in RGB and dust in A.
-- Original fields use 512 × 320 × 48 (30 MiB each). The ten picture fields use 384 × 272 × 24 (9.6 MiB each). Both use RGBA32 with CPU readability disabled. Baking runs in the Editor.
+- Procedural fields (0–5) store cool emission, warm emission, absorbing dust and gas density. Picture fields (6–15, material `_ImageField` = 1) store sqrt(depth weight) in R and dust in A; colour comes from `_Picture`.
+- Original fields use 512 × 320 × 48 (30 MiB each). The ten picture fields use 384 × 272 × 24 (9.6 MiB each) plus a 1536 × 1084 BC7 picture. Both use RGBA32 with CPU readability disabled. Baking runs in the Editor.
 - Rendering: 128 samples, premultiplied emission/transmittance, opaque depth clipping; queue 2560 follows stars at 2550 and precedes planet clouds/atmosphere.
 - Stars: one baked mesh (`Art/Models/Vfx/StarSphere.asset`, 30,000 fine + 300 bright) on a full sphere centered on the camera by `NebulaStars.shader`; one draw, no per-frame CPU. Rebuild: menu `Empire At War/Rendering/Rebuild Star Sphere` (`StarSphereMeshBuilder`).
 - Internal drift moves fine turbulence slowly; the composition stays fixed in world space for camera parallax.
 
 ## Picture nebulae (6–15)
 
-- Source pictures: `References/Source/NN-Name.png`. `python Tools/Nebula/prepare_references.py` → `References/Name.png` (768 × 542): stars and background removed, picture fitted 5% inside the frame, ragged 16% edge fade → the volume never shows its box.
-- `BakeImage` extrudes each picture into a soft slab (σ 3.5–10% of depth, bent by noise, faded before the z faces); column light = picture colour, so shape and colour follow the reference.
-- Light uses `pow(rgb, 1.7)`, not 2.2: lifts dim bodies the battle tonemapper crushes. Brightness: `_Emission` 4.5, dust `_Extinction` 4 in `BuildNebula.BakeReferenceMaterials`.
+- Source pictures: `References/Source/NN-Name.png`. `python Tools/Nebula/prepare_references.py` → `Assets/Art/Textures/Vfx/Nebula/Pictures/Name.png` (1536 × 1084, linear import, BC7, mips): stars and background removed, picture fitted 5% inside the frame, rounded ragged fade (20% of half-size) that is exactly 0 at the picture border → no seams, no box.
+- Colour: the volume shader samples the picture at full resolution (`_Picture`, one mip level per ray). The 3D field (384 × 272 × 24) holds only depth weight (R) and dust (A), so close zoom shows no voxel blocks.
+- `BakeImage` spreads each column into a soft slab (σ 3.5–10% of depth, bent by noise, faded before the z faces); weights integrate to the same value per column, so shape and colour follow the reference.
+- Light uses `pow(rgb, 1.7)`, not 2.2: lifts dim bodies the battle tonemapper crushes. Brightness: `_Emission` 4.5, dust `_Extinction` 4 in `BuildNebula.BakeReferenceMaterials`. `PICTURE_WEIGHT_RANGE` (6) must match in the bake and volume shaders.
 - CrimsonTides uses the same picture as JadeAbyss, VerdigrisCrown the same as EmeraldDawn.
 
 ## Build and preview

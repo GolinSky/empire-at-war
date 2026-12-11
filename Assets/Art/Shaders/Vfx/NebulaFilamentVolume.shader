@@ -6,7 +6,8 @@ Shader "EmpireAtWar/Vfx/Nebula Filament Volume"
         _DetailTex ("Fine Turbulence (3D)", 3D) = "gray" {}
         [HDR] _CoolColor ("Ionized Gas", Color) = (0.12,0.45,0.8,1)
         [HDR] _WarmColor ("Dust Rims", Color) = (0.65,0.24,0.08,1)
-        [Toggle] _ImageField ("Picture Field (RGB light, A dust)", Float) = 0
+        [Toggle] _ImageField ("Picture Field (R depth weight, A dust)", Float) = 0
+        _Picture ("Picture Light (sRGB values, linear import)", 2D) = "black" {}
         _DustColor ("Dust Interior", Color) = (0.009,0.006,0.015,1)
         _Emission ("Gas Emission", Range(0,10)) = 3
         _Extinction ("Dust Extinction", Range(0,40)) = 18
@@ -34,8 +35,11 @@ Shader "EmpireAtWar/Vfx/Nebula Filament Volume"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             TEXTURE3D(_CloudField); SAMPLER(sampler_CloudField);
             TEXTURE3D(_DetailTex); SAMPLER(sampler_DetailTex);
+            TEXTURE2D(_Picture); SAMPLER(sampler_Picture);
+            // Matches PICTURE_WEIGHT_RANGE in NebulaFilamentBake.compute.
+            static const float PICTURE_WEIGHT_RANGE = 6;
             CBUFFER_START(UnityPerMaterial)
-                float4 _CoolColor, _WarmColor, _DustColor;
+                float4 _CoolColor, _WarmColor, _DustColor, _Picture_TexelSize;
                 float _Emission, _Extinction, _Samples, _Flow, _Baking, _ImageField;
             CBUFFER_END
 
@@ -86,9 +90,13 @@ Shader "EmpireAtWar/Vfx/Nebula Filament Volume"
                 float3 p = input.eyeOS + ray * (first + stride * (0.25 + jitter * 0.5));
                 float transmission = 1;
                 float3 radiance = 0;
-                // Picture fields store sqrt(light colour) in RGB and dust in A.
+                // Picture fields store sqrt(depth weight) in R and dust in A; colour comes from _Picture.
                 // Procedural fields store cool, warm, dust and gas density.
                 bool imageField = _ImageField > 0.5;
+                // One mip level for the whole ray, from the footprint where it enters: avoids shimmer when far.
+                float2 entry = input.eyeOS.xy + ray.xy * first;
+                float2 footprint = max(abs(ddx(entry)), abs(ddy(entry))) * _Picture_TexelSize.zw;
+                float pictureLod = max(0, log2(max(footprint.x, footprint.y)));
                 [loop] for (int i = 0; i < count; i++)
                 {
                     float detail = SAMPLE_TEXTURE3D_LOD(_DetailTex,sampler_DetailTex,p * 9 + _Time.y * _Flow * float3(0.2,0.13,0.07),0).r;
@@ -97,8 +105,15 @@ Shader "EmpireAtWar/Vfx/Nebula Filament Volume"
                     float erosion = saturate(detail * 3.2 - 0.7);
                     float extinction = (imageField ? field.a * _Extinction : field.b * _Extinction + field.a * 1.5) * erosion;
                     float opacity = 1 - exp(-extinction * stride);
-                    float3 emission = (imageField ? field.rgb * field.rgb
-                        : field.r * _CoolColor.rgb + field.g * _WarmColor.rgb) * _Emission * erosion;
+                    float3 light;
+                    [branch] if (imageField)
+                    {
+                        // Exponent below 2.2 on purpose: lifts the dim bodies the battle tonemapper would crush.
+                        float3 picture = SAMPLE_TEXTURE2D_LOD(_Picture, sampler_Picture, p.xy + 0.5, pictureLod).rgb;
+                        light = pow(picture, 1.7) * (field.r * field.r * PICTURE_WEIGHT_RANGE);
+                    }
+                    else light = field.r * _CoolColor.rgb + field.g * _WarmColor.rgb;
+                    float3 emission = light * _Emission * erosion;
                     radiance += transmission * (emission * stride + _DustColor.rgb * opacity);
                     transmission *= 1 - opacity;
                     if (transmission < 0.005) break;
