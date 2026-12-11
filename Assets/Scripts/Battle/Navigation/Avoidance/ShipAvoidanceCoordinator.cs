@@ -26,6 +26,11 @@ namespace EmpireAtWar.Battle.Navigation
         private const float NEARBY_WINDOWS = 2f;
         // O3: a ship searches on one planning tick in this many (every 0.6 s), at once on a new route or a stop near it.
         private const int STAGGER_SLICES = 3;
+        // O4 band bounds: a reserved hull is stretched by at most this many plan ticks of flight (half a sample of
+        // ShipReservationTable.SAMPLE_TICKS either way), and route bounds by this share of their size for the arcs
+        // between route samples.
+        private const float SAMPLE_SWEEP_TICKS = 0.5f * ShipReservationTable.SAMPLE_TICKS;
+        private const float ROUTE_BOUNDS_SLACK = 0.01f;
         private static readonly ProfilerMarker _planMarker = new ProfilerMarker("Battle.Avoidance.Plan");
         private readonly Dictionary<int, Entry> _entries = new Dictionary<int, Entry>();
         private readonly List<Entry> _order = new List<Entry>();
@@ -34,8 +39,16 @@ namespace EmpireAtWar.Battle.Navigation
         private readonly ShipRerouteWatch _reroutes = new ShipRerouteWatch();
         private readonly ShipPlanningGrid _grid = new ShipPlanningGrid();
         private readonly List<Entry> _stops = new List<Entry>();
+        private readonly ShipSpeedPlanBatch _batch = new ShipSpeedPlanBatch();
+        private readonly ShipPlanningBand _band = new ShipPlanningBand();
+        private readonly List<Member> _members = new List<Member>();
         private int _tick;
+        // The managed planner: JOB-11 fallback for non-finite input (O4 plans in Burst).
         private readonly ShipSpeedPlanner _planner;
+        // O4: the longest planning tick of any ship this tick (band bounds of sample sweeps).
+        private float _maxTickSeconds;
+        private int _holds;
+        private int _traffic;
         private float _nextPlan;
         private float _planTime;
 
@@ -91,7 +104,11 @@ namespace EmpireAtWar.Battle.Navigation
             if (DebugView != null) DrawDebug();
         }
 
-        public void Dispose() => DebugView?.Hide();
+        public void Dispose()
+        {
+            DebugView?.Hide();
+            _batch.Dispose();
+        }
 
         private void Replan()
         {
@@ -99,6 +116,7 @@ namespace EmpireAtWar.Battle.Navigation
             _order.Clear();
             _stops.Clear();
             _table.Clear();
+            _batch.Clear();
             _reroutes.Begin();
             _tick++;
             foreach (Entry entry in _entries.Values)
@@ -122,11 +140,14 @@ namespace EmpireAtWar.Battle.Navigation
             // Aging: a ship held longer than its own window plans first, longest held first; it then gets a free path
             // and the rest time around it. Ships holding for each other blocked each other for good (crossing corvettes
             // never arrived in the scenario test).
+            _maxTickSeconds = 0f;
             foreach (Entry entry in _order)
             {
                 entry.Window = Window(entry.Agent.NavigationRotationSpeed, entry.State.Acceleration,
                     entry.State.RouteSpeed);
                 entry.IsAged = entry.HeldLastTick && _planTime - entry.HoldSince >= entry.Window;
+                _maxTickSeconds = Mathf.Max(_maxTickSeconds,
+                    ShipSpeedPlanner.TickSeconds(entry.State.RouteSpeed, entry.State.Acceleration));
             }
             // O2: every placed ship's reach this tick (window distance for planning ships, the hull for standing ones).
             _grid.Clear();
@@ -138,24 +159,148 @@ namespace EmpireAtWar.Battle.Navigation
                 entry.GridIndex = _grid.Add(entry.Box.Center, reach, entry.Span);
             }
             _order.Sort(ComparePriority);
-            int holds = 0;
-            int traffic = 0;
-            foreach (Entry entry in _order)
-            {
-                // O2: no other hull can come within reach in its window: it flies free, no search.
-                bool isAlone = !_grid.HasNeighbour(entry.GridIndex);
-                // O3: a ship not due this tick keeps its last plan, reserved where that plan puts it now.
-                if (!isAlone && !IsDue(entry))
-                {
-                    KeepPlan(entry);
-                    continue;
-                }
-                PlanShip(entry, isAlone, ref holds, ref traffic);
-            }
-            Holds += holds;
-            Record(_order.Count, _entries.Count - _order.Count, traffic, holds,
+            _holds = 0;
+            _traffic = 0;
+            _band.Clear();
+            _members.Clear();
+            foreach (Entry entry in _order) Classify(entry);
+            Flush();
+            Holds += _holds;
+            Record(_order.Count, _entries.Count - _order.Count, _traffic, _holds,
                 (Stopwatch.GetTimestamp() - start) * 1000f / Stopwatch.Frequency);
         }
+
+        // O4: what the ship does this tick. A search joins the band unless a member's reservation can reach what it
+        // reads; then the band is planned first (ShipPlanningBand).
+        private void Classify(Entry entry)
+        {
+            var member = new Member(entry);
+            int group = entry.Avoidance.OrderGroup;
+            // O2: no other hull can come within reach in its window: it flies free, no search.
+            bool isAlone = !_grid.HasNeighbour(entry.GridIndex);
+            // O3: a ship not due this tick keeps its last plan, reserved where that plan puts it now.
+            if (!isAlone && !IsDue(entry))
+            {
+                member.Kind = MemberKind.Keep;
+            }
+            else if (isAlone)
+            {
+                member.Kind = MemberKind.Free;
+            }
+            else
+            {
+                ShipAvoidanceState state = entry.State;
+                float nearbyRadius = NEARBY_WINDOWS * state.RouteSpeed * entry.Window + entry.Box.BoundingRadius;
+                ReadRegion(entry, nearbyRadius, out Vector2 readMin, out Vector2 readMax);
+                if (_band.Conflicts(readMin, readMax, entry.Span, group)) Flush();
+                // O1: held last tick on this route, same ships around, same aging: the search finds no timing again.
+                member.Nearby = _table.NearbyKey(entry.Id, group, entry.Box.Center, nearbyRadius, entry.Span);
+                member.Kind = entry.HeldLastTick && entry.FailedRevision == state.Revision &&
+                    entry.FailedNearby == member.Nearby && entry.FailedAged == entry.IsAged
+                        ? MemberKind.Repeat
+                        : MemberKind.Search;
+                member.Request = new ShipSpeedRequest(entry.Id, entry.Box, state.Route, state.RouteDistance,
+                    state.Speed, state.RouteSpeed, state.Acceleration, entry.HalfLength, entry.HalfWidth, entry.Span,
+                    entry.Window, entry.IsAged, state.RouteSpeed * SNAPSHOT_INTERVAL, group);
+                if (member.Kind == MemberKind.Search && !IsFinite(member.Request))
+                {
+                    // JOB-11: bad numbers stay out of Burst; the managed planner answers now, against the same table.
+                    member.Kind = MemberKind.Managed;
+                    member.Profile = _planner.Plan(member.Request);
+                    member.SawTraffic = _planner.LastSawTraffic;
+                    member.Note = member.Profile == null ? DescribeFailure(_planner.LastFailure, _table.LastBlockers) : "";
+                }
+            }
+            ReserveRegion(entry, out Vector2 reserveMin, out Vector2 reserveMax);
+            _band.Add(reserveMin, reserveMax, entry.Span, group);
+            _members.Add(member);
+        }
+
+        // O4: plans the band's searches in one Burst batch, then finishes every member in priority order.
+        private void Flush()
+        {
+            if (_members.Count == 0) return;
+            _batch.Sync(_table);
+            for (int i = 0; i < _members.Count; i++)
+            {
+                if (_members[i].Kind != MemberKind.Search) continue;
+                Member member = _members[i];
+                member.Index = _batch.Add(member.Request);
+                _members[i] = member;
+            }
+            _batch.Run();
+            foreach (Member member in _members)
+            {
+                switch (member.Kind)
+                {
+                    case MemberKind.Keep:
+                        KeepPlan(member.Entry);
+                        break;
+                    case MemberKind.Free:
+                        Apply(member.Entry, Free(member.Entry.State, member.Entry.Window), false, false, 0, "");
+                        break;
+                    case MemberKind.Repeat:
+                        Apply(member.Entry, null, true, true, member.Nearby, "");
+                        break;
+                    case MemberKind.Managed:
+                        Apply(member.Entry, member.Profile, member.SawTraffic, false, member.Nearby, member.Note);
+                        break;
+                    default:
+                        ShipSpeedProfile profile = _batch.Profile(member.Index);
+                        Apply(member.Entry, profile, _batch.SawTraffic(member.Index), false, member.Nearby,
+                            profile == null
+                                ? DescribeFailure(_batch.Failure(member.Index), _batch.Blockers(member.Index))
+                                : "");
+                        break;
+                }
+            }
+            _members.Clear();
+            _band.Clear();
+            _batch.ClearRequests();
+        }
+
+        // What a search reads: the table along its route (segment boxes plus reach, padded hull) and the O1 circle.
+        private static void ReadRegion(Entry entry, float nearbyRadius, out Vector2 min, out Vector2 max)
+        {
+            ShipAvoidanceState state = entry.State;
+            float margin = state.RouteSpeed * SNAPSHOT_INTERVAL;
+            float reach = entry.HalfLength + entry.HalfWidth + 2f * margin +
+                2f * ShipSpeedPlanner.SegmentLength(state.RouteSpeed, state.Acceleration);
+            RouteBounds(state.Route, reach, out min, out max);
+            Vector2 center = entry.Box.Center;
+            min = Vector2.Min(min, center - new Vector2(nearbyRadius, nearbyRadius));
+            max = Vector2.Max(max, center + new Vector2(nearbyRadius, nearbyRadius));
+        }
+
+        // Where a ship's reservation can be: along its route, its hull stretched by the longest sample sweep of any
+        // plan this tick.
+        private void ReserveRegion(Entry entry, out Vector2 min, out Vector2 max)
+        {
+            ShipAvoidanceState state = entry.State;
+            float speed = Mathf.Max(state.Speed, state.RouteSpeed);
+            float reach = entry.Box.BoundingRadius + SAMPLE_SWEEP_TICKS * _maxTickSeconds * speed;
+            RouteBounds(state.Route, reach, out min, out max);
+            min = Vector2.Min(min, entry.Box.Center - new Vector2(reach, reach));
+            max = Vector2.Max(max, entry.Box.Center + new Vector2(reach, reach));
+        }
+
+        // The route's bounds padded by <reach>, plus slack for arcs between the route samples (10° apart).
+        private static void RouteBounds(ShipRoute route, float reach, out Vector2 min, out Vector2 max)
+        {
+            ShipRouteSweep.Bounds(route.Samples, out min, out max);
+            Vector2 size = max - min;
+            float pad = reach + ROUTE_BOUNDS_SLACK * Mathf.Max(size.x, size.y) + 1f;
+            min -= new Vector2(pad, pad);
+            max += new Vector2(pad, pad);
+        }
+
+        private static bool IsFinite(in ShipSpeedRequest request) =>
+            IsFinite(request.StartDistance) && IsFinite(request.StartSpeed) && IsFinite(request.RouteSpeed) &&
+            IsFinite(request.Acceleration) && IsFinite(request.HullNow.Center.x) && IsFinite(request.HullNow.Center.y) &&
+            IsFinite(request.HullNow.Forward.x) && IsFinite(request.HullNow.Forward.y) &&
+            IsFinite(request.WindowSeconds);
+
+        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
         // O3: due on its slice of ticks, at once on a new route, without a kept plan, or when a ship near it stopped.
         private bool IsDue(Entry entry)
@@ -194,28 +339,18 @@ namespace EmpireAtWar.Battle.Navigation
             Reroutes++;
         }
 
-        private void PlanShip(Entry entry, bool isAlone, ref int holds, ref int traffic)
+        // A ship's plan for this tick (null: no safe timing, or a repeated failure): hold or fly it, reserve it.
+        private void Apply(Entry entry, ShipSpeedProfile profile, bool sawTraffic, bool repeatsFailure, int nearby,
+            string failureNote)
         {
             ShipAvoidanceState state = entry.State;
-            var request = new ShipSpeedRequest(entry.Id, entry.Box, state.Route, state.RouteDistance, state.Speed,
-                state.RouteSpeed, state.Acceleration, entry.HalfLength, entry.HalfWidth, entry.Span,
-                entry.Window, entry.IsAged, state.RouteSpeed * SNAPSHOT_INTERVAL, entry.Avoidance.OrderGroup);
             int revision = state.Revision;
-            // O1: held last tick on this route, same ships around, same aging: the search finds no timing again.
-            int nearby = isAlone ? 0 : _table.NearbyKey(entry.Id, entry.Avoidance.OrderGroup, entry.Box.Center,
-                NEARBY_WINDOWS * state.RouteSpeed * entry.Window + entry.Box.BoundingRadius, entry.Span);
-            bool repeatsFailure = !isAlone && entry.HeldLastTick && entry.FailedRevision == revision &&
-                entry.FailedNearby == nearby && entry.FailedAged == entry.IsAged;
-            ShipSpeedProfile profile = isAlone ? Free(state, entry.Window)
-                : repeatsFailure ? null
-                : _planner.Plan(request);
-            bool sawTraffic = !isAlone && (repeatsFailure || _planner.LastSawTraffic);
             if (profile == null)
             {
                 // Rule 6: no safe plan: brake to a stop on the route; others plan around that.
                 if (!repeatsFailure)
                 {
-                    entry.HoldNote = DescribeFailure();
+                    entry.HoldNote = failureNote;
                     entry.FailedRevision = revision;
                     entry.FailedNearby = nearby;
                     entry.FailedAged = entry.IsAged;
@@ -226,13 +361,13 @@ namespace EmpireAtWar.Battle.Navigation
                 }
                 profile = Hold(state);
                 entry.DebugState = ShipAvoidanceDebugState.Holding;
-                holds++;
+                _holds++;
                 RecordHold(entry);
             }
             else
             {
                 entry.DebugState = sawTraffic ? ShipAvoidanceDebugState.Delayed : ShipAvoidanceDebugState.Free;
-                if (sawTraffic) traffic++;
+                if (sawTraffic) _traffic++;
             }
             if (profile.IsHold && !entry.HeldLastTick) entry.HoldSince = _planTime;
             entry.HeldLastTick = profile.IsHold;
@@ -263,10 +398,10 @@ namespace EmpireAtWar.Battle.Navigation
         }
 
         // Diagnostics: why the plan failed and who blocked the route (id, then f = for good, h = held, m = moving).
-        private string DescribeFailure()
+        private static string DescribeFailure(string failure, IReadOnlyList<Vector2Int> blockers)
         {
-            var note = new System.Text.StringBuilder(_planner.LastFailure);
-            foreach (Vector2Int blocker in _table.LastBlockers)
+            var note = new System.Text.StringBuilder(failure);
+            foreach (Vector2Int blocker in blockers)
                 note.Append(' ').Append(blocker.x).Append(blocker.y == 2 ? 'h' : blocker.y == 1 ? 'f' : 'm');
             return note.ToString();
         }
@@ -399,6 +534,43 @@ namespace EmpireAtWar.Battle.Navigation
             _log.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0:F2},{1},{2},{3},{4},{5:F2}", _planTime,
                 planning, notPlanning, traffic, holding, milliseconds));
 #endif
+        }
+
+        // O4: what a ship does this tick: search (Burst band), keep its plan (O3), fly free (O2), hold again (O1), or a
+        // managed search (non-finite input).
+        private enum MemberKind
+        {
+            Search,
+            Keep,
+            Free,
+            Repeat,
+            Managed
+        }
+
+        private struct Member
+        {
+            public readonly Entry Entry;
+            public MemberKind Kind;
+            public int Nearby;
+            public ShipSpeedRequest Request;
+            // Its request in the Burst batch.
+            public int Index;
+            // Managed only: the plan, whether it saw traffic, why it failed.
+            public ShipSpeedProfile Profile;
+            public bool SawTraffic;
+            public string Note;
+
+            public Member(Entry entry)
+            {
+                Entry = entry;
+                Kind = MemberKind.Search;
+                Nearby = 0;
+                Request = default;
+                Index = -1;
+                Profile = null;
+                SawTraffic = false;
+                Note = "";
+            }
         }
 
         private sealed class Entry

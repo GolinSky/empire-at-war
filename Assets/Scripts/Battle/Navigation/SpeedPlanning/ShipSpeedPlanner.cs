@@ -20,22 +20,25 @@ namespace EmpireAtWar.Battle.Navigation
         // Ticks per step: primitive timings are rounded to ticks, always widening occupancy (conservative).
         internal const int TICKS_PER_STEP = 8;
         // Speed levels above 0: resolution of planned speeds against search size (the follower blends between them).
-        private const int SPEED_LEVELS = 3;
+        internal const int SPEED_LEVELS = 3;
         private const int MAX_LEVELS = SPEED_LEVELS;
         // Search bound per plan (reference MAX_NUM_NODES); a plan that needs more falls back to holding.
-        private const int MAX_EXPANSIONS = 20000;
-        private const int MAX_SEGMENTS = 512;
+        internal const int MAX_EXPANSIONS = 20000;
+        internal const int MAX_SEGMENTS = 512;
         // Floor for very fast-accelerating hulls (one world unit).
-        private const float MIN_SEGMENT_LENGTH = 1f;
+        internal const float MIN_SEGMENT_LENGTH = 1f;
         // A speed this close above a level (share of one level) counts as that level, not the next.
-        private const float SPEED_LEVEL_SLACK = 0.05f;
+        internal const float SPEED_LEVEL_SLACK = 0.05f;
+        // Failure notes (diagnostics): the node budget ran out, or no safe timing exists.
+        internal const string FAILURE_BUDGET = "budget";
+        internal const string FAILURE_EXHAUSTED = "exhausted";
 
         private readonly ShipReservationTable _table;
         private readonly List<List<Vector2Int>> _blocked = new List<List<Vector2Int>>();
         private readonly List<Node> _nodes = new List<Node>();
         private readonly SortedSet<int> _open;
         private readonly Dictionary<long, int> _closedUpper = new Dictionary<long, int>();
-        private readonly List<Primitive>[] _primitives = new List<Primitive>[MAX_LEVELS + 1];
+        private readonly List<Primitive>[] _primitives = CreatePrimitives();
         private int _goalBoundary;
         private int _segmentCount;
         private int _levels;
@@ -44,7 +47,6 @@ namespace EmpireAtWar.Battle.Navigation
         {
             _table = table;
             _open = new SortedSet<int>(Comparer<int>.Create(CompareNodes));
-            for (int k = 0; k <= MAX_LEVELS; k++) _primitives[k] = new List<Primitive>();
         }
 
         /// <summary>Expanded states of the last plan (telemetry).</summary>
@@ -100,7 +102,6 @@ namespace EmpireAtWar.Battle.Navigation
             DropBlocksAt(0, 0);
             DropBlocksAt(WaitList(0), 0);
             LastSawTraffic = HasTraffic();
-            BuildPrimitives();
 
             // First from the level at or above the real speed: planning from the level below made the follower brake to
             // it every replan, and ships never got up to speed.
@@ -171,7 +172,7 @@ namespace EmpireAtWar.Battle.Navigation
                 if (node.Boundary >= _goalBoundary && (!reachesEnd || node.Level == 0)) return id;
                 Expand(id, node);
             }
-            LastFailure = LastExpansions >= MAX_EXPANSIONS ? "budget" : "exhausted";
+            LastFailure = LastExpansions >= MAX_EXPANSIONS ? FAILURE_BUDGET : FAILURE_EXHAUSTED;
             return -1;
         }
 
@@ -260,21 +261,35 @@ namespace EmpireAtWar.Battle.Navigation
 
         // Cruise (k → k, one step, k segments), accelerate (k → k + 1) and brake (k + 1 → k), two steps over 2k + 1
         // segments. Boundary times come from constant acceleration of half a level per step.
-        private void BuildPrimitives()
+        /// <summary>O4 band bounds: the segment length a plan uses for this route speed and acceleration.</summary>
+        internal static float SegmentLength(float routeSpeed, float acceleration)
         {
-            for (int k = 0; k <= _levels; k++)
+            float unitSpeed = routeSpeed / SPEED_LEVELS;
+            return Mathf.Max(unitSpeed * unitSpeed / (2f * Mathf.Max(acceleration, Mathf.Epsilon)), MIN_SEGMENT_LENGTH);
+        }
+
+        /// <summary>O4 band bounds: the tick a plan uses for this route speed and acceleration.</summary>
+        internal static float TickSeconds(float routeSpeed, float acceleration) =>
+            SegmentLength(routeSpeed, acceleration) / (routeSpeed / SPEED_LEVELS) / TICKS_PER_STEP;
+
+        // They depend on the level count only: built once, shared with the Burst planner (O4).
+        internal static List<Primitive>[] CreatePrimitives()
+        {
+            var primitives = new List<Primitive>[MAX_LEVELS + 1];
+            for (int k = 0; k <= SPEED_LEVELS; k++)
             {
-                _primitives[k].Clear();
-                if (k > 0) _primitives[k].Add(Primitive.Build(k, k, k, i => (float)i / k));
-                if (k < _levels)
-                    _primitives[k].Add(Primitive.Build(k, k + 1, 2 * k + 1, i => 2f * (-k + Mathf.Sqrt(k * k + i))));
+                primitives[k] = new List<Primitive>();
+                if (k > 0) primitives[k].Add(Primitive.Build(k, k, k, i => (float)i / k));
+                if (k < SPEED_LEVELS)
+                    primitives[k].Add(Primitive.Build(k, k + 1, 2 * k + 1, i => 2f * (-k + Mathf.Sqrt(k * k + i))));
                 if (k > 0)
                 {
                     int from = k;
-                    _primitives[k].Add(Primitive.Build(from, from - 1, 2 * from - 1,
+                    primitives[k].Add(Primitive.Build(from, from - 1, 2 * from - 1,
                         i => 2f * (from - Mathf.Sqrt(Mathf.Max(0f, from * from - i)))));
                 }
             }
+            return primitives;
         }
 
         private ShipSpeedProfile BuildProfile(int goal, in ShipSpeedRequest request, float unitSpeed, float tickSeconds,
@@ -374,7 +389,7 @@ namespace EmpireAtWar.Battle.Navigation
             public Node WithLower(int lower) => new Node(Boundary, Level, lower, Upper, Parent, Primitive);
         }
 
-        private readonly struct Primitive
+        internal readonly struct Primitive
         {
             public readonly int ToLevel;
             public readonly int Segments;

@@ -15,14 +15,16 @@ namespace EmpireAtWar.Battle.Navigation
         // Blocked for good (standing ships); far past any window, small enough to add ticks to without overflow.
         internal const int FOREVER = int.MaxValue / 4;
         // A reserved ship this slow at the window's end counts as stopped (the route follower's pivot speed).
-        private const float STOPPED_SPEED = 0.5f;
+        internal const float STOPPED_SPEED = 0.5f;
         // Headings within 60° of parallel (either way) count as flying along each other.
-        private const float ALONG_COSINE = 0.5f;
+        internal const float ALONG_COSINE = 0.5f;
 
-        private readonly List<Reservation> _reservations = new List<Reservation>();
+        private readonly List<ShipReservation> _reservations = new List<ShipReservation>();
         private readonly List<ShipHullBox> _segments = new List<ShipHullBox>();
 
         public int Count => _reservations.Count;
+        /// <summary>O4: the reservations in the order they were made (the Burst planner copies them).</summary>
+        internal IReadOnlyList<ShipReservation> Reservations => _reservations;
         /// <summary>Owners that blocked a segment in the last <see cref="BuildBlocked"/>, and whether for good (diagnostics).</summary>
         public List<Vector2Int> LastBlockers { get; } = new List<Vector2Int>();
 
@@ -34,7 +36,7 @@ namespace EmpireAtWar.Battle.Navigation
         /// </summary>
         public void ReserveMoving(int owner, ShipSpeedProfile profile, float halfLength, float halfWidth,
             ShipHullSpan span, int order = 0, float age = 0f) =>
-            _reservations.Add(new Reservation(owner, profile, profile.HullAt(age, halfLength, halfWidth), halfLength,
+            _reservations.Add(new ShipReservation(owner, profile, profile.HullAt(age, halfLength, halfWidth), halfLength,
                 halfWidth, span, false, order, age));
 
         /// <summary>
@@ -48,7 +50,7 @@ namespace EmpireAtWar.Battle.Navigation
             {
                 int key = 0;
                 int count = 0;
-                foreach (Reservation reservation in _reservations)
+                foreach (ShipReservation reservation in _reservations)
                 {
                     if (reservation.Owner == owner || ownOrder != 0 && reservation.Order == ownOrder) continue;
                     if (!(ownSpan.Bottom < reservation.Span.Top && reservation.Span.Bottom < ownSpan.Top)) continue;
@@ -82,7 +84,7 @@ namespace EmpireAtWar.Battle.Navigation
         /// because its last plan held it; an aged ship plans through it (it can still move or take a lane).
         /// </summary>
         public void ReserveStanding(int owner, ShipHullBox box, ShipHullSpan span, bool isHeld = false) =>
-            _reservations.Add(new Reservation(owner, null, box, box.HalfLength, box.HalfWidth, span, isHeld, 0));
+            _reservations.Add(new ShipReservation(owner, null, box, box.HalfLength, box.HalfWidth, span, isHeld, 0));
 
         /// <summary>
         /// Fills <paramref name="blocked"/>[j] with the sorted, merged tick intervals during which the own hull, anywhere
@@ -135,7 +137,7 @@ namespace EmpireAtWar.Battle.Navigation
             while (blocked.Count < 2 * segmentCount) blocked.Add(new List<Vector2Int>());
             for (int j = segmentCount; j < 2 * segmentCount; j++) blocked[j].Clear();
 
-            foreach (Reservation reservation in _reservations)
+            foreach (ShipReservation reservation in _reservations)
             {
                 if (reservation.Owner == owner) continue;
                 // R1: ships of one order fly ways that never cross (Hungarian slots); they do not time around each other.
@@ -169,7 +171,7 @@ namespace EmpireAtWar.Battle.Navigation
         // Samples the moving hull every SAMPLE_TICKS; each sample's box is stretched by the distance flown in half a
         // sample either way, so the samples cover the whole sweep (conservative).
         // True when the reservation blocked any segment; forGood: one of its blocks never ends.
-        private bool AddMoving(Reservation reservation, Vector2 min, Vector2 max, float tickSeconds, int horizonTicks,
+        private bool AddMoving(ShipReservation reservation, Vector2 min, Vector2 max, float tickSeconds, int horizonTicks,
             List<List<Vector2Int>> blocked, out bool forGood)
         {
             bool blocks = false;
@@ -219,34 +221,6 @@ namespace EmpireAtWar.Battle.Navigation
             int index = 0;
             while (index < intervals.Count && intervals[index].x < from) index++;
             intervals.Insert(index, new Vector2Int(from, to));
-        }
-
-        private readonly struct Reservation
-        {
-            public readonly int Owner;
-            public readonly ShipSpeedProfile Profile;
-            public readonly ShipHullBox Box;
-            public readonly float HalfLength;
-            public readonly float HalfWidth;
-            public readonly ShipHullSpan Span;
-            public readonly bool IsHeld;
-            public readonly int Order;
-            // Seconds since the profile was planned: profile time = table time + Age.
-            public readonly float Age;
-
-            public Reservation(int owner, ShipSpeedProfile profile, ShipHullBox box, float halfLength, float halfWidth,
-                ShipHullSpan span, bool isHeld, int order, float age = 0f)
-            {
-                Age = age;
-                Order = order;
-                IsHeld = isHeld;
-                Owner = owner;
-                Profile = profile;
-                Box = box;
-                HalfLength = halfLength;
-                HalfWidth = halfWidth;
-                Span = span;
-            }
         }
     }
 }

@@ -10,7 +10,7 @@ namespace EmpireAtWar.Battle.Navigation
     /// </summary>
     public sealed class ShipSpeedProfile
     {
-        private readonly List<Piece> _pieces = new List<Piece>();
+        private readonly List<ShipSpeedProfilePiece> _pieces = new List<ShipSpeedProfilePiece>();
 
         public ShipRoute Route { get; }
         public float StartDistance { get; }
@@ -32,7 +32,7 @@ namespace EmpireAtWar.Battle.Navigation
         public void Add(float duration, float acceleration)
         {
             Evaluate(EndTime, out float distance, out float speed);
-            _pieces.Add(new Piece(EndTime, distance, speed, acceleration, duration));
+            _pieces.Add(new ShipSpeedProfilePiece(EndTime, distance, speed, acceleration, duration));
         }
 
         /// <summary>Appends a wait at speed 0 until <paramref name="time"/> (no-op when already there).</summary>
@@ -50,7 +50,7 @@ namespace EmpireAtWar.Battle.Navigation
             }
             else
             {
-                Piece piece = _pieces[Find(time)];
+                ShipSpeedProfilePiece piece = _pieces[Find(time)];
                 float local = Mathf.Min(time, piece.EndTime) - piece.StartTime;
                 distance = piece.StartDistance + piece.StartSpeed * local + 0.5f * piece.Acceleration * local * local;
                 speed = Mathf.Max(0f, piece.StartSpeed + piece.Acceleration * local);
@@ -80,24 +80,7 @@ namespace EmpireAtWar.Battle.Navigation
             return _pieces.Count - 1;
         }
 
-        private readonly struct Piece
-        {
-            public readonly float StartTime;
-            public readonly float StartDistance;
-            public readonly float StartSpeed;
-            public readonly float Acceleration;
-            public readonly float Duration;
-
-            public Piece(float startTime, float startDistance, float startSpeed, float acceleration, float duration)
-            {
-                StartTime = startTime;
-                StartDistance = startDistance;
-                StartSpeed = startSpeed;
-                Acceleration = acceleration;
-                Duration = duration;
-            }
-
-            public float EndTime => StartTime + Duration;
-        }
+        /// <summary>O4: the pieces as they are, for the Burst planner's copy of the reservations.</summary>
+        internal ShipSpeedProfilePiece GetPiece(int index) => _pieces[index];
     }
 }
