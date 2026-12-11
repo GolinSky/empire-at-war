@@ -190,7 +190,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
             bool isFlying = hasRoute && speed > 0f && !_motion.IsBraking && !_motion.IsTurningToRoute &&
                 !_modifiers.IsAnchored;
             // Rule 6: settle hops, arrival corrections and the last lookahead are never bent.
-            bool canBend = isFlying && !_isSettling && !_hasArrivalCorrection && !_motion.IsOnLastStretch;
+            bool canBend = isFlying && !_isSettling && !_hasArrivalCorrection && !_motion.IsOnLastStretch &&
+                _motion.CanAvoidanceBend;
             float travelLeft = !hasRoute || isStill ? 0f
                 : _motion.IsBraking ? speed * speed / (2f * acceleration)
                 : _motion.RouteDistanceLeft;

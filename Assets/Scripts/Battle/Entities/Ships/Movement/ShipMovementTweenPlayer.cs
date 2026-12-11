@@ -118,6 +118,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         /// <summary>Side of the last avoidance bend on this route: -1 left, +1 right, 0 none.</summary>
         public int AvoidanceSide => _avoidanceSide;
         public bool HasAvoidanceBend => _follower.HasBend;
+        public bool CanAvoidanceBend => _follower.CanBend;
         public Vector3 RouteAim => _follower.Carrot;
         public Vector3 RouteEnd => _follower.RouteEnd;
         public float RouteDistanceLeft => _follower.RemainingDistance;

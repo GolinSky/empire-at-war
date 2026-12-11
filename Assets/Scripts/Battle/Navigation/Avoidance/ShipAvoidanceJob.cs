@@ -18,6 +18,8 @@ namespace EmpireAtWar.Battle.Navigation
         internal const int MAX_NEIGHBOURS = 16;
         internal const int ROLLOUT_STEPS = 32;
         internal const int MAX_OBSTACLES = 16;
+        // Bend sizes tried per side: equal shares of the largest bend, smallest first.
+        internal const int BEND_SAMPLES = 4;
         // Geometry: a bend never points behind the route's beam (rule 11).
         private const float BEAM_DEGREES = 90f;
         private const int RIGHT = 1;
@@ -80,30 +82,33 @@ namespace EmpireAtWar.Battle.Navigation
             bool obstaclesFit = GatherObstacles(own, searchHorizon, ref obstacles);
             result.Saturated |= !obstaclesFit;
             float2 aim = ShipAvoidanceRollout.Direction(own.AimPoint - own.Position, own.Forward);
-            float bendYaw = math.min(own.RotationSpeed * searchHorizon, BEAM_DEGREES);
-            float2 right = ShipAvoidanceRollout.Rotate(aim, bendYaw);
-            float2 left = ShipAvoidanceRollout.Rotate(aim, -bendYaw);
-            float rightContact = obstaclesFit
-                ? Contact(ShipAvoidanceRollout.Bend(own, right), own, searchHorizon, neighbours, pairHorizons,
-                    obstacles, out _)
-                : float.PositiveInfinity;
-            float leftContact = obstaclesFit
-                ? Contact(ShipAvoidanceRollout.Bend(own, left), own, searchHorizon, neighbours, pairHorizons,
-                    obstacles, out _)
-                : float.PositiveInfinity;
-
-            int side = PickSide(own, aim, rightContact, leftContact, firstContact);
-            float best = side == RIGHT ? rightContact : leftContact;
-            // Rule 15: a bend only when it meets less contact than the route steering.
-            if (best < routeContact)
+            // Rule 11: up to the heading a full-rate turn reaches within the horizon, never behind the beam. Smaller
+            // bends are tried first: a full 90° bend slowed slow-turning hulls to a crawl for their turn (battle
+            // 2026-12-11 16:15: an ISD II moved 55 units sideways in 20 s and still met the Chimaera).
+            float maxYaw = math.min(own.RotationSpeed * searchHorizon, BEAM_DEGREES);
+            float bestContact = routeContact;
+            for (int sample = 1; sample <= BEND_SAMPLES && bestContact > 0f; sample++)
             {
+                float yaw = maxYaw * sample / BEND_SAMPLES;
+                float2 right = ShipAvoidanceRollout.Rotate(aim, yaw);
+                float2 left = ShipAvoidanceRollout.Rotate(aim, -yaw);
+                float rightContact = obstaclesFit
+                    ? Contact(ShipAvoidanceRollout.Bend(own, right), own, searchHorizon, neighbours, pairHorizons,
+                        obstacles, out _)
+                    : float.PositiveInfinity;
+                float leftContact = obstaclesFit
+                    ? Contact(ShipAvoidanceRollout.Bend(own, left), own, searchHorizon, neighbours, pairHorizons,
+                        obstacles, out _)
+                    : float.PositiveInfinity;
+                int side = PickSide(own, aim, rightContact, leftContact, firstContact);
+                float contact = side == RIGHT ? rightContact : leftContact;
+                // Rule 15: a bend only when it meets less contact than the route steering; the smallest such wins.
+                if (contact >= bestContact) continue;
+                bestContact = contact;
                 result.Side = side;
                 result.Heading = side == RIGHT ? right : left;
             }
-            else
-            {
-                result.Blocked = true;
-            }
+            result.Blocked = result.Side == 0;
             Results[index] = result;
         }
 

@@ -70,8 +70,15 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public bool HasBend { get; private set; }
 
         /// <summary>Flies the planar <paramref name="heading"/> instead of the route steering until it is dropped.</summary>
+        /// <summary>
+        /// Under way on a route: a hull slow enough to turn in place never bends, or the bend turned it in place and
+        /// the next result turned it back (ships spun on the spot, battle 2026-12-11 16:15).
+        /// </summary>
+        public bool CanBend => _route != null && !IsComplete && !_isPivoting && !_isBraking && Speed > PIVOT_SPEED;
+
         public void SetBend(Vector3 heading)
         {
+            if (!CanBend) return;
             _bendHeading = PlanarGeometry.Flatten(heading).normalized;
             HasBend = true;
         }
@@ -161,8 +168,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
             bool isLastStretch = _route.Length - _routeDistance <= lookahead;
             Carrot = isLastStretch ? end : carrot;
             IsOnLastStretch = isLastStretch;
-            // The arrival is never bent (avoidance rule 6).
-            HasBend &= !isLastStretch;
+            // The arrival is never bent (avoidance rule 6), nor a hull slow enough to turn in place.
+            HasBend &= !isLastStretch && Speed > PIVOT_SPEED;
             Vector3 aim = HasBend
                 ? _bendHeading * lookahead
                 : PlanarGeometry.Flatten(isLastStretch ? toEnd : carrot - Position);

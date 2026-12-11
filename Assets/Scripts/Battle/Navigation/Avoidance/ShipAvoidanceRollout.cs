@@ -85,10 +85,12 @@ namespace EmpireAtWar.Battle.Navigation
             return length > float.Epsilon ? vector / length : fallback;
         }
 
+        // Rule 7: route speed, not current speed. A hull slowed by its own bend read its route as free, dropped the
+        // bend, sped up and bent again every snapshot (battle 2026-12-11 16:15).
         private static ShipAvoidanceRollout Start(in ShipAvoidanceInput own) => new ShipAvoidanceRollout
         {
-            Position = own.Position, Forward = own.Forward, Speed = own.Speed, YawRate = own.YawRate,
-            TravelLeft = own.TravelLeft
+            Position = own.Position, Forward = own.Forward, Speed = math.max(own.Speed, own.RouteSpeed),
+            YawRate = own.YawRate, TravelLeft = own.TravelLeft
         };
     }
 }

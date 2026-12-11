@@ -82,14 +82,13 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         [Test]
-        public void AlreadyOverlapping_KeepsTheRouteWhenItLeavesTheOverlapSoonest()
+        public void AlreadyOverlapping_EdgesAwayFromTheShipInTheWay()
         {
-            // Deep in the overlap a bend only slows the hull for its turn: flying on clears the pair first.
             ShipAvoidanceResult result = Solve(Flying(1, float2.zero, North), Standing(2, new float2(6f, 8f)))[0];
 
             Assert.That(result.InContact, Is.True);
-            Assert.That(result.Side, Is.Zero);
-            Assert.That(result.Blocked, Is.True);
+            Assert.That(result.Side, Is.EqualTo(-1), "the standing ship lies right of the route: leave to the left");
+            Assert.That(math.dot(result.Heading, North), Is.GreaterThan(0.01f), "a small bend, not a broadside turn");
         }
 
         [Test]
@@ -178,17 +177,50 @@ namespace EmpireAtWar.Tests.Movement
         {
             var right = new ShipAvoidanceObstacle
             {
-                Position = new float2(25f, 10f), Radius = 8f, Bottom = float.NegativeInfinity,
+                Position = new float2(20f, 20f), Radius = 12f, Bottom = float.NegativeInfinity,
                 Top = float.PositiveInfinity
             };
             ShipAvoidanceObstacle left = right;
-            left.Position = new float2(-25f, 10f);
+            left.Position = new float2(-20f, 20f);
 
             ShipAvoidanceResult result = Solve(new[] { right, left }, Flying(1, float2.zero, North),
                 Standing(2, new float2(0f, 45f)))[0];
 
             Assert.That(result.Side, Is.Zero);
             Assert.That(result.Blocked, Is.True);
+        }
+
+        [Test]
+        public void ShipSlowedByItsBend_StillSeesItsRouteBlocked()
+        {
+            // A bent hull slows for its turn: read at that speed its route looked free and the bend flip-flopped.
+            ShipAvoidanceInput slowed = Flying(1, float2.zero, North);
+            slowed.Speed = SPEED * 0.1f;
+
+            Assert.That(Solve(slowed, Standing(2, new float2(0f, 45f)))[0].Side, Is.Not.Zero);
+        }
+
+        [Test]
+        public void SmallestBendThatClears_IsTaken()
+        {
+            ShipAvoidanceResult result = Solve(Flying(1, float2.zero, North), Standing(2, new float2(0f, 45f)))[0];
+
+            Assert.That(result.Side, Is.Not.Zero);
+            Assert.That(math.dot(result.Heading, North), Is.GreaterThan(0.01f), "less than a 90° bend");
+        }
+
+        [Test]
+        public void SlowTurningCapitalsHeadOn_TheLaterRegistrationBendsLessThanBroadside()
+        {
+            // ISD II / Chimaera pair of battle 2026-12-11 16:15: same hull, 10°/s, 5°/s², radius 91, speed 20.
+            ShipAvoidanceInput first = Capital(1, float2.zero, North);
+            ShipAvoidanceInput second = Capital(2, new float2(0f, 600f), -North);
+
+            ShipAvoidanceResult[] results = Solve(first, second);
+
+            Assert.That(results[0].Side, Is.Zero);
+            Assert.That(results[1].Side, Is.Not.Zero);
+            Assert.That(math.dot(results[1].Heading, -North), Is.GreaterThan(0.01f));
         }
 
         [Test]
@@ -232,6 +264,16 @@ namespace EmpireAtWar.Tests.Movement
             TravelLeft = 1000f, Radius = radius, Bottom = -5f, Top = 5f,
             Valid = true, Flying = true, CanBend = true
         };
+
+        private static ShipAvoidanceInput Capital(int id, float2 position, float2 forward)
+        {
+            ShipAvoidanceInput capital = Flying(id, position, forward, speed: 20f, radius: 91f);
+            capital.RotationSpeed = 10f;
+            capital.TurnAcceleration = 5f;
+            capital.Bottom = -23f;
+            capital.Top = 24f;
+            return capital;
+        }
 
         private static ShipAvoidanceInput Standing(int id, float2 position, float radius = RADIUS) =>
             new ShipAvoidanceInput

@@ -259,6 +259,17 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         [Test]
+        public void Bend_AtRest_IsIgnored()
+        {
+            ShipPursuitFollower follower = AtRest(Vector3.zero, Vector3.forward);
+            follower.Follow(Route(ShipRoutePiece.Line(Vector3.zero, Vector3.forward * 500f)));
+
+            follower.SetBend(Vector3.right);
+
+            Assert.That(follower.HasBend, Is.False, "a bend at rest turned the hull in place");
+        }
+
+        [Test]
         public void NewRoute_DropsTheBend()
         {
             ShipPursuitFollower follower = Cruising();
