@@ -121,6 +121,15 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public bool EnemyFleetAtBase { get; }
 
+        /// <summary>
+        /// J1: the station's defense holds and a home guard keeps the detachment: this main force is released from the
+        /// station defense and follows the normal rules (base assault and must-spend stay blocked by the pressure).
+        /// </summary>
+        public bool StrikesBack { get; }
+
+        /// <summary>J1: this group is the home guard: while the defense holds it is the station's whole detachment.</summary>
+        public bool IsHomeGuard { get; }
+
         public EnemyStrategicSnapshot(
             BattleVictoryCondition victoryCondition,
             EnemyAiDifficulty difficulty,
@@ -148,8 +157,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool joinsAllyAssault = false, EnemyStrikePhase strikePhase = EnemyStrikePhase.Idle,
             float strengthRatio = CombatMatchup.MAX_ADVANTAGE, bool mustSpend = false,
             float fightStartLocal = float.NaN, bool isLatePhase = false, bool hasSabotageTarget = false,
-            bool enemyFleetAtBase = false)
+            bool enemyFleetAtBase = false, bool strikesBack = false, bool isHomeGuard = false)
         {
+            StrikesBack = strikesBack;
+            IsHomeGuard = isHomeGuard;
             EnemyFleetAtBase = enemyFleetAtBase;
             HasSabotageTarget = hasSabotageTarget;
             FightStartLocal = fightStartLocal;

@@ -89,6 +89,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _stationPressure.DefenseAdvantage = float.PositiveInfinity;
                 _teamPicture.Cooperation.ClearDefense(_owner.Id);
             }
+            _stationPressure.NoteDefense(now);
             _humanAllyWatch.AssessHumanAllyStations(now);
             UpdateArmadaSituation(ships, origin, now);
             _group.GroupScoped = false;

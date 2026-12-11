@@ -628,6 +628,81 @@ namespace EmpireAtWar.Tests.Editor
                 Is.EqualTo(EnemyStrategicState.EngageLocal));
         }
 
+        // J1 (battle 20261211_095512): while the station's defense holds, the main force leaves the station to its home
+        // guard and hunts, takes a zone or raids under the normal rules; without the release it defends as before.
+        [TestCase(true, false, false, EnemyStrategicState.HuntFleet)]
+        [TestCase(false, true, false, EnemyStrategicState.CaptureZone)]
+        [TestCase(false, false, true, EnemyStrategicState.RaidStructures)]
+        public void StrikingBack_MainForceFollowsTheNormalRulesUnderStationPressure(bool canHunt, bool capture,
+            bool raid, EnemyStrategicState expected)
+        {
+            EnemyStrategicSnapshot Snapshot(bool strikesBack) => CreateSnapshot(
+                BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard, ownShipCount: 6,
+                enemyShipCount: 3, ownedCapturableZoneCount: 1, fleetAdvantage: 3f, baseThreatRatio: 0.5f,
+                hasCaptureTarget: capture, hasRaidTarget: raid, hasEconomyRaidTarget: raid, hasStationPressure: true,
+                // Station pressure keeps the base assault and must-spend blocked (EnemyStrategicContextBuilder).
+                canAssaultBase: false, canHuntFleet: canHunt, mustSpend: false, strikesBack: strikesBack);
+
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(Snapshot(strikesBack: false)).State,
+                Is.EqualTo(EnemyStrategicState.DefendBase), "Without the release the whole main force defends.");
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(Snapshot(strikesBack: true)).State,
+                Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void StrikingBack_LeavesAnOngoingDefenseAtOnce()
+        {
+            var model = new EnemyStrategicDecisionModel();
+            EnemyStrategicSnapshot Snapshot(bool strikesBack) => CreateSnapshot(
+                BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard, ownShipCount: 6,
+                enemyShipCount: 3, ownedCapturableZoneCount: 1, fleetAdvantage: 3f, baseThreatRatio: 0.5f,
+                hasCaptureTarget: false, hasStationPressure: true, canAssaultBase: false, strikesBack: strikesBack);
+            Assert.That(model.Evaluate(Snapshot(false), now: 0f).State, Is.EqualTo(EnemyStrategicState.DefendBase));
+
+            EnemyStrategicDecision released = model.Evaluate(Snapshot(true), now: 1f);
+
+            Assert.That(released.State, Is.Not.EqualTo(EnemyStrategicState.DefendBase),
+                "The defense's minimum hold does not keep a released main force home.");
+        }
+
+        [Test]
+        public void HomeGuard_DefendsWithEveryShipItHolds()
+        {
+            EnemyStrategicDecision decision = new EnemyStrategicDecisionModel().Evaluate(
+                CreateSnapshot(BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard,
+                    ownShipCount: 4, enemyShipCount: 3, ownedCapturableZoneCount: 0,
+                    fleetAdvantage: 10f, baseThreatRatio: 0.2f, hasStationPressure: true, isHomeGuard: true));
+
+            Assert.That(decision.State, Is.EqualTo(EnemyStrategicState.DefendBase));
+            Assert.That(decision.CommittedShipCount, Is.EqualTo(4),
+                "The planner sized the guard to the detachment; a raid-sized share would leave guard ships idle.");
+        }
+
+        // J1: detachment share = clamp(hold advantage / defense advantage, MIN_DEFENSE_SHARE, 1).
+        [TestCase(6f)]
+        [TestCase(3f)]
+        [TestCase(2f)]
+        public void DetachmentShips_FollowsTheDefenseAdvantage(float advantage)
+        {
+            const int HOME_SHIPS = 12;
+            double share = Math.Min(1.0, Math.Max(EnemyStrategicDecisionModel.MIN_DEFENSE_SHARE,
+                EnemyStationPressureTracker.DEFENSE_HOLDS_ADVANTAGE / (double)advantage));
+
+            Assert.That(EnemyDefendBaseState.DetachmentShips(HOME_SHIPS, advantage),
+                Is.EqualTo((int)Math.Ceiling(Math.Round(HOME_SHIPS * share, 4))));
+        }
+
+        [Test]
+        public void DetachmentShips_KeepsTheMinimumShareAndAtLeastOneShip()
+        {
+            Assert.That(EnemyDefendBaseState.DetachmentShips(9, 6f),
+                Is.EqualTo((int)Math.Ceiling(9 * (decimal)EnemyStrategicDecisionModel.MIN_DEFENSE_SHARE)),
+                "At advantage 6 the minimum defense share decides.");
+            Assert.That(EnemyDefendBaseState.DetachmentShips(9, 3f), Is.EqualTo(6), "Two thirds stay.");
+            Assert.That(EnemyDefendBaseState.DetachmentShips(9, 2f), Is.EqualTo(9), "Everyone stays.");
+            Assert.That(EnemyDefendBaseState.DetachmentShips(1, float.PositiveInfinity), Is.EqualTo(1));
+        }
+
         [Test]
         public void ExposedMine_InterruptsExpansionDespiteCaptureHysteresis()
         {
@@ -1203,7 +1278,7 @@ namespace EmpireAtWar.Tests.Editor
             bool hasEconomyRaidTarget = false,
             bool isStationCritical = false, bool canAssaultBase = true, bool canHuntFleet = true,
             bool hasSecuredCenter = false, bool isEndGame = false, bool joinsAllyAssault = false,
-            bool mustSpend = false, bool enemyFleetAtBase = false)
+            bool mustSpend = false, bool enemyFleetAtBase = false, bool strikesBack = false, bool isHomeGuard = false)
         {
             return new EnemyStrategicSnapshot(
                 victoryCondition: victoryCondition,
@@ -1229,7 +1304,7 @@ namespace EmpireAtWar.Tests.Editor
                 hasSecuredCenter: hasSecuredCenter, hasGuardSite: hasSecuredCenter,
                 isCenterGuardGoal: hasSecuredCenter && !canAssaultBase,
                 isEndGame: isEndGame, joinsAllyAssault: joinsAllyAssault, mustSpend: mustSpend,
-                enemyFleetAtBase: enemyFleetAtBase);
+                enemyFleetAtBase: enemyFleetAtBase, strikesBack: strikesBack, isHomeGuard: isHomeGuard);
         }
     }
 }

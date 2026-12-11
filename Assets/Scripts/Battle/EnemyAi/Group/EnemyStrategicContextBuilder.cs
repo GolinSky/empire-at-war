@@ -34,6 +34,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         public string AssignedZoneId { get => _group.AssignedZoneId; set => _group.AssignedZoneId = value; }
         /// <summary>The reserve takes no zone itself: the allocator sends forces from it.</summary>
         public bool IsReserve { get => _group.IsReserve; set => _group.IsReserve = value; }
+        /// <summary>J1: this builder's group is the planner's home guard (the station's detachment while the defense holds).</summary>
+        public bool IsHomeGuard { get; set; }
+        /// <summary>Own-station pressure shared by every group of this player.</summary>
+        internal EnemyStationPressureTracker StationPressure => _stationPressure;
         /// <summary>Where the reserve gathers for the next zone; null when every zone is served.</summary>
         public Vector3? ReserveStagingPoint { get; set; }
         /// <summary>W48: under a last stand the reserve gathers and guards here, before any other gather point.</summary>
@@ -957,7 +961,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     endGame, assaultRaw) &&
                 (assaultPlanned || keepsAssault);
             AssaultGate = FormattableString.Invariant(
-                $"capitals={_assaultCapitals.Count};fleetCapitals={FleetAssaultCapitals};heldCapitals={_faction.HeldAssaultCapitals};capitalCapped={_faction.IsAssaultCapitalCapped};reinforcementPlan={_faction.HasAssaultReinforcementPlan};zoneMajority={hasZoneMajority};decisiveSurplus={hasDecisiveSurplus};keep={keepsAssault};assaultRaw={assaultRaw:F2};objective={_gameModel.VictoryCondition};securedCenter={securedCenter};stationPressure={_stationPressure.HasPressure};hostBase={_productionAccess.HasHostBase};reserveShips={ownShipCount};press={PressSituation};endGame={endGame};allyAssault={allyAssault};canAssault={canAssault};reserveReady={_faction.ReserveReadyCapacity};push={pushes};{_humanAllyWatch.SiegeTelemetry}");
+                $"capitals={_assaultCapitals.Count};fleetCapitals={FleetAssaultCapitals};heldCapitals={_faction.HeldAssaultCapitals};capitalCapped={_faction.IsAssaultCapitalCapped};reinforcementPlan={_faction.HasAssaultReinforcementPlan};zoneMajority={hasZoneMajority};decisiveSurplus={hasDecisiveSurplus};keep={keepsAssault};assaultRaw={assaultRaw:F2};objective={_gameModel.VictoryCondition};securedCenter={securedCenter};stationPressure={_stationPressure.HasPressure};hostBase={_productionAccess.HasHostBase};reserveShips={ownShipCount};press={PressSituation};endGame={endGame};allyAssault={allyAssault};canAssault={canAssault};reserveReady={_faction.ReserveReadyCapacity};push={pushes};{_humanAllyWatch.SiegeTelemetry};defenseHolds={_stationPressure.DefenseHolds};homeGuard={_stationPressure.HomeGuardShips};released={_stationPressure.ReleasedShips}");
             return new EnemyAssaultGateResult(endGame, allyAssault, skipsCenter, canAssault);
         }
 
@@ -1060,7 +1064,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 mustSpend: mustSpend,
                 fightStartLocal: _localFight.FightStartRaw,
                 isLatePhase: EnemyStrategicDecisionModel.IsLatePhase(_faction.CurrentLevel, BattleClock.CurrentElapsed),
-                enemyFleetAtBase: fleetAtBase);
+                enemyFleetAtBase: fleetAtBase,
+                // J1: the main force strikes back while the defense holds and the home guard keeps the detachment.
+                strikesBack: IsReserve && _stationPressure.DefenseHolds && _stationPressure.HomeGuardShips > 0,
+                isHomeGuard: IsHomeGuard);
 
         /// <summary>
         /// Each ship's force (carriers with their guarding wings) for the order receivers, and the forces of the targets

@@ -39,9 +39,11 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// Ships the allocator may move: every zone force, and the reserve unless it defends the station, assaults the
-        /// base or answers an allied station or a hostile armada; never a flagship. False when there is none.
+        /// base or answers an allied station or a hostile armada; never a flagship or a home guard ship (J1). False when
+        /// there is none.
         /// </summary>
-        internal bool Collect(IReadOnlyList<IShipEntity> ships, EnemyShipTaskGroup reserve, EnemyFlagship flagship)
+        internal bool Collect(IReadOnlyList<IShipEntity> ships, EnemyShipTaskGroup reserve, EnemyFlagship flagship,
+            IReadOnlyList<IShipEntity> homeGuard)
         {
             _ships.Clear();
             _forces.Clear();
@@ -55,7 +57,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
 
                 // P4 (user 2026-12-09): a flagship always stays with the main force; no zone or capture force takes it.
-                if (flagship.IsFlagship(ship))
+                // J1: the home guard stays at the station while the defense holds.
+                if (flagship.IsFlagship(ship) || Contains(homeGuard, ship))
                 {
                     continue;
                 }
@@ -156,6 +159,19 @@ namespace EmpireAtWar.Battle.EnemyAi
             Vector3 offset = _ships[ship].WorldPosition - _pool.PoolZones.GetPoolZoneCenter(zone);
             offset.y = 0f;
             return offset.magnitude;
+        }
+
+        private static bool Contains(IReadOnlyList<IShipEntity> ships, IShipEntity ship)
+        {
+            for (int i = 0; i < ships.Count; i++)
+            {
+                if (ships[i] == ship)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 }

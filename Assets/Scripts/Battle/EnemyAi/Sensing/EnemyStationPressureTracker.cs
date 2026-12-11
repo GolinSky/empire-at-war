@@ -19,6 +19,17 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// queue, so in battle 20261208_162443 a station 103–376 s from loss read as critical.
         /// </summary>
         internal const float CRITICAL_MAX_SECONDS = 180f;
+        /// <summary>
+        /// J1 (battle 20261211_095512): the station's defense holds once <see cref="DefenseAdvantage"/> stays at or above
+        /// this for <see cref="DEFENSE_HOLDS_SECONDS"/>. The whole fleet sat in DefendBase for ~20 min at a
+        /// median defense advantage of 6.24 (≥ 2 in all 57 rows after 700 s) while the station bled to death. Also the
+        /// advantage the home detachment keeps (<c>EnemyDefendBaseState.DetachmentShips</c>).
+        /// </summary>
+        public const float DEFENSE_HOLDS_ADVANTAGE = 2f;
+        /// <summary>J1: a holding defense ends below this advantage; it then needs <see cref="DEFENSE_HOLDS_SECONDS"/> again.</summary>
+        public const float DEFENSE_BREAKS_ADVANTAGE = 1.5f;
+        /// <summary>J1: battle seconds <see cref="DEFENSE_HOLDS_ADVANTAGE"/> must hold without a break before the defense holds.</summary>
+        public const float DEFENSE_HOLDS_SECONDS = 60f;
         private readonly Queue<(float Time, float Loss)> _losses = new Queue<(float, float)>();
         private long _stationId;
         private float _durability;
@@ -27,8 +38,21 @@ namespace EmpireAtWar.Battle.EnemyAi
         private float _lastPressureAt;
         private float _windowLoss;
         private float _startedAt;
+        // J1: battle time since DefenseAdvantage stayed at or above DEFENSE_HOLDS_ADVANTAGE; NaN while it did not.
+        private float _defenseStrongSince = float.NaN;
 
         public long StationId => _stationId;
+        /// <summary>
+        /// J1: station pressure is on, the station is not critical, and <see cref="DefenseAdvantage"/> stayed at or above
+        /// <see cref="DEFENSE_HOLDS_ADVANTAGE"/> for <see cref="DEFENSE_HOLDS_SECONDS"/>. It ends when the station turns
+        /// critical, the advantage drops below <see cref="DEFENSE_BREAKS_ADVANTAGE"/> or the pressure ends. Updated by
+        /// <see cref="NoteDefense"/>.
+        /// </summary>
+        public bool DefenseHolds { get; private set; }
+        /// <summary>J1: ships the planner keeps home as the station's detachment while the defense holds; 0 otherwise.</summary>
+        public int HomeGuardShips { get; private set; }
+        /// <summary>J1: main-force ships released from the station defense while the defense holds; 0 otherwise.</summary>
+        public int ReleasedShips { get; private set; }
         public bool HasPressure { get; private set; }
         public float DurabilityFraction => _maximumDurability > 0f ? _durability / _maximumDurability : 1f;
         public float EstimatedTimeToLossSeconds { get; private set; } = float.PositiveInfinity;
@@ -124,8 +148,53 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
         }
 
+        /// <summary>
+        /// J1: updates <see cref="DefenseHolds"/> after <see cref="DefenseAdvantage"/> was set for this cycle;
+        /// <paramref name="now"/> is battle time.
+        /// </summary>
+        public void NoteDefense(float now)
+        {
+            if (!HasPressure || IsStationCritical)
+            {
+                DefenseHolds = false;
+                _defenseStrongSince = float.NaN;
+                return;
+            }
+            if (DefenseHolds)
+            {
+                if (DefenseAdvantage < DEFENSE_BREAKS_ADVANTAGE)
+                {
+                    DefenseHolds = false;
+                    _defenseStrongSince = float.NaN;
+                }
+                return;
+            }
+            if (!(DefenseAdvantage >= DEFENSE_HOLDS_ADVANTAGE))
+            {
+                _defenseStrongSince = float.NaN;
+                return;
+            }
+            if (float.IsNaN(_defenseStrongSince))
+            {
+                _defenseStrongSince = now;
+            }
+
+            DefenseHolds = now - _defenseStrongSince >= DEFENSE_HOLDS_SECONDS;
+        }
+
+        /// <summary>J1: the home detachment and the released ships the planner set this cycle (telemetry).</summary>
+        public void NoteHomeGuard(int homeGuardShips, int releasedShips)
+        {
+            HomeGuardShips = homeGuardShips;
+            ReleasedShips = releasedShips;
+        }
+
         public void Reset()
         {
+            DefenseHolds = false;
+            _defenseStrongSince = float.NaN;
+            HomeGuardShips = 0;
+            ReleasedShips = 0;
             _stationId = 0;
             _durability = 0f;
             _maximumDurability = 0f;

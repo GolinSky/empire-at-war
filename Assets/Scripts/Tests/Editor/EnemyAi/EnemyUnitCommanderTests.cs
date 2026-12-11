@@ -4874,6 +4874,109 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(planner.Groups.Any(group => group.IsCaptureDetachment), Is.True);
         }
 
+        // J1 (battle 20261211_095512: the whole fleet sat at home ~20 min at defense advantage 6.24 and the station
+        // fell anyway): while the defense holds a home guard keeps the detachment the station needs, nearest ships
+        // first, and the rest of the main force is released.
+        [Test]
+        public void HomeGuard_KeepsTheDetachmentWhileTheDefenseHolds()
+        {
+            var (planner, builder, _, weak, strong, second) = AllocationPlanner(defended: false);
+            EnemyStationPressureTracker pressure = builder.StationPressure;
+            HoldDefense(pressure, advantage: 6f);
+            IShipEntity[] ships = { weak, strong, second };
+
+            planner.Reconcile(ships, stationPressure: true);
+
+            EnemyShipTaskGroup main = planner.Groups.Single(group => group.IsMainForce);
+            EnemyShipTaskGroup guard = planner.Groups.Single(group => !group.IsMainForce && !group.IsCaptureDetachment);
+            Assert.That(guard.Ships.Count, Is.EqualTo(EnemyDefendBaseState.DetachmentShips(ships.Length, 6f)));
+            Assert.That(guard.Ships, Is.EquivalentTo(new[] { strong, second }), "The ships nearest the station stay.");
+            Assert.That(main.Ships, Is.EquivalentTo(new[] { weak }), "The rest of the main force is released.");
+            Assert.That(pressure.HomeGuardShips, Is.EqualTo(guard.Ships.Count));
+            Assert.That(pressure.ReleasedShips, Is.EqualTo(main.Ships.Count));
+        }
+
+        // J1: membership is stable while the defense holds; the guard is never pooled for zones.
+        [Test]
+        public void HomeGuard_MembershipDoesNotFlipBetweenCycles()
+        {
+            var (planner, builder, _, weak, strong, second) = AllocationPlanner(defended: false);
+            HoldDefense(builder.StationPressure, advantage: 6f);
+            IShipEntity[] ships = { weak, strong, second };
+            planner.Reconcile(ships, stationPressure: true);
+            EnemyShipTaskGroup guard = planner.Groups.Single(group => !group.IsMainForce && !group.IsCaptureDetachment);
+            IShipEntity[] kept = guard.Ships.ToArray();
+
+            planner.Allocate(ships, new HashSet<string>(), stationPressure: true);
+            planner.Reconcile(ships, stationPressure: true);
+            planner.Allocate(ships, new HashSet<string>(), stationPressure: true);
+            planner.Reconcile(ships, stationPressure: true);
+
+            Assert.That(guard.Ships, Is.EquivalentTo(kept), "Unchanged inputs keep the same detachment.");
+            Assert.That(planner.Groups.Where(group => group != guard).SelectMany(group => group.Ships),
+                Is.EquivalentTo(new[] { weak }), "Guard ships are never sent to a zone; the released ship is.");
+            Assert.That(planner.Groups.Single(group => group.IsCaptureDetachment).Ships, Is.EquivalentTo(new[] { weak }),
+                "The released ship takes the free zone under the normal rules.");
+        }
+
+        // J1: a lower advantage, a critical station or the end of the hold brings everyone back to today's defense.
+        [TestCase("weaker")]
+        [TestCase("critical")]
+        public void HomeGuard_RejoinsTheMainForceWhenTheDefenseStopsHolding(string cause)
+        {
+            var (planner, builder, _, weak, strong, second) = AllocationPlanner(defended: false);
+            EnemyStationPressureTracker pressure = builder.StationPressure;
+            float now = HoldDefense(pressure, advantage: 6f);
+            IShipEntity[] ships = { weak, strong, second };
+            planner.Reconcile(ships, stationPressure: true);
+            Assert.That(planner.Groups.Count, Is.EqualTo(2));
+
+            if (cause == "weaker")
+            {
+                pressure.DefenseAdvantage = EnemyStationPressureTracker.DEFENSE_BREAKS_ADVANTAGE - 0.1f;
+            }
+            else
+            {
+                pressure.Update(1, 500f, 1000f, now + 1f, visibleThreatId: 9);
+                Assert.That(pressure.IsStationCritical, Is.True);
+            }
+            pressure.NoteDefense(now + 1f);
+            planner.Reconcile(ships, stationPressure: true);
+
+            EnemyShipTaskGroup main = planner.Groups.Single();
+            Assert.That(main.IsMainForce, Is.True);
+            Assert.That(main.Ships, Is.EquivalentTo(ships), "Everyone defends the station as before.");
+            Assert.That(pressure.HomeGuardShips, Is.Zero);
+            Assert.That(pressure.ReleasedShips, Is.Zero);
+        }
+
+        // J1: at the hold advantage the detachment is every home ship: no guard, the main force defends as before.
+        [Test]
+        public void HomeGuard_IsNotFormedWhenTheDetachmentNeedsEveryShip()
+        {
+            var (planner, builder, _, weak, strong, second) = AllocationPlanner(defended: false);
+            HoldDefense(builder.StationPressure, advantage: EnemyStationPressureTracker.DEFENSE_HOLDS_ADVANTAGE);
+            IShipEntity[] ships = { weak, strong, second };
+
+            planner.Reconcile(ships, stationPressure: true);
+
+            Assert.That(planner.Groups.Single().IsMainForce, Is.True);
+            Assert.That(planner.Groups.Single().Ships, Is.EquivalentTo(ships));
+        }
+
+        /// <summary>Visible attacker, no losses, <paramref name="advantage"/> for the hold time; returns the battle time.</summary>
+        private static float HoldDefense(EnemyStationPressureTracker pressure, float advantage)
+        {
+            pressure.Update(1, 1000f, 1000f, 0f, visibleThreatId: 9);
+            pressure.DefenseAdvantage = advantage;
+            pressure.NoteDefense(0f);
+            float now = EnemyStationPressureTracker.DEFENSE_HOLDS_SECONDS;
+            pressure.Update(1, 1000f, 1000f, now, visibleThreatId: 9);
+            pressure.NoteDefense(now);
+            Assert.That(pressure.DefenseHolds, Is.True);
+            return now;
+        }
+
         [Test]
         public void Allocation_ForceReturnsToTheReserveOnceItsZoneIsTaken()
         {

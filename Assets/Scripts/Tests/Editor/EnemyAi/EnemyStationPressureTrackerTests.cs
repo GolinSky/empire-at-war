@@ -152,6 +152,122 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(tracker.HasPressure, Is.False);
         }
 
+        // J1 (battle 20261211_095512): the fleet sat at home ~20 min at a defense advantage of 6.24; the defense holds
+        // once the advantage stays at the hold line for a minute.
+        [Test]
+        public void DefenseHolds_ArmsOnlyAfterTheHoldTimeAtTheHoldAdvantage()
+        {
+            EnemyStationPressureTracker tracker = Besieged(0f);
+            tracker.DefenseAdvantage = EnemyStationPressureTracker.DEFENSE_HOLDS_ADVANTAGE;
+            tracker.NoteDefense(0f);
+            Pressure(tracker, EnemyStationPressureTracker.DEFENSE_HOLDS_SECONDS - 1f);
+            tracker.NoteDefense(EnemyStationPressureTracker.DEFENSE_HOLDS_SECONDS - 1f);
+            Assert.That(tracker.DefenseHolds, Is.False, "Not yet a full minute at the hold advantage.");
+
+            Pressure(tracker, EnemyStationPressureTracker.DEFENSE_HOLDS_SECONDS);
+            tracker.NoteDefense(EnemyStationPressureTracker.DEFENSE_HOLDS_SECONDS);
+            Assert.That(tracker.DefenseHolds, Is.True);
+        }
+
+        [Test]
+        public void DefenseHolds_ADipBelowTheHoldAdvantageRestartsTheHoldTime()
+        {
+            EnemyStationPressureTracker tracker = Besieged(0f);
+            tracker.DefenseAdvantage = 6f;
+            tracker.NoteDefense(0f);
+            Pressure(tracker, 30f);
+            tracker.DefenseAdvantage = EnemyStationPressureTracker.DEFENSE_HOLDS_ADVANTAGE - 0.1f;
+            tracker.NoteDefense(30f);
+            tracker.DefenseAdvantage = 6f;
+            Pressure(tracker, 31f);
+            tracker.NoteDefense(31f);
+            Pressure(tracker, 61f);
+            tracker.NoteDefense(61f);
+
+            Assert.That(tracker.DefenseHolds, Is.False, "The minute counts from the dip, not from the first sample.");
+            Pressure(tracker, 31f + EnemyStationPressureTracker.DEFENSE_HOLDS_SECONDS);
+            tracker.NoteDefense(31f + EnemyStationPressureTracker.DEFENSE_HOLDS_SECONDS);
+            Assert.That(tracker.DefenseHolds, Is.True);
+        }
+
+        [Test]
+        public void DefenseHolds_EndsBelowTheBreakAdvantageAndRearmsOnlyAfterAnotherHoldTime()
+        {
+            EnemyStationPressureTracker tracker = Holding(out float now);
+            tracker.DefenseAdvantage = (EnemyStationPressureTracker.DEFENSE_BREAKS_ADVANTAGE +
+                EnemyStationPressureTracker.DEFENSE_HOLDS_ADVANTAGE) * 0.5f;
+            Pressure(tracker, ++now);
+            tracker.NoteDefense(now);
+            Assert.That(tracker.DefenseHolds, Is.True, "Between the break and the hold advantage the defense still holds.");
+
+            tracker.DefenseAdvantage = EnemyStationPressureTracker.DEFENSE_BREAKS_ADVANTAGE - 0.1f;
+            Pressure(tracker, ++now);
+            tracker.NoteDefense(now);
+            Assert.That(tracker.DefenseHolds, Is.False);
+
+            float rearm = ++now;
+            tracker.DefenseAdvantage = 6f;
+            Pressure(tracker, rearm);
+            tracker.NoteDefense(rearm);
+            Pressure(tracker, rearm + EnemyStationPressureTracker.DEFENSE_HOLDS_SECONDS - 1f);
+            tracker.NoteDefense(rearm + EnemyStationPressureTracker.DEFENSE_HOLDS_SECONDS - 1f);
+            Assert.That(tracker.DefenseHolds, Is.False, "A broken defense needs another full minute.");
+            Pressure(tracker, rearm + EnemyStationPressureTracker.DEFENSE_HOLDS_SECONDS);
+            tracker.NoteDefense(rearm + EnemyStationPressureTracker.DEFENSE_HOLDS_SECONDS);
+            Assert.That(tracker.DefenseHolds, Is.True);
+        }
+
+        [Test]
+        public void DefenseHolds_EndsWhenTheStationTurnsCritical()
+        {
+            EnemyStationPressureTracker tracker = Holding(out float now);
+            // Loses a tenth of its durability in a second: time-to-loss far below the critical fallback.
+            tracker.Update(1, 900f, 1000f, now + 1f, 2);
+            Assert.That(tracker.IsStationCritical, Is.True);
+
+            tracker.NoteDefense(now + 1f);
+
+            Assert.That(tracker.DefenseHolds, Is.False);
+        }
+
+        [Test]
+        public void DefenseHolds_EndsWithThePressure()
+        {
+            EnemyStationPressureTracker tracker = Holding(out float now);
+            tracker.Update(1, 1000f, 1000f, now + 31f);
+            Assert.That(tracker.HasPressure, Is.False);
+
+            tracker.NoteDefense(now + 31f);
+
+            Assert.That(tracker.DefenseHolds, Is.False);
+        }
+
+        /// <summary>A station under a visible attacker without losses, from <paramref name="time"/>.</summary>
+        private static EnemyStationPressureTracker Besieged(float time)
+        {
+            var tracker = new EnemyStationPressureTracker();
+            Pressure(tracker, time);
+            Assert.That(tracker.HasPressure, Is.True);
+            Assert.That(tracker.IsStationCritical, Is.False);
+            return tracker;
+        }
+
+        private static void Pressure(EnemyStationPressureTracker tracker, float time) =>
+            tracker.Update(1, 1000f, 1000f, time, 2);
+
+        /// <summary>A besieged station whose defense holds at <paramref name="now"/>.</summary>
+        private static EnemyStationPressureTracker Holding(out float now)
+        {
+            EnemyStationPressureTracker tracker = Besieged(0f);
+            tracker.DefenseAdvantage = 6f;
+            tracker.NoteDefense(0f);
+            now = EnemyStationPressureTracker.DEFENSE_HOLDS_SECONDS;
+            Pressure(tracker, now);
+            tracker.NoteDefense(now);
+            Assert.That(tracker.DefenseHolds, Is.True);
+            return tracker;
+        }
+
         /// <summary>A station under a visible attacker, losing at a rate that leaves it <paramref name="timeToLoss"/> s.</summary>
         private static EnemyStationPressureTracker Losing(float timeToLoss)
         {

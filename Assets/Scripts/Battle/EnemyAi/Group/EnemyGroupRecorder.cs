@@ -28,8 +28,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyStrategicContext context, EnemyStrategicDecisionModel decisionModel, string fightStart)
         {
             string group = groupId.ToString();
+            // J1: a main force released from the station defense says so in plain words (added last).
             Record("stateSwitch", FormattableString.Invariant(
-                $"group={group}; from={(hasDecision ? from.ToString() : "none")}; to={to}; localRaw={context.Snapshot.LocalRaw:F3}; localSmoothed={context.Snapshot.LocalAdvantage:F3}; heldSeconds={decisionModel.StateHeldSeconds:F1}; bypass={EnemyStateBypassLabels.ToLabel(decisionModel.Bypass)}; bestScore={decisionModel.BestScore:F3}; runnerUp={decisionModel.RunnerUpScore:F3}; fightStart={fightStart}"));
+                $"group={group}; from={(hasDecision ? from.ToString() : "none")}; to={to}; localRaw={context.Snapshot.LocalRaw:F3}; localSmoothed={context.Snapshot.LocalAdvantage:F3}; heldSeconds={decisionModel.StateHeldSeconds:F1}; bypass={EnemyStateBypassLabels.ToLabel(decisionModel.Bypass)}; bestScore={decisionModel.BestScore:F3}; runnerUp={decisionModel.RunnerUpScore:F3}; fightStart={fightStart}; strikesBack={context.Snapshot.StrikesBack}{(context.Snapshot.StrikesBack ? "; reason=" + EnemyDefendBaseState.STRIKE_BACK_REASON : "")}"));
         }
 
         internal void StateSwitchHeld(int groupId, EnemyStrategicState current, EnemyStrategicDecisionModel decisionModel)

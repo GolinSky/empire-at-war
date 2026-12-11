@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
@@ -40,6 +41,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly Dictionary<string, EnemyShipTaskGroup> _idleZoneGroups = new Dictionary<string, EnemyShipTaskGroup>();
         private readonly EnemyFallbackRoles _fallback;
         private readonly EnemyZoneScoutGate _scoutGate = new EnemyZoneScoutGate();
+        // J1: the station's detachment while the defense holds; null until the defense first held.
+        private EnemyShipTaskGroup _homeGuard;
         private int _lastGroupId;
         private bool _reserveTurtle;
         // Why the last allocation sent every zone force home (zoneAlloc telemetry); "none" when the allocator decided.
@@ -88,6 +91,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <see cref="Reconcile"/>.
         /// </summary>
         public IShipEntity Flagship { get; private set; }
+        /// <summary>J1: the home guard's ships; empty before the defense first held.</summary>
+        private IReadOnlyList<IShipEntity> HomeGuardShips =>
+            _homeGuard == null ? Array.Empty<IShipEntity>() : _homeGuard.Ships;
 
         public EnemyShipTaskGroupPlanner(EnemyStrategicContextBuilder contextBuilder,
             EnemyStrategicDecisionModel decisionModel, EnemyTaskForceExecutor executor,
@@ -120,6 +126,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             _reserve.Ships.RemoveAll(ship => !_members.Contains(ship));
+            if (_homeGuard != null)
+            {
+                _homeGuard.Ships.RemoveAll(ship => !_members.Contains(ship));
+            }
+
             foreach (EnemyShipTaskGroup group in _zoneGroups)
             {
                 group.Ships.RemoveAll(ship => !_members.Contains(ship));
@@ -141,6 +152,11 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _members.Add(ship);
             }
 
+            foreach (IShipEntity ship in HomeGuardShips)
+            {
+                _members.Add(ship);
+            }
+
             foreach (EnemyShipTaskGroup group in _zoneGroups)
             {
                 foreach (IShipEntity ship in group.Ships)
@@ -157,6 +173,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
             }
             Flagship = _flagship.Find(_reserve.Ships);
+            UpdateHomeGuard();
             // A zone force's strike group may pull back to the main fleet body.
             Vector3? mainBody = _reserve.Ships.Count > 0 ? GetCenter(_reserve.Ships) : (Vector3?)null;
             foreach (EnemyShipTaskGroup group in _zoneGroups)
@@ -165,6 +182,92 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             RebuildGroups();
+        }
+
+        /// <summary>
+        /// J1 (battle 20261211_095512: the whole fleet sat in DefendBase for ~20 min at a median defense advantage of
+        /// 6.24 while the station bled to death): while the station's defense holds
+        /// (<see cref="EnemyStationPressureTracker.DefenseHolds"/>) the home guard keeps
+        /// <see cref="EnemyDefendBaseState.DetachmentShips"/> of the main force and guard, and the main force strikes
+        /// back under the normal rules. Membership is stable: the guard only grows while the defense holds (losses or a
+        /// lower advantage add the main-force ships nearest the station, never the flagship; a higher advantage releases
+        /// nobody). The whole guard rejoins the main force in the cycle the defense stops holding, a turtle or last stand
+        /// starts, or the detachment would be every home ship.
+        /// </summary>
+        private void UpdateHomeGuard()
+        {
+            EnemyStationPressureTracker pressure = _contextBuilder.StationPressure;
+            int homeShips = _reserve.Ships.Count + HomeGuardShips.Count;
+            int target = EnemyDefendBaseState.DetachmentShips(homeShips, pressure.DefenseAdvantage);
+            if (!pressure.DefenseHolds || _reserveTurtle || IsLastStand || target >= homeShips)
+            {
+                DissolveHomeGuard(pressure);
+                return;
+            }
+
+            _homeGuard ??= CreateHomeGuard();
+            if (_homeGuard.Ships.Count < target)
+            {
+                Vector3 station = _pool.HomeFinder.GetHome(GetCenter(_reserve.Ships));
+                while (_homeGuard.Ships.Count < target)
+                {
+                    int nearest = FindNearestNonFlagship(_reserve.Ships, station);
+                    if (nearest < 0)
+                    {
+                        break;
+                    }
+
+                    _homeGuard.Ships.Add(_reserve.Ships[nearest]);
+                    _reserve.Ships.RemoveAt(nearest);
+                }
+            }
+
+            pressure.NoteHomeGuard(_homeGuard.Ships.Count, _homeGuard.Ships.Count > 0 ? _reserve.Ships.Count : 0);
+        }
+
+        /// <summary>J1: every home guard ship rejoins the main force, which defends the station as before.</summary>
+        private void DissolveHomeGuard(EnemyStationPressureTracker pressure)
+        {
+            if (_homeGuard != null)
+            {
+                _reserve.Ships.AddRange(_homeGuard.Ships);
+                _homeGuard.Ships.Clear();
+            }
+
+            pressure.NoteHomeGuard(0, 0);
+        }
+
+        /// <summary>J1: the home guard, built the first time the defense holds and kept for the battle.</summary>
+        private EnemyShipTaskGroup CreateHomeGuard()
+        {
+            EnemyStrategicContextBuilder builder = _contextBuilder.CreateGroupBuilder();
+            builder.IsHomeGuard = true;
+            return new EnemyShipTaskGroup(++_lastGroupId, builder, new EnemyStrategicDecisionModel(),
+                new EnemyTaskForceExecutor(_orders, _focusFire),
+                new EnemyStrikeCycleAssessor(builder.StrikeSituation, _focusFire, _hitAndRun));
+        }
+
+        /// <summary>Index of the ship nearest <paramref name="station"/> that is not the flagship; -1 when none.</summary>
+        private int FindNearestNonFlagship(List<IShipEntity> ships, Vector3 station)
+        {
+            int nearest = -1;
+            float best = float.MaxValue;
+            for (int i = 0; i < ships.Count; i++)
+            {
+                if (_flagship.IsFlagship(ships[i]))
+                {
+                    continue;
+                }
+
+                float distance = EnemyZoneGeometry.PlanarDistance(ships[i].WorldPosition, station);
+                if (distance < best)
+                {
+                    best = distance;
+                    nearest = i;
+                }
+            }
+
+            return nearest;
         }
 
         /// <summary>P4: a flagship in a zone force (one landed before the rule, or restored) rejoins the main force.</summary>
@@ -202,7 +305,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             PlannedWaveTarget = null;
             _blocks.NoteRetreats(_zoneGroups, now);
             _blocks.Prune(now);
-            if (_allocationPool.Collect(ships, _reserve, _flagship))
+            if (_allocationPool.Collect(ships, _reserve, _flagship, HomeGuardShips))
             {
                 Vector3 home = _pool.HomeFinder.GetHome(_allocationPool.Ships[0].WorldPosition);
                 IReadOnlyList<EnemyZoneObjective> zones = _pool.PoolZones.CollectPoolZones(home, _allocationPool.GetSpeed(),
@@ -308,7 +411,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (stationPressure)
             {
                 // User 2026-12-07: a broke AI under siege still sends a few ships to take empty or lightly held
-                // zones (income it cannot buy, a diversion); a station with money keeps every ship at home.
+                // zones (income it cannot buy, a diversion); a station with money keeps every ship at home. J1
+                // (battle 20261211_095512: ~20 min at home at defense advantage 6.24, station lost anyway): that holds
+                // only while the defense does not hold; while it holds the home guard keeps the detachment and the
+                // released main force is pooled and allocated as usual (UpdateHomeGuard).
                 _assignment.HoldMoves(zones, siegeRaid: _contextBuilder.OwnBank < SIEGE_RAID_BANK);
             }
             // P1d (user 2026-12-05): a siege that has the hostile station below half hull, or still wins, goes on;
@@ -581,9 +687,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void RebuildGroups()
         {
             _groups.Clear();
-            if (_reserve.Ships.Count > 0 || _zoneGroups.Count == 0)
+            if (_reserve.Ships.Count > 0 || _zoneGroups.Count == 0 && HomeGuardShips.Count == 0)
             {
                 _groups.Add(_reserve);
+            }
+
+            if (HomeGuardShips.Count > 0)
+            {
+                _groups.Add(_homeGuard);
             }
 
             _groups.AddRange(_zoneGroups);
