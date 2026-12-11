@@ -85,6 +85,13 @@ namespace EmpireAtWar.Battle.Navigation
             BuildBlocked(request, route, segmentLength, request.HalfLength + margin, request.HalfWidth + margin,
                 tickSeconds, horizonTicks);
             SawTraffic = HasTraffic();
+            // As ShipSpeedPlanner: a standing hull before the goal fails the plan at once.
+            if (IsWalledOff())
+            {
+                Expansions = 0;
+                Failure = ShipPlanResult.FAILURE_EXHAUSTED;
+                return false;
+            }
 
             float startSpeed = math.min(request.StartSpeed, request.RouteSpeed);
             int upper = math.clamp(CeilToInt(startSpeed / unitSpeed - ShipSpeedPlanner.SPEED_LEVEL_SLACK), 0, LEVELS);
@@ -249,6 +256,20 @@ namespace EmpireAtWar.Battle.Navigation
             for (int j = 0; j < _segmentCount; j++)
             {
                 if (Lists[j].y > 0) return true;
+            }
+            return false;
+        }
+
+        private bool IsWalledOff()
+        {
+            for (int j = 0; j < _goalBoundary; j++)
+            {
+                int2 list = Lists[j];
+                for (int b = 0; b < list.y; b++)
+                {
+                    int2 blocked = Intervals[list.x + b];
+                    if (blocked.x <= 0 && blocked.y >= FOREVER) return true;
+                }
             }
             return false;
         }

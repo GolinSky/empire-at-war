@@ -18,6 +18,8 @@ namespace EmpireAtWar.Battle.Navigation
         private const float MAX_START_SWEEP = math.PI;
         // Start arcs tried at full, 2/3 and 1/3 of the full-speed turn radius (R2).
         private const int START_ARC_SHARES = 3;
+        // Without hull wraps the smallest start arc may shrink to this much less than a third of the turn radius (1/6).
+        private const int TIGHT_START_ARC_FACTOR = 2;
 
         /// <param name="pivotStart">
         /// No start arc: the route leaves straight toward its first corner and the hull turns in place first.
@@ -135,11 +137,18 @@ namespace EmpireAtWar.Battle.Navigation
                 // R2 (plan Ship_Speed_Planning_SIPP): a turn radius is speed ÷ turn rate, so a ship slowed to a share of
                 // its speed turns on that share of the radius. The widest arc that fits wins; only when even the tightest
                 // is blocked does the ship turn in place (no arc fitted at full speed, and ships rotated, then moved).
+                // Smallest arc: a third of the turn radius; without hull wraps a map obstacle next to the start may
+                // squeeze it to a sixth before the hull turns in place (battle 2026-12-11 22:15: a Captor pivoted 57°
+                // with the goal 21° off rather than fly a radius-71 arc).
+                for (int pass = 0; pass < 2 && shortest == float.MaxValue && (pass == 0 || !hasWraps); pass++)
                 for (int share = START_ARC_SHARES; share >= 1 && shortest == float.MaxValue; share--)
                 for (int sign = -1; sign <= 1; sign += 2)
                 {
+                    float minimumRadius = pass == 0
+                        ? turnRadius / START_ARC_SHARES
+                        : turnRadius / (START_ARC_SHARES * TIGHT_START_ARC_FACTOR);
                     string rejected = TryStartCircle(graph, start, direction, circles[1], sign,
-                        turnRadius * share / START_ARC_SHARES, turnRadius / START_ARC_SHARES, directEscape,
+                        turnRadius * share / START_ARC_SHARES, minimumRadius, directEscape,
                         out ShipRouteCircle circle, out float length, out float sweep);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                     startCandidates += string.Format(System.Globalization.CultureInfo.InvariantCulture,

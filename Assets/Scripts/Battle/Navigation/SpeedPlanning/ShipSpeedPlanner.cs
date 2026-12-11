@@ -103,6 +103,14 @@ namespace EmpireAtWar.Battle.Navigation
             DropBlocksAt(0, 0);
             DropBlocksAt(WaitList(0), 0);
             LastSawTraffic = HasTraffic();
+            // A hull standing on a segment before the goal from now on: a ship that may not stop never gets past it, and
+            // the search only spent its node budget finding that out (~38 ms a time, battle 2026-12-11 22:15).
+            if (IsWalledOff())
+            {
+                LastExpansions = 0;
+                LastFailure = FAILURE_EXHAUSTED;
+                return null;
+            }
 
             // First from the level at or above the real speed: planning from the level below made the follower brake to
             // it every replan, and ships never got up to speed.
@@ -138,6 +146,19 @@ namespace EmpireAtWar.Battle.Navigation
                 }
             }
             return true;
+        }
+
+        // A segment before the goal blocked from the start for good (a standing hull).
+        private bool IsWalledOff()
+        {
+            for (int j = 0; j < _goalBoundary; j++)
+            {
+                foreach (Vector2Int blocked in _blocked[j])
+                {
+                    if (blocked.x <= 0 && blocked.y >= ShipReservationTable.FOREVER) return true;
+                }
+            }
+            return false;
         }
 
         private int Search(int startBoundary, int startLevel, int startTick, bool reachesEnd)
