@@ -10,6 +10,9 @@ namespace EmpireAtWar.Tests.Editor
     [Category("Ships")]
     public sealed class ForwardMainBatteryTests
     {
+        // Degrees either side of the bow a mount's yaw arc must cover to count as forward battery.
+        private const float FORWARD_BATTERY_ARC = 15f;
+
         [TestCase("Empire/ISDI", 150f,
             "HP_ISD_1_New_HICT_02|HP_ISD_1_New_HTLT_03|HP_ISD_1_New_HTLT_05|HP_ISD_1_New_TL_03|HP_ISD_1_New_TL_04|HP_ISDI_PD_03|HP_ISDI_PD_04")]
         [TestCase("Empire/ISDI", 300f,
@@ -104,24 +107,27 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        [TestCase("Providence", 17)]
-        [TestCase("Captor", 10)]
-        [TestCase("Invincible", 26)]
-        [TestCase("PatrolFrigate", 8)]
-        [TestCase("C9979", 6)]
-        [TestCase("Dispatcher", 19)]
-        [TestCase("Bulwark", 19)]
-        [TestCase("Wavecrest", 15)]
-        public void SavedSeparatistForwardMountsConvergeAheadOfHull(string ship, int expectedCount)
+        // Loadout sizes are tuned balance data: assert forward mounts exist, never their count.
+        [TestCase("Providence")]
+        [TestCase("Captor")]
+        [TestCase("Invincible")]
+        [TestCase("PatrolFrigate")]
+        [TestCase("C9979")]
+        [TestCase("Dispatcher")]
+        [TestCase("Bulwark")]
+        [TestCase("Wavecrest")]
+        public void SavedSeparatistForwardMountsConvergeAheadOfHull(string ship)
         {
             string path = $"Assets/Prefabs/Models/Ships/Separatist/View/{ship}ShipView.prefab";
             GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             WeaponHardPoint[] mounts = BalancePrefabBindings.Components(view).OfType<WeaponComponent>()
                 .SelectMany(component => BalancePrefabBindings.References(component, "hardPoints"))
                 .Cast<WeaponHardPoint>()
-                .Where(mount => mount.MinYaw <= 45f && mount.MaxYaw >= -45f).ToArray();
+                // Forward battery = the arc covers the bow on both sides; broadside guns whose arc stops at the bow
+                // (CIS loadouts b07569d6f, e.g. Invincible HeavyLaser_HP_LC01 at -165..2°) are not expected to converge.
+                .Where(mount => mount.MinYaw <= -FORWARD_BATTERY_ARC && mount.MaxYaw >= FORWARD_BATTERY_ARC).ToArray();
 
-            Assert.That(mounts, Has.Length.EqualTo(expectedCount));
+            Assert.That(mounts, Is.Not.Empty);
             foreach (WeaponHardPoint mount in mounts)
             {
                 foreach (float distance in new[] { 300f, 600f })

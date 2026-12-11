@@ -633,8 +633,10 @@ namespace EmpireAtWar.Tests.Editor
             ShipData data = assets.Load<ShipData>(assets.Load<ShipsData>(nameof(ShipsData)).GetShipDataPath(shipType));
             Assert.That(data.Abilities, Is.EqualTo(new[] { keptAbility, ShipAbilityId.DauntlessSensorJamming }));
             var hardPoints = assets.LoadComponent<ShipEntity>(ShipAssets.GetViewKey(shipType)).Bindings.Health[0].ShipUnits;
-            Assert.That(hardPoints[hardPoints.Count - 1].HardPointType, Is.EqualTo(HardPointType.SensorArray));
-            float[] damage = Enumerable.Repeat(0.25f, hardPoints.Count - 1).ToArray();
+            // Hardpoints added after the sensor array (e.g. Munificent missile defense) are also missing from the save.
+            int sensorIndex = hardPoints.FindIndex(unit => unit.HardPointType == HardPointType.SensorArray);
+            Assert.That(sensorIndex, Is.GreaterThanOrEqualTo(0));
+            float[] damage = Enumerable.Repeat(0.25f, sensorIndex).ToArray();
             AbilitySlotSave legacy = JsonUtility.FromJson<AbilitySlotSave>(
                 $"{{\"id\":{(int)keptAbility},\"state\":{(int)ShipAbilityState.Recovering},\"timeLeft\":19}}");
             UnitSave ship = UnitSave.Create(1, human.Id, UnitTypeId.Ship(shipType), Vector3.zero,
@@ -657,7 +659,8 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(migrated[0].TimeLeft, Is.EqualTo(19f));
             Assert.That(migrated[1].State, Is.EqualTo(ShipAbilityState.Ready));
             Assert.That(migrated[1].TimeLeft, Is.Zero);
-            Assert.That(ship.Health.HardPoints, Is.EqualTo(damage.Append(1f)));
+            Assert.That(ship.Health.HardPoints,
+                Is.EqualTo(damage.Concat(Enumerable.Repeat(1f, hardPoints.Count - sensorIndex))));
         }
 
         [Test]

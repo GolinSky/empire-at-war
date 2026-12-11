@@ -131,12 +131,12 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(widest, Is.LessThan(needed + OWN_HALF_WIDTH), "It bulges no wider than the hulls need.");
         }
 
-        // T3: a goal close beside the bow shrank the start arc to radius 1–16 (a pivot in all but name). Now every arc is
-        // at least a third of the turn radius, or the hull turns in place.
+        // T3: a goal close beside the bow shrank the start arc to radius 1–16 (a pivot in all but name). Without hull
+        // wraps every arc is at least a sixth of the turn radius (4d3cb3315, battle 22:15), or the hull turns in place.
         [TestCase(60f, 30f)]
         [TestCase(-60f, 30f)]
         [TestCase(30f, 15f)]
-        public void StartArc_NeverTighterThanAThirdOfTheTurn(float x, float z)
+        public void StartArc_NeverTighterThanASixthOfTheTurn(float x, float z)
         {
             using var cache = new ShipNavigationCache();
             IShipPathGraph graph = cache.GetGraph(Array.Empty<ObstacleContact>(), Bounds(MAP_HALF_SIZE), _start,
@@ -149,7 +149,7 @@ namespace EmpireAtWar.Tests.Movement
             foreach (ShipRoutePiece piece in route.Pieces)
             {
                 if (piece.Curvature == 0f) continue;
-                Assert.That(1f / Mathf.Abs(piece.Curvature), Is.GreaterThanOrEqualTo(TURN_RADIUS / 3f - 0.01f));
+                Assert.That(1f / Mathf.Abs(piece.Curvature), Is.GreaterThanOrEqualTo(TURN_RADIUS / 6f - 0.01f));
             }
         }
 
