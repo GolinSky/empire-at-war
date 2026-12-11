@@ -19,6 +19,8 @@ namespace EmpireAtWar.Battle.Navigation
     internal static class ShipHullDetours
     {
         private const int MAX_DEPTH = 2;
+        // Extra wraps round one moving hull the detour still meets elsewhere (an oncoming ship closes in).
+        private const int MAX_REWRAPS = 3;
         private const float MAX_LENGTH_RATIO = 1.3f;
         private const float MAX_FIRST_TURN = 60f;
         private const float GOAL_AHEAD = 30f;
@@ -198,23 +200,35 @@ namespace EmpireAtWar.Battle.Navigation
                 if (depth >= MAX_DEPTH) return;
                 ShipRouteBlocker blocker = _blockers[hit];
                 if (depth == 0) firstIsOncoming = blocker.KeepRight;
-                // T4: a flying ship is wrapped where it will be when this ship gets there.
-                ShipHullBox box = blocker.At(hitDistance / Mathf.Max(_hull.Speed, Mathf.Epsilon));
-                FindSegment(_waypoints, box.Center, out int segment, out float along);
                 // Right of the hull = a left turn round it (sign -1); an oncoming ship is passed keeping right.
                 for (int sign = -1; sign <= 1; sign += 2)
                 {
                     if (blocker.KeepRight && sign > 0) continue;
                     var trial = new List<ShipRouteWrap>(wraps);
-                    ShipRouteSweep.AddWrap(trial, box, heading, sign, _hull.HalfWidth, _turnRadius, segment, along);
-                    trial.Sort(CompareWraps);
-                    ShipRoute candidate = ShipTangentRouteBuilder.Build(_graph, _waypoints, _forward, _turnRadius,
-                        _allowEscape, _context, _pivotStart, trial);
+                    ShipRoute candidate = Wrap(trial, blocker, hitDistance, heading, sign);
+                    // A moving hull is somewhere else when the detour meets it (an oncoming bow closes in on the
+                    // approach leg): wrap it again where the detour meets it, on the same side.
+                    for (int rewrap = 0; candidate != null && blocker.IsMoving && rewrap < MAX_REWRAPS &&
+                         ShipRouteSweep.FirstHit(candidate, new[] { blocker }, _hull.HalfLength, _hull.HalfWidth,
+                             _hull.Speed, out _, out float again, out Vector2 againHeading); rewrap++)
+                        candidate = Wrap(trial, blocker, again, againHeading, sign);
                     if (candidate == null ||
                         ShipRouteSweep.Hits(candidate, blocker, _hull.HalfLength, _hull.HalfWidth, _hull.Speed))
                         continue;
                     Expand(candidate, trial, depth + 1, firstIsOncoming);
                 }
+            }
+
+            // T4: a flying ship is wrapped where it will be when this ship gets there (route distance hitDistance).
+            private ShipRoute Wrap(List<ShipRouteWrap> trial, in ShipRouteBlocker blocker, float hitDistance,
+                Vector2 heading, int sign)
+            {
+                ShipHullBox box = blocker.At(hitDistance / Mathf.Max(_hull.Speed, Mathf.Epsilon));
+                FindSegment(_waypoints, box.Center, out int segment, out float along);
+                ShipRouteSweep.AddWrap(trial, box, heading, sign, _hull.HalfWidth, _turnRadius, segment, along);
+                trial.Sort(CompareWraps);
+                return ShipTangentRouteBuilder.Build(_graph, _waypoints, _forward, _turnRadius, _allowEscape, _context,
+                    _pivotStart, trial);
             }
         }
     }
