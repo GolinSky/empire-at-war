@@ -445,7 +445,7 @@ namespace EmpireAtWar.Views.Cheats
             }
 
             bool avoidanceDebug = GUILayout.Toggle(_avoidanceDebug,
-                "Show speed-planning hulls (green free, yellow timed around ships, red holding, grey not planning)");
+                "Show speed-planning hulls (green free, yellow timed around ships, cyan side lane, red holding, grey not planning)");
             if (avoidanceDebug != _avoidanceDebug)
             {
                 _avoidanceDebug = avoidanceDebug;

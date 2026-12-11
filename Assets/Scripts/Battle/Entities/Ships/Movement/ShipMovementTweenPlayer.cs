@@ -72,10 +72,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
         }
 
         [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
-        private void NoteAvoidance(bool isPlanned)
+        private void NoteAvoidance(string avoidanceEvent)
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            _avoidanceEvent = isPlanned ? "avoid:planned" : "avoid:clear";
+            _avoidanceEvent = avoidanceEvent;
 #endif
         }
 
@@ -145,10 +145,34 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public void SetSpeedPlan(int revision, ShipSpeedProfile plan)
         {
             if (revision != _avoidanceRevision || _route == null) return;
-            bool hadPlan = _speedPlan != null;
+            string before = PlanEvent(_speedPlan);
             _speedPlan = plan;
             _speedPlanTime = 0f;
-            if (hadPlan != (plan != null)) NoteAvoidance(plan != null);
+            string after = PlanEvent(plan);
+            if (after != before) NoteAvoidance(after);
+        }
+
+        private static string PlanEvent(ShipSpeedProfile plan) =>
+            plan == null ? "avoid:clear" : plan.IsHold ? "avoid:hold" : "avoid:planned";
+
+        /// <summary>
+        /// Side lane (plan Ship_Speed_Planning_SIPP, P4): flies <paramref name="lane"/> instead of the current route,
+        /// keeping the order, its speed and its completion. Returns the new revision; -1 when refused (older revision,
+        /// no route, braking or pivoting).
+        /// </summary>
+        public int FlyLane(int revision, ShipRoute lane)
+        {
+            if (revision != _avoidanceRevision || _route == null || _isBraking || _follower.IsPivoting) return -1;
+            _route = lane;
+            _avoidanceRevision++;
+            _speedPlan = null;
+            _follower.SetPose(_rootTransform.position, _rootTransform.rotation, _currentSpeed, _angularVelocity);
+            _follower.Follow(_route);
+            _isTurningToRoute = _follower.IsPivoting;
+            _currentPathTangent = null;
+            DisplayRoute(lane.Samples);
+            NoteAvoidance("avoid:lane");
+            return _avoidanceRevision;
         }
 
         public ShipMovementTweenPlayer(

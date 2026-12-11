@@ -13,6 +13,8 @@ namespace EmpireAtWar.Tests.Movement
         private const float HALF_LENGTH = 30f;
         private const float HALF_WIDTH = 10f;
         private const float WINDOW = 60f;
+        private const int OWN = 1;
+        private const int OTHER = 2;
         private static readonly ShipHullSpan _layer = new ShipHullSpan(-10f, 10f);
         private static readonly ShipHullSpan _otherLayer = new ShipHullSpan(50f, 70f);
 
@@ -55,7 +57,7 @@ namespace EmpireAtWar.Tests.Movement
             // A ship crossing the route 200 ahead, at the crossing when the free plan would be.
             float meet = TimeAt(free, 200f);
             ShipSpeedProfile crossing = Cruise(new Vector3(-SPEED * meet, 0f, 200f), new Vector3(800f, 0f, 200f), SPEED);
-            _table.ReserveMoving(crossing, HALF_LENGTH, HALF_WIDTH, _layer);
+            _table.ReserveMoving(OTHER, crossing, HALF_LENGTH, HALF_WIDTH, _layer);
 
             ShipSpeedProfile planned = _planner.Plan(Request(route));
 
@@ -74,7 +76,7 @@ namespace EmpireAtWar.Tests.Movement
         {
             ShipRoute route = Line(Vector3.zero, Vector3.forward * 600f);
             ShipSpeedProfile free = _planner.Plan(Request(route));
-            _table.ReserveMoving(Cruise(new Vector3(-400f, 0f, 200f), new Vector3(400f, 0f, 200f), SPEED), HALF_LENGTH,
+            _table.ReserveMoving(OTHER, Cruise(new Vector3(-400f, 0f, 200f), new Vector3(400f, 0f, 200f), SPEED), HALF_LENGTH,
                 HALF_WIDTH, _otherLayer);
 
             ShipSpeedProfile planned = _planner.Plan(Request(route));
@@ -86,7 +88,7 @@ namespace EmpireAtWar.Tests.Movement
         public void ShipStandingOnTheRoute_NoPlan()
         {
             ShipRoute route = Line(Vector3.zero, Vector3.forward * 600f);
-            _table.ReserveStanding(new ShipHullBox(new Vector2(0f, 300f), Vector2.right, HALF_LENGTH, HALF_WIDTH), _layer);
+            _table.ReserveStanding(OTHER, new ShipHullBox(new Vector2(0f, 300f), Vector2.right, HALF_LENGTH, HALF_WIDTH), _layer);
 
             Assert.That(_planner.Plan(Request(route)), Is.Null, "Speed alone cannot pass it: the caller holds the ship.");
         }
@@ -97,7 +99,7 @@ namespace EmpireAtWar.Tests.Movement
             ShipRoute route = Line(Vector3.zero, Vector3.forward * 600f);
             ShipSpeedProfile free = _planner.Plan(Request(route));
             // Flying alongside, one beam apart plus a margin: hull boxes never touch.
-            _table.ReserveMoving(Cruise(new Vector3(2f * HALF_WIDTH + 5f, 0f, 0f), new Vector3(2f * HALF_WIDTH + 5f, 0f, 600f),
+            _table.ReserveMoving(OTHER, Cruise(new Vector3(2f * HALF_WIDTH + 5f, 0f, 0f), new Vector3(2f * HALF_WIDTH + 5f, 0f, 600f),
                 SPEED), HALF_LENGTH, HALF_WIDTH, _layer);
 
             ShipSpeedProfile planned = _planner.Plan(Request(route));
@@ -106,7 +108,8 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         private static ShipSpeedRequest Request(ShipRoute route) =>
-            new ShipSpeedRequest(route, 0f, 0f, SPEED, ACCELERATION, HALF_LENGTH, HALF_WIDTH, _layer, WINDOW);
+            new ShipSpeedRequest(OWN, new ShipHullBox(Vector2.zero, Vector2.up, HALF_LENGTH, HALF_WIDTH), route, 0f, 0f,
+                SPEED, ACCELERATION, HALF_LENGTH, HALF_WIDTH, _layer, WINDOW);
 
         private static float TimeAt(ShipSpeedProfile profile, float distance)
         {

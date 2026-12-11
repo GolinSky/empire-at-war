@@ -13,10 +13,20 @@ namespace EmpireAtWar.Battle.Navigation
         float HullHalfLength { get; }
         float HullHalfWidth { get; }
 
+        /// <summary>Same for every ship of one move order (the frame it was given); 0 = none. Ships of one order never
+        /// plan around each other: their slots are assigned so their ways do not cross (R1).</summary>
+        int OrderStamp { get; }
+
         /// <summary>
         /// Flies <paramref name="profile"/> (times from now) along the current route until the route changes; null drops
         /// it. Ignored when <paramref name="revision"/> is not the revision the state was read with.
         /// </summary>
         void SetSpeedPlan(int revision, ShipSpeedProfile profile);
+
+        /// <summary>
+        /// Side lane (P4): flies <paramref name="lane"/> instead of the current route, same order and destination.
+        /// Returns the new revision; -1 when refused (older revision, braking, pivoting).
+        /// </summary>
+        int FlySideLane(int revision, ShipRoute lane);
     }
 }

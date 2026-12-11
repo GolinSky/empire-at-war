@@ -117,6 +117,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private IEntity _combatHoldTarget;
         private Transform _combatHoldTransform;
         private bool _isSettling;
+        // Frame of the last fresh move order (0 = none): one group order shares it (speed planning, R1).
+        private int _orderStamp;
         private bool _isAnchored;
         private bool _isAnchorBraking;
         private int _spacingRevision;
@@ -195,6 +197,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
         }
 
         public void SetSpeedPlan(int revision, ShipSpeedProfile profile) => _motion.SetSpeedPlan(revision, profile);
+
+        public int FlySideLane(int revision, ShipRoute lane) => _motion.FlyLane(revision, lane);
 
         public float HullHalfLength => Model.HullHalfLength;
         public float HullHalfWidth => Model.HullHalfWidth;
@@ -365,8 +369,12 @@ namespace EmpireAtWar.Battle.Entities.Ships
             // Finish a checked settling leg even if it briefly leaves firing range.
             if (preserveCourse && _isSettling && IsMoving) return;
             CancelCombatHold();
+            // A fresh order: ships ordered in the same frame (one group order) share the stamp (speed planning, R1).
+            if (!preserveCourse) _orderStamp = Time.frameCount;
             SetTargetPosition(position, preserveCourse);
         }
+
+        public int OrderStamp => _orderStamp;
 
         public void HoldPosition(IEntity target)
         {

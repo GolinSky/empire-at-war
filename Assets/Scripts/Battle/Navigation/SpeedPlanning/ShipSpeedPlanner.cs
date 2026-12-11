@@ -51,12 +51,53 @@ namespace EmpireAtWar.Battle.Navigation
         public int LastExpansions { get; private set; }
         /// <summary>The last plan had another hull somewhere on its route in its window (debug cheat, telemetry).</summary>
         public bool LastSawTraffic { get; private set; }
+        /// <summary>Route distances where the first run of segments with traffic starts and ends (side lanes).</summary>
+        public float LastTrafficStart { get; private set; }
+        public float LastTrafficEnd { get; private set; }
+
+        private void FindBlockedStretch(float startDistance, float segmentLength)
+        {
+            int first = -1;
+            int last = -1;
+            for (int j = 0; j < _segmentCount; j++)
+            {
+                if (_blocked[j].Count == 0)
+                {
+                    if (first >= 0) break;
+                    continue;
+                }
+                if (first < 0) first = j;
+                last = j;
+            }
+            LastSawTraffic = first >= 0;
+            LastTrafficStart = startDistance + Mathf.Max(first, 0) * segmentLength;
+            LastTrafficEnd = startDistance + (last + 1) * segmentLength;
+        }
 
         /// <summary>
         /// Plans the ship from <paramref name="request"/> around the reservations in the table. Null: no safe plan in the
         /// window (the caller holds the ship).
         /// </summary>
         public ShipSpeedProfile Plan(in ShipSpeedRequest request)
+        {
+            // With a tracking margin first: a plan that stops the hull exactly at another's edge failed on the next
+            // replan once the follower drifted a few units over it (then hold, lane, pivot, and every ship behind
+            // cascaded). Without it only when nothing else works.
+            ShipSpeedProfile profile = PlanWithMargin(request, request.Margin);
+            if (profile != null || request.Margin <= 0f) return profile;
+            bool sawTraffic = LastSawTraffic;
+            float trafficStart = LastTrafficStart;
+            float trafficEnd = LastTrafficEnd;
+            profile = PlanWithMargin(request, 0f);
+            if (profile != null) return profile;
+            // Side lanes go around what blocked the padded plan.
+            LastSawTraffic = sawTraffic;
+            LastTrafficStart = trafficStart;
+            LastTrafficEnd = trafficEnd;
+            return null;
+        }
+
+        private ShipSpeedProfile PlanWithMargin(in ShipSpeedRequest request, float margin)
         {
             float acceleration = Mathf.Max(request.Acceleration, Mathf.Epsilon);
             _levels = SPEED_LEVELS;
@@ -75,31 +116,62 @@ namespace EmpireAtWar.Battle.Navigation
             // Segments past the goal: the longest primitive may overshoot it, and a ship stopping at a boundary waits on
             // the segment ahead of it.
             _segmentCount = _goalBoundary + 2 * _levels + 1;
-            _table.BuildBlocked(request.Route, request.StartDistance, segmentLength, _segmentCount,
-                request.HalfLength, request.HalfWidth, request.Span, tickSeconds, horizonTicks, _blocked);
-            // Already overlapping where it is: blocks covering now under its own hull cannot be planned around.
-            int underHull = Mathf.CeilToInt(request.HalfLength / segmentLength) + 1;
-            for (int j = 0; j <= underHull; j++) DropBlocksAt(j, 0);
-            LastSawTraffic = false;
-            for (int j = 0; j < _segmentCount && !LastSawTraffic; j++) LastSawTraffic = _blocked[j].Count > 0;
+            _table.BuildBlocked(request.Owner, request.Order, request.HullNow, request.IgnoreHeld, request.Route, request.StartDistance, segmentLength,
+                _segmentCount, request.HalfLength + margin, request.HalfWidth + margin, request.Span, tickSeconds,
+                horizonTicks, _blocked);
+            // Blocks covering now on the start segment cannot be planned around (the hull is already there).
+            DropBlocksAt(0, 0);
+            DropBlocksAt(WaitList(0), 0);
+            FindBlockedStretch(request.StartDistance, segmentLength);
             BuildPrimitives();
 
-            // The level at or above the real speed: rounding down planned a slower ship than there is, and the follower
-            // braked to match it every replan.
-            int startLevel = Mathf.Clamp(Mathf.CeilToInt(request.StartSpeed / unitSpeed - SPEED_LEVEL_SLACK), 0, _levels);
-            int goal = Search(startLevel, reachesEnd);
-            if (goal < 0) return null;
-            return BuildProfile(goal, request, unitSpeed, tickSeconds);
+            // First from the level at or above the real speed: planning from the level below made the follower brake to
+            // it every replan, and ships never got up to speed.
+            float startSpeed = Mathf.Min(request.StartSpeed, request.RouteSpeed);
+            int upper = Mathf.Clamp(Mathf.CeilToInt(startSpeed / unitSpeed - SPEED_LEVEL_SLACK), 0, _levels);
+            int goal = Search(0, upper, 0, reachesEnd);
+            if (goal >= 0) return BuildProfile(goal, request, unitSpeed, tickSeconds, 0f, 0f);
+            // No plan from there: from the level below, after braking to it. A ship braking for traffic was planned at the
+            // level above, could not stop in time on paper, and held, took a lane and pivoted for nothing.
+            int lower = upper - 1;
+            if (lower < 0) return null;
+            float lowerSpeed = lower * unitSpeed;
+            float brakeSeconds = Mathf.Max(0f, startSpeed - lowerSpeed) / acceleration;
+            float brakeDistance = Mathf.Max(0f, startSpeed * startSpeed - lowerSpeed * lowerSpeed) / (2f * acceleration);
+            int startBoundary = Mathf.CeilToInt(brakeDistance / segmentLength - SPEED_LEVEL_SLACK);
+            // The rest of the way to that boundary at the lower level (at rest it is reached by the stop, give or take
+            // part of a segment: the segment boxes are stretched by half a segment).
+            float cruiseSeconds = lower > 0
+                ? Mathf.Max(0f, startBoundary * segmentLength - brakeDistance) / lowerSpeed
+                : 0f;
+            int startTick = Mathf.CeilToInt((brakeSeconds + cruiseSeconds) / tickSeconds);
+            if (startBoundary >= _segmentCount || !IsFreeUntil(startBoundary, startTick)) return null;
+            goal = Search(startBoundary, lower, startTick, reachesEnd);
+            return goal >= 0 ? BuildProfile(goal, request, unitSpeed, tickSeconds, brakeSeconds, cruiseSeconds) : null;
         }
 
-        private int Search(int startLevel, bool reachesEnd)
+        // The segments the brake crosses stay free until it is done.
+        private bool IsFreeUntil(int boundary, int tick)
+        {
+            for (int j = 0; j < boundary; j++)
+            {
+                foreach (Vector2Int blocked in _blocked[j])
+                {
+                    if (blocked.x <= tick) return false;
+                }
+            }
+            return true;
+        }
+
+        private int Search(int startBoundary, int startLevel, int startTick, bool reachesEnd)
         {
             _nodes.Clear();
             _open.Clear();
             _closedUpper.Clear();
-            int startUpper = startLevel == 0 ? FreeUntil(0, 0) : 0;
-            if (startUpper < 0) startUpper = 0;
-            _nodes.Add(new Node(0, startLevel, 0, startUpper, -1, -1));
+            // Waiting where it is now needs only its own hull clear, not the stretched segment ahead.
+            int startUpper = startLevel == 0 ? FreeUntil(WaitList(startBoundary), startTick) : startTick;
+            if (startUpper < startTick) startUpper = startTick;
+            _nodes.Add(new Node(startBoundary, startLevel, startTick, startUpper, -1, -1));
             _open.Add(0);
             LastExpansions = 0;
             while (_open.Count > 0 && LastExpansions < MAX_EXPANSIONS)
@@ -122,8 +194,12 @@ namespace EmpireAtWar.Battle.Navigation
                 if (node.Boundary >= _goalBoundary && (!reachesEnd || node.Level == 0)) return id;
                 Expand(id, node);
             }
+            LastFailure = LastExpansions >= MAX_EXPANSIONS ? "budget" : "exhausted";
             return -1;
         }
+
+        /// <summary>Why the last plan failed: "budget" (node budget hit) or "exhausted" (no safe timing). Diagnostics.</summary>
+        public string LastFailure { get; private set; }
 
         private void Expand(int parentId, Node parent)
         {
@@ -172,7 +248,7 @@ namespace EmpireAtWar.Battle.Navigation
                 // Ending at rest: the ship may wait on, to the end of the free gap ahead (reference: mp.v == 0).
                 if (primitive.ToLevel == 0)
                 {
-                    int waitUntil = FreeUntil(end, lower);
+                    int waitUntil = FreeUntil(WaitList(end), lower);
                     if (waitUntil < lower) continue;
                     upper = Math.Max(upper, waitUntil);
                 }
@@ -185,9 +261,12 @@ namespace EmpireAtWar.Battle.Navigation
         private List<Vector2Int> _next = new List<Vector2Int>();
 
         // Last free tick of the gap containing <tick> on <segment>; -1 when <tick> is blocked.
-        private int FreeUntil(int segment, int tick)
+        // The blocked list of the exact hull at a boundary (waiting there).
+        private int WaitList(int boundary) => _segmentCount + Math.Min(boundary, _segmentCount - 1);
+
+        private int FreeUntil(int list, int tick)
         {
-            List<Vector2Int> blocked = _blocked[Math.Min(segment, _blocked.Count - 1)];
+            List<Vector2Int> blocked = _blocked[list];
             for (int b = 0; b < blocked.Count; b++)
             {
                 if (tick < blocked[b].x) return blocked[b].x - 1;
@@ -221,7 +300,8 @@ namespace EmpireAtWar.Battle.Navigation
             }
         }
 
-        private ShipSpeedProfile BuildProfile(int goal, in ShipSpeedRequest request, float unitSpeed, float tickSeconds)
+        private ShipSpeedProfile BuildProfile(int goal, in ShipSpeedRequest request, float unitSpeed, float tickSeconds,
+            float brakeSeconds, float cruiseSeconds)
         {
             // Walk back from the goal at its earliest arrival. A parent in motion left exactly when the child's primitive
             // started; a parent at rest arrived at its earliest time and waited.
@@ -244,8 +324,23 @@ namespace EmpireAtWar.Battle.Navigation
             _pathIds.Reverse();
             _pathDepartures.Reverse();
 
-            var profile = new ShipSpeedProfile(request.Route, request.StartDistance,
-                _nodes[_pathIds[0]].Level * unitSpeed);
+            Node start = _nodes[_pathIds[0]];
+            ShipSpeedProfile profile;
+            if (brakeSeconds + cruiseSeconds <= 0f)
+            {
+                profile = new ShipSpeedProfile(request.Route, request.StartDistance, start.Level * unitSpeed);
+            }
+            else
+            {
+                // Braked from the real speed to the start level, then on at it to the start boundary.
+                float startSpeed = Mathf.Min(request.StartSpeed, request.RouteSpeed);
+                profile = new ShipSpeedProfile(request.Route, request.StartDistance, startSpeed);
+                if (brakeSeconds > 0f) profile.Add(brakeSeconds, -(startSpeed - start.Level * unitSpeed) / brakeSeconds);
+                if (cruiseSeconds > 0f) profile.Add(cruiseSeconds, 0f);
+                float startTime = start.Lower * tickSeconds;
+                if (start.Level == 0) profile.WaitUntil(startTime);
+                else if (startTime > profile.EndTime) profile.Add(startTime - profile.EndTime, 0f);
+            }
             for (int i = 1; i < _pathIds.Count; i++)
             {
                 Node node = _nodes[_pathIds[i]];

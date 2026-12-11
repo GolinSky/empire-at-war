@@ -24,6 +24,8 @@ namespace EmpireAtWar.Battle.Navigation
         }
 
         public int PieceCount => _pieces.Count;
+        /// <summary>No safe plan was found: this profile only brakes the ship to a stop (rule 6).</summary>
+        public bool IsHold { get; set; }
         public float EndTime => _pieces.Count == 0 ? 0f : _pieces[_pieces.Count - 1].EndTime;
 
         /// <summary>Appends a piece that starts where the previous one ended.</summary>

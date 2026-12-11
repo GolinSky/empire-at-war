@@ -147,6 +147,9 @@ namespace EmpireAtWar.Battle.Navigation
         private readonly Queue<IShipPlanRequester> _planQueue = new Queue<IShipPlanRequester>();
         private readonly ShipSpacingCoordinator _spacing;
         private readonly ShipAvoidanceCoordinator _avoidance;
+        private readonly List<ShipRouteBlocker> _shipBlockers = new List<ShipRouteBlocker>();
+        // Courses within 45° of opposite count as oncoming (head-on): those are passed keeping right (R3).
+        private const float ONCOMING_COSINE = 0.7f;
 
         /// <summary>Dev toggle: off, flying ships keep their route steering (avoidance A/B battles).</summary>
         public bool IsAvoidanceEnabled
@@ -212,7 +215,7 @@ namespace EmpireAtWar.Battle.Navigation
             _session = session;
             _clock = clock;
             _spacing = new ShipSpacingCoordinator(_destinationRegistry);
-            _avoidance = new ShipAvoidanceCoordinator();
+            _avoidance = new ShipAvoidanceCoordinator(mapObstacleContactProvider);
         }
 
         public ShipNavigationPlan Plan(
@@ -281,6 +284,7 @@ namespace EmpireAtWar.Battle.Navigation
             int registrationId = GetRegistrationId(agent);
             Vector3 origin = agent.NavigationPosition;
             BuildNavigationContacts(obstacleContacts, agent.NavigationHullSpan);
+            CollectShipBlockers(agent, requestedDestination);
 
             bool canReuseStationary = preserveCourse && !reserveAsPending;
             ShipNavigationCache.Request request = new ShipNavigationCache.Request(agent, forward,
@@ -465,7 +469,8 @@ namespace EmpireAtWar.Battle.Navigation
                         _waypoints,
                         heightTolerance,
                         clearance,
-                        registrationId);
+                        registrationId,
+                        _shipBlockers);
                 }
 
                 if (!candidatePlan.IsStationary)
@@ -581,6 +586,50 @@ namespace EmpireAtWar.Battle.Navigation
                 ToPoint(position),
                 navigationRadius);
         }
+
+        /// <summary>
+        /// R1/R3 route overlay (plan Ship_Speed_Planning_SIPP; with speed planning on): ships on the hull's layer a new
+        /// route must not run through. Parked ships; the slots ships of other orders fly to; oncoming ships of other
+        /// orders as their path (passed keeping right). Ships of the same order are left out: their slots are assigned
+        /// so their ways never cross (Hungarian, <c>FormationLayout</c>).
+        /// </summary>
+        private void CollectShipBlockers(IShipNavigationAgent agent, Vector3 destination)
+        {
+            _shipBlockers.Clear();
+            if (!_avoidance.IsEnabled) return;
+            ShipHullSpan span = agent.NavigationHullSpan;
+            Vector2 origin = Planar(agent.NavigationPosition);
+            Vector2 heading = Planar(destination) - origin;
+            heading = heading.sqrMagnitude > Mathf.Epsilon ? heading.normalized : Vector2.zero;
+            int order = agent is IShipAvoidanceAgent self ? self.OrderStamp : 0;
+            foreach (IShipNavigationAgent other in _registrationIds.Keys)
+            {
+                if (ReferenceEquals(other, agent) || !span.Overlaps(other.NavigationHullSpan)) continue;
+                Vector2 at = Planar(other.NavigationPosition);
+                float radius = other.NavigationRadius;
+                if (!(other is IShipAvoidanceAgent ship))
+                {
+                    _shipBlockers.Add(new ShipRouteBlocker(at, at, radius, false));
+                    continue;
+                }
+                if (!ship.TryGetAvoidanceState(out ShipAvoidanceState state)) continue;
+                if (!state.IsFlying || state.Route == null)
+                {
+                    _shipBlockers.Add(new ShipRouteBlocker(at, at, radius, false));
+                    continue;
+                }
+                if (order != 0 && ship.OrderStamp == order) continue;
+                Vector3[] samples = state.Route.Samples;
+                Vector2 end = Planar(samples[samples.Length - 1]);
+                _shipBlockers.Add(new ShipRouteBlocker(end, end, radius, false));
+                Vector2 course = end - at;
+                if (course.sqrMagnitude > Mathf.Epsilon &&
+                    Vector2.Dot(heading, course.normalized) < -ONCOMING_COSINE)
+                    _shipBlockers.Add(new ShipRouteBlocker(at, end, radius, true));
+            }
+        }
+
+        private static Vector2 Planar(Vector3 point) => new Vector2(point.x, point.z);
 
         // Obstacles whose vertical extent misses the hull are dropped: a ship flying
         // wholly below (or above) an asteroid field or station passes it.

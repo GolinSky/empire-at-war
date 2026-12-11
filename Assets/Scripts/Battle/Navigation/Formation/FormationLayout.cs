@@ -191,22 +191,33 @@ namespace EmpireAtWar.Battle.Navigation
             try
             {
                 Array.Clear(assigned, 0, slotOffset + slots.Count);
-                int pointShip = -1;
                 if (assignedCount != 0)
                 {
-                    pointShip = FindClosestPosition(positions, targetCenter, assigned, 0);
-                    assigned[pointShip] = true;
+                    // The ship closest to the target takes the point (the target itself).
+                    assigned[FindClosestPosition(positions, targetCenter, assigned, 0)] = true;
                 }
 
-                for (int assignmentIndex = assignedCount; assignmentIndex < positions.Count; assignmentIndex++)
+                // The rest by minimum total distance (Hungarian): no two paths cross, and no ship's way to its slot runs
+                // through another ship's slot the way greedy nearest picks did (plan Ship_Speed_Planning_SIPP, R1).
+                int remaining = positions.Count - assignedCount;
+                int[] ships = ArrayPool<int>.Shared.Rent(remaining);
+                int[] chosen = ArrayPool<int>.Shared.Rent(remaining);
+                try
                 {
-                    int positionIndex = FindClosestPosition(positions, targetCenter, assigned, 0);
-                    int slotIndex = FindClosestPosition(slots, positions[positionIndex], assigned, slotOffset);
-                    destinations[positionIndex] = slots[slotIndex];
-                    assigned[positionIndex] = true;
-                    assigned[slotOffset + slotIndex] = true;
+                    int count = 0;
+                    for (int i = 0; i < positions.Count; i++)
+                    {
+                        if (!assigned[i]) ships[count++] = i;
+                    }
+                    MinimumCostAssignment.Solve(count, slots.Count,
+                        (row, column) => Length(positions[ships[row]], slots[column]), chosen);
+                    for (int row = 0; row < count; row++) destinations[ships[row]] = slots[chosen[row]];
                 }
-                Untangle(positions, destinations, pointShip);
+                finally
+                {
+                    ArrayPool<int>.Shared.Return(ships);
+                    ArrayPool<int>.Shared.Return(chosen);
+                }
             }
             finally
             {
@@ -219,32 +230,6 @@ namespace EmpireAtWar.Battle.Navigation
         /// nearest-slot picks left crossing paths. Every slot is spaced for the largest hull, so any swap keeps the
         /// clearance. The ship on the point keeps it. Deterministic: fixed index order, strict improvement only.
         /// </summary>
-        private static void Untangle(IReadOnlyList<FormationPoint> positions, IList<FormationPoint> destinations,
-            int pointShip)
-        {
-            const float MIN_GAIN = 0.001f;
-            bool swapped = true;
-            for (int pass = 0; swapped && pass < positions.Count * positions.Count; pass++)
-            {
-                swapped = false;
-                for (int first = 0; first < positions.Count; first++)
-                {
-                    if (first == pointShip) continue;
-                    for (int second = first + 1; second < positions.Count; second++)
-                    {
-                        if (second == pointShip) continue;
-                        float kept = Length(positions[first], destinations[first]) +
-                                     Length(positions[second], destinations[second]);
-                        float exchanged = Length(positions[first], destinations[second]) +
-                                          Length(positions[second], destinations[first]);
-                        if (exchanged >= kept - MIN_GAIN) continue;
-                        (destinations[first], destinations[second]) = (destinations[second], destinations[first]);
-                        swapped = true;
-                    }
-                }
-            }
-        }
-
         private static float Length(FormationPoint from, FormationPoint to)
         {
             float x = to.X - from.X;

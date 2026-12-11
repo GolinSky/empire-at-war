@@ -18,6 +18,7 @@ namespace EmpireAtWar.Utils
         private static readonly Color _free = Color.green;
         private static readonly Color _delayed = Color.yellow;
         private static readonly Color _holding = Color.red;
+        private static readonly Color _sideLane = Color.cyan;
 
         private readonly DebugRangeCircleFactory _factory;
         private readonly Transform _root;
@@ -68,6 +69,7 @@ namespace EmpireAtWar.Utils
                 case ShipAvoidanceDebugState.Free: return _free;
                 case ShipAvoidanceDebugState.Delayed: return _delayed;
                 case ShipAvoidanceDebugState.Holding: return _holding;
+                case ShipAvoidanceDebugState.SideLane: return _sideLane;
                 default: return _standing;
             }
         }

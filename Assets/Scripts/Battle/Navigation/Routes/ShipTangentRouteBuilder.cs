@@ -16,6 +16,8 @@ namespace EmpireAtWar.Battle.Navigation
         // A start arc sweeping more than this turns the long way round (battle 2026-11-30: 430 of 5,590 plans,
         // up to 344°); the hull pivots toward the first leg instead.
         private const float MAX_START_SWEEP = math.PI;
+        // Start arcs tried at full, 2/3 and 1/3 of the full-speed turn radius (R2).
+        private const int START_ARC_SHARES = 3;
 
         /// <param name="pivotStart">
         /// No start arc: the route leaves straight toward its first corner and the hull turns in place first.
@@ -120,10 +122,15 @@ namespace EmpireAtWar.Battle.Navigation
                 // can sweep almost a full circle when that corner lies on the other side.
                 float2 direction = math.normalizesafe(ShipRouteGeometry.Planar(forward), new float2(0f, 1f));
                 float shortest = float.MaxValue;
+                // R2 (plan Ship_Speed_Planning_SIPP): a turn radius is speed ÷ turn rate, so a ship slowed to a share of
+                // its speed turns on that share of the radius. The widest arc that fits wins; only when even the tightest
+                // is blocked does the ship turn in place (no arc fitted at full speed, and ships rotated, then moved).
+                for (int share = START_ARC_SHARES; share >= 1 && shortest == float.MaxValue; share--)
                 for (int sign = -1; sign <= 1; sign += 2)
                 {
-                    string rejected = TryStartCircle(graph, start, direction, circles[1], sign, turnRadius,
-                        directEscape, out ShipRouteCircle circle, out float length, out float sweep);
+                    string rejected = TryStartCircle(graph, start, direction, circles[1], sign,
+                        turnRadius * share / START_ARC_SHARES, directEscape, out ShipRouteCircle circle, out float length,
+                        out float sweep);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                     startCandidates += string.Format(System.Globalization.CultureInfo.InvariantCulture,
                         "{0}{1}:r={2:F0},len={3:F0},sweep={4:F0}{5}", startCandidates == null ? null : ";",

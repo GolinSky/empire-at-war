@@ -28,8 +28,8 @@ namespace EmpireAtWar.Tests.Movement
         // Turning while slower than the pivot speed: one turn to the safe side is at most a half turn; more is the hull
         // spinning in place (battle 2026-12-11 17:36).
         private const float MAX_IN_PLACE_TURN_DEGREES = 180f;
-        // One dodge: turn off, turn back past the route heading, settle on it.
-        private const int MAX_TURN_REVERSALS = 3;
+        // One side lane: out, along, back, onto the route again, each corner with a settle.
+        private const int MAX_TURN_REVERSALS = 6;
         // Same as the battle telemetry (ShipMovementTweenPlayer REVERSAL_EVENT_DEGREES).
         private const float REVERSAL_DEGREES = 5f;
 
@@ -171,7 +171,11 @@ namespace EmpireAtWar.Tests.Movement
             DisposeShips();
             build();
             var trace = new TraceView();
-            var coordinator = new ShipAvoidanceCoordinator { IsEnabled = avoidance, DebugView = avoidance ? trace : null };
+            var coordinator = new ShipAvoidanceCoordinator(new NoMapObstacles())
+            {
+                IsEnabled = avoidance,
+                DebugView = avoidance ? trace : null
+            };
             try
             {
                 for (int i = 0; i < _ships.Count; i++) coordinator.Register(i, _ships[i]);
@@ -180,11 +184,15 @@ namespace EmpireAtWar.Tests.Movement
                 for (; time < TIME_LIMIT && !AllArrived(); time += FRAME)
                 {
                     coordinator.Tick(time);
-                    if (avoidance && Mathf.Repeat(time, 5f) < FRAME)
+                    bool eventful = false;
+                    foreach (ShipAvoidanceDebugShip ship in trace.Ships)
+                        eventful |= ship.State == ShipAvoidanceDebugState.Holding ||
+                            ship.State == ShipAvoidanceDebugState.SideLane;
+                    if (avoidance && (Mathf.Repeat(time, 5f) < FRAME || eventful && Mathf.Repeat(time, 0.2f) < FRAME))
                     {
                         var line = new System.Text.StringBuilder($"TRACE t={time:F0}");
                         for (int i = 0; i < _ships.Count; i++)
-                            line.Append($" | {_ships[i].Name} ({trace.Ships[i].Hull.Center.x:F0},{trace.Ships[i].Hull.Center.y:F0}) v={_ships[i].NavigationCurrentSpeed:F1} {trace.Ships[i].State}");
+                            line.Append($" | {_ships[i].Name} ({trace.Ships[i].Hull.Center.x:F0},{trace.Ships[i].Hull.Center.y:F0}) v={_ships[i].NavigationCurrentSpeed:F1} {trace.Ships[i].State}{_ships[i].Flags} {trace.Ships[i].Note}");
                         TestContext.WriteLine(line.ToString());
                     }
                     foreach (SimShip ship in _ships) ship.Step(FRAME);
@@ -263,6 +271,11 @@ namespace EmpireAtWar.Tests.Movement
             ShipData data = AssetDatabase.LoadAssetAtPath<ShipData>(path);
             Assert.That(data, Is.Not.Null, path);
             return data;
+        }
+
+        private sealed class NoMapObstacles : IMapObstacleContactProvider
+        {
+            public void CopyContacts(List<ObstacleContact> destination) => destination.Clear();
         }
 
         private sealed class TraceView : IShipAvoidanceDebugView
@@ -354,6 +367,8 @@ namespace EmpireAtWar.Tests.Movement
             public ShipHullSpan NavigationHullSpan =>
                 new ShipHullSpan(Data.Height + Data.HullBottom, Data.Height + Data.HullTop);
             public float NavigationRadius => Mathf.Max(Data.NavigationRadius, ShipMoveComponent.MINIMUM_NAVIGATION_RADIUS);
+            // Each scenario ship has its own order: they plan around each other.
+            public int OrderStamp => 0;
             public float HullHalfLength => Data.HullHalfLength;
             public float HullHalfWidth => Data.HullHalfWidth;
 
@@ -381,6 +396,19 @@ namespace EmpireAtWar.Tests.Movement
             }
 
             public void SetSpeedPlan(int revision, ShipSpeedProfile profile) => _motion.SetSpeedPlan(revision, profile);
+
+            // Trace: why a ship does not plan (pivoting, braking, no route).
+            public string Flags => (_motion.IsTurningToRoute ? " pivot" : "") + (_motion.IsBraking ? " brake" : "") +
+                (_motion.HasRoute ? "" : " noRoute") + (Lanes > 0 ? $" lanes={Lanes}" : "");
+
+            public int FlySideLane(int revision, ShipRoute lane)
+            {
+                int laneRevision = _motion.FlyLane(revision, lane);
+                if (laneRevision >= 0) Lanes++;
+                return laneRevision;
+            }
+
+            public int Lanes { get; private set; }
 
             public void Step(float deltaTime)
             {

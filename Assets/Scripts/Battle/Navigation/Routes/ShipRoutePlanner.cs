@@ -8,6 +8,8 @@ namespace EmpireAtWar.Battle.Navigation
     {
         // A first leg more than this many degrees off the bow is behind the beam.
         private const float PIVOT_START_ANGLE = 90f;
+        // Same shares as ShipTangentRouteBuilder's start arcs (full, 2/3, 1/3 of the turn radius).
+        private const int START_ARC_SHARES = 3;
 
         public static ShipRoutePlan Build(
             IShipNavigationAgent agent,
@@ -18,7 +20,8 @@ namespace EmpireAtWar.Battle.Navigation
             List<Vector3> waypoints,
             float heightTolerance,
             float clearance,
-            int registrationId)
+            int registrationId,
+            IReadOnlyList<ShipRouteBlocker> shipBlockers = null)
         {
             Vector3 origin = agent.NavigationPosition;
             if ((destination - origin).sqrMagnitude < 0.000001f)
@@ -41,13 +44,16 @@ namespace EmpireAtWar.Battle.Navigation
             {
                 return BuildStationaryPlan(origin, forward);
             }
+            // R1/R3: around parked ships, other orders' slots and oncoming ships, before the arcs are built.
+            ShipRouteDetours.Insert(waypoints, shipBlockers, agent.NavigationRadius, contacts, agent.NavigationHeight,
+                heightTolerance, clearance);
             var context = new ShipTangentFailureSnapshot.AgentContext
             {
                 IsAvailable = true, RegistrationId = registrationId, CurrentSpeed = agent.NavigationCurrentSpeed,
                 Clearance = clearance, Height = agent.NavigationHeight
             };
             ShipRoute route = ShipTangentRouteBuilder.Build(pathGraph, waypoints, forward, minimumTurnRadius, allowEscape,
-                context, IsPivotStart(forward, waypoints[1] - waypoints[0]));
+                context, IsPivotStart(forward, waypoints[1] - waypoints[0], minimumTurnRadius));
             float turnDuration = Vector3.Angle(forward, route.InitialTangent) <= 1f ? 0f : ShipRotationKinematics.CalculateTurnDuration(
                 Quaternion.LookRotation(PlanarGeometry.NormalizeDirection(forward, Vector3.forward), Vector3.up),
                 route.InitialTangent, Mathf.Max(agent.NavigationRotationSpeed, Mathf.Epsilon));
@@ -61,6 +67,14 @@ namespace EmpireAtWar.Battle.Navigation
         /// </summary>
         internal static bool IsPivotStart(Vector3 forward, Vector3 firstLeg) =>
             Vector3.Angle(PlanarGeometry.Flatten(forward), PlanarGeometry.Flatten(firstLeg)) > PIVOT_START_ANGLE;
+
+        /// <summary>
+        /// R2 (plan Ship_Speed_Planning_SIPP): behind the beam and closer than the tightest start arc (one third of the
+        /// full-speed turn radius) spans: turn in place. Farther astern the start arc swings round at reduced speed.
+        /// </summary>
+        internal static bool IsPivotStart(Vector3 forward, Vector3 firstLeg, float turnRadius) =>
+            IsPivotStart(forward, firstLeg) &&
+            PlanarGeometry.Flatten(firstLeg).magnitude < 2f * turnRadius / START_ARC_SHARES;
 
         private static ShipRoutePlan BuildStationaryPlan(Vector3 origin, Vector3 forward)
         {

@@ -10,80 +10,157 @@ namespace EmpireAtWar.Battle.Navigation
     /// </summary>
     public sealed class ShipReservationTable
     {
+        // A sample every this many ticks (the planner uses 8 ticks per step: two samples per step).
+        internal const int SAMPLE_TICKS = 4;
+        // Blocked for good (standing ships); far past any window, small enough to add ticks to without overflow.
+        internal const int FOREVER = int.MaxValue / 4;
+        // A reserved ship this slow at the window's end counts as stopped (the route follower's pivot speed).
+        private const float STOPPED_SPEED = 0.5f;
+        // Headings within 60° of parallel (either way) count as flying along each other.
+        private const float ALONG_COSINE = 0.5f;
+
         private readonly List<Reservation> _reservations = new List<Reservation>();
+        private readonly List<ShipHullBox> _segments = new List<ShipHullBox>();
 
         public int Count => _reservations.Count;
+        /// <summary>Owners that blocked a segment in the last <see cref="BuildBlocked"/>, and whether for good (diagnostics).</summary>
+        public List<Vector2Int> LastBlockers { get; } = new List<Vector2Int>();
 
         public void Clear() => _reservations.Clear();
 
-        /// <summary>A ship flying <paramref name="profile"/>.</summary>
-        public void ReserveMoving(ShipSpeedProfile profile, float halfLength, float halfWidth, ShipHullSpan span) =>
-            _reservations.Add(new Reservation(profile, default, halfLength, halfWidth, span));
+        /// <summary>Ship <paramref name="owner"/> flying <paramref name="profile"/>.</summary>
+        public void ReserveMoving(int owner, ShipSpeedProfile profile, float halfLength, float halfWidth,
+            ShipHullSpan span, int order = 0) =>
+            _reservations.Add(new Reservation(owner, profile, default, halfLength, halfWidth, span, false, order));
 
-        /// <summary>A ship that keeps its pose over the window.</summary>
-        public void ReserveStanding(ShipHullBox box, ShipHullSpan span) =>
-            _reservations.Add(new Reservation(null, box, box.HalfLength, box.HalfWidth, span));
+        /// <summary>
+        /// Ship <paramref name="owner"/> keeping its pose over the window. <paramref name="isHeld"/>: it only stands
+        /// because its last plan held it; an aged ship plans through it (it can still move or take a lane).
+        /// </summary>
+        public void ReserveStanding(int owner, ShipHullBox box, ShipHullSpan span, bool isHeld = false) =>
+            _reservations.Add(new Reservation(owner, null, box, box.HalfLength, box.HalfWidth, span, isHeld, 0));
 
         /// <summary>
         /// Fills <paramref name="blocked"/>[j] with the sorted, merged tick intervals during which the own hull, anywhere
-        /// on segment j, overlaps a reserved hull on its layer. Segment j covers route distance
-        /// [start + j·length, start + (j + 1)·length]. Ticks past <paramref name="horizonTicks"/> are free.
+        /// on segment j, overlaps a reserved hull on its layer; <paramref name="blocked"/>[segmentCount + b]: the own
+        /// hull exactly at boundary b (waiting there). Segment j covers route distance
+        /// [start + j·length, start + (j + 1)·length]. A hull still in the way when the window ends blocks for good.
+        /// Skipped: the own reservation, and any hull the own hull overlaps now (<paramref name="ownNow"/>): the ship
+        /// must be able to fly out of an overlap; blocking it there held it inside the other hull for good.
         /// </summary>
-        public void BuildBlocked(ShipRoute route, float startDistance, float segmentLength, int segmentCount,
-            float ownHalfLength, float ownHalfWidth, ShipHullSpan ownSpan, float tickSeconds, int horizonTicks,
-            List<List<Vector2Int>> blocked)
+        public void BuildBlocked(int owner, int ownOrder, ShipHullBox ownNow, bool ignoreHeld, ShipRoute route,
+            float startDistance,
+            float segmentLength, int segmentCount, float ownHalfLength, float ownHalfWidth, ShipHullSpan ownSpan,
+            float tickSeconds, int horizonTicks, List<List<Vector2Int>> blocked)
         {
+            LastBlockers.Clear();
             while (blocked.Count < segmentCount) blocked.Add(new List<Vector2Int>());
             for (int j = 0; j < segmentCount; j++) blocked[j].Clear();
             // The own hull anywhere on a segment: its box stretched by half a segment fore and aft.
-            var segments = new ShipHullBox[segmentCount];
+            _segments.Clear();
             int piece = 0;
+            var min = new Vector2(float.MaxValue, float.MaxValue);
+            var max = new Vector2(float.MinValue, float.MinValue);
             for (int j = 0; j < segmentCount; j++)
             {
                 float middle = Mathf.Min(startDistance + (j + 0.5f) * segmentLength, route.Length);
                 Vector3 point = route.EvaluateDistance(middle, ref piece, out Vector3 tangent, out _);
                 var forward = new Vector2(tangent.x, tangent.z);
                 forward = forward.sqrMagnitude > float.Epsilon ? forward.normalized : Vector2.up;
-                segments[j] = new ShipHullBox(new Vector2(point.x, point.z), forward,
-                    ownHalfLength + 0.5f * segmentLength, ownHalfWidth);
+                var box = new ShipHullBox(new Vector2(point.x, point.z), forward, ownHalfLength + 0.5f * segmentLength,
+                    ownHalfWidth);
+                _segments.Add(box);
+                min = Vector2.Min(min, box.Center);
+                max = Vector2.Max(max, box.Center);
             }
+            // Everything the own route window can touch: a cheap reject before the box tests.
+            float reach = ownHalfLength + segmentLength + ownHalfWidth;
+            min -= new Vector2(reach, reach);
+            max += new Vector2(reach, reach);
+            // Lists segmentCount + b: the own hull exactly at boundary b (waiting there needs only that clear; the
+            // stretched segment ahead reached past it, and a ship stopping at another's edge found nowhere to stop).
+            piece = 0;
+            for (int b = 0; b < segmentCount; b++)
+            {
+                Vector3 point = route.EvaluateDistance(Mathf.Min(startDistance + b * segmentLength, route.Length),
+                    ref piece, out Vector3 tangent, out _);
+                var forward = new Vector2(tangent.x, tangent.z);
+                forward = forward.sqrMagnitude > float.Epsilon ? forward.normalized : Vector2.up;
+                _segments.Add(new ShipHullBox(new Vector2(point.x, point.z), forward, ownHalfLength, ownHalfWidth));
+            }
+            while (blocked.Count < 2 * segmentCount) blocked.Add(new List<Vector2Int>());
+            for (int j = segmentCount; j < 2 * segmentCount; j++) blocked[j].Clear();
 
             foreach (Reservation reservation in _reservations)
             {
+                if (reservation.Owner == owner) continue;
+                // R1: ships of one order fly ways that never cross (Hungarian slots); they do not time around each other.
+                if (ownOrder != 0 && reservation.Order == ownOrder) continue;
+                // A held ship stands only for ships flying along it (rammed head-on or from behind); ships crossing it
+                // time around it from its hold profile. An aged ship plans through held ships.
+                if (reservation.IsHeld && (ignoreHeld ||
+                        Mathf.Abs(Vector2.Dot(ownNow.Forward, reservation.Box.Forward)) < ALONG_COSINE)) continue;
                 if (!(ownSpan.Bottom < reservation.Span.Top && reservation.Span.Bottom < ownSpan.Top)) continue;
+                ShipHullBox now = reservation.Profile == null
+                    ? reservation.Box
+                    : reservation.Profile.HullAt(0f, reservation.HalfLength, reservation.HalfWidth);
+                if (ShipHullBox.Overlaps(ownNow, now)) continue;
                 if (reservation.Profile == null)
                 {
-                    for (int j = 0; j < segmentCount; j++)
+                    if (!IsNear(reservation.Box, min, max)) continue;
+                    bool blocks = false;
+                    for (int j = 0; j < _segments.Count; j++)
                     {
                         // A standing ship blocks past the window too: waiting it out is no plan.
-                        if (ShipHullBox.Overlaps(segments[j], reservation.Box)) Add(blocked[j], 0, FOREVER);
+                        if (!ShipHullBox.Overlaps(_segments[j], reservation.Box)) continue;
+                        Add(blocked[j], 0, FOREVER);
+                        blocks = true;
                     }
+                    if (blocks) LastBlockers.Add(new Vector2Int(reservation.Owner, reservation.IsHeld ? 2 : 1));
                     continue;
                 }
-                AddMoving(reservation, segments, tickSeconds, horizonTicks, blocked);
+                if (AddMoving(reservation, min, max, tickSeconds, horizonTicks, blocked, out bool forGood))
+                    LastBlockers.Add(new Vector2Int(reservation.Owner, forGood ? 1 : 0));
             }
         }
 
         // Samples the moving hull every SAMPLE_TICKS; each sample's box is stretched by the distance flown in half a
         // sample either way, so the samples cover the whole sweep (conservative).
-        private static void AddMoving(Reservation reservation, ShipHullBox[] segments, float tickSeconds,
-            int horizonTicks, List<List<Vector2Int>> blocked)
+        // True when the reservation blocked any segment; forGood: one of its blocks never ends.
+        private bool AddMoving(Reservation reservation, Vector2 min, Vector2 max, float tickSeconds, int horizonTicks,
+            List<List<Vector2Int>> blocked, out bool forGood)
         {
+            bool blocks = false;
+            forGood = false;
             for (int tick = 0; tick <= horizonTicks; tick += SAMPLE_TICKS)
             {
                 float time = tick * tickSeconds;
                 reservation.Profile.Evaluate(time, out _, out float speed);
                 float sweep = 0.5f * SAMPLE_TICKS * tickSeconds * speed;
                 ShipHullBox hull = reservation.Profile.HullAt(time, reservation.HalfLength + sweep, reservation.HalfWidth);
+                if (!IsNear(hull, min, max)) continue;
                 int from = Mathf.Max(0, tick - SAMPLE_TICKS / 2);
-                // Still in the way when the window ends: assume it stays (the future past the window is unknown, not
-                // free). Free past the window, ships planned to wait it out and then drove through a ship stopped ahead.
-                int to = tick + SAMPLE_TICKS > horizonTicks ? FOREVER : tick + SAMPLE_TICKS / 2;
-                for (int j = 0; j < segments.Length; j++)
+                // Stopped in the way when the window ends: it stays (free past the window, ships planned to wait it out
+                // and then drove through a ship stopped ahead). Still moving then: it flies on past the window, like a
+                // column leader pulling away (blocking for good there sent every ship behind it onto a side lane).
+                bool staysForGood = tick + SAMPLE_TICKS > horizonTicks && speed <= STOPPED_SPEED;
+                int to = staysForGood ? FOREVER : tick + SAMPLE_TICKS / 2;
+                for (int j = 0; j < _segments.Count; j++)
                 {
-                    if (ShipHullBox.Overlaps(segments[j], hull)) Add(blocked[j], from, to);
+                    if (!ShipHullBox.Overlaps(_segments[j], hull)) continue;
+                    Add(blocked[j], from, to);
+                    blocks = true;
+                    forGood |= staysForGood;
                 }
             }
+            return blocks;
+        }
+
+        private static bool IsNear(in ShipHullBox box, Vector2 min, Vector2 max)
+        {
+            float radius = box.BoundingRadius;
+            return box.Center.x + radius >= min.x && box.Center.x - radius <= max.x &&
+                box.Center.y + radius >= min.y && box.Center.y - radius <= max.y;
         }
 
         // Intervals arrive in increasing start order per reservation; merge overlapping or touching ones.
@@ -102,22 +179,23 @@ namespace EmpireAtWar.Battle.Navigation
             intervals.Insert(index, new Vector2Int(from, to));
         }
 
-        // A sample every this many ticks (the planner uses 8 ticks per step: two samples per step).
-        internal const int SAMPLE_TICKS = 4;
-        // Blocked for good (standing ships); far past any window, small enough to add ticks to without overflow.
-        internal const int FOREVER = int.MaxValue / 4;
-
         private readonly struct Reservation
         {
+            public readonly int Owner;
             public readonly ShipSpeedProfile Profile;
             public readonly ShipHullBox Box;
             public readonly float HalfLength;
             public readonly float HalfWidth;
             public readonly ShipHullSpan Span;
+            public readonly bool IsHeld;
+            public readonly int Order;
 
-            public Reservation(ShipSpeedProfile profile, ShipHullBox box, float halfLength, float halfWidth,
-                ShipHullSpan span)
+            public Reservation(int owner, ShipSpeedProfile profile, ShipHullBox box, float halfLength, float halfWidth,
+                ShipHullSpan span, bool isHeld, int order)
             {
+                Order = order;
+                IsHeld = isHeld;
+                Owner = owner;
                 Profile = profile;
                 Box = box;
                 HalfLength = halfLength;

@@ -10,6 +10,8 @@ namespace EmpireAtWar.Battle.Navigation
         /// <summary>Planned slower than its route speed somewhere in the window.</summary>
         Delayed,
         /// <summary>No plan found: it holds (brakes to a stop) and others plan around it.</summary>
-        Holding
+        Holding,
+        /// <summary>Took a side lane around traffic this tick (P4).</summary>
+        SideLane
     }
 }
