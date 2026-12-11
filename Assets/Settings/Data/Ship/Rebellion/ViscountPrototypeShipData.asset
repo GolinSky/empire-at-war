@@ -110,12 +110,12 @@ MonoBehaviour:
     count: 10
   - weaponType: 66
     count: 4
-  - weaponType: 90
-    count: 10
-  - weaponType: 37
-    count: 12
-  - weaponType: 93
-    count: 4
-  - weaponType: 94
+  - weaponType: 69
     count: 14
+  - weaponType: 89
+    count: 12
+  - weaponType: 91
+    count: 12
+  - weaponType: 128
+    count: 4
   roles: 8261

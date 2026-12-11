@@ -238,6 +238,8 @@ Transform:
   - {fileID: 8853341564898897595}
   - {fileID: 226814003506514515}
   - {fileID: 1349804065457074886}
+  - {fileID: 3094971605538118761}
+  - {fileID: 7823118559122635253}
   m_Father: {fileID: 876958530588266346}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &491171214365073977
@@ -366,7 +368,7 @@ GameObject:
   - component: {fileID: 3027473216683362957}
   - component: {fileID: 613419725541166269}
   m_Layer: 0
-  m_Name: HeavyDualIonCannon_008
+  m_Name: HeavyDualIonCannon_01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -412,7 +414,7 @@ MonoBehaviour:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 37
+  <WeaponType>k__BackingField: 91
 --- !u!1 &921530372764749382
 GameObject:
   m_ObjectHideFlags: 0
@@ -424,7 +426,7 @@ GameObject:
   - component: {fileID: 1045204836095889796}
   - component: {fileID: 9113525188812594472}
   m_Layer: 0
-  m_Name: HeavyDualIonCannon_013
+  m_Name: HeavyDualIonCannon_04
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -470,7 +472,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 15
   mainBattery: 0
-  <WeaponType>k__BackingField: 37
+  <WeaponType>k__BackingField: 91
 --- !u!1 &929715620547674720
 GameObject:
   m_ObjectHideFlags: 0
@@ -575,7 +577,7 @@ GameObject:
   - component: {fileID: 558861722870498338}
   - component: {fileID: 4689547439923998834}
   m_Layer: 0
-  m_Name: MediumQuadTurbolaser_022
+  m_Name: HeavyQuadTurbolaser_05
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -621,7 +623,7 @@ MonoBehaviour:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 90
+  <WeaponType>k__BackingField: 89
 --- !u!1 &1119522682569413885
 GameObject:
   m_ObjectHideFlags: 0
@@ -745,6 +747,37 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5745125191459608034}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1318792015097489965
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7528502612954345670}
+  m_Layer: 0
+  m_Name: DestroyedVfxAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7528502612954345670
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1318792015097489965}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.029230118, y: 0.115265846, z: 2.7958984}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3094971605538118761}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1425327930365654574
 GameObject:
@@ -1051,7 +1084,7 @@ GameObject:
   - component: {fileID: 224379250612776269}
   - component: {fileID: 8679445228178441797}
   m_Layer: 0
-  m_Name: HeavyDualIonCannon_031
+  m_Name: HeavyDualIonCannon_10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1097,7 +1130,7 @@ MonoBehaviour:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 37
+  <WeaponType>k__BackingField: 91
 --- !u!1 &2056032476272046598
 GameObject:
   m_ObjectHideFlags: 0
@@ -1109,7 +1142,7 @@ GameObject:
   - component: {fileID: 2186541854084631069}
   - component: {fileID: 2026375191707577479}
   m_Layer: 0
-  m_Name: MediumQuadTurbolaser_032
+  m_Name: HeavyQuadTurbolaser_07
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1155,7 +1188,7 @@ MonoBehaviour:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 90
+  <WeaponType>k__BackingField: 89
 --- !u!1 &2147743533734171548
 GameObject:
   m_ObjectHideFlags: 0
@@ -1256,7 +1289,7 @@ GameObject:
   - component: {fileID: 314334812193657407}
   - component: {fileID: 2736702440207669991}
   m_Layer: 0
-  m_Name: MediumMissileLauncher_004
+  m_Name: HeavyDualMissileLauncher_03
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1302,7 +1335,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 15
   mainBattery: 0
-  <WeaponType>k__BackingField: 93
+  <WeaponType>k__BackingField: 128
 --- !u!1 &2278883789224348351
 GameObject:
   m_ObjectHideFlags: 0
@@ -1345,7 +1378,7 @@ GameObject:
   - component: {fileID: 8548882617749561960}
   - component: {fileID: 1106188719559916767}
   m_Layer: 0
-  m_Name: MediumDualLaser_002
+  m_Name: HeavyDualLaser_01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1391,7 +1424,7 @@ MonoBehaviour:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 94
+  <WeaponType>k__BackingField: 69
 --- !u!1 &2330019129960135020
 GameObject:
   m_ObjectHideFlags: 0
@@ -1456,7 +1489,7 @@ GameObject:
   - component: {fileID: 3000319073657016647}
   - component: {fileID: 6810405781219591132}
   m_Layer: 0
-  m_Name: HeavyDualIonCannon_037
+  m_Name: HeavyDualIonCannon_11
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1502,7 +1535,7 @@ MonoBehaviour:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 37
+  <WeaponType>k__BackingField: 91
 --- !u!1 &2436805807802495044
 GameObject:
   m_ObjectHideFlags: 0
@@ -1514,7 +1547,7 @@ GameObject:
   - component: {fileID: 1973860433970509901}
   - component: {fileID: 8707649752682068254}
   m_Layer: 0
-  m_Name: HeavyDualIonCannon_030
+  m_Name: HeavyDualIonCannon_09
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1560,7 +1593,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 15
   mainBattery: 0
-  <WeaponType>k__BackingField: 37
+  <WeaponType>k__BackingField: 91
 --- !u!1 &2493778614412003687
 GameObject:
   m_ObjectHideFlags: 0
@@ -1665,7 +1698,7 @@ GameObject:
   - component: {fileID: 6837850951105817945}
   - component: {fileID: 3725557981096583315}
   m_Layer: 0
-  m_Name: MediumQuadTurbolaser_042
+  m_Name: HeavyQuadTurbolaser_09
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1711,7 +1744,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 15
   mainBattery: 0
-  <WeaponType>k__BackingField: 90
+  <WeaponType>k__BackingField: 89
 --- !u!1 &2921280627662563443
 GameObject:
   m_ObjectHideFlags: 0
@@ -1843,7 +1876,7 @@ GameObject:
   - component: {fileID: 7273551832973494261}
   - component: {fileID: 5701015729201903501}
   m_Layer: 0
-  m_Name: MediumQuadTurbolaser_023
+  m_Name: HeavyQuadTurbolaser_06
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1889,7 +1922,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 15
   mainBattery: 0
-  <WeaponType>k__BackingField: 90
+  <WeaponType>k__BackingField: 89
 --- !u!1 &3114571675006827621
 GameObject:
   m_ObjectHideFlags: 0
@@ -1985,7 +2018,7 @@ GameObject:
   - component: {fileID: 8121334907446703553}
   - component: {fileID: 2744759505129661525}
   m_Layer: 0
-  m_Name: HeavyDualIonCannon_015
+  m_Name: HeavyDualIonCannon_06
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2031,7 +2064,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 15
   mainBattery: 0
-  <WeaponType>k__BackingField: 37
+  <WeaponType>k__BackingField: 91
 --- !u!1 &3259972613458225901
 GameObject:
   m_ObjectHideFlags: 0
@@ -2274,7 +2307,7 @@ GameObject:
   - component: {fileID: 6754592107201250950}
   - component: {fileID: 4287131317879207053}
   m_Layer: 0
-  m_Name: MediumDualLaser_045
+  m_Name: HeavyDualLaser_10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2320,7 +2353,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 94
+  <WeaponType>k__BackingField: 69
 --- !u!1 &3451230710327664860
 GameObject:
   m_ObjectHideFlags: 0
@@ -2332,7 +2365,7 @@ GameObject:
   - component: {fileID: 5952412060861970275}
   - component: {fileID: 7705337362716704512}
   m_Layer: 0
-  m_Name: MediumDualLaser_039
+  m_Name: HeavyDualLaser_07
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2378,7 +2411,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 94
+  <WeaponType>k__BackingField: 69
 --- !u!1 &3452737489631469576
 GameObject:
   m_ObjectHideFlags: 0
@@ -2390,7 +2423,7 @@ GameObject:
   - component: {fileID: 6074281996244347840}
   - component: {fileID: 1158438803613717470}
   m_Layer: 0
-  m_Name: MediumDualLaser_049
+  m_Name: HeavyDualLaser_12
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2436,7 +2469,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 15
   mainBattery: 0
-  <WeaponType>k__BackingField: 94
+  <WeaponType>k__BackingField: 69
 --- !u!1 &3484624966129108181
 GameObject:
   m_ObjectHideFlags: 0
@@ -3851,7 +3884,7 @@ GameObject:
   - component: {fileID: 4494179883309277631}
   - component: {fileID: 7068568644228815540}
   m_Layer: 0
-  m_Name: HeavyDualIonCannon_029
+  m_Name: HeavyDualIonCannon_08
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3897,7 +3930,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 15
   mainBattery: 0
-  <WeaponType>k__BackingField: 37
+  <WeaponType>k__BackingField: 91
 --- !u!1 &4188346474281976056
 GameObject:
   m_ObjectHideFlags: 0
@@ -4064,7 +4097,7 @@ GameObject:
   - component: {fileID: 1081887365999746978}
   - component: {fileID: 224545959256655521}
   m_Layer: 0
-  m_Name: MediumQuadTurbolaser_007
+  m_Name: HeavyQuadTurbolaser_02
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4110,7 +4143,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 15
   mainBattery: 0
-  <WeaponType>k__BackingField: 90
+  <WeaponType>k__BackingField: 89
 --- !u!1 &4510963986146387019
 GameObject:
   m_ObjectHideFlags: 0
@@ -4122,7 +4155,7 @@ GameObject:
   - component: {fileID: 7713767114012154228}
   - component: {fileID: 5292820949896241733}
   m_Layer: 0
-  m_Name: HeavyDualIonCannon_014
+  m_Name: HeavyDualIonCannon_05
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4168,7 +4201,7 @@ MonoBehaviour:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 37
+  <WeaponType>k__BackingField: 91
 --- !u!1 &4549059194582272508
 GameObject:
   m_ObjectHideFlags: 0
@@ -4581,6 +4614,8 @@ MonoBehaviour:
   - {fileID: 4701071964565409582}
   - {fileID: 3703731468456783591}
   - {fileID: 5911116317997034445}
+  - {fileID: 8950222337323203383}
+  - {fileID: 2901366720689948639}
 --- !u!114 &6698126527802799869
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4738,6 +4773,8 @@ MonoBehaviour:
   - {fileID: 5911116317997034445}
   - {fileID: 7469138526702055200}
   - {fileID: 3878630264331805273}
+  - {fileID: 8950222337323203383}
+  - {fileID: 2901366720689948639}
 --- !u!64 &310135298090778488
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -4924,7 +4961,7 @@ GameObject:
   - component: {fileID: 6982585207125568180}
   - component: {fileID: 212962108683683908}
   m_Layer: 0
-  m_Name: MediumQuadTurbolaser_018
+  m_Name: HeavyQuadTurbolaser_04
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4970,7 +5007,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 15
   mainBattery: 0
-  <WeaponType>k__BackingField: 90
+  <WeaponType>k__BackingField: 89
 --- !u!1 &5032211636632003901
 GameObject:
   m_ObjectHideFlags: 0
@@ -5224,7 +5261,7 @@ GameObject:
   - component: {fileID: 1803392304323673600}
   - component: {fileID: 7902924238381480473}
   m_Layer: 0
-  m_Name: MediumDualLaser_020
+  m_Name: HeavyDualLaser_03
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5270,7 +5307,7 @@ MonoBehaviour:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 94
+  <WeaponType>k__BackingField: 69
 --- !u!1 &5416237679456313259
 GameObject:
   m_ObjectHideFlags: 0
@@ -5366,7 +5403,7 @@ GameObject:
   - component: {fileID: 6407347415583755563}
   - component: {fileID: 6635828769250380540}
   m_Layer: 0
-  m_Name: MediumQuadTurbolaser_043
+  m_Name: HeavyQuadTurbolaser_10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5412,7 +5449,7 @@ MonoBehaviour:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 90
+  <WeaponType>k__BackingField: 89
 --- !u!1 &5518851642892765946
 GameObject:
   m_ObjectHideFlags: 0
@@ -5786,7 +5823,7 @@ GameObject:
   - component: {fileID: 2562039916860619748}
   - component: {fileID: 6025156331123354677}
   m_Layer: 0
-  m_Name: MediumMissileLauncher_001
+  m_Name: HeavyDualMissileLauncher_02
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5832,7 +5869,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 15
   mainBattery: 0
-  <WeaponType>k__BackingField: 93
+  <WeaponType>k__BackingField: 128
 --- !u!1 &5970047921302598445
 GameObject:
   m_ObjectHideFlags: 0
@@ -5844,7 +5881,7 @@ GameObject:
   - component: {fileID: 482374005843699992}
   - component: {fileID: 6881625525842551986}
   m_Layer: 0
-  m_Name: MediumQuadTurbolaser_033
+  m_Name: HeavyQuadTurbolaser_08
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5890,7 +5927,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 15
   mainBattery: 0
-  <WeaponType>k__BackingField: 90
+  <WeaponType>k__BackingField: 89
 --- !u!1 &5995477166799012257
 GameObject:
   m_ObjectHideFlags: 0
@@ -5902,7 +5939,7 @@ GameObject:
   - component: {fileID: 6959156286843710499}
   - component: {fileID: 9173254841264090284}
   m_Layer: 0
-  m_Name: MediumMissileLauncher_005
+  m_Name: HeavyDualMissileLauncher_04
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5948,7 +5985,7 @@ MonoBehaviour:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 93
+  <WeaponType>k__BackingField: 128
 --- !u!1 &6019226325323295850
 GameObject:
   m_ObjectHideFlags: 0
@@ -6176,7 +6213,7 @@ GameObject:
   - component: {fileID: 5407394110064845503}
   - component: {fileID: 5157061782378407808}
   m_Layer: 0
-  m_Name: MediumDualLaser_053
+  m_Name: HeavyDualLaser_14
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6222,7 +6259,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 94
+  <WeaponType>k__BackingField: 69
 --- !u!1 &6273708372993960423
 GameObject:
   m_ObjectHideFlags: 0
@@ -6354,7 +6391,7 @@ GameObject:
   - component: {fileID: 5869835792932168479}
   - component: {fileID: 3322237681420692437}
   m_Layer: 0
-  m_Name: HeavyDualIonCannon_028
+  m_Name: HeavyDualIonCannon_07
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6400,7 +6437,7 @@ MonoBehaviour:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 37
+  <WeaponType>k__BackingField: 91
 --- !u!1 &6537920933969409462
 GameObject:
   m_ObjectHideFlags: 0
@@ -6412,7 +6449,7 @@ GameObject:
   - component: {fileID: 5920734538699049745}
   - component: {fileID: 888201124646975886}
   m_Layer: 0
-  m_Name: HeavyDualIonCannon_012
+  m_Name: HeavyDualIonCannon_03
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6458,7 +6495,7 @@ MonoBehaviour:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 37
+  <WeaponType>k__BackingField: 91
 --- !u!1 &6596507434933109275
 GameObject:
   m_ObjectHideFlags: 0
@@ -6703,6 +6740,64 @@ Transform:
   m_Children: []
   m_Father: {fileID: 224379250612776269}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7206702386973712394
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3094971605538118761}
+  - component: {fileID: 8950222337323203383}
+  m_Layer: 0
+  m_Name: HeavyQuadTurbolaser_11
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3094971605538118761
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7206702386973712394}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 27.100782, y: -11.091906, z: 129.1203}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7528502612954345670}
+  m_Father: {fileID: 9144886091832500809}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8950222337323203383
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7206702386973712394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6535a63451984d3d8510459aec130f3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.ViewComponents.Health.WeaponHardPoint
+  spawnDestroyedExplosion: 1
+  destroyedVfxAnchor: {fileID: 7528502612954345670}
+  destroyedVfxScale: 1
+  unlockLevel: 1
+  healthOverride: 0
+  healthWeight: 1
+  <HardPointType>k__BackingField: 0
+  <Id>k__BackingField: 63
+  yAxisRange:
+    <Min>k__BackingField: -64
+    <Max>k__BackingField: 166
+  mainBattery: 0
+  <WeaponType>k__BackingField: 89
 --- !u!1 &7224980645188771907
 GameObject:
   m_ObjectHideFlags: 0
@@ -6992,6 +7087,64 @@ MonoBehaviour:
     <Max>k__BackingField: 15
   mainBattery: 0
   <WeaponType>k__BackingField: 66
+--- !u!1 &7447246148969865390
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7823118559122635253}
+  - component: {fileID: 2901366720689948639}
+  m_Layer: 0
+  m_Name: HeavyQuadTurbolaser_12
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7823118559122635253
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7447246148969865390}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -26.925884, y: -11.150378, z: 129.10507}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8634955027889375043}
+  m_Father: {fileID: 9144886091832500809}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2901366720689948639
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7447246148969865390}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6535a63451984d3d8510459aec130f3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.ViewComponents.Health.WeaponHardPoint
+  spawnDestroyedExplosion: 1
+  destroyedVfxAnchor: {fileID: 8634955027889375043}
+  destroyedVfxScale: 1
+  unlockLevel: 1
+  healthOverride: 0
+  healthWeight: 1
+  <HardPointType>k__BackingField: 0
+  <Id>k__BackingField: 64
+  yAxisRange:
+    <Min>k__BackingField: -165
+    <Max>k__BackingField: 66
+  mainBattery: 0
+  <WeaponType>k__BackingField: 89
 --- !u!1 &7476593825512059291
 GameObject:
   m_ObjectHideFlags: 0
@@ -7003,7 +7156,7 @@ GameObject:
   - component: {fileID: 4440171486265425923}
   - component: {fileID: 7101298226758569599}
   m_Layer: 0
-  m_Name: MediumDualLaser_021
+  m_Name: HeavyDualLaser_04
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7049,7 +7202,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 15
   mainBattery: 0
-  <WeaponType>k__BackingField: 94
+  <WeaponType>k__BackingField: 69
 --- !u!1 &7507266213688458818
 GameObject:
   m_ObjectHideFlags: 0
@@ -7061,7 +7214,7 @@ GameObject:
   - component: {fileID: 239234221180146175}
   - component: {fileID: 2515212823885262220}
   m_Layer: 0
-  m_Name: MediumDualLaser_040
+  m_Name: HeavyDualLaser_08
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7107,7 +7260,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 94
+  <WeaponType>k__BackingField: 69
 --- !u!1 &7557014162568306331
 GameObject:
   m_ObjectHideFlags: 0
@@ -7150,7 +7303,7 @@ GameObject:
   - component: {fileID: 3911181912418660298}
   - component: {fileID: 2936717036455057933}
   m_Layer: 0
-  m_Name: MediumDualLaser_052
+  m_Name: HeavyDualLaser_13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7196,7 +7349,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 94
+  <WeaponType>k__BackingField: 69
 --- !u!1 &7624341544216153892
 GameObject:
   m_ObjectHideFlags: 0
@@ -7298,7 +7451,7 @@ GameObject:
   - component: {fileID: 5891031607421030247}
   - component: {fileID: 3117399778666702982}
   m_Layer: 0
-  m_Name: MediumDualLaser_003
+  m_Name: HeavyDualLaser_02
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7344,7 +7497,38 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 15
   mainBattery: 0
-  <WeaponType>k__BackingField: 94
+  <WeaponType>k__BackingField: 69
+--- !u!1 &7768134043172795100
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8634955027889375043}
+  m_Layer: 0
+  m_Name: DestroyedVfxAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8634955027889375043
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7768134043172795100}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.20408821, y: 0.17373848, z: 2.811142}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7823118559122635253}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7892698688224754913
 GameObject:
   m_ObjectHideFlags: 0
@@ -7356,7 +7540,7 @@ GameObject:
   - component: {fileID: 7200092569760068277}
   - component: {fileID: 5521813635664754111}
   m_Layer: 0
-  m_Name: HeavyDualIonCannon_038
+  m_Name: HeavyDualIonCannon_12
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7402,7 +7586,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 15
   mainBattery: 0
-  <WeaponType>k__BackingField: 37
+  <WeaponType>k__BackingField: 91
 --- !u!1 &7919108165590811204
 GameObject:
   m_ObjectHideFlags: 0
@@ -7414,7 +7598,7 @@ GameObject:
   - component: {fileID: 6312062600730878732}
   - component: {fileID: 4844144216561130750}
   m_Layer: 0
-  m_Name: MediumMissileLauncher_000
+  m_Name: HeavyDualMissileLauncher_01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7460,7 +7644,7 @@ MonoBehaviour:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 93
+  <WeaponType>k__BackingField: 128
 --- !u!1 &7926452705677492235
 GameObject:
   m_ObjectHideFlags: 0
@@ -7561,7 +7745,7 @@ GameObject:
   - component: {fileID: 4400891651014883430}
   - component: {fileID: 8991705331235617745}
   m_Layer: 0
-  m_Name: MediumQuadTurbolaser_006
+  m_Name: HeavyQuadTurbolaser_01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7607,7 +7791,7 @@ MonoBehaviour:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 90
+  <WeaponType>k__BackingField: 89
 --- !u!1 &8002273816021397959
 GameObject:
   m_ObjectHideFlags: 0
@@ -7740,7 +7924,7 @@ GameObject:
   - component: {fileID: 1190444223726958562}
   - component: {fileID: 2987441564945609083}
   m_Layer: 0
-  m_Name: HeavyDualIonCannon_009
+  m_Name: HeavyDualIonCannon_02
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7786,7 +7970,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 15
   mainBattery: 0
-  <WeaponType>k__BackingField: 37
+  <WeaponType>k__BackingField: 91
 --- !u!1 &8083350180757831735
 GameObject:
   m_ObjectHideFlags: 0
@@ -7798,7 +7982,7 @@ GameObject:
   - component: {fileID: 1356806392915208737}
   - component: {fileID: 6386845627656255961}
   m_Layer: 0
-  m_Name: MediumQuadTurbolaser_017
+  m_Name: HeavyQuadTurbolaser_03
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7844,7 +8028,7 @@ MonoBehaviour:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 90
+  <WeaponType>k__BackingField: 89
 --- !u!1 &8282069165492455536
 GameObject:
   m_ObjectHideFlags: 0
@@ -7980,7 +8164,7 @@ GameObject:
   - component: {fileID: 2580394086035898622}
   - component: {fileID: 2501966769701813216}
   m_Layer: 0
-  m_Name: MediumDualLaser_024
+  m_Name: HeavyDualLaser_05
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8026,7 +8210,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 94
+  <WeaponType>k__BackingField: 69
 --- !u!1 &8622623591155329185
 GameObject:
   m_ObjectHideFlags: 0
@@ -8190,7 +8374,7 @@ GameObject:
   - component: {fileID: 2252318870109057168}
   - component: {fileID: 1533035093026892872}
   m_Layer: 0
-  m_Name: MediumDualLaser_025
+  m_Name: HeavyDualLaser_06
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8236,7 +8420,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 94
+  <WeaponType>k__BackingField: 69
 --- !u!1 &8772375980878985502
 GameObject:
   m_ObjectHideFlags: 0
@@ -8248,7 +8432,7 @@ GameObject:
   - component: {fileID: 5745125191459608034}
   - component: {fileID: 2835905017356589162}
   m_Layer: 0
-  m_Name: MediumDualLaser_044
+  m_Name: HeavyDualLaser_09
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8294,7 +8478,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 94
+  <WeaponType>k__BackingField: 69
 --- !u!1 &8835692264635750570
 GameObject:
   m_ObjectHideFlags: 0
@@ -8484,6 +8668,8 @@ MonoBehaviour:
   - {fileID: 5414861951845676697}
   - {fileID: 2936717036455057933}
   - {fileID: 5157061782378407808}
+  - {fileID: 8950222337323203383}
+  - {fileID: 2901366720689948639}
   rangeMultiplier: 1.11
 --- !u!1 &8919404270944184563
 GameObject:
@@ -8647,7 +8833,6 @@ MonoBehaviour:
   - {fileID: 7953805955592046261}
   - {fileID: 597552946686023279}
   - {fileID: 7953805955592046261}
-  isDestroyable: 1
 --- !u!1 &9140939360664884279
 GameObject:
   m_ObjectHideFlags: 0
@@ -8749,7 +8934,7 @@ GameObject:
   - component: {fileID: 6949753484753744372}
   - component: {fileID: 3512170560225647583}
   m_Layer: 0
-  m_Name: MediumDualLaser_048
+  m_Name: HeavyDualLaser_11
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8795,7 +8980,7 @@ MonoBehaviour:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 94
+  <WeaponType>k__BackingField: 69
 --- !u!1001 &887106898731125873
 PrefabInstance:
   m_ObjectHideFlags: 0

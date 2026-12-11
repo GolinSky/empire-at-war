@@ -106,13 +106,13 @@ MonoBehaviour:
   - weaponType: 14
     count: 4
   - weaponType: 55
-    count: 8
+    count: 16
   - weaponType: 56
-    count: 6
+    count: 12
   - weaponType: 69
-    count: 8
+    count: 16
   - weaponType: 89
-    count: 8
+    count: 16
   - weaponType: 91
-    count: 6
+    count: 12
   roles: 65
