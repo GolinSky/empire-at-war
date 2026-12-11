@@ -1,5 +1,121 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &73769568809629691
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5776626949784621318}
+  - component: {fileID: 7801274558687763964}
+  m_Layer: 0
+  m_Name: HeavyOctupleTurbolaser_02
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5776626949784621318
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 73769568809629691}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.10424145, y: -21.994246, z: 105.24077}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1911177580851592435}
+  m_Father: {fileID: 6691701171355004184}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7801274558687763964
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 73769568809629691}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6535a63451984d3d8510459aec130f3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spawnDestroyedExplosion: 1
+  destroyedVfxAnchor: {fileID: 1911177580851592435}
+  destroyedVfxScale: 1
+  unlockLevel: 1
+  healthOverride: 0
+  healthWeight: 1
+  <HardPointType>k__BackingField: 0
+  <Id>k__BackingField: 40
+  yAxisRange:
+    <Min>k__BackingField: -175
+    <Max>k__BackingField: 176
+  mainBattery: 1
+  <WeaponType>k__BackingField: 85
+--- !u!1 &131569464849934024
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1978632824567745899}
+  - component: {fileID: 283099283765739167}
+  m_Layer: 0
+  m_Name: HeavyOctupleTurbolaser_03
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1978632824567745899
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 131569464849934024}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.10424145, y: -21.994246, z: 118.219284}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8699739245860722062}
+  m_Father: {fileID: 6691701171355004184}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &283099283765739167
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 131569464849934024}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6535a63451984d3d8510459aec130f3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spawnDestroyedExplosion: 1
+  destroyedVfxAnchor: {fileID: 8699739245860722062}
+  destroyedVfxScale: 1
+  unlockLevel: 1
+  healthOverride: 0
+  healthWeight: 1
+  <HardPointType>k__BackingField: 0
+  <Id>k__BackingField: 41
+  yAxisRange:
+    <Min>k__BackingField: -177
+    <Max>k__BackingField: 178
+  mainBattery: 1
+  <WeaponType>k__BackingField: 85
 --- !u!1 &197641484862153056
 GameObject:
   m_ObjectHideFlags: 0
@@ -1248,6 +1364,64 @@ MonoBehaviour:
     <Max>k__BackingField: 2.5
   mainBattery: 0
   <WeaponType>k__BackingField: 91
+--- !u!1 &350881328831678209
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3079096402146216634}
+  - component: {fileID: 6850125461750390908}
+  m_Layer: 0
+  m_Name: PointDefense_02
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3079096402146216634
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 350881328831678209}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.10423922, y: -14.296743, z: 28.283638}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 516198633996339509}
+  m_Father: {fileID: 2372907458499565587}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6850125461750390908
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 350881328831678209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6535a63451984d3d8510459aec130f3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spawnDestroyedExplosion: 1
+  destroyedVfxAnchor: {fileID: 516198633996339509}
+  destroyedVfxScale: 1
+  unlockLevel: 1
+  healthOverride: 0
+  healthWeight: 1
+  <HardPointType>k__BackingField: 0
+  <Id>k__BackingField: 43
+  yAxisRange:
+    <Min>k__BackingField: -180
+    <Max>k__BackingField: 180
+  mainBattery: 0
+  <WeaponType>k__BackingField: 14
 --- !u!1 &354149440011207024
 GameObject:
   m_ObjectHideFlags: 0
@@ -1279,6 +1453,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2447038020469058135}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &455921170241947390
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7330779073716229938}
+  m_Layer: 0
+  m_Name: DestroyedVfxAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7330779073716229938
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 455921170241947390}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.1684537, z: -0.6513138}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7140252164032957834}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &599826487660916578
 GameObject:
   m_ObjectHideFlags: 0
@@ -1290,7 +1495,7 @@ GameObject:
   - component: {fileID: 3206792186362729080}
   - component: {fileID: 4682996446035894838}
   m_Layer: 0
-  m_Name: MediumQuadTurbolaser_25
+  m_Name: HeavyQuadTurbolaser_01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1333,10 +1538,10 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 25
   yAxisRange:
-    <Min>k__BackingField: -175
-    <Max>k__BackingField: 20
+    <Min>k__BackingField: -169
+    <Max>k__BackingField: 2
   mainBattery: 0
-  <WeaponType>k__BackingField: 90
+  <WeaponType>k__BackingField: 89
 --- !u!1 &714664540243176714
 GameObject:
   m_ObjectHideFlags: 0
@@ -1528,7 +1733,7 @@ GameObject:
   - component: {fileID: 3546906509609516155}
   - component: {fileID: 6943914088045023298}
   m_Layer: 0
-  m_Name: MediumQuadTurbolaser_09
+  m_Name: DualHeavyTurboLaser_07
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1571,10 +1776,10 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 9
   yAxisRange:
-    <Min>k__BackingField: -168.69
-    <Max>k__BackingField: 11.31
+    <Min>k__BackingField: -164
+    <Max>k__BackingField: 10
   mainBattery: 0
-  <WeaponType>k__BackingField: 90
+  <WeaponType>k__BackingField: 3
 --- !u!1 &1169723375288627308
 GameObject:
   m_ObjectHideFlags: 0
@@ -2909,6 +3114,37 @@ MonoBehaviour:
     <Max>k__BackingField: 10
   mainBattery: 0
   <WeaponType>k__BackingField: 94
+--- !u!1 &1921699150870915255
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8937007260129439790}
+  m_Layer: 0
+  m_Name: DestroyedVfxAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8937007260129439790
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1921699150870915255}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.6922054, y: 0.28586054, z: -0.010353088}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8612782108168514837}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2138853277305712575
 GameObject:
   m_ObjectHideFlags: 0
@@ -2920,7 +3156,7 @@ GameObject:
   - component: {fileID: 5025943082321666581}
   - component: {fileID: 4289248447763982628}
   m_Layer: 0
-  m_Name: MediumQuadTurbolaser_11
+  m_Name: DualHeavyTurboLaser_09
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2963,10 +3199,10 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 11
   yAxisRange:
-    <Min>k__BackingField: -171.469
-    <Max>k__BackingField: 8.531
+    <Min>k__BackingField: -167
+    <Max>k__BackingField: 6
   mainBattery: 0
-  <WeaponType>k__BackingField: 90
+  <WeaponType>k__BackingField: 3
 --- !u!1 &2145305646600660727
 GameObject:
   m_ObjectHideFlags: 0
@@ -3279,7 +3515,7 @@ GameObject:
   - component: {fileID: 3436440143991170761}
   - component: {fileID: 3813156702136418950}
   m_Layer: 0
-  m_Name: MediumQuadTurbolaser_24
+  m_Name: DualHeavyTurboLaser_14
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3322,10 +3558,10 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 24
   yAxisRange:
-    <Min>k__BackingField: -20
-    <Max>k__BackingField: 175
+    <Min>k__BackingField: -3
+    <Max>k__BackingField: 161
   mainBattery: 0
-  <WeaponType>k__BackingField: 90
+  <WeaponType>k__BackingField: 3
 --- !u!1 &2465750771441191407
 GameObject:
   m_ObjectHideFlags: 0
@@ -4069,6 +4305,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5015807994667571593}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3250459439037461152
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 516198633996339509}
+  m_Layer: 0
+  m_Name: DestroyedVfxAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &516198633996339509
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3250459439037461152}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.11892138, y: -0.67053413, z: 0.5404272}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3079096402146216634}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3285702303083363556
 GameObject:
   m_ObjectHideFlags: 0
@@ -4211,6 +4478,64 @@ Transform:
   m_Children: []
   m_Father: {fileID: 4230413861093382279}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3318943368728686803
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 278590479325651067}
+  - component: {fileID: 5391643086551607283}
+  m_Layer: 0
+  m_Name: HeavyQuadTurbolaser_09
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &278590479325651067
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3318943368728686803}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -5.4024854, y: -2.9544878, z: 6.9498587}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 584573872280472281}
+  m_Father: {fileID: 6691701171355004184}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5391643086551607283
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3318943368728686803}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6535a63451984d3d8510459aec130f3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spawnDestroyedExplosion: 1
+  destroyedVfxAnchor: {fileID: 584573872280472281}
+  destroyedVfxScale: 1
+  unlockLevel: 1
+  healthOverride: 0
+  healthWeight: 1
+  <HardPointType>k__BackingField: 0
+  <Id>k__BackingField: 37
+  yAxisRange:
+    <Min>k__BackingField: -176
+    <Max>k__BackingField: -18
+  mainBattery: 0
+  <WeaponType>k__BackingField: 89
 --- !u!1 &3334492622186092625
 GameObject:
   m_ObjectHideFlags: 0
@@ -4443,6 +4768,64 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &3471357638435440125
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5678829928778463646}
+  - component: {fileID: 5881731746575948664}
+  m_Layer: 0
+  m_Name: HeavyQuadTurbolaser_08
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5678829928778463646
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3471357638435440125}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3.6463196, y: 6.1080475, z: 120.93251}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2953301282780209762}
+  m_Father: {fileID: 6691701171355004184}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5881731746575948664
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3471357638435440125}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6535a63451984d3d8510459aec130f3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spawnDestroyedExplosion: 1
+  destroyedVfxAnchor: {fileID: 2953301282780209762}
+  destroyedVfxScale: 1
+  unlockLevel: 1
+  healthOverride: 0
+  healthWeight: 1
+  <HardPointType>k__BackingField: 0
+  <Id>k__BackingField: 36
+  yAxisRange:
+    <Min>k__BackingField: -173
+    <Max>k__BackingField: 154
+  mainBattery: 0
+  <WeaponType>k__BackingField: 89
 --- !u!1 &3664794712925631101
 GameObject:
   m_ObjectHideFlags: 0
@@ -4575,7 +4958,7 @@ GameObject:
   - component: {fileID: 6351364311361169106}
   - component: {fileID: 7237179659881728478}
   m_Layer: 0
-  m_Name: MediumQuadTurbolaser_28
+  m_Name: HeavyQuadTurbolaser_04
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4618,10 +5001,10 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 28
   yAxisRange:
-    <Min>k__BackingField: -20
+    <Min>k__BackingField: 11
     <Max>k__BackingField: 175
   mainBattery: 0
-  <WeaponType>k__BackingField: 90
+  <WeaponType>k__BackingField: 89
 --- !u!1 &3770646557720202537
 GameObject:
   m_ObjectHideFlags: 0
@@ -5575,6 +5958,95 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &4728218828727029862
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6121095031854084485}
+  - component: {fileID: 1419317742836243015}
+  m_Layer: 0
+  m_Name: HeavyQuadTurbolaser_10
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6121095031854084485
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4728218828727029862}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 5.194003, y: -2.9544878, z: 6.9498587}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7570588108873803073}
+  m_Father: {fileID: 6691701171355004184}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1419317742836243015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4728218828727029862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6535a63451984d3d8510459aec130f3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spawnDestroyedExplosion: 1
+  destroyedVfxAnchor: {fileID: 7570588108873803073}
+  destroyedVfxScale: 1
+  unlockLevel: 1
+  healthOverride: 0
+  healthWeight: 1
+  <HardPointType>k__BackingField: 0
+  <Id>k__BackingField: 38
+  yAxisRange:
+    <Min>k__BackingField: 19
+    <Max>k__BackingField: 177
+  mainBattery: 0
+  <WeaponType>k__BackingField: 89
+--- !u!1 &4784073194154872459
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8699739245860722062}
+  m_Layer: 0
+  m_Name: DestroyedVfxAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8699739245860722062
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4784073194154872459}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.49637064, y: 0.74677086, z: 1.8188019}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1978632824567745899}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4791579069594151890
 GameObject:
   m_ObjectHideFlags: 0
@@ -5723,6 +6195,64 @@ MonoBehaviour:
     <Max>k__BackingField: 150
   mainBattery: 0
   <WeaponType>k__BackingField: 3
+--- !u!1 &5048714270596409649
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8612782108168514837}
+  - component: {fileID: 2809644708179110070}
+  m_Layer: 0
+  m_Name: HeavyQuadTurbolaser_05
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8612782108168514837
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5048714270596409649}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3.6463196, y: 6.1080475, z: 81.99696}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8937007260129439790}
+  m_Father: {fileID: 6691701171355004184}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2809644708179110070
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5048714270596409649}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6535a63451984d3d8510459aec130f3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spawnDestroyedExplosion: 1
+  destroyedVfxAnchor: {fileID: 8937007260129439790}
+  destroyedVfxScale: 1
+  unlockLevel: 1
+  healthOverride: 0
+  healthWeight: 1
+  <HardPointType>k__BackingField: 0
+  <Id>k__BackingField: 33
+  yAxisRange:
+    <Min>k__BackingField: -165
+    <Max>k__BackingField: 1
+  mainBattery: 0
+  <WeaponType>k__BackingField: 89
 --- !u!1 &5052439994633582552
 GameObject:
   m_ObjectHideFlags: 0
@@ -5974,7 +6504,7 @@ GameObject:
   - component: {fileID: 2124130550853467079}
   - component: {fileID: 8101880132685842468}
   m_Layer: 0
-  m_Name: MediumQuadTurbolaser_12
+  m_Name: DualHeavyTurboLaser_10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6017,10 +6547,10 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 12
   yAxisRange:
-    <Min>k__BackingField: -8.531
-    <Max>k__BackingField: 171.469
+    <Min>k__BackingField: -5
+    <Max>k__BackingField: 168
   mainBattery: 0
-  <WeaponType>k__BackingField: 90
+  <WeaponType>k__BackingField: 3
 --- !u!1 &5458363899049070461
 GameObject:
   m_ObjectHideFlags: 0
@@ -6322,6 +6852,64 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &5726851928311226429
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4865538903121218904}
+  - component: {fileID: 644563631172168606}
+  m_Layer: 0
+  m_Name: HeavyQuadTurbolaser_07
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4865538903121218904
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5726851928311226429}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 5.194003, y: -2.9544878, z: -6.0286555}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7952771332943398634}
+  m_Father: {fileID: 6691701171355004184}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &644563631172168606
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5726851928311226429}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6535a63451984d3d8510459aec130f3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spawnDestroyedExplosion: 1
+  destroyedVfxAnchor: {fileID: 7952771332943398634}
+  destroyedVfxScale: 1
+  unlockLevel: 1
+  healthOverride: 0
+  healthWeight: 1
+  <HardPointType>k__BackingField: 0
+  <Id>k__BackingField: 35
+  yAxisRange:
+    <Min>k__BackingField: 14
+    <Max>k__BackingField: 173
+  mainBattery: 0
+  <WeaponType>k__BackingField: 89
 --- !u!1 &5783512833408267259
 GameObject:
   m_ObjectHideFlags: 0
@@ -6423,7 +7011,7 @@ GameObject:
   - component: {fileID: 5015807994667571593}
   - component: {fileID: 4750682586945580466}
   m_Layer: 0
-  m_Name: MediumQuadTurbolaser_14
+  m_Name: DualHeavyTurboLaser_12
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6466,10 +7054,10 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 14
   yAxisRange:
-    <Min>k__BackingField: 5.71
-    <Max>k__BackingField: 180
+    <Min>k__BackingField: 12
+    <Max>k__BackingField: 169
   mainBattery: 0
-  <WeaponType>k__BackingField: 90
+  <WeaponType>k__BackingField: 3
 --- !u!1 &5874134023660292535
 GameObject:
   m_ObjectHideFlags: 0
@@ -6633,7 +7221,7 @@ GameObject:
   - component: {fileID: 580229743456146984}
   - component: {fileID: 5494734430661038862}
   m_Layer: 0
-  m_Name: MediumQuadTurbolaser_13
+  m_Name: DualHeavyTurboLaser_11
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6676,10 +7264,10 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 13
   yAxisRange:
-    <Min>k__BackingField: -180
-    <Max>k__BackingField: -5.711
+    <Min>k__BackingField: -168
+    <Max>k__BackingField: -11
   mainBattery: 0
-  <WeaponType>k__BackingField: 90
+  <WeaponType>k__BackingField: 3
 --- !u!1 &6069337683463289134
 GameObject:
   m_ObjectHideFlags: 0
@@ -6770,6 +7358,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &6112389894589951428
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1911177580851592435}
+  m_Layer: 0
+  m_Name: DestroyedVfxAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1911177580851592435
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6112389894589951428}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.49637064, y: 0.74677086, z: 1.8188019}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5776626949784621318}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6134933139126502307
 GameObject:
   m_ObjectHideFlags: 0
@@ -7091,6 +7710,68 @@ MonoBehaviour:
     <Max>k__BackingField: 180
   mainBattery: 0
   <WeaponType>k__BackingField: 3
+--- !u!1 &6512407497637962957
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7570588108873803073}
+  m_Layer: 0
+  m_Name: DestroyedVfxAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7570588108873803073
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6512407497637962957}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.4866638, y: -2.3635864, z: -0.89294624}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6121095031854084485}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6642237776628927190
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 584573872280472281}
+  m_Layer: 0
+  m_Name: DestroyedVfxAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &584573872280472281
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6642237776628927190}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.4866643, y: -2.3635864, z: -0.89294624}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 278590479325651067}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6683027529820924520
 GameObject:
   m_ObjectHideFlags: 0
@@ -7212,6 +7893,64 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1796483427474564701}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6737884838335823394
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7140252164032957834}
+  - component: {fileID: 6917529883945053387}
+  m_Layer: 0
+  m_Name: PointDefense_01
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7140252164032957834
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6737884838335823394}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.10424145, y: -8.946432, z: 122.065834}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7330779073716229938}
+  m_Father: {fileID: 6691701171355004184}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6917529883945053387
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6737884838335823394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6535a63451984d3d8510459aec130f3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spawnDestroyedExplosion: 1
+  destroyedVfxAnchor: {fileID: 7330779073716229938}
+  destroyedVfxScale: 1
+  unlockLevel: 1
+  healthOverride: 0
+  healthWeight: 1
+  <HardPointType>k__BackingField: 0
+  <Id>k__BackingField: 42
+  yAxisRange:
+    <Min>k__BackingField: -180
+    <Max>k__BackingField: 180
+  mainBattery: 0
+  <WeaponType>k__BackingField: 14
 --- !u!1 &6782997398926147267
 GameObject:
   m_ObjectHideFlags: 0
@@ -7450,6 +8189,16 @@ Transform:
   - {fileID: 8231423973172174519}
   - {fileID: 4639075593575522545}
   - {fileID: 6351364311361169106}
+  - {fileID: 8612782108168514837}
+  - {fileID: 3225396159220491841}
+  - {fileID: 4865538903121218904}
+  - {fileID: 5678829928778463646}
+  - {fileID: 278590479325651067}
+  - {fileID: 6121095031854084485}
+  - {fileID: 962356419014939863}
+  - {fileID: 5776626949784621318}
+  - {fileID: 1978632824567745899}
+  - {fileID: 7140252164032957834}
   m_Father: {fileID: 1517644781139218103}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &5486869023058500809
@@ -7494,6 +8243,17 @@ MonoBehaviour:
   - {fileID: 6723308885368228183}
   - {fileID: 4305004028499927176}
   - {fileID: 7237179659881728478}
+  - {fileID: 2809644708179110070}
+  - {fileID: 6936868395095909767}
+  - {fileID: 644563631172168606}
+  - {fileID: 5881731746575948664}
+  - {fileID: 5391643086551607283}
+  - {fileID: 1419317742836243015}
+  - {fileID: 3295937562779586284}
+  - {fileID: 7801274558687763964}
+  - {fileID: 283099283765739167}
+  - {fileID: 6917529883945053387}
+  - {fileID: 6850125461750390908}
   rangeMultiplier: 1.04
 --- !u!1 &6937915786367234192
 GameObject:
@@ -7786,7 +8546,37 @@ MonoBehaviour:
   hangarHardPoint: {fileID: 3308072694799776602}
   bayHardPoints: []
   bayLaunchPoints: []
-  isDestroyable: 1
+--- !u!1 &7237207132176746088
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1367033056053140951}
+  m_Layer: 0
+  m_Name: DestroyedVfxAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1367033056053140951
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7237207132176746088}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.4866643, y: -2.3635864, z: -0.89294624}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3225396159220491841}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7244704205913667120
 GameObject:
   m_ObjectHideFlags: 0
@@ -7877,6 +8667,64 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &7298032944586484066
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 962356419014939863}
+  - component: {fileID: 3295937562779586284}
+  m_Layer: 0
+  m_Name: HeavyOctupleTurbolaser_01
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &962356419014939863
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7298032944586484066}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.10424145, y: -21.994246, z: 92.26225}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6676456207850918810}
+  m_Father: {fileID: 6691701171355004184}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3295937562779586284
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7298032944586484066}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6535a63451984d3d8510459aec130f3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spawnDestroyedExplosion: 1
+  destroyedVfxAnchor: {fileID: 6676456207850918810}
+  destroyedVfxScale: 1
+  unlockLevel: 1
+  healthOverride: 0
+  healthWeight: 1
+  <HardPointType>k__BackingField: 0
+  <Id>k__BackingField: 39
+  yAxisRange:
+    <Min>k__BackingField: -122
+    <Max>k__BackingField: 123
+  mainBattery: 1
+  <WeaponType>k__BackingField: 85
 --- !u!1 &7354677306518801234
 GameObject:
   m_ObjectHideFlags: 0
@@ -8203,6 +9051,17 @@ MonoBehaviour:
   - {fileID: 5603900411057507912}
   - {fileID: 5874838782929296022}
   - {fileID: 6163962973342000434}
+  - {fileID: 2809644708179110070}
+  - {fileID: 6936868395095909767}
+  - {fileID: 644563631172168606}
+  - {fileID: 5881731746575948664}
+  - {fileID: 5391643086551607283}
+  - {fileID: 1419317742836243015}
+  - {fileID: 3295937562779586284}
+  - {fileID: 7801274558687763964}
+  - {fileID: 283099283765739167}
+  - {fileID: 6917529883945053387}
+  - {fileID: 6850125461750390908}
 --- !u!114 &2183521491171798526
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8383,6 +9242,17 @@ MonoBehaviour:
   - {fileID: 6163962973342000434}
   - {fileID: 7002157431313375878}
   - {fileID: 1477446092262745347}
+  - {fileID: 2809644708179110070}
+  - {fileID: 6936868395095909767}
+  - {fileID: 644563631172168606}
+  - {fileID: 5881731746575948664}
+  - {fileID: 5391643086551607283}
+  - {fileID: 1419317742836243015}
+  - {fileID: 3295937562779586284}
+  - {fileID: 7801274558687763964}
+  - {fileID: 283099283765739167}
+  - {fileID: 6917529883945053387}
+  - {fileID: 6850125461750390908}
 --- !u!64 &6652163275684727113
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -8660,7 +9530,7 @@ GameObject:
   - component: {fileID: 1700095541754769528}
   - component: {fileID: 8608896743516443496}
   m_Layer: 0
-  m_Name: MediumQuadTurbolaser_23
+  m_Name: DualHeavyTurboLaser_13
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8703,10 +9573,10 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 23
   yAxisRange:
-    <Min>k__BackingField: -175
-    <Max>k__BackingField: 20
+    <Min>k__BackingField: -160
+    <Max>k__BackingField: 4
   mainBattery: 0
-  <WeaponType>k__BackingField: 90
+  <WeaponType>k__BackingField: 3
 --- !u!1 &7901887884547694868
 GameObject:
   m_ObjectHideFlags: 0
@@ -8737,6 +9607,37 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4075035429275352204}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7978772170288636355
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2953301282780209762}
+  m_Layer: 0
+  m_Name: DestroyedVfxAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2953301282780209762
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7978772170288636355}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.6922054, y: 0.28586054, z: -0.010353088}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5678829928778463646}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8019501070369102047
 GameObject:
@@ -8800,6 +9701,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 3513404065183277177}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8259969698275448108
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7952771332943398634}
+  m_Layer: 0
+  m_Name: DestroyedVfxAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7952771332943398634
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8259969698275448108}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.4866638, y: -2.3635864, z: -0.89294624}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4865538903121218904}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8345750518766110290
 GameObject:
   m_ObjectHideFlags: 0
@@ -8858,6 +9790,64 @@ MonoBehaviour:
     <Max>k__BackingField: 180
   mainBattery: 0
   <WeaponType>k__BackingField: 3
+--- !u!1 &8362018271482561654
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3225396159220491841}
+  - component: {fileID: 6936868395095909767}
+  m_Layer: 0
+  m_Name: HeavyQuadTurbolaser_06
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3225396159220491841
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8362018271482561654}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -5.4024854, y: -2.9544878, z: -6.0286555}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1367033056053140951}
+  m_Father: {fileID: 6691701171355004184}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6936868395095909767
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8362018271482561654}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6535a63451984d3d8510459aec130f3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  spawnDestroyedExplosion: 1
+  destroyedVfxAnchor: {fileID: 1367033056053140951}
+  destroyedVfxScale: 1
+  unlockLevel: 1
+  healthOverride: 0
+  healthWeight: 1
+  <HardPointType>k__BackingField: 0
+  <Id>k__BackingField: 34
+  yAxisRange:
+    <Min>k__BackingField: -172
+    <Max>k__BackingField: -13
+  mainBattery: 0
+  <WeaponType>k__BackingField: 89
 --- !u!1 &8424274145824975288
 GameObject:
   m_ObjectHideFlags: 0
@@ -8888,7 +9878,39 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 549439509106208245}
+  - {fileID: 3079096402146216634}
   m_Father: {fileID: 6691701171355004184}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8469295547481951335
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6676456207850918810}
+  m_Layer: 0
+  m_Name: DestroyedVfxAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6676456207850918810
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8469295547481951335}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.49637064, y: 0.74677086, z: 1.8188019}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 962356419014939863}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8470287532036619408
 GameObject:
@@ -8932,7 +9954,7 @@ GameObject:
   - component: {fileID: 4594940279121437661}
   - component: {fileID: 6975023295873325980}
   m_Layer: 0
-  m_Name: MediumQuadTurbolaser_10
+  m_Name: DualHeavyTurboLaser_08
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8975,10 +9997,10 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 10
   yAxisRange:
-    <Min>k__BackingField: -11.31
-    <Max>k__BackingField: 168.69
+    <Min>k__BackingField: -9
+    <Max>k__BackingField: 165
   mainBattery: 0
-  <WeaponType>k__BackingField: 90
+  <WeaponType>k__BackingField: 3
 --- !u!1 &8558438155956951847
 GameObject:
   m_ObjectHideFlags: 0
@@ -9079,7 +10101,7 @@ GameObject:
   - component: {fileID: 4639075593575522545}
   - component: {fileID: 4305004028499927176}
   m_Layer: 0
-  m_Name: MediumQuadTurbolaser_27
+  m_Name: HeavyQuadTurbolaser_03
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9122,10 +10144,10 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 27
   yAxisRange:
-    <Min>k__BackingField: -175
-    <Max>k__BackingField: 20
+    <Min>k__BackingField: -174
+    <Max>k__BackingField: -10
   mainBattery: 0
-  <WeaponType>k__BackingField: 90
+  <WeaponType>k__BackingField: 89
 --- !u!1 &8948026965035521152
 GameObject:
   m_ObjectHideFlags: 0
@@ -9317,7 +10339,7 @@ GameObject:
   - component: {fileID: 8231423973172174519}
   - component: {fileID: 6723308885368228183}
   m_Layer: 0
-  m_Name: MediumQuadTurbolaser_26
+  m_Name: HeavyQuadTurbolaser_02
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9360,10 +10382,10 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 26
   yAxisRange:
-    <Min>k__BackingField: -20
-    <Max>k__BackingField: 175
+    <Min>k__BackingField: -1
+    <Max>k__BackingField: 170
   mainBattery: 0
-  <WeaponType>k__BackingField: 90
+  <WeaponType>k__BackingField: 89
 --- !u!1001 &1931246018801706259
 PrefabInstance:
   m_ObjectHideFlags: 0
