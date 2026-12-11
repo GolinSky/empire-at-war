@@ -14,17 +14,15 @@ namespace EmpireAtWar.Battle.Navigation
         public readonly float HalfLength;
         public readonly float HalfWidth;
         public readonly ShipHullSpan Span;
-        public readonly bool IsHeld;
         public readonly int Order;
         /// <summary>Seconds since the profile was planned: profile time = table time + Age.</summary>
         public readonly float Age;
 
         public ShipReservation(int owner, ShipSpeedProfile profile, ShipHullBox box, float halfLength, float halfWidth,
-            ShipHullSpan span, bool isHeld, int order, float age = 0f)
+            ShipHullSpan span, int order, float age = 0f)
         {
             Age = age;
             Order = order;
-            IsHeld = isHeld;
             Owner = owner;
             Profile = profile;
             Box = box;

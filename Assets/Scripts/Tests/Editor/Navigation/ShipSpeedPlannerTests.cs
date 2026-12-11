@@ -107,6 +107,28 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(planned.EndTime, Is.EqualTo(free.EndTime));
         }
 
+        // User rule 2026-12-11: avoidance never stops a ship. A plan slows it at most to the lowest speed level; it
+        // reaches speed 0 only at the end of its route.
+        [Test]
+        public void CrossingShip_PlanNeverStopsBeforeTheRouteEnd()
+        {
+            ShipRoute route = Line(Vector3.zero, Vector3.forward * 600f);
+            ShipSpeedProfile free = _planner.Plan(Request(route));
+            float meet = TimeAt(free, 200f);
+            _table.ReserveMoving(OTHER, Cruise(new Vector3(-SPEED * meet, 0f, 200f), new Vector3(800f, 0f, 200f), SPEED),
+                HALF_LENGTH, HALF_WIDTH, _layer);
+
+            ShipSpeedProfile planned = _planner.Plan(Request(route));
+
+            if (planned == null) return;
+            for (float t = 1f; t < planned.EndTime; t += 0.05f)
+            {
+                planned.Evaluate(t, out float distance, out float speed);
+                if (distance < route.Length - 1f)
+                    Assert.That(speed, Is.GreaterThan(0.01f), $"Stopped on the way at {t:F2} s.");
+            }
+        }
+
         // O1: the key changes only when the ships around change (who, or standing vs moving); far ships, other layers and
         // the own reservation leave it alone.
         [Test]

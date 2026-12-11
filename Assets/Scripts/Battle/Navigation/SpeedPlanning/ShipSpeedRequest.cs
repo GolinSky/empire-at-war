@@ -20,8 +20,6 @@ namespace EmpireAtWar.Battle.Navigation
         public ShipHullSpan Span { get; }
         /// <summary>How far ahead in time the plan looks.</summary>
         public float WindowSeconds { get; }
-        /// <summary>Aged ship (held too long): plans through ships that only stand because they hold.</summary>
-        public bool IgnoreHeld { get; }
         /// <summary>Tracking margin the hull is padded by when planning (tried first; without it only as a fallback).</summary>
         public float Margin { get; }
         /// <summary>The ship's order stamp (0 = none): moving ships of the same order are skipped (R1).</summary>
@@ -29,10 +27,9 @@ namespace EmpireAtWar.Battle.Navigation
 
         public ShipSpeedRequest(int owner, ShipHullBox hullNow, ShipRoute route, float startDistance, float startSpeed,
             float routeSpeed, float acceleration, float halfLength, float halfWidth, ShipHullSpan span,
-            float windowSeconds, bool ignoreHeld = false, float margin = 0f, int order = 0)
+            float windowSeconds, float margin = 0f, int order = 0)
         {
             Order = order;
-            IgnoreHeld = ignoreHeld;
             Margin = margin;
             Owner = owner;
             HullNow = hullNow;

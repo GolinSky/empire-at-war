@@ -53,6 +53,7 @@ namespace EmpireAtWar.Battle.Navigation
 
         private int _goalBoundary;
         private int _segmentCount;
+        private bool _reachesEnd;
         private float _endTime;
 
         /// <summary>Same as <see cref="ShipSpeedPlanner.Plan"/>: with the tracking margin first, then without.</summary>
@@ -93,15 +94,14 @@ namespace EmpireAtWar.Battle.Navigation
                 BuildProfile(goal, request, unitSpeed, tickSeconds, 0f, 0f, out profileStartSpeed);
                 return true;
             }
+            // Never brakes to a stop (avoidance never stops a ship).
             int lower = upper - 1;
-            if (lower < 0) return false;
+            if (lower < 1) return false;
             float lowerSpeed = lower * unitSpeed;
             float brakeSeconds = math.max(0f, startSpeed - lowerSpeed) / acceleration;
             float brakeDistance = math.max(0f, startSpeed * startSpeed - lowerSpeed * lowerSpeed) / (2f * acceleration);
             int startBoundary = CeilToInt(brakeDistance / segmentLength - ShipSpeedPlanner.SPEED_LEVEL_SLACK);
-            float cruiseSeconds = lower > 0
-                ? math.max(0f, startBoundary * segmentLength - brakeDistance) / lowerSpeed
-                : 0f;
+            float cruiseSeconds = math.max(0f, startBoundary * segmentLength - brakeDistance) / lowerSpeed;
             int startTick = CeilToInt((brakeSeconds + cruiseSeconds) / tickSeconds);
             if (startBoundary >= _segmentCount || !IsFreeUntil(startBoundary, startTick)) return false;
             goal = Search(startBoundary, lower, startTick, reachesEnd);
@@ -148,10 +148,6 @@ namespace EmpireAtWar.Battle.Navigation
                 ShipPlanReservation reservation = Reservations[r];
                 if (reservation.Owner == request.Owner) continue;
                 if (request.Order != 0 && reservation.Order == request.Order) continue;
-                if (reservation.IsHeld && (request.IgnoreHeld ||
-                        math.abs(Dot(request.HullNow.Forward, reservation.Box.Forward)) <
-                        ShipReservationTable.ALONG_COSINE))
-                    continue;
                 if (!(request.SpanBottom < reservation.SpanTop && reservation.SpanBottom < request.SpanTop)) continue;
                 if (ShipPlanBox.Overlaps(request.HullNow, reservation.Box)) continue;
                 if (!reservation.IsMoving)
@@ -164,7 +160,7 @@ namespace EmpireAtWar.Battle.Navigation
                         Raw.Add(new int3(j, 0, FOREVER));
                         blocks = true;
                     }
-                    if (blocks) Blockers.Add(new int2(reservation.Owner, reservation.IsHeld ? 2 : 1));
+                    if (blocks) Blockers.Add(new int2(reservation.Owner, 1));
                     continue;
                 }
                 if (AddMoving(reservation, min, max, tickSeconds, horizonTicks, out bool forGood))
@@ -275,9 +271,9 @@ namespace EmpireAtWar.Battle.Navigation
             Nodes.Clear();
             Open.Clear();
             Closed.Clear();
-            int startUpper = startLevel == 0 ? FreeUntil(WaitList(startBoundary), startTick) : startTick;
-            if (startUpper < startTick) startUpper = startTick;
-            Nodes.Add(new Node(startBoundary, startLevel, startTick, startUpper, -1, -1));
+            _reachesEnd = reachesEnd;
+            // It leaves now: never waits where it is.
+            Nodes.Add(new Node(startBoundary, startLevel, startTick, startTick, -1, -1));
             Push(0);
             Expansions = 0;
             while (Open.Length > 0 && Expansions < ShipSpeedPlanner.MAX_EXPANSIONS)
@@ -311,6 +307,9 @@ namespace EmpireAtWar.Battle.Navigation
             {
                 ShipPlanPrimitive primitive = Primitives[level.x + p];
                 if (parent.Boundary + primitive.Segments >= _segmentCount) continue;
+                // Speed 0 only on arrival at the route's end.
+                if (primitive.ToLevel == 0 && !(_reachesEnd && parent.Boundary + primitive.Segments >= _goalBoundary))
+                    continue;
                 ProjectInto(parentId, parent, p, primitive);
             }
         }
@@ -511,7 +510,6 @@ namespace EmpireAtWar.Battle.Navigation
 
         private static long Key(int boundary, int level) => ((long)boundary << 8) | (uint)level;
 
-        private static float Dot(float2 a, float2 b) => a.x * b.x + a.y * b.y;
 
         internal readonly struct Node
         {

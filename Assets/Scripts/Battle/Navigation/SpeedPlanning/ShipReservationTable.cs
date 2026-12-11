@@ -16,8 +16,6 @@ namespace EmpireAtWar.Battle.Navigation
         internal const int FOREVER = int.MaxValue / 4;
         // A reserved ship this slow at the window's end counts as stopped (the route follower's pivot speed).
         internal const float STOPPED_SPEED = 0.5f;
-        // Headings within 60° of parallel (either way) count as flying along each other.
-        internal const float ALONG_COSINE = 0.5f;
 
         private readonly List<ShipReservation> _reservations = new List<ShipReservation>();
         private readonly List<ShipHullBox> _segments = new List<ShipHullBox>();
@@ -37,11 +35,11 @@ namespace EmpireAtWar.Battle.Navigation
         public void ReserveMoving(int owner, ShipSpeedProfile profile, float halfLength, float halfWidth,
             ShipHullSpan span, int order = 0, float age = 0f) =>
             _reservations.Add(new ShipReservation(owner, profile, profile.HullAt(age, halfLength, halfWidth), halfLength,
-                halfWidth, span, false, order, age));
+                halfWidth, span, order, age));
 
         /// <summary>
         /// O1: a key of the reservations on the own layer within <paramref name="radius"/> of <paramref name="at"/> (who,
-        /// and whether standing, held or moving), the ones <see cref="BuildBlocked"/> would weigh. Equal keys on two
+        /// and whether standing or moving), the ones <see cref="BuildBlocked"/> would weigh. Equal keys on two
         /// ticks: the same ships are around, so a search that found no safe timing finds none again.
         /// </summary>
         public int NearbyKey(int owner, int ownOrder, Vector2 at, float radius, ShipHullSpan ownSpan)
@@ -56,7 +54,7 @@ namespace EmpireAtWar.Battle.Navigation
                     if (!(ownSpan.Bottom < reservation.Span.Top && reservation.Span.Bottom < ownSpan.Top)) continue;
                     float reach = radius + reservation.Box.BoundingRadius;
                     if ((reservation.Box.Center - at).sqrMagnitude > reach * reach) continue;
-                    int kind = reservation.Profile != null ? 0 : reservation.IsHeld ? 2 : 1;
+                    int kind = reservation.Profile != null ? 0 : 1;
                     key ^= Mix(reservation.Owner * 4 + kind);
                     count++;
                 }
@@ -79,12 +77,9 @@ namespace EmpireAtWar.Battle.Navigation
             }
         }
 
-        /// <summary>
-        /// Ship <paramref name="owner"/> keeping its pose over the window. <paramref name="isHeld"/>: it only stands
-        /// because its last plan held it; an aged ship plans through it (it can still move or take a lane).
-        /// </summary>
-        public void ReserveStanding(int owner, ShipHullBox box, ShipHullSpan span, bool isHeld = false) =>
-            _reservations.Add(new ShipReservation(owner, null, box, box.HalfLength, box.HalfWidth, span, isHeld, 0));
+        /// <summary>Ship <paramref name="owner"/> keeping its pose over the window.</summary>
+        public void ReserveStanding(int owner, ShipHullBox box, ShipHullSpan span) =>
+            _reservations.Add(new ShipReservation(owner, null, box, box.HalfLength, box.HalfWidth, span, 0));
 
         /// <summary>
         /// Fills <paramref name="blocked"/>[j] with the sorted, merged tick intervals during which the own hull, anywhere
@@ -94,7 +89,7 @@ namespace EmpireAtWar.Battle.Navigation
         /// Skipped: the own reservation, and any hull the own hull overlaps now (<paramref name="ownNow"/>): the ship
         /// must be able to fly out of an overlap; blocking it there held it inside the other hull for good.
         /// </summary>
-        public void BuildBlocked(int owner, int ownOrder, ShipHullBox ownNow, bool ignoreHeld, ShipRoute route,
+        public void BuildBlocked(int owner, int ownOrder, ShipHullBox ownNow, ShipRoute route,
             float startDistance,
             float segmentLength, int segmentCount, float ownHalfLength, float ownHalfWidth, ShipHullSpan ownSpan,
             float tickSeconds, int horizonTicks, List<List<Vector2Int>> blocked)
@@ -142,10 +137,6 @@ namespace EmpireAtWar.Battle.Navigation
                 if (reservation.Owner == owner) continue;
                 // R1: ships of one order fly ways that never cross (Hungarian slots); they do not time around each other.
                 if (ownOrder != 0 && reservation.Order == ownOrder) continue;
-                // A held ship stands only for ships flying along it (rammed head-on or from behind); ships crossing it
-                // time around it from its hold profile. An aged ship plans through held ships.
-                if (reservation.IsHeld && (ignoreHeld ||
-                        Mathf.Abs(Vector2.Dot(ownNow.Forward, reservation.Box.Forward)) < ALONG_COSINE)) continue;
                 if (!(ownSpan.Bottom < reservation.Span.Top && reservation.Span.Bottom < ownSpan.Top)) continue;
                 // Box: the hull now (moving reservations store it when reserved).
                 if (ShipHullBox.Overlaps(ownNow, reservation.Box)) continue;
@@ -160,7 +151,7 @@ namespace EmpireAtWar.Battle.Navigation
                         Add(blocked[j], 0, FOREVER);
                         blocks = true;
                     }
-                    if (blocks) LastBlockers.Add(new Vector2Int(reservation.Owner, reservation.IsHeld ? 2 : 1));
+                    if (blocks) LastBlockers.Add(new Vector2Int(reservation.Owner, 1));
                     continue;
                 }
                 if (AddMoving(reservation, min, max, tickSeconds, horizonTicks, blocked, out bool forGood))

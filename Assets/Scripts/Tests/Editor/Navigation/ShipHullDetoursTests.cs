@@ -56,6 +56,20 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(MinSide(route), Is.GreaterThan(-1f), "It never swings left.");
         }
 
+        // A ship coming head-on close ahead is still passed keeping right, though the detour starts within one turn
+        // radius (two Imperators closing found no detour and stopped, battle 2026-12-11 21:50).
+        [Test]
+        public void OncomingShipClose_IsStillPassedKeepingRight()
+        {
+            var oncoming = Flying(new Vector2(0f, 500f), new Vector2(0f, -400f), OWN_SPEED, true);
+
+            ShipRoute route = Build(oncoming, out ShipRoute direct, out _);
+
+            Assert.That(route, Is.Not.SameAs(direct));
+            AssertClear(route, oncoming);
+            Assert.That(MaxSide(route), Is.GreaterThan(0f));
+        }
+
         // T4: a ship on the route now that will be long gone when this ship gets there is no obstacle.
         [Test]
         public void ShipCrossingAheadThatWillHaveLeft_RouteUnchanged()
@@ -211,7 +225,7 @@ namespace EmpireAtWar.Tests.Movement
             direct = ShipTangentRouteBuilder.Build(graph, waypoints, Vector3.forward, TURN_RADIUS, false);
             return ShipHullDetours.Build(graph, waypoints, Vector3.forward, TURN_RADIUS, false, default, false, direct,
                 blockers, new ShipDetourHull(OWN_HALF_LENGTH, OWN_HALF_WIDTH, OWN_SPEED, OWN_SPEED,
-                    ROTATION_SPEED), out detour);
+                    ROTATION_SPEED), out detour, out _);
         }
 
         private static ShipHullBox Hull(Vector2 center, Vector2 forward) =>

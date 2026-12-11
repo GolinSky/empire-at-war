@@ -86,6 +86,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private bool _hasQueuedPlan;
         private bool _isInPlanQueue;
         private bool _queuedPreserveCourse;
+        // The queued plan is a T6 rebuild: it replaces the route only when it finds a way round the ship in the way.
+        private bool _isReroutePlan;
         private Vector3 _queuedDestination;
         private Vector3? _failedDestination;
         private bool _hasArrivalCorrection;
@@ -171,6 +173,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         {
             if (revision != _motion.AvoidanceRevision || !_motion.HasRoute || _modifiers.IsAnchored) return;
             QueuePlan(Model.Destination.ToUnity(), preserveCourse: true);
+            _isReroutePlan = true;
         }
 
         public float HullHalfLength => Model.HullHalfLength;
@@ -439,6 +442,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         private void QueuePlan(Vector3 destination, bool preserveCourse)
         {
+            _isReroutePlan = false;
             if (_modifiers.IsAnchored) return;
             _queuedDestination = destination;
             _queuedPreserveCourse = preserveCourse;
@@ -651,11 +655,17 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 return;
             }
             destination.y = transform.position.y;
+            bool isReroute = _isReroutePlan;
+            _isReroutePlan = false;
             ShipNavigationPlan plan = _shipNavigationService.Plan(this,
                 transform.forward,
                 destination, Array.Empty<ObstacleContact>(), HEIGHT_TOLERANCE,
                 NavigationRadius, _mapModel.SizeRange,
                 preserveCourse && _motion.CurrentPathTangent.HasValue);
+            // A rebuild asked by speed planning (T6) that finds no way round the ship in the way keeps the route it
+            // flies: a detour round an idle ship was replaced by a straight line through it once that ship got an order
+            // and came head-on (battle 2026-12-11 21:50).
+            if (isReroute && plan.IsShipBlocked && _motion.HasRoute && !plan.IsStationary) return;
             if (logNavigationDecisions)
                 Debug.Log($"[ShipNavigation] Ship={name}, Detour={plan.Detour.HasValue}, " +
                     $"Turn={plan.TurnDuration:F2}s, Move={plan.MovementDuration:F2}s, " +

@@ -17,7 +17,6 @@ namespace EmpireAtWar.Battle.Navigation
         public readonly float SpanBottom;
         public readonly float SpanTop;
         public readonly float WindowSeconds;
-        public readonly bool IgnoreHeld;
         public readonly float Margin;
 
         public ShipPlanRequest(in ShipSpeedRequest request, int route)
@@ -35,7 +34,6 @@ namespace EmpireAtWar.Battle.Navigation
             SpanBottom = request.Span.Bottom;
             SpanTop = request.Span.Top;
             WindowSeconds = request.WindowSeconds;
-            IgnoreHeld = request.IgnoreHeld;
             Margin = request.Margin;
         }
     }

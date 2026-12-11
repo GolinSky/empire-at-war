@@ -186,7 +186,7 @@ namespace EmpireAtWar.Tests.Movement
                     coordinator.Tick(time);
                     bool eventful = false;
                     foreach (ShipAvoidanceDebugShip ship in trace.Ships)
-                        eventful |= ship.State == ShipAvoidanceDebugState.Holding ||
+                        eventful |= ship.State == ShipAvoidanceDebugState.Blocked ||
                             ship.State == ShipAvoidanceDebugState.Rerouted;
                     if (avoidance && (Mathf.Repeat(time, 5f) < FRAME || eventful && Mathf.Repeat(time, 0.2f) < FRAME))
                     {

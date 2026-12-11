@@ -9,8 +9,8 @@ namespace EmpireAtWar.Battle.Navigation
         Free,
         /// <summary>Planned slower than its route speed somewhere in the window.</summary>
         Delayed,
-        /// <summary>No plan found: it holds (brakes to a stop) and others plan around it.</summary>
-        Holding,
+        /// <summary>No safe timing found: it flies on at route speed (never stops) and asks once for a route round it.</summary>
+        Blocked,
         /// <summary>Asked to rebuild its route this tick: a hull parked, or a slot landed, on it (T6).</summary>
         Rerouted
     }

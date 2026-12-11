@@ -26,16 +26,20 @@ namespace EmpireAtWar.Battle.Navigation
         /// <summary>
         /// The route round the blockers on <paramref name="direct"/>, or <paramref name="direct"/> itself when nothing
         /// is in the way or no candidate is accepted. <paramref name="detour"/>: where the first wrap's arc starts.
+        /// <paramref name="isBlocked"/>: a hull is on the route and no way round was accepted (the direct route stays).
         /// </summary>
         public static ShipRoute Build(IShipPathGraph graph, IReadOnlyList<Vector3> waypoints, Vector3 forward,
             float turnRadius, bool allowEscape, ShipTangentFailureSnapshot.AgentContext context, bool pivotStart,
-            ShipRoute direct, IReadOnlyList<ShipRouteBlocker> blockers, in ShipDetourHull hull, out Vector3? detour)
+            ShipRoute direct, IReadOnlyList<ShipRouteBlocker> blockers, in ShipDetourHull hull, out Vector3? detour,
+            out bool isBlocked)
         {
             detour = null;
+            isBlocked = false;
             if (blockers == null || blockers.Count == 0 ||
                 !ShipRouteSweep.FirstHit(direct, blockers, hull.HalfLength, hull.HalfWidth, hull.Speed, out _, out _,
                     out _))
                 return direct;
+            isBlocked = true;
             var search = new Search(graph, waypoints, forward, turnRadius, allowEscape, context, pivotStart, blockers,
                 hull);
             search.Expand(direct, new List<ShipRouteWrap>(), 0);
@@ -49,6 +53,7 @@ namespace EmpireAtWar.Battle.Navigation
                 best = candidate.Route;
                 bestTime = time;
                 detour = entry;
+                isBlocked = false;
             }
             return best ?? direct;
         }
@@ -66,7 +71,9 @@ namespace EmpireAtWar.Battle.Navigation
             Vector3? start = FindWrapEntry(candidate.Route, candidate.Wraps);
             if (!start.HasValue) return false;
             entry = start.Value;
-            return PlanarGeometry.Flatten(entry - origin).magnitude >= turnRadius;
+            // A ship coming head-on is passed however near (battle 2026-12-11 21:50: two Imperators closing found no
+            // detour far enough away and rammed, then held); a parked hull needs a detour one turn radius away at least.
+            return candidate.FirstIsOncoming || PlanarGeometry.Flatten(entry - origin).magnitude >= turnRadius;
         }
 
         // Where the hull points once its first turn is done: after the first arc, or along the first leg.
@@ -138,11 +145,14 @@ namespace EmpireAtWar.Battle.Navigation
         {
             public readonly ShipRoute Route;
             public readonly List<ShipRouteWrap> Wraps;
+            // Its first wrap goes round a ship coming head-on.
+            public readonly bool FirstIsOncoming;
 
-            public Candidate(ShipRoute route, List<ShipRouteWrap> wraps)
+            public Candidate(ShipRoute route, List<ShipRouteWrap> wraps, bool firstIsOncoming)
             {
                 Route = route;
                 Wraps = wraps;
+                FirstIsOncoming = firstIsOncoming;
             }
         }
 
@@ -177,16 +187,17 @@ namespace EmpireAtWar.Battle.Navigation
 
             // A clear route is a candidate; one that meets a hull branches into passing it left and right, until
             // MAX_DEPTH hulls are wrapped.
-            public void Expand(ShipRoute route, List<ShipRouteWrap> wraps, int depth)
+            public void Expand(ShipRoute route, List<ShipRouteWrap> wraps, int depth, bool firstIsOncoming = false)
             {
                 if (!ShipRouteSweep.FirstHit(route, _blockers, _hull.HalfLength, _hull.HalfWidth, _hull.Speed,
                         out int hit, out float hitDistance, out Vector2 heading))
                 {
-                    if (depth > 0) Candidates.Add(new Candidate(route, wraps));
+                    if (depth > 0) Candidates.Add(new Candidate(route, wraps, firstIsOncoming));
                     return;
                 }
                 if (depth >= MAX_DEPTH) return;
                 ShipRouteBlocker blocker = _blockers[hit];
+                if (depth == 0) firstIsOncoming = blocker.KeepRight;
                 // T4: a flying ship is wrapped where it will be when this ship gets there.
                 ShipHullBox box = blocker.At(hitDistance / Mathf.Max(_hull.Speed, Mathf.Epsilon));
                 FindSegment(_waypoints, box.Center, out int segment, out float along);
@@ -202,7 +213,7 @@ namespace EmpireAtWar.Battle.Navigation
                     if (candidate == null ||
                         ShipRouteSweep.Hits(candidate, blocker, _hull.HalfLength, _hull.HalfWidth, _hull.Speed))
                         continue;
-                    Expand(candidate, trial, depth + 1);
+                    Expand(candidate, trial, depth + 1, firstIsOncoming);
                 }
             }
         }

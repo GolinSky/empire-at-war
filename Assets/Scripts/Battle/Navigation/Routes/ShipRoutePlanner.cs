@@ -61,12 +61,12 @@ namespace EmpireAtWar.Battle.Navigation
                 ship != null ? ship.HullHalfWidth : agent.NavigationRadius, Mathf.Max(agent.NavigationSpeed, 0f),
                 agent.NavigationCurrentSpeed, agent.NavigationRotationSpeed);
             route = ShipHullDetours.Build(pathGraph, waypoints, forward, minimumTurnRadius, allowEscape, context,
-                pivotStart, route, shipBlockers, hull, out Vector3? shipDetour);
+                pivotStart, route, shipBlockers, hull, out Vector3? shipDetour, out bool isShipBlocked);
             Vector3? detour = shipDetour ?? (waypoints.Count > 2 ? waypoints[1] : (Vector3?)null);
             float turnDuration = Vector3.Angle(forward, route.InitialTangent) <= 1f ? 0f : ShipRotationKinematics.CalculateTurnDuration(
                 Quaternion.LookRotation(PlanarGeometry.NormalizeDirection(forward, Vector3.forward), Vector3.up),
                 route.InitialTangent, Mathf.Max(agent.NavigationRotationSpeed, Mathf.Epsilon));
-            return new ShipRoutePlan(route, destination, detour, turnDuration);
+            return new ShipRoutePlan(route, destination, detour, turnDuration, isShipBlocked: isShipBlocked);
         }
 
         /// <summary>

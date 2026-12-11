@@ -8,7 +8,7 @@ namespace EmpireAtWar.Battle.Navigation
         /// <summary>Navigation height, where the box is drawn.</summary>
         public float Height { get; }
         public ShipAvoidanceDebugState State { get; }
-        /// <summary>Holding: why its plan failed and who blocked it; empty otherwise.</summary>
+        /// <summary>Blocked: why its plan failed and who blocked it; empty otherwise.</summary>
         public string Note { get; }
 
         public ShipAvoidanceDebugShip(ShipHullBox hull, float height, ShipAvoidanceDebugState state, string note)

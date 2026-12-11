@@ -74,17 +74,13 @@ namespace EmpireAtWar.Tests.Movement
             AssertEqual(Request(Line(Vector3.zero, Vector3.forward * 600f), SPEED));
         }
 
-        // Held ships stand only for ships flying along them; an aged ship plans through them; aged plans are
-        // sampled from their age.
-        [TestCase(false)]
-        [TestCase(true)]
-        public void HeldAndAgedReservations_Equal(bool ignoreHeld)
+        // Kept plans (O3) are sampled from their age.
+        [Test]
+        public void AgedReservation_Equal()
         {
-            _table.ReserveStanding(OTHER, new ShipHullBox(new Vector2(0f, 350f), Vector2.up, HALF_LENGTH, HALF_WIDTH),
-                _layer, isHeld: true);
             _table.ReserveMoving(3, Cruise(new Vector3(-300f, 0f, 150f), new Vector3(500f, 0f, 150f), SPEED),
                 HALF_LENGTH, HALF_WIDTH, _layer, age: 4f);
-            AssertEqual(Request(Line(Vector3.zero, Vector3.forward * 600f), 8f, ignoreHeld));
+            AssertEqual(Request(Line(Vector3.zero, Vector3.forward * 600f), 8f));
         }
 
         private void AssertEqual(ShipSpeedRequest request)
@@ -120,10 +116,9 @@ namespace EmpireAtWar.Tests.Movement
             }
         }
 
-        private static ShipSpeedRequest Request(ShipRoute route, float startSpeed = 0f, bool ignoreHeld = false) =>
+        private static ShipSpeedRequest Request(ShipRoute route, float startSpeed = 0f) =>
             new ShipSpeedRequest(OWN, new ShipHullBox(Vector2.zero, Vector2.up, HALF_LENGTH, HALF_WIDTH), route, 0f,
-                startSpeed, SPEED, ACCELERATION, HALF_LENGTH, HALF_WIDTH, _layer, WINDOW, ignoreHeld,
-                SPEED * 0.2f);
+                startSpeed, SPEED, ACCELERATION, HALF_LENGTH, HALF_WIDTH, _layer, WINDOW, SPEED * 0.2f);
 
         private static ShipRoute Line(Vector3 from, Vector3 to) => new ShipRoute(new[] { ShipRoutePiece.Line(from, to) });
 

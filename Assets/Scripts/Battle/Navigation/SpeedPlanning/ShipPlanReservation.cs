@@ -7,7 +7,6 @@ namespace EmpireAtWar.Battle.Navigation
         public readonly int Owner;
         public readonly int Order;
         public readonly bool IsMoving;
-        public readonly bool IsHeld;
         public readonly ShipPlanBox Box;
         public readonly float HalfLength;
         public readonly float HalfWidth;
@@ -20,14 +19,13 @@ namespace EmpireAtWar.Battle.Navigation
         public readonly float ProfileStartSpeed;
         public readonly float Age;
 
-        public ShipPlanReservation(int owner, int order, bool isMoving, bool isHeld, ShipPlanBox box, float halfLength,
+        public ShipPlanReservation(int owner, int order, bool isMoving, ShipPlanBox box, float halfLength,
             float halfWidth, float spanBottom, float spanTop, int route, int profileFirst, int profileCount,
             float profileStartDistance, float profileStartSpeed, float age)
         {
             Owner = owner;
             Order = order;
             IsMoving = isMoving;
-            IsHeld = isHeld;
             Box = box;
             HalfLength = halfLength;
             HalfWidth = halfWidth;

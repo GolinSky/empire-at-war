@@ -15,7 +15,7 @@ namespace EmpireAtWar.Battle.Navigation
     internal struct ShipSpeedPlanJob : IJobParallelFor
     {
         // Scratch sizes per worker; the lists grow when a plan needs more.
-        private const int NODE_CAPACITY = 1024;
+        private const int NODE_CAPACITY = 2048;
         private const int SEGMENT_CAPACITY = 64;
 
         [ReadOnly] public NativeArray<ShipRoutePiece> RoutePieces;

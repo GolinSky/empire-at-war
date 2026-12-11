@@ -41,6 +41,7 @@ namespace EmpireAtWar.Battle.Navigation
         private readonly List<Primitive>[] _primitives = CreatePrimitives();
         private int _goalBoundary;
         private int _segmentCount;
+        private bool _reachesEnd;
         private int _levels;
 
         public ShipSpeedPlanner(ShipReservationTable table)
@@ -95,7 +96,7 @@ namespace EmpireAtWar.Battle.Navigation
             // Segments past the goal: the longest primitive may overshoot it, and a ship stopping at a boundary waits on
             // the segment ahead of it.
             _segmentCount = _goalBoundary + 2 * _levels + 1;
-            _table.BuildBlocked(request.Owner, request.Order, request.HullNow, request.IgnoreHeld, request.Route, request.StartDistance, segmentLength,
+            _table.BuildBlocked(request.Owner, request.Order, request.HullNow, request.Route, request.StartDistance, segmentLength,
                 _segmentCount, request.HalfLength + margin, request.HalfWidth + margin, request.Span, tickSeconds,
                 horizonTicks, _blocked);
             // Blocks covering now on the start segment cannot be planned around (the hull is already there).
@@ -110,18 +111,16 @@ namespace EmpireAtWar.Battle.Navigation
             int goal = Search(0, upper, 0, reachesEnd);
             if (goal >= 0) return BuildProfile(goal, request, unitSpeed, tickSeconds, 0f, 0f);
             // No plan from there: from the level below, after braking to it. A ship braking for traffic was planned at the
-            // level above, could not stop in time on paper, and held, took a lane and pivoted for nothing.
+            // level above and could not slow in time on paper. Never down to a stop (user rule 2026-12-11: avoidance
+            // never stops a ship).
             int lower = upper - 1;
-            if (lower < 0) return null;
+            if (lower < 1) return null;
             float lowerSpeed = lower * unitSpeed;
             float brakeSeconds = Mathf.Max(0f, startSpeed - lowerSpeed) / acceleration;
             float brakeDistance = Mathf.Max(0f, startSpeed * startSpeed - lowerSpeed * lowerSpeed) / (2f * acceleration);
             int startBoundary = Mathf.CeilToInt(brakeDistance / segmentLength - SPEED_LEVEL_SLACK);
-            // The rest of the way to that boundary at the lower level (at rest it is reached by the stop, give or take
-            // part of a segment: the segment boxes are stretched by half a segment).
-            float cruiseSeconds = lower > 0
-                ? Mathf.Max(0f, startBoundary * segmentLength - brakeDistance) / lowerSpeed
-                : 0f;
+            // The rest of the way to that boundary at the lower level.
+            float cruiseSeconds = Mathf.Max(0f, startBoundary * segmentLength - brakeDistance) / lowerSpeed;
             int startTick = Mathf.CeilToInt((brakeSeconds + cruiseSeconds) / tickSeconds);
             if (startBoundary >= _segmentCount || !IsFreeUntil(startBoundary, startTick)) return null;
             goal = Search(startBoundary, lower, startTick, reachesEnd);
@@ -146,10 +145,9 @@ namespace EmpireAtWar.Battle.Navigation
             _nodes.Clear();
             _open.Clear();
             _closedUpper.Clear();
-            // Waiting where it is now needs only its own hull clear, not the stretched segment ahead.
-            int startUpper = startLevel == 0 ? FreeUntil(WaitList(startBoundary), startTick) : startTick;
-            if (startUpper < startTick) startUpper = startTick;
-            _nodes.Add(new Node(startBoundary, startLevel, startTick, startUpper, -1, -1));
+            _reachesEnd = reachesEnd;
+            // It leaves now: never waits where it is (avoidance never stops a ship).
+            _nodes.Add(new Node(startBoundary, startLevel, startTick, startTick, -1, -1));
             _open.Add(0);
             LastExpansions = 0;
             while (_open.Count > 0 && LastExpansions < MAX_EXPANSIONS)
@@ -186,6 +184,9 @@ namespace EmpireAtWar.Battle.Navigation
             {
                 Primitive primitive = primitives[p];
                 if (parent.Boundary + primitive.Segments >= _segmentCount) continue;
+                // Speed 0 only on arrival at the route's end: the plan slows a ship down, never stops it on the way.
+                if (primitive.ToLevel == 0 && !(_reachesEnd && parent.Boundary + primitive.Segments >= _goalBoundary))
+                    continue;
                 ProjectInto(parentId, parent, p, primitive);
             }
         }

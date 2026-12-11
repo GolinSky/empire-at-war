@@ -82,7 +82,7 @@ namespace EmpireAtWar.Battle.Navigation
                     startSpeed = profile.StartSpeed;
                 }
                 _reservations.Add(new ShipPlanReservation(reservation.Owner, reservation.Order, profile != null,
-                    reservation.IsHeld, ShipPlanBox.From(reservation.Box), reservation.HalfLength, reservation.HalfWidth,
+                    ShipPlanBox.From(reservation.Box), reservation.HalfLength, reservation.HalfWidth,
                     reservation.Span.Bottom, reservation.Span.Top, route, first, count, startDistance, startSpeed,
                     reservation.Age));
             }

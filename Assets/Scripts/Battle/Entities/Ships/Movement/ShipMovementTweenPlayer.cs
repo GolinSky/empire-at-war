@@ -153,7 +153,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         }
 
         private static string PlanEvent(ShipSpeedProfile plan) =>
-            plan == null ? "avoid:clear" : plan.IsHold ? "avoid:hold" : "avoid:planned";
+            plan == null ? "avoid:clear" : "avoid:planned";
 
         public ShipMovementTweenPlayer(
             Transform rootTransform,

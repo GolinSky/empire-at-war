@@ -33,6 +33,9 @@ namespace EmpireAtWar.Battle.Navigation
         public float MovementDuration { get; }
         public bool IsStationary { get; }
         public bool IsDeferred { get; }
+        /// <summary>Another ship's hull is on the route and no way round it was accepted (T6 rebuilds keep the old
+        /// route then).</summary>
+        public bool IsShipBlocked { get; }
 
         public ShipNavigationPlan(
             ShipRoute route,
@@ -41,8 +44,10 @@ namespace EmpireAtWar.Battle.Navigation
             float turnDuration,
             float movementDuration,
             bool isStationary = false,
-            bool isDeferred = false)
+            bool isDeferred = false,
+            bool isShipBlocked = false)
         {
+            IsShipBlocked = isShipBlocked;
             Destination = destination;
             Detour = detour;
             Route = route;
@@ -59,8 +64,10 @@ namespace EmpireAtWar.Battle.Navigation
             float turnDuration,
             ShipRouteSpeedProfile speedProfile,
             bool isStationary = false,
-            bool isDeferred = false)
-            : this(route, destination, detour, turnDuration, speedProfile.Duration, isStationary, isDeferred)
+            bool isDeferred = false,
+            bool isShipBlocked = false)
+            : this(route, destination, detour, turnDuration, speedProfile.Duration, isStationary, isDeferred,
+                isShipBlocked)
         {
         }
     }
@@ -125,6 +132,8 @@ namespace EmpireAtWar.Battle.Navigation
         // The nearest reachable spot only needs room for the hull: one ring of fallbacks around it.
         private const int FALLBACK_CANDIDATE_RING_COUNT = 1;
         private const int DESTINATION_CANDIDATES_PER_RING = 8;
+        // Ring slots 0..2 (facing the ship, then ±45°) count as toward the ship.
+        private const int TOWARD_SLOTS = 2;
         // Ships that get orders together (a group retargeting) wait a few frames instead of all planning at once.
         private const int MAX_QUEUED_PLANS_PER_FRAME = 4;
         // Once one plan has run, further queued plans wait for the next frame past this much planning time.
@@ -284,12 +293,12 @@ namespace EmpireAtWar.Battle.Navigation
                 // reachable spot closest to what was asked for.
                 if (TryPlanNear(agent, registrationId, forward, requestedDestination, requestedDestination,
                         DESTINATION_CANDIDATE_RING_COUNT, pathGraph, heightTolerance, clearance, mapRange,
-                        out ShipRoutePlan routePlan) ||
+                        out ShipRoutePlan routePlan, out bool overlapsSlot) ||
                     pathGraph.TryGetNearestReachable(GetFallbackProbe(agent, requestedDestination),
                         agent.NavigationHeight, out Vector3 nearestReachable) &&
                     TryPlanNear(agent, registrationId, forward, nearestReachable, requestedDestination,
                         FALLBACK_CANDIDATE_RING_COUNT, pathGraph, heightTolerance, clearance, mapRange,
-                        out routePlan))
+                        out routePlan, out overlapsSlot))
                 {
                     bool isDeferred = reserveAsPending ||
                         (preserveCourse &&
@@ -298,13 +307,13 @@ namespace EmpireAtWar.Battle.Navigation
                     {
                         _destinationRegistry.ReservePendingFinalPosition(
                             registrationId,
-                            ToPoint(routePlan.Destination));
+                            ToPoint(routePlan.Destination), requireClearance: !overlapsSlot);
                     }
                     else
                     {
                         _destinationRegistry.CommitActiveFinalPosition(
                             registrationId,
-                            ToPoint(routePlan.Destination));
+                            ToPoint(routePlan.Destination), requireClearance: !overlapsSlot);
                     }
 
                     var speedProfile = new ShipRouteSpeedProfile(routePlan.Route,
@@ -318,7 +327,8 @@ namespace EmpireAtWar.Battle.Navigation
                         turnDuration: routePlan.TurnDuration,
                         speedProfile: speedProfile,
                         isStationary: false,
-                        isDeferred: isDeferred);
+                        isDeferred: isDeferred,
+                        isShipBlocked: routePlan.IsShipBlocked);
                 }
             }
 
@@ -362,13 +372,37 @@ namespace EmpireAtWar.Battle.Navigation
             float heightTolerance,
             float clearance,
             Vector2Range mapRange,
-            out ShipRoutePlan routePlan)
+            out ShipRoutePlan routePlan,
+            out bool overlapsSlot)
         {
             using (BattleProfilerMarkers.NavigationCandidates.Auto())
             {
+                // The point and the slots toward the ship first; then the same even onto another ship's slot; only then
+                // the slots round the side. An attack approach point next to a mate's slot sent an ISD 390 units
+                // sideways from the station (battle 2026-12-11 21:50); the slots round the side stay for map obstacles.
+                overlapsSlot = false;
+                if (TryPlanNearCandidates(agent, registrationId, forward, center, requestedDestination, ringCount,
+                        pathGraph, heightTolerance, clearance, mapRange, CandidatePass.Toward, out routePlan))
+                    return true;
+                overlapsSlot = true;
+                if (TryPlanNearCandidates(agent, registrationId, forward, center, requestedDestination, ringCount,
+                        pathGraph, heightTolerance, clearance, mapRange, CandidatePass.TowardOverSlots, out routePlan))
+                    return true;
+                overlapsSlot = false;
                 return TryPlanNearCandidates(agent, registrationId, forward, center, requestedDestination, ringCount,
-                    pathGraph, heightTolerance, clearance, mapRange, out routePlan);
+                    pathGraph, heightTolerance, clearance, mapRange, CandidatePass.Side, out routePlan);
             }
+        }
+
+        // Which destination candidates one pass of TryPlanNear tries.
+        private enum CandidatePass
+        {
+            // The point and the ring slots within 45° of the one facing the ship, clear of other ships' slots.
+            Toward,
+            // The same, onto another ship's slot if need be (never sideways for a slot).
+            TowardOverSlots,
+            // The other ring slots, clear of other ships' slots.
+            Side
         }
 
         private bool TryPlanNearCandidates(
@@ -382,6 +416,7 @@ namespace EmpireAtWar.Battle.Navigation
             float heightTolerance,
             float clearance,
             Vector2Range mapRange,
+            CandidatePass pass,
             out ShipRoutePlan routePlan)
         {
             Vector3 origin = agent.NavigationPosition;
@@ -394,6 +429,10 @@ namespace EmpireAtWar.Battle.Navigation
                  candidateIndex <= ringCount * DESTINATION_CANDIDATES_PER_RING;
                  candidateIndex++)
             {
+                // Slots 0, +1, -1 of a ring: within 45° of the one facing the ship.
+                bool isToward = candidateIndex == 0 ||
+                    (candidateIndex - 1) % DESTINATION_CANDIDATES_PER_RING <= TOWARD_SLOTS;
+                if (isToward != (pass != CandidatePass.Side)) continue;
                 Vector3 candidate = GetDestinationCandidate(
                     center,
                     candidateSpacing,
@@ -429,16 +468,15 @@ namespace EmpireAtWar.Battle.Navigation
                     continue;
                 }
 
+                // Over slots: only the candidates the first pass refused for another ship's slot.
+                bool clearOfSlots = _destinationRegistry.HasClearance(registrationId, ToPoint(destination), clearance);
                 if (!ShipAvoidancePlanner.IsPointClear(
                         destination,
                         _mapObstacleContacts,
                         agent.NavigationHeight,
                         heightTolerance,
                         clearance) ||
-                    !_destinationRegistry.HasClearance(
-                        registrationId,
-                        ToPoint(destination),
-                        clearance) ||
+                    clearOfSlots == (pass == CandidatePass.TowardOverSlots) ||
                     pathGraph.IsKnownUnreachable(destination))
                 {
                     continue;
