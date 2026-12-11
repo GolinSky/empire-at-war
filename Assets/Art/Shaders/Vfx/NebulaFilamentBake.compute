@@ -1,5 +1,5 @@
 #pragma kernel Bake
-#pragma kernel BakeReference
+#pragma kernel BakeImage
 
 RWStructuredBuffer<uint> _Voxels;
 int3 _Resolution;
@@ -94,192 +94,42 @@ float Shape(float3 p)
     return max(shell, wing / 0.43);
 }
 
-float ReferenceShape(float3 p)
+// Reference nebulae: the prepared picture (Tools/Nebula/References) gives colour and silhouette;
+// the bake gives it depth. Each column holds a soft slab whose integrated light equals the picture.
+Texture2D<float4> _Reference;
+SamplerState sampler_linear_clamp;
+static const float IMAGE_LIGHT_SCALE = 0.25;
+
+void BakeImageField(uint3 id)
 {
-    switch (_Variant)
-    {
-        case 6: // Violet Confluence: facing walls enclose a broken central corridor.
-        {
-            float left = Ellipsoid(p, float3(-0.25, 0.06, 0.01), float3(0.23, 0.31, 0.19));
-            float right = Ellipsoid(p, float3(0.25, 0.00, -0.02), float3(0.19, 0.32, 0.21));
-            float bridge = Ellipsoid(p, float3(0.01, -0.12, 0.05), float3(0.31, 0.19, 0.16));
-            float passage = Ellipsoid(p, float3(-0.05, 0.07, 0), float3(0.12, 0.16, 0.32));
-            return max(min(left, min(right, bridge)), 1.65 - passage);
-        }
-        case 7: // Gilded Butterfly: two flared lobes with different span and sweep.
-        {
-            float wing = abs(p.x);
-            float center = -0.48 * p.x + 0.42 * p.x * p.x;
-            float width = 0.028 + wing * (p.x < 0 ? 0.60 : 0.52);
-            float shell = length(float2((p.y - center) / width, p.z / (0.058 + wing * 0.39)));
-            return max(shell, wing / (p.x < 0 ? 0.37 : 0.44));
-        }
-        case 8: // Amethyst Cradle: an opening between a ceiling and rising pillars.
-        {
-            float crown = Ellipsoid(p, float3(0.08, 0.24, 0.03), float3(0.34, 0.19, 0.24));
-            float wall = Ellipsoid(p, float3(-0.31, 0.03, -0.04), float3(0.14, 0.29, 0.20));
-            float spur = Ellipsoid(p, float3(0.13, -0.23, 0.03), float3(0.12, 0.21, 0.20));
-            float base = Ellipsoid(p, float3(-0.05, -0.30, 0.10), float3(0.28, 0.15, 0.18));
-            return min(min(crown, wall), min(spur, base));
-        }
-        case 9: // Gilded Caverns: a broad cloud with two large cutouts.
-        {
-            float wall = Ellipsoid(p, float3(0.04, 0.02, 0.00), float3(0.40, 0.34, 0.25));
-            float tower = Ellipsoid(p, float3(0.21, 0.18, 0.035), float3(0.20, 0.23, 0.21));
-            float first = Ellipsoid(p, float3(-0.17, 0.10, 0.00), float3(0.14, 0.12, 0.38));
-            float second = Ellipsoid(p, float3(-0.09, -0.18, -0.03), float3(0.12, 0.10, 0.34));
-            return max(min(wall, tower), max(1.63 - first, 1.52 - second));
-        }
-        case 10: // Backlit Veil: a diagonal, isolated chain of dust lobes.
-        {
-            p.y -= p.x * 0.53;
-            float foot = Ellipsoid(p, float3(-0.26, -0.01, 0.02), float3(0.14, 0.12, 0.16));
-            float bank = Ellipsoid(p, float3(-0.025, 0.00, 0.00), float3(0.21, 0.20, 0.24));
-            float head = Ellipsoid(p, float3(0.22, 0.035, -0.02), float3(0.19, 0.13, 0.16));
-            return min(foot, min(bank, head));
-        }
-        case 11: // Emerald Dawn: rounded dust banks rise toward a backlit saddle.
-        {
-            float left = Ellipsoid(p, float3(-0.22, -0.06, -0.01), float3(0.18, 0.25, 0.19));
-            float middle = Ellipsoid(p, float3(-0.04, -0.24, 0.06), float3(0.27, 0.19, 0.21));
-            float right = Ellipsoid(p, float3(0.23, -0.025, 0.00), float3(0.20, 0.25, 0.23));
-            float rear = Ellipsoid(p, float3(0.02, 0.13, 0.22), float3(0.34, 0.23, 0.13));
-            return min(min(left, middle), min(right, rear));
-        }
-        case 12: // Jade Abyss: ragged opposing walls frame a vertical void.
-        {
-            p.x += sin(p.y * 8 + 0.75) * 0.067;
-            float left = Ellipsoid(p, float3(-0.26, 0.05, 0.04), float3(0.17, 0.40, 0.23));
-            float right = Ellipsoid(p, float3(0.32, -0.04, 0.015), float3(0.14, 0.36, 0.22));
-            float ledge = Ellipsoid(p, float3(0.01, 0.29, 0.08), float3(0.28, 0.12, 0.16));
-            return min(min(left, right), ledge);
-        }
-        case 13: // Crimson Tides: two diagonal crescents face across open space.
-        {
-            p.y -= p.x * 0.34;
-            float upper = Ellipsoid(p, float3(-0.05, 0.19, 0.03), float3(0.35, 0.15, 0.24));
-            float lower = Ellipsoid(p, float3(0.09, -0.19, -0.03), float3(0.34, 0.17, 0.21));
-            float cut = Ellipsoid(p, float3(0.08, 0.015, 0.02), float3(0.30, 0.10, 0.38));
-            return max(min(upper, lower), 1.63 - cut);
-        }
-        case 14: // Verdigris Crown: separated spires with a high illuminated opening.
-        {
-            p.x -= 0.30 * p.y;
-            float left = Ellipsoid(p, float3(-0.24, -0.02, 0.02), float3(0.14, 0.29, 0.20));
-            float right = Ellipsoid(p, float3(0.20, 0.03, -0.015), float3(0.15, 0.27, 0.22));
-            float base = Ellipsoid(p, float3(-0.02, -0.27, 0.07), float3(0.34, 0.13, 0.22));
-            float crown = Ellipsoid(p, float3(0.04, 0.23, 0.21), float3(0.23, 0.17, 0.11));
-            return min(min(left, right), min(base, crown));
-        }
-        default: // Ruby Maelstrom: an eccentric shell with two torn outer arms.
-        {
-            float2 e = float2((p.x + 0.04) * 0.90, (p.y - 0.035 - p.x * 0.28) * 1.33);
-            float theta = atan2(e.y, e.x);
-            float radius = 0.233 + 0.048 * sin(theta * 2 + 0.7);
-            float shell = length(float2((length(e) - radius) / (0.095 + 0.035 * sin(theta * 3)), p.z / 0.22));
-            float arm = Ellipsoid(p, float3(0.29, -0.16, 0.075), float3(0.16, 0.11, 0.16));
-            return min(shell, arm);
-        }
-    }
+    float3 p = (id + 0.5) / _Resolution - 0.5;
+    float3 seed = float3(17.4, 42.8, 9.3) * (_Variant + 1);
+    // Small depth-dependent shear: layers differ slightly, so the cloud parallaxes like a volume.
+    float2 shear = float2(Fbm(p * float3(5, 5, 3) + seed), Fbm(p * float3(5, 5, 3) + seed + 19)) - 0.5;
+    float4 picture = _Reference.SampleLevel(sampler_linear_clamp, p.xy + 0.5 + shear * 0.012, 0);
+    // Below 2.2 on purpose: lifts the dim slate and teal bodies the battle tonemapper would crush.
+    float3 light = pow(picture.rgb, 1.7);
+    float brightness = dot(picture.rgb, float3(0.2126, 0.7152, 0.0722));
+
+    // Bright gas is thick, faint gas is a thin sheet; the sheet bends through depth.
+    float thickness = lerp(0.07, 0.2, saturate(brightness * 1.8)) * lerp(0.8, 1.2, Fbm(float3(p.xy * 6, 3) + seed));
+    float center = (Fbm(float3(p.xy * 2.5, 7) + seed) - 0.5) * 0.1;
+    float sigma = thickness * 0.5;
+    float offset = (p.z - center) / sigma;
+    // The slab ends inside the box: no face of the cube ever cuts it.
+    float profile = exp(-0.5 * offset * offset) * (1 - smoothstep(0.36, 0.47, abs(p.z)));
+    float clumps = lerp(0.5, 1.5, Fbm(p * float3(14, 14, 5) + seed + 41));
+    float column = sigma * 2.5066; // integral of the profile over depth
+
+    float3 emission = light * profile * clumps / column * IMAGE_LIGHT_SCALE;
+    // Dust sits on the near side of the slab (-z faces the camera).
+    float dust = picture.a * profile * (1 - smoothstep(-0.2, 0.5, offset)) * clumps;
+    // sqrt keeps faint gas out of 8-bit banding; the volume shader squares it back.
+    uint4 bytes = (uint4)round(float4(sqrt(saturate(emission)), saturate(dust)) * 255);
+    _Voxels[id.x + _Resolution.x * (id.y + _Resolution.y * id.z)] = bytes.x | (bytes.y << 8) | (bytes.z << 16) | (bytes.w << 24);
 }
 
-float Glow(float3 p, float3 center, float3 radius)
-{
-    float3 offset = (p - center) / radius;
-    return exp(-dot(offset, offset));
-}
-
-float4 ReferenceField(float3 p, float3 q, float turbulence, float fine)
-{
-    float shape = ReferenceShape(q);
-    float surface = shape + (turbulence - 0.5) * 0.85 + (fine - 0.5) * 0.33;
-    float envelope = 1 - smoothstep(0.83, 1.32, surface);
-    float folds = exp(-abs(turbulence + (fine - 0.5) * 0.23 - 0.48) * 21) * envelope;
-    float rim = exp(-abs(surface - 0.93) * 10);
-    float relief = smoothstep(0.31, 0.68, turbulence + (fine - 0.5) * 0.30);
-    float front = 1 - smoothstep(-0.12, 0.15, p.z + (turbulence - 0.5) * 0.20);
-    float rear = smoothstep(-0.15, 0.18, p.z);
-    bool backlit = _Variant == 9 || _Variant == 10 || _Variant == 11 || _Variant == 14;
-    float dust = envelope * (0.065 + front * relief * (backlit ? 1.70 : 1.20));
-    float feather = lerp(0.3, 1, smoothstep(0.26, 0.68, fine));
-
-    // The main light reaches the back and the exposed edges. Near clumps absorb it.
-    float cool = (envelope * 0.115 + folds * 0.23 + rim * 0.12) * feather * lerp(0.32, 1, rear);
-    float warm = (rim * 0.26 + folds * 0.09 + envelope * 0.023) * feather * lerp(0.48, 1, rear);
-    float core = 0;
-    switch (_Variant)
-    {
-        case 6: // Cool cavities on both sides, rose light clustered around the middle.
-            cool *= 0.94 + 0.72 * smoothstep(0.075, 0.30, abs(p.x));
-            warm *= 0.53 + 1.68 * Glow(p, float3(0.025, -0.06, 0.06), float3(0.23, 0.29, 0.44));
-            cool += 0.59 * Glow(p, float3(-0.20, -0.015, -0.045), float3(0.083, 0.12, 0.12));
-            cool += 0.61 * Glow(p, float3(0.22, 0.045, -0.034), float3(0.095, 0.125, 0.12));
-            warm += 0.26 * Glow(p, float3(0.025, -0.11, -0.035), float3(0.068, 0.135, 0.11));
-            core = 0.58 * Glow(p, float3(-0.16, -0.05, -0.10), float3(0.023, 0.031, 0.042))
-                + 0.62 * Glow(p, float3(0.21, 0.04, -0.055), float3(0.025, 0.036, 0.044))
-                + 0.36 * Glow(p, float3(0.015, -0.13, -0.05), float3(0.017, 0.028, 0.041));
-            break;
-        case 7: // Copper and gold across both wings. Lavender is concentrated at the waist.
-            warm *= 2.35;
-            cool *= 0.44 + 2.1 * Glow(p, float3(0, 0, 0.08), float3(0.17, 0.14, 0.19));
-            core = 0.39 * Glow(p, float3(0.012, -0.005, 0.070), float3(0.066, 0.083, 0.12));
-            break;
-        case 8: // Lavender opening behind wine-red clouds and small ivory knots.
-            cool += 0.25 * Glow(p, float3(0.03, -0.04, 0.21), float3(0.27, 0.18, 0.16));
-            warm *= 0.34 + 1.50 * smoothstep(-0.12, 0.29, p.y);
-            dust *= 0.93 + 0.36 * (1 - smoothstep(-0.35, 0, p.x));
-            core = 0.52 * Glow(p, float3(0.04, -0.055, 0.08), float3(0.031, 0.044, 0.061))
-                + 0.51 * Glow(p, float3(0.18, 0.10, -0.04), float3(0.022, 0.032, 0.064))
-                + 0.48 * Glow(p, float3(-0.09, 0.14, -0.04), float3(0.022, 0.028, 0.059));
-            break;
-        case 9: // Smoked teal interior with pale, copper-colored exposed edges.
-            cool *= 1.65;
-            cool += 0.24 * Glow(p, float3(-0.21, 0.06, 0.11), float3(0.28, 0.27, 0.20));
-            warm *= 1.15 + smoothstep(-0.31, 0.27, p.x) * 0.43;
-            core = 0.15 * rim * lerp(0.12, 1, smoothstep(-0.24, 0.31, p.y)) * feather;
-            break;
-        case 10: // Blue haze behind an isolated opaque silhouette.
-            cool += 0.34 * Glow(p, float3(0.13, 0.15, 0.25), float3(0.35, 0.25, 0.15));
-            warm *= 1.55;
-            core = 0.20 * rim * feather + 0.42 * Glow(p, float3(-0.19, -0.13, 0.035), float3(0.044, 0.052, 0.073))
-                + 0.48 * Glow(p, float3(0.21, 0.29, 0.10), float3(0.016, 0.029, 0.045));
-            break;
-        case 11: // Charcoal clouds in front of diffuse teal and one warm-white opening.
-            cool += 0.31 * Glow(p, float3(0.04, 0.19, 0.22), float3(0.33, 0.24, 0.17));
-            warm *= 1.70;
-            core = 0.43 * Glow(p, float3(0.04, 0.18, 0.12), float3(0.062, 0.070, 0.106));
-            break;
-        case 12: // Jade left edge, muted burgundy at the right and lower margins.
-            cool *= lerp(1.65, 0.16, smoothstep(-0.11, 0.31, p.x));
-            cool += 0.13 * Glow(p, float3(-0.32, 0.23, 0.19), float3(0.18, 0.19, 0.16));
-            warm *= lerp(0.23, 1.64, smoothstep(-0.05, 0.33, p.x - p.y * 0.18));
-            core = rim * feather * (0.25 + 0.62 * Glow(p, float3(-0.12, 0.20, -0.03), float3(0.14, 0.22, 0.22)))
-                * (1 - smoothstep(0.06, 0.25, p.x));
-            break;
-        case 13: // Mint edges over a dark, red-brown lower bank.
-            cool *= lerp(0.15, 1.69, smoothstep(-0.22, 0.24, p.y));
-            warm *= lerp(1.92, 0.20, smoothstep(-0.18, 0.22, p.y));
-            core = rim * feather * (0.23 + 0.55 * Glow(p, float3(0.14, 0.13, -0.035), float3(0.21, 0.15, 0.24)))
-                * smoothstep(-0.14, 0.15, p.y);
-            break;
-        case 14: // Cream key light behind brown columns and a blue-green veil.
-            cool += 0.25 * Glow(p, float3(0.02, 0.20, 0.25), float3(0.27, 0.22, 0.18));
-            warm *= 1.65;
-            core = 0.42 * Glow(p, float3(0.05, 0.23, 0.16), float3(0.059, 0.065, 0.11)) + rim * feather * 0.08;
-            break;
-        default: // A pale lilac core against rusty dust and dim blue outskirts.
-            cool *= 1.24;
-            cool += 0.14 * Glow(p, float3(-0.24, 0.20, 0.10), float3(0.21, 0.19, 0.17));
-            warm *= 0.76 + 1.70 * smoothstep(-0.26, 0.30, p.x + p.y * 0.24);
-            core = 0.28 * Glow(p, float3(0.035, 0.095, 0.15), float3(0.14, 0.16, 0.16))
-                + 0.28 * Glow(p, float3(0.11, -0.055, 0.09), float3(0.064, 0.085, 0.12));
-            break;
-    }
-
-    return float4(cool, warm, dust, core);
-}
-
-void BakeField(uint3 id, bool referenceVariant)
+void BakeField(uint3 id)
 {
     if (any(id >= (uint3)_Resolution)) return;
     float3 p = (id + 0.5) / _Resolution - 0.5;
@@ -290,14 +140,6 @@ void BakeField(uint3 id, bool referenceVariant)
     flow += float3(Fbm(flow + seed + 11), Fbm(flow + seed + 29), Fbm(flow + seed + 53)) * 1.5;
     float turbulence = Fbm(flow + seed);
     float fine = Fbm(q * float3(55,55,16) + seed + warp * 3);
-    if (referenceVariant)
-    {
-        float edge = 1 - smoothstep(0.43, 0.49, max(abs(p.x), max(abs(p.y), abs(p.z))));
-        uint4 reference = (uint4)round(saturate(ReferenceField(p, q, turbulence, fine) * edge) * 255);
-        _Voxels[id.x + _Resolution.x * (id.y + _Resolution.y * id.z)] =
-            reference.x | (reference.y << 8) | (reference.z << 16) | (reference.w << 24);
-        return;
-    }
     float shape = Shape(q);
     float envelope = 1 - smoothstep(0.9, 1.38, shape);
     // Turbulent isosurfaces give thin illuminated folds around opaque dust, not lit smoke balls.
@@ -328,11 +170,12 @@ void BakeField(uint3 id, bool referenceVariant)
 [numthreads(4,4,4)]
 void Bake(uint3 id : SV_DispatchThreadID)
 {
-    BakeField(id, false);
+    BakeField(id);
 }
 
 [numthreads(4,4,4)]
-void BakeReference(uint3 id : SV_DispatchThreadID)
+void BakeImage(uint3 id : SV_DispatchThreadID)
 {
-    BakeField(id, true);
+    if (any(id >= (uint3)_Resolution)) return;
+    BakeImageField(id);
 }

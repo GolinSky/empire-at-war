@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -14,10 +15,11 @@ public static class BuildNebula
     private const int HEIGHT = 320;
     private const int DEPTH = 48;
     private const int ORIGINAL_VARIANT_COUNT = 6;
-    private const string CORE_COLOR_PROPERTY = "_CoreColor";
-    private const int REFERENCE_WIDTH = 320;
-    private const int REFERENCE_HEIGHT = 200;
-    private const int REFERENCE_DEPTH = 32;
+    private const string IMAGE_FIELD_PROPERTY = "_ImageField";
+    private const string REFERENCE_FOLDER = "Tools/Nebula/References/";
+    private const int REFERENCE_WIDTH = 384;
+    private const int REFERENCE_HEIGHT = 272;
+    private const int REFERENCE_DEPTH = 24;
 
     public static void Run()
     {
@@ -57,18 +59,19 @@ public static class BuildNebula
 
     private static Material[] BakeReferenceMaterials()
     {
-        var looks = new (string Name, Color Cool, Color Warm, Color Core, float Emission, float Extinction)[]
+        // Colour and silhouette come from the prepared pictures (prepare_references.py).
+        var looks = new (string Name, float Emission, float Extinction)[]
         {
-            ("VioletConfluence", new Color(0.19f, 0.28f, 0.66f), new Color(0.73f, 0.19f, 0.35f), new Color(0.78f, 0.79f, 1f), 8.9f, 17f),
-            ("GildedButterfly", new Color(0.4f, 0.26f, 0.56f), new Color(1f, 0.49f, 0.16f), new Color(0.88f, 0.75f, 1f), 8.9f, 13f),
-            ("AmethystCradle", new Color(0.36f, 0.4f, 0.73f), new Color(0.62f, 0.15f, 0.25f), new Color(0.96f, 0.91f, 1f), 8.8f, 18f),
-            ("GildedCaverns", new Color(0.12f, 0.28f, 0.37f), new Color(0.62f, 0.38f, 0.22f), new Color(1f, 0.79f, 0.6f), 8.9f, 25f),
-            ("BacklitVeil", new Color(0.14f, 0.36f, 0.59f), new Color(0.64f, 0.42f, 0.24f), new Color(1f, 0.86f, 0.61f), 8.7f, 25f),
-            ("EmeraldDawn", new Color(0.15f, 0.42f, 0.39f), new Color(0.57f, 0.36f, 0.19f), new Color(1f, 0.92f, 0.72f), 8.9f, 26f),
-            ("JadeAbyss", new Color(0.16f, 0.47f, 0.42f), new Color(0.46f, 0.13f, 0.23f), new Color(0.69f, 0.99f, 0.86f), 8.1f, 22f),
-            ("CrimsonTides", new Color(0.19f, 0.44f, 0.42f), new Color(0.53f, 0.14f, 0.21f), new Color(0.72f, 0.97f, 0.87f), 8.1f, 23f),
-            ("VerdigrisCrown", new Color(0.13f, 0.37f, 0.45f), new Color(0.62f, 0.4f, 0.23f), new Color(1f, 0.91f, 0.72f), 9.2f, 24f),
-            ("RubyMaelstrom", new Color(0.26f, 0.28f, 0.63f), new Color(0.76f, 0.18f, 0.16f), new Color(0.88f, 0.78f, 1f), 9.2f, 17f),
+            ("VioletConfluence", 4.5f, 4f),
+            ("GildedButterfly", 4.5f, 4f),
+            ("AmethystCradle", 4.5f, 4f),
+            ("GildedCaverns", 4.5f, 4f),
+            ("BacklitVeil", 4.5f, 4f),
+            ("EmeraldDawn", 4.5f, 4f),
+            ("JadeAbyss", 4.5f, 4f),
+            ("CrimsonTides", 4.5f, 4f),
+            ("VerdigrisCrown", 4.5f, 4f),
+            ("RubyMaelstrom", 4.5f, 4f),
         };
         AssetDatabase.ImportAsset(BAKE_SHADER_PATH, ImportAssetOptions.ForceSynchronousImport);
         var bake = AssetDatabase.LoadAssetAtPath<ComputeShader>(BAKE_SHADER_PATH);
@@ -77,17 +80,30 @@ public static class BuildNebula
         for (int i = 0; i < looks.Length; i++)
         {
             var look = looks[i];
-            materials[i] = BakeMaterial(bake, shader, ORIGINAL_VARIANT_COUNT + i, look.Name,
-                look.Cool, look.Warm, look.Emission, look.Extinction, REFERENCE_WIDTH, REFERENCE_HEIGHT, REFERENCE_DEPTH, look.Core);
+            var picture = new Texture2D(2, 2, TextureFormat.RGBA32, false, true);
+            try
+            {
+                picture.LoadImage(File.ReadAllBytes(REFERENCE_FOLDER + look.Name + ".png"));
+                picture.wrapMode = TextureWrapMode.Clamp;
+                var texture = Bake(bake, ORIGINAL_VARIANT_COUNT + i, look.Name, REFERENCE_WIDTH, REFERENCE_HEIGHT, REFERENCE_DEPTH, picture);
+                materials[i] = SaveMaterial(shader, texture, look.Name, Color.white, Color.white, look.Emission, look.Extinction, true);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(picture); }
         }
 
         return materials;
     }
 
     private static Material BakeMaterial(ComputeShader bake, Shader shader, int variant, string name, Color cool,
-        Color warm, float emission, float extinction, int width, int height, int depth, Color core = default)
+        Color warm, float emission, float extinction, int width, int height, int depth)
     {
-        var texture = Bake(bake, variant, name, width, height, depth);
+        var texture = Bake(bake, variant, name, width, height, depth, null);
+        return SaveMaterial(shader, texture, name, cool, warm, emission, extinction, false);
+    }
+
+    private static Material SaveMaterial(Shader shader, Texture3D texture, string name, Color cool, Color warm,
+        float emission, float extinction, bool imageField)
+    {
         string path = MATERIAL_FOLDER + name + ".mat";
         var material = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (material == null)
@@ -100,7 +116,7 @@ public static class BuildNebula
         material.SetTexture("_DetailTex", AssetDatabase.LoadAssetAtPath<Texture3D>("Assets/Art/Textures/Particles/NebulaVolumeNoise3D.asset"));
         material.SetColor("_CoolColor", cool);
         material.SetColor("_WarmColor", warm);
-        material.SetColor(CORE_COLOR_PROPERTY, core);
+        material.SetFloat(IMAGE_FIELD_PROPERTY, imageField ? 1 : 0);
         material.SetColor("_DustColor", new Color(0.004f, 0.005f, 0.009f));
         material.SetFloat("_Emission", emission);
         material.SetFloat("_Extinction", extinction);
@@ -112,13 +128,14 @@ public static class BuildNebula
         return material;
     }
 
-    private static Texture3D Bake(ComputeShader shader, int variant, string name, int width, int height, int depth)
+    private static Texture3D Bake(ComputeShader shader, int variant, string name, int width, int height, int depth, Texture2D picture)
     {
         int count = width * height * depth;
         using var buffer = new ComputeBuffer(count, sizeof(uint));
         shader.SetInts("_Resolution", width, height, depth);
         shader.SetInt("_Variant", variant);
-        int kernel = shader.FindKernel(variant < ORIGINAL_VARIANT_COUNT ? "Bake" : "BakeReference");
+        int kernel = shader.FindKernel(picture == null ? "Bake" : "BakeImage");
+        if (picture != null) shader.SetTexture(kernel, "_Reference", picture);
         shader.SetBuffer(kernel, "_Voxels", buffer);
         shader.Dispatch(kernel, width / 4, height / 4, depth / 4);
         var pixels = new uint[count];

@@ -3,11 +3,18 @@
 - `SkirmishVfx.prefab` contains a single raymarched volume and a baked full-sky star mesh.
 - `MatchNebula.Awake` chooses one of the 16 compositions assigned to the cloud prefab once per match. The previous selection is excluded within the session.
 - Selection uses its own random stream. Re-enabling the object does not change the composition.
-- Each baked field contains cool emission, warm emission, and absorbing dust. The fourth channel stores diffuse extinction for `Bake` and backlight for `BakeReference`.
-- Original fields use 512 × 320 × 48 (30 MiB each). The ten newer fields use 320 × 200 × 32 (7.8 MiB each). Both use RGBA32 with CPU readability disabled. Baking runs in the Editor.
+- Procedural fields (0–5) store cool emission, warm emission, absorbing dust and gas density. Picture fields (6–15, material `_ImageField` = 1) store sqrt(light colour) in RGB and dust in A.
+- Original fields use 512 × 320 × 48 (30 MiB each). The ten picture fields use 384 × 272 × 24 (9.6 MiB each). Both use RGBA32 with CPU readability disabled. Baking runs in the Editor.
 - Rendering: 128 samples, premultiplied emission/transmittance, opaque depth clipping; queue 2560 follows stars at 2550 and precedes planet clouds/atmosphere.
 - Stars: one baked mesh (`Art/Models/Vfx/StarSphere.asset`, 30,000 fine + 300 bright) on a full sphere centered on the camera by `NebulaStars.shader`; one draw, no per-frame CPU. Rebuild: menu `Empire At War/Rendering/Rebuild Star Sphere` (`StarSphereMeshBuilder`).
 - Internal drift moves fine turbulence slowly; the composition stays fixed in world space for camera parallax.
+
+## Picture nebulae (6–15)
+
+- Source pictures: `References/Source/NN-Name.png`. `python Tools/Nebula/prepare_references.py` → `References/Name.png` (768 × 542): stars and background removed, picture fitted 5% inside the frame, ragged 16% edge fade → the volume never shows its box.
+- `BakeImage` extrudes each picture into a soft slab (σ 3.5–10% of depth, bent by noise, faded before the z faces); column light = picture colour, so shape and colour follow the reference.
+- Light uses `pow(rgb, 1.7)`, not 2.2: lifts dim bodies the battle tonemapper crushes. Brightness: `_Emission` 4.5, dust `_Extinction` 4 in `BuildNebula.BakeReferenceMaterials`.
+- CrimsonTides uses the same picture as JadeAbyss, VerdigrisCrown the same as EmeraldDawn.
 
 ## Build and preview
 

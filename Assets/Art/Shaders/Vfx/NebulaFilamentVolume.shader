@@ -6,7 +6,7 @@ Shader "EmpireAtWar/Vfx/Nebula Filament Volume"
         _DetailTex ("Fine Turbulence (3D)", 3D) = "gray" {}
         [HDR] _CoolColor ("Ionized Gas", Color) = (0.12,0.45,0.8,1)
         [HDR] _WarmColor ("Dust Rims", Color) = (0.65,0.24,0.08,1)
-        [HDR] _CoreColor ("Backlight and Bright Knots", Color) = (0,0,0,0)
+        [Toggle] _ImageField ("Picture Field (RGB light, A dust)", Float) = 0
         _DustColor ("Dust Interior", Color) = (0.009,0.006,0.015,1)
         _Emission ("Gas Emission", Range(0,10)) = 3
         _Extinction ("Dust Extinction", Range(0,40)) = 18
@@ -35,8 +35,8 @@ Shader "EmpireAtWar/Vfx/Nebula Filament Volume"
             TEXTURE3D(_CloudField); SAMPLER(sampler_CloudField);
             TEXTURE3D(_DetailTex); SAMPLER(sampler_DetailTex);
             CBUFFER_START(UnityPerMaterial)
-                float4 _CoolColor, _WarmColor, _DustColor, _CoreColor;
-                float _Emission, _Extinction, _Samples, _Flow, _Baking;
+                float4 _CoolColor, _WarmColor, _DustColor;
+                float _Emission, _Extinction, _Samples, _Flow, _Baking, _ImageField;
             CBUFFER_END
 
             struct Varyings
@@ -86,19 +86,19 @@ Shader "EmpireAtWar/Vfx/Nebula Filament Volume"
                 float3 p = input.eyeOS + ray * (first + stride * (0.25 + jitter * 0.5));
                 float transmission = 1;
                 float3 radiance = 0;
-                // Reference fields store a third light channel in A. Original fields store gas density there.
-                bool hasBacklight = _CoreColor.a > 0;
+                // Picture fields store sqrt(light colour) in RGB and dust in A.
+                // Procedural fields store cool, warm, dust and gas density.
+                bool imageField = _ImageField > 0.5;
                 [loop] for (int i = 0; i < count; i++)
                 {
                     float detail = SAMPLE_TEXTURE3D_LOD(_DetailTex,sampler_DetailTex,p * 9 + _Time.y * _Flow * float3(0.2,0.13,0.07),0).r;
                     float3 warp = sin(p.yzx * 17 + _Time.y * _Flow) * 0.002;
                     float4 field = SAMPLE_TEXTURE3D_LOD(_CloudField,sampler_CloudField,p + 0.5 + warp,0);
                     float erosion = saturate(detail * 3.2 - 0.7);
-                    float gasDensity = hasBacklight ? (field.r + field.g) * 0.30 : field.a * 1.5;
-                    float extinction = (field.b * _Extinction + gasDensity) * erosion;
+                    float extinction = (imageField ? field.a * _Extinction : field.b * _Extinction + field.a * 1.5) * erosion;
                     float opacity = 1 - exp(-extinction * stride);
-                    float3 emission = (field.r * _CoolColor.rgb + field.g * _WarmColor.rgb
-                        + field.a * _CoreColor.rgb) * _Emission * erosion;
+                    float3 emission = (imageField ? field.rgb * field.rgb
+                        : field.r * _CoolColor.rgb + field.g * _WarmColor.rgb) * _Emission * erosion;
                     radiance += transmission * (emission * stride + _DustColor.rgb * opacity);
                     transmission *= 1 - opacity;
                     if (transmission < 0.005) break;
