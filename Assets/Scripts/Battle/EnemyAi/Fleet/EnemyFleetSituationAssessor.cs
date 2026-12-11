@@ -34,6 +34,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyHumanAllyWatch _humanAllyWatch;
         private readonly EnemyHomeFinder _homeFinder;
         private readonly EnemyRecoveryAssessor _recoveryAssessor;
+        private readonly EnemyGroupRecorder _recorder;
         private readonly ForceComposition _stationDefenders = new ForceComposition();
         private readonly ForceComposition _flankHostiles = new ForceComposition();
         private readonly ForceComposition _defenseWithWave = new ForceComposition();
@@ -62,6 +63,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _humanAllyWatch = humanAllyWatch;
             _homeFinder = homeFinder;
             _recoveryAssessor = recoveryAssessor;
+            _recorder = new EnemyGroupRecorder(owner);
         }
 
         /// <summary>
@@ -90,6 +92,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _teamPicture.Cooperation.ClearDefense(_owner.Id);
             }
             _stationPressure.NoteDefense(now);
+            if (_stationPressure.TryTakePressureRow(now))
+            {
+                _recorder.StationPressure(_stationPressure, _baseThreat);
+            }
             _humanAllyWatch.AssessHumanAllyStations(now);
             UpdateArmadaSituation(ships, origin, now);
             _group.GroupScoped = false;

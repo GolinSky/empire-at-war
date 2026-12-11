@@ -243,6 +243,32 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         /// <summary>A station under a visible attacker without losses, from <paramref name="time"/>.</summary>
+// J2 (battle 20261211_095512): one stationPressure row on pressure on, on pressure off, and at most every
+        // PRESSURE_ROW_SECONDS in between.
+        [Test]
+        public void PressureRow_IsDueOnOnAndOffAndAtMostEveryRowIntervalInBetween()
+        {
+            var tracker = new EnemyStationPressureTracker();
+            Assert.That(tracker.TryTakePressureRow(0f), Is.False, "No pressure, no row.");
+
+            Pressure(tracker, 1f);
+            Assert.That(tracker.TryTakePressureRow(1f), Is.True, "Pressure on.");
+            Assert.That(tracker.PressureCause, Is.EqualTo("visibleThreat"));
+            Pressure(tracker, 2f);
+            Assert.That(tracker.TryTakePressureRow(2f), Is.False);
+            float due = 1f + EnemyStationPressureTracker.PRESSURE_ROW_SECONDS;
+            Pressure(tracker, due - 1f);
+            Assert.That(tracker.TryTakePressureRow(due - 1f), Is.False, "Not before the row interval.");
+            Pressure(tracker, due);
+            Assert.That(tracker.TryTakePressureRow(due), Is.True, "Once per row interval while it lasts.");
+            Assert.That(tracker.TryTakePressureRow(due), Is.False);
+
+            tracker.Update(1, 1000f, 1000f, due + 30f);
+            Assert.That(tracker.HasPressure, Is.False);
+            Assert.That(tracker.TryTakePressureRow(due + 30f), Is.True, "Pressure off.");
+            Assert.That(tracker.TryTakePressureRow(due + 100f), Is.False);
+        }
+
         private static EnemyStationPressureTracker Besieged(float time)
         {
             var tracker = new EnemyStationPressureTracker();

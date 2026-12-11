@@ -151,6 +151,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             Record("recoveryMode",
                 FormattableString.Invariant($"on={on};trigger={trigger};fleetSmoothed={advantage:F2};threat=({pressure.ThreatX:F1} {pressure.ThreatZ:F1});timeToLoss={pressure.EstimatedTimeToLossSeconds:F1};{pressure.CriticalFields}"));
 
+        /// <summary>
+        /// J2: one <c>stationPressure</c> row (player builds too) on pressure on and off and at most every
+        /// <see cref="EnemyStationPressureTracker.PRESSURE_ROW_SECONDS"/> while it lasts: what besieges the station.
+        /// </summary>
+        internal void StationPressure(EnemyStationPressureTracker pressure, EnemyBaseThreatBuilder threats) =>
+            Record("stationPressure", FormattableString.Invariant(
+                $"on={pressure.HasPressure};{threats.AttackerFields};{pressure.PressureRowFields}"));
+
         private void Record(string kind, string details) =>
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, kind, details);
     }

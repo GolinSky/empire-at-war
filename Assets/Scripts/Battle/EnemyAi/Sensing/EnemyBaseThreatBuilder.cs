@@ -31,8 +31,25 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly List<AiWorldSnapshot.Entry> _teamAssets = new List<AiWorldSnapshot.Entry>();
         private readonly Predicate<HostileSighting> _isThreatSighting;
         private long _defenseTargetId;
+        // J2: the station's defense target of the last Build; null when none.
+        private IEntity _stationTarget;
 
         public IEntity DefendedAsset { get; private set; }
+
+        /// <summary>J2: known attackers of the own station in the last <see cref="Build"/>, by kind (team assets not counted).</summary>
+        public int StationAttackerShips { get; private set; }
+        public int StationAttackerSquadrons { get; private set; }
+        public int StationAttackerStructures { get; private set; }
+        /// <summary>J2: planar distance of the nearest and farthest station attacker from the station center; 0 without one.</summary>
+        public float NearestAttackerDistance { get; private set; }
+        public float FarthestAttackerDistance { get; private set; }
+
+        /// <summary>
+        /// J2 telemetry (battle 20261211_095512: the player-build log had no attacker kinds or positions): the station's
+        /// attackers by kind, their nearest and farthest distance and the defense target's unit type (or <c>none</c>).
+        /// </summary>
+        internal string AttackerFields => FormattableString.Invariant(
+            $"ships={StationAttackerShips};squadrons={StationAttackerSquadrons};structures={StationAttackerStructures};nearest={NearestAttackerDistance:F0};farthest={FarthestAttackerDistance:F0};defenseTarget={StationTargetType()}");
 
         /// <summary>
         /// The known hostile force of the threats the last <see cref="Build"/> found, from the last
@@ -63,6 +80,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         public IEntity Build(IEntity ownBase)
         {
             _threats.Clear();
+            StationAttackerShips = 0;
+            StationAttackerSquadrons = 0;
+            StationAttackerStructures = 0;
+            NearestAttackerDistance = 0f;
+            FarthestAttackerDistance = 0f;
             IEntity target = null;
             IEntity kept = null;
             int targetRank = int.MaxValue;
@@ -109,6 +131,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     }
 
                     _threats.Add(hostile.Id);
+                    CountStationAttacker(hostile, sighting.UnitTypeId, distance);
                     int rank = sighting.UnitTypeId.IsShip ? attackingBase ? 0 : 1 : 2;
                     if (hostile.Id == _defenseTargetId)
                     {
@@ -129,6 +152,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             IEntity stationTarget = target;
+            _stationTarget = stationTarget;
             IEntity assetTarget = AddTeamAssetThreats(ownBase, now, out IEntity threatenedAsset);
             target ??= assetTarget;
             DefendedAsset = stationTarget == null && assetTarget != null && !_stationPressure.HasPressure
@@ -156,6 +180,43 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal static bool CanThreatenStation(float distance, float stationRadius, float hostileRadius, float weaponRange)
         {
             return weaponRange > 0f && distance <= stationRadius + hostileRadius + weaponRange;
+        }
+
+        /// <summary>J2: counts one station attacker by kind and widens the attacker distance span.</summary>
+        private void CountStationAttacker(IEntity hostile, UnitTypeId type, float distance)
+        {
+            bool first = StationAttackerShips + StationAttackerSquadrons + StationAttackerStructures == 0;
+            if (hostile.TryGetFacade(out IStructureKindFacade _))
+            {
+                StationAttackerStructures++;
+            }
+            else if (type.IsSquadron)
+            {
+                StationAttackerSquadrons++;
+            }
+            else
+            {
+                StationAttackerShips++;
+            }
+
+            NearestAttackerDistance = first ? distance : Mathf.Min(NearestAttackerDistance, distance);
+            FarthestAttackerDistance = first ? distance : Mathf.Max(FarthestAttackerDistance, distance);
+        }
+
+        /// <summary>J2: the station defense target's unit type, <c>structure</c>, or <c>none</c>.</summary>
+        private string StationTargetType()
+        {
+            if (_stationTarget == null)
+            {
+                return "none";
+            }
+
+            if (_stationTarget.TryGetFacade(out IStructureKindFacade _))
+            {
+                return "structure";
+            }
+
+            return _stationTarget.TryGetFacade(out IUnitTypeFacade unit) ? unit.UnitTypeId.ToString() : "unknown";
         }
 
         private IEntity AddTeamAssetThreats(IEntity ownBase, float now, out IEntity threatenedAsset)

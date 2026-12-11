@@ -37,7 +37,9 @@ namespace EmpireAtWar.Battle.Flow
             // Aggregated by the controller: one row per AI per minute at most, with the refund count.
             "capitalRefunded",
             // One row per AI task group per minute: the fleet's ships by job and grade in release battles too.
-            "groupRoster"
+            "groupRoster",
+            // J2 (battle 20261211_095512): what besieges the station, on and off and every 30 s while it lasts.
+            "stationPressure"
         };
 
         /// <summary>Compact kinds written at most once per AI every <see cref="COMPACT_INTERVAL"/> seconds.</summary>

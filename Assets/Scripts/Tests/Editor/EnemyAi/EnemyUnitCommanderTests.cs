@@ -4233,6 +4233,75 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // J2 (battle 20261211_095512: the player-build log could not say what besieged the station): the
+        // stationPressure row carries the station's attackers by kind, their distance span and the defense target.
+        [Test]
+        public void StationPressureRow_CountsTheStationAttackersByKind()
+        {
+            var views = new List<GameObject>();
+            var locator = new EntityLocator();
+            try
+            {
+                PlayerRoster roster = TestPlayers.CreateDuel();
+                PlayerSlot owner = roster.Get(TestPlayers.Enemy);
+                var registry = new TeamIntelRegistry();
+                FakeEntity station = Add(10, Vector3.zero, owner.Id, 0f);
+                station.NavigationRadius = 800f;
+                FakeEntity ship = Add(11, Vector3.right * 1300f, TestPlayers.Human, 600f);
+                FakeEntity squadron = Add(12, Vector3.left * 900f, TestPlayers.Human, 300f);
+                squadron.UnitTypeId = UnitTypeId.Squadron(default);
+                // Farther than the ship: the ship stays the defense target.
+                FakeEntity platform = Add(13, Vector3.forward * 1400f, TestPlayers.Human, 700f);
+                platform.IsDefendPlatform = true;
+                foreach (FakeEntity attacker in new[] { ship, squadron, platform })
+                {
+                    attacker.Target = station;
+                    Vector3 position = attacker.GetFacade<IEntityTransformFacade>().Transform.position;
+                    registry.Get(owner.Team).Report(new HostileSighting(attacker.Id, attacker.UnitTypeId,
+                        attacker.Owner, new FormationPoint(position.x, position.z), 1f, 1f, 1f,
+                        BattleClock.CurrentElapsed));
+                }
+
+                var pressure = new EnemyStationPressureTracker();
+                EnemyStrategicContextBuilder builder = CreateContextBuilder(
+                    null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster, null,
+                    registry, new VisionService(roster, false, () => 0f), owner,
+                    null, new TestHazards(), null, null, pressure, CreateRecovery(roster));
+
+                Assert.That(builder.BaseThreat.Build(station), Is.SameAs(ship), "A ship attacking the station is the target.");
+
+                Assert.That(builder.BaseThreat.StationAttackerShips, Is.EqualTo(1));
+                Assert.That(builder.BaseThreat.StationAttackerSquadrons, Is.EqualTo(1));
+                Assert.That(builder.BaseThreat.StationAttackerStructures, Is.EqualTo(1));
+                Assert.That(builder.BaseThreat.AttackerFields, Is.EqualTo(
+                    $"ships=1;squadrons=1;structures=1;nearest=900;farthest=1400;defenseTarget={ship.UnitTypeId}"));
+                Assert.That(pressure.HasPressure, Is.True);
+                Assert.That(pressure.PressureRowFields, Does.StartWith("cause=visibleThreat;"));
+                Assert.That(pressure.PressureRowFields, Does.Contain("defenseHolds=False"));
+
+                builder.BaseThreat.Build(null);
+                Assert.That(builder.BaseThreat.AttackerFields, Does.StartWith("ships=0;squadrons=0;structures=0;"),
+                    "Without a station no attacker is counted.");
+            }
+            finally
+            {
+                foreach (GameObject view in views)
+                {
+                    UnityEngine.Object.DestroyImmediate(view);
+                }
+            }
+
+            FakeEntity Add(long id, Vector3 position, PlayerId player, float weaponRange)
+            {
+                var view = new GameObject("Station pressure " + id);
+                views.Add(view);
+                view.transform.position = position;
+                var entity = new FakeEntity(new FakeHealthModel(view.transform), player, id) { WeaponRange = weaponRange };
+                locator.AddEntity(entity);
+                return entity;
+            }
+        }
+
         [TestCase(true, false)]
         [TestCase(false, true)]
         public void OwnedSiteDefense_StrategicUsesKnownHostilesAndSquadronUsesLivePresence(bool known, bool present)

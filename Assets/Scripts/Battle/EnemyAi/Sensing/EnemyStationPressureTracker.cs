@@ -30,6 +30,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         public const float DEFENSE_BREAKS_ADVANTAGE = 1.5f;
         /// <summary>J1: battle seconds <see cref="DEFENSE_HOLDS_ADVANTAGE"/> must hold without a break before the defense holds.</summary>
         public const float DEFENSE_HOLDS_SECONDS = 60f;
+        /// <summary>J2: while the pressure lasts one <c>stationPressure</c> row at most this often (plus one per on and off).</summary>
+        public const float PRESSURE_ROW_SECONDS = 30f;
+        private const string CAUSE_VISIBLE_THREAT = "visibleThreat";
+        private const string CAUSE_DAMAGE = "damage";
         private readonly Queue<(float Time, float Loss)> _losses = new Queue<(float, float)>();
         private long _stationId;
         private float _durability;
@@ -40,6 +44,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private float _startedAt;
         // J1: battle time since DefenseAdvantage stayed at or above DEFENSE_HOLDS_ADVANTAGE; NaN while it did not.
         private float _defenseStrongSince = float.NaN;
+        // J2: the pressure state of the last stationPressure row, and when the next row is due while it lasts.
+        private bool _rowPressure;
+        private float _nextRowAt;
 
         public long StationId => _stationId;
         /// <summary>
@@ -53,6 +60,15 @@ namespace EmpireAtWar.Battle.EnemyAi
         public int HomeGuardShips { get; private set; }
         /// <summary>J1: main-force ships released from the station defense while the defense holds; 0 otherwise.</summary>
         public int ReleasedShips { get; private set; }
+        /// <summary>J2: what set the pressure last: <c>visibleThreat</c> or <c>damage</c>; <c>none</c> before any.</summary>
+        public string PressureCause { get; private set; } = "none";
+
+        /// <summary>
+        /// J2: the <c>stationPressure</c> row fields this tracker owns (the attackers come from the base threat builder):
+        /// cause, threat position, defense advantage, time-to-loss, critical, defense holds, home guard and released ships.
+        /// </summary>
+        internal string PressureRowFields => FormattableString.Invariant(
+            $"cause={PressureCause};threat={(HasThreatPosition ? FormattableString.Invariant($"({ThreatX:F0} {ThreatZ:F0})") : "none")};defenseAdvantage={DefenseAdvantage:F2};timeToLoss={EstimatedTimeToLossSeconds:F1};critical={IsStationCritical};defenseHolds={DefenseHolds};homeGuard={HomeGuardShips};released={ReleasedShips}");
         public bool HasPressure { get; private set; }
         public float DurabilityFraction => _maximumDurability > 0f ? _durability / _maximumDurability : 1f;
         public float EstimatedTimeToLossSeconds { get; private set; } = float.PositiveInfinity;
@@ -133,6 +149,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 HasPressure = true;
                 _lastPressureAt = time;
+                PressureCause = visibleThreatId != 0 ? CAUSE_VISIBLE_THREAT : CAUSE_DAMAGE;
             }
             if (time - _lastPressureAt >= QUIET_SECONDS)
             {
@@ -187,6 +204,27 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             HomeGuardShips = homeGuardShips;
             ReleasedShips = releasedShips;
+        }
+
+/// <summary>
+        /// J2: true when a <c>stationPressure</c> row is due at battle time <paramref name="now"/>: on every change of
+        /// <see cref="HasPressure"/> (on and off), and at most every <see cref="PRESSURE_ROW_SECONDS"/> while it lasts.
+        /// </summary>
+        public bool TryTakePressureRow(float now)
+        {
+            if (HasPressure != _rowPressure)
+            {
+                _rowPressure = HasPressure;
+                _nextRowAt = now + PRESSURE_ROW_SECONDS;
+                return true;
+            }
+            if (!HasPressure || now < _nextRowAt)
+            {
+                return false;
+            }
+
+            _nextRowAt = now + PRESSURE_ROW_SECONDS;
+            return true;
         }
 
         public void Reset()
