@@ -12,6 +12,7 @@ namespace EmpireAtWar.Battle.Map
         private static readonly int _pocketColorId = Shader.PropertyToID("_PocketColor");
         private static readonly int _dustAccentColorId = Shader.PropertyToID("_DustAccentColor");
         private static readonly int _dustAccentParametersId = Shader.PropertyToID("_DustAccentParameters");
+        private static readonly int _dustBiomeId = Shader.PropertyToID("_DustBiome");
         private const float BILLBOARD_MARGIN = 1720f;
 
         [SerializeField] private MeshRenderer fieldRenderer;
@@ -46,6 +47,7 @@ namespace EmpireAtWar.Battle.Map
             haze.a *= 0.22f;
             properties.SetColor(_wispColorId, haze);
             properties.SetColor(_dustAccentColorId, atmosphere.DustAccent);
+            properties.SetFloat(_dustBiomeId, (int)atmosphere.Biome);
             Vector2 drift = atmosphere.DustAccentDrift;
             properties.SetVector(_dustAccentParametersId,
                 new Vector4(atmosphere.DustAccentDensity, atmosphere.DustAccentStretch, drift.x, drift.y));

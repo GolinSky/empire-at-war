@@ -115,6 +115,7 @@ namespace EmpireAtWar.Tests.Editor
                     var expected = new Vector4(atmosphere.DustAccentDensity, atmosphere.DustAccentStretch,
                         atmosphere.DustAccentDrift.x, atmosphere.DustAccentDrift.y);
                     Assert.That(properties.GetVector("_DustAccentParameters"), Is.EqualTo(expected), biome.ToString());
+                    Assert.That(properties.GetFloat("_DustBiome"), Is.EqualTo((float)biome), biome.ToString());
                 }
             }
             finally
