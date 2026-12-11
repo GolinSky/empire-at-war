@@ -96,18 +96,24 @@ namespace EmpireAtWar.Battle.Navigation
                 watch.Known.Clear();
             }
             bool appeared = false;
-            foreach (int hit in _hits) appeared |= watch.Known.Add(Key(_hulls[_candidateHulls[hit]], halfWidth));
+            foreach (int hit in _hits) appeared |= AddIfNew(watch.Known, _hulls[_candidateHulls[hit]], halfWidth);
             if (isNewRoute || !appeared) return false;
             watch.Requested = true;
             return true;
         }
 
-        // The same owner at the same spot (cells of the own half-width) is the same hull: a ship parking on the slot it
-        // flew to is no new obstacle.
-        private static (int, int, int) Key(in Hull hull, float halfWidth)
+        // The same owner within the own half-width of a known spot is the same hull: a ship parking on the slot it flew
+        // to is no new obstacle. A distance, not floored cells: a slot end at z 499.99997 and the parked hull at 500
+        // fell in different cells.
+        private static bool AddIfNew(List<(int Owner, Vector2 Center)> known, in Hull hull, float halfWidth)
         {
             float cell = Mathf.Max(halfWidth, 1f);
-            return (hull.Owner, Mathf.FloorToInt(hull.Box.Center.x / cell), Mathf.FloorToInt(hull.Box.Center.y / cell));
+            foreach ((int owner, Vector2 center) in known)
+            {
+                if (owner == hull.Owner && (center - hull.Box.Center).sqrMagnitude <= cell * cell) return false;
+            }
+            known.Add((hull.Owner, hull.Box.Center));
+            return true;
         }
 
         private readonly struct Hull
@@ -129,7 +135,7 @@ namespace EmpireAtWar.Battle.Navigation
 
         private sealed class Watch
         {
-            public readonly HashSet<(int, int, int)> Known = new HashSet<(int, int, int)>();
+            public readonly List<(int Owner, Vector2 Center)> Known = new List<(int Owner, Vector2 Center)>();
             public int Revision = -1;
             public int Version = -1;
             public bool Requested;
