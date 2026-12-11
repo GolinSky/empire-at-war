@@ -94,6 +94,9 @@ namespace EmpireAtWar.Tests.Movement
 
             Assert.That(on.OverlapSeconds, Is.LessThan(off.OverlapSeconds));
             AssertClean(on);
+            // Each order is the other ship's start: it has left by then, so each ends there, not a slot short.
+            foreach (SimShip ship in _ships)
+                Assert.That(ship.MissedOrderBy, Is.LessThan(ship.NavigationRadius), ship.Name + "\n" + on.Report);
         }
 
         // The battle that spun (2026-12-11 17:36): two Star Destroyers ordered at each other from rest, close.
@@ -191,7 +194,10 @@ namespace EmpireAtWar.Tests.Movement
             try
             {
                 foreach (SimShip ship in _ships) service.Register(ship, ship.NavigationPosition);
-                // Every ship ordered on the same frame: the plan queue plans them in turn.
+                // Every ship ordered on the same frame (ShipMoveComponent.SetTargetPosition notes each order): the plan
+                // queue plans them in turn.
+                foreach (SimShip ship in _ships)
+                    if (!ship.Arrived) service.NoteQueuedOrder(ship);
                 foreach (SimShip ship in _ships) ship.Plan(service, mapRange, false);
                 float overlap = 0f;
                 float time = 0f;
@@ -343,8 +349,8 @@ namespace EmpireAtWar.Tests.Movement
                     MaxInPlaceTurn = Mathf.Max(MaxInPlaceTurn, ship.InPlaceTurn);
                     MaxReversals = Math.Max(MaxReversals, ship.Reversals);
                     FinalPositions[i] = ship.NavigationPosition;
-                    report.AppendFormat("\n  {0}: arrived={1} turned={2:F0}° inPlace={3:F0}° reversals={4}", ship.Name,
-                        ship.Arrived, ship.TotalTurn, ship.InPlaceTurn, ship.Reversals);
+                    report.AppendFormat("\n  {0}: arrived={1} missed={5:F0} turned={2:F0}° inPlace={3:F0}° reversals={4}",
+                        ship.Name, ship.Arrived, ship.TotalTurn, ship.InPlaceTurn, ship.Reversals, ship.MissedOrderBy);
                 }
                 Report = report.ToString();
                 TestContext.WriteLine(Report);
@@ -437,6 +443,8 @@ namespace EmpireAtWar.Tests.Movement
             }
 
             public Vector3 NavigationPosition => _root.transform.position;
+            /// <summary>Planar distance from the ordered destination.</summary>
+            public float MissedOrderBy => PlanarGeometry.Distance(NavigationPosition, _destination);
             public float NavigationHeight => Data.Height;
             public ShipHullSpan NavigationHullSpan =>
                 new ShipHullSpan(Data.Height + Data.HullBottom, Data.Height + Data.HullTop);

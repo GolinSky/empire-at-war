@@ -437,6 +437,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
             Model.TakePending();
             _hasArrivalCorrection = false;
             _isArrivalCorrectionPlan = false;
+            // Ships ordered on one frame are planned in turn: the spot this one leaves is free for those planned first.
+            if (!preserveCourse && _isNavigationRegistered && Model.Phase != MovementPhase.Arriving &&
+                !_modifiers.IsAnchored)
+                _shipNavigationService.NoteQueuedOrder(this);
             QueuePlan(destination, preserveCourse);
         }
 

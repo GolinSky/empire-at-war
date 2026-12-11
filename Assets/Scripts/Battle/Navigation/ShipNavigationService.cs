@@ -112,6 +112,10 @@ namespace EmpireAtWar.Battle.Navigation
         /// <summary>Queues the requester for a route plan; the service runs a few queued plans per frame.</summary>
         void RequestPlan(IShipPlanRequester requester);
 
+        /// <summary>The agent got a new order: until it is planned, its standing spot blocks no other ship's
+        /// destination.</summary>
+        void NoteQueuedOrder(IShipNavigationAgent agent);
+
         ShipNavigationPlan Plan(
             IShipNavigationAgent agent,
             Vector3 forward,
@@ -195,6 +199,9 @@ namespace EmpireAtWar.Battle.Navigation
         internal void TickAvoidance() => _avoidance.Tick(_clock.Elapsed);
 
         public void RequestPlan(IShipPlanRequester requester) => _planQueue.Enqueue(requester);
+
+        public void NoteQueuedOrder(IShipNavigationAgent agent) =>
+            _destinationRegistry.NoteQueuedOrder(GetRegistrationId(agent));
 
         // Samples the hazard cost raster while the map loads instead of on the battle's first plan.
         internal void PrepareMap(Vector2Range mapRange, IReadOnlyList<IHazardSource> hazards) =>

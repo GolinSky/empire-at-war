@@ -74,16 +74,19 @@ namespace EmpireAtWar.Battle.Navigation
             FormationPoint position,
             float navigationRadius)
         {
-            return IsPositionClear(position, navigationRadius, ShipHullSpan.Unbounded, null);
+            return IsPositionClear(position, navigationRadius, ShipHullSpan.Unbounded, null, countLeavingHulls: true);
         }
 
+        /// <summary>Clearance for ship <paramref name="registrationId"/>'s own slot. A ship with a slot elsewhere is leaving:
+        /// only its slot blocks, not where it is now. Two capitals ordered onto each other's start each stopped two radii
+        /// short of the order (plan Ship_Speed_Planning_SIPP; speed planning times the pass).</summary>
         public bool HasClearance(
             int registrationId,
             FormationPoint position,
             float navigationRadius)
         {
             Entry entry = GetEntry(registrationId);
-            return IsPositionClear(position, navigationRadius, entry.HullSpan, registrationId);
+            return IsPositionClear(position, navigationRadius, entry.HullSpan, registrationId, countLeavingHulls: false);
         }
 
         /// <summary>Clearance for a ship that wants to stop where it flies. Standing hulls and reserved slots always
@@ -124,7 +127,7 @@ namespace EmpireAtWar.Battle.Navigation
             bool requireClearance = true)
         {
             Entry entry = GetEntry(registrationId);
-            if (requireClearance && !IsPositionClear(position, entry.NavigationRadius, entry.HullSpan, registrationId))
+            if (requireClearance && !HasClearance(registrationId, position, entry.NavigationRadius))
             {
                 throw new InvalidOperationException(
                     "The ship's final position is already occupied.");
@@ -138,6 +141,7 @@ namespace EmpireAtWar.Battle.Navigation
             }
             entry.ActiveFinalPosition = position;
             entry.PendingFinalPosition = null;
+            entry.HasQueuedOrder = false;
             _spatialDirty = true;
         }
 
@@ -147,7 +151,7 @@ namespace EmpireAtWar.Battle.Navigation
             bool requireClearance = true)
         {
             Entry entry = GetEntry(registrationId);
-            if (requireClearance && !IsPositionClear(position, entry.NavigationRadius, entry.HullSpan, registrationId))
+            if (requireClearance && !HasClearance(registrationId, position, entry.NavigationRadius))
             {
                 throw new InvalidOperationException(
                     "The ship's deferred final position is already occupied.");
@@ -159,6 +163,7 @@ namespace EmpireAtWar.Battle.Navigation
                 ReservationVersion++;
             }
             entry.PendingFinalPosition = position;
+            entry.HasQueuedOrder = false;
             _spatialDirty = true;
         }
 
@@ -174,6 +179,19 @@ namespace EmpireAtWar.Battle.Navigation
             _spatialDirty = true;
         }
 
+        /// <summary>A new order for the ship waits to be planned: until it commits, defers or stops, the spot it stands
+        /// on blocks no other ship's slot. Ships ordered on one frame are planned in turn; the first saw the others as
+        /// standing and stopped short of their spots.</summary>
+        public void NoteQueuedOrder(int registrationId)
+        {
+            Entry entry = GetEntry(registrationId);
+            if (entry.HasQueuedOrder) return;
+            entry.HasQueuedOrder = true;
+            _version++;
+            ReservationVersion++;
+            _spatialDirty = true;
+        }
+
         public void Stop(int registrationId)
         {
             Entry entry = GetEntry(registrationId);
@@ -186,6 +204,7 @@ namespace EmpireAtWar.Battle.Navigation
             }
             entry.ActiveFinalPosition = position;
             entry.PendingFinalPosition = null;
+            entry.HasQueuedOrder = false;
             _spatialDirty = true;
         }
 
@@ -218,16 +237,17 @@ namespace EmpireAtWar.Battle.Navigation
             foreach (KeyValuePair<int, Entry> pair in _entries)
             {
                 Entry entry = pair.Value;
-                AddSpatialPoint(pair.Key, entry, entry.CurrentPosition());
+                FormationPoint current = entry.CurrentPosition();
+                AddSpatialPoint(pair.Key, entry, current, IsLeaving(entry, current));
                 if (entry.ActiveFinalPosition.HasValue)
-                    AddSpatialPoint(pair.Key, entry, entry.ActiveFinalPosition.Value);
+                    AddSpatialPoint(pair.Key, entry, entry.ActiveFinalPosition.Value, IsLeavingSlot(entry, current));
                 if (entry.PendingFinalPosition.HasValue)
-                    AddSpatialPoint(pair.Key, entry, entry.PendingFinalPosition.Value);
+                    AddSpatialPoint(pair.Key, entry, entry.PendingFinalPosition.Value, false);
             }
             _spatialDirty = false;
         }
 
-        private void AddSpatialPoint(int registrationId, Entry entry, FormationPoint position)
+        private void AddSpatialPoint(int registrationId, Entry entry, FormationPoint position, bool isLeavingHull)
         {
             var cell = ((int)Math.Floor(position.X / _spatialCellSize),
                 (int)Math.Floor(position.Z / _spatialCellSize));
@@ -237,11 +257,11 @@ namespace EmpireAtWar.Battle.Navigation
                 if (bucket == _spatialBuckets.Count) _spatialBuckets.Add(new List<SpatialPoint>());
                 _spatialCells.Add(cell, bucket);
             }
-            _spatialBuckets[bucket].Add(new SpatialPoint(registrationId, entry, position));
+            _spatialBuckets[bucket].Add(new SpatialPoint(registrationId, entry, position, isLeavingHull));
         }
 
         private bool IsSpatialPositionClear(FormationPoint position, float radius,
-            ShipHullSpan hullSpan, int? ignoredRegistrationId)
+            ShipHullSpan hullSpan, int? ignoredRegistrationId, bool countLeavingHulls)
         {
             if (_spatialDirty) RebuildSpatialIndex();
             float extent = radius + _maximumRadius;
@@ -271,6 +291,7 @@ namespace EmpireAtWar.Battle.Navigation
                         }
                         SpatialPoint point = points[i];
                         if (point.RegistrationId == ignoredRegistrationId ||
+                            !countLeavingHulls && point.IsLeavingHull ||
                             !point.Entry.HullSpan.Overlaps(hullSpan)) continue;
                         if (!FormationLayout.HasClearance(position, radius,
                                 point.Position, point.Entry.NavigationRadius))
@@ -286,12 +307,15 @@ namespace EmpireAtWar.Battle.Navigation
             public readonly int RegistrationId;
             public readonly Entry Entry;
             public readonly FormationPoint Position;
+            // The hull of a leaving ship (IsLeaving), or the slot it is leaving (IsLeavingSlot).
+            public readonly bool IsLeavingHull;
 
-            public SpatialPoint(int registrationId, Entry entry, FormationPoint position)
+            public SpatialPoint(int registrationId, Entry entry, FormationPoint position, bool isLeavingHull)
             {
                 RegistrationId = registrationId;
                 Entry = entry;
                 Position = position;
+                IsLeavingHull = isLeavingHull;
             }
         }
 
@@ -299,11 +323,13 @@ namespace EmpireAtWar.Battle.Navigation
             FormationPoint position,
             float navigationRadius,
             ShipHullSpan hullSpan,
-            int? ignoredRegistrationId)
+            int? ignoredRegistrationId,
+            bool countLeavingHulls)
         {
             ValidateRadius(navigationRadius);
             if (_spatialQueries)
-                return IsSpatialPositionClear(position, navigationRadius, hullSpan, ignoredRegistrationId);
+                return IsSpatialPositionClear(position, navigationRadius, hullSpan, ignoredRegistrationId,
+                    countLeavingHulls);
             foreach (KeyValuePair<int, Entry> pair in _entries)
             {
                 Entry entry = pair.Value;
@@ -314,16 +340,19 @@ namespace EmpireAtWar.Battle.Navigation
                     continue;
                 }
 
-                if (!FormationLayout.HasClearance(
+                FormationPoint current = entry.CurrentPosition();
+                if ((countLeavingHulls || !IsLeaving(entry, current)) &&
+                    !FormationLayout.HasClearance(
                         position,
                         navigationRadius,
-                        entry.CurrentPosition(),
+                        current,
                         entry.NavigationRadius))
                 {
                     return false;
                 }
 
                 if (entry.ActiveFinalPosition.HasValue &&
+                    (countLeavingHulls || !IsLeavingSlot(entry, current)) &&
                     !FormationLayout.HasClearance(
                         position,
                         navigationRadius,
@@ -346,6 +375,16 @@ namespace EmpireAtWar.Battle.Navigation
 
             return true;
         }
+
+        // A new order not planned yet, or a slot elsewhere than the hull: the ship flies away from where it is.
+        private static bool IsLeaving(Entry entry, FormationPoint current) =>
+            entry.HasQueuedOrder ||
+            entry.ActiveFinalPosition.HasValue && !PositionsEqual(entry.ActiveFinalPosition.Value, current);
+
+        // The spot a standing ship holds as its slot, while a new order for it waits to be planned.
+        private static bool IsLeavingSlot(Entry entry, FormationPoint current) =>
+            entry.HasQueuedOrder && entry.ActiveFinalPosition.HasValue &&
+            PositionsEqual(entry.ActiveFinalPosition.Value, current);
 
         private Entry GetEntry(int registrationId)
         {
@@ -377,6 +416,8 @@ namespace EmpireAtWar.Battle.Navigation
             public FormationPoint? ActiveFinalPosition { get; set; }
             public FormationPoint? PendingFinalPosition { get; set; }
             public FormationPoint LastPosition { get; set; }
+            /// <summary>A new order waits in the plan queue; cleared once it commits, defers or stops.</summary>
+            public bool HasQueuedOrder { get; set; }
 
             public Entry(
                 Func<FormationPoint> currentPosition,

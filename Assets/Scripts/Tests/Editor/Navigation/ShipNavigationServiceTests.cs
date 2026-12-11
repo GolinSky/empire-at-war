@@ -1638,6 +1638,10 @@ namespace EmpireAtWar.Tests.Movement
                 else PendingPlans.Enqueue(requester);
             }
 
+            public int QueuedOrderCount { get; private set; }
+
+            public void NoteQueuedOrder(IShipNavigationAgent agent) => QueuedOrderCount++;
+
             public Vector3 LastForward { get; private set; }
 
             public ShipNavigationPlan Plan(

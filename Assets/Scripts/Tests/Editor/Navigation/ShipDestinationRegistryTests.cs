@@ -72,6 +72,67 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(registry.HasStopClearance(second, secondPosition, 5f), Is.True);
         }
 
+        // A ship with a slot elsewhere is leaving: another ship may take the spot it flies from (capitals ordered onto
+        // each other's start stopped two radii short). Its slot still blocks; a standing ship blocks where it stands.
+        [Test]
+        public void OwnSlotClearance_LeavingShipsSpotIsClear_ItsSlotAndStandingShipsAreNot()
+        {
+            var leavingAt = new FormationPoint(0f, 0f);
+            var standingAt = new FormationPoint(100f, 0f);
+            var slot = new FormationPoint(200f, 0f);
+            ShipDestinationRegistry registry = new ShipDestinationRegistry();
+            registry.Register(() => leavingAt, 5f, ShipHullSpan.Unbounded, slot);
+            registry.Register(() => standingAt, 5f, ShipHullSpan.Unbounded, standingAt);
+            int ship = registry.Register(() => new FormationPoint(-300f, 0f), 5f, ShipHullSpan.Unbounded,
+                new FormationPoint(-300f, 0f));
+
+            Assert.That(registry.HasClearance(ship, leavingAt, 5f), Is.True);
+            Assert.That(registry.HasClearance(ship, slot, 5f), Is.False);
+            Assert.That(registry.HasClearance(ship, standingAt, 5f), Is.False);
+            Assert.That(registry.HasClearance(leavingAt, 5f), Is.False, "Any-ship clearance still counts every hull.");
+            registry.BeginSpatialQueries();
+            try
+            {
+                Assert.That(registry.HasClearance(ship, leavingAt, 5f), Is.True, "Spatial index.");
+                Assert.That(registry.HasClearance(ship, standingAt, 5f), Is.False, "Spatial index.");
+                Assert.That(registry.HasClearance(leavingAt, 5f), Is.False, "Spatial index.");
+            }
+            finally
+            {
+                registry.EndSpatialQueries();
+            }
+            Assert.DoesNotThrow(() => registry.CommitActiveFinalPosition(ship, leavingAt));
+        }
+
+        // Ships ordered on one frame are planned in turn: a standing ship whose order waits in the queue leaves its spot.
+        // Once its order commits a slot, only that slot blocks; once stopped, it blocks where it stands again.
+        [Test]
+        public void OwnSlotClearance_StandingShipWithQueuedOrder_ItsSpotIsClearUntilPlanned()
+        {
+            var standingAt = new FormationPoint(0f, 0f);
+            ShipDestinationRegistry registry = new ShipDestinationRegistry();
+            int standing = registry.Register(() => standingAt, 5f, ShipHullSpan.Unbounded, standingAt);
+            int ship = registry.Register(() => new FormationPoint(-300f, 0f), 5f, ShipHullSpan.Unbounded,
+                new FormationPoint(-300f, 0f));
+            Assert.That(registry.HasClearance(ship, standingAt, 5f), Is.False);
+
+            registry.NoteQueuedOrder(standing);
+            Assert.That(registry.HasClearance(ship, standingAt, 5f), Is.True);
+            Assert.That(registry.HasClearance(standingAt, 5f), Is.False, "Any-ship clearance still counts every hull.");
+            registry.BeginSpatialQueries();
+            try
+            {
+                Assert.That(registry.HasClearance(ship, standingAt, 5f), Is.True, "Spatial index.");
+            }
+            finally
+            {
+                registry.EndSpatialQueries();
+            }
+
+            registry.Stop(standing);
+            Assert.That(registry.HasClearance(ship, standingAt, 5f), Is.False);
+        }
+
         [Test]
         public void StopClearance_StandingHullAndReservedSlot_BlockAnEarlierShipToo()
         {
