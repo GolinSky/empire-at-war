@@ -11,7 +11,7 @@
 
 ## Picture nebulae (6–15)
 
-- Source pictures: `References/Source/NN-Name.png`. `python Tools/Nebula/prepare_references.py` → `Assets/Art/Textures/Vfx/Nebula/Pictures/Name.png` (1536 × 1084, linear import, BC7, mips): stars and background removed, picture fitted 5% inside the frame, rounded ragged fade (20% of half-size) that is exactly 0 at the picture border → no seams, no box.
+- Source pictures: `References/Source/NN-Name.png`. `python Tools/Nebula/prepare_references.py` → `Assets/Art/Textures/Vfx/Nebula/Pictures/Name.png` (1536 × 1084, linear import, BC7, mips): stars and background removed, picture fitted 5% inside the frame, oval torn fade (35% of half-size) that is exactly 0 at the picture border, faint even haze cut to 15% so no oval or box outline shows.
 - Colour: the volume shader samples the picture at full resolution (`_Picture`, one mip level per ray). The 3D field (384 × 272 × 24) holds only depth weight (R) and dust (A), so close zoom shows no voxel blocks.
 - `BakeImage` spreads each column into a soft slab (σ 3.5–10% of depth, bent by noise, faded before the z faces); weights integrate to the same value per column, so shape and colour follow the reference.
 - Light uses `pow(rgb, 1.7)`, not 2.2: lifts dim bodies the battle tonemapper crushes. Brightness: `_Emission` 4.5, dust `_Extinction` 4 in `BuildNebula.BakeReferenceMaterials`. `PICTURE_WEIGHT_RANGE` (6) must match in the bake and volume shaders.

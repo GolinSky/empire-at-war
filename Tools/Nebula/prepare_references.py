@@ -19,7 +19,7 @@ OUTPUT = Path(__file__).parents[2] / "Assets/Art/Textures/Vfx/Nebula/Pictures"
 WIDTH, HEIGHT = 1536, 1084        # 85,000 x 60,000 volume footprint; about the sources' own resolution
 PIXEL = WIDTH / 768               # blur radii below were tuned at 768 wide
 MARGIN = 0.05                     # empty border around the fitted picture
-EDGE_FADE = 0.2                   # fade depth, fraction of the picture's half-size
+EDGE_FADE = 0.35                  # fade depth, fraction of the picture's half-size
 LUMA = np.array([0.2126, 0.7152, 0.0722])
 
 
@@ -70,11 +70,16 @@ def fit(rgb, seed):
     yy, xx = np.mgrid[0:HEIGHT, 0:WIDTH]
     u = (xx - (x0 + fw / 2)) / (fw / 2)
     v = (yy - (y0 + fh / 2)) / (fh / 2)
-    inside = 1 - (np.abs(u) ** 5 + np.abs(v) ** 5) ** 0.2
+    inside = 1 - (np.abs(u) ** 2.4 + np.abs(v) ** 2.4) ** (1 / 2.4)
     # The noise only eats inward, so light is exactly zero at the picture's border: no seam.
-    bite = np.clip(0.5 + ragged_noise((HEIGHT, WIDTH), seed) * 0.3, 0, 1) * EDGE_FADE
+    bite = np.clip(0.45 + ragged_noise((HEIGHT, WIDTH), seed) * 0.4, 0, 1) * EDGE_FADE
     fade = np.clip((inside - bite) / EDGE_FADE, 0, 1)
     fade = fade * fade * (3 - 2 * fade)
+    # Faint, even haze (the pictures' background glow) would fill the whole oval and show its outline:
+    # keep light where the cloud is, let the haze fall away.
+    cloud = ndimage.gaussian_filter(canvas @ LUMA, 10 * PIXEL)
+    body = np.clip((cloud / max(cloud.max(), 1e-6) - 0.08) / 0.25, 0, 1)
+    fade *= 0.15 + 0.85 * body * body * (3 - 2 * body)
     return canvas * fade[..., None], fade
 
 
