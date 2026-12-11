@@ -184,7 +184,7 @@ namespace EmpireAtWar.Battle.Navigation
             for (int corner = 1; corner < 4; corner++)
             {
                 if (IsBefore(Corner(hull, side, corner), Corner(hull, side, first), direction, away)) first = corner;
-                if (IsBefore(Corner(hull, side, last), Corner(hull, side, corner), direction, away)) last = corner;
+                if (IsAfter(Corner(hull, side, corner), Corner(hull, side, last), direction, away)) last = corner;
                 if (Vector2.Dot(Corner(hull, side, corner), away) < Vector2.Dot(Corner(hull, side, outer), away))
                     outer = corner;
             }
@@ -202,6 +202,16 @@ namespace EmpireAtWar.Battle.Navigation
             float alongA = Vector2.Dot(a, direction);
             float alongB = Vector2.Dot(b, direction);
             if (Mathf.Abs(alongA - alongB) > CORNER_TIE) return alongA < alongB;
+            return Vector2.Dot(a, away) < Vector2.Dot(b, away);
+        }
+
+        // Later along the route; on a tie the corner nearer the passing side (a hull lying across, or a stern square to
+        // the route, keeps its last wrap on the passing side).
+        private static bool IsAfter(Vector2 a, Vector2 b, Vector2 direction, Vector2 away)
+        {
+            float alongA = Vector2.Dot(a, direction);
+            float alongB = Vector2.Dot(b, direction);
+            if (Mathf.Abs(alongA - alongB) > CORNER_TIE) return alongA > alongB;
             return Vector2.Dot(a, away) < Vector2.Dot(b, away);
         }
 
