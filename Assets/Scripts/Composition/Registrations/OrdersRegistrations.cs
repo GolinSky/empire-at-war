@@ -23,6 +23,7 @@ namespace EmpireAtWar.Composition
             builder.Register<PaceClusterMergeService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<FocusFireCaps>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<FocusFireSlots>(Lifetime.Singleton).AsImplementedInterfaces();
+            builder.Register<UnitOrderGroups>(Lifetime.Singleton);
             builder.Register<UnitOrderService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<PlayerCommandHandlers>(Lifetime.Singleton);
         }

@@ -23,10 +23,12 @@ namespace EmpireAtWar.Tests.Editor
         private FakeLocator _locator;
         private FakeZones _zones;
         private UnitOrderService _unitOrderService;
+        private UnitOrderGroups _orderGroups;
 
         [SetUp]
         public void SetUp()
         {
+            _orderGroups = new UnitOrderGroups();
             _settings = ScriptableObject.CreateInstance<UnitOrderSettings>();
             _locator = new FakeLocator();
             _zones = new FakeZones();
@@ -37,7 +39,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             EmptyObstacles obstacles = new EmptyObstacles();
             return new UnitOrderService(_locator, _zones, _settings, obstacles,
-                new PaceClusterMergeService(_settings, obstacles), focusFire ?? UnlimitedFocusFireSlots.Instance);
+                new PaceClusterMergeService(_settings, obstacles), focusFire ?? UnlimitedFocusFireSlots.Instance,
+                _orderGroups);
         }
 
         [TearDown]
@@ -176,6 +179,24 @@ namespace EmpireAtWar.Tests.Editor
             _unitOrderService.IssueMove(new IEntity[] { first, second }, slots);
             Assert.That(first.Command.LastPoint, Is.EqualTo(slots[0]));
             Assert.That(second.Command.LastPoint, Is.EqualTo(slots[1]));
+        }
+
+        // T0 (plan Ship_Speed_Planning_SIPP): one order = one group; the next order and a unit's own re-plan outside any
+        // order get new ones. Two orders in one frame stay apart (the frame stamp merged them).
+        [Test]
+        public void Order_GivesItsReceiversOneGroup_AndEveryOrderANewOne()
+        {
+            FakeEntity first = Entity(1, TestPlayers.Human);
+            FakeEntity second = Entity(2, TestPlayers.Human);
+            first.Command.Groups = _orderGroups;
+            second.Command.Groups = _orderGroups;
+            _unitOrderService.IssueMove(new IEntity[] { first, second }, new Vector3(100f, 0f, 100f));
+            int moveGroup = first.Command.LastGroup;
+            Assert.That(second.Command.LastGroup, Is.EqualTo(moveGroup));
+
+            _unitOrderService.IssueAttackMove(new IEntity[] { first }, new Vector3(200f, 0f, 200f));
+            Assert.That(first.Command.LastGroup, Is.Not.EqualTo(moveGroup));
+            Assert.That(_orderGroups.Take(), Is.Not.EqualTo(first.Command.LastGroup));
         }
 
         // Group step 4a: slots depend on the group, not on the order the selection, AI or network listed it in.
@@ -796,8 +817,17 @@ namespace EmpireAtWar.Tests.Editor
             public void Retreat(Vector3 point) =>
                 Record(UnitOrderAction.Retreat, point);
 
+            // The order group a ship's order runner would join on this call (T0).
+            public UnitOrderGroups Groups { get; set; }
+            public int LastGroup { get; private set; }
+
             private void Record(UnitOrderAction action, Vector3 point = default)
-            { CallCount++; LastAction = action; LastPoint = point; }
+            {
+                CallCount++;
+                LastAction = action;
+                LastPoint = point;
+                if (Groups != null) LastGroup = Groups.Take();
+            }
         }
 
         private sealed class FakeHealth : IHealthModelObserver, IEntityTransformFacade

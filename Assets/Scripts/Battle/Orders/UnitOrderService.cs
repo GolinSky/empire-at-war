@@ -20,6 +20,7 @@ namespace EmpireAtWar.Battle.Orders
         private readonly UnitOrderSettings _settings;
         private readonly FocusFireSplit _focusFireSplit;
         private readonly OrderPaceClusters _paceClusters;
+        private readonly UnitOrderGroups _orderGroups;
         private readonly AttackMoveLayout _attackMoveLayout = new AttackMoveLayout();
         private readonly List<FormationPoint> _compactSlots = new List<FormationPoint>();
 
@@ -29,8 +30,10 @@ namespace EmpireAtWar.Battle.Orders
 
         public UnitOrderService(IEntityLocator entityLocator,
             IReinforcementZonesSystem zones, UnitOrderSettings settings,
-            IMapObstacleContactProvider obstacles, PaceClusterMergeService mergeService, IFocusFireSlots focusFire)
+            IMapObstacleContactProvider obstacles, PaceClusterMergeService mergeService, IFocusFireSlots focusFire,
+            UnitOrderGroups orderGroups)
         {
+            _orderGroups = orderGroups;
             _entityLocator = entityLocator;
             _zones = zones;
             _settings = settings;
@@ -43,6 +46,7 @@ namespace EmpireAtWar.Battle.Orders
 
         public void IssueMove(IReadOnlyList<IEntity> receivers, Vector3 point, MovePace pace = MovePace.Formation)
         {
+            using UnitOrderGroups.Scope group = _orderGroups.Open();
             List<IEntity> entities = new List<IEntity>();
             List<IMoveFacade> commands = Collect<IMoveFacade>(ById(receivers), entities);
             List<Vector3> slots = Compact(commands, point,
@@ -59,6 +63,7 @@ namespace EmpireAtWar.Battle.Orders
         {
             if (receivers.Count != destinations.Count)
                 throw new ArgumentException("One destination is required per receiver.");
+            using UnitOrderGroups.Scope group = _orderGroups.Open();
             List<IEntity> entities = new List<IEntity>();
             List<IMoveFacade> commands = new List<IMoveFacade>();
             List<Vector3> targets = new List<Vector3>();
@@ -78,6 +83,7 @@ namespace EmpireAtWar.Battle.Orders
 
         public void IssueAttack(IReadOnlyList<IEntity> receivers, IEntity target, MovePace pace = MovePace.Formation)
         {
+            using UnitOrderGroups.Scope group = _orderGroups.Open();
             IssueCappedAttack(receivers, target, UnitOrderModel.NO_HARD_POINT, pace);
         }
 
@@ -85,6 +91,7 @@ namespace EmpireAtWar.Battle.Orders
             IReadOnlyList<Vector3> offsets)
         {
             if (target == null || !OrderEntityStatus.IsAlive(target)) return;
+            using UnitOrderGroups.Scope group = _orderGroups.Open();
             List<IEntity> overflow = new List<IEntity>();
             List<IEntity> attackers = _focusFireSplit.Split(receivers, target, overflow);
             IssueAttack(attackers, target, _focusFireSplit.AttackerOffsets(receivers, attackers, offsets),
@@ -95,6 +102,7 @@ namespace EmpireAtWar.Battle.Orders
         public void IssueHardPointAttack(IReadOnlyList<IEntity> receivers, IEntity target, int hardPointId,
             MovePace pace = MovePace.Formation)
         {
+            using UnitOrderGroups.Scope group = _orderGroups.Open();
             IssueCappedAttack(receivers, target, hardPointId, pace);
         }
 
@@ -243,6 +251,7 @@ namespace EmpireAtWar.Battle.Orders
         public void IssueAttackMove(IReadOnlyList<IEntity> receivers, Vector3 point,
             MovePace pace = MovePace.Formation)
         {
+            using UnitOrderGroups.Scope group = _orderGroups.Open();
             List<IEntity> entities = new List<IEntity>();
             List<IAttackMoveFacade> commands = Collect<IAttackMoveFacade>(ById(receivers), entities);
             List<Vector3> slots = _attackMoveLayout.Slots(entities, commands, point);
@@ -260,6 +269,7 @@ namespace EmpireAtWar.Battle.Orders
         {
             if (receivers.Count != destinations.Count)
                 throw new ArgumentException("One destination is required per receiver.");
+            using UnitOrderGroups.Scope group = _orderGroups.Open();
             AttackMoveEngagement engagement = new AttackMoveEngagement();
             List<IEntity> entities = new List<IEntity>();
             List<IAttackMoveFacade> commands = new List<IAttackMoveFacade>();
@@ -283,6 +293,7 @@ namespace EmpireAtWar.Battle.Orders
 
         public void IssueStop(IReadOnlyList<IEntity> receivers)
         {
+            using UnitOrderGroups.Scope group = _orderGroups.Open();
             List<IStopFacade> commands = Collect<IStopFacade>(receivers);
             foreach (IStopFacade command in commands) command.Stop();
             Publish(UnitOrderAction.Stop, receivers, commands.Count, default);
@@ -291,6 +302,7 @@ namespace EmpireAtWar.Battle.Orders
         public void IssueGuard(IReadOnlyList<IEntity> receivers, IEntity friendly)
         {
             if (friendly == null || !OrderEntityStatus.IsAlive(friendly)) return;
+            using UnitOrderGroups.Scope group = _orderGroups.Open();
             receivers = ById(receivers);
             List<IGuardFacade> commands = new List<IGuardFacade>();
             foreach (IEntity receiver in receivers)
@@ -310,6 +322,7 @@ namespace EmpireAtWar.Battle.Orders
             IReadOnlyList<Vector3> offsets)
         {
             if (friendly == null || !OrderEntityStatus.IsAlive(friendly)) return;
+            using UnitOrderGroups.Scope group = _orderGroups.Open();
             if (friendly.TryGetFacade(out INavigationFootprintFacade footprint))
             {
                 int slot = 0;
@@ -337,6 +350,7 @@ namespace EmpireAtWar.Battle.Orders
             IReadOnlyList<Vector3> waypoints)
         {
             if (waypoints.Count == 0) return;
+            using UnitOrderGroups.Scope group = _orderGroups.Open();
             List<IWaypointMoveFacade> commands = Collect<IWaypointMoveFacade>(ById(receivers));
             List<Vector3> slots = Compact(commands, waypoints[0],
                 command => command.WorldPosition, command => command.NavigationRadius);
@@ -353,6 +367,7 @@ namespace EmpireAtWar.Battle.Orders
 
         public void IssueHunt(IReadOnlyList<IEntity> receivers)
         {
+            using UnitOrderGroups.Scope group = _orderGroups.Open();
             List<IHuntFacade> commands = Collect<IHuntFacade>(receivers);
             foreach (IHuntFacade command in commands) command.Hunt();
             Publish(UnitOrderAction.Hunt, receivers, commands.Count, default);
@@ -360,6 +375,7 @@ namespace EmpireAtWar.Battle.Orders
 
         public void IssueRetreat(IReadOnlyList<IEntity> receivers)
         {
+            using UnitOrderGroups.Scope group = _orderGroups.Open();
             List<IRetreatFacade> commands = Collect<IRetreatFacade>(ById(receivers));
             if (commands.Count == 0) return;
             if (!TryGetRetreatPoint(receivers[0].Owner, out Vector3 point))
@@ -373,6 +389,7 @@ namespace EmpireAtWar.Battle.Orders
 
         public void IssueRetreat(IReadOnlyList<IEntity> receivers, Vector3 point)
         {
+            using UnitOrderGroups.Scope group = _orderGroups.Open();
             List<IRetreatFacade> commands = Collect<IRetreatFacade>(ById(receivers));
             if (commands.Count == 0) return;
             List<Vector3> slots = Compact(commands, point,

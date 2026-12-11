@@ -35,7 +35,8 @@ namespace EmpireAtWar.Tests.Editor
             ShipOrderRunner runner = new ShipOrderRunner(orders: model, stateMachine: stateMachine, movement: movement, weapon: weapon,
                 idleState: idle, navigateState: null, attackTargetState: null, attackMoveState: null, guardState: null, huntState: null,
                 abilityApproachState: null, abilities: null, abilityCaster: null, radar: null, telemetrySource: null,
-                teamContacts: new NoTeamContacts(), owner: TestPlayers.Human, focusFire: FreeFocusFireClaim.Instance);
+                teamContacts: new NoTeamContacts(), owner: TestPlayers.Human, focusFire: FreeFocusFireClaim.Instance,
+                orderGroups: new UnitOrderGroups());
 
             runner.Stop();
 
@@ -96,6 +97,7 @@ namespace EmpireAtWar.Tests.Editor
             public float UndamagedPaceSpeed => 1f;
             public bool IsAnchored => false;
             public void SetSpeedCap(float cap) { }
+            public void JoinOrderGroup(int group) { }
             public int StopCount { get; private set; }
 
             public void MoveToPosition(Vector3 position, bool preserveCourse = false) { }

@@ -104,8 +104,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private int _facingRefreshReason;
         private bool _facingQueued;
         private IEntity _combatHoldTarget;
-        // Frame of the last fresh move order (0 = none): one group order shares it (speed planning, R1).
-        private int _orderStamp;
+        // Order group of the current order (0 = none): ships given one order share it (speed planning, T0).
+        private int _orderGroup;
         private bool _isAnchored;
         private bool _isAnchorBraking;
         private bool _wasMoving;
@@ -335,12 +335,12 @@ namespace EmpireAtWar.Battle.Entities.Ships
         {
             if (_modifiers.IsAnchored) return;
             CancelCombatHold();
-            // A fresh order: ships ordered in the same frame (one group order) share the stamp (speed planning, R1).
-            if (!preserveCourse) _orderStamp = Time.frameCount;
             SetTargetPosition(position, preserveCourse);
         }
 
-        public int OrderStamp => _orderStamp;
+        public int OrderGroup => _orderGroup;
+
+        public void JoinOrderGroup(int group) => _orderGroup = group;
 
         public void HoldPosition(IEntity target)
         {

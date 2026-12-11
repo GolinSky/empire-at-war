@@ -586,7 +586,7 @@ namespace EmpireAtWar.Battle.Navigation
             Vector2 origin = Planar(agent.NavigationPosition);
             Vector2 heading = Planar(destination) - origin;
             heading = heading.sqrMagnitude > Mathf.Epsilon ? heading.normalized : Vector2.zero;
-            int order = agent is IShipAvoidanceAgent self ? self.OrderStamp : 0;
+            int order = agent is IShipAvoidanceAgent self ? self.OrderGroup : 0;
             foreach (IShipNavigationAgent other in _registrationIds.Keys)
             {
                 if (ReferenceEquals(other, agent) || !span.Overlaps(other.NavigationHullSpan)) continue;
@@ -598,12 +598,13 @@ namespace EmpireAtWar.Battle.Navigation
                     continue;
                 }
                 if (!ship.TryGetAvoidanceState(out ShipAvoidanceState state)) continue;
+                // T0: group mates first, parked or not: a mate still waiting for its queued plan is no obstacle.
+                if (order != 0 && ship.OrderGroup == order) continue;
                 if (!state.IsFlying || state.Route == null)
                 {
                     _shipBlockers.Add(new ShipRouteBlocker(at, at, radius, false));
                     continue;
                 }
-                if (order != 0 && ship.OrderStamp == order) continue;
                 Vector3[] samples = state.Route.Samples;
                 Vector2 end = Planar(samples[samples.Length - 1]);
                 _shipBlockers.Add(new ShipRouteBlocker(end, end, radius, false));

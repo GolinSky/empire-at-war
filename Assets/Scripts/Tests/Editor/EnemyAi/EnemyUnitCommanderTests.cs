@@ -4660,7 +4660,8 @@ namespace EmpireAtWar.Tests.Editor
                 FakeEntity receiver = new FakeEntity(new FakeHealthModel(view.transform), TestPlayers.Enemy, 1)
                     { RetreatCommand = retreat };
                 UnitOrderService orders = new UnitOrderService(new EntityLocator(), null, settings, obstacles,
-                    new PaceClusterMergeService(settings, obstacles), UnlimitedFocusFireSlots.Instance);
+                    new PaceClusterMergeService(settings, obstacles), UnlimitedFocusFireSlots.Instance,
+                    new UnitOrderGroups());
 
                 orders.IssueRetreat(new IEntity[] { receiver }, anchor);
 

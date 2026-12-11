@@ -368,7 +368,7 @@ namespace EmpireAtWar.Tests.Movement
                 new ShipHullSpan(Data.Height + Data.HullBottom, Data.Height + Data.HullTop);
             public float NavigationRadius => Mathf.Max(Data.NavigationRadius, ShipMoveComponent.MINIMUM_NAVIGATION_RADIUS);
             // Each scenario ship has its own order: they plan around each other.
-            public int OrderStamp => 0;
+            public int OrderGroup => 0;
             public float HullHalfLength => Data.HullHalfLength;
             public float HullHalfWidth => Data.HullHalfWidth;
 

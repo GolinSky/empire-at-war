@@ -13,9 +13,10 @@ namespace EmpireAtWar.Battle.Navigation
         float HullHalfLength { get; }
         float HullHalfWidth { get; }
 
-        /// <summary>Same for every ship of one move order (the frame it was given); 0 = none. Ships of one order never
-        /// plan around each other: their slots are assigned so their ways do not cross (R1).</summary>
-        int OrderStamp { get; }
+        /// <summary>Same for every ship of one order (<c>UnitOrderGroups</c>), kept through the ship's own re-plans; 0 =
+        /// none. Ships of one order never route or plan around each other: their slots are assigned so their ways do
+        /// not cross (R1, T0).</summary>
+        int OrderGroup { get; }
 
         /// <summary>
         /// Flies <paramref name="profile"/> (times from now) along the current route until the route changes; null drops

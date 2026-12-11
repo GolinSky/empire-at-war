@@ -25,6 +25,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private readonly ITeamContacts _teamContacts;
         private readonly PlayerId _owner;
         private readonly IFocusFireClaim _focusFire;
+        private readonly UnitOrderGroups _orderGroups;
         private readonly List<IEntity> _ownCandidates = new List<IEntity>();
         private readonly List<IEntity> _teamCandidates = new List<IEntity>();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -101,8 +102,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             , ShipOrderTelemetrySource telemetrySource
 #endif
-            , ITeamContacts teamContacts, PlayerId owner, IFocusFireClaim focusFire)
+            , ITeamContacts teamContacts, PlayerId owner, IFocusFireClaim focusFire, UnitOrderGroups orderGroups)
         {
+            _orderGroups = orderGroups;
             _focusFire = focusFire;
             _teamContacts = teamContacts;
             _owner = owner;
@@ -191,6 +193,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public void MoveTo(Vector3 worldPosition, PaceCluster pace = null)
         {
             if (RejectWhileAnchored(UnitOrderType.Move)) return;
+            JoinOrderGroup();
             FormationPoint destination = ToPoint(worldPosition);
             if (_pendingAbilityTarget == null && _orders.Matches(UnitOrderType.Move, destination))
             {
@@ -203,6 +206,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         public void Attack(IEntity target, Vector3 formationOffset, PaceCluster pace = null)
         {
+            JoinOrderGroup();
             _abilities.TryCancel(_abilityCaster, ShipAbilityId.Cloak);
             FormationPoint offset = ToPoint(formationOffset);
             bool matchedOrRefreshed = (!_orders.HoldAttackPosition && _pendingAbilityTarget == null &&
@@ -217,6 +221,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         public void AttackHardPoint(IEntity target, int hardPointId, Vector3 formationOffset, PaceCluster pace = null)
         {
+            JoinOrderGroup();
             _abilities.TryCancel(_abilityCaster, ShipAbilityId.Cloak);
             FormationPoint offset = ToPoint(formationOffset);
             bool matchedOrRefreshed = (!_orders.HoldAttackPosition && _pendingAbilityTarget == null &&
@@ -256,6 +261,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public void AttackMoveTo(Vector3 destination, AttackMoveEngagement engagement, PaceCluster pace = null)
         {
             if (RejectWhileAnchored(UnitOrderType.AttackMove)) return;
+            JoinOrderGroup();
             _abilities.TryCancel(_abilityCaster, ShipAbilityId.Cloak);
             FormationPoint point = ToPoint(destination);
             if (_pendingAbilityTarget == null && _orders.Engagement == engagement &&
@@ -330,6 +336,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
             Issue(UnitOrderType.None);
         }
 
+        // T0 (plan Ship_Speed_Planning_SIPP): the ship joins the group of the order it is given now (or a group of its
+        // own outside a group order); closeIn, closeToRange and stallRetry re-plans keep it.
+        private void JoinOrderGroup() => _movement.JoinOrderGroup(_orderGroups.Take());
+
         // Movement orders are refused, not queued: the current order stays and nothing replays when the well ends.
         private bool RejectWhileAnchored(UnitOrderType type)
         {
@@ -344,6 +354,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             AttackMoveEngagement engagement = null, bool holdAttackPosition = false)
         {
             _movement.CancelCombatHold();
+            JoinOrderGroup();
             _orderAge = 0f;
             if (_orders.Current != UnitOrderType.None || _pendingAbilityTarget != null)
                 RecordOrder("cancel", $"Replaced by {type}.");

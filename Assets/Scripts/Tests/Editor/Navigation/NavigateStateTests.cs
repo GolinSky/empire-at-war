@@ -50,6 +50,7 @@ namespace EmpireAtWar.Tests.Editor
             public float UndamagedPaceSpeed => 1f;
             public bool IsAnchored => false;
             public void SetSpeedCap(float cap) { }
+            public void JoinOrderGroup(int group) { }
             public Vector3 LastWorldDestination { get; private set; }
             public int WorldMoveCount { get; private set; }
 

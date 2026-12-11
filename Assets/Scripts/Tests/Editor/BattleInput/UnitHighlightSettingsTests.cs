@@ -38,7 +38,8 @@ namespace EmpireAtWar.Tests.Editor
             float previousWidth = Shader.GetGlobalFloat("_UnitOutlineWidth");
             var entities = new EntityLocator();
             var service = new UnitHighlightService(settings,
-                new UnitOrderService(entities, null, null, null, null, UnlimitedFocusFireSlots.Instance),
+                new UnitOrderService(entities, null, null, null, null, UnlimitedFocusFireSlots.Instance,
+                    new UnitOrderGroups()),
                 TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()), entities, new CinematicCameraModel());
             try
             {
@@ -71,7 +72,8 @@ namespace EmpireAtWar.Tests.Editor
             var entities = new EntityLocator();
             var cinematic = new CinematicCameraModel();
             var service = new UnitHighlightService(settings,
-                new UnitOrderService(entities, null, null, null, null, UnlimitedFocusFireSlots.Instance),
+                new UnitOrderService(entities, null, null, null, null, UnlimitedFocusFireSlots.Instance,
+                    new UnitOrderGroups()),
                 TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()), entities, cinematic);
             try
             {

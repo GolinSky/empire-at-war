@@ -41,5 +41,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         /// <summary>Limits top speed to a group pace; PositiveInfinity removes the cap.</summary>
         void SetSpeedCap(float cap);
+
+        /// <summary>The order group of the ship's current order (<c>UnitOrderGroups</c>); its own re-plans keep it.</summary>
+        void JoinOrderGroup(int group);
     }
 }

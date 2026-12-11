@@ -205,6 +205,7 @@ namespace EmpireAtWar.Tests.Editor
             public void HoldPosition(IEntity target) { }
             public void CancelCombatHold() { }
             public void SetSpeedCap(float cap) { }
+            public void JoinOrderGroup(int group) { }
             public void ApplyMoveCoefficient(float coefficient) { }
             public void HandleSelection(bool isSelected) { }
         }

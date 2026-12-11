@@ -109,7 +109,7 @@ namespace EmpireAtWar.Battle.Navigation
                 ShipAvoidanceState state = entry.State;
                 var request = new ShipSpeedRequest(entry.Id, entry.Box, state.Route, state.RouteDistance, state.Speed,
                     state.RouteSpeed, state.Acceleration, entry.HalfLength, entry.HalfWidth, entry.Span,
-                    entry.Window, entry.IsAged, state.RouteSpeed * SNAPSHOT_INTERVAL, entry.Avoidance.OrderStamp);
+                    entry.Window, entry.IsAged, state.RouteSpeed * SNAPSHOT_INTERVAL, entry.Avoidance.OrderGroup);
                 int revision = state.Revision;
                 ShipSpeedProfile profile = _planner.Plan(request);
                 bool sawTraffic = _planner.LastSawTraffic;
@@ -148,7 +148,7 @@ namespace EmpireAtWar.Battle.Navigation
                 if (profile.IsHold && !entry.HeldLastTick) entry.HoldSince = _planTime;
                 entry.HeldLastTick = profile.IsHold;
                 _table.ReserveMoving(entry.Id, profile, entry.HalfLength, entry.HalfWidth, entry.Span,
-                    entry.Avoidance.OrderStamp);
+                    entry.Avoidance.OrderGroup);
                 // R3: nothing in its window: it flies its route freely (the plan still reserves its way for the
                 // others). Quantized plans made free ships change speed for no reason.
                 bool isFree = entry.DebugState == ShipAvoidanceDebugState.Free;
