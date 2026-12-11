@@ -49,7 +49,9 @@ namespace EmpireAtWar.Battle.Navigation
                 IsAvailable = true, RegistrationId = registrationId, CurrentSpeed = agent.NavigationCurrentSpeed,
                 Clearance = clearance, Height = agent.NavigationHeight
             };
-            bool pivotStart = IsPivotStart(forward, waypoints[1] - waypoints[0], minimumTurnRadius);
+            // T3: the goal's bearing decides, never a first leg (a sideways detour leg made ships pivot with the target
+            // ahead and room in front, battle 2026-12-11 20:33).
+            bool pivotStart = IsPivotStart(forward, destination - origin, minimumTurnRadius);
             ShipRoute route = ShipTangentRouteBuilder.Build(pathGraph, waypoints, forward, minimumTurnRadius, allowEscape,
                 context, pivotStart);
             // T2: round parked ships, other orders' slots and oncoming ships as arcs. A navigation agent outside speed
@@ -66,20 +68,21 @@ namespace EmpireAtWar.Battle.Navigation
         }
 
         /// <summary>
-        /// A route that starts behind the beam turns in place and then flies straight: brake, pivot, go. A start arc
+        /// A goal behind the beam turns the hull in place and then flies straight: brake, pivot, go. A start arc
         /// to a point astern is a wide loop whose side is a coin flip. A ship under way brakes first
         /// (<c>ShipMoveComponent</c> brakes when the route does not leave along the bow) and pivots from rest.
         /// </summary>
-        internal static bool IsPivotStart(Vector3 forward, Vector3 firstLeg) =>
-            Vector3.Angle(PlanarGeometry.Flatten(forward), PlanarGeometry.Flatten(firstLeg)) > PIVOT_START_ANGLE;
+        internal static bool IsPivotStart(Vector3 forward, Vector3 goalOffset) =>
+            Vector3.Angle(PlanarGeometry.Flatten(forward), PlanarGeometry.Flatten(goalOffset)) > PIVOT_START_ANGLE;
 
         /// <summary>
-        /// R2 (plan Ship_Speed_Planning_SIPP): behind the beam and closer than the tightest start arc (one third of the
-        /// full-speed turn radius) spans: turn in place. Farther astern the start arc swings round at reduced speed.
+        /// R2/T3 (plan Ship_Speed_Planning_SIPP): the goal behind the beam and closer than the tightest start arc (one
+        /// third of the full-speed turn radius) spans: turn in place. Farther astern the start arc swings round at
+        /// reduced speed. Only the goal's bearing counts, never the first leg.
         /// </summary>
-        internal static bool IsPivotStart(Vector3 forward, Vector3 firstLeg, float turnRadius) =>
-            IsPivotStart(forward, firstLeg) &&
-            PlanarGeometry.Flatten(firstLeg).magnitude < 2f * turnRadius / START_ARC_SHARES;
+        internal static bool IsPivotStart(Vector3 forward, Vector3 goalOffset, float turnRadius) =>
+            IsPivotStart(forward, goalOffset) &&
+            PlanarGeometry.Flatten(goalOffset).magnitude < 2f * turnRadius / START_ARC_SHARES;
 
         private static ShipRoutePlan BuildStationaryPlan(Vector3 origin, Vector3 forward)
         {

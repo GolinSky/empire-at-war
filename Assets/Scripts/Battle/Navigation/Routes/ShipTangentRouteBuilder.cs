@@ -139,8 +139,8 @@ namespace EmpireAtWar.Battle.Navigation
                 for (int sign = -1; sign <= 1; sign += 2)
                 {
                     string rejected = TryStartCircle(graph, start, direction, circles[1], sign,
-                        turnRadius * share / START_ARC_SHARES, directEscape, out ShipRouteCircle circle, out float length,
-                        out float sweep);
+                        turnRadius * share / START_ARC_SHARES, turnRadius / START_ARC_SHARES, directEscape,
+                        out ShipRouteCircle circle, out float length, out float sweep);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                     startCandidates += string.Format(System.Globalization.CultureInfo.InvariantCulture,
                         "{0}{1}:r={2:F0},len={3:F0},sweep={4:F0}{5}", startCandidates == null ? null : ";",
@@ -157,7 +157,11 @@ namespace EmpireAtWar.Battle.Navigation
                     shortest = length;
                     circles[0] = circle;
                 }
+                // T3: no start arc of at least a third of the turn radius reaches the first wrap: the detour is
+                // dropped, never flown from a pivot.
+                if (hasWraps && shortest == float.MaxValue) return null;
             }
+            bool hasStartArc = circles[0].Radius > 0f;
             using var failure = new NativeReference<int>(Allocator.TempJob);
             using var repairMetrics = new NativeReference<int2>(Allocator.TempJob);
             var job = new ShipTangentRouteJob
@@ -185,6 +189,8 @@ namespace EmpireAtWar.Battle.Navigation
                     Debug.LogError(message);
                 return BuildPolyline(waypoints);
             }
+            // T3: the job turned the start arc into a pivot (blocked by the map, or no tangent): same, drop the wraps.
+            if (hasWraps && hasStartArc && circles[0].Radius <= 0f) return null;
             if (first > 0) FilletEscapeJoin(graph, pieces, turnRadius, height);
             if (pieces.Length == 0) pieces.Add(ShipRouteGeometry.Line(start, goal, height));
             var route = new ShipRoute(pieces.AsArray());
@@ -196,11 +202,12 @@ namespace EmpireAtWar.Battle.Navigation
 
         /// <returns>
         /// Null when the circle is usable; otherwise why not: <c>blocked</c> (an obstacle at the start side),
-        /// <c>noTangent</c>, or <c>longWay</c> (sweep over <see cref="MAX_START_SWEEP"/>). Bounds and the escape arc are
-        /// checked later by the job.
+        /// <c>tight</c> (shrunk under <paramref name="minimumRadius"/> to fit an obstacle or the first corner; T3: a radius
+        /// 1–16 arc was a pivot in all but name), <c>noTangent</c>, or <c>longWay</c> (sweep over
+        /// <see cref="MAX_START_SWEEP"/>). Bounds and the escape arc are checked later by the job.
         /// </returns>
         private static string TryStartCircle(IShipPathGraph graph, float2 start, float2 direction,
-            ShipRouteCircle target, int sign, float turnRadius, bool allowEscape,
+            ShipRouteCircle target, int sign, float turnRadius, float minimumRadius, bool allowEscape,
             out ShipRouteCircle circle, out float length, out float sweep)
         {
             float2 normal = ShipRouteGeometry.Right(direction) * sign;
@@ -215,6 +222,7 @@ namespace EmpireAtWar.Battle.Navigation
             length = 0f;
             sweep = 0f;
             if (radius <= MIN_TURN_RADIUS) return "blocked";
+            if (radius < minimumRadius) return "tight";
             if (!ShipRouteGeometry.Tangent(circle, target, out float2 exit, out float2 entry)) return "noTangent";
             sweep = ShipRouteGeometry.Sweep(start - circle.Center, exit - circle.Center, sign);
             if (sweep < -ShipRouteGeometry.EPSILON) sweep += 2f * math.PI;

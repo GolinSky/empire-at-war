@@ -90,6 +90,41 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(widest, Is.LessThan(needed + OWN_HALF_WIDTH), "It bulges no wider than the hulls need.");
         }
 
+        // T3: a goal close beside the bow shrank the start arc to radius 1–16 (a pivot in all but name). Now every arc is
+        // at least a third of the turn radius, or the hull turns in place.
+        [TestCase(60f, 30f)]
+        [TestCase(-60f, 30f)]
+        [TestCase(30f, 15f)]
+        public void StartArc_NeverTighterThanAThirdOfTheTurn(float x, float z)
+        {
+            using var cache = new ShipNavigationCache();
+            IShipPathGraph graph = cache.GetGraph(Array.Empty<ObstacleContact>(), Bounds(MAP_HALF_SIZE), _start,
+                CLEARANCE, Array.Empty<IHazardSource>());
+            graph.SetHeading(Vector3.forward, TURN_RADIUS);
+
+            ShipRoute route = ShipTangentRouteBuilder.Build(graph, new List<Vector3> { _start, new Vector3(x, 0f, z) },
+                Vector3.forward, TURN_RADIUS, false);
+
+            foreach (ShipRoutePiece piece in route.Pieces)
+            {
+                if (piece.Curvature == 0f) continue;
+                Assert.That(1f / Mathf.Abs(piece.Curvature), Is.GreaterThanOrEqualTo(TURN_RADIUS / 3f - 0.01f));
+            }
+        }
+
+        // T3: wraps round a hull right ahead do not fit (the start lies inside them, or no start arc of a third of the
+        // turn radius reaches them): the detour is dropped and speed planning times the ship round the hull.
+        [Test]
+        public void HullCloseAhead_NoArcFits_DirectRouteKept()
+        {
+            var across = new ShipRouteBlocker(new ShipHullBox(new Vector2(0f, 130f), Vector2.right, 60f, 30f), false);
+
+            ShipRoute route = Build(across, out ShipRoute direct, out Vector3? detour);
+
+            Assert.That(route, Is.SameAs(direct));
+            Assert.That(detour.HasValue, Is.False);
+        }
+
         [Test]
         public void MinimumCostAssignment_FindsTheCheapestPairing()
         {
