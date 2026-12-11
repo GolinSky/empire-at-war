@@ -20,6 +20,8 @@ namespace EmpireAtWar.Tests.Movement
         private const float OTHER_HALF_WIDTH = 30f;
         private const float TURN_RADIUS = 150f;
         private const float OWN_SPEED = 50f;
+        // Turn radius = speed ÷ turn rate: 50 ÷ (19.1°/s in radians) ≈ 150.
+        private const float ROTATION_SPEED = OWN_SPEED / TURN_RADIUS * Mathf.Rad2Deg;
         private const float MAP_HALF_SIZE = 2000f;
         private const float CLEARANCE = 0.25f;
         private static readonly Vector3 _start = Vector3.zero;
@@ -150,6 +152,34 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(detour.HasValue, Is.False);
         }
 
+        // T5: going round a hull lying across the whole way costs more than 1.3 × the direct route: the direct route
+        // stays, and speed planning times the ship round the hull.
+        [Test]
+        public void DetourLongerThanAThirdMore_DirectRouteKept()
+        {
+            var wall = new ShipRouteBlocker(new ShipHullBox(new Vector2(0f, 600f), Vector2.right, 800f, 20f), false);
+
+            ShipRoute route = Build(wall, out ShipRoute direct, out Vector3? detour);
+
+            Assert.That(route, Is.SameAs(direct));
+            Assert.That(detour.HasValue, Is.False);
+        }
+
+        // T5: candidates go two hulls deep; whichever wins clears both.
+        [Test]
+        public void TwoHullsStaggered_RouteClearsBoth()
+        {
+            var first = new ShipRouteBlocker(Hull(new Vector2(0f, 400f), Vector2.up), false);
+            var second = new ShipRouteBlocker(Hull(new Vector2(-110f, 700f), Vector2.up), false);
+
+            ShipRoute route = Build(new[] { first, second }, out ShipRoute direct, out _);
+
+            Assert.That(route, Is.Not.SameAs(direct));
+            AssertClear(route, first);
+            AssertClear(route, second);
+            AssertReaches(route);
+        }
+
         [Test]
         public void MinimumCostAssignment_FindsTheCheapestPairing()
         {
@@ -168,7 +198,10 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(ShipRoutePlanner.IsPivotStart(Vector3.forward, Vector3.back * 30f, 100f), Is.True);
         }
 
-        private static ShipRoute Build(ShipRouteBlocker blocker, out ShipRoute direct, out Vector3? detour)
+        private static ShipRoute Build(ShipRouteBlocker blocker, out ShipRoute direct, out Vector3? detour) =>
+            Build(new[] { blocker }, out direct, out detour);
+
+        private static ShipRoute Build(ShipRouteBlocker[] blockers, out ShipRoute direct, out Vector3? detour)
         {
             using var cache = new ShipNavigationCache();
             IShipPathGraph graph = cache.GetGraph(Array.Empty<ObstacleContact>(), Bounds(MAP_HALF_SIZE), _start,
@@ -177,7 +210,8 @@ namespace EmpireAtWar.Tests.Movement
             var waypoints = new List<Vector3> { _start, _goal };
             direct = ShipTangentRouteBuilder.Build(graph, waypoints, Vector3.forward, TURN_RADIUS, false);
             return ShipHullDetours.Build(graph, waypoints, Vector3.forward, TURN_RADIUS, false, default, false, direct,
-                new[] { blocker }, OWN_HALF_LENGTH, OWN_HALF_WIDTH, OWN_SPEED, out detour);
+                blockers, new ShipDetourHull(OWN_HALF_LENGTH, OWN_HALF_WIDTH, OWN_SPEED, OWN_SPEED,
+                    ROTATION_SPEED), out detour);
         }
 
         private static ShipHullBox Hull(Vector2 center, Vector2 forward) =>

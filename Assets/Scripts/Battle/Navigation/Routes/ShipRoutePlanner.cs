@@ -56,11 +56,12 @@ namespace EmpireAtWar.Battle.Navigation
                 context, pivotStart);
             // T2: round parked ships, other orders' slots and oncoming ships as arcs. A navigation agent outside speed
             // planning: a square of its navigation radius.
-            var hull = agent as IShipAvoidanceAgent;
+            var ship = agent as IShipAvoidanceAgent;
+            var hull = new ShipDetourHull(ship != null ? ship.HullHalfLength : agent.NavigationRadius,
+                ship != null ? ship.HullHalfWidth : agent.NavigationRadius, Mathf.Max(agent.NavigationSpeed, 0f),
+                agent.NavigationCurrentSpeed, agent.NavigationRotationSpeed);
             route = ShipHullDetours.Build(pathGraph, waypoints, forward, minimumTurnRadius, allowEscape, context,
-                pivotStart, route, shipBlockers, hull != null ? hull.HullHalfLength : agent.NavigationRadius,
-                hull != null ? hull.HullHalfWidth : agent.NavigationRadius, Mathf.Max(agent.NavigationSpeed, 0f),
-                out Vector3? shipDetour);
+                pivotStart, route, shipBlockers, hull, out Vector3? shipDetour);
             Vector3? detour = shipDetour ?? (waypoints.Count > 2 ? waypoints[1] : (Vector3?)null);
             float turnDuration = Vector3.Angle(forward, route.InitialTangent) <= 1f ? 0f : ShipRotationKinematics.CalculateTurnDuration(
                 Quaternion.LookRotation(PlanarGeometry.NormalizeDirection(forward, Vector3.forward), Vector3.up),
