@@ -67,8 +67,8 @@ namespace EmpireAtWar.Views.Cheats
 
         private bool _isExpanded;
         private bool _showRanges;
-        // Avoidance is off by default (plan Ship_Avoidance_NOrca, L0); the toggle turns it on for A/B runs.
-        private bool _shipAvoidance;
+        // Speed planning is on by default (ShipAvoidanceCoordinator.IsEnabled); the toggle turns it off for A/B runs.
+        private bool _shipAvoidance = true;
         private bool _avoidanceDebug;
         private bool _superWeaponCooldownDisabled;
         private bool _networkStatusAvailable;

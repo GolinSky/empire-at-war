@@ -57,8 +57,8 @@ namespace EmpireAtWar.Battle.Navigation
             _planner = new ShipSpeedPlanner(_table);
         }
 
-        // Off by default until the speed planning is proven in battle (plan Ship_Speed_Planning_SIPP, P6).
-        public bool IsEnabled { get; set; }
+        // On by default (user, 2026-12-11 after battle 22:15); the cheat can turn it off for A/B battles.
+        public bool IsEnabled { get; set; } = true;
         /// <summary>Debug cheat: when set, every tick draws every registered ship's hull box (live pose).</summary>
         public IShipAvoidanceDebugView DebugView { get; set; }
         /// <summary>Running counts: plans made, and searches without a safe timing (the ship flew on; the log file keeps
