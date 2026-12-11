@@ -510,7 +510,22 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
   - Pressure also switches off `canAssault`, `mustSpend` and the armada answers.
   - `EnemyDefenseOrders` already sorties at `PRESS_ADVANTAGE` 1.5 (attack the attackers where they stand); with a 3–6× rating the station still bled for 13 min → the besiegers were not caught (cause not in this log).
 
-#### Proposed (not approved)
+#### Run O — J1, J2 (2026-12-11, user: "implement both")
+- J1 `7654f2e0f`:
+  - Fact `EnemyStationPressureTracker.DefenseHolds` (`NoteDefense(now)`, called by `EnemyFleetSituationAssessor.AssessStation`): pressure on, not critical, `DefenseAdvantage` ≥ `DEFENSE_HOLDS_ADVANTAGE` 2 for `DEFENSE_HOLDS_SECONDS` 60 without a dip. Ends on critical, advantage < `DEFENSE_BREAKS_ADVANTAGE` 1.5, or pressure off; re-arms after another 60 s.
+  - `EnemyDefendBaseState.DetachmentShips(homeShips, adv)` = max(ceil(home × 2 / adv), ceil(home × 0.34)), capped at the home fleet, min 1. Advantage 6 → 12 ships keep 5; 3 → two thirds; 2 → all.
+  - `EnemyShipTaskGroupPlanner.UpdateHomeGuard`: a home guard group (plain `EnemyShipTaskGroup`, `builder.IsHomeGuard`) takes the reserve ships nearest the station, never the flagship. It only grows while the defense holds; it dissolves into the reserve when the defense stops holding, on turtle / last stand, or when the detachment would be every ship. `EnemyAllocationPool.Collect` never pools guard ships.
+  - Snapshot `StrikesBack` (main force, `DefenseHolds`, guard > 0) → `DefendBase.UnderAttack` scores 0 and has no entry bypass → the main force follows the normal rules (hunt, zones, raid). Snapshot `IsHomeGuard` → the guard defends with every ship through `ExecuteDefense` (sortie included).
+  - Still blocked by pressure: base assault, must-spend, armada / human-push / zone-strike answers.
+  - Telemetry: gate text `defenseHolds=`, `homeGuard=`, `released=` (player builds too); `stateSwitch` gains `strikesBack=` and "The station holds: the rest of the fleet strikes back." (Editor / dev only).
+  - The 2026-12-07 rule "a station with money keeps every ship at home" now applies only while the defense does not hold.
+- J2 `ba89b5983`: `stationPressure` row (also in compact / player logs): `on;ships;squadrons;structures;nearest;farthest;defenseTarget;cause;threat;defenseAdvantage;timeToLoss;critical;defenseHolds;homeGuard;released`. Written on pressure on, off, and at most every 30 s (`TryTakePressureRow`); counts come from `EnemyBaseThreatBuilder.Build`.
+- Verification: recompile 0 errors; `EnemyAi` 1,306/1,306 (21 new). No existing expectation changed. No battle run.
+- Why player-build logs are reduced: `AiTelemetryLog.IsCompact` is true outside `UNITY_EDITOR || DEVELOPMENT_BUILD` (only `_compactKinds`, samples every 15 s, context block skipped); `BattleMapTelemetry` and `ShipOrderTelemetry` are compiled only for Editor / development builds.
+- Bomber siege (read): nothing targets a carrier that stands off. `EnemyBaseThreatBuilder` marks only hostiles whose weapons reach the station; against strikecraft only escorts intercept (`EnemyDefenseOrders.Interceptable`); `EnemyLocalThreatPicker` skips squadrons. With J1 the released main force hunts the closest known hostile ship, which can be that carrier.
+- Open edges: pressure from damage alone with no known attacker → `DefenseAdvantage` is the maximum → the defense "holds" and two thirds leave with nothing to hunt; a lone flagship can be the only released ship; guard dissolves when the advantage falls back to 2.
+
+#### Proposed (implemented above)
 - J1 Strike back while the station holds: station pressure that is not critical, with `defenseAdvantage` ≥ 2 for 60 s → `DefendBase` keeps only the detachment the threat needs (min 0.34 of the fleet); the released ships follow the normal offensive rules (hunt the siege fleet and its supports, retake a zone, raid income). Pressure stops blocking those rules for them.
 - J2 Player-build telemetry: one `stationPressure` row per change with the attacker kinds, count and distance, so the next log shows what besieged the station.
 - Not proposed: retaking a center held by 30 defenders and 11 platforms head-on.
@@ -547,6 +562,7 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 - [ ] User: battle check of Run N (rich AI in the end game attacks the base; an unscouted base is not rushed).
 - [ ] User: G6, field cap: winners end with 4–7 ships, 21–25 held capitals and 500k+ credits.
 - [x] User battle 4 read (`20261211_095512`, 1v1, AI waits in `DefendBase`).
-- [ ] User: approve J1 (strike back while the station holds) and J2 (pressure-source telemetry).
+- [x] J1, J2 (Run O): `7654f2e0f`, `ba89b5983`.
+- [ ] User: new player build, then a 1v1 check: AI under a slow siege sends part of its fleet out; `stationPressure` rows show what besieges the station.
 - [ ] User: G6, is a 3–4 ship super-heavy fleet at the field cap wanted?
 - [x] `Imperator` CapitalCarrier grade: Quality (user: with Venator II and Secutor).
