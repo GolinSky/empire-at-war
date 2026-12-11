@@ -30,6 +30,7 @@ namespace EmpireAtWar.Battle.Navigation
         private readonly List<ShipAvoidanceDebugShip> _debugShips = new List<ShipAvoidanceDebugShip>();
         private readonly ShipReservationTable _table = new ShipReservationTable();
         private readonly ShipRerouteWatch _reroutes = new ShipRerouteWatch();
+        private readonly ShipPlanningGrid _grid = new ShipPlanningGrid();
         private readonly ShipSpeedPlanner _planner;
         private float _nextPlan;
         private float _planTime;
@@ -117,6 +118,15 @@ namespace EmpireAtWar.Battle.Navigation
                     entry.State.RouteSpeed);
                 entry.IsAged = entry.HeldLastTick && _planTime - entry.HoldSince >= entry.Window;
             }
+            // O2: every placed ship's reach this tick (window distance for planning ships, the hull for standing ones).
+            _grid.Clear();
+            foreach (Entry entry in _entries.Values)
+            {
+                if (!entry.IsPlaced) continue;
+                float reach = entry.Box.BoundingRadius;
+                if (entry.Plans) reach += entry.State.RouteSpeed * entry.Window;
+                entry.GridIndex = _grid.Add(entry.Box.Center, reach, entry.Span);
+            }
             _order.Sort(ComparePriority);
             int holds = 0;
             int traffic = 0;
@@ -127,13 +137,17 @@ namespace EmpireAtWar.Battle.Navigation
                     state.RouteSpeed, state.Acceleration, entry.HalfLength, entry.HalfWidth, entry.Span,
                     entry.Window, entry.IsAged, state.RouteSpeed * SNAPSHOT_INTERVAL, entry.Avoidance.OrderGroup);
                 int revision = state.Revision;
+                // O2: no other hull can come within reach in its window: it flies free, no search.
+                bool isAlone = !_grid.HasNeighbour(entry.GridIndex);
                 // O1: held last tick on this route, same ships around, same aging: the search finds no timing again.
-                int nearby = _table.NearbyKey(entry.Id, entry.Avoidance.OrderGroup, entry.Box.Center,
+                int nearby = isAlone ? 0 : _table.NearbyKey(entry.Id, entry.Avoidance.OrderGroup, entry.Box.Center,
                     NEARBY_WINDOWS * state.RouteSpeed * entry.Window + entry.Box.BoundingRadius, entry.Span);
-                bool repeatsFailure = entry.HeldLastTick && entry.FailedRevision == revision &&
+                bool repeatsFailure = !isAlone && entry.HeldLastTick && entry.FailedRevision == revision &&
                     entry.FailedNearby == nearby && entry.FailedAged == entry.IsAged;
-                ShipSpeedProfile profile = repeatsFailure ? null : _planner.Plan(request);
-                bool sawTraffic = repeatsFailure || _planner.LastSawTraffic;
+                ShipSpeedProfile profile = isAlone ? Free(state, entry.Window)
+                    : repeatsFailure ? null
+                    : _planner.Plan(request);
+                bool sawTraffic = !isAlone && (repeatsFailure || _planner.LastSawTraffic);
                 if (profile == null)
                 {
                     // Rule 6: no safe plan: brake to a stop on the route; others plan around that.
@@ -253,6 +267,19 @@ namespace EmpireAtWar.Battle.Navigation
             Mathf.Max(QUARTER_TURN_DEGREES / Mathf.Max(rotationSpeed, Mathf.Epsilon),
                 routeSpeed / Mathf.Max(acceleration, Mathf.Epsilon));
 
+        // O2: nothing in reach: from its speed straight to route speed, then on at it (reserved for others, never flown:
+        // a free ship gets no plan).
+        private static ShipSpeedProfile Free(in ShipAvoidanceState state, float window)
+        {
+            var profile = new ShipSpeedProfile(state.Route, state.RouteDistance, state.Speed);
+            float change = state.RouteSpeed - state.Speed;
+            float acceleration = Mathf.Max(state.Acceleration, Mathf.Epsilon);
+            float ramp = Mathf.Abs(change) / acceleration;
+            if (ramp > 0f) profile.Add(ramp, Mathf.Sign(change) * acceleration);
+            profile.Add(Mathf.Max(window - ramp, SNAPSHOT_INTERVAL), 0f);
+            return profile;
+        }
+
         private static ShipSpeedProfile Hold(in ShipAvoidanceState state)
         {
             var profile = new ShipSpeedProfile(state.Route, state.RouteDistance, state.Speed) { IsHold = true };
@@ -338,6 +365,8 @@ namespace EmpireAtWar.Battle.Navigation
             public string HoldNote = "";
             public bool IsAged;
             public float Window;
+            // O2: its reach in the planning grid this tick.
+            public int GridIndex;
             // O1: the route revision, nearby key and aging of its last failed search.
             public int FailedRevision = -1;
             public int FailedNearby;
