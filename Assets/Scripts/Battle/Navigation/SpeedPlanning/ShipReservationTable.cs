@@ -28,11 +28,14 @@ namespace EmpireAtWar.Battle.Navigation
 
         public void Clear() => _reservations.Clear();
 
-        /// <summary>Ship <paramref name="owner"/> flying <paramref name="profile"/>.</summary>
+        /// <summary>
+        /// Ship <paramref name="owner"/> flying <paramref name="profile"/>, planned <paramref name="age"/> seconds ago
+        /// (O3: a ship not due this tick keeps its last plan).
+        /// </summary>
         public void ReserveMoving(int owner, ShipSpeedProfile profile, float halfLength, float halfWidth,
-            ShipHullSpan span, int order = 0) =>
-            _reservations.Add(new Reservation(owner, profile, profile.HullAt(0f, halfLength, halfWidth), halfLength,
-                halfWidth, span, false, order));
+            ShipHullSpan span, int order = 0, float age = 0f) =>
+            _reservations.Add(new Reservation(owner, profile, profile.HullAt(age, halfLength, halfWidth), halfLength,
+                halfWidth, span, false, order, age));
 
         /// <summary>
         /// O1: a key of the reservations on the own layer within <paramref name="radius"/> of <paramref name="at"/> (who,
@@ -173,7 +176,7 @@ namespace EmpireAtWar.Battle.Navigation
             forGood = false;
             for (int tick = 0; tick <= horizonTicks; tick += SAMPLE_TICKS)
             {
-                float time = tick * tickSeconds;
+                float time = tick * tickSeconds + reservation.Age;
                 reservation.Profile.Evaluate(time, out _, out float speed);
                 float sweep = 0.5f * SAMPLE_TICKS * tickSeconds * speed;
                 ShipHullBox hull = reservation.Profile.HullAt(time, reservation.HalfLength + sweep, reservation.HalfWidth);
@@ -228,10 +231,13 @@ namespace EmpireAtWar.Battle.Navigation
             public readonly ShipHullSpan Span;
             public readonly bool IsHeld;
             public readonly int Order;
+            // Seconds since the profile was planned: profile time = table time + Age.
+            public readonly float Age;
 
             public Reservation(int owner, ShipSpeedProfile profile, ShipHullBox box, float halfLength, float halfWidth,
-                ShipHullSpan span, bool isHeld, int order)
+                ShipHullSpan span, bool isHeld, int order, float age = 0f)
             {
+                Age = age;
                 Order = order;
                 IsHeld = isHeld;
                 Owner = owner;

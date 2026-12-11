@@ -131,6 +131,21 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(NearbyKey(), Is.Not.EqualTo(key), "Another ship.");
         }
 
+        // O3: a plan kept from an earlier tick is reserved where it puts the ship now, not where it started.
+        [Test]
+        public void AgedReservation_StandsWhereItsPlanPutsTheShipNow()
+        {
+            int empty = NearbyKey();
+            ShipSpeedProfile closing = Cruise(new Vector3(0f, 0f, 5000f), Vector3.zero, 1000f);
+
+            _table.ReserveMoving(OTHER, closing, HALF_LENGTH, HALF_WIDTH, _layer);
+            Assert.That(NearbyKey(), Is.EqualTo(empty), "Planned now: still 5000 away.");
+
+            _table.Clear();
+            _table.ReserveMoving(OTHER, closing, HALF_LENGTH, HALF_WIDTH, _layer, age: 4.8f);
+            Assert.That(NearbyKey(), Is.Not.EqualTo(empty), "Planned 4.8 s ago: 200 away now.");
+        }
+
         private int NearbyKey() => _table.NearbyKey(OWN, 0, Vector2.zero, 1000f, _layer);
 
         private static ShipSpeedRequest Request(ShipRoute route) =>

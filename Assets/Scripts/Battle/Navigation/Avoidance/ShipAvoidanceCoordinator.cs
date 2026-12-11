@@ -24,6 +24,8 @@ namespace EmpireAtWar.Battle.Navigation
         // O1: ships within this many own window distances count as "around" a held ship (an oncoming ship of equal speed
         // closes the gap twice as fast).
         private const float NEARBY_WINDOWS = 2f;
+        // O3: a ship searches on one planning tick in this many (every 0.6 s), at once on a new route or a stop near it.
+        private const int STAGGER_SLICES = 3;
         private static readonly ProfilerMarker _planMarker = new ProfilerMarker("Battle.Avoidance.Plan");
         private readonly Dictionary<int, Entry> _entries = new Dictionary<int, Entry>();
         private readonly List<Entry> _order = new List<Entry>();
@@ -31,6 +33,8 @@ namespace EmpireAtWar.Battle.Navigation
         private readonly ShipReservationTable _table = new ShipReservationTable();
         private readonly ShipRerouteWatch _reroutes = new ShipRerouteWatch();
         private readonly ShipPlanningGrid _grid = new ShipPlanningGrid();
+        private readonly List<Entry> _stops = new List<Entry>();
+        private int _tick;
         private readonly ShipSpeedPlanner _planner;
         private float _nextPlan;
         private float _planTime;
@@ -51,6 +55,8 @@ namespace EmpireAtWar.Battle.Navigation
         public int Reroutes { get; private set; }
         /// <summary>Running count of failed searches not repeated (O1).</summary>
         public int Repeats { get; private set; }
+        /// <summary>Running count of plans kept on a tick the ship was not due (O3).</summary>
+        public int Kept { get; private set; }
 
         public void Register(int id, IShipNavigationAgent agent) => _entries.Add(id, new Entry(id, agent));
 
@@ -91,14 +97,18 @@ namespace EmpireAtWar.Battle.Navigation
         {
             long start = Stopwatch.GetTimestamp();
             _order.Clear();
+            _stops.Clear();
             _table.Clear();
             _reroutes.Begin();
+            _tick++;
             foreach (Entry entry in _entries.Values)
             {
                 Read(entry);
                 if (!entry.IsPlaced) continue;
                 WatchRoutes(entry);
                 if (entry.Plans) _order.Add(entry);
+                // O3: stopped since last tick: ships around it plan again now.
+                else if (entry.WasPlanning) _stops.Add(entry);
                 // Not planning, or held last tick (stopped where it is): every ship, larger ones too, plans around it.
                 // Larger ships planned first and drove into a smaller one that held for them (head-on).
                 if (!entry.Plans) _table.ReserveStanding(entry.Id, entry.Box, entry.Span);
@@ -132,69 +142,111 @@ namespace EmpireAtWar.Battle.Navigation
             int traffic = 0;
             foreach (Entry entry in _order)
             {
-                ShipAvoidanceState state = entry.State;
-                var request = new ShipSpeedRequest(entry.Id, entry.Box, state.Route, state.RouteDistance, state.Speed,
-                    state.RouteSpeed, state.Acceleration, entry.HalfLength, entry.HalfWidth, entry.Span,
-                    entry.Window, entry.IsAged, state.RouteSpeed * SNAPSHOT_INTERVAL, entry.Avoidance.OrderGroup);
-                int revision = state.Revision;
                 // O2: no other hull can come within reach in its window: it flies free, no search.
                 bool isAlone = !_grid.HasNeighbour(entry.GridIndex);
-                // O1: held last tick on this route, same ships around, same aging: the search finds no timing again.
-                int nearby = isAlone ? 0 : _table.NearbyKey(entry.Id, entry.Avoidance.OrderGroup, entry.Box.Center,
-                    NEARBY_WINDOWS * state.RouteSpeed * entry.Window + entry.Box.BoundingRadius, entry.Span);
-                bool repeatsFailure = !isAlone && entry.HeldLastTick && entry.FailedRevision == revision &&
-                    entry.FailedNearby == nearby && entry.FailedAged == entry.IsAged;
-                ShipSpeedProfile profile = isAlone ? Free(state, entry.Window)
-                    : repeatsFailure ? null
-                    : _planner.Plan(request);
-                bool sawTraffic = !isAlone && (repeatsFailure || _planner.LastSawTraffic);
-                if (profile == null)
+                // O3: a ship not due this tick keeps its last plan, reserved where that plan puts it now.
+                if (!isAlone && !IsDue(entry))
                 {
-                    // Rule 6: no safe plan: brake to a stop on the route; others plan around that.
-                    if (!repeatsFailure)
-                    {
-                        entry.HoldNote = DescribeFailure();
-                        entry.FailedRevision = revision;
-                        entry.FailedNearby = nearby;
-                        entry.FailedAged = entry.IsAged;
-                    }
-                    else
-                    {
-                        Repeats++;
-                    }
-                    profile = Hold(state);
-                    entry.DebugState = ShipAvoidanceDebugState.Holding;
-                    holds++;
-                    RecordHold(entry);
+                    KeepPlan(entry);
+                    continue;
                 }
-                else
-                {
-                    entry.DebugState = sawTraffic ? ShipAvoidanceDebugState.Delayed : ShipAvoidanceDebugState.Free;
-                    if (sawTraffic) traffic++;
-                }
-                // T6: a hull parked, or a slot landed, on its route since it was built: rebuild it once.
-                if (_reroutes.ShouldReroute(entry.Id, entry.Avoidance.OrderGroup, revision, state.Route,
-                        state.RouteDistance, entry.HalfLength, entry.HalfWidth))
-                {
-                    entry.Avoidance.Reroute(revision);
-                    entry.DebugState = ShipAvoidanceDebugState.Rerouted;
-                    Reroutes++;
-                }
-                if (profile.IsHold && !entry.HeldLastTick) entry.HoldSince = _planTime;
-                entry.HeldLastTick = profile.IsHold;
-                _table.ReserveMoving(entry.Id, profile, entry.HalfLength, entry.HalfWidth, entry.Span,
-                    entry.Avoidance.OrderGroup);
-                entry.Profile = profile;
-                entry.PlannedAt = _planTime;
-                // R3: nothing in its window: it flies its route freely (the plan still reserves its way for the
-                // others). Quantized plans made free ships change speed for no reason.
-                bool isFree = entry.DebugState == ShipAvoidanceDebugState.Free;
-                entry.Avoidance.SetSpeedPlan(revision, isFree ? null : profile);
-                Plans++;
+                PlanShip(entry, isAlone, ref holds, ref traffic);
             }
             Holds += holds;
             Record(_order.Count, _entries.Count - _order.Count, traffic, holds,
                 (Stopwatch.GetTimestamp() - start) * 1000f / Stopwatch.Frequency);
+        }
+
+        // O3: due on its slice of ticks, at once on a new route, without a kept plan, or when a ship near it stopped.
+        private bool IsDue(Entry entry)
+        {
+            if (entry.Profile == null || entry.PlannedRevision != entry.State.Revision ||
+                (entry.Id + _tick) % STAGGER_SLICES == 0)
+                return true;
+            float reach = entry.Box.BoundingRadius + entry.State.RouteSpeed * entry.Window;
+            foreach (Entry stop in _stops)
+            {
+                if (!entry.Span.Overlaps(stop.Span)) continue;
+                float touch = reach + stop.Box.BoundingRadius;
+                if ((stop.Box.Center - entry.Box.Center).sqrMagnitude <= touch * touch) return true;
+            }
+            return false;
+        }
+
+        private void KeepPlan(Entry entry)
+        {
+            _table.ReserveMoving(entry.Id, entry.Profile, entry.HalfLength, entry.HalfWidth, entry.Span,
+                entry.Avoidance.OrderGroup, _planTime - entry.PlannedAt);
+            entry.DebugState = entry.LastDebugState;
+            CheckReroute(entry);
+            Kept++;
+        }
+
+        // T6: a hull parked, or a slot landed, on its route since it was built: rebuild it once.
+        private void CheckReroute(Entry entry)
+        {
+            ShipAvoidanceState state = entry.State;
+            if (!_reroutes.ShouldReroute(entry.Id, entry.Avoidance.OrderGroup, state.Revision, state.Route,
+                    state.RouteDistance, entry.HalfLength, entry.HalfWidth))
+                return;
+            entry.Avoidance.Reroute(state.Revision);
+            entry.DebugState = ShipAvoidanceDebugState.Rerouted;
+            Reroutes++;
+        }
+
+        private void PlanShip(Entry entry, bool isAlone, ref int holds, ref int traffic)
+        {
+            ShipAvoidanceState state = entry.State;
+            var request = new ShipSpeedRequest(entry.Id, entry.Box, state.Route, state.RouteDistance, state.Speed,
+                state.RouteSpeed, state.Acceleration, entry.HalfLength, entry.HalfWidth, entry.Span,
+                entry.Window, entry.IsAged, state.RouteSpeed * SNAPSHOT_INTERVAL, entry.Avoidance.OrderGroup);
+            int revision = state.Revision;
+            // O1: held last tick on this route, same ships around, same aging: the search finds no timing again.
+            int nearby = isAlone ? 0 : _table.NearbyKey(entry.Id, entry.Avoidance.OrderGroup, entry.Box.Center,
+                NEARBY_WINDOWS * state.RouteSpeed * entry.Window + entry.Box.BoundingRadius, entry.Span);
+            bool repeatsFailure = !isAlone && entry.HeldLastTick && entry.FailedRevision == revision &&
+                entry.FailedNearby == nearby && entry.FailedAged == entry.IsAged;
+            ShipSpeedProfile profile = isAlone ? Free(state, entry.Window)
+                : repeatsFailure ? null
+                : _planner.Plan(request);
+            bool sawTraffic = !isAlone && (repeatsFailure || _planner.LastSawTraffic);
+            if (profile == null)
+            {
+                // Rule 6: no safe plan: brake to a stop on the route; others plan around that.
+                if (!repeatsFailure)
+                {
+                    entry.HoldNote = DescribeFailure();
+                    entry.FailedRevision = revision;
+                    entry.FailedNearby = nearby;
+                    entry.FailedAged = entry.IsAged;
+                }
+                else
+                {
+                    Repeats++;
+                }
+                profile = Hold(state);
+                entry.DebugState = ShipAvoidanceDebugState.Holding;
+                holds++;
+                RecordHold(entry);
+            }
+            else
+            {
+                entry.DebugState = sawTraffic ? ShipAvoidanceDebugState.Delayed : ShipAvoidanceDebugState.Free;
+                if (sawTraffic) traffic++;
+            }
+            if (profile.IsHold && !entry.HeldLastTick) entry.HoldSince = _planTime;
+            entry.HeldLastTick = profile.IsHold;
+            _table.ReserveMoving(entry.Id, profile, entry.HalfLength, entry.HalfWidth, entry.Span,
+                entry.Avoidance.OrderGroup);
+            entry.Profile = profile;
+            entry.PlannedAt = _planTime;
+            entry.PlannedRevision = revision;
+            // R3: nothing in its window: it flies its route freely (the plan still reserves its way for the
+            // others). Quantized plans made free ships change speed for no reason.
+            bool isFree = entry.DebugState == ShipAvoidanceDebugState.Free;
+            CheckReroute(entry);
+            entry.Avoidance.SetSpeedPlan(revision, isFree ? null : profile);
+            Plans++;
         }
 
         // T6: what a route can newly meet: a hull without a route stands where it is; a ship with one parks at its end.
@@ -234,8 +286,9 @@ namespace EmpireAtWar.Battle.Navigation
             Vector3 position = agent.NavigationPosition;
             entry.Span = agent.NavigationHullSpan;
             entry.IsPlaced = true;
+            entry.WasPlanning = entry.Plans;
             entry.Plans = false;
-            entry.Profile = null;
+            entry.LastDebugState = entry.DebugState;
             entry.DebugState = ShipAvoidanceDebugState.Standing;
             var forward = Vector2.up;
             if (entry.Avoidance == null)
@@ -250,6 +303,7 @@ namespace EmpireAtWar.Battle.Navigation
                 if (!entry.Avoidance.TryGetAvoidanceState(out ShipAvoidanceState state))
                 {
                     entry.IsPlaced = false;
+                    entry.Profile = null;
                     return;
                 }
                 entry.State = state;
@@ -258,6 +312,8 @@ namespace EmpireAtWar.Battle.Navigation
                 // Not planning now (toggle off, paused, pivoting, braking): drop a plan it may still fly.
                 if (!entry.Plans) entry.Avoidance.SetSpeedPlan(state.Revision, null);
             }
+            // A plan is kept only while the ship plans (O3 reuses it on ticks it is not due; T4 reads it).
+            if (!entry.Plans) entry.Profile = null;
             entry.Box = new ShipHullBox(new Vector2(position.x, position.z), forward, entry.HalfLength, entry.HalfWidth);
         }
 
@@ -367,6 +423,10 @@ namespace EmpireAtWar.Battle.Navigation
             public float Window;
             // O2: its reach in the planning grid this tick.
             public int GridIndex;
+            // O3: planning last tick; the route revision its kept plan was made for; last tick's debug state.
+            public bool WasPlanning;
+            public int PlannedRevision = -1;
+            public ShipAvoidanceDebugState LastDebugState;
             // O1: the route revision, nearby key and aging of its last failed search.
             public int FailedRevision = -1;
             public int FailedNearby;
