@@ -17,7 +17,7 @@ namespace EmpireAtWar.Editor.Versioning
     public sealed class BuildInfoWriter : IPreprocessBuildWithReport, IPostprocessBuildWithReport
     {
         private const string BUILD_NUMBER_VARIABLE = "BUILD_NUMBER";
-        // Commits since bundleVersion last changed; set by Jenkins (Invoke-BuildPhase.ps1). Empty → local build keeps the configured version.
+        // Last released patch of this MAJOR.MINOR + 1; set by Jenkins (Invoke-BuildPhase.ps1). Empty → local build keeps the configured version.
         private const string VERSION_PATCH_VARIABLE = "EAW_VERSION_PATCH";
         private const string COMMIT_VARIABLE = "EAW_BUILD_COMMIT";
         private const string LOCAL_BUILD = "local";

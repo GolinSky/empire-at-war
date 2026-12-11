@@ -87,7 +87,7 @@
 
 ## Versioning
 
-- Set the major, minor, and optional prerelease suffix in Unity’s `PlayerSettings.bundleVersion`. Before building the player, Jenkins replaces the patch in its isolated checkout with the number of commits since `bundleVersion` last changed (`EAW_VERSION_PATCH`), so the patch restarts at 0 after every version bump: 5 commits after setting `0.3.0` → `0.3.5`. The Jenkins build number is not part of the version; it is `build` in `build-info.json` and shows in the main menu as `v0.3.5 | Build 112 | <commit>`. Local builds use the configured version.
+- Set the major, minor, and optional prerelease suffix in Unity’s `PlayerSettings.bundleVersion`. Before building the player, Jenkins replaces the patch in its isolated checkout with the highest released patch of that MAJOR.MINOR + 1 (`EAW_VERSION_PATCH`, read from `origin` tags `vM.m.P`, drafts included). The first build after a bump is `.0`; each published release moves the next build up by one: `0.4.0` → `0.4.1` → `0.4.2`. Unpublished builds reuse the next number. The Jenkins build number is not part of the version; it is `build` in `build-info.json` and shows in the main menu as `v0.3.5 | Build 112 | <commit>`. Local builds use the configured version.
 - `Assets/Scripts/Editor/Versioning/BuildInfoWriter.cs` writes `EmpireAtWar_Data/StreamingAssets/build-info.json` into the player after every build: `version`, `build` (`BUILD_NUMBER`, else `local`), `commit` (`EAW_BUILD_COMMIT`, else `git rev-parse HEAD`), `builtAtUtc`.
 - The build phase sets `EAW_BUILD_COMMIT`, rejects a player whose stamp does not match the commit/build number, and archives `artifacts/build-info.json`.
 - The main menu shows `v<version> | Build <n> | <short sha>` (Editor: `Build Editor | dev`).

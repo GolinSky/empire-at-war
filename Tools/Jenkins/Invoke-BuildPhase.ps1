@@ -30,12 +30,13 @@ try {
         @{Commit=$sha;Build=$env:BUILD_NUMBER;State='BuildStarted'} | ConvertTo-Json | Set-Content -LiteralPath "$env:WORKSPACE\archive-pending.json"
         # BuildInfoWriter stamps this and BUILD_NUMBER into the player's build-info.json.
         $env:EAW_BUILD_COMMIT = $sha
-        # Patch = commits since bundleVersion last changed, so it restarts at 0 after a version bump (SemVer).
-        $bump = (& git -C $ci log -1 --format=%H -G '^  bundleVersion:' -- ProjectSettings/ProjectSettings.asset)
-        if ($LASTEXITCODE -ne 0 -or $bump -notmatch '^[0-9a-f]{40}$') { throw 'Cannot find the commit that set bundleVersion.' }
-        $patch = (& git -C $ci rev-list --count "$bump..$sha")
-        if ($LASTEXITCODE -ne 0 -or $patch -notmatch '^[0-9]+$') { throw 'Cannot count commits since the bundleVersion change.' }
-        $env:EAW_VERSION_PATCH = $patch
+        # Patch = highest released patch of this MAJOR.MINOR (GitHub tags vM.m.P, drafts included) + 1; no release yet → 0.
+        $minor = (Select-String -LiteralPath "$ci\ProjectSettings\ProjectSettings.asset" -Pattern '^  bundleVersion: ([0-9]+\.[0-9]+)\.').Matches[0].Groups[1].Value
+        $tags = @(& git -C $ci ls-remote --tags origin "refs/tags/v$minor.*")
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot read release tags from origin.' }
+        $released = @($tags | ForEach-Object { if ($_ -match "refs/tags/v$([regex]::Escape($minor))\.([0-9]+)$") { [int]$Matches[1] } })
+        $patch = if ($released.Count) { ($released | Measure-Object -Maximum).Maximum + 1 } else { 0 }
+        $env:EAW_VERSION_PATCH = "$patch"
         & unity build $ci --target StandaloneWindows64 --editor-path $editor --output-path "$player\EmpireAtWar.exe" --log-file "$artifacts\Unity.log" --provenance-path "$artifacts\build-provenance.json" --args '-job-worker-count 4' --timeout $policy.BuildTimeoutSeconds --non-interactive
         if ($LASTEXITCODE -ne 0) { throw "Unity build failed: exit $LASTEXITCODE" }
         foreach ($required in @('EmpireAtWar.exe','UnityPlayer.dll','GameAssembly.dll','EmpireAtWar_Data\globalgamemanagers','EmpireAtWar_Data\il2cpp_data\Metadata\global-metadata.dat','EmpireAtWar_Data\StreamingAssets\aa\settings.json','EmpireAtWar_Data\StreamingAssets\build-info.json')) {
