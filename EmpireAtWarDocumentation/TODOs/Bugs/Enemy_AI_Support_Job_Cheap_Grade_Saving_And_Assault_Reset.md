@@ -495,6 +495,26 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 - Not solved: the battle still ran 46 min without ending; winners ended with 512k–537k credits and 21–25 held capitals at 4–7 ships on the field (G6, field cap).
 - Field capacity and price per ship (from `production-wait` rows): Executor 50 / 70,000; Viscount 50 / 80,500; Mandator 35 / 40,000; Xyston 25 / 20,000; Allegiance 20 / 15,000; Invincible 18 / 14,000; ISD I 10 / 7,000; Victory II 5 / 5,200. Field cap 120, purchase capacity 480.
 
+### User battle 4 — `20261211_095512` (2026-12-11, player build, read only, no code)
+- 1v1, human Republic (`Player0`) vs AI Separatist (`Player1`), Small map, `DestroyEnemyFleet`. Log 21–2,301 s (log time = battle time − 185 s); build has Run N (`fleetAtBase=` in the gate text).
+- Player build log is reduced: no `_map.csv`, no `_ai_orders.csv`, samples every ~16 s, reason text ends at `withdraw=` (no pressure source, no order destination) → attacker kinds and positions are not in the log.
+- User: after the human took the center, the AI only waited at its station. Wanted: wait a while, kill the attack fleet, then retake the center, flank, take other zones, assault the base, hit the fleet from behind.
+- Zones: AI took the center at 315 s, human retook it at 456 s and kept it. Center then held by 21–30 human defenders and 10–11 platforms (`zoneAlloc`). Income: human 627–697, AI 459–529.
+- AI main force time share: `DefendBase` 51 %, `Hold` 32 %, `RetreatValue` 7 %, `EngageLocal` 1 %, `RaidStructures` 1 %. No `HuntFleet`, `CaptureZone`, `AssaultBase`.
+- `DefendBase` "Known attackers threaten the station" 311–580 s and 709–1,621 s (73 rows, ~20 min), `withdraw=stationPressure` in all, committed = every ship in 61/73 rows, `idleShips=0`.
+  - After 700 s (57 rows): `localRaw` median 3.2 (≥ 2 in 43), `defenseAdvantage` median 6.24 (≥ 2 in all 57), `critical` in 8, fleet rating median 1.35.
+  - Station (entity 2): shields gone by ~1,100 s, hull 1,573k (831 s) → 598k (1,551 s), destroyed ~1,625 s. Second station (entity 153) 2,592k → gone by ~2,050 s. AI ended with 0 ships and 116k credits (no station left to build at).
+- Cause in code:
+  - `EnemyStationPressureTracker`: any visible threat or sustained damage sets `HasPressure`; it clears after 30 s quiet.
+  - `EnemyDefendBaseState.UnderAttack` scores 0.9 whenever `HasStationPressure` → beats every offensive rule. Detachment share = max(0.34, `BaseThreatRatio` × 1.5); `baseThreat` median 1.37 → the whole fleet.
+  - Pressure also switches off `canAssault`, `mustSpend` and the armada answers.
+  - `EnemyDefenseOrders` already sorties at `PRESS_ADVANTAGE` 1.5 (attack the attackers where they stand); with a 3–6× rating the station still bled for 13 min → the besiegers were not caught (cause not in this log).
+
+#### Proposed (not approved)
+- J1 Strike back while the station holds: station pressure that is not critical, with `defenseAdvantage` ≥ 2 for 60 s → `DefendBase` keeps only the detachment the threat needs (min 0.34 of the fleet); the released ships follow the normal offensive rules (hunt the siege fleet and its supports, retake a zone, raid income). Pressure stops blocking those rules for them.
+- J2 Player-build telemetry: one `stationPressure` row per change with the attacker kinds, count and distance, so the next log shows what besieged the station.
+- Not proposed: retaking a center held by 30 defenders and 11 platforms head-on.
+
 - Still failing gates (older items): engage-then-lose pulled back 2/3, 2/4, 1/6 (battle 1), 3/5, 3/8, 5/9, 2/8 (battle 2); early strike switches 12–78 per AI; state switches 4.49 / 4.68 per AI-min for the battle 2 winners (limit 4.3; 4× battles ran high before).
 - `battle_gates.py` "home mine never" for battle 1 `Player0`: the log has `siteBuild kind=mine;started=True` at 52.9 s → tool reading, not verified.
 - Losing side: `DefendBase` 43–52 % of main-force time, top loss cause (60, 72, 73 ships).
@@ -526,5 +546,7 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
 - [x] H1–H3 (Run N): `6f173ffd7`, `fb807bb8c`, `7d54f009c`, `a8c2e1629`, `0214bd84e`; check battles `175810`, `181431`, `183115`.
 - [ ] User: battle check of Run N (rich AI in the end game attacks the base; an unscouted base is not rushed).
 - [ ] User: G6, field cap: winners end with 4–7 ships, 21–25 held capitals and 500k+ credits.
+- [x] User battle 4 read (`20261211_095512`, 1v1, AI waits in `DefendBase`).
+- [ ] User: approve J1 (strike back while the station holds) and J2 (pressure-source telemetry).
 - [ ] User: G6, is a 3–4 ship super-heavy fleet at the field cap wanted?
 - [x] `Imperator` CapitalCarrier grade: Quality (user: with Venator II and Secutor).
