@@ -150,11 +150,6 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 ShipOrderTelemetry.Record(_telemetrySource, _abilityCaster, _orders, _movement, _weapon, _radar,
                     attackEvent.StartsWith("leg:") ? "attackLeg" : "attackHold", attackEvent,
                     nameof(AttackTargetState), _attackTargetState.AttackDiagnostics);
-            string settleEvent = _movement is IShipMovementDiagnostics diagnostics ? diagnostics.TakeSettleEvent() : null;
-            if (settleEvent != null)
-                ShipOrderTelemetry.Record(_telemetrySource, _abilityCaster, _orders, _movement, _weapon, _radar,
-                    "settle", settleEvent, _stateMachine.CurrentState.GetType().Name,
-                    attacking ? _attackTargetState.AttackDiagnostics : "");
             string planEvent = (_movement as IShipMovementDiagnostics)?.TakePlanEvent();
             // Pace group of this order (one spatial cluster): lets telemetry spot a group splitting around an obstacle.
             if (planEvent != null && _pace.IsJoined)

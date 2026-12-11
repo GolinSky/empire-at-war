@@ -265,6 +265,8 @@ Binding for any move, rename or split that touches an optimized unit. Copied 202
 
 ### Combat overlap settling · 2026-11-16
 
+- **Removed 2026-12-11 (user decision):** the spacing batch, `ShipSpacingCoordinator`, `ShipSpacingJob` and `ShipMoveComponent.TrySettle` are deleted; a stopped ship never hops off an overlapping hull. The bullets below are history. `HoldPosition` / `CancelCombatHold` stay. `ShipDestinationRegistry.BeginSpatialQueries` / `EndSpatialQueries` have no production caller left.
+
 - Combat stops use `IShipMovement.HoldPosition(target)`; explicit Stop/new orders/state exits cancel the hold. Do not call Stop every combat tick or cancel an active settling leg with preserve-course pursuit.
 - `ShipNavigationService` owns one authority-only 5 Hz numeric Burst spacing batch; snapshot/index are O(N), queries visit ≤64 occupants with fair cursors. Cell width ≥2 × maximum radius makes 3×3 current-overlap queries radius-aware.
 - Consume only completed jobs; revalidate registration/revision/target/position/eligibility. Complete ownership before resize or disposal. Only stopped occupants block settling: exclude active/queued movement and nonzero current speed in snapshots and live revalidation. Nonselected/disabled stopped ships remain anchors; obstacle-exempt ships receive no correction. Hash moving state so stopped occupancy wakes failed corrections.

@@ -97,6 +97,7 @@ Main thread: gather snapshot (+ stable ids / generation)
 - Reference pattern: `Battle/Combat/WeaponTargetSelectionJob.cs` (`[BurstCompile]`, `IJobParallelFor`). `TargetSelectionBatch` (owned by `CombatAttackCoordinator`) grows `Persistent` buffers with `NativeArrayBuffer.EnsureCapacity`, schedules and completes in the same frame, applies results with an owner generation check, and disposes in `Dispose()`. Non-finite input → `Result.RequiresSerialFallback` → serial path.
 - `AttackDueJob` no longer exists.
 - Job structs by feature (2026-12-04, 29 files): `Battle/Navigation` 11 (`NavMesh/*` 9, `Routes/ShipTangentRouteJob`, `Spacing/ShipSpacingJob`), `Battle/Vision` 7 (`Fog/*` 5, `Radar/*` 2), `Battle/Combat` 5, `Battle/Entities/Squadrons` 2, `Battle/Entities/Shared/Markers/SquadronGroupingJob`, `Battle/Health/Visuals/ShieldSurfaceClipJob`, `Platform/Audio` 2 (`ShipAmbiencePositionJob`, `ShipAmbienceDistanceJob`).
+  - 2026-12-11: `Spacing/ShipSpacingJob` deleted with the overlap hop (user decision) → `Battle/Navigation` 10, 28 files.
 - Refactors keep every job, Burst path and native buffer (root `AGENTS.md` → `Hot Paths`; conditions in [[Rules/BATTLE_PERFORMANCE_GUIDELINES]] → `Refactor conditions`).
 
 ## References

@@ -21,7 +21,7 @@ using NumericsVector3 = System.Numerics.Vector3;
 namespace EmpireAtWar.Battle.Entities.Ships
 {
     public class ShipMoveComponent : MonoComponent<ShipMoveModel>, IShipMoveComponent,
-        IShipSpacingAgent, IShipAvoidanceAgent, IShipPlanRequester, IShipMovementDiagnostics, IShipRouteReplicaFacade, IShipSpeedFacade, IInitializable, ITickable, ILateDisposable
+        IShipAvoidanceAgent, IShipPlanRequester, IShipMovementDiagnostics, IShipRouteReplicaFacade, IShipSpeedFacade, IInitializable, ITickable, ILateDisposable
     {
         public const float MINIMUM_NAVIGATION_RADIUS = 1f;
         private const float HEIGHT_TOLERANCE = 0.5f;
@@ -50,20 +50,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
         // An arrival correction whose route is this many times longer than the hop is a turning loop; the
         // ship stays where it arrived instead.
         private const float ARRIVAL_CORRECTION_MAX_ROUTE_FACTOR = 2f;
-        // A settle hop whose planner moved the goal by more than this share of the hull radius is refused.
-        private const float SETTLE_GOAL_TOLERANCE_FACTOR = 0.25f;
-        // A moved settle goal is still taken when it stays this many hull radii from the asked spot, ahead of the beam
-        // and in gun reach. Refusing every moved goal left packed AI siege lines stacked hull on hull: a refused hop is
-        // never retried while nothing changes (battle 2026-12-01: 50/50 refusals had a moved goal; a pair overlapped
-        // 165 s).
-        private const float SETTLE_SUBSTITUTE_RADII = 2f;
-        // Telemetry only: why a settle hop was refused (settle:refused reason=...). reach = the hop leaves gun reach
-        // of the hold target; noRoute = the planner found no route; goalMoved = the planner moved the goal to a spot
-        // the hop may not take; loop = the route is a turning loop around the spot.
-        private const string SETTLE_REFUSED_REACH = "reach";
-        private const string SETTLE_REFUSED_NO_ROUTE = "noRoute";
-        private const string SETTLE_REFUSED_GOAL_MOVED = "goalMoved";
-        private const string SETTLE_REFUSED_LOOP = "loop";
+        // A stop spot counts as taken when another hull, or a slot another ship flies to, overlaps this hull by more
+        // than this share of its radius.
+        private const float STOP_OVERLAP_TOLERANCE = 0.1f;
 
         private IMapModelObserver _mapModel;
         private ISpawnFacing _stationFacingService;
@@ -115,26 +104,16 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private int _facingRefreshReason;
         private bool _facingQueued;
         private IEntity _combatHoldTarget;
-        private Transform _combatHoldTransform;
-        private bool _isSettling;
         // Frame of the last fresh move order (0 = none): one group order shares it (speed planning, R1).
         private int _orderStamp;
         private bool _isAnchored;
         private bool _isAnchorBraking;
-        private int _spacingRevision;
         private bool _wasMoving;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        private string _settleEvent;
         private string _planEvent;
         private string _facingEvent;
 #endif
 
-        public int SpacingRevision => _spacingRevision;
-        public bool CanSettle => _combatHoldTarget != null && !_combatHoldTarget.Status.IsDestroyed &&
-            !_isReleased && _isNavigationRegistered && !IgnoresMapObstacles &&
-            !_modifiers.IsIonDisabled && !_modifiers.IsAnchored && NavigationSpeed > 0f && !IsMoving && !_motion.IsBraking;
-        public Vector3 SpacingTargetPosition => _combatHoldTarget == null ? Vector3.zero : _combatHoldTransform.position;
-        public Vector3 SpacingForward => transform.forward;
         public Vector3 Forward => transform.forward;
 
         public string MovementDiagnostics
@@ -145,21 +124,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 if (_motion == null) return "uninitialized";
                 Vector3 destination = Model.Destination.ToUnity();
                 return string.Format(System.Globalization.CultureInfo.InvariantCulture,
-                    "{0};{1};{2};{3};{4};{5};{6:F1};{7:F1};{8:F1}", Model.Phase, _hasQueuedPlan ? 1 : 0,
-                    _isInPlanQueue ? 1 : 0, _motion.IsBraking ? 1 : 0, _isSettling ? 1 : 0,
+                    "{0};{1};{2};{3};{4};{5:F1};{6:F1};{7:F1}", Model.Phase, _hasQueuedPlan ? 1 : 0,
+                    _isInPlanQueue ? 1 : 0, _motion.IsBraking ? 1 : 0,
                     _failedDestination.HasValue ? 1 : 0, destination.x, destination.z, _motion.CurrentSpeed);
             }
-        }
-
-        public string TakeSettleEvent()
-        {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            string pending = _settleEvent;
-            _settleEvent = null;
-            return pending;
-#else
-            return null;
-#endif
         }
 
         public string TakePlanEvent()
@@ -366,8 +334,6 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public void MoveToPosition(Vector3 position, bool preserveCourse = false)
         {
             if (_modifiers.IsAnchored) return;
-            // Finish a checked settling leg even if it briefly leaves firing range.
-            if (preserveCourse && _isSettling && IsMoving) return;
             CancelCombatHold();
             // A fresh order: ships ordered in the same frame (one group order) share the stamp (speed planning, R1).
             if (!preserveCourse) _orderStamp = Time.frameCount;
@@ -383,93 +349,14 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _hasSolvedFacing = false;
             _pendingFacingTarget = null;
             _combatHoldTarget = target;
-            _combatHoldTransform = target.GetFacade<IEntityTransformFacade>().Transform;
         }
 
-        public void CancelCombatHold()
-        {
-            _spacingRevision++;
-            _combatHoldTarget = null;
-            _combatHoldTransform = null;
-            if (_isSettling)
-            {
-                _isSettling = false;
-                Stop();
-            }
-        }
+        public void CancelCombatHold() => _combatHoldTarget = null;
 
-
-        // The spot counts as taken when another hull, or a slot another ship flies to, is closer than hull spacing
-        // tolerates (ShipSpacingJob.MIN_PENETRATION_FRACTION). Read by stop telemetry only (clear=0|1): the check
-        // reads every registered hull.
+        // Read by stop telemetry only (clear=0|1): the check reads every registered hull.
         public bool CanStopHere() =>
             !_isNavigationRegistered || _shipNavigationService.CanStopAt(this, transform.position,
-                NavigationRadius * (1f - ShipSpacingJob.MIN_PENETRATION_FRACTION));
-
-        public bool TrySettle(Vector3 destination, int revision)
-        {
-            if (revision != _spacingRevision || !CanSettle) return false;
-            if (!KeepsHoldTargetInReach(destination))
-            {
-                NoteSettle(destination, destination, SETTLE_REFUSED_REACH);
-                return false;
-            }
-
-            _isSettling = true;
-            _hasArrivalCorrection = false;
-            _isArrivalCorrectionPlan = false;
-            _failedDestination = null;
-            Model.Request(destination.ToNumerics());
-            _lastPlanTime = _clock.Elapsed;
-            Plan(destination);
-            DestinationChanged?.Invoke(Model.Destination.ToUnity());
-            return IsMoving;
-        }
-
-        // Hull spacing never moves a held ship out of its guns' reach of the target. A ship already holding beyond
-        // that reach (artillery or siege standoff) may still settle, but not farther out.
-        private bool KeepsHoldTargetInReach(Vector3 destination)
-        {
-            Vector3 target = _combatHoldTransform.position;
-            // Same contact as ShipEngagement.ContactDistance: a station blocks with its hull, not its keep-out ring.
-            float contact = NavigationRadius + (_combatHoldTarget.TryGetFacade(out IStationHullFacade hull)
-                ? hull.GetHullRadius(target)
-                : _combatHoldTarget.TryGetFacade(out INavigationFootprintFacade footprint)
-                    ? footprint.NavigationRadius
-                    : 0f);
-            ShipClass targetClass = _combatHoldTarget.Status.ShipClass;
-            float goalDistance = PlanarGeometry.Distance(destination, target);
-            if (_weaponFacing.IsWithinReach(goalDistance, contact, targetClass)) return true;
-            float currentDistance = PlanarGeometry.Distance(transform.position, target);
-            return !_weaponFacing.IsWithinReach(currentDistance, contact, targetClass) && goalDistance <= currentDistance;
-        }
-
-        // The planner's free slot near the asked spot, not behind the beam (no stern at the target) and in gun reach.
-        private bool IsUsableSettleSubstitute(Vector3 requested, Vector3 substitute)
-        {
-            if (_combatHoldTransform == null ||
-                PlanarGeometry.Distance(requested, substitute) > NavigationRadius * SETTLE_SUBSTITUTE_RADII) return false;
-            Vector3 hop = PlanarGeometry.Flatten(substitute - transform.position);
-            return Vector3.Dot(PlanarGeometry.Flatten(transform.forward), hop) >= 0f &&
-                   KeepsHoldTargetInReach(substitute);
-        }
-
-        [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
-        private void NoteSettle(Vector3 requested, Vector3 planned, string refusal)
-        {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (_combatHoldTransform == null) return;
-            Vector3 hop = PlanarGeometry.Flatten(planned - transform.position);
-            Vector3 toTarget = PlanarGeometry.Flatten(_combatHoldTransform.position - transform.position);
-            float angle = hop.sqrMagnitude > Mathf.Epsilon && toTarget.sqrMagnitude > Mathf.Epsilon
-                ? Vector3.Angle(hop, toTarget)
-                : float.NaN;
-            _settleEvent = string.Format(System.Globalization.CultureInfo.InvariantCulture,
-                "settle:{0} requested=({1:F0},{2:F0}) planned=({3:F0},{4:F0}) hopToTarget={5:F0}{6}",
-                refusal == null ? "planned" : "refused", requested.x, requested.z, planned.x, planned.z, angle,
-                refusal == null ? "" : " reason=" + refusal);
-#endif
-        }
+                NavigationRadius * (1f - STOP_OVERLAP_TOLERANCE));
 
         // Telemetry only: how the route leaves the hull. goalAngle = goal bearing off the bow (+ right, - left);
         // pivot = in-place turn before the first piece; side/sweep/radius = the first arc (side "line" when none).
@@ -499,9 +386,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
             }
             _planEvent = string.Format(System.Globalization.CultureInfo.InvariantCulture,
                 "plan dest=({0:F0},{1:F0}) hop={2:F0} route={3:F0} goalAngle={4:F0} pivot={5:F0} side={6} sweep={7:F0} " +
-                "radius={8:F0} speed={9:F1} preserve={10} settling={11} start={12} detour={13}",
+                "radius={8:F0} speed={9:F1} preserve={10} start={11} detour={12}",
                 plan.Destination.x, plan.Destination.z, hop.magnitude, plan.Route.Length, goalAngle, pivot, side, sweep,
-                radius, _motion.CurrentSpeed, preserveCourse ? 1 : 0, _isSettling ? 1 : 0,
+                radius, _motion.CurrentSpeed, preserveCourse ? 1 : 0,
                 plan.Route.StartCandidates ?? "none",
                 // First path corner around an obstacle; group-split analysis compares its side across a pace group.
                 plan.Detour.HasValue
@@ -689,7 +576,6 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         public void Stop()
         {
-            _isSettling = false;
             CancelCombatHold();
             _hasQueuedPlan = false;
             _failedDestination = null;
@@ -772,12 +658,6 @@ namespace EmpireAtWar.Battle.Entities.Ships
                     $"TurnSpeed={NavigationRotationSpeed:F1}, Stationary={plan.IsStationary}");
             if (plan.IsStationary)
             {
-                if (_isSettling)
-                {
-                    NoteSettle(destination, plan.Destination, SETTLE_REFUSED_NO_ROUTE);
-                }
-
-                _isSettling = false;
                 // Autonomous pursuit waits for a changed destination or a fresh order.
                 _failedDestination = destination;
                 _motion.StopPath();
@@ -793,26 +673,13 @@ namespace EmpireAtWar.Battle.Entities.Ships
             }
             bool isArrivalCorrection = _isArrivalCorrectionPlan;
             _isArrivalCorrectionPlan = false;
-            // The planner moves an occupied goal to a free ring slot, in a packed firing line often behind the ship:
-            // a spacing nudge must reach the sideways spot it asked for, or it flies the stern at the target.
-            float settleTolerance = NavigationRadius * SETTLE_GOAL_TOLERANCE_FACTOR;
-            bool settleGoalMoved = _isSettling &&
-                PlanarGeometry.DistanceSquared(plan.Destination, destination) > settleTolerance * settleTolerance &&
-                !IsUsableSettleSubstitute(destination, plan.Destination);
-            bool isLoop = (isArrivalCorrection || _isSettling) &&
+            bool isLoop = isArrivalCorrection &&
                 plan.Route.Length > ARRIVAL_CORRECTION_MAX_ROUTE_FACTOR *
                     PlanarGeometry.Distance(transform.position, plan.Destination);
-            if (_isSettling)
-            {
-                NoteSettle(destination, plan.Destination,
-                    settleGoalMoved ? SETTLE_REFUSED_GOAL_MOVED : isLoop ? SETTLE_REFUSED_LOOP : null);
-            }
-
-            if (settleGoalMoved || isLoop)
+            if (isLoop)
             {
                 // A hop shorter than the turning circle flies a loop around the spot (seen on attack-move
-                // arrivals and spacing nudges): keep the arrived position instead.
-                _isSettling = false;
+                // arrivals): keep the arrived position instead.
                 _failedDestination = destination;
                 _motion.StopPath();
                 _shipNavigationService.Stop(this);
@@ -838,12 +705,6 @@ namespace EmpireAtWar.Battle.Entities.Ships
                         return;
                     }
                     Model.Arrive(transform.position.ToNumerics());
-                    // The shared spacing batch owns subsequent corrections and their cooldown.
-                    if (_isSettling)
-                    {
-                        _isSettling = false;
-                        return;
-                    }
                     if (!_shipNavigationService.IsPositionClear(this,
                             plannedDestination, NavigationRadius))
                     {

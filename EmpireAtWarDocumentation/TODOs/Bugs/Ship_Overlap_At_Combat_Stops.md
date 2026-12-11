@@ -13,6 +13,14 @@ tags:
 - Record the station range bug of 2026-12-10, its fix and what the fix changed.
 - Flag `flag/issue`: flying ships overlap 17–26 % of the time on their own height layer in every log and nothing separates them (see `Height-Layer Review`; the 39–46 % in `Battle Check` counts ships on different layers). S1 stop gates reverted 2026-12-11 (see `Revisit And Revert`). Next action: user chooses [[TODOs/Features/Ship_Height_Avoidance]] or S6; one battle after the revert.
 
+## Overlap Hop Removed (2026-12-11, user decision)
+
+- The hull spacing pass is deleted: `Battle/Navigation/Spacing/*` (`ShipSpacingCoordinator`, `ShipSpacingBatch`, `ShipSpacingJob`, `IShipSpacingAgent`), `ShipMoveComponent.TrySettle` / `CanSettle`, the `settle` telemetry rows.
+- Why: battle 20:33, parked armada ships kept hopping on ugly routes (13 hops planned, 14 refused); user: a stopped ship is never rerouted.
+- Effect: ships that stop overlapping stay overlapped until ordered. Mentions of `ShipSpacingJob`, `TrySettle` and S-steps built on them below are history.
+- `CanStopHere()` keeps its 0.9 factor as `ShipMoveComponent.STOP_OVERLAP_TOLERANCE` (0.1).
+- Follow-up owner: route planning, [[TODOs/Features/Ship_Speed_Planning_SIPP]] T-steps.
+
 ## Verdict (2026-12-11)
 
 - The station fix did **not** cause the overlap in the logs: overlap was as high or higher before it.

@@ -1125,236 +1125,6 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         [Test]
-        public void CombatHold_RepeatedRangeStopsPreserveSettlingAndDoNotReplanOnArrival()
-        {
-            var ship = new GameObject("Combat settling");
-            try
-            {
-                ShipMoveComponent component = CreateReadyComponent(ship, out var navigation);
-                SetPrivateField(component, "_isNavigationRegistered", true);
-                navigation.IsDeferred = false;
-                var target = new SpacingTarget(ship.transform);
-                component.HoldPosition(target);
-                int revision = component.SpacingRevision;
-
-                Assert.That(component.TrySettle(Vector3.forward * 25f, revision), Is.True);
-                for (int i = 0; i < 20; i++)
-                {
-                    component.HoldPosition(target);
-                    component.MoveToPosition(Vector3.right * 50f, preserveCourse: true);
-                }
-
-                Assert.That(component.SpacingRevision, Is.EqualTo(revision));
-                Assert.That(component.IsMoving, Is.True);
-                Assert.That(navigation.PlanCallCount, Is.EqualTo(1));
-                Assert.That(navigation.LastDestination, Is.EqualTo(Vector3.forward * 25f));
-                navigation.IsClear = false;
-                TickMotion(component, 1000f);
-                Assert.That(component.IsMoving, Is.False);
-                Assert.That(component.CanSettle, Is.True);
-                Assert.That(navigation.PlanCallCount, Is.EqualTo(1));
-                Assert.That(navigation.PendingPlans, Is.Empty);
-            }
-            finally { Object.DestroyImmediate(ship); }
-        }
-
-        [Test]
-        public void CombatHold_SpacingNeverSettlesOutOfGunReachOfTheTarget()
-        {
-            var ship = new GameObject("Spacing within reach");
-            var targetObject = new GameObject("Held target");
-            try
-            {
-                const float REACH = 20f;
-                ShipMoveComponent component = CreateReadyComponent(ship, out var navigation,
-                    gunReach: new GunReach(REACH));
-                SetPrivateField(component, "_isNavigationRegistered", true);
-                navigation.IsDeferred = false;
-                component.HoldPosition(new SpacingTarget(targetObject.transform));
-                int plans = navigation.PlanCallCount;
-
-                Assert.That(component.TrySettle(Vector3.forward * (REACH + 5f), component.SpacingRevision), Is.False);
-                Assert.That(navigation.PlanCallCount, Is.EqualTo(plans));
-                Assert.That(component.TrySettle(Vector3.forward * (REACH - 5f), component.SpacingRevision), Is.True);
-            }
-            finally
-            {
-                Object.DestroyImmediate(ship);
-                Object.DestroyImmediate(targetObject);
-            }
-        }
-
-        [Test]
-        public void CombatHold_SettleGoalMovedByThePlannerIsRefusedAndTheShipStays()
-        {
-            var ship = new GameObject("Moved combat settling");
-            var targetObject = new GameObject("Held target");
-            try
-            {
-                ShipMoveComponent component = CreateReadyComponent(ship, out var navigation);
-                SetPrivateField(component, "_isNavigationRegistered", true);
-                navigation.IsDeferred = false;
-                targetObject.transform.position = Vector3.forward * 30f;
-                component.HoldPosition(new SpacingTarget(targetObject.transform));
-                // The sideways spot is taken: the planner offers a free slot behind the ship instead.
-                navigation.MovedDestination = Vector3.back * 40f;
-                int stops = navigation.StopCallCount;
-
-                Assert.That(component.TrySettle(Vector3.right * 10f, component.SpacingRevision), Is.False);
-                Assert.That(component.IsMoving, Is.False);
-                Assert.That(component.CanSettle, Is.True);
-                Assert.That(navigation.StopCallCount, Is.GreaterThan(stops));
-                Assert.That(ship.transform.position, Is.EqualTo(Vector3.zero));
-            }
-            finally
-            {
-                Object.DestroyImmediate(ship);
-                Object.DestroyImmediate(targetObject);
-            }
-        }
-
-        [Test]
-        public void CombatHold_SettleGoalMovedSlightlyAheadOfTheBeamIsTaken()
-        {
-            var ship = new GameObject("Substituted combat settling");
-            var targetObject = new GameObject("Held target");
-            try
-            {
-                ShipMoveComponent component = CreateReadyComponent(ship, out var navigation);
-                SetPrivateField(component, "_isNavigationRegistered", true);
-                navigation.IsDeferred = false;
-                targetObject.transform.position = Vector3.forward * 30f;
-                component.HoldPosition(new SpacingTarget(targetObject.transform));
-                // The sideways spot is taken; the planner's free slot sits next to it, ahead of the beam.
-                navigation.MovedDestination = Vector3.right * 10f + Vector3.forward * 4f;
-
-                Assert.That(component.TrySettle(Vector3.right * 10f, component.SpacingRevision), Is.True,
-                    "A packed hull must be able to leave the stack.");
-                Assert.That(component.IsMoving, Is.True);
-            }
-            finally
-            {
-                Object.DestroyImmediate(ship);
-                Object.DestroyImmediate(targetObject);
-            }
-        }
-
-        [Test]
-        public void CombatHold_SettleHopLongerThanItsDistanceFailsInsteadOfLooping()
-        {
-            var ship = new GameObject("Looping combat settling");
-            try
-            {
-                ShipMoveComponent component = CreateReadyComponent(ship, out var navigation);
-                SetPrivateField(component, "_isNavigationRegistered", true);
-                navigation.IsDeferred = false;
-                component.HoldPosition(new SpacingTarget(ship.transform));
-                Vector3 destination = Vector3.forward * 25f;
-                navigation.RouteVia = destination + Vector3.right * 100f;
-                int stops = navigation.StopCallCount;
-
-                Assert.That(component.TrySettle(destination, component.SpacingRevision), Is.False);
-                Assert.That(component.IsMoving, Is.False);
-                Assert.That(component.CanSettle, Is.True);
-                Assert.That(navigation.StopCallCount, Is.GreaterThan(stops));
-            }
-            finally { Object.DestroyImmediate(ship); }
-        }
-
-        [TestCase(false)]
-        [TestCase(true)]
-        public void CombatHold_FinishedSettlingDoesNotStopAgainOnCancel(bool stationary)
-        {
-            var ship = new GameObject("Finished combat settling");
-            try
-            {
-                ShipMoveComponent component = CreateReadyComponent(ship, out var navigation);
-                SetPrivateField(component, "_isNavigationRegistered", true);
-                navigation.IsDeferred = false;
-                navigation.IsStationary = stationary;
-                component.HoldPosition(new SpacingTarget(ship.transform));
-
-                Assert.That(component.TrySettle(Vector3.forward * 25f, component.SpacingRevision),
-                    Is.EqualTo(!stationary));
-                if (!stationary) TickMotion(component, 1000f);
-                Assert.That(component.IsMoving, Is.False);
-                Assert.That(component.CanSettle, Is.True);
-                int stops = navigation.StopCallCount;
-
-                component.CancelCombatHold();
-
-                Assert.That(navigation.StopCallCount, Is.EqualTo(stops));
-                Assert.That(component.CanSettle, Is.False);
-            }
-            finally { Object.DestroyImmediate(ship); }
-        }
-
-        [TestCase("stop")]
-        [TestCase("order")]
-        [TestCase("target")]
-        [TestCase("cancel")]
-        public void CombatHold_ReplacementInvalidatesOldResultsAndSettling(string replacement)
-        {
-            var ship = new GameObject("Replace combat settling");
-            try
-            {
-                ShipMoveComponent component = CreateReadyComponent(ship, out var navigation);
-                SetPrivateField(component, "_isNavigationRegistered", true);
-                navigation.IsDeferred = false;
-                var target = new SpacingTarget(ship.transform);
-                component.HoldPosition(target);
-                int revision = component.SpacingRevision;
-                Assert.That(component.TrySettle(Vector3.forward * 25f, revision), Is.True);
-
-                switch (replacement)
-                {
-                    case "stop": component.Stop(); break;
-                    case "order": component.MoveToPosition(Vector3.forward * 50f); break;
-                    case "target": component.HoldPosition(new SpacingTarget(ship.transform)); break;
-                    case "cancel": component.CancelCombatHold(); break;
-                }
-
-                Assert.That(component.SpacingRevision, Is.GreaterThan(revision));
-                int plans = navigation.PlanCallCount;
-                Assert.That(component.TrySettle(Vector3.back * 25f, revision), Is.False);
-                Assert.That(navigation.PlanCallCount, Is.EqualTo(plans));
-                Assert.That(component.CanSettle, Is.EqualTo(replacement == "target"));
-                if (replacement != "order") Assert.That(component.IsMoving, Is.False);
-            }
-            finally { Object.DestroyImmediate(ship); }
-        }
-
-        [TestCase("hyperspace")]
-        [TestCase("ion")]
-        [TestCase("immobile")]
-        [TestCase("unregistered")]
-        [TestCase("released")]
-        [TestCase("obstacle-exempt")]
-        [TestCase("destroyed-target")]
-        public void CombatHold_IneligibleShipsCannotRequestCorrections(string condition)
-        {
-            var ship = new GameObject("Ineligible combat settling");
-            try
-            {
-                var modifiers = new CombatModifiers();
-                ShipMoveComponent component = CreateReadyComponent(ship, out var navigation,
-                    isReady: condition != "hyperspace", ignoresMapObstacles: condition == "obstacle-exempt",
-                    modifiers: modifiers);
-                SetPrivateField(component, "_isNavigationRegistered", condition != "unregistered");
-                SetPrivateField(component, "_isReleased", condition == "released");
-                var target = new SpacingTarget(ship.transform) { IsDestroyed = condition == "destroyed-target" };
-                component.HoldPosition(target);
-                if (condition == "ion") modifiers.SetIonDisabled(true);
-                if (condition == "immobile") GetModel(component).ApplyMoveCoefficient(0f);
-
-                Assert.That(component.CanSettle, Is.False);
-                Assert.That(component.TrySettle(Vector3.forward * 25f, component.SpacingRevision), Is.False);
-                Assert.That(navigation.PlanCallCount, Is.Zero);
-            }
-            finally { Object.DestroyImmediate(ship); }
-        }
-
-        [Test]
         public void Arrival_DoesNotReplaceNewerQueuedOrder()
         {
             GameObject ship = new GameObject("New order at arrival");
@@ -1549,8 +1319,7 @@ namespace EmpireAtWar.Tests.Movement
             out RecordingShipNavigationService recordingShipNavigationService,
             bool isReady = true,
             bool ignoresMapObstacles = false,
-            CombatModifiers modifiers = null,
-            GunReach gunReach = null)
+            CombatModifiers modifiers = null)
         {
             recordingShipNavigationService = new RecordingShipNavigationService();
             modifiers ??= new CombatModifiers();
@@ -1567,7 +1336,7 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(construct, Is.Not.Null);
             construct.Invoke(component, new object[] { new FakeMapModel(_mapRange), null,
                 recordingShipNavigationService, new IgnoredSpawnClearance(), null, null,
-                gunReach ?? new GunReach(float.PositiveInfinity), model, modifiers,
+                new GunReach(float.PositiveInfinity), model, modifiers,
                 ShipType.Arquitens, Vector3.zero, TestPlayers.Human, ShipSpawnPose.Hyperspace, 1L,
                 new EmpireAtWar.Battle.Entities.Ships.ShipFacingSolveScheduler(), _clock,
                 new EmpireAtWar.Platform.Camera.Cinematic.CinematicCameraModel() });
@@ -1672,34 +1441,6 @@ namespace EmpireAtWar.Tests.Movement
             public string DescribeLastFacingSolve() => null;
             public bool IsWithinReach(float distance, float contactDistance, ShipClass targetClass) =>
                 distance <= _reach;
-        }
-
-        private sealed class SpacingTarget : IEntity, IEntityTransformFacade, IHealthModelObserver
-        {
-            public long Id => 1;
-            public PlayerId Owner => TestPlayers.Enemy;
-            public IEntityStatus Status => this;
-            public Transform Transform { get; }
-            public bool IsDestroyed { get; set; }
-            public bool HasUnits => true;
-            public SpacingTarget(Transform transform) => Transform = transform;
-            public T GetFacade<T>() where T : IEntityFacade => EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out T healthFacade) ? healthFacade :
-                (T)(IEntityFacade)this;
-            public bool TryGetFacade<T>(out T facade) where T : IEntityFacade
-            { if (EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out facade)) return true;
- facade = this is T value ? value : default; return facade != null; }
-            public event System.Action OnDestroy { add { } remove { } }
-            public event System.Action OnValueChanged { add { } remove { } }
-            public IReadOnlyList<IReadOnlyHardPointModel> HardPointModels => System.Array.Empty<HardPointModel>();
-            public float Hull => 1f;
-            public ShipClass ShipClass => ShipClass.Capital;
-            public bool HasLiveHardPoints => true;
-            public float HullPercentage => 1f;
-            public float Shields => 1f;
-            public float ShieldPercentage => 1f;
-            public bool IsLostShieldGenerator => false;
-            public bool HasShields => true;
-            public IHardPointTarget[] GetShipUnits(HardPointType type) => System.Array.Empty<IHardPointTarget>();
         }
 
         private static ShipMoveModel GetModel(ShipMoveComponent component)
@@ -1836,7 +1577,6 @@ namespace EmpireAtWar.Tests.Movement
         private sealed class RecordingShipNavigationService : IShipNavigationService
         {
             public int PlanCallCount { get; private set; }
-            public int StopCallCount { get; private set; }
             public int PendingCancellationCount { get; private set; }
             public Vector3 LastDestination { get; private set; }
             public bool IsDeferred { get; set; } = true;
@@ -1844,10 +1584,6 @@ namespace EmpireAtWar.Tests.Movement
             public bool IsClear { get; set; } = true;
             public bool ExecuteImmediately { get; set; } = true;
             public Queue<IShipPlanRequester> PendingPlans { get; } = new Queue<IShipPlanRequester>();
-            // Routes through this point when set: a hop much longer than its straight distance (a turning loop).
-            public Vector3? RouteVia { get; set; }
-            // The planner's substitute when the requested goal is taken (a free ring slot elsewhere).
-            public Vector3? MovedDestination { get; set; }
 
             public void Register(
                 IShipNavigationAgent agent,
@@ -1861,7 +1597,6 @@ namespace EmpireAtWar.Tests.Movement
 
             public void Stop(IShipNavigationAgent agent)
             {
-                StopCallCount++;
             }
 
             public void CancelPendingDestination(IShipNavigationAgent agent)
@@ -1919,17 +1654,10 @@ namespace EmpireAtWar.Tests.Movement
                 PlanCallCount++;
                 LastDestination = requestedDestination;
                 LastForward = forward;
-                if (MovedDestination.HasValue) requestedDestination = MovedDestination.Value;
                 return new ShipNavigationPlan(
                     destination: requestedDestination,
                     detour: null,
-                    route: RouteVia.HasValue
-                        ? new ShipRoute(new[]
-                        {
-                            ShipRoutePiece.Line(agent.NavigationPosition, RouteVia.Value),
-                            ShipRoutePiece.Line(RouteVia.Value, requestedDestination)
-                        })
-                        : new ShipRoute(new[] { ShipRoutePiece.Line(agent.NavigationPosition, requestedDestination) }),
+                    route: new ShipRoute(new[] { ShipRoutePiece.Line(agent.NavigationPosition, requestedDestination) }),
                     turnDuration: 0f,
                     movementDuration: 0f,
                     isStationary: IsStationary,

@@ -416,8 +416,6 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [ShipPursuitTests.cs](../../Assets/Scripts/Tests/Editor/Navigation/ShipPursuitTests.cs)
 - [ShipRotationKinematicsTests.cs](../../Assets/Scripts/Tests/Editor/Navigation/ShipRotationKinematicsTests.cs)
 - [ShipRouteTests.cs](../../Assets/Scripts/Tests/Editor/Navigation/ShipRouteTests.cs)
-- [ShipSpacingCoordinatorTests.cs](../../Assets/Scripts/Tests/Editor/Navigation/ShipSpacingCoordinatorTests.cs)
-- [ShipSpacingJobTests.cs](../../Assets/Scripts/Tests/Editor/Navigation/ShipSpacingJobTests.cs)
 - [ShipSpawnClearanceGridTests.cs](../../Assets/Scripts/Tests/Editor/Navigation/ShipSpawnClearanceGridTests.cs)
 - [ShipStopTests.cs](../../Assets/Scripts/Tests/Editor/Navigation/ShipStopTests.cs)
 - [ShipTangentCapturedGeometryTests.cs](../../Assets/Scripts/Tests/Editor/Navigation/ShipTangentCapturedGeometryTests.cs)

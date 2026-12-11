@@ -145,7 +145,6 @@ namespace EmpireAtWar.Battle.Navigation
         private readonly List<Vector3> _waypoints = new List<Vector3>();
         private readonly ShipNavigationCache _cache = new ShipNavigationCache();
         private readonly Queue<IShipPlanRequester> _planQueue = new Queue<IShipPlanRequester>();
-        private readonly ShipSpacingCoordinator _spacing;
         private readonly ShipAvoidanceCoordinator _avoidance;
         private readonly List<ShipRouteBlocker> _shipBlockers = new List<ShipRouteBlocker>();
         // Courses within 45° of opposite count as oncoming (head-on): those are passed keeping right (R3).
@@ -169,12 +168,6 @@ namespace EmpireAtWar.Battle.Navigation
         }
         public int AvoidancePlans => _avoidance.Plans;
         public int AvoidanceHolds => _avoidance.Holds;
-        public int SpacingVisitedPairs => _spacing.VisitedPairs;
-        public int SpacingSaturatedQueries => _spacing.SaturatedQueries;
-        public int SpacingCorrections => _spacing.Corrections;
-        public int SpacingFailedCorrections => _spacing.FailedCorrections;
-        public int SpacingReservationSaturations => _spacing.ReservationSaturations;
-        public float SpacingQueueAge => _spacing.QueueAge;
 
         public void LateTick()
         {
@@ -187,10 +180,6 @@ namespace EmpireAtWar.Battle.Navigation
             }
             if (!_session.IsAuthority || Time.deltaTime <= 0f) return;
             _avoidance.Tick(_clock.Elapsed);
-            _spacing.Tick(_clock.Elapsed);
-            if (plans < MAX_QUEUED_PLANS_PER_FRAME && _planQueue.Count == 0 &&
-                Stopwatch.GetTimestamp() - start < PLAN_BUDGET_TICKS)
-                _spacing.TryCorrect(_clock.Elapsed);
         }
 
         public void RequestPlan(IShipPlanRequester requester) => _planQueue.Enqueue(requester);
@@ -202,7 +191,6 @@ namespace EmpireAtWar.Battle.Navigation
         public void Dispose()
         {
             _avoidance.Dispose();
-            _spacing.Dispose();
             _cache.Dispose();
         }
 
@@ -214,7 +202,6 @@ namespace EmpireAtWar.Battle.Navigation
             _hazards = hazards;
             _session = session;
             _clock = clock;
-            _spacing = new ShipSpacingCoordinator(_destinationRegistry);
             _avoidance = new ShipAvoidanceCoordinator(mapObstacleContactProvider);
         }
 
@@ -504,7 +491,6 @@ namespace EmpireAtWar.Battle.Navigation
                 agent.NavigationHullSpan,
                 ToPoint(initialFinalPosition));
             _registrationIds.Add(agent, registrationId);
-            _spacing.Register(registrationId, agent);
             _avoidance.Register(registrationId, agent);
         }
 
@@ -512,7 +498,6 @@ namespace EmpireAtWar.Battle.Navigation
         {
             _cache.RemoveStationary(agent);
             int registrationId = GetRegistrationId(agent);
-            _spacing.Unregister(registrationId);
             _avoidance.Unregister(registrationId);
             _destinationRegistry.Unregister(registrationId);
             _registrationIds.Remove(agent);

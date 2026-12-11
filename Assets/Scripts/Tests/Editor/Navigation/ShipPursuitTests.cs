@@ -2063,7 +2063,7 @@ namespace EmpireAtWar.Tests.Movement
         [TestCase("attack-move")]
         [TestCase("guard")]
         [TestCase("hunt")]
-        public void CombatRangeHold_AllBranchesPreserveCorrectionAndCancelItOnExit(string branch)
+        public void CombatRangeHold_AllBranchesHoldAndFaceTheTargetAndCancelOnExit(string branch)
         {
             const BindingFlags PRIVATE_INSTANCE = BindingFlags.Instance | BindingFlags.NonPublic;
             _target.Transform.position = Vector3.right * 40f;
@@ -2124,13 +2124,6 @@ namespace EmpireAtWar.Tests.Movement
             state.Tick(0.1f);
             Assert.That(_movement.HeldTarget, Is.SameAs(_target));
             Assert.That(_movement.LookTarget, Is.SameAs(_target));
-            _movement.BeginSettling(Vector3.forward * 3f);
-            int plans = _movement.MoveCount;
-            for (int i = 0; i < 5; i++) state.Tick(0.1f);
-            Assert.That(_movement.HeldTarget, Is.SameAs(_target));
-            Assert.That(_movement.IsMoving, Is.True);
-            Assert.That(_movement.Destination, Is.EqualTo(Vector3.forward * 3f));
-            Assert.That(_movement.MoveCount, Is.EqualTo(plans));
 
             state.Exit();
             Assert.That(_movement.HeldTarget, Is.Null);
@@ -2138,13 +2131,12 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         [Test]
-        public void Attack_ChangingTargetCancelsOldCorrectionBeforeNextTick()
+        public void Attack_ChangingTargetCancelsOldHoldBeforeNextTick()
         {
             _target.Transform.position = Vector3.right * 40f;
             var state = new AttackTargetState(null, _weapon, _movement, FreeFocusFireClaim.Instance);
             state.SetData(_target);
             state.Tick(0.1f);
-            _movement.BeginSettling(Vector3.forward * 3f);
 
             state.SetData(new Target(_target.Transform) { Id = 2 });
 
@@ -2153,7 +2145,7 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         [Test]
-        public void Guard_LosingTargetAtHomeCancelsCorrectionWithoutStartingFollow()
+        public void Guard_LosingTargetAtHomeCancelsHoldWithoutStartingFollow()
         {
             const BindingFlags PRIVATE_INSTANCE = BindingFlags.Instance | BindingFlags.NonPublic;
             _orderSettings = ScriptableObject.CreateInstance<UnitOrderSettings>();
@@ -2164,7 +2156,6 @@ namespace EmpireAtWar.Tests.Movement
             state.SetData(_target, Vector3.zero);
             typeof(GuardState).GetField("_engagementTarget", PRIVATE_INSTANCE).SetValue(state, _target);
             state.Tick(0.1f);
-            _movement.BeginSettling(_movement.CurrentPosition + Vector3.forward * 3f);
             int plans = _movement.MoveCount;
 
             radar.Enemies.Remove(_target);
@@ -2208,7 +2199,6 @@ namespace EmpireAtWar.Tests.Movement
         private sealed class Movement : IShipMovement
         {
             private IEntity _heldTarget;
-            private bool _isSettling;
             public IEntity HeldTarget => _heldTarget;
             public IEntity LookTarget { get; private set; }
             public Vector3 CurrentPosition { get; set; }
@@ -2228,12 +2218,9 @@ namespace EmpireAtWar.Tests.Movement
             public void SetSpeedCap(float cap) => SpeedCap = cap;
             public void MoveToPosition(Vector3 position, bool preserveCourse = false)
             {
-                if (preserveCourse && _isSettling && IsMoving) return;
                 CancelCombatHold();
                 Destination = position; IsMoving = !FailMoves; LastPreserveCourse = preserveCourse; MoveCount++;
             }
-            public void BeginSettling(Vector3 destination)
-            { _isSettling = true; Destination = destination; IsMoving = true; MoveCount++; }
             public void FinishLeg() { CurrentPosition = Destination; IsMoving = false; }
             public void LookAtTarget(IEntity target) => LookTarget = target;
             public Vector3? LookDirection { get; private set; }
@@ -2247,12 +2234,7 @@ namespace EmpireAtWar.Tests.Movement
                 Stop();
                 _heldTarget = target;
             }
-            public void CancelCombatHold()
-            {
-                if (_isSettling) IsMoving = false;
-                _isSettling = false;
-                _heldTarget = null;
-            }
+            public void CancelCombatHold() => _heldTarget = null;
         }
 
         private sealed class Weapon : IWeaponComponent

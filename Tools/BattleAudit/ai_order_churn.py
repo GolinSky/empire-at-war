@@ -3,7 +3,7 @@
 Reads BattleTelemetry *_ai_orders.csv and, when present, the *_ai.csv beside it.
 
 An AI order is a `kind=issued` row with `issuer=executor`. `attackMove`, `attackLeg`, `attackHold`,
-`plan`, `turn` and `settle` rows are ship-internal steps and never count. `kept` rows are orders the AI
+`plan` and `turn` rows are ship-internal steps and never count. `kept` rows are orders the AI
 asked for and AiOrderDeduplicator refused (`kept=dwell`, `kept=engaged`); they repeat every decision
 cycle while the AI keeps asking, so they count attempts.
 
