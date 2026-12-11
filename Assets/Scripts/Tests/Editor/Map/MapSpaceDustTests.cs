@@ -93,6 +93,37 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
+        public void BiomeDust_AppliesAuthoredMotionAndSurvivesBoundsChanges()
+        {
+            const string SETTINGS_PATH = "Assets/Settings/Data/Models/Map/PlanetAtmosphereSettings.asset";
+            var settings = AssetDatabase.LoadAssetAtPath<PlanetAtmosphereSettings>(SETTINGS_PATH);
+            GameObject instance = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(PREFAB_PATH));
+            try
+            {
+                MapSpaceDust dust = instance.GetComponent<MapSpaceDust>();
+                MeshRenderer renderer = instance.GetComponent<MeshRenderer>();
+                var properties = new MaterialPropertyBlock();
+                foreach (PlanetBiome biome in Enum.GetValues(typeof(PlanetBiome)))
+                {
+                    PlanetAtmosphere atmosphere = settings.Get(biome);
+                    Assert.That(atmosphere.DustAccent.a, Is.GreaterThan(0f), $"{biome} has no visible accent.");
+                    Assert.That(atmosphere.DustAccentDensity, Is.InRange(float.Epsilon, 1f), $"{biome} has no accent particles.");
+                    Assert.That(atmosphere.DustAccentStretch, Is.GreaterThanOrEqualTo(1f));
+                    dust.ApplyAtmosphere(atmosphere);
+                    dust.Configure(Vector2.one * -2400f, Vector2.one * 2400f, 900f);
+                    renderer.GetPropertyBlock(properties);
+                    var expected = new Vector4(atmosphere.DustAccentDensity, atmosphere.DustAccentStretch,
+                        atmosphere.DustAccentDrift.x, atmosphere.DustAccentDrift.y);
+                    Assert.That(properties.GetVector("_DustAccentParameters"), Is.EqualTo(expected), biome.ToString());
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(instance);
+            }
+        }
+
+        [Test]
         public void AuthoredVolume_CoversEveryShipTierWithHullMargin()
         {
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PREFAB_PATH);

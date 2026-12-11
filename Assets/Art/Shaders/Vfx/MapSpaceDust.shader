@@ -9,6 +9,8 @@ Shader "EmpireAtWar/Vfx/Map Space Dust"
         _PebbleColor ("Small Rock Tint", Color) = (0.44, 0.41, 0.38, 0.9)
         _JunkColor ("Junk Tint", Color) = (0.48, 0.52, 0.56, 0.85)
         _DeepColor ("Deep Mote Tint", Color) = (0.55, 0.66, 0.82, 0.4)
+        [HideInInspector] _DustAccentColor ("Biome Accent Tint", Color) = (0, 0, 0, 0)
+        [HideInInspector] _DustAccentParameters ("Density, Stretch, Drift XZ", Vector) = (0, 1, 0, 0)
         _FieldSpan ("Local Field Width", Float) = 3200
         _DeepSpanScale ("Deep Layer Width Scale", Float) = 1.75
         _MapBounds ("Map XZ Bounds", Vector) = (-4500, -4500, 4500, 4500)
@@ -30,6 +32,7 @@ Shader "EmpireAtWar/Vfx/Map Space Dust"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "AmbientCards.hlsl"
+            #define CARD_MAP_ACCENT 5
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
@@ -40,6 +43,8 @@ Shader "EmpireAtWar/Vfx/Map Space Dust"
                 half4 _PebbleColor;
                 half4 _JunkColor;
                 half4 _DeepColor;
+                half4 _DustAccentColor;
+                float4 _DustAccentParameters;
                 float _FieldSpan;
                 float _DeepSpanScale;
                 float4 _MapBounds;
@@ -67,9 +72,13 @@ Shader "EmpireAtWar/Vfx/Map Space Dust"
                 int kind = (int)round(input.data.y);
                 bool isFog = kind == CARD_FOG;
                 bool isSolid = kind == CARD_PEBBLE || kind == CARD_JUNK;
+                bool isAccent = kind == CARD_SPECK && _DustAccentParameters.x > 0
+                    && Hash12(input.seed.xz * 729.13) < _DustAccentParameters.x;
                 float span = _FieldSpan * (kind == CARD_DEEP ? _DeepSpanScale : 1);
                 float height = lerp(_HeightRange.x, _HeightRange.y, input.seed.y);
                 float2 seed = input.seed.xz * span + _Time.y * float2(0.22, -0.13);
+                if (isAccent)
+                    seed += _Time.y * _DustAccentParameters.zw;
                 float3 forward = -UNITY_MATRIX_V[2].xyz;
                 // Continuous ray-plane distance at the card's own altitude: deep cards stay under the view.
                 float focusDistance = max(0, (height - _WorldSpaceCameraPos.y) * forward.y
@@ -110,6 +119,7 @@ Shader "EmpireAtWar/Vfx/Map Space Dust"
                 {
                     cameraFade *= step(0.3, tileHash.x);
                     size *= lerp(0.7, 1, tileHash.y);
+                    size *= kind == CARD_JUNK ? 0.25 : 1;
                     tileRotation = tileHash.z * 6.283;
                 }
                 else
@@ -121,10 +131,27 @@ Shader "EmpireAtWar/Vfx/Map Space Dust"
                     : kind == CARD_JUNK ? _JunkColor
                     : kind == CARD_DEEP ? _DeepColor
                     : _DustColor;
-                output.color = tint * input.color;
-                output.color.a *= edgeFade * cameraFade;
                 // Rocks and junk tumble slowly; the spin is stored signed in the pocket slot.
                 float rotation = input.data.z + tileRotation + (isSolid ? _Time.y * input.data.w : 0);
+                if (isAccent)
+                {
+                    float stretch = max(1, _DustAccentParameters.y);
+                    size *= 1.8 * sqrt(stretch);
+                    aspect = rcp(stretch);
+                    tint = _DustAccentColor;
+                    if (stretch > 2)
+                    {
+                        float3 drift = float3(_DustAccentParameters.z, 0, _DustAccentParameters.w);
+                        float2 screenDrift = float2(dot(drift, UNITY_MATRIX_V[0].xyz), dot(drift, UNITY_MATRIX_V[1].xyz));
+                        rotation = atan2(screenDrift.y, screenDrift.x) + 0.35 * (tileHash.w - 0.5);
+                    }
+                    else
+                    {
+                        rotation += _Time.y * (tileHash.w - 0.5) * 2;
+                    }
+                }
+                output.color = tint * input.color;
+                output.color.a *= edgeFade * cameraFade;
                 float s, c;
                 sincos(rotation, s, c);
                 float2 corner = input.uv * 2 - 1;
@@ -137,7 +164,7 @@ Shader "EmpireAtWar/Vfx/Map Space Dust"
                 // View-axis distance is the eye depth for both perspective and orthographic cameras.
                 output.eyeDepth = dot(positionWS - _WorldSpaceCameraPos, forward);
                 output.uv = input.uv;
-                output.kind = kind;
+                output.kind = isAccent ? CARD_MAP_ACCENT : kind;
                 output.light = CardLight(s, c);
                 float variation = frac(input.seed.x * 7.31 + input.seed.z * 3.17 + tileHash.w * 7.7);
                 output.variation = float2(variation, GlintPhase(variation));
@@ -149,6 +176,15 @@ Shader "EmpireAtWar/Vfx/Map Space Dust"
                 int kind = (int)round(input.kind);
                 // Fade through hulls instead of drawing hard intersections as ships cross a wisp.
                 half softFade = saturate((SceneEyeDepth(input.position) - input.eyeDepth) / (kind == CARD_FOG ? 35 : 2));
+                if (kind == CARD_MAP_ACCENT)
+                {
+                    float2 p = input.uv * 2 - 1;
+                    half pulse = 0.65 + 0.35 * sin(_Time.y * 2 + input.variation.x * 31);
+                    half glow = (1 - smoothstep(0, 1, length(p))) * 0.55;
+                    half core = 1 - smoothstep(0.03, 0.55, abs(p.x) + abs(p.y));
+                    return half4(lerp(input.color.rgb, half3(1, 0.94, 0.82), core * 0.55),
+                        input.color.a * (glow + core * 0.45) * pulse * softFade);
+                }
                 half2 masks = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv).rg;
                 return CardFragment(kind, input.uv, input.color, input.light, input.variation, masks, softFade);
             }

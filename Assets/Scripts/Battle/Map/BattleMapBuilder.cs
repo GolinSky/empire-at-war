@@ -59,11 +59,12 @@ namespace EmpireAtWar.Battle.Map
         }
 
         /// <summary>Spawns the layout over several frames, at most <see cref="FRAME_SLICE_SECONDS"/> per frame.</summary>
-        public async Awaitable BuildAsync(MapLayout layout, CancellationToken cancellationToken)
+        public async Awaitable BuildAsync(MapLayout layout, PlanetAtmosphere atmosphere, CancellationToken cancellationToken)
         {
             // Fog first: spawned colliders are hover-tested against the fog from their first frame.
             UpdateBounds(layout.SizeRange);
             spaceDust.Configure(layout.SizeRange.Min, layout.SizeRange.Max, layout.EdgeMargin);
+            spaceDust.ApplyAtmosphere(atmosphere);
             decorRenderer.Configure(layout.DecorRocks, _camera.SceneCamera);
             fieldAmbience.Configure(layout.Fields);
             float sliceStart = Time.realtimeSinceStartup;

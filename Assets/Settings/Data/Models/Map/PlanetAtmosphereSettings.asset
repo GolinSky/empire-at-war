@@ -22,6 +22,11 @@ MonoBehaviour:
     <AmbientGround>k__BackingField: {r: 0.29905882, g: 0.3282353, b: 0.3902353, a: 1}
     <Grade>k__BackingField: {fileID: 11400000, guid: 7c4b0efcc7a19a447bc326e9935ec3ff,
       type: 2}
+    <DustHaze>k__BackingField: {r: 0.38, g: 0.46, b: 0.55, a: 0.095}
+    <DustAccent>k__BackingField: {r: 0.76, g: 0.83, b: 0.94, a: 0.5}
+    <DustAccentDensity>k__BackingField: 0.11
+    <DustAccentStretch>k__BackingField: 1.3
+    <DustAccentDrift>k__BackingField: {x: 4, y: -3}
   - <Biome>k__BackingField: 1
     <SunColor>k__BackingField: {r: 0.95661306, g: 0.88851213, b: 0.8226135, a: 1}
     <SunIntensity>k__BackingField: 2.746725
@@ -31,6 +36,11 @@ MonoBehaviour:
     <AmbientGround>k__BackingField: {r: 0.2620582, g: 0.2230683, b: 0.20233254, a: 1}
     <Grade>k__BackingField: {fileID: 11400000, guid: 60d290233ed52a64d9c9da654dfc09e1,
       type: 2}
+    <DustHaze>k__BackingField: {r: 0.58, g: 0.4, b: 0.22, a: 0.11}
+    <DustAccent>k__BackingField: {r: 0.96, g: 0.72, b: 0.36, a: 0.66}
+    <DustAccentDensity>k__BackingField: 0.2
+    <DustAccentStretch>k__BackingField: 4.2
+    <DustAccentDrift>k__BackingField: {x: 28, y: 5}
   - <Biome>k__BackingField: 2
     <SunColor>k__BackingField: {r: 0.972741, g: 0.92074406, b: 0.8573936, a: 1}
     <SunIntensity>k__BackingField: 2.6341002
@@ -41,6 +51,11 @@ MonoBehaviour:
       a: 1}
     <Grade>k__BackingField: {fileID: 11400000, guid: eda146ea6661e6f49b6a9e4720c5f91e,
       type: 2}
+    <DustHaze>k__BackingField: {r: 0.43, g: 0.44, b: 0.49, a: 0.085}
+    <DustAccent>k__BackingField: {r: 0.89, g: 0.94, b: 1, a: 0.76}
+    <DustAccentDensity>k__BackingField: 0.12
+    <DustAccentStretch>k__BackingField: 2.1
+    <DustAccentDrift>k__BackingField: {x: 10, y: 2}
   - <Biome>k__BackingField: 3
     <SunColor>k__BackingField: {r: 0.920508, g: 0.9379612, b: 0.9603573, a: 1}
     <SunIntensity>k__BackingField: 2.6341002
@@ -51,6 +66,11 @@ MonoBehaviour:
       a: 1}
     <Grade>k__BackingField: {fileID: 11400000, guid: aa338e5da227ab64f9b50c4e24a5138d,
       type: 2}
+    <DustHaze>k__BackingField: {r: 0.48, g: 0.61, b: 0.74, a: 0.12}
+    <DustAccent>k__BackingField: {r: 0.78, g: 0.91, b: 1, a: 0.78}
+    <DustAccentDensity>k__BackingField: 0.2
+    <DustAccentStretch>k__BackingField: 3.8
+    <DustAccentDrift>k__BackingField: {x: 12, y: -16}
   - <Biome>k__BackingField: 4
     <SunColor>k__BackingField: {r: 0.94328576, g: 0.9582851, b: 0.9679808, a: 1}
     <SunIntensity>k__BackingField: 2.58905
@@ -60,6 +80,11 @@ MonoBehaviour:
     <AmbientGround>k__BackingField: {r: 0.2161082, g: 0.28537416, b: 0.34597698, a: 1}
     <Grade>k__BackingField: {fileID: 11400000, guid: 0a9749c6e99e71b4bbfb36e9b8787a1b,
       type: 2}
+    <DustHaze>k__BackingField: {r: 0.23, g: 0.49, b: 0.61, a: 0.124}
+    <DustAccent>k__BackingField: {r: 0.2, g: 0.83, b: 1, a: 0.68}
+    <DustAccentDensity>k__BackingField: 0.18
+    <DustAccentStretch>k__BackingField: 3.1
+    <DustAccentDrift>k__BackingField: {x: 21, y: -8}
   - <Biome>k__BackingField: 5
     <SunColor>k__BackingField: {r: 0.97933745, g: 0.98159945, b: 0.97345304, a: 1}
     <SunIntensity>k__BackingField: 2.521475
@@ -70,6 +95,11 @@ MonoBehaviour:
       a: 1}
     <Grade>k__BackingField: {fileID: 11400000, guid: b0083fcfb546a6b40b014132e7b44662,
       type: 2}
+    <DustHaze>k__BackingField: {r: 0.27, g: 0.46, b: 0.31, a: 0.11}
+    <DustAccent>k__BackingField: {r: 0.51, g: 0.83, b: 0.5, a: 0.65}
+    <DustAccentDensity>k__BackingField: 0.17
+    <DustAccentStretch>k__BackingField: 1.25
+    <DustAccentDrift>k__BackingField: {x: 4, y: 8}
   - <Biome>k__BackingField: 6
     <SunColor>k__BackingField: {r: 0.88895625, g: 0.89361286, b: 0.8482394, a: 1}
     <SunIntensity>k__BackingField: 2.3638
@@ -80,6 +110,11 @@ MonoBehaviour:
       a: 1}
     <Grade>k__BackingField: {fileID: 11400000, guid: 3b84ca1907499d443bc92497694a6f9d,
       type: 2}
+    <DustHaze>k__BackingField: {r: 0.36, g: 0.41, b: 0.22, a: 0.14}
+    <DustAccent>k__BackingField: {r: 0.74, g: 0.79, b: 0.34, a: 0.66}
+    <DustAccentDensity>k__BackingField: 0.21
+    <DustAccentStretch>k__BackingField: 1
+    <DustAccentDrift>k__BackingField: {x: 1.5, y: -3}
   - <Biome>k__BackingField: 7
     <SunColor>k__BackingField: {r: 0.9279444, g: 0.82777673, b: 0.7766942, a: 1}
     <SunIntensity>k__BackingField: 2.6341002
@@ -89,6 +124,11 @@ MonoBehaviour:
     <AmbientGround>k__BackingField: {r: 0.245622, g: 0.15595159, b: 0.14361809, a: 1}
     <Grade>k__BackingField: {fileID: 11400000, guid: 4868e8bbf5ec75242ade806188a13bb8,
       type: 2}
+    <DustHaze>k__BackingField: {r: 0.56, g: 0.33, b: 0.2, a: 0.118}
+    <DustAccent>k__BackingField: {r: 1, g: 0.54, b: 0.19, a: 0.82}
+    <DustAccentDensity>k__BackingField: 0.18
+    <DustAccentStretch>k__BackingField: 1.2
+    <DustAccentDrift>k__BackingField: {x: 8, y: 14}
   - <Biome>k__BackingField: 8
     <SunColor>k__BackingField: {r: 0.9551534, g: 0.8996687, b: 0.85474193, a: 1}
     <SunIntensity>k__BackingField: 2.6341002
@@ -98,6 +138,11 @@ MonoBehaviour:
     <AmbientGround>k__BackingField: {r: 0.27216733, g: 0.22145149, b: 0.2496283, a: 1}
     <Grade>k__BackingField: {fileID: 11400000, guid: 7bada20ee42b9c24fbaec9b7f9c38665,
       type: 2}
+    <DustHaze>k__BackingField: {r: 0.54, g: 0.34, b: 0.49, a: 0.135}
+    <DustAccent>k__BackingField: {r: 0.88, g: 0.59, b: 0.79, a: 0.7}
+    <DustAccentDensity>k__BackingField: 0.16
+    <DustAccentStretch>k__BackingField: 4.4
+    <DustAccentDrift>k__BackingField: {x: 16, y: -2}
   - <Biome>k__BackingField: 9
     <SunColor>k__BackingField: {r: 0.9434314, g: 0.9435294, b: 0.94303924, a: 1}
     <SunIntensity>k__BackingField: 2.521475
@@ -107,6 +152,11 @@ MonoBehaviour:
     <AmbientGround>k__BackingField: {r: 0.23395881, g: 0.2476353, b: 0.2755353, a: 1}
     <Grade>k__BackingField: {fileID: 11400000, guid: f97f6d77c8251a24c898690eecab5a0c,
       type: 2}
+    <DustHaze>k__BackingField: {r: 0.36, g: 0.39, b: 0.44, a: 0.065}
+    <DustAccent>k__BackingField: {r: 0.65, g: 0.7, b: 0.79, a: 0.62}
+    <DustAccentDensity>k__BackingField: 0.065
+    <DustAccentStretch>k__BackingField: 1.6
+    <DustAccentDrift>k__BackingField: {x: 4, y: 1}
   sunFlares:
   - {fileID: 11400000, guid: 69ffd98bf7a2a4bf9a1217c6d30c381d, type: 2}
   - {fileID: 11400000, guid: bd7eaf3bd49c39f4cb77bd809459aa72, type: 2}
