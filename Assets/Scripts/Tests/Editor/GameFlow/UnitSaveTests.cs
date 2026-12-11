@@ -136,6 +136,8 @@ namespace EmpireAtWar.Tests.Editor
             public float Height => -25f;
             public float HullBottom => -40f;
             public float HullTop => -10f;
+            public float HullHalfLength => 10f;
+            public float HullHalfWidth => 5f;
             public float RotationSpeed => 20f;
             public float TurnAcceleration => 10f;
             public float HyperSpaceDuration => 2f;

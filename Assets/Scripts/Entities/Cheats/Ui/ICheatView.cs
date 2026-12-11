@@ -43,6 +43,7 @@ namespace EmpireAtWar.Views.Cheats
         event Action<bool> RangeDebugToggled;
 
         event Action<bool> ShipAvoidanceToggled;
+        event Action<bool> AvoidanceDebugToggled;
 
         event Action<bool> NetworkStatusToggled;
 

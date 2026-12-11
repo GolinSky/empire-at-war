@@ -69,6 +69,7 @@ namespace EmpireAtWar.Views.Cheats
         private bool _showRanges;
         // Avoidance is off by default (plan Ship_Avoidance_NOrca, L0); the toggle turns it on for A/B runs.
         private bool _shipAvoidance;
+        private bool _avoidanceDebug;
         private bool _superWeaponCooldownDisabled;
         private bool _networkStatusAvailable;
         private bool _showNetworkStatus;
@@ -102,6 +103,7 @@ namespace EmpireAtWar.Views.Cheats
         public event Action<bool> RangeDebugToggled;
 
         public event Action<bool> ShipAvoidanceToggled;
+        public event Action<bool> AvoidanceDebugToggled;
 
         public event Action<bool> NetworkStatusToggled;
 
@@ -435,11 +437,19 @@ namespace EmpireAtWar.Views.Cheats
                 RangeDebugToggled?.Invoke(_showRanges);
             }
 
-            bool shipAvoidance = GUILayout.Toggle(_shipAvoidance, "Ship avoidance while moving");
+            bool shipAvoidance = GUILayout.Toggle(_shipAvoidance, "Ship speed planning around moving ships");
             if (shipAvoidance != _shipAvoidance)
             {
                 _shipAvoidance = shipAvoidance;
                 ShipAvoidanceToggled?.Invoke(_shipAvoidance);
+            }
+
+            bool avoidanceDebug = GUILayout.Toggle(_avoidanceDebug,
+                "Show speed-planning hulls (green free, yellow timed around ships, red holding, grey not planning)");
+            if (avoidanceDebug != _avoidanceDebug)
+            {
+                _avoidanceDebug = avoidanceDebug;
+                AvoidanceDebugToggled?.Invoke(_avoidanceDebug);
             }
 
             if (!_networkStatusAvailable) return;

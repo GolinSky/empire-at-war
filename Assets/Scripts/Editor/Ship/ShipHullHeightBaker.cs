@@ -7,14 +7,16 @@ using UnityEngine;
 namespace EmpireAtWar.Editor
 {
     /// <summary>Measures each ship view's visible hull across its full bank range and caches the
-    /// vertical extent in its ShipData. Disabled renderers (shield bubbles) and inactive objects
-    /// are excluded.</summary>
+    /// vertical extent in its ShipData, plus the level hull's half-length and half-width (avoidance).
+    /// Disabled renderers (shield bubbles) and inactive objects are excluded.</summary>
     [EditorToolInfo("Bake hull heights from current ship prefabs into ship data.")]
     public static class ShipHullHeightBaker
     {
         private const string SHIP_DATA_FOLDER = "Assets/Settings/Data/Ship";
         private const string HULL_BOTTOM_PROPERTY = "<HullBottom>k__BackingField";
         private const string HULL_TOP_PROPERTY = "<HullTop>k__BackingField";
+        private const string HULL_HALF_LENGTH_PROPERTY = "<HullHalfLength>k__BackingField";
+        private const string HULL_HALF_WIDTH_PROPERTY = "<HullHalfWidth>k__BackingField";
         private const string BODY_TRANSFORM_PROPERTY = "bodyTransform";
 
         private const float BANK_SAMPLE_STEP = 1f;
@@ -26,20 +28,25 @@ namespace EmpireAtWar.Editor
             foreach (string guid in AssetDatabase.FindAssets("t:" + nameof(ShipData), new[] { SHIP_DATA_FOLDER }))
             {
                 ShipData data = AssetDatabase.LoadAssetAtPath<ShipData>(AssetDatabase.GUIDToAssetPath(guid));
-                Bounds hull = MeasureHull(WeaponLoadoutBaker.LoadShipView(data), data.BodyRotationMaxAngle);
+                Bounds hull = MeasureHull(WeaponLoadoutBaker.LoadShipView(data), data.BodyRotationMaxAngle,
+                    out Bounds level);
+                float halfLength = Mathf.Max(Mathf.Abs(level.min.z), Mathf.Abs(level.max.z));
+                float halfWidth = Mathf.Max(Mathf.Abs(level.min.x), Mathf.Abs(level.max.x));
                 SerializedObject serializedData = new SerializedObject(data);
                 serializedData.FindProperty(HULL_BOTTOM_PROPERTY).floatValue = hull.min.y;
                 serializedData.FindProperty(HULL_TOP_PROPERTY).floatValue = hull.max.y;
+                serializedData.FindProperty(HULL_HALF_LENGTH_PROPERTY).floatValue = halfLength;
+                serializedData.FindProperty(HULL_HALF_WIDTH_PROPERTY).floatValue = halfWidth;
                 serializedData.ApplyModifiedPropertiesWithoutUndo();
                 EditorUtility.SetDirty(data);
-                report.AppendLine($"{data.name}: {hull.min.y:F1} .. {hull.max.y:F1}");
+                report.AppendLine($"{data.name}: {hull.min.y:F1} .. {hull.max.y:F1}, half {halfLength:F1} x {halfWidth:F1}");
             }
 
             AssetDatabase.SaveAssets();
             Debug.Log(report.ToString());
         }
 
-        private static Bounds MeasureHull(GameObject viewPrefab, float maxBankAngle)
+        private static Bounds MeasureHull(GameObject viewPrefab, float maxBankAngle, out Bounds level)
         {
             GameObject view = (GameObject)PrefabUtility.InstantiatePrefab(viewPrefab);
             try
@@ -52,6 +59,7 @@ namespace EmpireAtWar.Editor
                 Renderer[] renderers = view.GetComponentsInChildren<Renderer>();
                 // Same roll ShipMovementTweenPlayer applies to the body while turning.
                 Bounds hull = MeasureRenderers(renderers, viewPrefab.name);
+                level = hull;
                 for (float bank = -maxBankAngle; bank <= maxBankAngle; bank += BANK_SAMPLE_STEP)
                 {
                     body.localRotation = restRotation * Quaternion.Euler(0f, 0f, bank);

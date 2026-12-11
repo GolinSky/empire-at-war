@@ -86,6 +86,7 @@ namespace EmpireAtWar.Presenters.Cheats
             _view.SuperWeaponCooldownToggled += SetSuperWeaponCooldownDisabled;
             _view.RangeDebugToggled += SetRangeDebug;
             _view.ShipAvoidanceToggled += SetShipAvoidance;
+            _view.AvoidanceDebugToggled += SetAvoidanceDebug;
             _view.DestroyOwnShipsRequested += DestroyOwnShips;
             _view.DestroyOwnSquadronsRequested += DestroyOwnSquadrons;
             _view.DamageSelectedRequested += DamageSelected;
@@ -110,6 +111,7 @@ namespace EmpireAtWar.Presenters.Cheats
             _view.SuperWeaponCooldownToggled -= SetSuperWeaponCooldownDisabled;
             _view.RangeDebugToggled -= SetRangeDebug;
             _view.ShipAvoidanceToggled -= SetShipAvoidance;
+            _view.AvoidanceDebugToggled -= SetAvoidanceDebug;
             _view.DestroyOwnShipsRequested -= DestroyOwnShips;
             _view.DestroyOwnSquadronsRequested -= DestroyOwnSquadrons;
             _view.DamageSelectedRequested -= DamageSelected;
@@ -204,8 +206,14 @@ namespace EmpireAtWar.Presenters.Cheats
         {
             _cheatService.SetShipAvoidance(isEnabled);
             _view.SetStatus(isEnabled
-                ? "Ship avoidance on: flying ships bend around ships in their way."
-                : "Ship avoidance off: flying ships keep their route steering.");
+                ? "Speed planning on: ships keep their routes and time their speed around other ships."
+                : "Speed planning off: ships fly their routes at route speed.");
+        }
+
+        private void SetAvoidanceDebug(bool isEnabled)
+        {
+            _cheatService.SetAvoidanceDebug(isEnabled);
+            _view.SetStatus(isEnabled ? "Speed-planning hulls shown (host only)." : "Speed-planning hulls hidden.");
         }
 
         private void DestroyOwnShips()

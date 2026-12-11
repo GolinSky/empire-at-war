@@ -26,5 +26,19 @@ namespace EmpireAtWar.Utils
             return new DebugRangeCircle(name: name, color: color, lineMaterial: _lineMaterial, rangeDebug: _rangeDebug,
                 selection: selection, layer: _layer);
         }
+
+        /// <summary>A world-space looped line on the same material and layer, for drawers that place every point.</summary>
+        public LineRenderer CreateRing(string name, Transform parent)
+        {
+            var ring = new GameObject(name) { layer = _layer };
+            ring.transform.SetParent(parent, false);
+            LineRenderer line = ring.AddComponent<LineRenderer>();
+            line.useWorldSpace = true;
+            line.loop = true;
+            line.sharedMaterial = _lineMaterial;
+            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            line.receiveShadows = false;
+            return line;
+        }
     }
 }

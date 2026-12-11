@@ -39,6 +39,8 @@ MonoBehaviour:
   <HeightTier>k__BackingField: 6
   <HullBottom>k__BackingField: -3.2258599
   <HullTop>k__BackingField: 3.2258608
+  <HullHalfLength>k__BackingField: 20.999746
+  <HullHalfWidth>k__BackingField: 2.9466636
   <RotationSpeed>k__BackingField: 60
   <TurnAcceleration>k__BackingField: 60
   <HyperSpaceDuration>k__BackingField: 0.6

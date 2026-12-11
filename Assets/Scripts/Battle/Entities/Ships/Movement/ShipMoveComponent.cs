@@ -185,20 +185,19 @@ namespace EmpireAtWar.Battle.Entities.Ships
             bool hasRoute = _motion.HasRoute;
             bool isStill = _modifiers.IsIonDisabled;
             float speed = isStill ? 0f : _motion.CurrentSpeed;
-            // Standing, anchored, disabled, pivoting or braking ships never yield. A ship slowed to 0 by its avoidance
-            // speed cap still flies: it keeps waiting instead of dropping the cap (plan Ship_Avoidance_NOrca, rule 9).
+            // Standing, anchored, disabled, pivoting or braking ships do not plan: others plan around their pose. A ship
+            // its plan holds at speed 0 still flies: it keeps planning (plan Ship_Speed_Planning_SIPP, rule 5).
             bool isFlying = hasRoute && !isStill && !_motion.IsBraking && !_motion.IsTurningToRoute &&
                 !_modifiers.IsAnchored;
-            // Settle hops, arrival corrections and the last lookahead are never steered.
-            bool canBend = isFlying && !_isSettling && !_hasArrivalCorrection && !_motion.IsOnLastStretch;
-            state = new ShipAvoidanceState(_motion.AvoidanceRevision, isFlying, canBend, transform.forward, speed,
-                _motion.RouteSpeed, Model.TurnAcceleration, hasRoute ? _motion.RouteAim : transform.position,
-                hasRoute ? _motion.RouteEnd : transform.position);
+            state = new ShipAvoidanceState(_motion.AvoidanceRevision, isFlying, transform.forward, speed,
+                _motion.RouteSpeed, _motion.RouteAcceleration, _motion.ActiveRoute, hasRoute ? _motion.RouteDistance : 0f);
             return true;
         }
 
-        public void SetAvoidanceVelocity(int revision, Vector3? velocity) =>
-            _motion.SetAvoidanceVelocity(revision, velocity);
+        public void SetSpeedPlan(int revision, ShipSpeedProfile profile) => _motion.SetSpeedPlan(revision, profile);
+
+        public float HullHalfLength => Model.HullHalfLength;
+        public float HullHalfWidth => Model.HullHalfWidth;
 
         public string TakeFacingEvent()
         {

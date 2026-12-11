@@ -9,6 +9,7 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Utils;
 using UnityEngine;
 
 namespace EmpireAtWar.Services.Cheats
@@ -26,6 +27,8 @@ namespace EmpireAtWar.Services.Cheats
         private readonly RangeDebugModel _rangeDebugModel;
         private readonly ISelectionService _selectionService;
         private readonly ShipNavigationService _navigation;
+        private readonly DebugRangeCircleFactory _rangeCircleFactory;
+        private ShipSpeedPlanDebugBoxes _avoidanceRings;
         private readonly List<IEntity> _ownEntities = new List<IEntity>();
         private readonly List<IEntity> _selectedEntities = new List<IEntity>();
 
@@ -39,10 +42,12 @@ namespace EmpireAtWar.Services.Cheats
             RangeDebugModel rangeDebugModel,
             ISelectionService selectionService,
             ShipNavigationService navigation,
+            DebugRangeCircleFactory rangeCircleFactory,
             PlayerSlot owner)
         {
             _owner = owner;
             _navigation = navigation;
+            _rangeCircleFactory = rangeCircleFactory;
             _economyModel = economyModel;
             _reinforcementModel = reinforcementModel;
             _shipFactory = shipFactory;
@@ -118,6 +123,12 @@ namespace EmpireAtWar.Services.Cheats
         }
 
         public void SetShipAvoidance(bool isEnabled) => _navigation.IsAvoidanceEnabled = isEnabled;
+
+        public void SetAvoidanceDebug(bool isEnabled)
+        {
+            if (isEnabled && _avoidanceRings == null) _avoidanceRings = new ShipSpeedPlanDebugBoxes(_rangeCircleFactory);
+            _navigation.AvoidanceDebugView = isEnabled ? _avoidanceRings : null;
+        }
 
         /// <summary>Destroys every ship the player owns. Returns how many were destroyed.</summary>
         public int DestroyOwnShips() => DestroyOwn(EntityRoles.IsShip);

@@ -36,6 +36,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public float HyperSpaceDuration => _shipMoveData.HyperSpaceDuration;
         public float BodyRotationMaxAngle => _shipMoveData.BodyRotationMaxAngle;
         public float NavigationRadius => _shipMoveData.NavigationRadius;
+        /// <summary>Baked hull half-length and half-width: the box speed planning keeps clear.</summary>
+        public float HullHalfLength => _shipMoveData.HullHalfLength;
+        public float HullHalfWidth => _shipMoveData.HullHalfWidth;
         public bool IgnoresMapObstacles => _shipMoveData.IgnoresMapObstacles;
         public MovementPhase Phase { get; private set; } = MovementPhase.Arriving;
         public NumericsVector3 Destination { get; private set; }

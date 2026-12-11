@@ -154,8 +154,18 @@ namespace EmpireAtWar.Battle.Navigation
             get => _avoidance.IsEnabled;
             set => _avoidance.IsEnabled = value;
         }
-        public int AvoidanceSteering => _avoidance.Steering;
-        public int AvoidanceWaiting => _avoidance.Waiting;
+        /// <summary>Debug cheat: draws every ship's avoidance circles while set (host only, like avoidance).</summary>
+        public IShipAvoidanceDebugView AvoidanceDebugView
+        {
+            get => _avoidance.DebugView;
+            set
+            {
+                if (_avoidance.DebugView != null && _avoidance.DebugView != value) _avoidance.DebugView.Hide();
+                _avoidance.DebugView = value;
+            }
+        }
+        public int AvoidancePlans => _avoidance.Plans;
+        public int AvoidanceHolds => _avoidance.Holds;
         public int SpacingVisitedPairs => _spacing.VisitedPairs;
         public int SpacingSaturatedQueries => _spacing.SaturatedQueries;
         public int SpacingCorrections => _spacing.Corrections;

@@ -1,0 +1,131 @@
+using EmpireAtWar.Battle.Navigation;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace EmpireAtWar.Tests.Movement
+{
+    // Plan Ship_Speed_Planning_SIPP, P1–P2: the SIPP-IP port plans a speed profile along one route around reservations.
+    [Category("Navigation")]
+    public sealed class ShipSpeedPlannerTests
+    {
+        private const float SPEED = 20f;
+        private const float ACCELERATION = 10f;
+        private const float HALF_LENGTH = 30f;
+        private const float HALF_WIDTH = 10f;
+        private const float WINDOW = 60f;
+        private static readonly ShipHullSpan _layer = new ShipHullSpan(-10f, 10f);
+        private static readonly ShipHullSpan _otherLayer = new ShipHullSpan(50f, 70f);
+
+        private readonly ShipReservationTable _table = new ShipReservationTable();
+        private ShipSpeedPlanner _planner;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _table.Clear();
+            _planner = new ShipSpeedPlanner(_table);
+        }
+
+        [Test]
+        public void FreeRoute_ReachesTheEndAtRouteSpeedAndStops()
+        {
+            ShipRoute route = Line(Vector3.zero, Vector3.forward * 600f);
+
+            ShipSpeedProfile profile = _planner.Plan(Request(route));
+
+            Assert.That(profile, Is.Not.Null);
+            profile.Evaluate(profile.EndTime, out float end, out float endSpeed);
+            Assert.That(end, Is.EqualTo(route.Length).Within(1f));
+            Assert.That(endSpeed, Is.EqualTo(0f).Within(0.01f));
+            float top = 0f;
+            for (float t = 0f; t < profile.EndTime; t += 0.1f)
+            {
+                profile.Evaluate(t, out _, out float speed);
+                top = Mathf.Max(top, speed);
+                Assert.That(speed, Is.LessThanOrEqualTo(SPEED + 0.01f));
+            }
+            Assert.That(top, Is.EqualTo(SPEED).Within(0.01f));
+        }
+
+        [Test]
+        public void ShipCrossingAhead_IsWaitedForAndNeverTouched()
+        {
+            ShipRoute route = Line(Vector3.zero, Vector3.forward * 600f);
+            ShipSpeedProfile free = _planner.Plan(Request(route));
+            // A ship crossing the route 200 ahead, at the crossing when the free plan would be.
+            float meet = TimeAt(free, 200f);
+            ShipSpeedProfile crossing = Cruise(new Vector3(-SPEED * meet, 0f, 200f), new Vector3(800f, 0f, 200f), SPEED);
+            _table.ReserveMoving(crossing, HALF_LENGTH, HALF_WIDTH, _layer);
+
+            ShipSpeedProfile planned = _planner.Plan(Request(route));
+
+            Assert.That(planned, Is.Not.Null);
+            Assert.That(planned.EndTime, Is.GreaterThan(free.EndTime), "It waits or slows for the crossing ship.");
+            for (float t = 0f; t < planned.EndTime; t += 0.05f)
+            {
+                ShipHullBox own = planned.HullAt(t, HALF_LENGTH, HALF_WIDTH);
+                ShipHullBox other = crossing.HullAt(t, HALF_LENGTH, HALF_WIDTH);
+                Assert.That(ShipHullBox.Overlaps(own, other), Is.False, $"Hulls touch at {t:F2} s.");
+            }
+        }
+
+        [Test]
+        public void ShipCrossingOnAnotherLayer_ChangesNothing()
+        {
+            ShipRoute route = Line(Vector3.zero, Vector3.forward * 600f);
+            ShipSpeedProfile free = _planner.Plan(Request(route));
+            _table.ReserveMoving(Cruise(new Vector3(-400f, 0f, 200f), new Vector3(400f, 0f, 200f), SPEED), HALF_LENGTH,
+                HALF_WIDTH, _otherLayer);
+
+            ShipSpeedProfile planned = _planner.Plan(Request(route));
+
+            Assert.That(planned.EndTime, Is.EqualTo(free.EndTime));
+        }
+
+        [Test]
+        public void ShipStandingOnTheRoute_NoPlan()
+        {
+            ShipRoute route = Line(Vector3.zero, Vector3.forward * 600f);
+            _table.ReserveStanding(new ShipHullBox(new Vector2(0f, 300f), Vector2.right, HALF_LENGTH, HALF_WIDTH), _layer);
+
+            Assert.That(_planner.Plan(Request(route)), Is.Null, "Speed alone cannot pass it: the caller holds the ship.");
+        }
+
+        [Test]
+        public void ShipBesideTheRoute_ChangesNothing()
+        {
+            ShipRoute route = Line(Vector3.zero, Vector3.forward * 600f);
+            ShipSpeedProfile free = _planner.Plan(Request(route));
+            // Flying alongside, one beam apart plus a margin: hull boxes never touch.
+            _table.ReserveMoving(Cruise(new Vector3(2f * HALF_WIDTH + 5f, 0f, 0f), new Vector3(2f * HALF_WIDTH + 5f, 0f, 600f),
+                SPEED), HALF_LENGTH, HALF_WIDTH, _layer);
+
+            ShipSpeedProfile planned = _planner.Plan(Request(route));
+
+            Assert.That(planned.EndTime, Is.EqualTo(free.EndTime));
+        }
+
+        private static ShipSpeedRequest Request(ShipRoute route) =>
+            new ShipSpeedRequest(route, 0f, 0f, SPEED, ACCELERATION, HALF_LENGTH, HALF_WIDTH, _layer, WINDOW);
+
+        private static float TimeAt(ShipSpeedProfile profile, float distance)
+        {
+            for (float t = 0f; t < profile.EndTime; t += 0.05f)
+            {
+                profile.Evaluate(t, out float covered, out _);
+                if (covered >= distance) return t;
+            }
+            return profile.EndTime;
+        }
+
+        private static ShipRoute Line(Vector3 from, Vector3 to) => new ShipRoute(new[] { ShipRoutePiece.Line(from, to) });
+
+        private static ShipSpeedProfile Cruise(Vector3 from, Vector3 to, float speed)
+        {
+            ShipRoute route = Line(from, to);
+            var profile = new ShipSpeedProfile(route, 0f, speed);
+            profile.Add(route.Length / speed, 0f);
+            return profile;
+        }
+    }
+}

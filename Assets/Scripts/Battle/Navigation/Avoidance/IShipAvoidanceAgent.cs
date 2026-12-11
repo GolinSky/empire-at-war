@@ -1,21 +1,22 @@
-using UnityEngine;
-
 namespace EmpireAtWar.Battle.Navigation
 {
     /// <summary>
-    /// A ship that takes part in avoidance while moving (plan Ship_Height_Avoidance, A1): it reports its flight state
-    /// each snapshot and receives a bend heading or its drop.
+    /// A ship that takes part in speed planning (plan Ship_Speed_Planning_SIPP): it reports its flight state each
+    /// planning tick and flies the speed profile it gets back along its route.
     /// </summary>
     public interface IShipAvoidanceAgent : IShipNavigationAgent
     {
         /// <summary>The ship's flight state now. False: in hyperspace arrival or not placed; others ignore it.</summary>
         bool TryGetAvoidanceState(out ShipAvoidanceState state);
 
+        /// <summary>Baked hull half-length (along the heading) and half-width: the box others plan around.</summary>
+        float HullHalfLength { get; }
+        float HullHalfWidth { get; }
+
         /// <summary>
-        /// Flies the planar safe <paramref name="velocity"/>: its direction as heading, its length as speed cap, until
-        /// the route changes; null drops both. Ignored when <paramref name="revision"/> is not the revision the state
-        /// was read with.
+        /// Flies <paramref name="profile"/> (times from now) along the current route until the route changes; null drops
+        /// it. Ignored when <paramref name="revision"/> is not the revision the state was read with.
         /// </summary>
-        void SetAvoidanceVelocity(int revision, Vector3? velocity);
+        void SetSpeedPlan(int revision, ShipSpeedProfile profile);
     }
 }

@@ -40,6 +40,7 @@ namespace EmpireAtWar.Tests.Editor
                 rangeDebugModel: new RangeDebugModel(),
                 selectionService: null,
                 navigation: null,
+                rangeCircleFactory: null,
                 owner: TestPlayers.CreateDuel().Get(TestPlayers.Human));
         }
 

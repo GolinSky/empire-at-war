@@ -1809,6 +1809,8 @@ namespace EmpireAtWar.Tests.Movement
             public float Height => 0f;
             public float HullBottom => -1f;
             public float HullTop => 1f;
+            public float HullHalfLength => 5f;
+            public float HullHalfWidth => 2f;
             public float RotationSpeed => 30f;
             public float TurnAcceleration => 30f;
             public float HyperSpaceDuration => 1f;
