@@ -51,7 +51,7 @@ MonoBehaviour:
       value:
         displayName: Munificent
         description: 
-        role: "Frigate \xB7 Medium gunship"
+        role: "Cruiser \xB7 Medium gunship"
         iconKey: abf3987a701188747b639680e9203c3e:21300000
         isHero: 0
         isUnique: 0
