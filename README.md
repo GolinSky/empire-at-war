@@ -2,6 +2,19 @@
 
 An RTS-inspired space-battle game with skirmish, survival, and simulation battle configurations, faction control, reinforcements, ship orders, and economy management. Repository `AGENTS.md` defines the architecture policy.
 
+## 💾 Installing the game (Windows)
+
+1. Open [GitHub Releases](https://github.com/GolinSky/empire-at-war/releases) and download `EmpireAtWar-win-Setup.exe` from the newest release.
+2. Run it. It installs per-user (no admin) into `%LocalAppData%\EmpireAtWar` and adds Start menu and desktop shortcuts.
+3. SmartScreen shows "Unknown publisher" because the build is unsigned: click **More info → Run anyway**.
+4. Launch **EmpireAtWar**. The launcher checks GitHub for a newer release, downloads it, restarts, then starts the game. Offline or GitHub down → it logs the error and offers **Play**.
+
+- Updates install automatically on launch; never re-run Setup to update.
+- Saves, settings and telemetry live in `%UserProfile%\AppData\LocalLow\GolinSkyCompany\EmpireAtWar` and survive updates and uninstall.
+- Uninstall: **Settings → Apps → Installed apps → EmpireAtWar → Uninstall**.
+- Launcher log: `%UserProfile%\AppData\LocalLow\GolinSkyCompany\EmpireAtWar\launcher.log`.
+- Release packaging: [Tools/Jenkins/README.md](Tools/Jenkins/README.md) → *Velopack installer and launcher*.
+
 Start with the [documentation dashboard](EmpireAtWarDocumentation/00_Home.md), [current GameDesign references](EmpireAtWarDocumentation/GameDesign/00_GameDesign.md), and [canonical backlog](EmpireAtWarDocumentation/TODOs/TODOs.md). Proposals, import records, and dated audits are labeled separately from current rules.
 
 ---
