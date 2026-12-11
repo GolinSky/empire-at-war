@@ -21,7 +21,7 @@ namespace EmpireAtWar.Battle.Navigation
         /// </summary>
         public static ShipRoute Build(IShipPathGraph graph, IReadOnlyList<Vector3> waypoints, Vector3 forward,
             float turnRadius, bool allowEscape, ShipTangentFailureSnapshot.AgentContext context, bool pivotStart,
-            ShipRoute direct, IReadOnlyList<ShipRouteBlocker> blockers, float halfLength, float halfWidth,
+            ShipRoute direct, IReadOnlyList<ShipRouteBlocker> blockers, float halfLength, float halfWidth, float speed,
             out Vector3? detour)
         {
             detour = null;
@@ -32,11 +32,13 @@ namespace EmpireAtWar.Battle.Navigation
             ShipRoute route = direct;
             for (int depth = 0; depth < MAX_WRAPS; depth++)
             {
-                if (!ShipRouteSweep.FirstHit(route, blockers, halfLength, halfWidth, out int hit, out _,
-                        out Vector2 heading))
+                if (!ShipRouteSweep.FirstHit(route, blockers, halfLength, halfWidth, speed, out int hit,
+                        out float hitDistance, out Vector2 heading))
                     break;
                 ShipRouteBlocker blocker = blockers[hit];
-                FindSegment(waypoints, blocker.Box.Center, out int segment, out float along);
+                // T4: a flying ship is wrapped where it will be when this ship gets there.
+                ShipHullBox box = blocker.At(hitDistance / Mathf.Max(speed, Mathf.Epsilon));
+                FindSegment(waypoints, box.Center, out int segment, out float along);
                 ShipRoute best = null;
                 // Right of the hull = a left turn round it (sign -1); an oncoming ship is passed keeping right.
                 for (int sign = -1; sign <= 1; sign += 2)
@@ -44,11 +46,11 @@ namespace EmpireAtWar.Battle.Navigation
                     if (blocker.KeepRight && sign > 0) continue;
                     trial.Clear();
                     trial.AddRange(wraps);
-                    ShipRouteSweep.AddWrap(trial, blocker.Box, heading, sign, halfWidth, turnRadius, segment, along);
+                    ShipRouteSweep.AddWrap(trial, box, heading, sign, halfWidth, turnRadius, segment, along);
                     trial.Sort(CompareWraps);
                     ShipRoute candidate = ShipTangentRouteBuilder.Build(graph, waypoints, forward, turnRadius,
                         allowEscape, context, pivotStart, trial);
-                    if (candidate == null || ShipRouteSweep.Hits(candidate, blocker.Box, halfLength, halfWidth) ||
+                    if (candidate == null || ShipRouteSweep.Hits(candidate, blocker, halfLength, halfWidth, speed) ||
                         best != null && candidate.Length >= best.Length)
                         continue;
                     best = candidate;

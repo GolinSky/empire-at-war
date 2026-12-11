@@ -57,6 +57,21 @@ namespace EmpireAtWar.Battle.Navigation
         public int Lanes { get; private set; }
 
         public void Register(int id, IShipNavigationAgent agent) => _entries.Add(id, new Entry(id, agent));
+
+        /// <summary>
+        /// T4: ship <paramref name="id"/>'s plan from the last planning tick when it still flies
+        /// <paramref name="route"/>, and the tick's time (route building tests it where the plan puts it).
+        /// </summary>
+        public bool TryGetPlan(int id, ShipRoute route, out ShipSpeedProfile profile, out float plannedAt)
+        {
+            profile = null;
+            plannedAt = 0f;
+            if (!_entries.TryGetValue(id, out Entry entry) || entry.Profile == null || entry.Profile.Route != route)
+                return false;
+            profile = entry.Profile;
+            plannedAt = entry.PlannedAt;
+            return true;
+        }
         public void Unregister(int id) => _entries.Remove(id);
 
         public void Tick(float now)
@@ -149,6 +164,8 @@ namespace EmpireAtWar.Battle.Navigation
                 entry.HeldLastTick = profile.IsHold;
                 _table.ReserveMoving(entry.Id, profile, entry.HalfLength, entry.HalfWidth, entry.Span,
                     entry.Avoidance.OrderGroup);
+                entry.Profile = profile;
+                entry.PlannedAt = _planTime;
                 // R3: nothing in its window: it flies its route freely (the plan still reserves its way for the
                 // others). Quantized plans made free ships change speed for no reason.
                 bool isFree = entry.DebugState == ShipAvoidanceDebugState.Free;
@@ -253,6 +270,7 @@ namespace EmpireAtWar.Battle.Navigation
             entry.Span = agent.NavigationHullSpan;
             entry.IsPlaced = true;
             entry.Plans = false;
+            entry.Profile = null;
             entry.DebugState = ShipAvoidanceDebugState.Standing;
             var forward = Vector2.up;
             if (entry.Avoidance == null)
@@ -372,6 +390,9 @@ namespace EmpireAtWar.Battle.Navigation
             public string HoldNote = "";
             public bool IsAged;
             public float Window;
+            // T4: its last plan and the planning tick it was made on (route building reads it); null when it did not plan.
+            public ShipSpeedProfile Profile;
+            public float PlannedAt;
             public ShipAvoidanceDebugState DebugState;
 
             public Entry(int id, IShipNavigationAgent agent)

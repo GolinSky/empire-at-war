@@ -59,7 +59,8 @@ namespace EmpireAtWar.Battle.Navigation
             var hull = agent as IShipAvoidanceAgent;
             route = ShipHullDetours.Build(pathGraph, waypoints, forward, minimumTurnRadius, allowEscape, context,
                 pivotStart, route, shipBlockers, hull != null ? hull.HullHalfLength : agent.NavigationRadius,
-                hull != null ? hull.HullHalfWidth : agent.NavigationRadius, out Vector3? shipDetour);
+                hull != null ? hull.HullHalfWidth : agent.NavigationRadius, Mathf.Max(agent.NavigationSpeed, 0f),
+                out Vector3? shipDetour);
             Vector3? detour = shipDetour ?? (waypoints.Count > 2 ? waypoints[1] : (Vector3?)null);
             float turnDuration = Vector3.Angle(forward, route.InitialTangent) <= 1f ? 0f : ShipRotationKinematics.CalculateTurnDuration(
                 Quaternion.LookRotation(PlanarGeometry.NormalizeDirection(forward, Vector3.forward), Vector3.up),

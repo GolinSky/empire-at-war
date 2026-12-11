@@ -39,21 +39,25 @@ namespace EmpireAtWar.Battle.Navigation
         }
 
         /// <summary>
-        /// The first blocker the padded own hull touches flying <paramref name="route"/>, by route distance: its index,
-        /// the route distance and the route heading there. Blockers the hull already touches at the route's start or
-        /// end are skipped (no way round helps; speed planning handles them).
+        /// The first blocker the padded own hull touches flying <paramref name="route"/> at <paramref name="speed"/>, by
+        /// route distance: its index, the route distance and the route heading there. T4: each blocker is tested where
+        /// it will be when the hull gets there (<see cref="ShipRouteBlocker.At"/>). Blockers the hull already touches at
+        /// the start, or will touch where it ends, are skipped (no way round helps; speed planning handles them).
         /// </summary>
         public static bool FirstHit(ShipRoute route, IReadOnlyList<ShipRouteBlocker> blockers, float halfLength,
-            float halfWidth, out int blocker, out float distance, out Vector2 heading)
+            float halfWidth, float speed, out int blocker, out float distance, out Vector2 heading)
         {
             blocker = -1;
             distance = 0f;
             heading = Vector2.up;
             if (blockers.Count == 0) return false;
             float step = Mathf.Max(halfLength, MIN_STEP);
+            float secondsPerUnit = 1f / Mathf.Max(speed, Mathf.Epsilon);
             ShipHullBox start = Pose(route, 0f, halfLength, halfWidth, out _);
             ShipHullBox end = Pose(route, route.Length, halfLength, halfWidth, out _);
             float reach = start.BoundingRadius + 0.5f * step;
+            List<int> near = Near(route, blockers, reach);
+            if (near.Count == 0) return false;
             int count = Mathf.CeilToInt(route.Length / step);
             int piece = 0;
             for (int k = 0; k <= count; k++)
@@ -64,12 +68,15 @@ namespace EmpireAtWar.Battle.Navigation
                 Vector2 forward = Direction(tangent);
                 // The hull anywhere within half a step either way of the sample.
                 ShipHullBox hull = At(center, forward, halfLength + 0.5f * step, halfWidth);
-                for (int i = 0; i < blockers.Count; i++)
+                float time = at * secondsPerUnit;
+                foreach (int i in near)
                 {
-                    ShipHullBox box = blockers[i].Box;
-                    float near = reach + box.BoundingRadius;
-                    if ((box.Center - center).sqrMagnitude > near * near || !ShipHullBox.Overlaps(hull, box)) continue;
-                    if (ShipHullBox.Overlaps(start, box) || ShipHullBox.Overlaps(end, box)) continue;
+                    ShipHullBox box = blockers[i].At(time);
+                    float touch = reach + box.BoundingRadius;
+                    if ((box.Center - center).sqrMagnitude > touch * touch || !ShipHullBox.Overlaps(hull, box)) continue;
+                    if (ShipHullBox.Overlaps(start, blockers[i].Box) ||
+                        ShipHullBox.Overlaps(end, blockers[i].At(route.Length * secondsPerUnit)))
+                        continue;
                     blocker = i;
                     distance = at;
                     heading = forward;
@@ -79,9 +86,37 @@ namespace EmpireAtWar.Battle.Navigation
             return false;
         }
 
-        /// <summary>Whether the padded own hull flying <paramref name="route"/> touches <paramref name="box"/>.</summary>
-        public static bool Hits(ShipRoute route, in ShipHullBox box, float halfLength, float halfWidth) =>
-            FirstHit(route, new[] { new ShipRouteBlocker(box, false) }, halfLength, halfWidth, out _, out _, out _);
+        /// <summary>Whether the padded own hull flying <paramref name="route"/> touches <paramref name="blocker"/>.</summary>
+        public static bool Hits(ShipRoute route, in ShipRouteBlocker blocker, float halfLength, float halfWidth,
+            float speed) =>
+            FirstHit(route, new[] { blocker }, halfLength, halfWidth, speed, out _, out _, out _);
+
+        // The blockers whose whole future reach (bounds) comes within <reach> of the route's bounds.
+        private static List<int> Near(ShipRoute route, IReadOnlyList<ShipRouteBlocker> blockers, float reach)
+        {
+            var near = new List<int>();
+            Bounds(route.Samples, out Vector2 min, out Vector2 max);
+            min -= new Vector2(reach, reach);
+            max += new Vector2(reach, reach);
+            for (int i = 0; i < blockers.Count; i++)
+            {
+                blockers[i].Bounds(out Vector2 low, out Vector2 high);
+                if (low.x <= max.x && high.x >= min.x && low.y <= max.y && high.y >= min.y) near.Add(i);
+            }
+            return near;
+        }
+
+        internal static void Bounds(Vector3[] samples, out Vector2 min, out Vector2 max)
+        {
+            min = new Vector2(float.MaxValue, float.MaxValue);
+            max = new Vector2(float.MinValue, float.MinValue);
+            foreach (Vector3 sample in samples)
+            {
+                var point = new Vector2(sample.x, sample.z);
+                min = Vector2.Min(min, point);
+                max = Vector2.Max(max, point);
+            }
+        }
 
         /// <summary>
         /// T2: the circles a route wraps round <paramref name="hull"/> passing it on one side

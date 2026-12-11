@@ -19,6 +19,7 @@ namespace EmpireAtWar.Tests.Movement
         private const float OTHER_HALF_LENGTH = 60f;
         private const float OTHER_HALF_WIDTH = 30f;
         private const float TURN_RADIUS = 150f;
+        private const float OWN_SPEED = 50f;
         private const float MAP_HALF_SIZE = 2000f;
         private const float CLEARANCE = 0.25f;
         private static readonly Vector3 _start = Vector3.zero;
@@ -42,15 +43,39 @@ namespace EmpireAtWar.Tests.Movement
         [Test]
         public void OncomingShip_IsPassedKeepingRight()
         {
-            // Its path from z 800 to 500, hull-wide.
-            var path = new ShipHullBox(new Vector2(0f, 650f), Vector2.down, 150f + OTHER_HALF_LENGTH, OTHER_HALF_WIDTH);
-            var oncoming = new ShipRouteBlocker(path, true);
+            // Flies from z 900 to 300 at own speed: the hulls would meet near z 450.
+            var oncoming = Flying(new Vector2(0f, 900f), new Vector2(0f, 300f), OWN_SPEED, true);
 
-            ShipRoute route = Build(oncoming, out _, out _);
+            ShipRoute route = Build(oncoming, out ShipRoute direct, out _);
 
+            Assert.That(route, Is.Not.SameAs(direct));
             AssertClear(route, oncoming);
             Assert.That(MaxSide(route), Is.GreaterThan(0f), "Right of a route heading +z is +x.");
             Assert.That(MinSide(route), Is.GreaterThan(-1f), "It never swings left.");
+        }
+
+        // T4: a ship on the route now that will be long gone when this ship gets there is no obstacle.
+        [Test]
+        public void ShipCrossingAheadThatWillHaveLeft_RouteUnchanged()
+        {
+            var crossing = Flying(new Vector2(0f, 600f), new Vector2(1800f, 600f), 2f * OWN_SPEED, false);
+
+            ShipRoute route = Build(crossing, out ShipRoute direct, out Vector3? detour);
+
+            Assert.That(route, Is.SameAs(direct));
+            Assert.That(detour.HasValue, Is.False);
+        }
+
+        // T4: a ship flying to a slot on the route parks there before this ship passes: the route goes round the slot.
+        [Test]
+        public void ShipParkingOnTheRouteFirst_RouteGoesRoundItsSlot()
+        {
+            var parking = Flying(new Vector2(800f, 600f), new Vector2(0f, 600f), 4f * OWN_SPEED, false);
+
+            ShipRoute route = Build(parking, out ShipRoute direct, out _);
+
+            Assert.That(route, Is.Not.SameAs(direct));
+            AssertClear(route, parking);
         }
 
         [Test]
@@ -152,13 +177,20 @@ namespace EmpireAtWar.Tests.Movement
             var waypoints = new List<Vector3> { _start, _goal };
             direct = ShipTangentRouteBuilder.Build(graph, waypoints, Vector3.forward, TURN_RADIUS, false);
             return ShipHullDetours.Build(graph, waypoints, Vector3.forward, TURN_RADIUS, false, default, false, direct,
-                new[] { blocker }, OWN_HALF_LENGTH, OWN_HALF_WIDTH, out detour);
+                new[] { blocker }, OWN_HALF_LENGTH, OWN_HALF_WIDTH, OWN_SPEED, out detour);
         }
 
         private static ShipHullBox Hull(Vector2 center, Vector2 forward) =>
             new ShipHullBox(center, forward, OTHER_HALF_LENGTH, OTHER_HALF_WIDTH);
 
-        // The own hull (unpadded), heading along the route, never touches the blocker's box.
+        // Another ship flying straight from <from> to <to> at <speed>, then parked there.
+        private static ShipRouteBlocker Flying(Vector2 from, Vector2 to, float speed, bool keepRight)
+        {
+            var route = new ShipRoute(new[] { ShipRoutePiece.Line(new Vector3(from.x, 0f, from.y), new Vector3(to.x, 0f, to.y)) });
+            return ShipRouteBlocker.Flying(Hull(from, (to - from).normalized), route, 0f, speed, keepRight);
+        }
+
+        // The own hull (unpadded), heading along the route at own speed, never touches the blocker where it is then.
         private static void AssertClear(ShipRoute route, ShipRouteBlocker blocker)
         {
             int piece = 0;
@@ -167,7 +199,8 @@ namespace EmpireAtWar.Tests.Movement
                 Vector3 point = route.EvaluateDistance(distance, ref piece, out Vector3 tangent, out _);
                 var own = new ShipHullBox(new Vector2(point.x, point.z), new Vector2(tangent.x, tangent.z).normalized,
                     OWN_HALF_LENGTH, OWN_HALF_WIDTH);
-                Assert.That(ShipHullBox.Overlaps(own, blocker.Box), Is.False, $"At route distance {distance:F0}.");
+                Assert.That(ShipHullBox.Overlaps(own, blocker.At(distance / OWN_SPEED)), Is.False,
+                    $"At route distance {distance:F0}.");
             }
         }
 
