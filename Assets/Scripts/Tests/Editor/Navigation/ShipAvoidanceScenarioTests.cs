@@ -1,10 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using DG.Tweening;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Navigation;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Diagnostics;
+using EmpireAtWar.Tests.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -23,6 +27,9 @@ namespace EmpireAtWar.Tests.Movement
         private const string REPUBLIC = "Assets/Settings/Data/Ship/Republic/";
         private const float FRAME = 0.02f;
         private const float TIME_LIMIT = 240f;
+        private const float MAP_HALF_SIZE = 3000f;
+        // ShipMoveComponent.HEIGHT_TOLERANCE.
+        private const float HEIGHT_TOLERANCE = 0.5f;
         // A pair overlaps when their hull boxes, shrunk to this share, still touch (grazing is not a collision).
         private const float OVERLAP_FRACTION = 0.9f;
         // Turning while slower than the pivot speed: one turn to the safe side is at most a half turn; more is the hull
@@ -166,24 +173,33 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(result.MaxReversals, Is.LessThanOrEqualTo(MAX_TURN_REVERSALS), result.Report);
         }
 
+        // The battle's navigation service plans every route (blockers, hull detours, slots) and steps speed planning; the
+        // ships fly with the real movement player.
         private Result Run(bool avoidance, Action build)
         {
             DisposeShips();
             build();
             var trace = new TraceView();
-            var coordinator = new ShipAvoidanceCoordinator()
+            var clock = new BattleClock(new SkirmishStateModel());
+            var service = new ShipNavigationService(new NoMapObstacles(), new TestHazards(),
+                new OfflineSession(TestPlayers.Human), clock)
             {
-                IsEnabled = avoidance,
-                DebugView = avoidance ? trace : null
+                IsAvoidanceEnabled = avoidance,
+                AvoidanceDebugView = avoidance ? trace : null
             };
+            Vector2Range mapRange = MapRange(MAP_HALF_SIZE);
             try
             {
-                for (int i = 0; i < _ships.Count; i++) coordinator.Register(i, _ships[i]);
+                foreach (SimShip ship in _ships) service.Register(ship, ship.NavigationPosition);
+                // Every ship ordered on the same frame: the plan queue plans them in turn.
+                foreach (SimShip ship in _ships) ship.Plan(service, mapRange, false);
                 float overlap = 0f;
                 float time = 0f;
-                for (; time < TIME_LIMIT && !AllArrived(); time += FRAME)
+                for (; time < TIME_LIMIT && !AllSettled(); time += FRAME)
                 {
-                    coordinator.Tick(time);
+                    clock.Restore(time);
+                    service.TickAvoidance();
+                    foreach (SimShip ship in _ships) ship.PlanIfDue(service, mapRange);
                     bool eventful = false;
                     foreach (ShipAvoidanceDebugShip ship in trace.Ships)
                         eventful |= ship.State == ShipAvoidanceDebugState.Blocked ||
@@ -202,17 +218,34 @@ namespace EmpireAtWar.Tests.Movement
             }
             finally
             {
-                coordinator.Dispose();
+                service.Dispose();
             }
         }
 
-        private bool AllArrived()
+        // Arrived, or stopped for good by a stationary plan (a failure the result reports).
+        private bool AllSettled()
         {
             foreach (SimShip ship in _ships)
             {
-                if (!ship.Arrived) return false;
+                if (!ship.Arrived && !ship.IsStranded) return false;
             }
             return true;
+        }
+
+        private static Vector2Range MapRange(float halfSize)
+        {
+            var range = new Vector2Range();
+            Type type = typeof(Vector2Range).BaseType;
+            type.GetField("<Min>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(range, new Vector2(-halfSize, -halfSize));
+            type.GetField("<Max>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(range, new Vector2(halfSize, halfSize));
+            return range;
+        }
+
+        private sealed class NoMapObstacles : IMapObstacleContactProvider
+        {
+            public void CopyContacts(List<ObstacleContact> destination) => destination.Clear();
         }
 
         private int OverlappingShips()
@@ -324,10 +357,16 @@ namespace EmpireAtWar.Tests.Movement
             public readonly ShipData Data;
             private readonly GameObject _root;
             private readonly ShipMovementTweenPlayer _motion;
+            private readonly Vector3 _destination;
             private int _turnSide;
             private float _turnThisSide;
+            private bool _isRerouteDue;
+            private bool _isDeferred;
+            private bool _isPlanDue;
 
             public bool Arrived { get; private set; }
+            /// <summary>A stationary plan stopped the ship short of its order.</summary>
+            public bool IsStranded { get; private set; }
             public float TotalTurn { get; private set; }
             public float InPlaceTurn { get; private set; }
             public int Reversals { get; private set; }
@@ -338,6 +377,7 @@ namespace EmpireAtWar.Tests.Movement
                 Data = data;
                 var position = new Vector3(start.x, data.Height, start.y);
                 var end = new Vector3(destination.x, data.Height, destination.y);
+                _destination = end;
                 Vector3 facing = end - position;
                 _root = new GameObject(name);
                 _root.transform.SetPositionAndRotation(position,
@@ -346,15 +386,54 @@ namespace EmpireAtWar.Tests.Movement
                 body.transform.SetParent(_root.transform, false);
                 _motion = new ShipMovementTweenPlayer(_root.transform, body.transform,
                     _root.AddComponent<LineRenderer>(), Ease.Linear);
-                if (facing.sqrMagnitude <= 0f)
+                Arrived = facing.sqrMagnitude <= 0f;
+            }
+
+            // ShipMoveComponent.Plan without hyperspace arrival, anchors and the arrival correction.
+            public void Plan(ShipNavigationService service, Vector2Range mapRange, bool preserveCourse)
+            {
+                if (Arrived) return;
+                bool isReroute = _isRerouteDue;
+                _isRerouteDue = false;
+                ShipNavigationPlan plan = service.Plan(this, _root.transform.forward, _destination,
+                    Array.Empty<ObstacleContact>(), HEIGHT_TOLERANCE, NavigationRadius, mapRange,
+                    preserveCourse && _motion.CurrentPathTangent.HasValue);
+                if (isReroute && plan.IsShipBlocked && _motion.HasRoute && !plan.IsStationary) return;
+                if (plan.IsStationary)
                 {
-                    Arrived = true;
+                    _motion.StopPath();
+                    service.Stop(this);
+                    IsStranded = true;
                     return;
                 }
-                var route = new ShipRoute(new[] { ShipRoutePiece.Line(position, end) });
-                _motion.PlayPath(new ShipNavigationPlan(route, end, null, 0f, facing.magnitude / data.Speed),
-                    data.Speed, data.RotationSpeed, data.TurnAcceleration, data.BodyRotationMaxAngle,
-                    () => Arrived = true);
+                if (plan.IsDeferred)
+                {
+                    _isDeferred = true;
+                    return;
+                }
+                _motion.PlayPath(plan, Data.Speed, Data.RotationSpeed, Data.TurnAcceleration, Data.BodyRotationMaxAngle,
+                    () =>
+                    {
+                        // A deferred order is planned once the current route ends, as ShipMoveComponent does.
+                        if (_isDeferred)
+                        {
+                            _isDeferred = false;
+                            _isPlanDue = true;
+                            return;
+                        }
+                        Arrived = true;
+                    });
+            }
+
+            /// <summary>Plans asked since the last frame: a T6 rebuild (keeps its course) or a deferred order.</summary>
+            public void PlanIfDue(ShipNavigationService service, Vector2Range mapRange)
+            {
+                if (_isRerouteDue) Plan(service, mapRange, true);
+                else if (_isPlanDue)
+                {
+                    _isPlanDue = false;
+                    Plan(service, mapRange, false);
+                }
             }
 
             public Vector3 NavigationPosition => _root.transform.position;
@@ -393,24 +472,32 @@ namespace EmpireAtWar.Tests.Movement
             public void SetSpeedPlan(int revision, ShipSpeedProfile profile) => _motion.SetSpeedPlan(revision, profile);
 
             // Trace: why a ship does not plan (pivoting, braking, no route).
-            public string Flags => (_motion.IsTurningToRoute ? " pivot" : "") + (_motion.IsBraking ? " brake" : "") +
-                (_motion.HasRoute ? "" : " noRoute") + (Reroutes > 0 ? $" reroutes={Reroutes}" : "");
+            public string Flags => $" yaw={_root.transform.eulerAngles.y:F0}" + (_motion.IsTurningToRoute ? " pivot" : "") + (_motion.IsBraking ? " brake" : "") +
+                (_motion.HasRoute ? "" : " noRoute") + (Reroutes > 0 ? $" reroutes={Reroutes}" : "") +
+                (IsStranded ? " stranded" : "");
 
-            // Straight scripted routes without a navigation service: a rebuild request is only counted (T6).
-            public void Reroute(int revision) => Reroutes++;
+            // ShipMoveComponent.Reroute (T6): the same destination planned again next frame, keeping the course.
+            public void Reroute(int revision)
+            {
+                if (revision != _motion.AvoidanceRevision || !_motion.HasRoute) return;
+                _isRerouteDue = true;
+                Reroutes++;
+            }
 
             public int Reroutes { get; private set; }
 
             public void Step(float deltaTime)
             {
-                Quaternion before = _root.transform.rotation;
+                float yawBefore = _root.transform.eulerAngles.y;
                 bool wasMoving = _motion.HasRoute;
                 _motion.Tick(deltaTime);
-                float turned = Quaternion.Angle(before, _root.transform.rotation);
+                // Yaw only (the root never pitches or rolls). Quaternion.Angle reads a turn under ~0.08° per frame as 0:
+                // slow turns, slow spins too, went uncounted.
+                float signedTurn = Mathf.DeltaAngle(yawBefore, _root.transform.eulerAngles.y);
+                float turned = Mathf.Abs(signedTurn);
                 TotalTurn += turned;
                 if (wasMoving && _motion.CurrentSpeed <= ShipPursuitFollower.PIVOT_SPEED) InPlaceTurn += turned;
                 // A reversal: the turn changes side after at least REVERSAL_DEGREES one way (steering noise is less).
-                float signedTurn = Mathf.DeltaAngle(before.eulerAngles.y, _root.transform.eulerAngles.y);
                 if (Mathf.Abs(signedTurn) < Mathf.Epsilon) return;
                 int side = signedTurn > 0f ? 1 : -1;
                 if (side != _turnSide)

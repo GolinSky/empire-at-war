@@ -188,8 +188,11 @@ namespace EmpireAtWar.Battle.Navigation
                 _planQueue.Dequeue().ExecuteQueuedPlan();
             }
             if (!_session.IsAuthority || Time.deltaTime <= 0f) return;
-            _avoidance.Tick(_clock.Elapsed);
+            TickAvoidance();
         }
+
+        /// <summary>Speed planning at the battle clock's time (host only; the scenario tests step it themselves).</summary>
+        internal void TickAvoidance() => _avoidance.Tick(_clock.Elapsed);
 
         public void RequestPlan(IShipPlanRequester requester) => _planQueue.Enqueue(requester);
 
