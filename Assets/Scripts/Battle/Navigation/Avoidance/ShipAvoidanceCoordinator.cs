@@ -21,6 +21,9 @@ namespace EmpireAtWar.Battle.Navigation
         // The spacing snapshot interval, reused: plans are redone this often.
         internal const float SNAPSHOT_INTERVAL = 0.2f;
         private const float QUARTER_TURN_DEGREES = 90f;
+        // O1: ships within this many own window distances count as "around" a held ship (an oncoming ship of equal speed
+        // closes the gap twice as fast).
+        private const float NEARBY_WINDOWS = 2f;
         private static readonly ProfilerMarker _planMarker = new ProfilerMarker("Battle.Avoidance.Plan");
         private readonly Dictionary<int, Entry> _entries = new Dictionary<int, Entry>();
         private readonly List<Entry> _order = new List<Entry>();
@@ -45,6 +48,8 @@ namespace EmpireAtWar.Battle.Navigation
         public int Holds { get; private set; }
         /// <summary>Running count of route rebuilds asked for (T6).</summary>
         public int Reroutes { get; private set; }
+        /// <summary>Running count of failed searches not repeated (O1).</summary>
+        public int Repeats { get; private set; }
 
         public void Register(int id, IShipNavigationAgent agent) => _entries.Add(id, new Entry(id, agent));
 
@@ -122,12 +127,27 @@ namespace EmpireAtWar.Battle.Navigation
                     state.RouteSpeed, state.Acceleration, entry.HalfLength, entry.HalfWidth, entry.Span,
                     entry.Window, entry.IsAged, state.RouteSpeed * SNAPSHOT_INTERVAL, entry.Avoidance.OrderGroup);
                 int revision = state.Revision;
-                ShipSpeedProfile profile = _planner.Plan(request);
-                bool sawTraffic = _planner.LastSawTraffic;
+                // O1: held last tick on this route, same ships around, same aging: the search finds no timing again.
+                int nearby = _table.NearbyKey(entry.Id, entry.Avoidance.OrderGroup, entry.Box.Center,
+                    NEARBY_WINDOWS * state.RouteSpeed * entry.Window + entry.Box.BoundingRadius, entry.Span);
+                bool repeatsFailure = entry.HeldLastTick && entry.FailedRevision == revision &&
+                    entry.FailedNearby == nearby && entry.FailedAged == entry.IsAged;
+                ShipSpeedProfile profile = repeatsFailure ? null : _planner.Plan(request);
+                bool sawTraffic = repeatsFailure || _planner.LastSawTraffic;
                 if (profile == null)
                 {
                     // Rule 6: no safe plan: brake to a stop on the route; others plan around that.
-                    entry.HoldNote = DescribeFailure();
+                    if (!repeatsFailure)
+                    {
+                        entry.HoldNote = DescribeFailure();
+                        entry.FailedRevision = revision;
+                        entry.FailedNearby = nearby;
+                        entry.FailedAged = entry.IsAged;
+                    }
+                    else
+                    {
+                        Repeats++;
+                    }
                     profile = Hold(state);
                     entry.DebugState = ShipAvoidanceDebugState.Holding;
                     holds++;
@@ -318,6 +338,10 @@ namespace EmpireAtWar.Battle.Navigation
             public string HoldNote = "";
             public bool IsAged;
             public float Window;
+            // O1: the route revision, nearby key and aging of its last failed search.
+            public int FailedRevision = -1;
+            public int FailedNearby;
+            public bool FailedAged;
             // T4: its last plan and the planning tick it was made on (route building reads it); null when it did not plan.
             public ShipSpeedProfile Profile;
             public float PlannedAt;

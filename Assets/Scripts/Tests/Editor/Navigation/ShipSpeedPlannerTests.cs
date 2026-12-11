@@ -107,6 +107,32 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(planned.EndTime, Is.EqualTo(free.EndTime));
         }
 
+        // O1: the key changes only when the ships around change (who, or standing vs moving); far ships, other layers and
+        // the own reservation leave it alone.
+        [Test]
+        public void NearbyKey_ChangesOnlyWithTheShipsAround()
+        {
+            var standing = new ShipHullBox(new Vector2(0f, 300f), Vector2.right, HALF_LENGTH, HALF_WIDTH);
+            _table.ReserveStanding(OTHER, standing, _layer);
+            int key = NearbyKey();
+
+            _table.ReserveStanding(OWN, new ShipHullBox(Vector2.zero, Vector2.up, HALF_LENGTH, HALF_WIDTH), _layer);
+            _table.ReserveStanding(3, new ShipHullBox(new Vector2(5000f, 0f), Vector2.up, HALF_LENGTH, HALF_WIDTH), _layer);
+            _table.ReserveStanding(4, standing, _otherLayer);
+            Assert.That(NearbyKey(), Is.EqualTo(key));
+
+            _table.Clear();
+            _table.ReserveMoving(OTHER, Cruise(new Vector3(0f, 0f, 300f), new Vector3(400f, 0f, 300f), SPEED), HALF_LENGTH,
+                HALF_WIDTH, _layer);
+            Assert.That(NearbyKey(), Is.Not.EqualTo(key), "The same ship moving instead of standing.");
+
+            _table.Clear();
+            _table.ReserveStanding(5, standing, _layer);
+            Assert.That(NearbyKey(), Is.Not.EqualTo(key), "Another ship.");
+        }
+
+        private int NearbyKey() => _table.NearbyKey(OWN, 0, Vector2.zero, 1000f, _layer);
+
         private static ShipSpeedRequest Request(ShipRoute route) =>
             new ShipSpeedRequest(OWN, new ShipHullBox(Vector2.zero, Vector2.up, HALF_LENGTH, HALF_WIDTH), route, 0f, 0f,
                 SPEED, ACCELERATION, HALF_LENGTH, HALF_WIDTH, _layer, WINDOW);

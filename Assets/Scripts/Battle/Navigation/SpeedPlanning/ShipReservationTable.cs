@@ -31,7 +31,48 @@ namespace EmpireAtWar.Battle.Navigation
         /// <summary>Ship <paramref name="owner"/> flying <paramref name="profile"/>.</summary>
         public void ReserveMoving(int owner, ShipSpeedProfile profile, float halfLength, float halfWidth,
             ShipHullSpan span, int order = 0) =>
-            _reservations.Add(new Reservation(owner, profile, default, halfLength, halfWidth, span, false, order));
+            _reservations.Add(new Reservation(owner, profile, profile.HullAt(0f, halfLength, halfWidth), halfLength,
+                halfWidth, span, false, order));
+
+        /// <summary>
+        /// O1: a key of the reservations on the own layer within <paramref name="radius"/> of <paramref name="at"/> (who,
+        /// and whether standing, held or moving), the ones <see cref="BuildBlocked"/> would weigh. Equal keys on two
+        /// ticks: the same ships are around, so a search that found no safe timing finds none again.
+        /// </summary>
+        public int NearbyKey(int owner, int ownOrder, Vector2 at, float radius, ShipHullSpan ownSpan)
+        {
+            unchecked
+            {
+                int key = 0;
+                int count = 0;
+                foreach (Reservation reservation in _reservations)
+                {
+                    if (reservation.Owner == owner || ownOrder != 0 && reservation.Order == ownOrder) continue;
+                    if (!(ownSpan.Bottom < reservation.Span.Top && reservation.Span.Bottom < ownSpan.Top)) continue;
+                    float reach = radius + reservation.Box.BoundingRadius;
+                    if ((reservation.Box.Center - at).sqrMagnitude > reach * reach) continue;
+                    int kind = reservation.Profile != null ? 0 : reservation.IsHeld ? 2 : 1;
+                    key ^= Mix(reservation.Owner * 4 + kind);
+                    count++;
+                }
+                return key ^ Mix(-count - 1);
+            }
+        }
+
+        // Spreads the bits of an id (Murmur3 finalizer): XOR of mixed ids is an order-free set key.
+        private static int Mix(int value)
+        {
+            unchecked
+            {
+                uint x = (uint)value;
+                x ^= x >> 16;
+                x *= 0x85EBCA6B;
+                x ^= x >> 13;
+                x *= 0xC2B2AE35;
+                x ^= x >> 16;
+                return (int)x;
+            }
+        }
 
         /// <summary>
         /// Ship <paramref name="owner"/> keeping its pose over the window. <paramref name="isHeld"/>: it only stands
@@ -101,10 +142,8 @@ namespace EmpireAtWar.Battle.Navigation
                 if (reservation.IsHeld && (ignoreHeld ||
                         Mathf.Abs(Vector2.Dot(ownNow.Forward, reservation.Box.Forward)) < ALONG_COSINE)) continue;
                 if (!(ownSpan.Bottom < reservation.Span.Top && reservation.Span.Bottom < ownSpan.Top)) continue;
-                ShipHullBox now = reservation.Profile == null
-                    ? reservation.Box
-                    : reservation.Profile.HullAt(0f, reservation.HalfLength, reservation.HalfWidth);
-                if (ShipHullBox.Overlaps(ownNow, now)) continue;
+                // Box: the hull now (moving reservations store it when reserved).
+                if (ShipHullBox.Overlaps(ownNow, reservation.Box)) continue;
                 if (reservation.Profile == null)
                 {
                     if (!IsNear(reservation.Box, min, max)) continue;
