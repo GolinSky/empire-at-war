@@ -576,7 +576,7 @@ namespace EmpireAtWar.Battle.Navigation
         /// R1/R3 route overlay (plan Ship_Speed_Planning_SIPP; with speed planning on): ships on the hull's layer a new
         /// route must not run through. Parked ships; the slots ships of other orders fly to; oncoming ships of other
         /// orders as their path (passed keeping right). Ships of the same order are left out: their slots are assigned
-        /// so their ways never cross (Hungarian, <c>FormationLayout</c>).
+        /// so their ways never cross (Hungarian, <c>FormationLayout</c>). T1: each is a hull box, not a radius circle.
         /// </summary>
         private void CollectShipBlockers(IShipNavigationAgent agent, Vector3 destination)
         {
@@ -591,29 +591,42 @@ namespace EmpireAtWar.Battle.Navigation
             {
                 if (ReferenceEquals(other, agent) || !span.Overlaps(other.NavigationHullSpan)) continue;
                 Vector2 at = Planar(other.NavigationPosition);
-                float radius = other.NavigationRadius;
                 if (!(other is IShipAvoidanceAgent ship))
                 {
-                    _shipBlockers.Add(new ShipRouteBlocker(at, at, radius, false));
+                    // A navigation agent outside speed planning: a square of its navigation radius.
+                    float radius = other.NavigationRadius;
+                    _shipBlockers.Add(new ShipRouteBlocker(new ShipHullBox(at, Vector2.up, radius, radius), false));
                     continue;
                 }
                 if (!ship.TryGetAvoidanceState(out ShipAvoidanceState state)) continue;
                 // T0: group mates first, parked or not: a mate still waiting for its queued plan is no obstacle.
                 if (order != 0 && ship.OrderGroup == order) continue;
+                float halfLength = ship.HullHalfLength;
+                float halfWidth = ship.HullHalfWidth;
                 if (!state.IsFlying || state.Route == null)
                 {
-                    _shipBlockers.Add(new ShipRouteBlocker(at, at, radius, false));
+                    _shipBlockers.Add(new ShipRouteBlocker(
+                        new ShipHullBox(at, Direction(Planar(state.Forward)), halfLength, halfWidth), false));
                     continue;
                 }
-                Vector3[] samples = state.Route.Samples;
-                Vector2 end = Planar(samples[samples.Length - 1]);
-                _shipBlockers.Add(new ShipRouteBlocker(end, end, radius, false));
+                ShipRoute route = state.Route;
+                Vector2 end = Planar(route.Pieces[route.Pieces.Count - 1].End);
+                Vector2 endHeading = Direction(Planar(route.Pieces[route.Pieces.Count - 1].EndTangent));
+                _shipBlockers.Add(new ShipRouteBlocker(new ShipHullBox(end, endHeading, halfLength, halfWidth), false));
                 Vector2 course = end - at;
-                if (course.sqrMagnitude > Mathf.Epsilon &&
-                    Vector2.Dot(heading, course.normalized) < -ONCOMING_COSINE)
-                    _shipBlockers.Add(new ShipRouteBlocker(at, end, radius, true));
+                float courseLength = course.magnitude;
+                if (courseLength > Mathf.Epsilon && Vector2.Dot(heading, course / courseLength) < -ONCOMING_COSINE)
+                {
+                    // Its path to the slot, hull-wide: passed keeping right.
+                    var path = new ShipHullBox((at + end) * 0.5f, course / courseLength,
+                        0.5f * courseLength + halfLength, halfWidth);
+                    _shipBlockers.Add(new ShipRouteBlocker(path, true));
+                }
             }
         }
+
+        private static Vector2 Direction(Vector2 vector) =>
+            vector.sqrMagnitude > Mathf.Epsilon ? vector.normalized : Vector2.up;
 
         private static Vector2 Planar(Vector3 point) => new Vector2(point.x, point.z);
 

@@ -5,24 +5,27 @@ using UnityEngine;
 
 namespace EmpireAtWar.Tests.Movement
 {
-    // Plan Ship_Speed_Planning_SIPP, R1–R3: routes are built around ships, slots never cross, slow start arcs.
+    // Plan Ship_Speed_Planning_SIPP, R1–R3 and T1: routes are built around ship hull boxes, slots never cross, slow
+    // start arcs.
     [Category("Navigation")]
     public sealed class ShipRouteDetoursTests
     {
-        private const float OWN_RADIUS = 20f;
-        private const float OTHER_RADIUS = 30f;
+        private const float OWN_HALF_LENGTH = 40f;
+        private const float OWN_HALF_WIDTH = 20f;
+        private const float OTHER_HALF_LENGTH = 60f;
+        private const float OTHER_HALF_WIDTH = 30f;
         private static readonly ObstacleContact[] _noContacts = new ObstacleContact[0];
 
         [Test]
         public void ParkedShipOnTheLeg_RouteGoesAroundIt()
         {
             List<Vector3> waypoints = Leg();
-            var parked = new ShipRouteBlocker(new Vector2(5f, 300f), new Vector2(5f, 300f), OTHER_RADIUS, false);
+            var parked = new ShipRouteBlocker(Hull(new Vector2(5f, 300f), Vector2.up), false);
 
-            ShipRouteDetours.Insert(waypoints, new[] { parked }, OWN_RADIUS, _noContacts, 0f, 0f, 0f);
+            Insert(waypoints, parked);
 
             Assert.That(waypoints.Count, Is.GreaterThan(2), "A detour was inserted.");
-            AssertClear(waypoints, parked, OWN_RADIUS + OTHER_RADIUS);
+            AssertClear(waypoints, parked);
             Assert.That(waypoints[1].x, Is.LessThan(0f), "It passes on the side away from the parked hull.");
         }
 
@@ -30,24 +33,40 @@ namespace EmpireAtWar.Tests.Movement
         public void OncomingShip_IsPassedKeepingRight()
         {
             List<Vector3> waypoints = Leg();
-            var oncoming = new ShipRouteBlocker(new Vector2(0f, 500f), new Vector2(0f, 100f), OTHER_RADIUS, true);
+            // Its path from z 600 to 300, hull-wide.
+            var path = new ShipHullBox(new Vector2(0f, 450f), Vector2.down, 150f + OTHER_HALF_LENGTH, OTHER_HALF_WIDTH);
+            var oncoming = new ShipRouteBlocker(path, true);
 
-            ShipRouteDetours.Insert(waypoints, new[] { oncoming }, OWN_RADIUS, _noContacts, 0f, 0f, 0f);
+            Insert(waypoints, oncoming);
 
             Assert.That(waypoints.Count, Is.GreaterThan(2));
             Assert.That(waypoints[1].x, Is.GreaterThan(0f), "Right of a route heading +z is +x.");
-            AssertClear(waypoints, oncoming, OWN_RADIUS + OTHER_RADIUS);
+            AssertClear(waypoints, oncoming);
         }
 
         [Test]
         public void ShipBesideTheLeg_RouteUnchanged()
         {
             List<Vector3> waypoints = Leg();
-            var beside = new ShipRouteBlocker(new Vector2(200f, 300f), new Vector2(200f, 300f), OTHER_RADIUS, false);
+            var beside = new ShipRouteBlocker(Hull(new Vector2(200f, 300f), Vector2.up), false);
 
-            ShipRouteDetours.Insert(waypoints, new[] { beside }, OWN_RADIUS, _noContacts, 0f, 0f, 0f);
+            Insert(waypoints, beside);
 
             Assert.That(waypoints.Count, Is.EqualTo(2));
+        }
+
+        // T1: a long hull lying across the leg blocks it although its center is far to the side (a radius circle of
+        // its width missed it).
+        [Test]
+        public void LongHullAcrossTheLeg_FarCenter_StillBlocks()
+        {
+            List<Vector3> waypoints = Leg();
+            var across = new ShipRouteBlocker(new ShipHullBox(new Vector2(150f, 300f), Vector2.right, 200f, 20f), false);
+
+            Insert(waypoints, across);
+
+            Assert.That(waypoints.Count, Is.GreaterThan(2));
+            AssertClear(waypoints, across);
         }
 
         [Test]
@@ -69,22 +88,27 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(ShipRoutePlanner.IsPivotStart(Vector3.forward, Vector3.back * 30f, TURN_RADIUS), Is.True);
         }
 
-        private static List<Vector3> Leg() => new List<Vector3> { Vector3.zero, Vector3.forward * 600f };
+        private static List<Vector3> Leg() => new List<Vector3> { Vector3.zero, Vector3.forward * 800f };
 
-        private static void AssertClear(List<Vector3> waypoints, ShipRouteBlocker blocker, float reach)
+        private static ShipHullBox Hull(Vector2 center, Vector2 forward) =>
+            new ShipHullBox(center, forward, OTHER_HALF_LENGTH, OTHER_HALF_WIDTH);
+
+        private static void Insert(List<Vector3> waypoints, ShipRouteBlocker blocker) =>
+            ShipRouteDetours.Insert(waypoints, new[] { blocker }, OWN_HALF_LENGTH, OWN_HALF_WIDTH, _noContacts, 0f, 0f,
+                0f);
+
+        // The own hull (unpadded), heading along each leg, never touches the blocker's box.
+        private static void AssertClear(List<Vector3> waypoints, ShipRouteBlocker blocker)
         {
             for (int i = 0; i < waypoints.Count - 1; i++)
             {
+                var a = new Vector2(waypoints[i].x, waypoints[i].z);
+                var b = new Vector2(waypoints[i + 1].x, waypoints[i + 1].z);
+                Vector2 forward = (b - a).normalized;
                 for (float t = 0f; t <= 1f; t += 0.01f)
                 {
-                    Vector3 point = Vector3.Lerp(waypoints[i], waypoints[i + 1], t);
-                    Vector2 planar = new Vector2(point.x, point.z);
-                    Vector2 span = blocker.To - blocker.From;
-                    float along = span.sqrMagnitude > 0f
-                        ? Mathf.Clamp01(Vector2.Dot(planar - blocker.From, span) / span.sqrMagnitude)
-                        : 0f;
-                    float distance = Vector2.Distance(planar, blocker.From + span * along);
-                    Assert.That(distance, Is.GreaterThanOrEqualTo(reach - 0.01f), $"Leg {i} at {t:F2} cuts the ship.");
+                    var own = new ShipHullBox(Vector2.Lerp(a, b, t), forward, OWN_HALF_LENGTH, OWN_HALF_WIDTH);
+                    Assert.That(ShipHullBox.Overlaps(own, blocker.Box), Is.False, $"Leg {i} at {t:F2} cuts the ship.");
                 }
             }
         }

@@ -45,7 +45,10 @@ namespace EmpireAtWar.Battle.Navigation
                 return BuildStationaryPlan(origin, forward);
             }
             // R1/R3: around parked ships, other orders' slots and oncoming ships, before the arcs are built.
-            ShipRouteDetours.Insert(waypoints, shipBlockers, agent.NavigationRadius, contacts, agent.NavigationHeight,
+            // A navigation agent outside speed planning: a square of its navigation radius.
+            var hull = agent as IShipAvoidanceAgent;
+            ShipRouteDetours.Insert(waypoints, shipBlockers, hull != null ? hull.HullHalfLength : agent.NavigationRadius,
+                hull != null ? hull.HullHalfWidth : agent.NavigationRadius, contacts, agent.NavigationHeight,
                 heightTolerance, clearance);
             var context = new ShipTangentFailureSnapshot.AgentContext
             {
