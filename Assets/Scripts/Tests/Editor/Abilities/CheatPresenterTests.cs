@@ -140,6 +140,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool? SuperWeaponCooldownDisabled { get; private set; }
             public void SetSuperWeaponCooldownDisabled(bool isDisabled) => SuperWeaponCooldownDisabled = isDisabled;
             public void SetRangeDebug(bool isEnabled) => throw new NotSupportedException();
+            public void SetShipAvoidance(bool isEnabled) => throw new NotSupportedException();
             public int DestroyOwnShips() => throw new NotSupportedException();
             public int DestroyOwnSquadrons() => throw new NotSupportedException();
             public int DamageSelectedUnits(float hullFraction) => throw new NotSupportedException();
@@ -178,6 +179,7 @@ namespace EmpireAtWar.Tests.Editor
             public void SetSuperWeaponCooldownDisabled(bool isDisabled) => SuperWeaponCooldownDisabled = isDisabled;
             public void ToggleSuperWeaponCooldown(bool isDisabled) => SuperWeaponCooldownToggled(isDisabled);
             public event Action<bool> RangeDebugToggled { add { } remove { } }
+            public event Action<bool> ShipAvoidanceToggled { add { } remove { } }
             public event Action<bool> NetworkStatusToggled { add { } remove { } }
             public void SetNetworkStatusAvailable(bool available) { }
             public event Action DestroyOwnShipsRequested { add { } remove { } }

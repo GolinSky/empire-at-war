@@ -13,12 +13,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
     /// </summary>
     internal sealed class ShipPursuitFollower
     {
-        // Carrot distance: this many seconds of travel, never below MIN_LOOKAHEAD.
-        internal const float LOOKAHEAD_SECONDS = 1.5f;
-        internal const float MIN_LOOKAHEAD = 8f;
-        // ...and never below this share of the turning radius at the current speed: a carrot well inside the turning
-        // circle made slow-turning hulls overshoot and weave (a Praetor at 5°/s circled for 95 s, battle 2026-12-01).
-        internal const float LOOKAHEAD_TURN_RADII = 0.5f;
+        // Carrot distance: ShipRotationKinematics.PursuitLookahead (shared with the avoidance rollout).
         // A ship this slow with its route this far off the bow turns in place before it moves.
         internal const float PIVOT_SPEED = 0.5f;
         internal const float PIVOT_START_DEGREES = 60f;
@@ -42,6 +37,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
         // 180° turn-backs within 300 of the goal).
         private bool _isStoppingPastEnd;
         private bool _isBraking;
+        // Avoidance bend (plan Ship_Height_Avoidance, A1): a planar heading flown instead of the carrot until it is
+        // dropped (new route, brake, pivot, last lookahead or the next avoidance result).
+        private Vector3 _bendHeading;
 
         public Vector3 Position { get; private set; }
         public Quaternion Rotation { get; private set; }
@@ -56,6 +54,29 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public Vector3 RouteTangent { get; private set; }
         /// <summary>Where the hull steered on the last step (telemetry).</summary>
         public Vector3 LastAim { get; private set; }
+        /// <summary>The route point the route steering aims at (the end on the last stretch).</summary>
+        public Vector3 Carrot { get; private set; }
+        public Vector3 RouteEnd
+        {
+            get
+            {
+                int piece = _route.Pieces.Count - 1;
+                return _route.EvaluateDistance(_route.Length, ref piece, out _, out _);
+            }
+        }
+        public float RemainingDistance => _route.Length - _routeDistance;
+        /// <summary>Within one lookahead of the route's end: arrival, never bent.</summary>
+        public bool IsOnLastStretch { get; private set; }
+        public bool HasBend { get; private set; }
+
+        /// <summary>Flies the planar <paramref name="heading"/> instead of the route steering until it is dropped.</summary>
+        public void SetBend(Vector3 heading)
+        {
+            _bendHeading = PlanarGeometry.Flatten(heading).normalized;
+            HasBend = true;
+        }
+
+        public void ClearBend() => HasBend = false;
 
         public void SetPose(Vector3 position, Quaternion rotation, float speed, float yawRate)
         {
@@ -76,19 +97,31 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _isBrakingToTurnBack = false;
             _isStoppingPastEnd = false;
             IsComplete = false;
+            HasBend = false;
+            IsOnLastStretch = false;
             _route.EvaluateDistance(0f, ref _pieceIndex, out Vector3 tangent, out _);
             RouteTangent = tangent;
+            // Until the first step knows the turn rate: the lookahead without its turning-radius floor.
+            float lookahead = Mathf.Max(ShipRotationKinematics.MIN_LOOKAHEAD,
+                Speed * ShipRotationKinematics.LOOKAHEAD_SECONDS);
+            int carrotPiece = 0;
+            Carrot = _route.EvaluateDistance(lookahead, ref carrotPiece, out _, out _);
             _isPivoting = Speed <= PIVOT_SPEED &&
                 Vector3.Angle(Forward, PlanarGeometry.Flatten(tangent)) > PIVOT_START_DEGREES;
         }
 
         /// <summary>Slows to a stop on the current heading; the route then counts as finished.</summary>
-        public void Brake() => _isBraking = true;
+        public void Brake()
+        {
+            _isBraking = true;
+            HasBend = false;
+        }
 
         public void Clear()
         {
             _route = null;
             _isBraking = false;
+            HasBend = false;
             _isPivoting = false;
             _isStoppingPastEnd = false;
             IsComplete = false;
@@ -118,8 +151,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             }
 
             float turnRadius = Speed / Mathf.Max(rotationSpeed * Mathf.Deg2Rad, Mathf.Epsilon);
-            float lookahead = Mathf.Max(MIN_LOOKAHEAD, Mathf.Max(Speed * LOOKAHEAD_SECONDS,
-                turnRadius * LOOKAHEAD_TURN_RADII));
+            float lookahead = ShipRotationKinematics.PursuitLookahead(Speed, rotationSpeed);
             UpdateProgress(lookahead);
             Vector3 end = _route.EvaluateDistance(_route.Length, ref _carrotPieceIndex, out _, out _);
             Vector3 carrot = _route.EvaluateDistance(_routeDistance + lookahead, ref _carrotPieceIndex,
@@ -127,7 +159,13 @@ namespace EmpireAtWar.Battle.Entities.Ships
             Vector3 toEnd = PlanarGeometry.Flatten(end - Position);
             float endDistance = toEnd.magnitude;
             bool isLastStretch = _route.Length - _routeDistance <= lookahead;
-            Vector3 aim = PlanarGeometry.Flatten(isLastStretch ? toEnd : carrot - Position);
+            Carrot = isLastStretch ? end : carrot;
+            IsOnLastStretch = isLastStretch;
+            // The arrival is never bent (avoidance rule 6).
+            HasBend &= !isLastStretch;
+            Vector3 aim = HasBend
+                ? _bendHeading * lookahead
+                : PlanarGeometry.Flatten(isLastStretch ? toEnd : carrot - Position);
             // Past the end with the end behind the bow: stop here rather than loop back to it. Only once progress reached
             // the end: a route that starts with its end behind the ship has not been passed (battle 2026-12-01 20:00:
             // an Acclamator flickered between stopping and turning on a goal 47 behind it).
@@ -164,6 +202,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
             {
                 _isBrakingToTurnBack = false;
                 _isPivoting = bearing > PIVOT_END_DEGREES;
+                // A pivoting ship never yields (avoidance rule 1).
+                HasBend &= !_isPivoting;
                 if (_isPivoting) return;
             }
             Rotation = ShipRotationKinematics.StepYaw(Rotation, aim, ref yawRate, rotationSpeed, turnAcceleration,
@@ -193,11 +233,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private static float TargetSpeed(float maxSpeed, float acceleration, float rotationSpeed, float aimDistance,
             float bearing, float routeCurvature, float endDistance)
         {
-            float turnRate = rotationSpeed * Mathf.Deg2Rad;
-            // Pure pursuit curvature to the aim point: 2 sin(a) / d (a U-turn asks for the tightest, 2 / d).
-            float pursuitCurvature = 2f * Mathf.Sin(Mathf.Min(bearing, 90f) * Mathf.Deg2Rad) / aimDistance;
-            float curvature = Mathf.Max(pursuitCurvature, Mathf.Abs(routeCurvature));
-            float turnLimit = curvature > Mathf.Epsilon ? turnRate / curvature : maxSpeed;
+            float turnLimit = ShipRotationKinematics.TurnSpeedLimit(maxSpeed, rotationSpeed, aimDistance, bearing,
+                routeCurvature);
             float arrivalLimit = Mathf.Sqrt(2f * acceleration * Mathf.Max(0f, endDistance - SNAP_DISTANCE * 0.5f));
             return Mathf.Min(maxSpeed, arrivalLimit, turnLimit);
         }

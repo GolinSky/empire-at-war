@@ -42,6 +42,8 @@ namespace EmpireAtWar.Views.Cheats
 
         event Action<bool> RangeDebugToggled;
 
+        event Action<bool> ShipAvoidanceToggled;
+
         event Action<bool> NetworkStatusToggled;
 
         /// <summary>Online battles only: shows the network status overlay toggle in the Debug tab.</summary>

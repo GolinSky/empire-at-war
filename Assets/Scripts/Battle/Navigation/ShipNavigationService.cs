@@ -82,6 +82,13 @@ namespace EmpireAtWar.Battle.Navigation
             Vector3 position,
             float navigationRadius);
 
+        /// <summary>Whether the ship may stop on the position it flies over: clear of standing hulls and reserved
+        /// slots. Of two ships flying side by side only one is refused.</summary>
+        bool CanStopAt(
+            IShipNavigationAgent agent,
+            Vector3 position,
+            float navigationRadius);
+
         /// <summary>Whether a ship of this clearance and hull span can fly from one point to the other
         /// past the map's asteroid fields and stations.</summary>
         bool IsReachable(Vector3 from, Vector3 to, float clearance, ShipHullSpan hullSpan, Vector2Range mapRange);
@@ -139,7 +146,17 @@ namespace EmpireAtWar.Battle.Navigation
         private readonly ShipNavigationCache _cache = new ShipNavigationCache();
         private readonly Queue<IShipPlanRequester> _planQueue = new Queue<IShipPlanRequester>();
         private readonly ShipSpacingCoordinator _spacing;
+        private readonly ShipAvoidanceCoordinator _avoidance;
 
+        /// <summary>Dev toggle: off, flying ships keep their route steering (avoidance A/B battles).</summary>
+        public bool IsAvoidanceEnabled
+        {
+            get => _avoidance.IsEnabled;
+            set => _avoidance.IsEnabled = value;
+        }
+        public int AvoidanceBends => _avoidance.Bends;
+        public int AvoidanceBlocked => _avoidance.Blocked;
+        public int AvoidanceSaturated => _avoidance.Saturated;
         public int SpacingVisitedPairs => _spacing.VisitedPairs;
         public int SpacingSaturatedQueries => _spacing.SaturatedQueries;
         public int SpacingCorrections => _spacing.Corrections;
@@ -157,6 +174,7 @@ namespace EmpireAtWar.Battle.Navigation
                 _planQueue.Dequeue().ExecuteQueuedPlan();
             }
             if (!_session.IsAuthority || Time.deltaTime <= 0f) return;
+            _avoidance.Tick(_clock.Elapsed);
             _spacing.Tick(_clock.Elapsed);
             if (plans < MAX_QUEUED_PLANS_PER_FRAME && _planQueue.Count == 0 &&
                 Stopwatch.GetTimestamp() - start < PLAN_BUDGET_TICKS)
@@ -171,6 +189,7 @@ namespace EmpireAtWar.Battle.Navigation
 
         public void Dispose()
         {
+            _avoidance.Dispose();
             _spacing.Dispose();
             _cache.Dispose();
         }
@@ -184,6 +203,7 @@ namespace EmpireAtWar.Battle.Navigation
             _session = session;
             _clock = clock;
             _spacing = new ShipSpacingCoordinator(_destinationRegistry);
+            _avoidance = new ShipAvoidanceCoordinator(mapObstacleContactProvider);
         }
 
         public ShipNavigationPlan Plan(
@@ -471,6 +491,7 @@ namespace EmpireAtWar.Battle.Navigation
                 ToPoint(initialFinalPosition));
             _registrationIds.Add(agent, registrationId);
             _spacing.Register(registrationId, agent);
+            _avoidance.Register(registrationId, agent);
         }
 
         public void Unregister(IShipNavigationAgent agent)
@@ -478,6 +499,7 @@ namespace EmpireAtWar.Battle.Navigation
             _cache.RemoveStationary(agent);
             int registrationId = GetRegistrationId(agent);
             _spacing.Unregister(registrationId);
+            _avoidance.Unregister(registrationId);
             _destinationRegistry.Unregister(registrationId);
             _registrationIds.Remove(agent);
         }
@@ -534,6 +556,18 @@ namespace EmpireAtWar.Battle.Navigation
         {
             if (agent.IgnoresMapObstacles) return true;
             return _destinationRegistry.HasClearance(
+                GetRegistrationId(agent),
+                ToPoint(position),
+                navigationRadius);
+        }
+
+        public bool CanStopAt(
+            IShipNavigationAgent agent,
+            Vector3 position,
+            float navigationRadius)
+        {
+            if (agent.IgnoresMapObstacles) return true;
+            return _destinationRegistry.HasStopClearance(
                 GetRegistrationId(agent),
                 ToPoint(position),
                 navigationRadius);

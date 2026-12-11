@@ -86,6 +86,38 @@ namespace EmpireAtWar.Battle.Navigation
             return IsPositionClear(position, navigationRadius, entry.HullSpan, registrationId);
         }
 
+        /// <summary>Clearance for a ship that wants to stop where it flies. Standing hulls and reserved slots always
+        /// block. A hull still flying blocks only when it registered first: of two ships flying side by side the first
+        /// stops and the second flies on. With both blocking each other the pair flew on together to the end of its
+        /// leg (battle 2026-12-11: 26 of 39 Attack-Move waits had a flying blocker).</summary>
+        public bool HasStopClearance(
+            int registrationId,
+            FormationPoint position,
+            float navigationRadius)
+        {
+            ValidateRadius(navigationRadius);
+            ShipHullSpan hullSpan = GetEntry(registrationId).HullSpan;
+            foreach (KeyValuePair<int, Entry> pair in _entries)
+            {
+                Entry entry = pair.Value;
+                if (pair.Key == registrationId || !entry.HullSpan.Overlaps(hullSpan)) continue;
+                FormationPoint current = entry.CurrentPosition();
+                bool fliesOn = pair.Key > registrationId &&
+                    (!entry.ActiveFinalPosition.HasValue || !PositionsEqual(entry.ActiveFinalPosition.Value, current));
+                if (!fliesOn &&
+                    !FormationLayout.HasClearance(position, navigationRadius, current, entry.NavigationRadius))
+                    return false;
+                if (entry.ActiveFinalPosition.HasValue && !FormationLayout.HasClearance(
+                        position, navigationRadius, entry.ActiveFinalPosition.Value, entry.NavigationRadius))
+                    return false;
+                if (entry.PendingFinalPosition.HasValue && !FormationLayout.HasClearance(
+                        position, navigationRadius, entry.PendingFinalPosition.Value, entry.NavigationRadius))
+                    return false;
+            }
+
+            return true;
+        }
+
         public void CommitActiveFinalPosition(
             int registrationId,
             FormationPoint position,

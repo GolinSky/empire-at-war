@@ -476,7 +476,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (_holdReason == reason) return;
             _holdReason = reason;
-            _pendingEvent = "hold:" + reason;
+            // clear = no other hull or reserved slot on the spot the ship holds on.
+            _pendingEvent = "hold:" + reason + (_shipMoveComponent.CanStopHere() ? " clear=1" : " clear=0");
 #endif
         }
 

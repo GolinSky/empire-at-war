@@ -49,6 +49,48 @@ namespace EmpireAtWar.Tests.Movement
                 Is.False);
         }
 
+
+        [Test]
+        public void StopClearance_OfTwoShipsFlyingTogether_OnlyTheLaterOneIsRefused()
+        {
+            FormationPoint firstPosition = new FormationPoint(0f, 0f);
+            FormationPoint secondPosition = new FormationPoint(4f, 0f);
+            ShipDestinationRegistry registry = new ShipDestinationRegistry();
+            int first = registry.Register(() => firstPosition, 5f, ShipHullSpan.Unbounded,
+                new FormationPoint(200f, 0f));
+            int second = registry.Register(() => secondPosition, 5f, ShipHullSpan.Unbounded,
+                new FormationPoint(200f, 40f));
+
+            Assert.That(registry.HasStopClearance(first, firstPosition, 5f), Is.True);
+            Assert.That(registry.HasStopClearance(second, secondPosition, 5f), Is.False);
+
+            registry.Stop(first);
+            Assert.That(registry.HasStopClearance(second, secondPosition, 5f), Is.False,
+                "The first ship now stands there.");
+
+            secondPosition = new FormationPoint(20f, 0f);
+            Assert.That(registry.HasStopClearance(second, secondPosition, 5f), Is.True);
+        }
+
+        [Test]
+        public void StopClearance_StandingHullAndReservedSlot_BlockAnEarlierShipToo()
+        {
+            FormationPoint flyingPosition = new FormationPoint(0f, 0f);
+            FormationPoint standingPosition = new FormationPoint(4f, 0f);
+            ShipDestinationRegistry registry = new ShipDestinationRegistry();
+            int flying = registry.Register(() => flyingPosition, 5f, ShipHullSpan.Unbounded,
+                new FormationPoint(200f, 0f));
+            registry.Register(() => standingPosition, 5f, ShipHullSpan.Unbounded, standingPosition);
+            registry.Register(() => new FormationPoint(-300f, 0f), 5f, ShipHullSpan.Unbounded,
+                new FormationPoint(60f, 0f));
+
+            Assert.That(registry.HasStopClearance(flying, flyingPosition, 5f), Is.False,
+                "A later ship that stands still blocks.");
+            Assert.That(registry.HasStopClearance(flying, new FormationPoint(58f, 0f), 5f), Is.False,
+                "A later ship's reserved slot blocks.");
+            Assert.That(registry.HasStopClearance(flying, new FormationPoint(30f, 0f), 5f), Is.True);
+        }
+
         [Test]
         public void CancelPendingFinalPosition_PreservesActiveFinalPosition()
         {

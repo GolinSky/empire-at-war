@@ -109,6 +109,7 @@ namespace EmpireAtWar.Tests.Editor
             public float GetRange(Vector3 position) => 0f;
 
             public void Stop() => StopCount++;
+            public bool CanStopHere() => true;
         }
     }
 }

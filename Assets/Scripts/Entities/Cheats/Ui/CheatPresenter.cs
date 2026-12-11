@@ -85,6 +85,7 @@ namespace EmpireAtWar.Presenters.Cheats
             _view.GrantAllSuperWeaponsRequested += GrantAllSuperWeapons;
             _view.SuperWeaponCooldownToggled += SetSuperWeaponCooldownDisabled;
             _view.RangeDebugToggled += SetRangeDebug;
+            _view.ShipAvoidanceToggled += SetShipAvoidance;
             _view.DestroyOwnShipsRequested += DestroyOwnShips;
             _view.DestroyOwnSquadronsRequested += DestroyOwnSquadrons;
             _view.DamageSelectedRequested += DamageSelected;
@@ -108,6 +109,7 @@ namespace EmpireAtWar.Presenters.Cheats
             _view.GrantAllSuperWeaponsRequested -= GrantAllSuperWeapons;
             _view.SuperWeaponCooldownToggled -= SetSuperWeaponCooldownDisabled;
             _view.RangeDebugToggled -= SetRangeDebug;
+            _view.ShipAvoidanceToggled -= SetShipAvoidance;
             _view.DestroyOwnShipsRequested -= DestroyOwnShips;
             _view.DestroyOwnSquadronsRequested -= DestroyOwnSquadrons;
             _view.DamageSelectedRequested -= DamageSelected;
@@ -196,6 +198,14 @@ namespace EmpireAtWar.Presenters.Cheats
             _view.SetStatus(isEnabled
                 ? "Range debug on: select units to see attack (red) and radar (blue) range."
                 : "Range debug off.");
+        }
+
+        private void SetShipAvoidance(bool isEnabled)
+        {
+            _cheatService.SetShipAvoidance(isEnabled);
+            _view.SetStatus(isEnabled
+                ? "Ship avoidance on: flying ships bend around ships in their way."
+                : "Ship avoidance off: flying ships keep their route steering.");
         }
 
         private void DestroyOwnShips()

@@ -102,13 +102,15 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         // Telemetry only: goal = where the ship heads now; several events of one tick are joined with " | ".
         [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
-        private void Note(string what)
+        private void Note(string what, bool atStop = false)
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+            // clear (stop events only) = no other hull or reserved slot on the spot the ship stands on.
+            string clear = !atStop ? "" : _movement.CanStopHere() ? " clear=1" : " clear=0";
             string entry = string.Format(System.Globalization.CultureInfo.InvariantCulture,
-                "{0} goal=({1:F0},{2:F0}) goalDist={3:F0} slotDist={4:F0} stoppedShort={5} arrived={6}", what, _goal.x,
-                _goal.z, _movement.GetRange(_goal), _movement.GetRange(_destination), _isStoppedShort ? 1 : 0,
-                _hasArrived ? 1 : 0);
+                "{0} goal=({1:F0},{2:F0}) goalDist={3:F0} slotDist={4:F0} stoppedShort={5} arrived={6}{7}", what,
+                _goal.x, _goal.z, _movement.GetRange(_goal), _movement.GetRange(_destination), _isStoppedShort ? 1 : 0,
+                _hasArrived ? 1 : 0, clear);
             _pendingEvent = _pendingEvent == null ? entry : _pendingEvent + " | " + entry;
 #endif
         }
@@ -165,7 +167,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 if (_movement.IsMoving) _movement.Stop();
                 _hasArrived = true;
                 _isStoppedShort = !IsOnGoal();
-                Note("enter:hold");
+                Note("enter:hold", atStop: true);
             }
             // A ship on its goal stays put: a re-plan this short only loops around it.
             else if (_movement.GetRange(_goal) > _movement.NavigationRadius)
@@ -194,17 +196,17 @@ namespace EmpireAtWar.Battle.Entities.Ships
                     if (!isSearchDue || !ShouldStop()) return;
                     _movement.Stop();
                     StopShort();
-                    Note("stop:enemyInRange");
+                    Note("stop:enemyInRange", atStop: true);
                 }
                 else if (IsOnGoal())
                 {
                     _hasArrived = true;
-                    Note("arrived");
+                    Note("arrived", atStop: true);
                 }
                 else if (ShouldStop())
                 {
                     StopShort();
-                    Note("stop:enemyInRangeAtRest");
+                    Note("stop:enemyInRangeAtRest", atStop: true);
                 }
                 // An anchored ship cannot leave: it only turns toward its contacts below.
                 else if (!_movement.IsAnchored && _clock.Elapsed >= _nextMoveRetryTime)

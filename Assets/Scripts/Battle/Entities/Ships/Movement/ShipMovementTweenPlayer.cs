@@ -42,6 +42,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private bool _isTurningToRoute;
         private bool _isBraking;
         private bool _isReplicaRoute;
+        private int _avoidanceRevision;
+        private int _avoidanceSide;
         private Vector3[] _displayedRoute = Array.Empty<Vector3>();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         // Telemetry only: a turn of at least this many degrees is logged when it starts.
@@ -51,7 +53,31 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private const float REVERSAL_EVENT_DEGREES = 5f;
         private int _turnSide;
         private string _turnEvent;
+        private string _avoidanceEvent;
 #endif
+
+        /// <summary>Telemetry only: the last avoidance bend taken, switched or dropped since the previous call, or null.</summary>
+        public string TakeAvoidanceEvent()
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            string pending = _avoidanceEvent;
+            _avoidanceEvent = null;
+            return pending;
+#else
+            return null;
+#endif
+        }
+
+        [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+        private void NoteAvoidance(int side, float yaw)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            _avoidanceEvent = side == 0
+                ? "avoid:clear"
+                : string.Format(System.Globalization.CultureInfo.InvariantCulture, "avoid:bend side={0} yaw={1:F0}",
+                    side > 0 ? "right" : "left", yaw);
+#endif
+        }
 
         /// <summary>Telemetry only: the last in-place turn start or mid-turn reversal since the previous call, or null.</summary>
         public string TakeTurnEvent()
@@ -77,6 +103,48 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public float CurrentSpeed => _currentSpeed;
         /// <summary>Holding speed 0 while turning onto the route (stop-and-rotate).</summary>
         public bool IsTurningToRoute => _isTurningToRoute;
+        public bool HasRoute => _route != null;
+        public float RouteSpeed => _routeSpeed;
+        public float AngularVelocity => _angularVelocity;
+        /// <summary>
+        /// Units per second squared: speed changes ramp over SPEED_RAMP_TIME of the route speed; a speed cap of 0
+        /// (paused order) brakes at the rate of the speed the ship had when the cap dropped.
+        /// </summary>
+        public float RouteAcceleration =>
+            Mathf.Max(_routeSpeed > 0f ? _routeSpeed : _pauseRampSpeed, Mathf.Epsilon) /
+            ShipRouteSpeedProfile.SPEED_RAMP_TIME;
+        /// <summary>Changes on every new route, stop and brake: an avoidance result read before is dropped.</summary>
+        public int AvoidanceRevision => _avoidanceRevision;
+        /// <summary>Side of the last avoidance bend on this route: -1 left, +1 right, 0 none.</summary>
+        public int AvoidanceSide => _avoidanceSide;
+        public bool HasAvoidanceBend => _follower.HasBend;
+        public Vector3 RouteAim => _follower.Carrot;
+        public Vector3 RouteEnd => _follower.RouteEnd;
+        public float RouteDistanceLeft => _follower.RemainingDistance;
+        public bool IsOnLastStretch => _follower.IsOnLastStretch;
+
+        /// <summary>
+        /// Avoidance result (A1): flies <paramref name="heading"/> instead of the route steering, or drops the bend
+        /// when null. Ignored for an older <paramref name="revision"/>, without a route, while braking or pivoting.
+        /// </summary>
+        public void SetAvoidanceBend(int revision, Vector3? heading)
+        {
+            if (revision != _avoidanceRevision || _route == null || _isBraking || _follower.IsPivoting) return;
+            if (!heading.HasValue)
+            {
+                if (!_follower.HasBend) return;
+                _follower.ClearBend();
+                NoteAvoidance(0, 0f);
+                return;
+            }
+            Vector3 routeAim = PlanarGeometry.Flatten(_follower.Carrot - _follower.Position);
+            float yaw = Vector3.SignedAngle(routeAim, heading.Value, Vector3.up);
+            int side = yaw >= 0f ? 1 : -1;
+            bool changed = !_follower.HasBend || side != _avoidanceSide;
+            _follower.SetBend(heading.Value);
+            _avoidanceSide = side;
+            if (changed) NoteAvoidance(side, yaw);
+        }
 
         public ShipMovementTweenPlayer(
             Transform rootTransform,
@@ -104,6 +172,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public void BrakeForReplan()
         {
             _isBraking = true;
+            _avoidanceRevision++;
             if (_route != null)
             {
                 _follower.Brake();
@@ -200,6 +269,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _turnAcceleration = turnAcceleration;
             _maximumBankAngle = maximumBankAngle;
             _isBraking = false;
+            _avoidanceRevision++;
+            _avoidanceSide = 0;
             // A new route keeps the hull's speed and turn: no brake and pivot before it.
             _follower.SetPose(_rootTransform.position, _rootTransform.rotation, _currentSpeed, _angularVelocity);
             _follower.Follow(_route);
@@ -211,6 +282,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public void StopPath()
         {
             _route = null;
+            _avoidanceRevision++;
+            _avoidanceSide = 0;
             _currentSpeed = 0f;
             _pathCompleted = null;
             _currentPathTangent = null;
@@ -251,8 +324,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         {
             // Speed changes ramp over SPEED_RAMP_TIME of the route speed; a speed cap of 0 (paused order) brakes at the
             // rate of the speed the ship had when the cap dropped.
-            float rampSpeed = _routeSpeed > 0f ? _routeSpeed : _pauseRampSpeed;
-            float acceleration = Mathf.Max(rampSpeed, Mathf.Epsilon) / ShipRouteSpeedProfile.SPEED_RAMP_TIME;
+            float acceleration = RouteAcceleration;
             // Long frames are split so the follower never jumps past a turn or the route's end in one step.
             for (float left = deltaTime; left > 0f && !_follower.IsComplete; left -= MAX_FOLLOW_STEP)
             {

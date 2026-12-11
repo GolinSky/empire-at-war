@@ -1880,6 +1880,8 @@ namespace EmpireAtWar.Tests.Movement
                 return IsClear;
             }
 
+            public bool CanStopAt(IShipNavigationAgent agent, Vector3 position, float navigationRadius) => IsClear;
+
             public bool IsReachable(Vector3 from, Vector3 to, float clearance, ShipHullSpan hullSpan,
                 Vector2Range mapRange) => true;
 

@@ -6,6 +6,7 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
@@ -24,6 +25,7 @@ namespace EmpireAtWar.Services.Cheats
         private readonly SuperWeaponModel _superWeaponModel;
         private readonly RangeDebugModel _rangeDebugModel;
         private readonly ISelectionService _selectionService;
+        private readonly ShipNavigationService _navigation;
         private readonly List<IEntity> _ownEntities = new List<IEntity>();
         private readonly List<IEntity> _selectedEntities = new List<IEntity>();
 
@@ -36,9 +38,11 @@ namespace EmpireAtWar.Services.Cheats
             SuperWeaponModel superWeaponModel,
             RangeDebugModel rangeDebugModel,
             ISelectionService selectionService,
+            ShipNavigationService navigation,
             PlayerSlot owner)
         {
             _owner = owner;
+            _navigation = navigation;
             _economyModel = economyModel;
             _reinforcementModel = reinforcementModel;
             _shipFactory = shipFactory;
@@ -112,6 +116,8 @@ namespace EmpireAtWar.Services.Cheats
         {
             _rangeDebugModel.IsEnabled = isEnabled;
         }
+
+        public void SetShipAvoidance(bool isEnabled) => _navigation.IsAvoidanceEnabled = isEnabled;
 
         /// <summary>Destroys every ship the player owns. Returns how many were destroyed.</summary>
         public int DestroyOwnShips() => DestroyOwn(EntityRoles.IsShip);

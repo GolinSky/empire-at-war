@@ -245,6 +245,61 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(follower.Position.z, Is.GreaterThan(5f), "It brakes ahead, on its heading.");
         }
 
+        [Test]
+        public void Bend_SteersOffTheRouteTowardTheBendHeading()
+        {
+            ShipPursuitFollower follower = Cruising();
+            follower.SetBend(Vector3.right);
+
+            Run(follower, 2f);
+
+            Assert.That(follower.HasBend, Is.True);
+            Assert.That(follower.Position.x, Is.GreaterThan(0f));
+            Assert.That((follower.Rotation * Vector3.forward).x, Is.GreaterThan(0f), "the hull turned right");
+        }
+
+        [Test]
+        public void NewRoute_DropsTheBend()
+        {
+            ShipPursuitFollower follower = Cruising();
+            follower.SetBend(Vector3.right);
+
+            follower.Follow(Route(ShipRoutePiece.Line(follower.Position, follower.Position + Vector3.forward * 500f)));
+
+            Assert.That(follower.HasBend, Is.False);
+        }
+
+        [Test]
+        public void Brake_DropsTheBend()
+        {
+            ShipPursuitFollower follower = Cruising();
+            follower.SetBend(Vector3.right);
+
+            follower.Brake();
+
+            Assert.That(follower.HasBend, Is.False);
+        }
+
+        [Test]
+        public void LastStretch_DropsTheBend()
+        {
+            ShipPursuitFollower follower = Cruising(routeLength: 40f);
+            follower.SetBend(Vector3.right);
+
+            Step(follower);
+
+            Assert.That(follower.IsOnLastStretch, Is.True);
+            Assert.That(follower.HasBend, Is.False);
+        }
+
+        private static ShipPursuitFollower Cruising(float routeLength = 500f)
+        {
+            var follower = new ShipPursuitFollower();
+            follower.SetPose(Vector3.zero, Quaternion.LookRotation(Vector3.forward), MAX_SPEED, 0f);
+            follower.Follow(Route(ShipRoutePiece.Line(Vector3.zero, Vector3.forward * routeLength)));
+            return follower;
+        }
+
         private static ShipPursuitFollower AtRest(Vector3 position, Vector3 forward)
         {
             ShipPursuitFollower follower = new ShipPursuitFollower();

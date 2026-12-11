@@ -162,6 +162,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                     _pace.Cluster.OrderId, System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(_pace.Cluster));
             RecordMovementEvent("plan", planEvent);
             RecordMovementEvent("turn", (_movement as IShipMovementDiagnostics)?.TakeTurnEvent());
+            RecordMovementEvent("avoid", (_movement as IShipMovementDiagnostics)?.TakeAvoidanceEvent());
             RecordMovementEvent("facing", (_movement as IShipMovementDiagnostics)?.TakeFacingEvent());
             if (_stateMachine.CurrentState == _attackMoveState)
                 RecordMovementEvent("attackMove", _attackMoveState.TakeAttackMoveEvent());

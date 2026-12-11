@@ -17,6 +17,9 @@ namespace EmpireAtWar.Services.Cheats
 
         void SetRangeDebug(bool isEnabled);
 
+        /// <summary>Dev toggle: ship avoidance while moving on or off (avoidance A/B battles).</summary>
+        void SetShipAvoidance(bool isEnabled);
+
         int DestroyOwnShips();
 
         int DestroyOwnSquadrons();

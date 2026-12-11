@@ -201,6 +201,7 @@ namespace EmpireAtWar.Tests.Editor
             public void LookInDirection(Vector3 direction) { }
             public float GetRange(Vector3 targetPosition) => 0f;
             public void Stop() { }
+            public bool CanStopHere() => true;
             public void HoldPosition(IEntity target) { }
             public void CancelCombatHold() { }
             public void SetSpeedCap(float cap) { }

@@ -2240,6 +2240,7 @@ namespace EmpireAtWar.Tests.Movement
             public void LookInDirection(Vector3 direction) => LookDirection = direction;
             public float GetRange(Vector3 position) => Vector3.Distance(CurrentPosition, position);
             public void Stop() { CancelCombatHold(); IsMoving = false; }
+            public bool CanStopHere() => true;
             public void HoldPosition(IEntity target)
             {
                 if (ReferenceEquals(_heldTarget, target)) return;

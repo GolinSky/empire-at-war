@@ -39,6 +39,7 @@ namespace EmpireAtWar.Tests.Editor
                 superWeaponModel: _superWeaponModel,
                 rangeDebugModel: new RangeDebugModel(),
                 selectionService: null,
+                navigation: null,
                 owner: TestPlayers.CreateDuel().Get(TestPlayers.Human));
         }
 

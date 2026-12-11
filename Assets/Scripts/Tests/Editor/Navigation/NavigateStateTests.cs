@@ -76,6 +76,8 @@ namespace EmpireAtWar.Tests.Editor
             public void Stop()
             {
             }
+
+            public bool CanStopHere() => true;
         }
     }
 }

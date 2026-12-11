@@ -67,6 +67,8 @@ namespace EmpireAtWar.Views.Cheats
 
         private bool _isExpanded;
         private bool _showRanges;
+        // Avoidance is on in every battle; the toggle only turns it off for A/B runs.
+        private bool _shipAvoidance = true;
         private bool _superWeaponCooldownDisabled;
         private bool _networkStatusAvailable;
         private bool _showNetworkStatus;
@@ -98,6 +100,8 @@ namespace EmpireAtWar.Views.Cheats
         public event Action<bool> SuperWeaponCooldownToggled;
 
         public event Action<bool> RangeDebugToggled;
+
+        public event Action<bool> ShipAvoidanceToggled;
 
         public event Action<bool> NetworkStatusToggled;
 
@@ -429,6 +433,13 @@ namespace EmpireAtWar.Views.Cheats
             {
                 _showRanges = showRanges;
                 RangeDebugToggled?.Invoke(_showRanges);
+            }
+
+            bool shipAvoidance = GUILayout.Toggle(_shipAvoidance, "Ship avoidance while moving");
+            if (shipAvoidance != _shipAvoidance)
+            {
+                _shipAvoidance = shipAvoidance;
+                ShipAvoidanceToggled?.Invoke(_shipAvoidance);
             }
 
             if (!_networkStatusAvailable) return;
