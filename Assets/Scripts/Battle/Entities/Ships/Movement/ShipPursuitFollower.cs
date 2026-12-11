@@ -13,7 +13,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
     /// </summary>
     internal sealed class ShipPursuitFollower
     {
-        // Carrot distance: ShipRotationKinematics.PursuitLookahead (shared with the avoidance rollout).
+        // Carrot distance: ShipRotationKinematics.PursuitLookahead.
         // A ship this slow with its route this far off the bow turns in place before it moves.
         internal const float PIVOT_SPEED = 0.5f;
         internal const float PIVOT_START_DEGREES = 60f;

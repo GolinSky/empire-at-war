@@ -154,9 +154,8 @@ namespace EmpireAtWar.Battle.Navigation
             get => _avoidance.IsEnabled;
             set => _avoidance.IsEnabled = value;
         }
-        public int AvoidanceBends => _avoidance.Bends;
-        public int AvoidanceBlocked => _avoidance.Blocked;
-        public int AvoidanceSaturated => _avoidance.Saturated;
+        public int AvoidanceSteering => _avoidance.Steering;
+        public int AvoidanceWaiting => _avoidance.Waiting;
         public int SpacingVisitedPairs => _spacing.VisitedPairs;
         public int SpacingSaturatedQueries => _spacing.SaturatedQueries;
         public int SpacingCorrections => _spacing.Corrections;
@@ -203,7 +202,7 @@ namespace EmpireAtWar.Battle.Navigation
             _session = session;
             _clock = clock;
             _spacing = new ShipSpacingCoordinator(_destinationRegistry);
-            _avoidance = new ShipAvoidanceCoordinator(mapObstacleContactProvider);
+            _avoidance = new ShipAvoidanceCoordinator();
         }
 
         public ShipNavigationPlan Plan(

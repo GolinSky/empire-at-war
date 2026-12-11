@@ -11,6 +11,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private const float BANK_SMOOTH_TIME = 0.6f;
         // Longest single route step, in seconds: a long frame is followed in steps of at most this length.
         private const float MAX_FOLLOW_STEP = 0.05f;
+        // A safe velocity closer than this to the route heading only caps the speed; the route steering stays.
+        private const float AVOIDANCE_BEND_MIN_DEGREES = 1f;
 
         private readonly Transform _rootTransform;
         private readonly Transform _bodyTransform;
@@ -43,7 +45,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private bool _isBraking;
         private bool _isReplicaRoute;
         private int _avoidanceRevision;
+        // Side of the current avoidance bend: -1 left, +1 right, 0 none (telemetry: a change is logged).
         private int _avoidanceSide;
+        // Avoidance speed cap (units per second); +infinity = none. Reset with every revision.
+        private float _avoidanceSpeedCap = float.PositiveInfinity;
         private Vector3[] _displayedRoute = Array.Empty<Vector3>();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         // Telemetry only: a turn of at least this many degrees is logged when it starts.
@@ -72,10 +77,13 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private void NoteAvoidance(int side, float yaw)
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            _avoidanceEvent = side == 0
-                ? "avoid:clear"
-                : string.Format(System.Globalization.CultureInfo.InvariantCulture, "avoid:bend side={0} yaw={1:F0}",
-                    side > 0 ? "right" : "left", yaw);
+            var culture = System.Globalization.CultureInfo.InvariantCulture;
+            _avoidanceEvent = side != 0
+                ? string.Format(culture, "avoid:bend side={0} yaw={1:F0} speed={2:F1}", side > 0 ? "right" : "left",
+                    yaw, _avoidanceSpeedCap)
+                : HasAvoidanceSpeedCap
+                    ? string.Format(culture, "avoid:slow speed={0:F1}", _avoidanceSpeedCap)
+                    : "avoid:clear";
 #endif
         }
 
@@ -115,34 +123,39 @@ namespace EmpireAtWar.Battle.Entities.Ships
             ShipRouteSpeedProfile.SPEED_RAMP_TIME;
         /// <summary>Changes on every new route, stop and brake: an avoidance result read before is dropped.</summary>
         public int AvoidanceRevision => _avoidanceRevision;
-        /// <summary>Side of the last avoidance bend on this route: -1 left, +1 right, 0 none.</summary>
-        public int AvoidanceSide => _avoidanceSide;
-        public bool HasAvoidanceBend => _follower.HasBend;
-        public bool CanAvoidanceBend => _follower.CanBend;
         public Vector3 RouteAim => _follower.Carrot;
         public Vector3 RouteEnd => _follower.RouteEnd;
-        public float RouteDistanceLeft => _follower.RemainingDistance;
         public bool IsOnLastStretch => _follower.IsOnLastStretch;
+        private bool HasAvoidanceSpeedCap => _avoidanceSpeedCap < float.PositiveInfinity;
 
         /// <summary>
-        /// Avoidance result (A1): flies <paramref name="heading"/> instead of the route steering, or drops the bend
-        /// when null. Ignored for an older <paramref name="revision"/>, without a route, while braking or pivoting.
+        /// Avoidance result (plan Ship_Avoidance_NOrca, rules 8–10): flies the direction of <paramref name="velocity"/>
+        /// instead of the route steering and caps the route speed at its length; null drops both. Ignored for an older
+        /// <paramref name="revision"/>, without a route, while braking or pivoting. The cap lives with the revision:
+        /// it holds even after the follower drops the bend below its pivot speed.
         /// </summary>
-        public void SetAvoidanceBend(int revision, Vector3? heading)
+        public void SetAvoidanceVelocity(int revision, Vector3? velocity)
         {
             if (revision != _avoidanceRevision || _route == null || _isBraking || _follower.IsPivoting) return;
-            if (!heading.HasValue)
+            if (!velocity.HasValue)
             {
-                if (!_follower.HasBend) return;
+                if (!_follower.HasBend && !HasAvoidanceSpeedCap) return;
                 _follower.ClearBend();
+                _avoidanceSpeedCap = float.PositiveInfinity;
+                _avoidanceSide = 0;
                 NoteAvoidance(0, 0f);
                 return;
             }
+            Vector3 safe = PlanarGeometry.Flatten(velocity.Value);
+            _avoidanceSpeedCap = safe.magnitude;
             Vector3 routeAim = PlanarGeometry.Flatten(_follower.Carrot - _follower.Position);
-            float yaw = Vector3.SignedAngle(routeAim, heading.Value, Vector3.up);
-            int side = yaw >= 0f ? 1 : -1;
-            bool changed = !_follower.HasBend || side != _avoidanceSide;
-            _follower.SetBend(heading.Value);
+            float yaw = _avoidanceSpeedCap > Mathf.Epsilon ? Vector3.SignedAngle(routeAim, safe, Vector3.up) : 0f;
+            int side = Mathf.Abs(yaw) < AVOIDANCE_BEND_MIN_DEGREES ? 0 : yaw > 0f ? 1 : -1;
+            if (side == 0) _follower.ClearBend();
+            else _follower.SetBend(safe);
+            // Below its pivot speed the follower refuses a bend: only the cap holds then.
+            if (!_follower.HasBend) side = 0;
+            bool changed = side != _avoidanceSide;
             _avoidanceSide = side;
             if (changed) NoteAvoidance(side, yaw);
         }
@@ -174,6 +187,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         {
             _isBraking = true;
             _avoidanceRevision++;
+            _avoidanceSpeedCap = float.PositiveInfinity;
             if (_route != null)
             {
                 _follower.Brake();
@@ -272,6 +286,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _isBraking = false;
             _avoidanceRevision++;
             _avoidanceSide = 0;
+            _avoidanceSpeedCap = float.PositiveInfinity;
             // A new route keeps the hull's speed and turn: no brake and pivot before it.
             _follower.SetPose(_rootTransform.position, _rootTransform.rotation, _currentSpeed, _angularVelocity);
             _follower.Follow(_route);
@@ -285,6 +300,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _route = null;
             _avoidanceRevision++;
             _avoidanceSide = 0;
+            _avoidanceSpeedCap = float.PositiveInfinity;
             _currentSpeed = 0f;
             _pathCompleted = null;
             _currentPathTangent = null;
@@ -326,10 +342,12 @@ namespace EmpireAtWar.Battle.Entities.Ships
             // Speed changes ramp over SPEED_RAMP_TIME of the route speed; a speed cap of 0 (paused order) brakes at the
             // rate of the speed the ship had when the cap dropped.
             float acceleration = RouteAcceleration;
+            // Avoidance rule 9: the safe speed caps the route speed until the revision changes.
+            float maxSpeed = Mathf.Min(_routeSpeed, _avoidanceSpeedCap);
             // Long frames are split so the follower never jumps past a turn or the route's end in one step.
             for (float left = deltaTime; left > 0f && !_follower.IsComplete; left -= MAX_FOLLOW_STEP)
             {
-                _follower.Step(Mathf.Min(left, MAX_FOLLOW_STEP), _routeSpeed, acceleration, _rotationSpeed,
+                _follower.Step(Mathf.Min(left, MAX_FOLLOW_STEP), maxSpeed, acceleration, _rotationSpeed,
                     _turnAcceleration);
             }
             NoteTurn(_follower.LastAim);

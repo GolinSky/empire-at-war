@@ -185,23 +185,20 @@ namespace EmpireAtWar.Battle.Entities.Ships
             bool hasRoute = _motion.HasRoute;
             bool isStill = _modifiers.IsIonDisabled;
             float speed = isStill ? 0f : _motion.CurrentSpeed;
-            float acceleration = _motion.RouteAcceleration;
-            // Rule 1: standing, anchored, pivoting or braking ships never yield.
-            bool isFlying = hasRoute && speed > 0f && !_motion.IsBraking && !_motion.IsTurningToRoute &&
+            // Standing, anchored, disabled, pivoting or braking ships never yield. A ship slowed to 0 by its avoidance
+            // speed cap still flies: it keeps waiting instead of dropping the cap (plan Ship_Avoidance_NOrca, rule 9).
+            bool isFlying = hasRoute && !isStill && !_motion.IsBraking && !_motion.IsTurningToRoute &&
                 !_modifiers.IsAnchored;
-            // Rule 6: settle hops, arrival corrections and the last lookahead are never bent.
-            bool canBend = isFlying && !_isSettling && !_hasArrivalCorrection && !_motion.IsOnLastStretch &&
-                _motion.CanAvoidanceBend;
-            float travelLeft = !hasRoute || isStill ? 0f
-                : _motion.IsBraking ? speed * speed / (2f * acceleration)
-                : _motion.RouteDistanceLeft;
+            // Settle hops, arrival corrections and the last lookahead are never steered.
+            bool canBend = isFlying && !_isSettling && !_hasArrivalCorrection && !_motion.IsOnLastStretch;
             state = new ShipAvoidanceState(_motion.AvoidanceRevision, isFlying, canBend, transform.forward, speed,
-                _motion.AngularVelocity, _motion.RouteSpeed, acceleration, Model.TurnAcceleration,
-                hasRoute ? _motion.RouteAim : transform.position, hasRoute ? _motion.RouteEnd : transform.position, travelLeft, _motion.AvoidanceSide);
+                _motion.RouteSpeed, Model.TurnAcceleration, hasRoute ? _motion.RouteAim : transform.position,
+                hasRoute ? _motion.RouteEnd : transform.position);
             return true;
         }
 
-        public void SetAvoidanceBend(int revision, Vector3? heading) => _motion.SetAvoidanceBend(revision, heading);
+        public void SetAvoidanceVelocity(int revision, Vector3? velocity) =>
+            _motion.SetAvoidanceVelocity(revision, velocity);
 
         public string TakeFacingEvent()
         {

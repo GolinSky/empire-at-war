@@ -12,9 +12,10 @@ namespace EmpireAtWar.Battle.Navigation
         bool TryGetAvoidanceState(out ShipAvoidanceState state);
 
         /// <summary>
-        /// Steers to <paramref name="heading"/> (planar, normalized) until the route changes, or drops the bend when
-        /// null. Ignored when <paramref name="revision"/> is not the revision the state was read with.
+        /// Flies the planar safe <paramref name="velocity"/>: its direction as heading, its length as speed cap, until
+        /// the route changes; null drops both. Ignored when <paramref name="revision"/> is not the revision the state
+        /// was read with.
         /// </summary>
-        void SetAvoidanceBend(int revision, Vector3? heading);
+        void SetAvoidanceVelocity(int revision, Vector3? velocity);
     }
 }

@@ -67,8 +67,8 @@ namespace EmpireAtWar.Views.Cheats
 
         private bool _isExpanded;
         private bool _showRanges;
-        // Avoidance is on in every battle; the toggle only turns it off for A/B runs.
-        private bool _shipAvoidance = true;
+        // Avoidance is off by default (plan Ship_Avoidance_NOrca, L0); the toggle turns it on for A/B runs.
+        private bool _shipAvoidance;
         private bool _superWeaponCooldownDisabled;
         private bool _networkStatusAvailable;
         private bool _showNetworkStatus;

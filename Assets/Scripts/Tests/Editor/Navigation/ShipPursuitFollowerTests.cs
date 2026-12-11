@@ -303,6 +303,30 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(follower.HasBend, Is.False);
         }
 
+        // Plan Ship_Avoidance_NOrca, rule 9: an avoidance speed cap of 0 arrives as the step's max speed.
+        [Test]
+        public void SpeedCapOfZero_WaitsMidRoute_ThenGoesWhenTheCapLifts()
+        {
+            ShipPursuitFollower follower = Cruising();
+
+            for (float time = 0f; time < 2f * ShipRouteSpeedProfile.SPEED_RAMP_TIME; time += DELTA_TIME)
+            {
+                follower.Step(DELTA_TIME, 0f, ACCELERATION, ROTATION_SPEED, TURN_ACCELERATION);
+            }
+            Vector3 waitingAt = follower.Position;
+            follower.Step(DELTA_TIME, 0f, ACCELERATION, ROTATION_SPEED, TURN_ACCELERATION);
+
+            Assert.That(follower.Speed, Is.EqualTo(0f));
+            Assert.That(follower.IsComplete, Is.False, "A capped ship pauses its route, it does not finish it.");
+            Assert.That(follower.Position, Is.EqualTo(waitingAt));
+
+            Run(follower, 60f);
+
+            Assert.That(follower.IsComplete, Is.True);
+            Assert.That(Vector3.Distance(follower.Position, Vector3.forward * 500f),
+                Is.LessThanOrEqualTo(ShipPursuitFollower.SNAP_DISTANCE));
+        }
+
         private static ShipPursuitFollower Cruising(float routeLength = 500f)
         {
             var follower = new ShipPursuitFollower();
