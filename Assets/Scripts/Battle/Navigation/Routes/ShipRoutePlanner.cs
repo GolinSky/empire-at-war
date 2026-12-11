@@ -44,23 +44,25 @@ namespace EmpireAtWar.Battle.Navigation
             {
                 return BuildStationaryPlan(origin, forward);
             }
-            // R1/R3: around parked ships, other orders' slots and oncoming ships, before the arcs are built.
-            // A navigation agent outside speed planning: a square of its navigation radius.
-            var hull = agent as IShipAvoidanceAgent;
-            ShipRouteDetours.Insert(waypoints, shipBlockers, hull != null ? hull.HullHalfLength : agent.NavigationRadius,
-                hull != null ? hull.HullHalfWidth : agent.NavigationRadius, contacts, agent.NavigationHeight,
-                heightTolerance, clearance);
             var context = new ShipTangentFailureSnapshot.AgentContext
             {
                 IsAvailable = true, RegistrationId = registrationId, CurrentSpeed = agent.NavigationCurrentSpeed,
                 Clearance = clearance, Height = agent.NavigationHeight
             };
+            bool pivotStart = IsPivotStart(forward, waypoints[1] - waypoints[0], minimumTurnRadius);
             ShipRoute route = ShipTangentRouteBuilder.Build(pathGraph, waypoints, forward, minimumTurnRadius, allowEscape,
-                context, IsPivotStart(forward, waypoints[1] - waypoints[0], minimumTurnRadius));
+                context, pivotStart);
+            // T2: round parked ships, other orders' slots and oncoming ships as arcs. A navigation agent outside speed
+            // planning: a square of its navigation radius.
+            var hull = agent as IShipAvoidanceAgent;
+            route = ShipHullDetours.Build(pathGraph, waypoints, forward, minimumTurnRadius, allowEscape, context,
+                pivotStart, route, shipBlockers, hull != null ? hull.HullHalfLength : agent.NavigationRadius,
+                hull != null ? hull.HullHalfWidth : agent.NavigationRadius, out Vector3? shipDetour);
+            Vector3? detour = shipDetour ?? (waypoints.Count > 2 ? waypoints[1] : (Vector3?)null);
             float turnDuration = Vector3.Angle(forward, route.InitialTangent) <= 1f ? 0f : ShipRotationKinematics.CalculateTurnDuration(
                 Quaternion.LookRotation(PlanarGeometry.NormalizeDirection(forward, Vector3.forward), Vector3.up),
                 route.InitialTangent, Mathf.Max(agent.NavigationRotationSpeed, Mathf.Epsilon));
-            return new ShipRoutePlan(route, destination, waypoints.Count > 2 ? waypoints[1] : (Vector3?)null, turnDuration);
+            return new ShipRoutePlan(route, destination, detour, turnDuration);
         }
 
         /// <summary>

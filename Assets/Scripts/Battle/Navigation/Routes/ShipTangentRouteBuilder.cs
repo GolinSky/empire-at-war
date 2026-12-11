@@ -22,21 +22,29 @@ namespace EmpireAtWar.Battle.Navigation
         /// <param name="pivotStart">
         /// No start arc: the route leaves straight toward its first corner and the hull turns in place first.
         /// </param>
+        /// <param name="wraps">
+        /// Circles round other ships' hulls (T2), sorted by segment, then along it. With wraps a failed build returns
+        /// null (the caller drops them) instead of the funnel polyline.
+        /// </param>
         public static ShipRoute Build(IShipPathGraph graph, IReadOnlyList<Vector3> waypoints,
             Vector3 forward, float turnRadius, bool allowEscape,
-            ShipTangentFailureSnapshot.AgentContext context = default, bool pivotStart = false)
+            ShipTangentFailureSnapshot.AgentContext context = default, bool pivotStart = false,
+            IReadOnlyList<ShipRouteWrap> wraps = null)
         {
             // Dropping an endpoint link can leave a disk repair with no consistent side;
             // the uncollapsed corners still route there, with an in-place turn at the link.
             long buildId = ++_nextBuildId;
-            return Build(graph, waypoints, forward, turnRadius, allowEscape, true, buildId, context, pivotStart) ??
-                Build(graph, waypoints, forward, turnRadius, allowEscape, false, buildId, context, pivotStart);
+            return Build(graph, waypoints, forward, turnRadius, allowEscape, true, buildId, context, pivotStart,
+                    wraps) ??
+                Build(graph, waypoints, forward, turnRadius, allowEscape, false, buildId, context, pivotStart, wraps);
         }
 
         private static ShipRoute Build(IShipPathGraph graph, IReadOnlyList<Vector3> waypoints,
             Vector3 forward, float turnRadius, bool allowEscape, bool collapseLinks, long buildId,
-            ShipTangentFailureSnapshot.AgentContext context, bool pivotStart)
+            ShipTangentFailureSnapshot.AgentContext context, bool pivotStart, IReadOnlyList<ShipRouteWrap> wraps)
         {
+            bool hasWraps = wraps != null && wraps.Count > 0;
+            int nextWrap = 0;
             using var circleStorage = new NativeList<ShipRouteCircle>(waypoints.Count + 4, Allocator.TempJob);
             var circles = circleStorage;
             using var pieces = new NativeList<ShipRoutePiece>(waypoints.Count * 2 + 4, Allocator.TempJob);
@@ -52,6 +60,7 @@ namespace EmpireAtWar.Battle.Navigation
             bool collapsed = false;
             for (int i = first + 1; i < waypoints.Count - 1; i++)
             {
+                if (hasWraps) AddWraps(circles, wraps, i - 1, ref nextWrap);
                 float2 position = ShipRouteGeometry.Planar(waypoints[i]);
                 int diskIndex = tagged ? graph.RouteCorners[i].DiskIndex : -1;
                 float2 incoming = math.normalizesafe(position - ShipRouteGeometry.Planar(waypoints[i - 1]));
@@ -108,6 +117,7 @@ namespace EmpireAtWar.Battle.Navigation
                     circles.Add(new ShipRouteCircle(center, radius, sign) { SweepHint = math.abs(turn) });
                 }
             }
+            if (hasWraps) AddWraps(circles, wraps, waypoints.Count - 2, ref nextWrap);
             circles.Add(new ShipRouteCircle(goal, 0f, 1));
             bool directEscape = allowEscape && first == 0;
             // The longer turn direction is kept as a fallback: if the shorter start arc is
@@ -159,6 +169,9 @@ namespace EmpireAtWar.Battle.Navigation
             job.Run();
             if (failure.Value != ShipTangentRouteJob.FAILURE_NONE)
             {
+                // The wraps do not fit (a wrap round a hull next to the goal, or overlapping another): no route with
+                // them; the caller drops them.
+                if (hasWraps) return null;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                 ShipTangentFailureSnapshot.Create(graph, waypoints, forward, turnRadius, allowEscape,
                     collapseLinks, buildId, context, job).SaveAndReport();
@@ -223,6 +236,17 @@ namespace EmpireAtWar.Battle.Navigation
             }
             if (pieces.Count == 0) pieces.Add(ShipRoutePiece.Line(waypoints[0], waypoints[waypoints.Count - 1]));
             return new ShipRoute(pieces);
+        }
+
+        // T2: the wraps of every segment up to <segment>, in order, as circles the route turns round (no map disk).
+        private static void AddWraps(NativeList<ShipRouteCircle> circles, IReadOnlyList<ShipRouteWrap> wraps,
+            int segment, ref int next)
+        {
+            for (; next < wraps.Count && wraps[next].Segment <= segment; next++)
+            {
+                ShipRouteWrap wrap = wraps[next];
+                circles.Add(new ShipRouteCircle(wrap.Center, wrap.Radius, wrap.Sign));
+            }
         }
 
         private static void FilletEscapeJoin(IShipPathGraph graph, NativeList<ShipRoutePiece> pieces, float turnRadius, float height)
