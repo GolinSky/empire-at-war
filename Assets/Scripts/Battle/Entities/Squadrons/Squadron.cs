@@ -59,6 +59,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         private FighterPoseBatch _poseBatch;
         private ShipSfxHandle _audioHandle;
         [SerializeField] private bool playDestructionSound;
+        private SfxProfile _destructionSound;
         private ShipUnitAudioProfile _unitAudio;
         private SfxProfile _moveSound;
         private EntityComponentLifecycle _componentLifecycle;
@@ -133,6 +134,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             _weaponFireEvents = weaponFireEvents;
             _shipSfxService = shipSfxService;
             _unitAudio = sfxData.GetUnit(squadronType);
+            _destructionSound = sfxData.MediumUnitExplosion;
             _moveSound = sfxData.Acceleration;
             _selectionModel = selectionModel;
             _audioDialogs = audioDialogs.Value;
@@ -371,7 +373,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             foreach (IAudioDialogShipComponent audioDialog in _audioDialogs)
                 _selectionModel.OnSelected -= audioDialog.HandleSelection;
             _shipSfxService.ReleaseShip(_audioHandle,
-                destroyed && playDestructionSound ? _unitAudio.Explosion : null, _flight.Centroid);
+                destroyed && playDestructionSound ? _destructionSound : null, _flight.Centroid);
             _runner.Release();
             _componentLifecycle.Release();
             if (destroyed)

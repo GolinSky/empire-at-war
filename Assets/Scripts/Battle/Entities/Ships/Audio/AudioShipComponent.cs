@@ -148,11 +148,25 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         public void PlayHyperSpace() => _shipSfxService.TryPlayOneShot(_ship, _data.Hyperspace, _viewTransform.position);
 
-        public void Release()
+        public void PlayDestruction(ShipClass shipClass)
         {
-            if (!_initialized) return;
+            SfxProfile explosion = shipClass is ShipClass.Capital or ShipClass.BattleCruiser or ShipClass.Dreadnought
+                ? _data.BigUnitExplosion
+                : _data.MediumUnitExplosion;
+            ReleaseAudio(explosion, _viewTransform.position);
+        }
+
+        public void Release() => ReleaseAudio();
+
+        private void ReleaseAudio(SfxProfile explosion = null, Vector3 position = default)
+        {
+            if (!_initialized)
+            {
+                return;
+            }
+
             _initialized = false;
-            _shipSfxService.ReleaseShip(_ship);
+            _shipSfxService.ReleaseShip(_ship, explosion, position);
         }
 
         private void OnDisable() => Release();

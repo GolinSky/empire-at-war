@@ -321,7 +321,8 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class StationDeathEffectsStub : IUnitExplosionService, IUnitWreckService
         {
-            public void Spawn(IReadOnlyList<Renderer> hullRenderers, UnitExplosionKind kind, float coverageScale) { }
+            public void Spawn(IReadOnlyList<Renderer> hullRenderers, UnitExplosionKind kind, float coverageScale,
+                PlayerId? soundOwner, bool bigSound) { }
 
             public void Spawn(UnitWreckData data, Transform unit, uint renderUserValue, float delay) { }
         }

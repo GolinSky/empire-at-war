@@ -19,6 +19,8 @@ namespace EmpireAtWar.Platform.Audio
         [SerializeField] private ShipAbilityAudioProfile[] abilities;
         [SerializeField] private SfxProfile fallbackEngine;
         [SerializeField] private SfxProfile fallbackExplosion;
+        [SerializeField] private SfxProfile bigUnitExplosion;
+        [SerializeField] private SfxProfile mediumUnitExplosion;
         [SerializeField] private DictionaryWrapper<ShipType, ShipUnitAudioProfile> ships;
         [SerializeField] private DictionaryWrapper<SquadronType, ShipUnitAudioProfile> squadrons;
         [SerializeField] private SfxProfile abilityActivated;
@@ -51,6 +53,8 @@ namespace EmpireAtWar.Platform.Audio
         [SerializeField] private int engineVoices = 6;
         [SerializeField] private int startsPerWindow = 3;
 
+        public SfxProfile BigUnitExplosion => bigUnitExplosion;
+        public SfxProfile MediumUnitExplosion => mediumUnitExplosion;
         public SfxProfile AbilityActivated => abilityActivated;
         public SfxProfile AbilityCanceled => abilityCanceled;
         public SfxProfile ShieldsDown => shieldsDown;

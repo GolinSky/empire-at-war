@@ -195,6 +195,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _healthComponent.HealthModelObserver.OnDestroy -= HandleDestroyed;
             _isReleased = true;
             _orders.Release();
+            if (playDeathEffects && gameObject.activeInHierarchy)
+            {
+                _audioShipComponent.PlayDestruction(Data.ShipClass);
+            }
+
             if (!_componentLifecycle.Release())
             {
                 return;

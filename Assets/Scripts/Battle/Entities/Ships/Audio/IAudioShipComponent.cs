@@ -19,6 +19,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         void PlayShieldImpact(Vector3 position);
 
         void PlayHardPointLost();
+        void PlayDestruction(ShipClass shipClass);
 
         void HandleAbilityChanged();
 

@@ -1470,6 +1470,26 @@ MonoBehaviour:
     maxInstances: 8
     loop: 0
     localFeedback: 0
+  bigUnitExplosion:
+    clip: {fileID: 8300000, guid: 322e414615b73ce4a86d0e9a4a88b69f, type: 3}
+    clips:
+      array: []
+    volume: 0.78
+    priority: 85
+    cooldown: 0
+    maxInstances: 3
+    loop: 0
+    localFeedback: 0
+  mediumUnitExplosion:
+    clip: {fileID: 8300000, guid: f28e5ba3186056b40b8f03b888967ca1, type: 3}
+    clips:
+      array: []
+    volume: 0.62
+    priority: 75
+    cooldown: 0
+    maxInstances: 5
+    loop: 0
+    localFeedback: 0
   ships:
     keyValue:
     - key: 0

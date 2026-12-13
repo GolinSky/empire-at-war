@@ -42,6 +42,22 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
+        public void DestructionTiersUseDistinctWorldOneShots()
+        {
+            ShipSfxData data = AssetDatabase.LoadAssetAtPath<ShipSfxData>(DATA_PATH);
+            Assert.That(data, Is.Not.Null);
+            foreach (SfxProfile profile in new[] { data.BigUnitExplosion, data.MediumUnitExplosion })
+            {
+                Assert.That(profile, Is.Not.Null);
+                Assert.That(profile.HasClip, Is.True);
+                Assert.That(profile.Loop, Is.False);
+                Assert.That(profile.LocalFeedback, Is.False);
+            }
+
+            Assert.That(data.BigUnitExplosion.GetClip(), Is.Not.SameAs(data.MediumUnitExplosion.GetClip()));
+        }
+
+        [Test]
         public void EveryRandomClipPoolContainsOnlyAssignedClips()
         {
             ShipSfxData data = AssetDatabase.LoadAssetAtPath<ShipSfxData>(DATA_PATH);

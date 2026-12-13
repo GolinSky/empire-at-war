@@ -47,6 +47,8 @@ namespace EmpireAtWar.Battle.Entities.DefendPlatforms
         private EntityComponentLifecycle _componentLifecycle;
         private LifetimeScope _scope;
 
+        private PlayerId _owner;
+        private DefendPlatformType _type;
         private Vector3 _startPosition;
 
         public event Action Destroyed;
@@ -55,7 +57,8 @@ namespace EmpireAtWar.Battle.Entities.DefendPlatforms
 
         public void PlayExplosion(UnitExplosionKind kind)
         {
-            _unitExplosionService.Spawn(explosionHullRenderers, kind);
+            bool bigSound = _type is DefendPlatformType.Empress or DefendPlatformType.GolanIII;
+            _unitExplosionService.Spawn(explosionHullRenderers, kind, soundOwner: _owner, bigSound: bigSound);
         }
 
         /// <summary>One team member's share; every allied economy receives this amount.</summary>
@@ -79,13 +82,15 @@ namespace EmpireAtWar.Battle.Entities.DefendPlatforms
             ContainerLocal<IReadOnlyList<IMonoComponent>> monoComponents,
             LifetimeScope scope,
             Vector3 startPosition,
-            PlayerId owner, DefendPlatformData data)
+            PlayerId owner, DefendPlatformData data, DefendPlatformType type)
         {
             _healthComponent = healthComponent;
             _healthModel = healthModel;
             _combatModifiers = combatModifiers;
             _buildTime = buildTime;
             _startPosition = startPosition;
+            _owner = owner;
+            _type = type;
             _componentLifecycle = new EntityComponentLifecycle(monoComponents.Value);
             _unitWreckService = unitWreckService;
             _renderState = renderState;

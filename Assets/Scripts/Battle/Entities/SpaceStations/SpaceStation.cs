@@ -48,7 +48,7 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
 
         public void PlayExplosion(UnitExplosionKind kind)
         {
-            _unitExplosionService.Spawn(explosionHullRenderers, kind, DESTRUCTION_BURST_SCALE);
+            _unitExplosionService.Spawn(explosionHullRenderers, kind, DESTRUCTION_BURST_SCALE, _owner, bigSound: true);
         }
 
         public BoxCollider HullCollider => levelView.HullCollider;

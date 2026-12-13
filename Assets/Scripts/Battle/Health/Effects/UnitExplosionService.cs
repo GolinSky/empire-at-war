@@ -5,6 +5,7 @@ using EmpireAtWar.Battle.Vision;
 using UnityEngine;
 using EmpireAtWar.Core;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Audio;
 
 namespace EmpireAtWar.Battle.Health
 {
@@ -31,17 +32,22 @@ namespace EmpireAtWar.Battle.Health
         private readonly Plane[] _planes = new Plane[6];
         private readonly IVisionService _vision;
         private readonly ILocalPlayer _localPlayer;
+        private readonly IWorldSfxService _worldSfx;
+        private readonly ShipSfxData _sfxData;
         private int _peakDestruction;
         private int _peakOrbitalHit;
 
         private readonly UnityEngine.Camera _camera;
 
         public UnitExplosionService(UnitExplosionVfx destructionPrefab, UnitExplosionVfx orbitalHitPrefab,
-            ShockwaveVfx shockwavePrefab, UnityEngine.Camera camera, IVisionService vision, ILocalPlayer localPlayer)
+            ShockwaveVfx shockwavePrefab, UnityEngine.Camera camera, IVisionService vision, ILocalPlayer localPlayer,
+            IWorldSfxService worldSfx, ShipSfxData sfxData)
         {
             _camera = camera;
             _vision = vision;
             _localPlayer = localPlayer;
+            _worldSfx = worldSfx;
+            _sfxData = sfxData;
             _destructionPrefab = destructionPrefab;
             _orbitalHitPrefab = orbitalHitPrefab;
             _destructionPool = new ViewPool<UnitExplosionVfx>(prefab: destructionPrefab, rootName: "UnitExplosions",
@@ -81,7 +87,8 @@ namespace EmpireAtWar.Battle.Health
             _activeShockwaves.Clear();
         }
 
-        public void Spawn(IReadOnlyList<Renderer> hullRenderers, UnitExplosionKind kind, float coverageScale = 1f)
+        public void Spawn(IReadOnlyList<Renderer> hullRenderers, UnitExplosionKind kind, float coverageScale = 1f,
+            PlayerId? soundOwner = null, bool bigSound = false)
         {
             Bounds bounds = hullRenderers[0].bounds;
             for (int i = 1; i < hullRenderers.Count; i++)
@@ -117,8 +124,18 @@ namespace EmpireAtWar.Battle.Health
                 if (active.Pool == pool) alive++;
             }
 
-            if (isOrbitalHit) _peakOrbitalHit = Mathf.Max(_peakOrbitalHit, alive);
-            else _peakDestruction = Mathf.Max(_peakDestruction, alive);
+            if (isOrbitalHit)
+            {
+                _peakOrbitalHit = Mathf.Max(_peakOrbitalHit, alive);
+                return;
+            }
+
+            _peakDestruction = Mathf.Max(_peakDestruction, alive);
+            if (soundOwner is PlayerId owner)
+            {
+                SfxProfile sound = bigSound ? _sfxData.BigUnitExplosion : _sfxData.MediumUnitExplosion;
+                _worldSfx.TryPlayOneShot(owner, sound, bounds.center);
+            }
         }
 
         public void Tick()

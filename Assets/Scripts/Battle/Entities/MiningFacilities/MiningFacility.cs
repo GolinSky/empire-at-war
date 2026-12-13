@@ -42,6 +42,7 @@ namespace EmpireAtWar.Battle.Entities.MiningFacilities
         private EntityComponentLifecycle _componentLifecycle;
         private LifetimeScope _scope;
 
+        private PlayerId _owner;
         private Vector3 _startPosition;
 
         public event Action Destroyed;
@@ -50,7 +51,7 @@ namespace EmpireAtWar.Battle.Entities.MiningFacilities
 
         public void PlayExplosion(UnitExplosionKind kind)
         {
-            _unitExplosionService.Spawn(explosionHullRenderers, kind);
+            _unitExplosionService.Spawn(explosionHullRenderers, kind, soundOwner: _owner);
         }
 
         [Inject]
@@ -76,6 +77,7 @@ namespace EmpireAtWar.Battle.Entities.MiningFacilities
             _combatModifiers = combatModifiers;
             _buildTime = buildTime;
             _startPosition = startPosition;
+            _owner = owner;
             _componentLifecycle = new EntityComponentLifecycle(monoComponents.Value);
             _unitWreckService = unitWreckService;
             _renderState = renderState;
