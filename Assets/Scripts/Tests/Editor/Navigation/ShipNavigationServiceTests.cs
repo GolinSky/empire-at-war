@@ -1351,7 +1351,7 @@ namespace EmpireAtWar.Tests.Movement
             Transform body = new GameObject("Body").transform;
             body.SetParent(gameObject.transform, false);
             SetPrivateField(component, "_hullBank", new ShipHullBank(gameObject.transform, body,
-                model.BodyRotationMaxAngle, model.RotationSpeed, model.DataSpeed));
+                model.BodyRotationMaxAngle, model.RotationSpeed));
             SetPrivateField(component, "_enginePlumes",
                 new ShipEnginePlumes(System.Array.Empty<TrailRenderer>(), 1f));
             return component;

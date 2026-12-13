@@ -270,7 +270,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _motion = new ShipMovementTweenPlayer(transform, lineRenderer, hyperSpaceEase);
             // Larger hulls carry a smaller BodyRotationMaxAngle in their ShipData, so they bank less.
             _hullBank = new ShipHullBank(transform, bodyTransform, Model.BodyRotationMaxAngle,
-                Model.RotationSpeed, Model.DataSpeed);
+                Model.RotationSpeed);
             _motion.RouteDisplayChanged += HandleRouteDisplayChanged;
             _motion.SetLineHidden(_cinematic.IsActive, IsMoving);
             _cinematic.ActiveChanged += HandleCinematicChanged;
