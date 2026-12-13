@@ -63,11 +63,8 @@ namespace EmpireAtWar.Battle.Navigation
                 context, pivotStart);
             // T2: round parked ships, other orders' slots and oncoming ships as arcs. A navigation agent outside speed
             // planning: a square of its navigation radius.
-            var hull = new ShipDetourHull(ship != null ? ship.HullHalfLength : agent.NavigationRadius,
-                ship != null ? ship.HullHalfWidth : agent.NavigationRadius, Mathf.Max(agent.NavigationSpeed, 0f),
-                agent.NavigationCurrentSpeed, agent.NavigationRotationSpeed);
             route = ShipHullDetours.Build(pathGraph, waypoints, forward, minimumTurnRadius, allowEscape, context,
-                pivotStart, route, shipBlockers, hull, out Vector3? shipDetour, out bool isShipBlocked);
+                pivotStart, route, shipBlockers, DetourHull(agent), out Vector3? shipDetour, out bool isShipBlocked);
             Vector3? detour = shipDetour ?? (waypoints.Count > 2 ? waypoints[1] : (Vector3?)null);
             float turnDuration = Vector3.Angle(forward, route.InitialTangent) <= 1f ? 0f : ShipRotationKinematics.CalculateTurnDuration(
                 Quaternion.LookRotation(PlanarGeometry.NormalizeDirection(forward, Vector3.forward), Vector3.up),
@@ -91,6 +88,16 @@ namespace EmpireAtWar.Battle.Navigation
         internal static bool IsPivotStart(Vector3 forward, Vector3 goalOffset, float turnRadius) =>
             IsPivotStart(forward, goalOffset) &&
             PlanarGeometry.Flatten(goalOffset).magnitude < 2f * turnRadius / START_ARC_SHARES;
+
+        /// <summary>The hull the detours round other ships are planned for; a navigation agent outside speed planning is
+        /// a square of its navigation radius.</summary>
+        internal static ShipDetourHull DetourHull(IShipNavigationAgent agent)
+        {
+            var ship = agent as IShipAvoidanceAgent;
+            return new ShipDetourHull(ship != null ? ship.HullHalfLength : agent.NavigationRadius,
+                ship != null ? ship.HullHalfWidth : agent.NavigationRadius, Mathf.Max(agent.NavigationSpeed, 0f),
+                agent.NavigationCurrentSpeed, agent.NavigationRotationSpeed);
+        }
 
         /// <summary>
         /// T7 (plan Ship_Speed_Planning_SIPP): the ship's lane of its group's center path, kept only when every leg is

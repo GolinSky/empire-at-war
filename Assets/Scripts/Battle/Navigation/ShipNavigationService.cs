@@ -256,20 +256,26 @@ namespace EmpireAtWar.Battle.Navigation
             using (BattleProfilerMarkers.NavigationPlan.Auto())
             {
                 if (agent.IgnoresMapObstacles)
-                    return PlanUnrestricted(agent, forward, requestedDestination, reserveAsPending);
+                    return PlanUnrestricted(agent, forward, requestedDestination, clearance, mapRange,
+                        reserveAsPending);
                 return PlanRoute(agent, forward, requestedDestination, obstacleContacts,
                     heightTolerance, clearance, mapRange, preserveCourse, reserveAsPending);
             }
         }
 
         private ShipNavigationPlan PlanUnrestricted(IShipNavigationAgent agent, Vector3 forward,
-            Vector3 destination, bool reserveAsPending)
+            Vector3 destination, float clearance, Vector2Range mapRange, bool reserveAsPending)
         {
             int registrationId = GetRegistrationId(agent);
             Vector3 origin = agent.NavigationPosition;
             destination.y = agent.NavigationHeight;
             var route = new ShipRoute(new[] { ShipRoutePiece.Line(origin, destination) });
             bool isStationary = route.Length <= Mathf.Epsilon;
+            Vector3? detour = null;
+            bool isShipBlocked = false;
+            if (!isStationary)
+                route = DetourShips(agent, forward, origin, destination, clearance, mapRange, route, out detour,
+                    out isShipBlocked);
             float turnDuration = isStationary || Vector3.Angle(forward, route.InitialTangent) <= 1f
                 ? 0f : ShipRotationKinematics.CalculateTurnDuration(Quaternion.LookRotation(forward, Vector3.up),
                     route.InitialTangent, agent.NavigationRotationSpeed);
@@ -280,8 +286,40 @@ namespace EmpireAtWar.Battle.Navigation
             var speedProfile = new ShipRouteSpeedProfile(route, agent.NavigationSpeed,
                 agent.NavigationRotationSpeed, turnDuration > 0f ? 0f : agent.NavigationCurrentSpeed);
             // Turning plans must reach the component's brake/replan branch even during pursuit.
-            return new ShipNavigationPlan(route, destination, null, turnDuration, speedProfile,
-                isStationary, reserveAsPending);
+            return new ShipNavigationPlan(route, destination, detour, turnDuration, speedProfile,
+                isStationary, reserveAsPending, isShipBlocked);
+        }
+
+        /// <summary>
+        /// A ship that ignores the map still goes round other ships' hulls (battle 2026-12-13 12:50: Home One and MC80
+        /// Independence, both <see cref="IShipNavigationAgent.IgnoresMapObstacles"/>, flew straight through each other).
+        /// The detour is built on a graph without map obstacles; nothing in the way → <paramref name="line"/> as before.
+        /// </summary>
+        private ShipRoute DetourShips(IShipNavigationAgent agent, Vector3 forward, Vector3 origin, Vector3 destination,
+            float clearance, Vector2Range mapRange, ShipRoute line, out Vector3? detour, out bool isShipBlocked)
+        {
+            detour = null;
+            isShipBlocked = false;
+            CollectShipBlockers(agent, destination);
+            if (_shipBlockers.Count == 0)
+            {
+                return line;
+            }
+            IShipPathGraph graph = _cache.GetGraph(Array.Empty<ObstacleContact>(), mapRange, origin, clearance,
+                Array.Empty<IHazardSource>());
+            float turnRadius = ShipRotationKinematics.CalculateMinimumTurnRadius(Mathf.Max(agent.NavigationSpeed, 0f),
+                Mathf.Max(agent.NavigationRotationSpeed, Mathf.Epsilon));
+            graph.SetHeading(forward, turnRadius);
+            graph.ForgetRouteCorners();
+            _waypoints.Clear();
+            _waypoints.Add(origin);
+            _waypoints.Add(destination);
+            bool pivotStart = ShipRoutePlanner.IsPivotStart(forward, destination - origin, turnRadius);
+            ShipRoute direct = ShipTangentRouteBuilder.Build(graph, _waypoints, forward, turnRadius, false, default,
+                pivotStart);
+            ShipRoute route = ShipHullDetours.Build(graph, _waypoints, forward, turnRadius, false, default, pivotStart,
+                direct, _shipBlockers, ShipRoutePlanner.DetourHull(agent), out detour, out isShipBlocked);
+            return ReferenceEquals(route, direct) ? line : route;
         }
 
         private ShipNavigationPlan PlanRoute(
