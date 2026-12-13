@@ -1390,7 +1390,7 @@ Transform:
   m_GameObject: {fileID: 350881328831678209}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.10423922, y: -14.296743, z: 28.283638}
+  m_LocalPosition: {x: 0.10423917, y: -13.253725, z: 28.283638}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -4794,7 +4794,7 @@ Transform:
   m_GameObject: {fileID: 3471357638435440125}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.7225993, y: 1.5017331, z: 120.93251}
+  m_LocalPosition: {x: -1.8588542, y: -0.0344885, z: 120.480995}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -4822,8 +4822,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 36
   yAxisRange:
-    <Min>k__BackingField: -169
-    <Max>k__BackingField: 154
+    <Min>k__BackingField: -166
+    <Max>k__BackingField: 110
   mainBattery: 0
   <WeaponType>k__BackingField: 89
 --- !u!1 &3664794712925631101
@@ -7919,7 +7919,7 @@ Transform:
   m_GameObject: {fileID: 6737884838335823394}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.10424145, y: -8.946432, z: 122.065834}
+  m_LocalPosition: {x: -0.10424145, y: -7.363179, z: 122.00237}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -8693,7 +8693,7 @@ Transform:
   m_GameObject: {fileID: 7298032944586484066}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.10424145, y: -21.994246, z: 92.26225}
+  m_LocalPosition: {x: -2.359685, y: -21.226326, z: 90.89583}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -8721,8 +8721,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 39
   yAxisRange:
-    <Min>k__BackingField: -122
-    <Max>k__BackingField: 123
+    <Min>k__BackingField: -180
+    <Max>k__BackingField: 141
   mainBattery: 1
   <WeaponType>k__BackingField: 85
 --- !u!1 &7354677306518801234
