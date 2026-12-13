@@ -1345,9 +1345,13 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(motionType, Is.Not.Null);
             object motion = System.Activator.CreateInstance(motionType,
                 BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public,
-                null, new object[] { gameObject.transform, gameObject.transform,
+                null, new object[] { gameObject.transform,
                     gameObject.AddComponent<LineRenderer>(), DG.Tweening.Ease.Linear }, null);
             SetPrivateField(component, "_motion", motion);
+            Transform body = new GameObject("Body").transform;
+            body.SetParent(gameObject.transform, false);
+            SetPrivateField(component, "_hullBank", new ShipHullBank(gameObject.transform, body,
+                model.BodyRotationMaxAngle, model.RotationSpeed, model.DataSpeed));
             SetPrivateField(component, "_enginePlumes",
                 new ShipEnginePlumes(System.Array.Empty<TrailRenderer>(), 1f));
             return component;
