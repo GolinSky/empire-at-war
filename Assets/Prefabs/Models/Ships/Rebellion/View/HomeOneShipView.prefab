@@ -12787,7 +12787,7 @@ Transform:
   m_GameObject: {fileID: 2640498180904497954}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -18.317724, y: -2.5332618, z: 49.642345}
+  m_LocalPosition: {x: -13.301694, y: -2.5376158, z: 49.11142}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -14200,7 +14200,7 @@ Transform:
   m_GameObject: {fileID: 2909092722005761803}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -18.648212, y: -2.5332634, z: -25.666912}
+  m_LocalPosition: {x: -16.446583, y: -2.5332634, z: -23.98461}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -14228,8 +14228,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 38
   yAxisRange:
-    <Min>k__BackingField: -180
-    <Max>k__BackingField: -2
+    <Min>k__BackingField: -175
+    <Max>k__BackingField: -12
   mainBattery: 0
   <WeaponType>k__BackingField: 3
 --- !u!1 &2909740577675650061
@@ -16500,7 +16500,7 @@ Transform:
   m_GameObject: {fileID: 3332980610549459705}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 7.4726787, y: -2.53326, z: 104.601875}
+  m_LocalPosition: {x: 18.94739, y: -2.5332599, z: -11.970954}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -16528,8 +16528,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 55
   yAxisRange:
-    <Min>k__BackingField: -146
-    <Max>k__BackingField: 173
+    <Min>k__BackingField: 5
+    <Max>k__BackingField: 180
   mainBattery: 0
   <WeaponType>k__BackingField: 91
 --- !u!1 &3338484297820140133
@@ -16651,7 +16651,7 @@ Transform:
   m_GameObject: {fileID: 3360304590306526710}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 18.2689, y: -2.5332618, z: 32.9041}
+  m_LocalPosition: {x: 16.439514, y: -2.5332618, z: 31.35593}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -16679,8 +16679,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 35
   yAxisRange:
-    <Min>k__BackingField: -12
-    <Max>k__BackingField: 177
+    <Min>k__BackingField: -8
+    <Max>k__BackingField: 168
   mainBattery: 0
   <WeaponType>k__BackingField: 3
 --- !u!1 &3377960440119952828
@@ -19102,7 +19102,7 @@ Transform:
   m_GameObject: {fileID: 3668565276926326316}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -9.999999, y: -2.53326, z: 92.25794}
+  m_LocalPosition: {x: -9.217678, y: -2.5332599, z: -51.775787}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -19130,8 +19130,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 40
   yAxisRange:
-    <Min>k__BackingField: -173
-    <Max>k__BackingField: 103
+    <Min>k__BackingField: -180
+    <Max>k__BackingField: -33
   mainBattery: 0
   <WeaponType>k__BackingField: 5
 --- !u!1 &3670118694959125385
@@ -19775,7 +19775,7 @@ Transform:
   m_GameObject: {fileID: 3804102498322299026}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 9.999999, y: -2.53326, z: 92.25794}
+  m_LocalPosition: {x: 9.720542, y: -2.5332599, z: 72.17197}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -19803,8 +19803,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 41
   yAxisRange:
-    <Min>k__BackingField: -102
-    <Max>k__BackingField: 174
+    <Min>k__BackingField: -14
+    <Max>k__BackingField: 170
   mainBattery: 0
   <WeaponType>k__BackingField: 5
 --- !u!1 &3813732820940131819
@@ -19833,7 +19833,7 @@ Transform:
   m_GameObject: {fileID: 3813732820940131819}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 18.934225, y: -2.5332654, z: -41.968334}
+  m_LocalPosition: {x: 16.435957, y: -2.533265, z: -38.18494}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -19861,7 +19861,7 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 58
   yAxisRange:
-    <Min>k__BackingField: 1
+    <Min>k__BackingField: 21
     <Max>k__BackingField: 180
   mainBattery: 0
   <WeaponType>k__BackingField: 91
@@ -20086,7 +20086,7 @@ Transform:
   m_GameObject: {fileID: 3877712648397380236}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -11.494589, y: -2.53326, z: 83.30598}
+  m_LocalPosition: {x: -6.85409, y: -2.544618, z: 81.41399}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -20114,8 +20114,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 36
   yAxisRange:
-    <Min>k__BackingField: -173
-    <Max>k__BackingField: 60
+    <Min>k__BackingField: -160
+    <Max>k__BackingField: 25
   mainBattery: 0
   <WeaponType>k__BackingField: 3
 --- !u!1 &3879025758806441788
@@ -22470,7 +22470,7 @@ Transform:
   m_GameObject: {fileID: 4315383039315224337}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 18.0378, y: -2.5332618, z: 49.05555}
+  m_LocalPosition: {x: 13.359612, y: -2.5413785, z: 48.560383}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -22498,8 +22498,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 53
   yAxisRange:
-    <Min>k__BackingField: -18
-    <Max>k__BackingField: 178
+    <Min>k__BackingField: -7
+    <Max>k__BackingField: 169
   mainBattery: 0
   <WeaponType>k__BackingField: 89
 --- !u!1 &4321923312523218591
@@ -25022,7 +25022,7 @@ Transform:
   m_GameObject: {fileID: 4704611185542724598}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -16.656599, y: -2.5332618, z: -40.015568}
+  m_LocalPosition: {x: -16.349884, y: -2.5332618, z: -38.21906}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -25051,7 +25051,7 @@ MonoBehaviour:
   <Id>k__BackingField: 48
   yAxisRange:
     <Min>k__BackingField: -180
-    <Max>k__BackingField: -9
+    <Max>k__BackingField: -21
   mainBattery: 0
   <WeaponType>k__BackingField: 89
 --- !u!1 &4705427734305891695
@@ -33996,7 +33996,7 @@ Transform:
   m_GameObject: {fileID: 5491515564982553465}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 7.4726787, y: -2.53326, z: 113.35453}
+  m_LocalPosition: {x: 13.167978, y: -2.5332599, z: -26.886625}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -34024,8 +34024,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 57
   yAxisRange:
-    <Min>k__BackingField: -155
-    <Max>k__BackingField: 174
+    <Min>k__BackingField: 78
+    <Max>k__BackingField: 129
   mainBattery: 0
   <WeaponType>k__BackingField: 91
 --- !u!1 &5529530209822392228
@@ -34624,7 +34624,7 @@ Transform:
   m_GameObject: {fileID: 5678747440685022326}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 12.178232, y: -2.53326, z: 71.273026}
+  m_LocalPosition: {x: 10.008519, y: -2.5420108, z: 70.82231}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -34652,8 +34652,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 50
   yAxisRange:
-    <Min>k__BackingField: -26
-    <Max>k__BackingField: 173
+    <Min>k__BackingField: -13
+    <Max>k__BackingField: 170
   mainBattery: 0
   <WeaponType>k__BackingField: 89
 --- !u!1 &5683871537207168527
@@ -37893,7 +37893,7 @@ Transform:
   m_GameObject: {fileID: 6380382931461027698}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -16.656599, y: -2.5332618, z: -48.76822}
+  m_LocalPosition: {x: -14.425259, y: -4.0574484, z: -48.76822}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -37922,7 +37922,7 @@ MonoBehaviour:
   <Id>k__BackingField: 51
   yAxisRange:
     <Min>k__BackingField: -180
-    <Max>k__BackingField: -3
+    <Max>k__BackingField: -12
   mainBattery: 0
   <WeaponType>k__BackingField: 89
 --- !u!1 &6385293563320730772
@@ -41326,7 +41326,7 @@ Transform:
   m_GameObject: {fileID: 6903478630462822019}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -18.5, y: -2.5332618, z: 34.257946}
+  m_LocalPosition: {x: -15.89633, y: -2.5332618, z: 31.975687}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -41354,8 +41354,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 42
   yAxisRange:
-    <Min>k__BackingField: -177
-    <Max>k__BackingField: 14
+    <Min>k__BackingField: -154
+    <Max>k__BackingField: 9
   mainBattery: 0
   <WeaponType>k__BackingField: 5
 --- !u!1 &6908023904049585120
@@ -43439,7 +43439,7 @@ Transform:
   m_GameObject: {fileID: 7374487697361072684}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -7.618139, y: -2.53326, z: 112.94128}
+  m_LocalPosition: {x: -12.886201, y: -2.5332599, z: -44.99742}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -43467,8 +43467,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 56
   yAxisRange:
-    <Min>k__BackingField: -173
-    <Max>k__BackingField: 156
+    <Min>k__BackingField: -180
+    <Max>k__BackingField: -26
   mainBattery: 0
   <WeaponType>k__BackingField: 91
 --- !u!1 &7376018410037716743
@@ -46868,7 +46868,7 @@ Transform:
   m_GameObject: {fileID: 8075355010840015298}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 11.089116, y: -2.53326, z: 86.14181}
+  m_LocalPosition: {x: 5.804603, y: -2.5447116, z: 83.9873}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -46896,8 +46896,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 37
   yAxisRange:
-    <Min>k__BackingField: -70
-    <Max>k__BackingField: 174
+    <Min>k__BackingField: -26
+    <Max>k__BackingField: 160
   mainBattery: 0
   <WeaponType>k__BackingField: 3
 --- !u!1 &8076690098490099681
@@ -48153,7 +48153,7 @@ Transform:
   m_GameObject: {fileID: 8319166914226480726}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -10.996392, y: -2.53326, z: 103.795265}
+  m_LocalPosition: {x: -8.815073, y: -2.5332599, z: -62.03222}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -49742,7 +49742,7 @@ Transform:
   m_GameObject: {fileID: 8602413574601907509}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 16.65657, y: -2.5332618, z: -48.768246}
+  m_LocalPosition: {x: 14.425238, y: -4.057448, z: -48.768246}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -49770,7 +49770,7 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 52
   yAxisRange:
-    <Min>k__BackingField: 4
+    <Min>k__BackingField: 13
     <Max>k__BackingField: 180
   mainBattery: 0
   <WeaponType>k__BackingField: 89
