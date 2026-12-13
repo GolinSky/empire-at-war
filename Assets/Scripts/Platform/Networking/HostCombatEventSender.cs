@@ -94,16 +94,22 @@ namespace EmpireAtWar.Platform.Networking
                 var pending = _pendingAttacks.Dequeue();
                 Send(pending.Message, pending.Sequence);
             }
-            while (_pendingAbilities.Count > 0)
+            // Ability events and fires go out in the order they happened: a fire right after its start must reach a
+            // client that already runs the ability, and a fire before its stop (a dropped seismic charge) must play
+            // before the client ends it.
+            while (_pendingAbilities.Count > 0 || _pendingFires.Count > 0)
             {
-                var pending = _pendingAbilities.Dequeue();
-                Send(pending.Message, pending.Sequence);
-            }
-            // After the activations: a fire right after its start must reach a client that already runs the ability.
-            while (_pendingFires.Count > 0)
-            {
-                var pending = _pendingFires.Dequeue();
-                Send(pending.Message, pending.Sequence);
+                if (_pendingFires.Count == 0 ||
+                    _pendingAbilities.Count > 0 && _pendingAbilities.Peek().Sequence < _pendingFires.Peek().Sequence)
+                {
+                    var ability = _pendingAbilities.Dequeue();
+                    Send(ability.Message, ability.Sequence);
+                }
+                else
+                {
+                    var fire = _pendingFires.Dequeue();
+                    Send(fire.Message, fire.Sequence);
+                }
             }
             while (_pendingOrders.Count > 0)
             {
