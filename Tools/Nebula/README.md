@@ -1,21 +1,21 @@
 # Match nebula
 
 - `SkirmishVfx.prefab` contains a single raymarched volume and a baked full-sky star mesh.
-- `MatchNebula.Awake` chooses one of the 16 compositions assigned to the cloud prefab once per match. The previous selection is excluded within the session.
+- `MatchNebula.Awake` chooses one of the 15 compositions assigned to the cloud prefab once per match. The previous selection is excluded within the session.
 - Selection uses its own random stream. Re-enabling the object does not change the composition.
-- Procedural fields (0–5) store cool emission, warm emission, absorbing dust and gas density. Picture fields (6–15, material `_ImageField` = 1) store sqrt(depth weight) in R and dust in A; colour comes from `_Picture`.
-- Original fields use 512 × 320 × 48 (30 MiB each). The ten picture fields use 384 × 272 × 24 (9.6 MiB each) plus a 1536 × 1084 BC7 picture. Both use RGBA32 with CPU readability disabled. Baking runs in the Editor.
+- Procedural fields (0–5) store cool emission, warm emission, absorbing dust and gas density. Picture fields (6–14, material `_ImageField` = 1) store sqrt(depth weight) in R and dust in A; colour comes from `_Picture`.
+- Original fields use 512 × 320 × 48 (30 MiB each). The nine picture fields use 384 × 272 × 24 (9.6 MiB each) plus a 1536 × 1084 BC7 picture. Both use RGBA32 with CPU readability disabled. Baking runs in the Editor.
 - Rendering: 128 samples, premultiplied emission/transmittance, opaque depth clipping; queue 2560 follows stars at 2550 and precedes planet clouds/atmosphere.
 - Stars: one baked mesh (`Art/Models/Vfx/StarSphere.asset`, 30,000 fine + 300 bright) on a full sphere centered on the camera by `NebulaStars.shader`; one draw, no per-frame CPU. Rebuild: menu `Empire At War/Rendering/Rebuild Star Sphere` (`StarSphereMeshBuilder`).
 - Internal drift moves fine turbulence slowly; the composition stays fixed in world space for camera parallax.
 
-## Picture nebulae (6–15)
+## Picture nebulae (6–14)
 
 - Source pictures: `References/Source/NN-Name.png`. `python Tools/Nebula/prepare_references.py` → `Assets/Art/Textures/Vfx/Nebula/Pictures/Name.png` (1536 × 1084, linear import, BC7, mips): stars and background removed, picture fitted 5% inside the frame, oval torn fade (35% of half-size) that is exactly 0 at the picture border, faint even haze cut to 15% so no oval or box outline shows.
 - Colour: the volume shader samples the picture at full resolution (`_Picture`, one mip level per ray). The 3D field (384 × 272 × 24) holds only depth weight (R) and dust (A), so close zoom shows no voxel blocks.
 - `BakeImage` spreads each column into a soft slab (σ 3.5–10% of depth, bent by noise, faded before the z faces); weights integrate to the same value per column, so shape and colour follow the reference.
-- Light uses `pow(rgb, 1.7)`, not 2.2: lifts dim bodies the battle tonemapper crushes. Brightness: `_Emission` 4.5, dust `_Extinction` 4 in `BuildNebula.BakeReferenceMaterials`. `PICTURE_WEIGHT_RANGE` (6) must match in the bake and volume shaders.
-- CrimsonTides uses the same picture as JadeAbyss, VerdigrisCrown the same as EmeraldDawn.
+- Light uses `pow(rgb, 1.7)` to lift midtones. `BuildNebula.BakeReferenceMaterials` sets `_Emission` to 3.8 for AmethystCradle and EmeraldDawn and 4.5 for the other picture variants. It sets `_Extinction` to 4. `PICTURE_WEIGHT_RANGE` (6) must match in the bake and volume shaders.
+- CrimsonTides uses the same source artwork as JadeAbyss. The rotation keeps EmeraldDawn from the pair that shared its artwork with VerdigrisCrown.
 
 ## Build and preview
 
@@ -27,11 +27,11 @@ unity command script run --file Tools/Nebula/BuildNebula.cs --entry BuildNebula.
 unity command script run --file Tools/Nebula/PreviewNebula.cs --entry PreviewNebula.Run --args '["final"]' --json
 ```
 
-- `BuildReferenceVariants` bakes the ten additions and keeps the original six fields intact. `Run` rebuilds all fields and the star mesh. Both preserve existing asset GUIDs and the configured volume renderer and impostor references.
+- `BuildReferenceVariants` bakes the nine picture variants and keeps the original six fields intact. `Run` rebuilds all fields and the star mesh. Both preserve existing asset GUIDs and the configured volume renderer and impostor references.
 - Shape authoring: `Assets/Art/Shaders/Vfx/NebulaFilamentBake.compute`.
 - Palette, emission, and extinction live in `BuildNebula.cs` and the generated materials in `Assets/Art/Materials/Vfx/Nebula/`.
 - Builder restores its authored material values; update those values in `BuildNebula.cs` when changing the default art direction.
-- Previews read the current prefab rotation and use the gameplay camera and Coruscant post-processing. Output is `output/NebulaRebuild/`. Pass `'["preview",6]'` to preview only the ten newer fields.
+- Previews read the current prefab rotation and use the gameplay camera and Coruscant post-processing. Output is `output/NebulaRebuild/`. Pass `'["preview",6]'` to preview only the picture variants.
 
 ## Variants added — 2026-11-25
 

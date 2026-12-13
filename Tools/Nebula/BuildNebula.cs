@@ -61,18 +61,17 @@ public static class BuildNebula
     private static Material[] BakeReferenceMaterials()
     {
         // Colour and silhouette come from the prepared pictures (prepare_references.py).
-        var looks = new (string Name, float Emission, float Extinction)[]
+        var looks = new (string Name, int Seed, float Emission, float Extinction)[]
         {
-            ("VioletConfluence", 4.5f, 4f),
-            ("GildedButterfly", 4.5f, 4f),
-            ("AmethystCradle", 4.5f, 4f),
-            ("GildedCaverns", 4.5f, 4f),
-            ("BacklitVeil", 4.5f, 4f),
-            ("EmeraldDawn", 4.5f, 4f),
-            ("JadeAbyss", 4.5f, 4f),
-            ("CrimsonTides", 4.5f, 4f),
-            ("VerdigrisCrown", 4.5f, 4f),
-            ("RubyMaelstrom", 4.5f, 4f),
+            ("VioletConfluence", 6, 4.5f, 4f),
+            ("GildedButterfly", 7, 4.5f, 4f),
+            ("AmethystCradle", 8, 3.8f, 4f),
+            ("GildedCaverns", 9, 4.5f, 4f),
+            ("BacklitVeil", 10, 4.5f, 4f),
+            ("EmeraldDawn", 11, 3.8f, 4f),
+            ("JadeAbyss", 12, 4.5f, 4f),
+            ("CrimsonTides", 13, 4.5f, 4f),
+            ("RubyMaelstrom", 15, 4.5f, 4f),
         };
         AssetDatabase.ImportAsset(BAKE_SHADER_PATH, ImportAssetOptions.ForceSynchronousImport);
         var bake = AssetDatabase.LoadAssetAtPath<ComputeShader>(BAKE_SHADER_PATH);
@@ -82,7 +81,7 @@ public static class BuildNebula
         {
             var look = looks[i];
             var picture = ImportPicture(PICTURE_FOLDER + look.Name + ".png");
-            var texture = Bake(bake, ORIGINAL_VARIANT_COUNT + i, look.Name, REFERENCE_WIDTH, REFERENCE_HEIGHT, REFERENCE_DEPTH, picture);
+            var texture = Bake(bake, look.Seed, look.Name, REFERENCE_WIDTH, REFERENCE_HEIGHT, REFERENCE_DEPTH, picture);
             materials[i] = SaveMaterial(shader, texture, look.Name, Color.white, Color.white, look.Emission, look.Extinction, picture);
         }
 

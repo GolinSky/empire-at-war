@@ -39,7 +39,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _Baking: 0
-    - _Emission: 4.5
+    - _Emission: 3.8
     - _Extinction: 4
     - _Flow: 0.002
     - _ImageField: 1
