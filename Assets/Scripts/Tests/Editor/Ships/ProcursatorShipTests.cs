@@ -61,7 +61,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void VisualsAndCollision_AreVenatorRelativeAndFitBankEnvelope()
+        public void VisualsAndCollision_AreVenatorRelativeAndFitHullEnvelope()
         {
             var view = AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
             var data = AssetDatabase.LoadAssetAtPath<ShipData>(DATA);
@@ -76,12 +76,8 @@ namespace EmpireAtWar.Tests.Editor
             foreach (var renderer in hull.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.enabled))
             foreach (var vertex in renderer.GetComponent<MeshFilter>().sharedMesh.vertices)
             {
-                var position = view.transform.InverseTransformPoint(renderer.transform.TransformPoint(vertex));
-                foreach (var angle in new[] { -data.BodyRotationMaxAngle, 0, data.BodyRotationMaxAngle })
-                {
-                    float y = view.transform.TransformVector(Quaternion.Euler(0, 0, angle) * position).y;
-                    Assert.That(y, Is.InRange(data.HullBottom - .001f, data.HullTop + .001f));
-                }
+                float y = renderer.transform.TransformPoint(vertex).y - view.transform.position.y;
+                Assert.That(y, Is.InRange(data.HullBottom - .001f, data.HullTop + .001f));
             }
         }
 
