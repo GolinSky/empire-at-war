@@ -70,6 +70,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         [SerializeField] private TrailRenderer[] enginePlumes = Array.Empty<TrailRenderer>();
         private CombatModifiers _modifiers;
         private ShipMovementTweenPlayer _motion;
+        private ShipHullBank _hullBank;
         private ShipEnginePlumes _enginePlumes;
 
         [SerializeField] private Ease hyperSpaceEase;
@@ -266,8 +267,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _isReleased = false;
             if (bodyTransform == null || lineRenderer == null)
                 throw new InvalidOperationException($"{name} has missing ship movement references.");
-            _motion = new ShipMovementTweenPlayer(transform, bodyTransform,
-                lineRenderer, hyperSpaceEase);
+            _motion = new ShipMovementTweenPlayer(transform, lineRenderer, hyperSpaceEase);
+            // Larger hulls carry a smaller BodyRotationMaxAngle in their ShipData, so they bank less.
+            _hullBank = new ShipHullBank(transform, bodyTransform, Model.BodyRotationMaxAngle,
+                Model.RotationSpeed, Model.DataSpeed);
             _motion.RouteDisplayChanged += HandleRouteDisplayChanged;
             _motion.SetLineHidden(_cinematic.IsActive, IsMoving);
             _cinematic.ActiveChanged += HandleCinematicChanged;
@@ -306,6 +309,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public void Tick()
         {
             if (!_modifiers.IsIonDisabled) _motion.Tick(Time.deltaTime);
+            // Online clients get here too: their roots follow host keyframes, which the bank measures.
+            if (!_isReleased) _hullBank.Tick(Time.deltaTime);
             if (_isAnchorBraking && !_motion.IsBraking)
             {
                 _isAnchorBraking = false;
@@ -338,6 +343,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _visionService.Unregister(transform);
             _enginePlumes.Stop();
             _motion.Release();
+            _hullBank.Release();
             _motion.RouteDisplayChanged -= HandleRouteDisplayChanged;
         }
 
@@ -513,7 +519,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
                 Vector3 facing = _isBowOnFacing ? bearing : _solvedFacing;
                 _motion.PlayLookAt(facing, Model.RotationSpeed,
-                    Model.TurnAcceleration, Model.BodyRotationMaxAngle);
+                    Model.TurnAcceleration);
             }
             else _hasSolvedFacing = false;
             LookingAt?.Invoke(targetPosition);
@@ -592,7 +598,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         {
             if (!IsMoving && !_modifiers.IsIonDisabled)
                 _motion.PlayLookAt(direction, Model.RotationSpeed,
-                    Model.TurnAcceleration, Model.BodyRotationMaxAngle);
+                    Model.TurnAcceleration);
         }
 
         public void Stop()
@@ -717,7 +723,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             NotePlan(plan, preserveCourse);
             Model.Accept(plannedDestination.ToNumerics());
             _motion.PlayPath(plan, Model.Speed, Model.RotationSpeed,
-                Model.TurnAcceleration, Model.BodyRotationMaxAngle, () =>
+                Model.TurnAcceleration, () =>
                 {
                     if (_isReleased) return;
                     if (_hasQueuedPlan)

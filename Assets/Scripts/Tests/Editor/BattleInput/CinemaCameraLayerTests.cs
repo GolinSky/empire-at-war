@@ -134,7 +134,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 LineRenderer line = root.AddComponent<LineRenderer>();
-                ShipMovementTweenPlayer motion = new ShipMovementTweenPlayer(root.transform, root.transform, line,
+                ShipMovementTweenPlayer motion = new ShipMovementTweenPlayer(root.transform, line,
                     Ease.Linear);
                 motion.ShowReplicaRoute(new[] { Vector3.zero, Vector3.forward * 100f });
                 motion.SetSelected(true, false);

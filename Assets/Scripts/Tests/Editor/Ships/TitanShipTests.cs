@@ -134,8 +134,7 @@ namespace EmpireAtWar.Tests.Editor
                 var ship = root.AddComponent<ShipEntity>();
                 var movement = root.AddComponent<ShipMoveComponent>();
                 var model = new ShipMoveModel(data, new CombatModifiers());
-                var motion = new ShipMovementTweenPlayer(root.transform, root.transform,
-                    root.AddComponent<LineRenderer>(), DG.Tweening.Ease.Linear);
+                var motion = new ShipMovementTweenPlayer(root.transform, root.AddComponent<LineRenderer>(), DG.Tweening.Ease.Linear);
                 typeof(ShipMoveComponent).GetField("_motion", PRIVATE_INSTANCE).SetValue(movement, motion);
                 typeof(MonoComponent<ShipMoveModel>).GetMethod("SetModel", PRIVATE_INSTANCE).Invoke(movement, new object[] { model });
                 typeof(ShipEntity).GetField("_shipMoveComponent", PRIVATE_INSTANCE).SetValue(ship, movement);

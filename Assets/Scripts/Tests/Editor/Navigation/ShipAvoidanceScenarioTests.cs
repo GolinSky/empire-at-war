@@ -390,8 +390,7 @@ namespace EmpireAtWar.Tests.Movement
                     Quaternion.LookRotation(facing.sqrMagnitude > 0f ? facing : Vector3.forward));
                 var body = new GameObject("Body");
                 body.transform.SetParent(_root.transform, false);
-                _motion = new ShipMovementTweenPlayer(_root.transform, body.transform,
-                    _root.AddComponent<LineRenderer>(), Ease.Linear);
+                _motion = new ShipMovementTweenPlayer(_root.transform, _root.AddComponent<LineRenderer>(), Ease.Linear);
                 Arrived = facing.sqrMagnitude <= 0f;
             }
 
@@ -417,7 +416,7 @@ namespace EmpireAtWar.Tests.Movement
                     _isDeferred = true;
                     return;
                 }
-                _motion.PlayPath(plan, Data.Speed, Data.RotationSpeed, Data.TurnAcceleration, Data.BodyRotationMaxAngle,
+                _motion.PlayPath(plan, Data.Speed, Data.RotationSpeed, Data.TurnAcceleration,
                     () =>
                     {
                         // A deferred order is planned once the current route ends, as ShipMoveComponent does.

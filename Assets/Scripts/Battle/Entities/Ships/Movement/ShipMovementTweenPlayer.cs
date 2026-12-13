@@ -8,12 +8,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
 {
     internal sealed class ShipMovementTweenPlayer
     {
-        private const float BANK_SMOOTH_TIME = 0.6f;
         // Longest single route step, in seconds: a long frame is followed in steps of at most this length.
         private const float MAX_FOLLOW_STEP = 0.05f;
 
         private readonly Transform _rootTransform;
-        private readonly Transform _bodyTransform;
         private readonly LineRenderer _lineRenderer;
         private Sequence _translationSequence;
         private ShipRoute _route;
@@ -23,7 +21,6 @@ namespace EmpireAtWar.Battle.Entities.Ships
         // Routes are followed by pure pursuit (user accepted 2026-12-04; the exact arc tracking with stop-and-pivot
         // was removed in W8-k).
         private readonly ShipPursuitFollower _follower = new ShipPursuitFollower();
-        private readonly Quaternion _bodyRestRotation;
         private Vector3 _lookDirection;
         private Vector3? _currentPathTangent;
 
@@ -32,9 +29,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private float _currentSpeed;
         private float _rotationSpeed;
         private float _turnAcceleration;
-        private float _maximumBankAngle;
         private float _angularVelocity;
-        private float _bankVelocity;
 
         private bool _isSelected;
         private bool _isLineHidden;
@@ -157,15 +152,12 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         public ShipMovementTweenPlayer(
             Transform rootTransform,
-            Transform bodyTransform,
             LineRenderer lineRenderer,
             Ease hyperSpaceEase)
         {
             _rootTransform = rootTransform;
-            _bodyTransform = bodyTransform;
             _lineRenderer = lineRenderer;
             _hyperSpaceEase = hyperSpaceEase;
-            _bodyRestRotation = _bodyTransform.localRotation;
             ClearRoute();
         }
 
@@ -218,8 +210,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public void PlayLookAt(
             Vector3 targetDirection,
             float rotationSpeed,
-            float turnAcceleration,
-            float maximumBankAngle)
+            float turnAcceleration)
         {
             targetDirection.y = 0f;
             if (targetDirection.sqrMagnitude <= Mathf.Epsilon)
@@ -231,7 +222,6 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _hasLookDirection = true;
             _rotationSpeed = rotationSpeed;
             _turnAcceleration = turnAcceleration;
-            _maximumBankAngle = maximumBankAngle;
         }
 
         public void PlayHyperSpace(
@@ -267,7 +257,6 @@ namespace EmpireAtWar.Battle.Entities.Ships
             float speed,
             float rotationSpeed,
             float turnAcceleration,
-            float maximumBankAngle,
             Action completed)
         {
             _translationSequence.KillExt();
@@ -277,7 +266,6 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _routeSpeed = speed;
             _rotationSpeed = rotationSpeed;
             _turnAcceleration = turnAcceleration;
-            _maximumBankAngle = maximumBankAngle;
             _isBraking = false;
             _avoidanceRevision++;
             _speedPlan = null;
@@ -326,7 +314,6 @@ namespace EmpireAtWar.Battle.Entities.Ships
                     _angularVelocity,
                     0f,
                     _turnAcceleration * deltaTime);
-                SmoothBank(deltaTime);
             }
         }
 
@@ -350,7 +337,6 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _angularVelocity = _follower.YawRate;
             _currentPathTangent = _follower.RouteTangent;
             _isTurningToRoute = _follower.IsPivoting;
-            SmoothBank(deltaTime);
             if (!_follower.IsComplete)
             {
                 return;
@@ -399,27 +385,6 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 _rotationSpeed,
                 _turnAcceleration,
                 deltaTime);
-            SmoothBank(deltaTime);
-        }
-
-        private void SmoothBank(float deltaTime)
-        {
-            float bank = ShipRotationKinematics.CalculateBankFromYawRate(
-                _angularVelocity,
-                Mathf.Max(_rotationSpeed, Mathf.Epsilon),
-                _maximumBankAngle);
-            float currentBank = Mathf.DeltaAngle(
-                _bodyRestRotation.eulerAngles.z,
-                _bodyTransform.localEulerAngles.z);
-            float smoothedBank = Mathf.SmoothDampAngle(
-                currentBank,
-                bank,
-                ref _bankVelocity,
-                BANK_SMOOTH_TIME,
-                Mathf.Infinity,
-                deltaTime);
-            _bodyTransform.localRotation =
-                _bodyRestRotation * Quaternion.Euler(0f, 0f, smoothedBank);
         }
 
         private void DisplayRoute(Vector3[] waypoints)

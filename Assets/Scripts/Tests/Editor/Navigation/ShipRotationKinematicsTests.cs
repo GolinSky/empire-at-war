@@ -17,7 +17,7 @@ namespace EmpireAtWar.Tests.Movement
             GameObject body = new GameObject("Body");
             body.transform.SetParent(root.transform);
             ShipMovementTweenPlayer motion = new ShipMovementTweenPlayer(root.transform,
-                body.transform, root.AddComponent<LineRenderer>(), Ease.Linear);
+                root.AddComponent<LineRenderer>(), Ease.Linear);
             try
             {
                 ShipRoute route = new ShipRoute(new[]
@@ -25,7 +25,7 @@ namespace EmpireAtWar.Tests.Movement
                     ShipRoutePiece.Line(Vector3.zero, Vector3.forward * 1000f)
                 });
                 motion.PlayPath(new ShipNavigationPlan(route, Vector3.forward * 1000f,
-                    null, 0f, 100f), 10f, 90f, 90f, 0f, null);
+                    null, 0f, 100f), 10f, 90f, 90f, null);
                 for (int i = 0; i < 30; i++) motion.Tick(0.1f);
                 Vector3 before = root.transform.position;
                 float beforeSpeed = motion.CurrentSpeed;
@@ -54,7 +54,7 @@ namespace EmpireAtWar.Tests.Movement
             GameObject body = new GameObject("Body");
             body.transform.SetParent(root.transform);
             ShipMovementTweenPlayer motion = new ShipMovementTweenPlayer(root.transform,
-                body.transform, root.AddComponent<LineRenderer>(), Ease.Linear);
+                root.AddComponent<LineRenderer>(), Ease.Linear);
             bool completed = false;
             try
             {
@@ -63,7 +63,7 @@ namespace EmpireAtWar.Tests.Movement
                     ShipRoutePiece.Line(Vector3.zero, Vector3.forward * 1000f)
                 });
                 motion.PlayPath(new ShipNavigationPlan(route, Vector3.forward * 1000f,
-                    null, 0f, 100f), 10f, 90f, 90f, 0f, () => completed = true);
+                    null, 0f, 100f), 10f, 90f, 90f, () => completed = true);
                 for (int i = 0; i < 30; i++) motion.Tick(0.1f);
                 float beforeSpeed = motion.CurrentSpeed;
                 motion.SetRouteSpeed(0f);
@@ -99,7 +99,7 @@ namespace EmpireAtWar.Tests.Movement
             GameObject body = new GameObject("Body");
             body.transform.SetParent(root.transform);
             ShipMovementTweenPlayer motion = new ShipMovementTweenPlayer(root.transform,
-                body.transform, root.AddComponent<LineRenderer>(), Ease.Linear);
+                root.AddComponent<LineRenderer>(), Ease.Linear);
             bool completed = false;
             try
             {
@@ -108,7 +108,7 @@ namespace EmpireAtWar.Tests.Movement
                     ShipRoutePiece.Line(Vector3.zero, Vector3.forward * 1000f)
                 });
                 motion.PlayPath(new ShipNavigationPlan(route, Vector3.forward * 1000f,
-                    null, 0f, 100f), 10f, 90f, 90f, 0f, () => completed = true);
+                    null, 0f, 100f), 10f, 90f, 90f, () => completed = true);
                 for (int i = 0; i < 30; i++) motion.Tick(0.1f);
                 float before = root.transform.position.z;
 
@@ -141,7 +141,7 @@ namespace EmpireAtWar.Tests.Movement
             GameObject body = new GameObject("Body");
             body.transform.SetParent(root.transform);
             ShipMovementTweenPlayer motion = new ShipMovementTweenPlayer(root.transform,
-                body.transform, root.AddComponent<LineRenderer>(), Ease.Linear);
+                root.AddComponent<LineRenderer>(), Ease.Linear);
             ShipRoutePiece arc = ShipRoutePiece.Arc(Vector3.forward * 10f,
                 Vector3.forward, Mathf.PI * 5f, 0.1f);
             ShipRoute route = new ShipRoute(new[]
@@ -156,7 +156,7 @@ namespace EmpireAtWar.Tests.Movement
                 // Pursuit obeys yaw acceleration (the removed arc tracking ignored it): a hull that reaches its
                 // turn rate within a second follows this arc.
                 motion.PlayPath(new ShipNavigationPlan(route, route.Pieces[2].End,
-                    null, 0f, 10f), 10f, 90f, 90f, 10f, () => completed = true);
+                    null, 0f, 10f), 10f, 90f, 90f, () => completed = true);
                 float minimumMovingSpeed = float.PositiveInfinity;
                 for (int i = 0; i < 1000 && !completed; i++)
                 {
@@ -183,7 +183,7 @@ namespace EmpireAtWar.Tests.Movement
             GameObject body = new GameObject("Body");
             body.transform.SetParent(root.transform);
             ShipMovementTweenPlayer motion = new ShipMovementTweenPlayer(root.transform,
-                body.transform, root.AddComponent<LineRenderer>(), Ease.Linear);
+                root.AddComponent<LineRenderer>(), Ease.Linear);
             try
             {
                 ShipRoute straight = new ShipRoute(new[]
@@ -191,7 +191,7 @@ namespace EmpireAtWar.Tests.Movement
                     ShipRoutePiece.Line(Vector3.zero, Vector3.forward * 1000f)
                 });
                 motion.PlayPath(new ShipNavigationPlan(straight, Vector3.forward * 1000f,
-                    null, 0f, 100f), 10f, 30f, 30f, 0f, null);
+                    null, 0f, 100f), 10f, 30f, 30f, null);
                 for (int i = 0; i < 100; i++) motion.Tick(0.02f);
                 float beforeSpeed = motion.CurrentSpeed;
                 Quaternion beforeRotation = root.transform.rotation;
@@ -203,7 +203,7 @@ namespace EmpireAtWar.Tests.Movement
                 });
                 bool completed = false;
                 motion.PlayPath(new ShipNavigationPlan(curved, curved.Pieces[1].End,
-                    null, 0f, 10f), 10f, 30f, 30f, 0f, () => completed = true);
+                    null, 0f, 10f), 10f, 30f, 30f, () => completed = true);
 
                 Assert.That(motion.CurrentSpeed, Is.EqualTo(beforeSpeed));
                 motion.Tick(0.02f);
@@ -241,14 +241,13 @@ namespace EmpireAtWar.Tests.Movement
             var root = new GameObject("Misaligned ship");
             var body = new GameObject("Body");
             body.transform.SetParent(root.transform);
-            var motion = new ShipMovementTweenPlayer(root.transform, body.transform,
-                root.AddComponent<LineRenderer>(), Ease.Linear);
+            var motion = new ShipMovementTweenPlayer(root.transform, root.AddComponent<LineRenderer>(), Ease.Linear);
             try
             {
                 var route = new ShipRoute(new[] { ShipRoutePiece.Line(Vector3.zero, Vector3.right * 20f) });
                 bool completed = false;
                 motion.PlayPath(new ShipNavigationPlan(route, Vector3.right * 20f,
-                    null, 0f, 10f), 10f, 30f, 30f, 0f, () => completed = true);
+                    null, 0f, 10f), 10f, 30f, 30f, () => completed = true);
                 motion.Tick(0.02f);
                 Assert.That(root.transform.position, Is.EqualTo(Vector3.zero));
                 Assert.That(Vector3.Angle(root.transform.forward, Vector3.right), Is.GreaterThan(80f));

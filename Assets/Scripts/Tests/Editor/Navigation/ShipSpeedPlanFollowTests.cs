@@ -21,13 +21,13 @@ namespace EmpireAtWar.Tests.Movement
             var root = new GameObject("Waiting ship");
             var body = new GameObject("Body");
             body.transform.SetParent(root.transform, false);
-            var motion = new ShipMovementTweenPlayer(root.transform, body.transform, root.AddComponent<LineRenderer>(),
+            var motion = new ShipMovementTweenPlayer(root.transform, root.AddComponent<LineRenderer>(),
                 Ease.Linear);
             try
             {
                 var route = new ShipRoute(new[] { ShipRoutePiece.Line(Vector3.zero, Vector3.forward * 1000f) });
                 motion.PlayPath(new ShipNavigationPlan(route, Vector3.forward * 1000f, null, 0f, 1000f / SPEED), SPEED,
-                    ROTATION_SPEED, TURN_ACCELERATION, 0f, null);
+                    ROTATION_SPEED, TURN_ACCELERATION, null);
                 for (float t = 0f; t < 5f; t += FRAME) motion.Tick(FRAME);
                 // Plan: brake to a stop now, wait 10 s, then accelerate on.
                 var plan = new ShipSpeedProfile(route, motion.RouteDistance, motion.CurrentSpeed);
