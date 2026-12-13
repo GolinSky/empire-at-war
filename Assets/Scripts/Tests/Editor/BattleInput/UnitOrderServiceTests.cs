@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Platform.Networking.Messages;
 using EmpireAtWar.Platform.Saves;
@@ -197,6 +198,35 @@ namespace EmpireAtWar.Tests.Editor
             _unitOrderService.IssueAttackMove(new IEntity[] { first }, new Vector3(200f, 0f, 200f));
             Assert.That(first.Command.LastGroup, Is.Not.EqualTo(moveGroup));
             Assert.That(_orderGroups.Take(), Is.Not.EqualTo(first.Command.LastGroup));
+        }
+
+        // T7 (plan Ship_Speed_Planning_SIPP): a group move records where it sends the group; its ships read it with the
+        // group id, so they can fly one center path shifted by their slots.
+        [Test]
+        public void GroupMove_RecordsItsFormation_SingleShipAndLaterOrdersDoNot()
+        {
+            FakeEntity first = Entity(1, TestPlayers.Human);
+            FakeEntity second = Entity(2, TestPlayers.Human);
+            first.Command.WorldPosition = new Vector3(-100f, 0f, 0f);
+            second.Command.WorldPosition = new Vector3(-100f, 0f, 40f);
+            first.Command.Groups = _orderGroups;
+            second.Command.Groups = _orderGroups;
+            var point = new Vector3(300f, 0f, 20f);
+
+            _unitOrderService.IssueMove(new IEntity[] { first, second }, point);
+
+            ShipGroupFormation formation = first.Command.LastFormation;
+            Assert.That(formation.IsSet, Is.True);
+            Assert.That(second.Command.LastFormation.To, Is.EqualTo(point));
+            Assert.That(formation.From, Is.EqualTo(new Vector3(-100f, 0f, 20f)));
+            Assert.That(formation.Radius, Is.GreaterThanOrEqualTo(
+                PlanarGeometry.Distance(first.Command.LastPoint, point) - 0.001f));
+            Assert.That(formation.Radius, Is.GreaterThanOrEqualTo(
+                PlanarGeometry.Distance(second.Command.LastPoint, point) - 0.001f));
+            Assert.That(_orderGroups.Formation.IsSet, Is.False, "The formation ends with its order.");
+
+            _unitOrderService.IssueMove(new IEntity[] { first }, point);
+            Assert.That(first.Command.LastFormation.IsSet, Is.False);
         }
 
         // Group step 4a: slots depend on the group, not on the order the selection, AI or network listed it in.
@@ -820,13 +850,18 @@ namespace EmpireAtWar.Tests.Editor
             // The order group a ship's order runner would join on this call (T0).
             public UnitOrderGroups Groups { get; set; }
             public int LastGroup { get; private set; }
+            public ShipGroupFormation LastFormation { get; private set; }
 
             private void Record(UnitOrderAction action, Vector3 point = default)
             {
                 CallCount++;
                 LastAction = action;
                 LastPoint = point;
-                if (Groups != null) LastGroup = Groups.Take();
+                if (Groups != null)
+                {
+                    LastGroup = Groups.Take();
+                    LastFormation = Groups.Formation;
+                }
             }
         }
 

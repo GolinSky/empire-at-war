@@ -130,6 +130,8 @@ namespace EmpireAtWar.Battle.Navigation
             return true;
         }
 
+        public void ForgetRouteCorners() => _routeCorners.Clear();
+
         public bool IsKnownUnreachable(Vector3 position)
         {
             // The planner tries its direct course before forcing any triangulation.

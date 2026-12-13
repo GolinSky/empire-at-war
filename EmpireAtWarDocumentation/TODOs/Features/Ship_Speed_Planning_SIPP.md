@@ -106,6 +106,16 @@ created: 2026-12-11
   - Logs (`Loading_20261211_221453_*`, 1,020 s, up to 22 planning ships): plan cost avg 0.26 ms, p95 0.56, p99 2.07, worst 40 ms; 5 ticks > 10 ms (4 of them ship 111 hitting the 20,000-node budget behind standing ship 127, ~38 ms each). No-timing rows 524 (46 ships), all flying on. 23 plans turned in place with the goal ≤ 45° off: 11 at rest beside a map obstacle with every start arc `tight` (Captor r=71: the T3 1/3 floor), 12 Allegiance/Invincible starting inside an obstacle's clearance (escape leg, no start arc tried; older behaviour, not changed).
   - Fixes: planner (managed + kernel) fails at once when a segment before the goal is blocked from now for good (a ship that may not stop never passes a standing hull) → no budget burn; start arcs without hull wraps may shrink to 1/6 turn radius before a pivot (with wraps still 1/3, else the detour drops). Burst = managed on the crossing smoke and on the walled case (both null, 0 expansions, exhausted). `ShipAvoidanceCoordinator.IsEnabled` = true, cheat toggle starts ticked. Compiled 0 errors; tests not run.
   - Risk: with avoidance on by default, `ShipNavigationServiceTests` and composition tests that plan several ships now build hull blockers; not run.
+- 2026-12-11 late, full EditMode run (first since T0): 6,291 total, 12 failed; 9 movement failures traced and fixed.
+  - `e0ee4c7c5` `ShipRouteSweep.AddWrap`: last corner on a tie took the far side → detours round a hull lying across cut through it.
+  - `f9eab43be` `ShipHullDetours`: a moving hull is wrapped again (≤ 3) where the detour still meets it → oncoming ships are passed (no oncoming detour was ever accepted before).
+  - `51279136f` `ShipRerouteWatch`: same hull = same owner within own half-width (floored cells split a slot at z 499.99997 from the hull at 500).
+  - `32f06b432` `StartArc_NeverTighterThanASixthOfTheTurn` follows the 1/6 floor.
+  - `Navigation` category after fixes: 465/468. Still red: `ShipAvoidanceScenarioTests` CapitalsHeadOn (on = off, 14.4 s), CorvettesHeadOn (0.9 s), HeavyCruisersAcrossCapital (17.6 s). Cause: the harness flies scripted straight lines (`SimShip`), so detours never run; with "never stop" a head-on on one line must overlap. Next: route scenario ships through `ShipRoutePlanner`/`ShipHullDetours`.
+  - `b10aeb02a` scenario harness: `SimShip` plans with the real `ShipNavigationService` (blockers, `ShipHullDetours`, slots, its coordinator via new `internal TickAvoidance()`), rebuilds on `Reroute` (T6; keeps the route when the rebuild is `IsShipBlocked`), defers like `ShipMoveComponent`. Turn totals read yaw deltas: `Quaternion.Angle` returned 0 for turns < ~0.08°/frame, so slow turns and slow spins went uncounted. No production avoidance bug found.
+  - Results (on / off overlap ship-s): capitals head-on 0 / 14.4 (Chimaera keeps right, ~120 out, 72° turned), corvettes head-on 0, ISD across Gladiator column 0, Tector–Imperator 0, crossing groups 6.9 / 12.6, other heights unchanged; no in-place turn anywhere. `Navigation` 468/468.
+  - `b7804f5b1` order onto a leaving ship's spot: `ShipDestinationRegistry.HasClearance(registrationId, …)` (own slot pick, commit, arrival check) skips a leaving hull (active slot ≠ pose) and a standing ship's spot while its new order waits in the plan queue (`NoteQueuedOrder`, set in `ShipMoveComponent.SetTargetPosition`, cleared on commit/defer/stop). Slots still block; any-ship `HasClearance(position)` (AI) unchanged. Before: capitals ordered onto each other's start stopped 183 short (first-planned ship saw the other as standing). Tests: `ShipDestinationRegistryTests` +2, scenario capitals end within one navigation radius of their orders (all scenario ships now miss by 0). Navigation 470, Ships 719, BattleInput 511, Composition 52 — all green.
+- 2026-12-13: T7 built (see T7). Client logs 2026-12-12 (two online matches as client): no errors, RTT ~80 ms, but avoidance runs on the host only → no avoidance evidence. Next: rerun Navigation, BattleInput, Ships with the Editor idle; then P6 user playtest (host).
 - Old next: T0. P4 approach below stays for reference. Old next: P4 side lanes. Approach: local lane change — route offset around the blocking hull with turn-radius arcs (route geometry pieces), map clearance via `ShipAvoidancePlanner.IsSegmentClear`, keep-right side, then the same speed planner. Not via the nav-mesh: dynamic ship contacts would build a new `ShipNavMesh` per change (`ShipNavigationCache` never evicts).
 
 ## Trajectory Rework (T)
@@ -133,6 +143,12 @@ Replaces `ShipRouteDetours`. Goal: a route leaves along the bow, has no corner t
 7. **T6 Re-route on change** — a flying ship whose route gets a new parked hull or slot on it rebuilds once. Replaces P4 lanes (0 taken, 1,816 holds in battle 20:33).
    - Done 2026-12-11: `Avoidance/ShipRerouteWatch`. Each planning tick the coordinator adds every placed ship: no route → parked hull; route → slot (hull at the route end, end tangent). A changed set (count, owner or route) bumps a version; a flying ship's rest of route is swept again only then (`ShipRouteSweep.CollectHits`, static boxes, skip touched now / at the end). New route → the hulls on it are known. Later a hull not known (owner + cell of own half-width: parking on its known slot is the same hull) → `IShipAvoidanceAgent.Reroute(revision)` once per revision; group mates ignored. `ShipMoveComponent.Reroute` = `QueuePlan(Model.Destination, preserveCourse: true)` (waits out `REPATH_INTERVAL` while moving). Removed: `ShipSideLane`, `FlyLane`, `FlySideLane`, coordinator lane code, its map-contact copy and constructor parameter, `ShipSpeedRequest.WithRoute`, planner `LastTrafficStart/End`. Debug state `SideLane` → `Rerouted` (still cyan). Tests: new `ShipRerouteWatchTests` (4); scenario fake counts reroutes. Compiled 0 errors; tests not run.
 8. **T7 Group routes** (rest of R1) — one route per order, each ship shifted by its slot offset.
+   - User decision 2026-12-13: a ship joins its lane at the lane's start (first corner still ahead); own speed, no waiting for the slowest.
+   - Done 2026-12-13: `ShipGroupFormation` (ships' center `From`, order point `To`, farthest slot `Radius`) recorded by `UnitOrderService` (`NoteFormation`) for move, attack-move and both retreats with ≥ 2 ships → `UnitOrderGroups.SetFormation` (open group only) → `ShipOrderRunner.JoinOrderGroup` → `IShipMovement.JoinOrderGroup(group, formation)` → `IShipAvoidanceAgent.OrderFormation`.
+   - `ShipNavigationService.GetGroupPath`: first ship of a group to plan searches the center path once (`ShipGroupPaths`, last 256 groups). Clearance = own + `Radius` rounded up to 200 (`GROUP_CLEARANCE_STEP`; margin > 800 → own clearance), retry at own clearance. Straight center line clear at the wide clearance → null (own routes).
+   - `ShipGroupLane.TryBuild`: corners + (destination − `To`), corners the ship is level with or past dropped; none for a destination > `Radius` + 1 off `To` (closeIn, attack legs). `ShipRoutePlanner.TryBuildLane`: every leg `IsSegmentClear` at own clearance, else own route. Lane waypoints untagged: `IShipPathGraph.ForgetRouteCorners` (stale corner tags of equal count bent arcs round the wrong disk).
+   - Not covered: guard (moving point), waypoint move (already translated), attack on a target, single-ship orders, AI orders through `IssueMove(receivers, destinations)`.
+   - Tests: `ShipGroupLaneTests` 4/4 (lane = shifted path, join past a corner, refusals, two ships round an asteroid same side and > 2 radii apart); `UnitOrderServiceTests.GroupMove_RecordsItsFormation_SingleShipAndLaterOrdersDoNot` not run. Compiled 0 errors. `Navigation` run 2026-12-13: 452/474 — 22 failures all NRE in `ShipOrderTelemetry.Record` because the Editor was in Play Mode during the run (`Application.isPlaying`), not T7; BattleInput, Ships, Composition not run (Editor left playing Battle, not stopped by the agent).
 
 ## Optimization (O)
 
@@ -159,7 +175,7 @@ Target: planning inside the navigation budget (`PLAN_BUDGET_MILLISECONDS` = 2 ms
 - [x] T4 time-aware check against moving ships
 - [x] T5 candidates and cost
 - [x] T6 re-route on change (replaces P4)
-- [ ] T7 group routes
+- [x] T7 group routes (2026-12-13, see T7 below)
 - [x] O1 no repeat of a failed search
 - [x] O2 broad phase
 - [x] O3 stagger
@@ -186,6 +202,6 @@ Target: planning inside the navigation budget (`PLAN_BUDGET_MILLISECONDS` = 2 ms
 - [x] P1 trajectory, hull box, reservation table + tests
 - [x] P2 SIPP-IP planner port + tests
 - [x] P3 battle wiring, follower, telemetry, scenario tests (head-on red until P4)
-- [ ] P4 side lanes
-- [ ] P5 Burst
-- [ ] P6 battle check (user)
+- [x] P4 side lanes — superseded by T6 (re-route on change); `ShipSideLane` removed
+- [x] P5 Burst — superseded by O4
+- [ ] P6 battle check (user) — playtest after T7: group orders round asteroids/stations, overlap, reroutes, frame time

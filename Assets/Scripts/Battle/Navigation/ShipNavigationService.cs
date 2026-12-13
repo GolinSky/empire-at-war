@@ -162,6 +162,14 @@ namespace EmpireAtWar.Battle.Navigation
         private readonly List<ShipRouteBlocker> _shipBlockers = new List<ShipRouteBlocker>();
         // Courses within 45° of opposite count as oncoming (head-on): those are passed keeping right (R3).
         private const float ONCOMING_COSINE = 0.7f;
+        // T7: a group's center path keeps the formation's radius clear on top of the ship's own clearance, rounded up to
+        // this step: few extra graphs per clearance (the cache keeps every graph for the battle).
+        private const float GROUP_CLEARANCE_STEP = 200f;
+        // Wider formations search at the ship's own clearance; their outer lanes fall back where they meet the map.
+        private const float MAX_GROUP_CLEARANCE_MARGIN = 800f;
+        private readonly ShipGroupPaths _groupPaths = new ShipGroupPaths();
+        private readonly List<Vector3> _groupWaypoints = new List<Vector3>();
+        private Vector3[] _groupPath;
 
         /// <summary>Dev toggle: off, flying ships keep their route steering (avoidance A/B battles).</summary>
         public bool IsAvoidanceEnabled
@@ -297,6 +305,8 @@ namespace EmpireAtWar.Battle.Navigation
                 requestedDestination, mapRange, heightTolerance, clearance, _destinationRegistry.Version);
             if (canReuseStationary && _cache.TryGetStationary(agent, request, _mapObstacleContacts,
                     out ShipNavigationPlan cachedPlan)) return cachedPlan;
+            // Before the ship's own graph: the group search may move a shared graph's origin.
+            _groupPath = GetGroupPath(agent, heightTolerance, clearance, mapRange);
             IShipPathGraph pathGraph = _cache.GetGraph(_mapObstacleContacts, mapRange, origin, clearance, _hazards.Sources);
             {
                 // An unreachable order is not a failure: the ship heads for the
@@ -505,7 +515,8 @@ namespace EmpireAtWar.Battle.Navigation
                         heightTolerance,
                         clearance,
                         registrationId,
-                        _shipBlockers);
+                        _shipBlockers,
+                        _groupPath);
                 }
 
                 if (!candidatePlan.IsStationary)
@@ -627,6 +638,54 @@ namespace EmpireAtWar.Battle.Navigation
         /// oncoming ones are passed keeping right. Ships of the same order are left out: their slots are assigned so
         /// their ways never cross (Hungarian, <c>FormationLayout</c>).
         /// </summary>
+        /// <summary>
+        /// T7 (plan Ship_Speed_Planning_SIPP): the center path of the agent's group order, searched by the group's first
+        /// ship to plan and shared by its mates. Null: no group, or the center line is straight (own routes are the
+        /// lanes then), or no path was found.
+        /// </summary>
+        private Vector3[] GetGroupPath(IShipNavigationAgent agent, float heightTolerance, float clearance,
+            Vector2Range mapRange)
+        {
+            if (!(agent is IShipAvoidanceAgent ship) || ship.OrderGroup == 0 || !ship.OrderFormation.IsSet)
+            {
+                return null;
+            }
+            if (_groupPaths.TryGet(ship.OrderGroup, out Vector3[] path))
+            {
+                return path;
+            }
+            path = FindGroupPath(agent.NavigationHeight, ship.OrderFormation, heightTolerance, clearance, mapRange);
+            _groupPaths.Store(ship.OrderGroup, path);
+            return path;
+        }
+
+        private Vector3[] FindGroupPath(float height, ShipGroupFormation formation, float heightTolerance,
+            float clearance, Vector2Range mapRange)
+        {
+            var from = new Vector3(formation.From.x, height, formation.From.z);
+            var to = new Vector3(formation.To.x, height, formation.To.z);
+            float margin = Mathf.Ceil(formation.Radius / GROUP_CLEARANCE_STEP) * GROUP_CLEARANCE_STEP;
+            float wide = margin <= MAX_GROUP_CLEARANCE_MARGIN ? clearance + margin : clearance;
+            if (ShipAvoidancePlanner.IsSegmentClear(from, to, _mapObstacleContacts, height, heightTolerance, wide,
+                    allowEscape: true))
+            {
+                return null;
+            }
+            if (!TryFindGroupPath(from, to, height, wide, mapRange) &&
+                (wide <= clearance || !TryFindGroupPath(from, to, height, clearance, mapRange)))
+            {
+                return null;
+            }
+            return _groupWaypoints.Count >= 3 ? _groupWaypoints.ToArray() : null;
+        }
+
+        private bool TryFindGroupPath(Vector3 from, Vector3 to, float height, float clearance, Vector2Range mapRange)
+        {
+            IShipPathGraph graph = _cache.GetGraph(_mapObstacleContacts, mapRange, from, clearance, _hazards.Sources);
+            graph.SetHeading(to - from, 0f);
+            return graph.TryFindPath(to, height, _groupWaypoints);
+        }
+
         private void CollectShipBlockers(IShipNavigationAgent agent, Vector3 destination)
         {
             _shipBlockers.Clear();

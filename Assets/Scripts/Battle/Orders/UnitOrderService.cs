@@ -54,6 +54,7 @@ namespace EmpireAtWar.Battle.Orders
             PaceCluster[] clusters = pace == MovePace.Formation
                 ? _paceClusters.ForMove(entities, commands)
                 : null;
+            NoteFormation(commands, command => command.WorldPosition, slots, point);
             for (int i = 0; i < commands.Count; i++) commands[i].MoveTo(slots[i], clusters?[i]);
             Publish(UnitOrderAction.Move, receivers, commands.Count, point, isLoose: pace == MovePace.Loose);
         }
@@ -259,6 +260,7 @@ namespace EmpireAtWar.Battle.Orders
             PaceCluster[] clusters = pace != MovePace.Loose
                 ? _paceClusters.ForAttackMove(entities, commands, point)
                 : null;
+            NoteFormation(commands, command => command.WorldPosition, slots, point);
             for (int i = 0; i < commands.Count; i++)
                 commands[i].AttackMoveTo(slots[i], engagement, clusters?[i]);
             Publish(UnitOrderAction.AttackMove, receivers, commands.Count, point);
@@ -383,6 +385,7 @@ namespace EmpireAtWar.Battle.Orders
                     "No retreat destination exists for the receivers.");
             List<Vector3> slots = Compact(commands, point,
                 command => command.WorldPosition, command => command.NavigationRadius);
+            NoteFormation(commands, command => command.WorldPosition, slots, point);
             for (int i = 0; i < commands.Count; i++) commands[i].Retreat(slots[i]);
             Publish(UnitOrderAction.Retreat, receivers, commands.Count, point);
         }
@@ -394,6 +397,7 @@ namespace EmpireAtWar.Battle.Orders
             if (commands.Count == 0) return;
             List<Vector3> slots = Compact(commands, point,
                 command => command.WorldPosition, command => command.NavigationRadius);
+            NoteFormation(commands, command => command.WorldPosition, slots, point);
             for (int i = 0; i < commands.Count; i++) commands[i].Retreat(slots[i]);
             Publish(UnitOrderAction.Retreat, receivers, commands.Count, point);
         }
@@ -470,6 +474,19 @@ namespace EmpireAtWar.Battle.Orders
                 slots.Add(new Vector3(destinations[i].X, position(commands[i]).y,
                     destinations[i].Z));
             return slots;
+        }
+
+        // T7 (plan Ship_Speed_Planning_SIPP): the ships of this order fly one center path, each shifted by its slot's
+        // offset from the order point, so their lanes never cross.
+        private void NoteFormation<TCommand>(IReadOnlyList<TCommand> commands, Func<TCommand, Vector3> position,
+            IReadOnlyList<Vector3> slots, Vector3 point)
+        {
+            List<Vector3> origins = new List<Vector3>(commands.Count);
+            foreach (TCommand command in commands)
+            {
+                origins.Add(position(command));
+            }
+            _orderGroups.SetFormation(ShipGroupFormation.Create(origins, slots, point));
         }
 
         private void Publish(UnitOrderAction action, IReadOnlyList<IEntity> receivers,

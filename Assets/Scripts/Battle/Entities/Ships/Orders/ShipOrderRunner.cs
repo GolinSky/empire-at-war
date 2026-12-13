@@ -338,7 +338,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         // T0 (plan Ship_Speed_Planning_SIPP): the ship joins the group of the order it is given now (or a group of its
         // own outside a group order); closeIn, closeToRange and stallRetry re-plans keep it.
-        private void JoinOrderGroup() => _movement.JoinOrderGroup(_orderGroups.Take());
+        private void JoinOrderGroup() => _movement.JoinOrderGroup(_orderGroups.Take(), _orderGroups.Formation);
 
         // Movement orders are refused, not queued: the current order stays and nothing replays when the well ends.
         private bool RejectWhileAnchored(UnitOrderType type)

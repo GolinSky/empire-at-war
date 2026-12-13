@@ -21,7 +21,8 @@ namespace EmpireAtWar.Battle.Navigation
             float heightTolerance,
             float clearance,
             int registrationId,
-            IReadOnlyList<ShipRouteBlocker> shipBlockers = null)
+            IReadOnlyList<ShipRouteBlocker> shipBlockers = null,
+            IReadOnlyList<Vector3> groupPath = null)
         {
             Vector3 origin = agent.NavigationPosition;
             if ((destination - origin).sqrMagnitude < 0.000001f)
@@ -33,7 +34,13 @@ namespace EmpireAtWar.Battle.Navigation
                 Mathf.Max(agent.NavigationRotationSpeed, Mathf.Epsilon));
             pathGraph.SetHeading(forward, minimumTurnRadius);
             waypoints.Clear();
-            if (ShipAvoidancePlanner.IsSegmentClear(
+            var ship = agent as IShipAvoidanceAgent;
+            if (ship != null && TryBuildLane(groupPath, ship.OrderFormation, origin, destination, contacts,
+                    agent.NavigationHeight, heightTolerance, clearance, allowEscape, waypoints))
+            {
+                pathGraph.ForgetRouteCorners();
+            }
+            else if (ShipAvoidancePlanner.IsSegmentClear(
                     origin, destination, contacts, agent.NavigationHeight,
                     heightTolerance, clearance, allowEscape) && pathGraph.IsUnpenalizedSegment(origin, destination))
             {
@@ -56,7 +63,6 @@ namespace EmpireAtWar.Battle.Navigation
                 context, pivotStart);
             // T2: round parked ships, other orders' slots and oncoming ships as arcs. A navigation agent outside speed
             // planning: a square of its navigation radius.
-            var ship = agent as IShipAvoidanceAgent;
             var hull = new ShipDetourHull(ship != null ? ship.HullHalfLength : agent.NavigationRadius,
                 ship != null ? ship.HullHalfWidth : agent.NavigationRadius, Mathf.Max(agent.NavigationSpeed, 0f),
                 agent.NavigationCurrentSpeed, agent.NavigationRotationSpeed);
@@ -85,6 +91,31 @@ namespace EmpireAtWar.Battle.Navigation
         internal static bool IsPivotStart(Vector3 forward, Vector3 goalOffset, float turnRadius) =>
             IsPivotStart(forward, goalOffset) &&
             PlanarGeometry.Flatten(goalOffset).magnitude < 2f * turnRadius / START_ARC_SHARES;
+
+        /// <summary>
+        /// T7 (plan Ship_Speed_Planning_SIPP): the ship's lane of its group's center path, kept only when every leg is
+        /// clear of the map for this ship (its own clearance and height); otherwise the ship plans its own route.
+        /// </summary>
+        private static bool TryBuildLane(IReadOnlyList<Vector3> groupPath, ShipGroupFormation formation,
+            Vector3 origin, Vector3 destination, IReadOnlyList<ObstacleContact> contacts, float height,
+            float heightTolerance, float clearance, bool allowEscape, List<Vector3> waypoints)
+        {
+            if (!ShipGroupLane.TryBuild(groupPath, formation, origin, destination, waypoints))
+            {
+                return false;
+            }
+            for (int i = 1; i < waypoints.Count; i++)
+            {
+                if (ShipAvoidancePlanner.IsSegmentClear(waypoints[i - 1], waypoints[i], contacts, height,
+                        heightTolerance, clearance, allowEscape && i == 1))
+                {
+                    continue;
+                }
+                waypoints.Clear();
+                return false;
+            }
+            return true;
+        }
 
         private static ShipRoutePlan BuildStationaryPlan(Vector3 origin, Vector3 forward)
         {

@@ -1,6 +1,7 @@
 using System;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Navigation;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -50,7 +51,7 @@ namespace EmpireAtWar.Tests.Editor
             public float UndamagedPaceSpeed => 1f;
             public bool IsAnchored => false;
             public void SetSpeedCap(float cap) { }
-            public void JoinOrderGroup(int group) { }
+            public void JoinOrderGroup(int group, ShipGroupFormation formation) { }
             public Vector3 LastWorldDestination { get; private set; }
             public int WorldMoveCount { get; private set; }
 

@@ -24,6 +24,9 @@ namespace EmpireAtWar.Battle.Navigation
         void SetHeading(Vector3 forward, float turnRadius);
         bool IsUnpenalizedSegment(Vector3 from, Vector3 to);
         bool TryFindPath(Vector3 destination, float height, List<Vector3> waypoints);
+        /// <summary>Drops the last search's corner tags: waypoints built elsewhere (T7 group lanes) carry no
+        /// obstacle disks, and stale tags of the same count would bend them round the wrong disk.</summary>
+        void ForgetRouteCorners();
         bool IsKnownUnreachable(Vector3 position);
         bool IsReachable(Vector3 position);
         void FillReachability(Vector3[] positions, bool[] reachable);

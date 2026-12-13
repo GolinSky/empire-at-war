@@ -1,5 +1,6 @@
 using UnityEngine;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Navigation;
 
 namespace EmpireAtWar.Battle.Entities.Ships
 {
@@ -42,7 +43,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
         /// <summary>Limits top speed to a group pace; PositiveInfinity removes the cap.</summary>
         void SetSpeedCap(float cap);
 
-        /// <summary>The order group of the ship's current order (<c>UnitOrderGroups</c>); its own re-plans keep it.</summary>
-        void JoinOrderGroup(int group);
+        /// <summary>The order group of the ship's current order (<c>UnitOrderGroups</c>) and where it sent the group
+        /// (T7 lanes); its own re-plans keep both.</summary>
+        void JoinOrderGroup(int group, ShipGroupFormation formation);
     }
 }

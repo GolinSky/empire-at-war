@@ -5,6 +5,7 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Players;
 using NUnit.Framework;
 using UnityEngine;
@@ -205,7 +206,7 @@ namespace EmpireAtWar.Tests.Editor
             public void HoldPosition(IEntity target) { }
             public void CancelCombatHold() { }
             public void SetSpeedCap(float cap) { }
-            public void JoinOrderGroup(int group) { }
+            public void JoinOrderGroup(int group, ShipGroupFormation formation) { }
             public void ApplyMoveCoefficient(float coefficient) { }
             public void HandleSelection(bool isSelected) { }
         }

@@ -117,6 +117,7 @@ namespace EmpireAtWar.Tests.Editor
             public void SetHeading(Vector3 forward, float turnRadius) => throw new NotSupportedException();
             public bool IsUnpenalizedSegment(Vector3 from, Vector3 to) => throw new NotSupportedException();
             public bool TryFindPath(Vector3 destination, float height, List<Vector3> waypoints) => throw new NotSupportedException();
+            public void ForgetRouteCorners() => throw new NotSupportedException();
             public bool IsKnownUnreachable(Vector3 position) => throw new NotSupportedException();
             public bool IsReachable(Vector3 position) => throw new NotSupportedException();
             public void FillReachability(Vector3[] positions, bool[] reachable) => throw new NotSupportedException();

@@ -108,6 +108,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private IEntity _combatHoldTarget;
         // Order group of the current order (0 = none): ships given one order share it (speed planning, T0).
         private int _orderGroup;
+        // Where that order sent the group (T7 lanes); unset for single-ship orders.
+        private ShipGroupFormation _orderFormation;
         private bool _isAnchored;
         private bool _isAnchorBraking;
         private bool _wasMoving;
@@ -348,7 +350,13 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         public int OrderGroup => _orderGroup;
 
-        public void JoinOrderGroup(int group) => _orderGroup = group;
+        public ShipGroupFormation OrderFormation => _orderFormation;
+
+        public void JoinOrderGroup(int group, ShipGroupFormation formation)
+        {
+            _orderGroup = group;
+            _orderFormation = formation;
+        }
 
         public void HoldPosition(IEntity target)
         {

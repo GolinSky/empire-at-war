@@ -18,6 +18,10 @@ namespace EmpireAtWar.Battle.Navigation
         /// not cross (R1, T0).</summary>
         int OrderGroup { get; }
 
+        /// <summary>T7: where the ship's group order sent the group (unset for single-ship orders); its ships fly the
+        /// group's center path shifted by their slot offsets.</summary>
+        ShipGroupFormation OrderFormation { get; }
+
         /// <summary>
         /// Flies <paramref name="profile"/> (times from now) along the current route until the route changes; null drops
         /// it. Ignored when <paramref name="revision"/> is not the revision the state was read with.

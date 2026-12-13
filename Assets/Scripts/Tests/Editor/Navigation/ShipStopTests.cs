@@ -97,7 +97,7 @@ namespace EmpireAtWar.Tests.Editor
             public float UndamagedPaceSpeed => 1f;
             public bool IsAnchored => false;
             public void SetSpeedCap(float cap) { }
-            public void JoinOrderGroup(int group) { }
+            public void JoinOrderGroup(int group, ShipGroupFormation formation) { }
             public int StopCount { get; private set; }
 
             public void MoveToPosition(Vector3 position, bool preserveCourse = false) { }

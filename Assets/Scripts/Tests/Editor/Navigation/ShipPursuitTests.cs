@@ -2217,7 +2217,7 @@ namespace EmpireAtWar.Tests.Movement
             public float SpeedCap { get; private set; } = float.PositiveInfinity;
             public void SetSpeedCap(float cap) => SpeedCap = cap;
             public int OrderGroup { get; private set; }
-            public void JoinOrderGroup(int group) => OrderGroup = group;
+            public void JoinOrderGroup(int group, ShipGroupFormation formation) => OrderGroup = group;
             public void MoveToPosition(Vector3 position, bool preserveCourse = false)
             {
                 CancelCombatHold();
