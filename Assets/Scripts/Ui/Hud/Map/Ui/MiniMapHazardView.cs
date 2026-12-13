@@ -11,6 +11,7 @@ namespace EmpireAtWar.Ui.Hud.Map
     {
         private const float OUTLINE_WIDTH = 1f;
         private const float SAMPLE_PIXELS = 2f;
+        private const float ICON_SIZE = 14f;
         private IReadOnlyList<MiniMapHazard> _hazards;
         private Vector2Range _mapRange;
         private readonly List<RectTransform> _icons = new List<RectTransform>();
@@ -26,7 +27,7 @@ namespace EmpireAtWar.Ui.Hud.Map
                 var iconObject = new GameObject("HazardIcon", typeof(RectTransform));
                 var icon = iconObject.AddComponent<Image>();
                 icon.rectTransform.SetParent(transform, false);
-                icon.rectTransform.sizeDelta = new Vector2(14f, 14f);
+                icon.rectTransform.sizeDelta = new Vector2(ICON_SIZE, ICON_SIZE);
                 icon.sprite = hazard.Icon;
                 icon.color = hazard.Color;
                 icon.raycastTarget = false;
@@ -44,8 +45,16 @@ namespace EmpireAtWar.Ui.Hud.Map
 
         private void RefreshIcons()
         {
+            Rect rect = rectTransform.rect;
+            float half = ICON_SIZE * 0.5f;
             for (int i = 0; i < _icons.Count; i++)
-                _icons[i].anchoredPosition = ToLocal(_hazards[i].CenterX, _hazards[i].CenterZ);
+            {
+                // A zone centred near the map edge keeps its icon inside the frame.
+                Vector2 position = ToLocal(_hazards[i].CenterX, _hazards[i].CenterZ);
+                position.x = Mathf.Clamp(position.x, rect.xMin + half, rect.xMax - half);
+                position.y = Mathf.Clamp(position.y, rect.yMin + half, rect.yMax - half);
+                _icons[i].anchoredPosition = position;
+            }
         }
 
         private Vector2 ToLocal(float x, float z)
