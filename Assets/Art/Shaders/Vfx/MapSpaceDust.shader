@@ -68,77 +68,22 @@ Shader "EmpireAtWar/Vfx/Map Space Dust"
                 float2 variation : TEXCOORD4;
             };
 
-            half WispBand(float offset, float width)
-            {
-                const float WISP_THICKNESS_SCALE = 1.35;
-                width *= WISP_THICKNESS_SCALE;
-                return 1 - smoothstep(width * 0.18, width, abs(offset));
-            }
+            // Indexed by PlanetBiome to retain the approximate coverage of each biome's wisps.
+            static const float CLOUD_SCALE[10] = { 1.0, 0.81, 0.82, 0.79, 0.85, 0.82, 1.0, 0.89, 0.90, 0.48 };
 
-            half BiomeWispMask(float2 uv, float variation)
+            float RoundedCloudMask(float2 uv, float variation)
             {
                 float2 p = uv * 2 - 1;
                 p.x *= variation < 0.5 ? -1 : 1;
-                float x2 = p.x * p.x;
-                half shape;
-                // Cases follow PlanetBiome. Only the large fog cards use these envelopes.
-                switch ((int)_DustBiome)
-                {
-                    case 1: // Desert: layered dune arcs.
-                        shape = max(WispBand(p.y - x2 * 0.57 + 0.25, 0.26),
-                            WispBand(p.y - x2 * 0.72 - 0.24, 0.17) * 0.55);
-                        break;
-                    case 2: // Urban: broken blocks of exhaust.
-                        shape = max(WispBand(max(abs(p.x + 0.34), abs(p.y + 0.20) * 0.86), 0.46),
-                            WispBand(max(abs(p.x - 0.33), abs(p.y - 0.26) * 0.93), 0.40) * 0.72);
-                        break;
-                    case 3: // Ice: a sheared sheet with a thinner facet peeling off it.
-                        shape = max(WispBand(p.y - p.x * 0.82, 0.34),
-                            WispBand(p.y - p.x * 0.14 - 0.34, 0.14) * smoothstep(-0.45, 0.52, p.x) * 0.72);
-                        break;
-                    case 4: // Ocean: an S-shaped rolling crest and its wake.
-                    {
-                        float wave = 0.49 * sin(p.x * 3.4);
-                        shape = max(WispBand(p.y - wave, 0.31),
-                            WispBand(p.y - wave * 0.77 + 0.41, 0.19) * 0.60);
-                        break;
-                    }
-                    case 5: // Forest: a forked plume.
-                        shape = max(WispBand(p.y - 0.85 * max(0, p.x), 0.28),
-                            WispBand(p.y + 0.98 * max(0, p.x) + 0.20, 0.21) * 0.62);
-                        break;
-                    case 6: // Swamp: overlapping pools with ragged edges.
-                        shape = max(WispBand(length(p - float2(-0.27, -0.15)), 0.76),
-                            WispBand(length((p - float2(0.39, 0.25)) * float2(1.12, 0.86)), 0.60) * 0.82);
-                        break;
-                    case 7: // Volcanic: a rising plume with a wider head and a curling foot.
-                    {
-                        float width = lerp(0.13, 0.60, smoothstep(-0.7, 0.62, p.x));
-                        shape = WispBand(p.y - 0.23 * sin(3.2 * p.x), width);
-                        break;
-                    }
-                    case 8: // Gas giant: three long bands in parallel flow.
-                    {
-                        float flow = p.y - 0.24 * sin(p.x * 2.7);
-                        shape = max(WispBand(flow, 0.23), max(WispBand(flow - 0.49, 0.15),
-                            WispBand(flow + 0.47, 0.19)) * 0.57);
-                        break;
-                    }
-                    case 9: // Barren: thin, offset wisps separated by a gap.
-                        shape = max(WispBand(length((p + float2(0.40, 0.19)) * float2(0.86, 2.3)), 0.42),
-                            WispBand(length((p - float2(0.33, 0.19)) * float2(0.79, 2.65)), 0.38) * 0.68);
-                        break;
-                    case 0: // Temperate: soft, curved veils.
-                        shape = WispBand(length(float2(p.x * 0.68, p.y - x2 * 0.38)), 0.81);
-                        break;
-                    default:
-                        return FogMask(uv, variation);
-                }
-
-                // Reuse the moving fog noise to texture the envelope and break up its edges.
+                float2 ellipse = p * float2(lerp(1.0, 1.12, variation), 1.0);
+                float body = saturate(1 - dot(ellipse, ellipse));
+                float2 coreOffset = float2(lerp(-0.15, 0.15, variation),
+                    lerp(-0.11, 0.11, frac(variation * 7.3)));
+                float2 corePosition = ellipse - coreOffset;
+                float core = saturate(1 - dot(corePosition, corePosition) * 2.45);
+                float shape = 0.87 * body * body * body + 0.62 * core * core * core;
                 half noise = FogMask(0.5 + p * 0.27, variation);
-                half border = 1 - smoothstep(0.67, 1.0, max(abs(p.x), abs(p.y)));
-                return shape * lerp(0.30, 0.96, noise) * border;
+                return shape * lerp(0.30, 0.96, noise);
             }
 
             Varyings Vert(Attributes input)
@@ -186,8 +131,8 @@ Shader "EmpireAtWar/Vfx/Map Space Dust"
                 {
                     // Scale only shrinks: MapSpaceDust.BILLBOARD_MARGIN covers the baked 600-unit maximum.
                     cameraFade *= step(0.28, tileHash.x) * lerp(0.45, 1.25, tileHash.z) * lerp(0.1, 1.35, region);
-                    size *= lerp(0.5, 1, tileHash.y);
-                    aspect = lerp(0.2, 0.65, tileHash.w);
+                    size *= lerp(0.5, 1, tileHash.y) * CLOUD_SCALE[clamp((int)_DustBiome, 0, 9)];
+                    aspect = lerp(0.53, 0.98, tileHash.w) * lerp(0.95, 1.02, frac(tileHash.y + _DustBiome * 0.137));
                     tileRotation = tileHash.x * 6.283;
                 }
                 else if (isSolid)
@@ -246,13 +191,21 @@ Shader "EmpireAtWar/Vfx/Map Space Dust"
                 return output;
             }
 
-            half4 Frag(Varyings input) : SV_Target
+            float4 Frag(Varyings input) : SV_Target
             {
                 int kind = (int)round(input.kind);
                 // Fade through hulls instead of drawing hard intersections as ships cross a wisp.
                 half softFade = saturate((SceneEyeDepth(input.position) - input.eyeDepth) / (kind == CARD_FOG ? 35 : 2));
                 if (kind == CARD_FOG)
-                    return half4(input.color.rgb, input.color.a * BiomeWispMask(input.uv, input.variation.x) * softFade);
+                {
+                    float alpha = input.color.a * RoundedCloudMask(input.uv, input.variation.x) * softFade;
+                    // Decorrelate overlapping clouds and break up contours in 8-bit color buffers.
+                    const float MAX_DITHER_ALPHA = 0.017;
+                    float2 pixel = floor(input.position.xy) + float2(13.71, 27.13) * input.variation.x;
+                    float noise = Hash12(pixel) - 0.5;
+                    alpha += noise * min(MAX_DITHER_ALPHA, alpha * 1.6);
+                    return float4(input.color.rgb, alpha);
+                }
                 if (kind == CARD_MAP_ACCENT)
                 {
                     float2 p = input.uv * 2 - 1;

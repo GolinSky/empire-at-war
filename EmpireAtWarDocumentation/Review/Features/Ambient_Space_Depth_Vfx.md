@@ -38,6 +38,13 @@ updated: 2026-12-05
 - Fix: `Editor/Rendering/StarSphereMeshBuilder` (menu `Empire At War/Rendering/Rebuild Star Sphere`) bakes `Art/Models/Vfx/StarSphere.asset` (30,000 fine r 80–250 + 300 bright r 450–1000, uniform sphere, 121,200 verts, 32-bit indices) and replaces both emitters with one `StarVfx` MeshRenderer (shadows/probes off, `ForceNoMotion`). `NebulaStars.shader` now billboards each star on a sphere of `_Radius` 100000 centered on the camera (no parallax, inside 200k far clip), min radius `_MinPixelRadius` 1.25 px with energy-preserving dim. One draw, no per-frame CPU (old particles rebuilt billboards every frame).
 - `Tools/Nebula/BuildNebula.BuildStars` now calls the builder; README updated. `MatchNebulaTests` star test → `Stars_FillTheWholeSkyAsOneStaticMesh` (every sky octant within ±20%). 3/3 pass.
 
+## Map dust shape and Ice verification · 2026-12-13
+
+- `MapSpaceDust.shader` uses rounded ellipses with soft, offset dense cores for all 10 biomes. Biome scale preserves approximate haze coverage. Authored tint, opacity and particle motion still apply.
+- Per-pixel alpha dither (maximum span 0.017) breaks up 8-bit haze contours. The dust still uses the existing mesh and draw.
+- Running Hoth skirmish → Ice, 500 u and 850 u camera heights, Cinematic HDR and Performant 8-bit. Dust gradients looked smooth. The lower-left background bands persisted with the dust renderer disabled.
+- `MapSpaceDustTests` 8/8. Shader compiled with zero errors. Broader user acceptance gates remain open.
+
 ## Implementation
 
 - [x] Map dust mesh rebuilt by `Editor/Rendering/MapSpaceDustMeshBuilder` (GUID kept): 150 fog (was 94, alpha ×0.78), 6500 specks (was 4096), 700 pebbles, 220 junk flakes, 1400 deep motes → 35,880 verts, one draw.

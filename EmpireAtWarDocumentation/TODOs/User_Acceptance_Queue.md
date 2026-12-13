@@ -769,7 +769,7 @@ created: "2026-10-29\r"
 
 ## Ambient Space Depth VFX
 
-- [ ] [[Review/Features/Ambient_Space_Depth_Vfx]] — Battle: pan and zoom over empty space; dust is smoother, pebbles, junk flakes and deep motes read as depth, not noise.
+- [ ] [[Review/Features/Ambient_Space_Depth_Vfx]] — Battle: pan and zoom over empty space and review dust, pebbles, junk and deep motes. Agent verified smooth Hoth Ice haze in Cinematic and Performant at 500 u and 850 u.
 - [ ] [[Review/Features/Ambient_Space_Depth_Vfx]] — Battle near asteroid fields: drifting pebbles, dust haze and tilted rings look right and do not distract.
 - [ ] [[Review/Features/Ambient_Space_Depth_Vfx]] — Atzerri or Tatooine: junk props denser and spread to the map edges, at varied heights.
 - [ ] [[Review/Features/Ambient_Space_Depth_Vfx]] — Large battle: dirty dust gathers around firing ships without hiding units; FPS unchanged.
