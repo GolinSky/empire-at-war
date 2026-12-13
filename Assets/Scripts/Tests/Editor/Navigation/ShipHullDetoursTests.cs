@@ -24,6 +24,11 @@ namespace EmpireAtWar.Tests.Movement
         private const float ROTATION_SPEED = OWN_SPEED / TURN_RADIUS * Mathf.Rad2Deg;
         private const float MAP_HALF_SIZE = 2000f;
         private const float CLEARANCE = 0.25f;
+        // MC80 Independence / Home One class (battle 2026-12-13): logic-test inputs, not read from the ship data.
+        private const float CAPITAL_HALF_LENGTH = 200f;
+        private const float CAPITAL_HALF_WIDTH = 49f;
+        private const float CAPITAL_SPEED = 26f;
+        private const float CAPITAL_TURN_RADIUS = 213f;
         private static readonly Vector3 _start = Vector3.zero;
         private static readonly Vector3 _goal = Vector3.forward * 1200f;
 
@@ -194,6 +199,40 @@ namespace EmpireAtWar.Tests.Movement
             AssertReaches(route);
         }
 
+        // Battle 2026-12-13 12:20: MC80 Independence (half 200 × 49, turn radius 213) ordered along a line Home One
+        // (half 200 × 43) was parked on, 600 ahead. Every detour turned more than 60° off a bow 6° from the goal, so all
+        // were refused; the ship never stops, so it rammed. A blocked ship takes the quickest clear detour anyway.
+        [Test]
+        public void CapitalParkedAlongTheRoute_SharpDetourBeatsRamming()
+        {
+            var parked = new ShipRouteBlocker(new ShipHullBox(new Vector2(7f, 605f), Vector2.down, 200f, 43f), false);
+
+            ShipRoute route = BuildCapital(new[] { parked }, 1050f, out ShipRoute direct, out bool isBlocked);
+
+            Assert.That(route, Is.Not.SameAs(direct), "A detour was built.");
+            Assert.That(isBlocked, Is.False);
+            AssertClear(route, parked, CAPITAL_HALF_LENGTH, CAPITAL_HALF_WIDTH, CAPITAL_SPEED);
+        }
+
+        // Same battle: Home One ordered back down that line 2 s later met the MC80 head-on, 580 ahead, both at full speed.
+        [Test]
+        public void CapitalHeadOn_IsPassedKeepingRight()
+        {
+            var route0 = new ShipRoute(new[]
+            {
+                ShipRoutePiece.Line(new Vector3(0f, 0f, 580f), new Vector3(0f, 0f, -450f))
+            });
+            var oncoming = ShipRouteBlocker.Flying(new ShipHullBox(new Vector2(0f, 580f), Vector2.down, 200f, 49f),
+                route0, 0f, CAPITAL_SPEED, true);
+
+            ShipRoute route = BuildCapital(new[] { oncoming }, 973f, out ShipRoute direct, out bool isBlocked);
+
+            Assert.That(route, Is.Not.SameAs(direct), "A detour was built.");
+            Assert.That(isBlocked, Is.False);
+            Assert.That(MaxSide(route), Is.GreaterThan(0f), "Right of a route heading +z is +x.");
+            AssertClear(route, oncoming, CAPITAL_HALF_LENGTH, CAPITAL_HALF_WIDTH, CAPITAL_SPEED);
+        }
+
         [Test]
         public void MinimumCostAssignment_FindsTheCheapestPairing()
         {
@@ -228,6 +267,23 @@ namespace EmpireAtWar.Tests.Movement
                     ROTATION_SPEED), out detour, out _);
         }
 
+        // A capital of the MC80 / Home One class flying from the start along +z for <length>.
+        private static ShipRoute BuildCapital(ShipRouteBlocker[] blockers, float length, out ShipRoute direct,
+            out bool isBlocked)
+        {
+            float rotationSpeed = CAPITAL_SPEED / CAPITAL_TURN_RADIUS * Mathf.Rad2Deg;
+            Vector3 goal = Vector3.forward * length;
+            using var cache = new ShipNavigationCache();
+            IShipPathGraph graph = cache.GetGraph(Array.Empty<ObstacleContact>(), Bounds(MAP_HALF_SIZE), _start,
+                CLEARANCE, Array.Empty<IHazardSource>());
+            graph.SetHeading(Vector3.forward, CAPITAL_TURN_RADIUS);
+            var waypoints = new List<Vector3> { _start, goal };
+            direct = ShipTangentRouteBuilder.Build(graph, waypoints, Vector3.forward, CAPITAL_TURN_RADIUS, false);
+            return ShipHullDetours.Build(graph, waypoints, Vector3.forward, CAPITAL_TURN_RADIUS, false, default, false,
+                direct, blockers, new ShipDetourHull(CAPITAL_HALF_LENGTH, CAPITAL_HALF_WIDTH, CAPITAL_SPEED,
+                    CAPITAL_SPEED, rotationSpeed), out _, out isBlocked);
+        }
+
         private static ShipHullBox Hull(Vector2 center, Vector2 forward) =>
             new ShipHullBox(center, forward, OTHER_HALF_LENGTH, OTHER_HALF_WIDTH);
 
@@ -239,15 +295,19 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         // The own hull (unpadded), heading along the route at own speed, never touches the blocker where it is then.
-        private static void AssertClear(ShipRoute route, ShipRouteBlocker blocker)
+        private static void AssertClear(ShipRoute route, ShipRouteBlocker blocker) =>
+            AssertClear(route, blocker, OWN_HALF_LENGTH, OWN_HALF_WIDTH, OWN_SPEED);
+
+        private static void AssertClear(ShipRoute route, ShipRouteBlocker blocker, float halfLength, float halfWidth,
+            float speed)
         {
             int piece = 0;
             for (float distance = 0f; distance <= route.Length; distance += 2f)
             {
                 Vector3 point = route.EvaluateDistance(distance, ref piece, out Vector3 tangent, out _);
                 var own = new ShipHullBox(new Vector2(point.x, point.z), new Vector2(tangent.x, tangent.z).normalized,
-                    OWN_HALF_LENGTH, OWN_HALF_WIDTH);
-                Assert.That(ShipHullBox.Overlaps(own, blocker.At(distance / OWN_SPEED)), Is.False,
+                    halfLength, halfWidth);
+                Assert.That(ShipHullBox.Overlaps(own, blocker.At(distance / speed)), Is.False,
                     $"At route distance {distance:F0}.");
             }
         }

@@ -14,7 +14,8 @@ namespace EmpireAtWar.Battle.Navigation
     /// <see cref="MAX_DEPTH"/> hulls deep. Of the clear ones, the quickest (turn, then the route's speed profile) wins.
     /// Rejected: longer than <see cref="MAX_LENGTH_RATIO"/> × direct; a first turn over <see cref="MAX_FIRST_TURN"/>°
     /// with the goal within <see cref="GOAL_AHEAD"/>° of the bow; a detour starting nearer than one turn radius. None
-    /// left → the direct route; speed planning times the ship round the hull.</para>
+    /// left → the quickest of those refused for the turn or the near start (a ship never stops, so the direct route
+    /// rams); none at all → the direct route.</para>
     /// </summary>
     internal static class ShipHullDetours
     {
@@ -24,6 +25,8 @@ namespace EmpireAtWar.Battle.Navigation
         private const float MAX_LENGTH_RATIO = 1.3f;
         private const float MAX_FIRST_TURN = 60f;
         private const float GOAL_AHEAD = 30f;
+        // Wrap radii round a moving hull: full, 2/3, 1/3 of the turn radius (same shares as the start arcs).
+        private const int WRAP_RADIUS_SHARES = 3;
 
         /// <summary>
         /// The route round the blockers on <paramref name="direct"/>, or <paramref name="direct"/> itself when nothing
@@ -47,35 +50,52 @@ namespace EmpireAtWar.Battle.Navigation
             search.Expand(direct, new List<ShipRouteWrap>(), 0);
             ShipRoute best = null;
             float bestTime = float.MaxValue;
+            // A ship never stops for avoidance, so a refused sharp turn meant ramming (battle 2026-12-13 12:20: Home One
+            // and MC80 Independence head-on). Kept: the quickest clear candidate the turn and near-detour rules refused.
+            ShipRoute sharp = null;
+            float sharpTime = float.MaxValue;
+            Vector3? sharpEntry = null;
             foreach (Candidate candidate in search.Candidates)
             {
-                if (!IsAccepted(candidate, direct, waypoints, forward, turnRadius, out Vector3 entry)) continue;
+                if (candidate.Route.Length > MAX_LENGTH_RATIO * direct.Length) continue;
+                bool accepted = IsAccepted(candidate, waypoints, forward, turnRadius, out Vector3? entry);
                 float time = Time(candidate.Route, forward, hull);
+                if (!accepted)
+                {
+                    if (time >= sharpTime) continue;
+                    sharp = candidate.Route;
+                    sharpTime = time;
+                    sharpEntry = entry;
+                    continue;
+                }
                 if (time >= bestTime) continue;
                 best = candidate.Route;
                 bestTime = time;
                 detour = entry;
-                isBlocked = false;
             }
+            if (best == null && sharp != null)
+            {
+                best = sharp;
+                detour = sharpEntry;
+            }
+            isBlocked = best == null;
             return best ?? direct;
         }
 
-        private static bool IsAccepted(Candidate candidate, ShipRoute direct, IReadOnlyList<Vector3> waypoints,
-            Vector3 forward, float turnRadius, out Vector3 entry)
+        // The turn and near-detour rules (the length rule is the caller's). Entry: where the first wrap's arc starts.
+        private static bool IsAccepted(Candidate candidate, IReadOnlyList<Vector3> waypoints, Vector3 forward,
+            float turnRadius, out Vector3? entry)
         {
-            entry = default;
-            if (candidate.Route.Length > MAX_LENGTH_RATIO * direct.Length) return false;
+            entry = FindWrapEntry(candidate.Route, candidate.Wraps);
             Vector3 origin = waypoints[0];
             Vector3 goal = waypoints[waypoints.Count - 1];
             if (Vector3.Angle(PlanarGeometry.Flatten(forward), PlanarGeometry.Flatten(goal - origin)) <= GOAL_AHEAD &&
                 Vector3.Angle(PlanarGeometry.Flatten(forward), FirstTurnHeading(candidate.Route)) > MAX_FIRST_TURN)
                 return false;
-            Vector3? start = FindWrapEntry(candidate.Route, candidate.Wraps);
-            if (!start.HasValue) return false;
-            entry = start.Value;
+            if (!entry.HasValue) return false;
             // A ship coming head-on is passed however near (battle 2026-12-11 21:50: two Imperators closing found no
             // detour far enough away and rammed, then held); a parked hull needs a detour one turn radius away at least.
-            return candidate.FirstIsOncoming || PlanarGeometry.Flatten(entry - origin).magnitude >= turnRadius;
+            return candidate.FirstIsOncoming || PlanarGeometry.Flatten(entry.Value - origin).magnitude >= turnRadius;
         }
 
         // Where the hull points once its first turn is done: after the first arc, or along the first leg.
@@ -200,32 +220,40 @@ namespace EmpireAtWar.Battle.Navigation
                 if (depth >= MAX_DEPTH) return;
                 ShipRouteBlocker blocker = _blockers[hit];
                 if (depth == 0) firstIsOncoming = blocker.KeepRight;
+                // A moving hull closing in may leave no room for wraps at the full turn radius (two capitals head-on,
+                // battle 2026-12-13 12:20): tighter wraps, flown slower, before none. A parked hull keeps the full radius.
+                int tightest = blocker.IsMoving ? 1 : WRAP_RADIUS_SHARES;
                 // Right of the hull = a left turn round it (sign -1); an oncoming ship is passed keeping right.
                 for (int sign = -1; sign <= 1; sign += 2)
                 {
                     if (blocker.KeepRight && sign > 0) continue;
-                    var trial = new List<ShipRouteWrap>(wraps);
-                    ShipRoute candidate = Wrap(trial, blocker, hitDistance, heading, sign);
-                    // A moving hull is somewhere else when the detour meets it (an oncoming bow closes in on the
-                    // approach leg): wrap it again where the detour meets it, on the same side.
-                    for (int rewrap = 0; candidate != null && blocker.IsMoving && rewrap < MAX_REWRAPS &&
-                         ShipRouteSweep.FirstHit(candidate, new[] { blocker }, _hull.HalfLength, _hull.HalfWidth,
-                             _hull.Speed, out _, out float again, out Vector2 againHeading); rewrap++)
-                        candidate = Wrap(trial, blocker, again, againHeading, sign);
-                    if (candidate == null ||
-                        ShipRouteSweep.Hits(candidate, blocker, _hull.HalfLength, _hull.HalfWidth, _hull.Speed))
-                        continue;
-                    Expand(candidate, trial, depth + 1, firstIsOncoming);
+                    for (int share = WRAP_RADIUS_SHARES; share >= tightest; share--)
+                    {
+                        float radius = _turnRadius * share / WRAP_RADIUS_SHARES;
+                        var trial = new List<ShipRouteWrap>(wraps);
+                        ShipRoute candidate = Wrap(trial, blocker, hitDistance, heading, sign, radius);
+                        // A moving hull is somewhere else when the detour meets it (an oncoming bow closes in on the
+                        // approach leg): wrap it again where the detour meets it, on the same side.
+                        for (int rewrap = 0; candidate != null && blocker.IsMoving && rewrap < MAX_REWRAPS &&
+                             ShipRouteSweep.FirstHit(candidate, new[] { blocker }, _hull.HalfLength, _hull.HalfWidth,
+                                 _hull.Speed, out _, out float again, out Vector2 againHeading); rewrap++)
+                            candidate = Wrap(trial, blocker, again, againHeading, sign, radius);
+                        if (candidate == null ||
+                            ShipRouteSweep.Hits(candidate, blocker, _hull.HalfLength, _hull.HalfWidth, _hull.Speed))
+                            continue;
+                        Expand(candidate, trial, depth + 1, firstIsOncoming);
+                        break;
+                    }
                 }
             }
 
             // T4: a flying ship is wrapped where it will be when this ship gets there (route distance hitDistance).
             private ShipRoute Wrap(List<ShipRouteWrap> trial, in ShipRouteBlocker blocker, float hitDistance,
-                Vector2 heading, int sign)
+                Vector2 heading, int sign, float radius)
             {
                 ShipHullBox box = blocker.At(hitDistance / Mathf.Max(_hull.Speed, Mathf.Epsilon));
                 FindSegment(_waypoints, box.Center, out int segment, out float along);
-                ShipRouteSweep.AddWrap(trial, box, heading, sign, _hull.HalfWidth, _turnRadius, segment, along);
+                ShipRouteSweep.AddWrap(trial, box, heading, sign, _hull.HalfWidth, radius, segment, along);
                 trial.Sort(CompareWraps);
                 return ShipTangentRouteBuilder.Build(_graph, _waypoints, _forward, _turnRadius, _allowEscape, _context,
                     _pivotStart, trial);
