@@ -121,6 +121,7 @@ created: 2026-12-11
 - 2026-12-14 later: F0–F4 and F5a built on user request ("do all the plan"); F5b and F6 wait for the next battle's log. Compiled 0 errors, Unity tests not run. See `Built 2026-12-14`. Next: user battle ≥ 20 min, then `ship_hull_overlap.py`.
 - 2026-12-14, battle 19:03 (first long battle on F0–F5a): overlap 75.4 → 64.5 per 1,000 ship-seconds, target < 25 not met; plan cost p95 1.14 → 2.78 ms. Same destination gone, standing overlap halved, two flying ships unchanged (62 % of overlap), free-flying dreadnoughts in 53 %. F6 dropped (limits are not the limiter). Fixes G1–G4 proposed, not built. See `Battle 2026-12-14 19:03`.
 - 2026-12-14, user rejected G1–G4 and asked for a change of approach. Code and log review: speed planning cannot work here (waiting banned, routes live 5 s median, every ship plans alone). Proposed: separate in height, not in time. Not built; user decides. See `Approach Review 2026-12-14`.
+- 2026-12-14 night: four views rechecked on the 19:03 log (`Validation 2026-12-14 Night`). Other agents' numbers reproduce. Height: 99 % is room; reach with zero warning is 51–72 % of overlap time. Priority swap + follow speed ≤ 23 %. All views agree on contact telemetry first. Next: user decides.
 - Old next: T0. P4 approach below stays for reference. Old next: P4 side lanes. Approach: local lane change — route offset around the blocking hull with turn-radius arcs (route geometry pieces), map clearance via `ShipAvoidancePlanner.IsSegmentClear`, keep-right side, then the same speed planner. Not via the nav-mesh: dynamic ship contacts would build a new `ShipNavMesh` per change (`ShipNavigationCache` never evicts).
 
 ## Battle 2026-12-14 12:17: Overlap On Attack-Moves (report + proposed fixes)
@@ -267,7 +268,7 @@ User: "analyze last matches again since your last change". One battle since `887
 - Mechanism 3, the rebuild does not help. After a no-timing row (652 rebuilds): own sweep says `clear` 61 %, `none` 23 %, `round` 13 %, `sharp` 3 %. The named hull is overlapped within 40 s after: `clear` 66–78 %, `none` 63–69 %, `round` 55 % (standing, 40 cases) / 86 % (moving, 37 cases), `sharp` 75–80 %.
   - `clear` with a standing hull (152): 37 % destination pose touches the hull (end-touch skip), rest: hull within ~30 of the bow or the route not straight.
   - Rejected ways round (1,343): `build` 75 %, `hit` 20 %, `deep` 3 %, `refused` 2 %, `long` 1 %. → length and depth limits are not the limiter: **F6 as proposed is dropped**.
-- Traced, 1,607 s: RecusantDreadnought 705 and 706, one order, destinations 410 apart on one line, start 188 apart. 705 (ahead) swings its heading −144/−101/−139/−100° and crawls at 3–5 (full 34.5) for 25 s. 706: `exhausted 705m` → rebuild `ships=11/-/0/clear` → flies through 705 at 34.5 → both at 34.5, 136 apart (hull 177 long) for 50 s until 706 arrives. Overlapped 65 s.
+- Traced, 1,607 s: RecusantDreadnought 705 and 706, one order, destinations 410 apart on one line, start 188 apart. 705 (ahead) swings its heading −144/−101/−139/−100° and slows to 12.4, 4.7, 3.2 (full 34.5) over 10–15 s (samples at 1605, 1610, 1615). 706: `exhausted 705m` → rebuild `ships=11/-/0/clear` → flies through 705 at 34.5 → both at 34.5, 136 apart (hull 177 long) for 50 s until 706 arrives. Overlapped 65 s.
 
 ### Free-flying dreadnoughts
 
@@ -303,7 +304,7 @@ User: "analyze last matches again since your last change". One battle since `887
 
 ### Why the approach cannot work (code + log 19:03)
 
-1. **SIPP avoids by waiting; waiting is banned.** `ShipSpeedPlanner`: 3 speed levels, floor 1/3, `Search` start interval `[t, t]`, speed 0 only at the route end. Most delay a ship can make before a conflict D ahead = 2 · D ÷ route speed. No timing → `ShipAvoidanceCoordinator.Apply` flies it free at full speed: 4,875 times in 39 min.
+1. **SIPP avoids by waiting; waiting is banned.** `ShipSpeedPlanner`: 3 speed levels, floor 1/3, `Search` start interval `[t, t]`, speed 0 only at the route end. Most delay a ship can make before a conflict D ahead = 2 · D ÷ route speed. No timing → `ShipAvoidanceCoordinator.Apply` flies it free at full speed: 4,875 rows in 39 min (≈ 725 spells, see `Validation`).
 2. **Two models that disagree.** Route: `ShipRouteSweep.FirstHit` (constant speed, 1 s slack, skips start/end touch, ≤ 2 hulls deep). Speed: `ShipReservationTable`. 61 % of rebuilds after a failed search come back `clear`.
 3. **Routes die before the prediction pays off.** Route life: median 5.0 s; 79 % replaced before the end (4,404 of 5,604); 75 % < 10 s. Random pair of flying ships: one got a new route < 5 s ago in 64 %, < 10 s in 85 %. Time a hull needs to turn clear: Tartan 2.5 s, Gladiator 8 s, ISD II 11 s, Praetor 20 s.
    - Where new routes come from: AI orders (median 9.2 s apart per ship, 80 % to a new spot), attack-move legs, and avoidance itself: 1,170 same-spot `preserve=1` rebuilds (22 % of replacements).
@@ -313,7 +314,7 @@ User: "analyze last matches again since your last change". One battle since `887
 
 ### Room in height (log 19:03, script: per pair on logged poses)
 
-- 99 % of overlap pair-seconds (4,632 of 4,662): one of the two ships has a free height next to the other's span. Shift: median 51 units (1.0 own hull height), p90 110, max 216.
+- Room, not reach (reach: see `Validation`, 51–72 % with zero warning). 99 % of overlap pair-seconds (4,632 of 4,662): one of the two ships has a free height next to the other's span. Shift: median 51 units (1.0 own hull height), p90 110, max 216.
 - Tested against every other hull in plan contact that second. Piles of 3+ hulls (18 % of pair-seconds) need one consistent assignment → real share lower.
 - Heights flown today: 80, 65, 38, −22, −68, −154, −241, −341, −520. Hull thickness 1–127 units.
 
@@ -327,6 +328,48 @@ User: "analyze last matches again since your last change". One battle since `887
 - **Why:** lead time = shift ÷ climb rate. At the network limit 31.75 units/s: 51 units → 1.6 s, 110 → 3.5 s. Both < route life 5 s. Dreadnoughts never turn for it.
 - **Not verified:** what else reads ship height (weapon arcs, map obstacle spans = H2, vision, selection, squadron launch, replication); the look from the game camera; piles of 3+.
 - Second lever, independent of this one: one route per order, each ship on its slot offset, straight paths too (R1 "not done") → same-order pairs gone by construction.
+
+## Validation 2026-12-14 Night (author of `Approach Review`): all four views rechecked
+
+Log `Loading_20261214_190313_*`, own script on the audit's boxes. Views: `- Review` note (recover speed planning), `Priority Inversion + PB0–PB6`, `Approach Review` (mine), `Can ships reach a clear height in time?`. Nothing built, no Unity tests.
+
+### Reproduced exactly
+
+- Moving-hull overlap, failing ship vs partner hull: larger 0 s, equal 950 s, smaller 789 s. Same way (≤ 45°), failing ship ahead along its own heading: 416 of 1,075 s.
+- Two standing ships: 743 pair-seconds; a `turn`/`facing`/`attackHold` row within ±5 s of that second: 285 (38 %).
+- Chains: both ends have another overlap 831 (18 %); either end 1,983 (43 %).
+- Height room: either ship 4,632 (99.4 %); smaller hull, lower id on ties 4,430 (95.0 %), shift p90 129.
+- Timing screen on 466 episodes: 325 in time, 48 late, 24 no slot, 69 no prior report.
+
+### What those numbers do not show
+
+- **"Failing ship is never larger" holds by construction.** A ship can only name ships that planned before it (`ComparePriority`, table cleared each tick). It is no evidence of harm.
+  - Harm case = failing ship in front, same way: 416 s = 9 % of all overlap; strict column (along > across) 283 s = 6 %. → PB1 ceiling 6–9 %.
+  - Failing ship behind, same way: 429–659 s = 9–14 %. → PB2 ceiling. PB1 + PB2 ≤ 23 % (1,075 s), not the 37 % moving-hull bucket; the other 664 s cross.
+- **Turning in place:** PB's 87 % counts a row anywhere in the standing spell (reproduced: 614 of 705). Per second it is 38 %, = 6 % of all overlap. Neither shows the turn made the contact.
+- **Sticky failures (PB, "not verified"):** code confirms it: `Classify` → `Repeat` while route revision and `NearbyKey` are unchanged, no new search. Log: 4,150 of 4,875 rows (85 %) repeat that ship's previous row (same blockers, ≤ 0.9 s later). 4,875 rows ≈ 725 spells; spell median 3.0 s, p90 9.6 s, max 34.8 s. The log cannot tell a repeat from a search that failed again.
+- **Resolution of every timing number:** `sample` rows come every 5 s; 75 % of ship time is interpolated across gaps > 4 s. Episodes ≤ 5 s: 56 % of episodes, 15 % of pair-seconds. Anything under ~5 s (the 0.6 s warning, "late", onset depth 40–44 %) is below the log's resolution. The headline rate rests on long episodes and stands.
+
+### Corrections to `Approach Review` (mine)
+
+- **99 % is room, not reach** (the height view is right). Bound with zero warning: the yielding ship (smaller, lower id) starts its climb 0.6 s after first contact → clears 72 % of pair-seconds at 31.75 units/s, 62 % at 15, 51 % at 8; no slot 4 %. → 64.5 becomes ~18–32 per 1,000 before chains and transit. Height alone does not assure < 25.
+- Worst-case lead (time since the newer route, or since the standing ship stopped): 265 in time, 172 late, 29 no slot of 466.
+- "4,875 times at full speed" = rows; ≈ 725 spells.
+- "Routes live 5 s → prediction cannot work" is circumstantial: 44 % of replacements go to the same spot. Kept as a risk, not a proof.
+- "Remove the SIPP search" was premature → keep it until a height trial passes its gate.
+- Trace 705/706: 705 logs 24.4, 12.4, 4.7, 3.2, 34.5 units/s at 1600–1620 → slow for 10–15 s, not "3–5 for 25 s".
+- "61 % `clear`" ≠ 61 % wrong answers; 66–78 % of those did overlap the named hull within 40 s.
+
+### Verdict per view
+
+- **`- Review` note (motion validation + evidence reroutes):** step 1 (telemetry, three fixtures) sound. Steps 3–4 cannot make a way past a standing hull under the no-stop rule (44 % of overlap is named standing) and have no first measurable step.
+- **PB:** mechanism real, gain ≤ 23 % of overlap. PB0 sound. PB5 unproven. Worth it only if speed planning stays.
+- **Height trial:** numbers reproduce; sequence right (telemetry → shadow → assign per connected group → H1–H4 → gate). Zero-warning bound above supports a trial, not a promise.
+
+### Agreed by all four views
+
+1. **Contact telemetry first** (PB0): `ShipAvoidanceCoordinator` logs hull contacts per planning tick (0.2 s) with both ids, states and the hold-row fields. Behaviour-neutral. Replaces the 5 s interpolation every number above rests on.
+2. G1–G4 stay rejected.
 
 ## Trajectory Rework (T)
 
@@ -428,7 +471,8 @@ Target: planning inside the navigation budget (`PLAN_BUDGET_MILLISECONDS` = 2 ms
 - [ ] Run `Navigation`, `BattleInput`, `Ships` (on user request): F1–F5 tests were written, not run
 - [x] User: one Editor AI battle ≥ 20 min → `ship_hull_overlap.py` (battle 19:03: 64.5 per 1,000, no target met)
 - [x] User decides on G1–G4 (`Battle 2026-12-14 19:03`) → rejected 2026-12-14: G1 touches standing overlap only (10 %), G2–G4 patch the same planner. G1–G4 below on hold.
-- [ ] User decides on the approach change: separate in height (`Approach Review 2026-12-14`)
+- [ ] User decides on the approach change: separate in height (`Approach Review 2026-12-14`; corrected in `Validation 2026-12-14 Night`: 51–72 % reach with zero warning, a trial, not a promise)
+- [ ] Contact telemetry per planning tick (PB0, agreed by all four views, behaviour-neutral) — waits for the user's go
 - [ ] G1 free-flying dreadnoughts take a free destination and stop spot
 - [ ] G2 follow slower behind a ship flying the same way; rear ship of an overlapped pair slows
 - [ ] G3 rebuild goes round what the planner named (= F5b)
