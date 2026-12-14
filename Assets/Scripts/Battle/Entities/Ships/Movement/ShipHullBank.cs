@@ -38,18 +38,30 @@ namespace EmpireAtWar.Battle.Entities.Ships
         {
             if (deltaTime <= 0f) return;
             float heading = _rootTransform.eulerAngles.y;
-            float target = 0f;
-            if (_hasSample)
+            if (!_hasSample)
             {
-                float yawRate = Mathf.DeltaAngle(_lastHeading, heading) / deltaTime;
-                target = ShipRotationKinematics.CalculateBankFromYawRate(yawRate, _fullBankTurnRate,
-                    _maximumBankAngle);
+                // First frame after a start or hold: sample only, the roll stays as it is.
+                _lastHeading = heading;
+                _hasSample = true;
+                return;
             }
+            float yawRate = Mathf.DeltaAngle(_lastHeading, heading) / deltaTime;
+            float target = ShipRotationKinematics.CalculateBankFromYawRate(yawRate, _fullBankTurnRate,
+                _maximumBankAngle);
             _lastHeading = heading;
-            _hasSample = true;
             // One-frame pose snaps (spawn, replica corrections) barely move the smoothed roll.
             _bank = Mathf.SmoothDamp(_bank, target, ref _bankVelocity, BANK_SMOOTH_TIME, Mathf.Infinity, deltaTime);
             _bodyTransform.localRotation = _bodyRestRotation * Quaternion.Euler(0f, 0f, _bank);
+        }
+
+        /// <summary>
+        /// Keeps the current roll, e.g. while ion-stunned: the hull neither levels nor snaps back when the turn resumes.
+        /// The next <see cref="Tick"/> takes a fresh sample, so a heading change while held is not read as one fast turn.
+        /// </summary>
+        public void Hold()
+        {
+            _hasSample = false;
+            _bankVelocity = 0f;
         }
 
         /// <summary>Levels the body when a view starts: a dead ship keeps its roll, and pooled views are reused.</summary>

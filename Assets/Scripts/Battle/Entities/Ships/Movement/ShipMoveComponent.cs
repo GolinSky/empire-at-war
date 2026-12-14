@@ -313,7 +313,12 @@ namespace EmpireAtWar.Battle.Entities.Ships
         {
             if (!_modifiers.IsIonDisabled) _motion.Tick(Time.deltaTime);
             // Online clients get here too: their roots follow host keyframes, which the bank measures.
-            if (!_isReleased) _hullBank.Tick(Time.deltaTime);
+            if (!_isReleased)
+            {
+                // A stunned hull keeps its roll: it neither levels during the stun nor swings back after it.
+                if (_modifiers.IsIonDisabled) _hullBank.Hold();
+                else _hullBank.Tick(Time.deltaTime);
+            }
             if (_isAnchorBraking && !_motion.IsBraking)
             {
                 _isAnchorBraking = false;
