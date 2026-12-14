@@ -312,10 +312,32 @@ namespace EmpireAtWar.Tests.Editor
                     MapDustVolumeFeature[] features = data.rendererFeatures.OfType<MapDustVolumeFeature>().ToArray();
                     Assert.That(features, Has.Length.EqualTo(1), $"{QualitySettings.names[level]}: {data.name}");
                     Assert.That(features[0].isActive, Is.True, data.name);
-                    Assert.That(new SerializedObject(features[0]).FindProperty("compositeShader").objectReferenceValue,
-                        Is.Not.Null, data.name);
                 }
             }
+        }
+
+        [Test]
+        public void DustVolume_UpsamplesAfterTheDecorNebulaAndBeforeTheDustCards()
+        {
+            const string NEBULA_PATH = "Assets/Prefabs/Vfx/Nebula/SkirmishVolumetricNebulaClouds.prefab";
+            GameObject root = AssetDatabase.LoadAssetAtPath<GameObject>(NEBULA_PATH);
+            MatchNebula nebula = root.GetComponentInChildren<MatchNebula>(true);
+            Assert.That(nebula, Is.Not.Null);
+            var variants = new SerializedObject(nebula).FindProperty("variants");
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PREFAB_PATH);
+            var dustProperties = new SerializedObject(prefab.GetComponent<MapSpaceDust>());
+            int volumeQueue = ((MeshRenderer)dustProperties.FindProperty("volumeRenderer").objectReferenceValue)
+                .sharedMaterial.renderQueue;
+            int cardQueue = ((MeshRenderer)dustProperties.FindProperty("fieldRenderer").objectReferenceValue)
+                .sharedMaterial.renderQueue;
+            // The nebula raymarch clips only against opaque depth: dust in front of it must draw later to cover it.
+            for (int i = 0; i < variants.arraySize; i++)
+            {
+                var material = (Material)variants.GetArrayElementAtIndex(i).objectReferenceValue;
+                Assert.That(volumeQueue, Is.GreaterThan(material.renderQueue), material.name);
+            }
+
+            Assert.That(volumeQueue, Is.LessThan(cardQueue), "Specks and rocks draw over the dust clouds.");
         }
     }
 }

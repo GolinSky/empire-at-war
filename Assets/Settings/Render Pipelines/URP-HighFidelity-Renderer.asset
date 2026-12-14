@@ -223,6 +223,5 @@ MonoBehaviour:
   m_Name: MapDustVolume
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Platform.Graphics.MapDustVolumeFeature
   m_Active: 1
-  compositeShader: {fileID: 4800000, guid: 597830a5ecee2f14da6789ae4a3da240, type: 3}
   resolutionDivider: 2
   steps: 20

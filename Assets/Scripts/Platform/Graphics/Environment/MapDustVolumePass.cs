@@ -6,28 +6,27 @@ using UnityEngine.Rendering.Universal;
 
 namespace EmpireAtWar.Platform.Graphics
 {
-    /// <summary>Draws the dust volume (LightMode <c>MapDustVolume</c>) into a reduced-resolution premultiplied target,
-    /// then upsamples it over the camera color with depth-aware edges. Runs before transparents, so lasers, engine
-    /// glows and fire draw over the dust.</summary>
+    /// <summary>Draws the dust volume (LightMode <c>MapDustVolume</c>) into a reduced-resolution premultiplied target
+    /// before transparents and publishes it as <c>_MapDustVolumeTexture</c>. The dust box's UniversalForward pass
+    /// upsamples it at Transparent-430: over the decor nebula, under lasers, engine glows and fire.</summary>
     public sealed class MapDustVolumePass : ScriptableRenderPass
     {
         private const string VOLUME_PASS_NAME = "Map Dust Volume";
-        private const string COMPOSITE_PASS_NAME = "Map Dust Volume Composite";
         private static readonly ShaderTagId _volumePassTag = new("MapDustVolume");
         private static readonly int _stepsId = Shader.PropertyToID("_MapDustSteps");
+        private static readonly int _textureId = Shader.PropertyToID("_MapDustVolumeTexture");
+        private static readonly int _texelSizeId = Shader.PropertyToID("_MapDustVolumeTexelSize");
 
-        private readonly Material _compositeMaterial;
         private readonly int _resolutionDivider;
         private readonly int _steps;
 
-        public MapDustVolumePass(Material compositeMaterial, int resolutionDivider, int steps)
+        public MapDustVolumePass(int resolutionDivider, int steps)
         {
-            _compositeMaterial = compositeMaterial;
             _resolutionDivider = resolutionDivider;
             _steps = steps;
             renderPassEvent = RenderPassEvent.BeforeRenderingTransparents;
             profilingSampler = new ProfilingSampler(VOLUME_PASS_NAME);
-            // Rays stop at the scene depth; the composite reads it to keep hull edges clean.
+            // Rays stop at the scene depth; the transparent-queue upsample reads it to keep hull edges clean.
             ConfigureInput(ScriptableRenderPassInput.Depth);
         }
 
@@ -49,49 +48,36 @@ namespace EmpireAtWar.Platform.Graphics
             TextureHandle dust = UniversalRenderer.CreateRenderGraphTexture(renderGraph, descriptor,
                 "_MapDustVolume", true, FilterMode.Bilinear);
 
-            using (var builder = renderGraph.AddRasterRenderPass<VolumePassData>(VOLUME_PASS_NAME, out var passData,
-                       profilingSampler))
+            using var builder = renderGraph.AddRasterRenderPass<VolumePassData>(VOLUME_PASS_NAME, out var passData,
+                profilingSampler);
+            var filteringSettings = new FilteringSettings(RenderQueueRange.transparent);
+            DrawingSettings drawingSettings = RenderingUtils.CreateDrawingSettings(_volumePassTag, renderingData,
+                cameraData, lightData, SortingCriteria.None);
+            passData.Renderers = renderGraph.CreateRendererList(new RendererListParams(renderingData.cullResults,
+                drawingSettings, filteringSettings));
+            passData.Steps = _steps;
+            passData.TexelSize = new Vector4(1f / descriptor.width, 1f / descriptor.height, descriptor.width,
+                descriptor.height);
+            builder.UseRendererList(passData.Renderers);
+            builder.UseTexture(resources.cameraDepthTexture);
+            builder.SetRenderAttachment(dust, 0, AccessFlags.Write);
+            // The dust box upsamples this in the transparent queue (MapDustVolume.shader, UniversalForward pass).
+            builder.SetGlobalTextureAfterPass(dust, _textureId);
+            builder.AllowGlobalStateModification(true);
+            builder.SetRenderFunc(static (VolumePassData data, RasterGraphContext context) =>
             {
-                var filteringSettings = new FilteringSettings(RenderQueueRange.transparent);
-                DrawingSettings drawingSettings = RenderingUtils.CreateDrawingSettings(_volumePassTag, renderingData,
-                    cameraData, lightData, SortingCriteria.None);
-                passData.Renderers = renderGraph.CreateRendererList(new RendererListParams(renderingData.cullResults,
-                    drawingSettings, filteringSettings));
-                passData.Steps = _steps;
-                builder.UseRendererList(passData.Renderers);
-                builder.UseTexture(resources.cameraDepthTexture);
-                builder.SetRenderAttachment(dust, 0, AccessFlags.Write);
-                builder.AllowGlobalStateModification(true);
-                builder.SetRenderFunc(static (VolumePassData data, RasterGraphContext context) =>
-                {
-                    context.cmd.SetGlobalFloat(_stepsId, data.Steps);
-                    context.cmd.DrawRendererList(data.Renderers);
-                });
-            }
-
-            using (var builder = renderGraph.AddRasterRenderPass<CompositePassData>(COMPOSITE_PASS_NAME,
-                       out var passData, profilingSampler))
-            {
-                passData.Source = dust;
-                passData.Material = _compositeMaterial;
-                builder.UseTexture(dust);
-                builder.UseTexture(resources.cameraDepthTexture);
-                builder.SetRenderAttachment(resources.activeColorTexture, 0, AccessFlags.ReadWrite);
-                builder.SetRenderFunc(static (CompositePassData data, RasterGraphContext context) =>
-                    Blitter.BlitTexture(context.cmd, data.Source, new Vector4(1f, 1f, 0f, 0f), data.Material, 0));
-            }
+                context.cmd.SetGlobalFloat(_stepsId, data.Steps);
+                context.cmd.SetGlobalVector(_texelSizeId, data.TexelSize);
+                context.cmd.SetGlobalFloat(MapDustVolumeResetPass.WeightId, 1f);
+                context.cmd.DrawRendererList(data.Renderers);
+            });
         }
 
         private sealed class VolumePassData
         {
             public RendererListHandle Renderers;
             public int Steps;
-        }
-
-        private sealed class CompositePassData
-        {
-            public TextureHandle Source;
-            public Material Material;
+            public Vector4 TexelSize;
         }
     }
 }

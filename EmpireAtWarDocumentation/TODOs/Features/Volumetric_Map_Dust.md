@@ -73,6 +73,14 @@ created: 2026-12-14
   - 2026-12-14 `Map` run 1: 154/156. Real bug: `BILLBOARD_MARGIN` 64 left deep motes (seed y down to −0.85 → −1355 u) outside the field bounds → culling. Fix: bounds stay centered on `heightRange` and extend down to `LOWEST_CARD_SEED` −0.85 (mirrors `MapSpaceDustMeshBuilder.DEEP_MIN_HEIGHT`). Biome tint test compared floats exactly → tolerance 1e-4.
   - Final `Map` run: 156/156 passed (one earlier attempt lost to a domain reload from another session; nothing ran).
 
+## In-Game Feedback Fixes (2026-12-14)
+
+- User screenshots: dust far too opaque, pixel pattern, decor nebula drawn over dust that is in front of it.
+- Nebula order: `MatchNebula` volume/impostor (`SkirmishVolumetricNebulaClouds.prefab`, queue Transparent-440, `ZTest Always`) clips only against opaque depth → it painted over the dust composited before transparents. Fix: the upsample moved into the dust box's `UniversalForward` pass at Transparent-430 (after the nebula, before dust cards at -50 and lasers). `MapDustVolumeComposite.shader` deleted; `MapDustVolumePass` publishes `_MapDustVolumeTexture` + `_MapDustVolumeTexelSize` + `_MapDustVolumeWeight` = 1; `MapDustVolumeResetPass` (AfterRenderingTransparents) sets the weight to 0 so skipped cameras discard. URP `DrawObjectsPass` uses `UseAllGlobalTextures(true)` → the RG texture stays alive into the transparent pass.
+- Density: material `_Density` 0.9 → 0.35, `_Coverage` 0.28 → 0.22, new `_MaxOpacity` 0.55 (premultiplied rescale) so ships stay readable. Offscreen previews ran much lighter than the game (lower camera pitch, denser biome haze) → tune from in-game screenshots, not previews.
+- Pixel pattern: upsample averages four bilinear taps ±1 low-res texel (4×4 box) → the interleaved-gradient jitter cancels.
+- Guard: `DustVolume_UpsamplesAfterTheDecorNebulaAndBeforeTheDustCards` (every nebula variant queue < dust volume queue < dust card queue). `MapSpaceDustTests` 13/13; full `Map` run 156/157 before that test's path fix. Concurrent test runs from another session interrupted two attempts.
+
 ## Important Values
 
 - Slab 830 u thick × (9000 + 2 × 1500) u wide; half-res target; 16/24 steps; noise tile ≈ 2400 u.
