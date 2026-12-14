@@ -50,6 +50,15 @@ created: 2026-12-14
 - Q3 `DustLightShaftsFeature` → remove once the volume lights itself (phase 3).
 - Q4 Look → phase 1 renders both directional streamers and soft billowy banks side by side; user picks.
 
+## Phase 1 Progress (2026-12-14)
+
+- Built: `Editor/Rendering/MapDustVolumeTextureBuilder` (menu *Empire At War/Rendering/Rebuild Map Dust Volume Texture*) → `Assets/Art/Textures/Vfx/MapDustVolume.asset` (128×32×128 RG8, 2 MB text asset). R billows = Perlin-Worley, G filaments = ridged Perlin; each channel stretched 1st–99th percentile → 0–1 (raw billows sat in 0.5–0.7 → flat haze).
+- `Assets/Art/Shaders/Vfx/MapDustVolume.shader` (prototype): box back faces raymarch the slab, `_LOOK_BILLOWS` / `_LOOK_STREAMERS` keywords, 24 steps, scene-depth clip, 2-tap sun optical depth, HG phase. Not wired into the game.
+- Tuned defaults: tile 900 u (2400 u showed one cell per screen → uniform), coverage 0.28, density 0.9 / 100 u, stretch 5, sun 1.6, absorption 1.2, ambient 0.25.
+- Preview: offscreen, battle sun from `SceneContext`, camera pitch 50° yaw 150°, distances 550/1000/2000 u, box hull stand-ins. Sheets `Logs/DustCompare/volume_b0_v3.png` (biome 0), `volume_b1_v3.png` (biome 1, desert). Columns: current cards | billows | streamers.
+- Known: fine diagonal dither pattern at full res (phase 2 half-res + bilateral upsample should hide it); dust reads denser at 2000 u (longer grazing rays) → may need distance thinning; GPU cost unmeasured (full-res prototype).
+- Gate: user picks billows or streamers.
+
 ## Important Values
 
 - Slab 830 u thick × (9000 + 2 × 1500) u wide; half-res target; 16/24 steps; noise tile ≈ 2400 u.
