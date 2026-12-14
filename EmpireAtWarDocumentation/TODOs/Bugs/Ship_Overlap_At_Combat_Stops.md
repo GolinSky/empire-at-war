@@ -13,6 +13,15 @@ tags:
 - Record the station range bug of 2026-12-10, its fix and what the fix changed.
 - Flag `flag/issue`: flying ships overlap 17–26 % of the time on their own height layer in every log and nothing separates them (see `Height-Layer Review`; the 39–46 % in `Battle Check` counts ships on different layers). S1 stop gates reverted 2026-12-11 (see `Revisit And Revert`). Next action: user chooses [[TODOs/Features/Ship_Height_Avoidance]] or S6; one battle after the revert.
 
+## Stop Gate Back In Another Form (2026-12-14)
+
+- Built as F3 of [[TODOs/Features/Ship_Speed_Planning_SIPP]] (`Built 2026-12-14`), on user request.
+- Attack-Move (`stop:enemyInRange`, `enter:hold`) and Attack (`hold:*` while flying in): `CanStopHere()` false → the ship flies to the nearest free spot ahead (`TryFindStopSpot`, ≤ 45° off the bow, ≤ 6 navigation radii) and stops there.
+- Differs from S1: S1 flew on along the old leg through hulls (69.7 % overlapped). Now the spot is planned and reserved, and routes go round parked hulls (T2, F2, F4).
+- Arrival (S2): a hull that parks on a flying ship's destination → one rebuild → the slot search picks again.
+- Not gated: Hunt, Guard, replacement picks, anchored ships, ships that ignore the map.
+- Compiled; Unity tests not run; no battle yet. Measure with `Tools/BattleAudit/ship_hull_overlap.py`.
+
 ## Overlap Hop Removed (2026-12-11, user decision)
 
 - The hull spacing pass is deleted: `Battle/Navigation/Spacing/*` (`ShipSpacingCoordinator`, `ShipSpacingBatch`, `ShipSpacingJob`, `IShipSpacingAgent`), `ShipMoveComponent.TrySettle` / `CanSettle`, the `settle` telemetry rows.
