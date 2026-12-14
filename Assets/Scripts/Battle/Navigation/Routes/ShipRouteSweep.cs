@@ -94,12 +94,14 @@ namespace EmpireAtWar.Battle.Navigation
         /// <summary>
         /// T6: every standing hull in <paramref name="boxes"/> the padded own hull touches on the rest of
         /// <paramref name="route"/> (from <paramref name="fromDistance"/>), as indices into <paramref name="boxes"/>.
-        /// Hulls it touches now or where the route ends are left out, as in <see cref="FirstHit"/>.
+        /// Hulls it touches now are left out; those it touches where the route ends go to
+        /// <paramref name="endHits"/> (a way round does not help there: the destination has to move).
         /// </summary>
         public static void CollectHits(ShipRoute route, float fromDistance, IReadOnlyList<ShipHullBox> boxes,
-            float halfLength, float halfWidth, List<int> hits)
+            float halfLength, float halfWidth, List<int> hits, List<int> endHits = null)
         {
             hits.Clear();
+            endHits?.Clear();
             if (boxes.Count == 0 || fromDistance >= route.Length) return;
             float step = Mathf.Max(halfLength, MIN_STEP);
             ShipHullBox now = Pose(route, fromDistance, halfLength, halfWidth, out _);
@@ -112,8 +114,13 @@ namespace EmpireAtWar.Battle.Navigation
                 ShipHullBox box = boxes[i];
                 float r = reach + box.BoundingRadius;
                 if (box.Center.x + r < min.x || box.Center.x - r > max.x || box.Center.y + r < min.y ||
-                    box.Center.y - r > max.y || ShipHullBox.Overlaps(now, box) || ShipHullBox.Overlaps(end, box))
+                    box.Center.y - r > max.y || ShipHullBox.Overlaps(now, box))
                     continue;
+                if (ShipHullBox.Overlaps(end, box))
+                {
+                    endHits?.Add(i);
+                    continue;
+                }
                 near.Add(i);
             }
             int count = Mathf.CeilToInt((route.Length - fromDistance) / step);

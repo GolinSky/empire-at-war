@@ -164,8 +164,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
             // its plan holds at speed 0 still flies: it keeps planning (plan Ship_Speed_Planning_SIPP, rule 5).
             bool isFlying = hasRoute && !isStill && !_motion.IsBraking && !_motion.IsTurningToRoute &&
                 !_modifiers.IsAnchored;
+            // About to leave: a plan waits in the queue, or a deferred one waits for the hull to brake and turn.
+            bool hasQueuedPlan = _hasQueuedPlan || _isInPlanQueue || Model.PendingDestination.HasValue;
             state = new ShipAvoidanceState(_motion.AvoidanceRevision, isFlying, transform.forward, speed,
-                _motion.RouteSpeed, _motion.RouteAcceleration, _motion.ActiveRoute, hasRoute ? _motion.RouteDistance : 0f);
+                _motion.RouteSpeed, _motion.RouteAcceleration, _motion.ActiveRoute, hasRoute ? _motion.RouteDistance : 0f,
+                hasQueuedPlan);
             return true;
         }
 
@@ -382,10 +385,17 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         public void CancelCombatHold() => _combatHoldTarget = null;
 
-        // Read by stop telemetry only (clear=0|1): the check reads every registered hull.
+        // Reads every registered hull: callers ask on their search tick, not every frame.
         public bool CanStopHere() =>
             !_isNavigationRegistered || _shipNavigationService.CanStopAt(this, transform.position,
                 NavigationRadius * (1f - STOP_OVERLAP_TOLERANCE));
+
+        public bool TryFindStopSpot(out Vector3 spot)
+        {
+            spot = default;
+            return _isNavigationRegistered && _shipNavigationService.TryFindStopSpot(this, transform.forward,
+                NavigationRadius * (1f - STOP_OVERLAP_TOLERANCE), out spot);
+        }
 
         // Telemetry only: how the route leaves the hull. goalAngle = goal bearing off the bow (+ right, - left);
         // pivot = in-place turn before the first piece; side/sweep/radius = the first arc (side "line" when none).
@@ -415,7 +425,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             }
             _planEvent = string.Format(System.Globalization.CultureInfo.InvariantCulture,
                 "plan dest=({0:F0},{1:F0}) hop={2:F0} route={3:F0} goalAngle={4:F0} pivot={5:F0} side={6} sweep={7:F0} " +
-                "radius={8:F0} speed={9:F1} preserve={10} start={11} detour={12}",
+                "radius={8:F0} speed={9:F1} preserve={10} start={11} detour={12} ships={13}",
                 plan.Destination.x, plan.Destination.z, hop.magnitude, plan.Route.Length, goalAngle, pivot, side, sweep,
                 radius, _motion.CurrentSpeed, preserveCourse ? 1 : 0,
                 plan.Route.StartCandidates ?? "none",
@@ -423,7 +433,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 plan.Detour.HasValue
                     ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "({0:F0},{1:F0})",
                         plan.Detour.Value.x, plan.Detour.Value.z)
-                    : "none");
+                    : "none",
+                // Why the route goes round a ship or not (ShipHullDetours): hull met, ways round tried and dropped.
+                plan.Route.ShipDetours ?? "none");
 #endif
         }
 

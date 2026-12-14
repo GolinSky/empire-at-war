@@ -35,8 +35,9 @@ namespace EmpireAtWar.Battle.Navigation
             pathGraph.SetHeading(forward, minimumTurnRadius);
             waypoints.Clear();
             var ship = agent as IShipAvoidanceAgent;
-            if (ship != null && TryBuildLane(groupPath, ship.OrderFormation, origin, destination, contacts,
-                    agent.NavigationHeight, heightTolerance, clearance, allowEscape, waypoints))
+            bool isLane = ship != null && TryBuildLane(groupPath, ship.OrderFormation, origin, destination, contacts,
+                agent.NavigationHeight, heightTolerance, clearance, allowEscape, waypoints);
+            if (isLane)
             {
                 pathGraph.ForgetRouteCorners();
             }
@@ -59,12 +60,14 @@ namespace EmpireAtWar.Battle.Navigation
             // T3: the goal's bearing decides, never a first leg (a sideways detour leg made ships pivot with the target
             // ahead and room in front, battle 2026-12-11 20:33).
             bool pivotStart = IsPivotStart(forward, destination - origin, minimumTurnRadius);
-            ShipRoute route = ShipTangentRouteBuilder.Build(pathGraph, waypoints, forward, minimumTurnRadius, allowEscape,
+            ShipRoute lane = ShipTangentRouteBuilder.Build(pathGraph, waypoints, forward, minimumTurnRadius, allowEscape,
                 context, pivotStart);
             // T2: round parked ships, other orders' slots and oncoming ships as arcs. A navigation agent outside speed
             // planning: a square of its navigation radius.
-            route = ShipHullDetours.Build(pathGraph, waypoints, forward, minimumTurnRadius, allowEscape, context,
-                pivotStart, route, shipBlockers, DetourHull(agent), out Vector3? shipDetour, out bool isShipBlocked);
+            ShipRoute route = ShipHullDetours.Build(pathGraph, waypoints, forward, minimumTurnRadius, allowEscape, context,
+                pivotStart, lane, shipBlockers, DetourHull(agent), out Vector3? shipDetour, out bool isShipBlocked);
+            // A lane left for a way round a hull is a route of its own: its ship is timed against its mates again.
+            route.IsGroupLane = isLane && ReferenceEquals(route, lane);
             Vector3? detour = shipDetour ?? (waypoints.Count > 2 ? waypoints[1] : (Vector3?)null);
             float turnDuration = Vector3.Angle(forward, route.InitialTangent) <= 1f ? 0f : ShipRotationKinematics.CalculateTurnDuration(
                 Quaternion.LookRotation(PlanarGeometry.NormalizeDirection(forward, Vector3.forward), Vector3.up),

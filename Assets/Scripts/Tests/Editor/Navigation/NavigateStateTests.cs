@@ -80,6 +80,11 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             public bool CanStopHere() => true;
+            public bool TryFindStopSpot(out Vector3 spot)
+            {
+                spot = default;
+                return false;
+            }
         }
     }
 }

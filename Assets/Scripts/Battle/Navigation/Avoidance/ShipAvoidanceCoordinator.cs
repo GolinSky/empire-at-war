@@ -31,6 +31,8 @@ namespace EmpireAtWar.Battle.Navigation
         // between route samples.
         private const float SAMPLE_SWEEP_TICKS = 0.5f * ShipReservationTable.SAMPLE_TICKS;
         private const float ROUTE_BOUNDS_SLACK = 0.01f;
+        // Route ends this close are one destination: a rebuild to it was asked already.
+        private const float SAME_END_DISTANCE = 1f;
         private static readonly ProfilerMarker _planMarker = new ProfilerMarker("Battle.Avoidance.Plan");
         private readonly Dictionary<int, Entry> _entries = new Dictionary<int, Entry>();
         private readonly List<Entry> _order = new List<Entry>();
@@ -167,7 +169,7 @@ namespace EmpireAtWar.Battle.Navigation
         private void Classify(Entry entry)
         {
             var member = new Member(entry);
-            int group = entry.Avoidance.OrderGroup;
+            int group = entry.PlanGroup;
             // O2: no other hull can come within reach in its window: it flies free, no search.
             bool isAlone = !_grid.HasNeighbour(entry.GridIndex);
             // O3: a ship not due this tick keeps its last plan, reserved where that plan puts it now.
@@ -313,7 +315,7 @@ namespace EmpireAtWar.Battle.Navigation
         private void KeepPlan(Entry entry)
         {
             _table.ReserveMoving(entry.Id, entry.Profile, entry.HalfLength, entry.HalfWidth, entry.Span,
-                entry.Avoidance.OrderGroup, _planTime - entry.PlannedAt);
+                entry.PlanGroup, _planTime - entry.PlannedAt);
             entry.DebugState = entry.LastDebugState;
             CheckReroute(entry);
             Kept++;
@@ -341,8 +343,8 @@ namespace EmpireAtWar.Battle.Navigation
             if (profile == null)
             {
                 // No safe timing. User rule 2026-12-11: avoidance never stops a ship. It flies on at its route speed
-                // (two Imperators head-on both held for ~50 s in battle 21:50), and its route is rebuilt once to go
-                // round what is in the way; a rebuild that finds no way round keeps the route (ShipMoveComponent).
+                // (two Imperators head-on both held for ~50 s in battle 21:50), and its route is rebuilt to go round
+                // what is in the way; a rebuild that finds no way round keeps the route (ShipMoveComponent).
                 if (!repeatsFailure)
                 {
                     entry.FailureNote = failureNote;
@@ -357,9 +359,15 @@ namespace EmpireAtWar.Battle.Navigation
                 entry.DebugState = ShipAvoidanceDebugState.Blocked;
                 _holds++;
                 RecordHold(entry);
-                if (entry.BlockedRevision != revision)
+                // One rebuild per destination and set of ships around, not per route: every rebuild is a new route,
+                // so "once per route" asked again every 0.5 s (battle 2026-12-14 12:17: 17 % of all route plans).
+                Vector3 end = RouteEnd(state.Route);
+                if (!entry.HasAskedRebuild || entry.AskedNearby != nearby ||
+                    (entry.AskedEnd - end).sqrMagnitude > SAME_END_DISTANCE * SAME_END_DISTANCE)
                 {
-                    entry.BlockedRevision = revision;
+                    entry.HasAskedRebuild = true;
+                    entry.AskedNearby = nearby;
+                    entry.AskedEnd = end;
                     entry.Avoidance.Reroute(revision);
                     Reroutes++;
                 }
@@ -369,8 +377,7 @@ namespace EmpireAtWar.Battle.Navigation
                 entry.DebugState = sawTraffic ? ShipAvoidanceDebugState.Delayed : ShipAvoidanceDebugState.Free;
                 if (sawTraffic) _traffic++;
             }
-            _table.ReserveMoving(entry.Id, profile, entry.HalfLength, entry.HalfWidth, entry.Span,
-                entry.Avoidance.OrderGroup);
+            _table.ReserveMoving(entry.Id, profile, entry.HalfLength, entry.HalfWidth, entry.Span, entry.PlanGroup);
             entry.Profile = profile;
             entry.PlannedAt = _planTime;
             entry.PlannedRevision = revision;
@@ -382,6 +389,8 @@ namespace EmpireAtWar.Battle.Navigation
             Plans++;
         }
 
+        private static Vector3 RouteEnd(ShipRoute route) => route.Pieces[route.Pieces.Count - 1].End;
+
         // T6: what a route can newly meet: a hull without a route stands where it is; a ship with one parks at its end.
         private void WatchRoutes(Entry entry)
         {
@@ -391,7 +400,10 @@ namespace EmpireAtWar.Battle.Navigation
                 return;
             }
             int group = entry.Avoidance.OrderGroup;
-            if (entry.State.Route == null) _reroutes.AddParked(entry.Id, group, entry.Box);
+            // A standing hull is skipped by its group mates only while its own plan waits in the queue (it is about to
+            // leave); one that stopped to fire or arrived is in their way like any parked hull.
+            if (entry.State.Route == null)
+                _reroutes.AddParked(entry.Id, entry.State.HasQueuedPlan ? group : 0, entry.Box);
             else _reroutes.AddSlot(entry.Id, group, entry.State.Route, entry.HalfLength, entry.HalfWidth);
         }
 
@@ -419,6 +431,7 @@ namespace EmpireAtWar.Battle.Navigation
             entry.IsPlaced = true;
             entry.WasPlanning = entry.Plans;
             entry.Plans = false;
+            entry.PlanGroup = 0;
             entry.LastDebugState = entry.DebugState;
             entry.DebugState = ShipAvoidanceDebugState.Standing;
             var forward = Vector2.up;
@@ -440,6 +453,9 @@ namespace EmpireAtWar.Battle.Navigation
                 entry.State = state;
                 forward = Planar(state.Forward);
                 entry.Plans = IsEnabled && state.IsFlying && state.Route != null && state.RouteSpeed > 0f;
+                // Ships of one order skip each other in speed planning only on lanes of their group path, which never
+                // cross (T7). On their own routes mates flew through each other (battle 2026-12-14 12:17, 11 %).
+                if (state.Route != null && state.Route.IsGroupLane) entry.PlanGroup = entry.Avoidance.OrderGroup;
                 // Not planning now (toggle off, paused, pivoting, braking): drop a plan it may still fly.
                 if (!entry.Plans) entry.Avoidance.SetSpeedPlan(state.Revision, null);
             }
@@ -574,10 +590,14 @@ namespace EmpireAtWar.Battle.Navigation
             public float HalfWidth;
             public bool IsPlaced;
             public bool Plans;
+            // Its order group while it flies a lane of the group's path (mates on lanes skip each other); else 0.
+            public int PlanGroup;
             // Its last search found no safe timing (it flew on without a plan).
             public bool FailedLastTick;
-            // The route revision it last asked a rebuild for after a failed search (once per route).
-            public int BlockedRevision = -1;
+            // The route end and nearby key of the failed search it last asked a rebuild for (once per pair).
+            public bool HasAskedRebuild;
+            public Vector3 AskedEnd;
+            public int AskedNearby;
             // Why its last plan failed (diagnostics: debug cheat, hold log).
             public string FailureNote = "";
             public float Window;

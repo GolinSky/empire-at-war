@@ -204,6 +204,11 @@ namespace EmpireAtWar.Tests.Editor
             public float GetRange(Vector3 targetPosition) => 0f;
             public void Stop() { }
             public bool CanStopHere() => true;
+            public bool TryFindStopSpot(out Vector3 spot)
+            {
+                spot = default;
+                return false;
+            }
             public void HoldPosition(IEntity target) { }
             public void CancelCombatHold() { }
             public void SetSpeedCap(float cap) { }

@@ -4,8 +4,8 @@ using UnityEngine;
 namespace EmpireAtWar.Battle.Navigation
 {
     /// <summary>
-    /// T6 (plan Ship_Speed_Planning_SIPP): a flying ship rebuilds its route once when a hull parks on it, or a slot of
-    /// another order lands on it, after the route was built. The rebuild goes round it (<see cref="ShipHullDetours"/>) or
+    /// T6 (plan Ship_Speed_Planning_SIPP): a flying ship rebuilds its route once when a hull parks on it or on its
+    /// destination, or a slot of another order lands on it, after the route was built. The rebuild goes round it (<see cref="ShipHullDetours"/>) or
     /// keeps the direct route for speed planning; either way that route is not rebuilt again. Replaces the P4 side
     /// lanes (0 taken, 1,816 holds in battle 2026-12-11 20:33). Routes are checked again only when a standing hull or a
     /// slot changed since a ship's last check.
@@ -18,6 +18,7 @@ namespace EmpireAtWar.Battle.Navigation
         private readonly List<ShipHullBox> _candidates = new List<ShipHullBox>();
         private readonly List<int> _candidateHulls = new List<int>();
         private readonly List<int> _hits = new List<int>();
+        private readonly List<int> _endHits = new List<int>();
         private int _version;
 
         /// <summary>Starts a planning tick: the standing hulls and slots are added next.</summary>
@@ -88,7 +89,7 @@ namespace EmpireAtWar.Battle.Navigation
                 _candidates.Add(hull.Box);
                 _candidateHulls.Add(i);
             }
-            ShipRouteSweep.CollectHits(route, routeDistance, _candidates, halfLength, halfWidth, _hits);
+            ShipRouteSweep.CollectHits(route, routeDistance, _candidates, halfLength, halfWidth, _hits, _endHits);
             if (isNewRoute)
             {
                 watch.Revision = revision;
@@ -97,6 +98,13 @@ namespace EmpireAtWar.Battle.Navigation
             }
             bool appeared = false;
             foreach (int hit in _hits) appeared |= AddIfNew(watch.Known, _hulls[_candidateHulls[hit]], halfWidth);
+            // A hull that parked where the route ends: the rebuild picks the destination again (the planner's slot
+            // search steps off a standing hull). A slot there was known when the destination was picked.
+            foreach (int hit in _endHits)
+            {
+                Hull hull = _hulls[_candidateHulls[hit]];
+                if (hull.Route == null) appeared |= AddIfNew(watch.Known, hull, halfWidth);
+            }
             if (isNewRoute || !appeared) return false;
             watch.Requested = true;
             return true;

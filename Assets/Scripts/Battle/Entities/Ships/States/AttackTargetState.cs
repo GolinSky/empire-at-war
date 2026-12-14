@@ -53,6 +53,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private bool _hasHeldPosition;
         // Holding right now (no approach leg since the last hold); enables the leave margin.
         private bool _isHolding;
+        // In reach on a taken spot while flying in: it flies on to a free spot (or its leg's end) before it holds.
+        private bool _isSeekingStopSpot;
         private int _artilleryRevision = -1;
         private ShipClass _artilleryTargetClass;
         private float _artilleryReach;
@@ -253,6 +255,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _hasPursuitDestination = false;
             _hasHeldPosition = false;
             _isHolding = false;
+            _isSeekingStopSpot = false;
             _stallAttempt = 0;
             _wasMoving = false;
             _hasHardPointApproach = false;
@@ -334,14 +337,38 @@ namespace EmpireAtWar.Battle.Entities.Ships
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             using var scope = _holdLookAtMarker.Auto();
 #endif
+            if (FliesOnToAStopSpot()) return;
             NoteHold(reason);
             _hasHeldPosition = HasReachedRange = true;
             _isHolding = true;
+            _isSeekingStopSpot = false;
             _hasPursuitDestination = false;
             _wasMoving = false;
             _stallAttempt = 0;
             _shipMoveComponent.HoldPosition(_mainTargetEntity);
             _shipMoveComponent.LookAtTarget(_mainTargetEntity);
+        }
+
+        // A ship still flying its approach leg does not hold inside another hull or on a slot another ship flies to: it
+        // heads for the nearest free spot ahead and holds when that leg ends (battle 2026-12-14 12:17: holds in reach
+        // on a taken spot, 1,213 s of standing overlap). One check and one search per leg. No free spot in reach: it
+        // flies its leg out, which ends on the planner's reserved destination. Replacement picks, anchored ships and
+        // ships already holding hold where they are.
+        private bool FliesOnToAStopSpot()
+        {
+            if (_isHolding || _holdPosition || !_hasPursuitDestination || !_shipMoveComponent.IsMoving ||
+                _shipMoveComponent.IsAnchored)
+            {
+                return false;
+            }
+            if (_isSeekingStopSpot) return true;
+            if (_shipMoveComponent.CanStopHere()) return false;
+            if (_shipMoveComponent.TryFindStopSpot(out Vector3 spot))
+            {
+                MoveToPursuitDestination(spot, preserveCourse: true, "stopSpot");
+            }
+            _isSeekingStopSpot = true;
+            return true;
         }
 
         private void UpdateHardPointApproach(Vector3 offset, float deltaTime)
@@ -495,6 +522,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _pursuitDestination = destination;
             _hasPursuitDestination = true;
             _isHolding = false;
+            _isSeekingStopSpot = false;
             _lastAttemptPosition = _shipMoveComponent.CurrentPosition;
             _stallRetryTimer = STALL_RETRY_INTERVAL;
             _shipMoveComponent.MoveToPosition(destination, preserveCourse);

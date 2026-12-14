@@ -8,8 +8,8 @@ namespace EmpireAtWar.Battle.Navigation
     /// <summary>
     /// Routes round other ships (plan Ship_Speed_Planning_SIPP, T2/T5): the first hull the own hull would touch along the
     /// route gets circles the tangent builder wraps (<see cref="ShipRouteWrap"/>, one per corner on the passing side):
-    /// arc off the bow, tangent, arcs round the hull at no less than the own turn radius, tangent, on. Ships never enter
-    /// the nav mesh.
+    /// arc off the bow, tangent, arcs round the hull at the own turn radius (2/3 or 1/3 of it, flown slower, when the
+    /// full one does not fit), tangent, on. Ships never enter the nav mesh.
     /// <para>T5 candidates: pass left or right of the first hull, then of the next one the detour meets, at most
     /// <see cref="MAX_DEPTH"/> hulls deep. Of the clear ones, the quickest (turn, then the route's speed profile) wins.
     /// Rejected: longer than <see cref="MAX_LENGTH_RATIO"/> × direct; a first turn over <see cref="MAX_FIRST_TURN"/>°
@@ -25,7 +25,8 @@ namespace EmpireAtWar.Battle.Navigation
         private const float MAX_LENGTH_RATIO = 1.3f;
         private const float MAX_FIRST_TURN = 60f;
         private const float GOAL_AHEAD = 30f;
-        // Wrap radii round a moving hull: full, 2/3, 1/3 of the turn radius (same shares as the start arcs).
+        // Wrap radii round a hull: full, 2/3, 1/3 of the turn radius (same shares as the start arcs); the widest that
+        // builds and clears the hull is taken.
         private const int WRAP_RADIUS_SHARES = 3;
 
         /// <summary>
@@ -40,10 +41,13 @@ namespace EmpireAtWar.Battle.Navigation
         {
             detour = null;
             isBlocked = false;
-            if (blockers == null || blockers.Count == 0 ||
-                !ShipRouteSweep.FirstHit(direct, blockers, hull.HalfLength, hull.HalfWidth, hull.Speed, out _, out _,
-                    out _))
+            if (blockers == null || blockers.Count == 0) return direct;
+            if (!ShipRouteSweep.FirstHit(direct, blockers, hull.HalfLength, hull.HalfWidth, hull.Speed, out _,
+                    out float hitDistance, out _))
+            {
+                Note(direct, blockers.Count, -1f, null, 0, 0, "clear");
                 return direct;
+            }
             isBlocked = true;
             var search = new Search(graph, waypoints, forward, turnRadius, allowEscape, context, pivotStart, blockers,
                 hull);
@@ -55,13 +59,20 @@ namespace EmpireAtWar.Battle.Navigation
             ShipRoute sharp = null;
             float sharpTime = float.MaxValue;
             Vector3? sharpEntry = null;
+            int tooLong = 0;
+            int refused = 0;
             foreach (Candidate candidate in search.Candidates)
             {
-                if (candidate.Route.Length > MAX_LENGTH_RATIO * direct.Length) continue;
+                if (candidate.Route.Length > MAX_LENGTH_RATIO * direct.Length)
+                {
+                    tooLong++;
+                    continue;
+                }
                 bool accepted = IsAccepted(candidate, waypoints, forward, turnRadius, out Vector3? entry);
                 float time = Time(candidate.Route, forward, hull);
                 if (!accepted)
                 {
+                    refused++;
                     if (time >= sharpTime) continue;
                     sharp = candidate.Route;
                     sharpTime = time;
@@ -73,13 +84,33 @@ namespace EmpireAtWar.Battle.Navigation
                 bestTime = time;
                 detour = entry;
             }
+            string outcome = best != null ? "round" : sharp != null ? "sharp" : "none";
             if (best == null && sharp != null)
             {
                 best = sharp;
                 detour = sharpEntry;
             }
             isBlocked = best == null;
+            Note(best ?? direct, blockers.Count, hitDistance, search, tooLong, refused, outcome);
             return best ?? direct;
+        }
+
+        // Telemetry only (plan row "ships="): hulls considered / route distance of the first hull met / ways round
+        // that came out clear / the way taken (clear = nothing met, round, sharp, none) and why the others were dropped:
+        // long = over the length rule, refused = turn or near-start rule, build = no arcs fit, hit = still met the
+        // hull, deep = more hulls than MAX_DEPTH.
+        [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+        private static void Note(ShipRoute route, int blockers, float hitDistance, Search search, int tooLong,
+            int refused, string outcome)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            route.ShipDetours = search == null
+                ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}/-/0/{1}", blockers, outcome)
+                : string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                    "{0}/{1:F0}/{2}/{3};long={4};refused={5};build={6};hit={7};deep={8}", blockers, hitDistance,
+                    search.Candidates.Count, outcome, tooLong, refused, search.BuildFailures, search.StillHits,
+                    search.TooDeep);
+#endif
         }
 
         // The turn and near-detour rules (the length rule is the caller's). Entry: where the first wrap's arc starts.
@@ -191,6 +222,11 @@ namespace EmpireAtWar.Battle.Navigation
             private readonly ShipDetourHull _hull;
 
             public readonly List<Candidate> Candidates = new List<Candidate>();
+            // Telemetry: ways round dropped because no arcs fit, because they still met the hull, or because more
+            // hulls than MAX_DEPTH lay on them.
+            public int BuildFailures;
+            public int StillHits;
+            public int TooDeep;
 
             public Search(IShipPathGraph graph, IReadOnlyList<Vector3> waypoints, Vector3 forward, float turnRadius,
                 bool allowEscape, ShipTangentFailureSnapshot.AgentContext context, bool pivotStart,
@@ -217,17 +253,21 @@ namespace EmpireAtWar.Battle.Navigation
                     if (depth > 0) Candidates.Add(new Candidate(route, wraps, firstIsOncoming));
                     return;
                 }
-                if (depth >= MAX_DEPTH) return;
+                if (depth >= MAX_DEPTH)
+                {
+                    TooDeep++;
+                    return;
+                }
                 ShipRouteBlocker blocker = _blockers[hit];
                 if (depth == 0) firstIsOncoming = blocker.KeepRight;
-                // A moving hull closing in may leave no room for wraps at the full turn radius (two capitals head-on,
-                // battle 2026-12-13 12:20): tighter wraps, flown slower, before none. A parked hull keeps the full radius.
-                int tightest = blocker.IsMoving ? 1 : WRAP_RADIUS_SHARES;
                 // Right of the hull = a left turn round it (sign -1); an oncoming ship is passed keeping right.
                 for (int sign = -1; sign <= 1; sign += 2)
                 {
                     if (blocker.KeepRight && sign > 0) continue;
-                    for (int share = WRAP_RADIUS_SHARES; share >= tightest; share--)
+                    // A hull close ahead may leave no room for wraps at the full turn radius: tighter wraps, flown
+                    // slower, before none (two capitals head-on, battle 2026-12-13 12:20; a ship that stopped to fire
+                    // less than a turn radius ahead, battle 2026-12-14 12:17: 24 % of the rammed standing hulls).
+                    for (int share = WRAP_RADIUS_SHARES; share >= 1; share--)
                     {
                         float radius = _turnRadius * share / WRAP_RADIUS_SHARES;
                         var trial = new List<ShipRouteWrap>(wraps);
@@ -238,9 +278,16 @@ namespace EmpireAtWar.Battle.Navigation
                              ShipRouteSweep.FirstHit(candidate, new[] { blocker }, _hull.HalfLength, _hull.HalfWidth,
                                  _hull.Speed, out _, out float again, out Vector2 againHeading); rewrap++)
                             candidate = Wrap(trial, blocker, again, againHeading, sign, radius);
-                        if (candidate == null ||
-                            ShipRouteSweep.Hits(candidate, blocker, _hull.HalfLength, _hull.HalfWidth, _hull.Speed))
+                        if (candidate == null)
+                        {
+                            BuildFailures++;
                             continue;
+                        }
+                        if (ShipRouteSweep.Hits(candidate, blocker, _hull.HalfLength, _hull.HalfWidth, _hull.Speed))
+                        {
+                            StillHits++;
+                            continue;
+                        }
                         Expand(candidate, trial, depth + 1, firstIsOncoming);
                         break;
                     }

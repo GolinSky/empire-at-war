@@ -96,6 +96,10 @@ namespace EmpireAtWar.Battle.Navigation
             Vector3 position,
             float navigationRadius);
 
+        /// <summary>The nearest spot ahead of the ship, within 45° of <paramref name="forward"/>, where it may stop
+        /// (<see cref="CanStopAt"/>). False: none within reach, or the ship stops anywhere.</summary>
+        bool TryFindStopSpot(IShipNavigationAgent agent, Vector3 forward, float navigationRadius, out Vector3 spot);
+
         /// <summary>Whether a ship of this clearance and hull span can fly from one point to the other
         /// past the map's asteroid fields and stations.</summary>
         bool IsReachable(Vector3 from, Vector3 to, float clearance, ShipHullSpan hullSpan, Vector2Range mapRange);
@@ -162,6 +166,13 @@ namespace EmpireAtWar.Battle.Navigation
         private readonly List<ShipRouteBlocker> _shipBlockers = new List<ShipRouteBlocker>();
         // Courses within 45° of opposite count as oncoming (head-on): those are passed keeping right (R3).
         private const float ONCOMING_COSINE = 0.7f;
+        // A destination pulled back off another hull moves at least this far per try.
+        private const float MIN_PULL_BACK_STEP = 1f;
+        // A ship refused a stop looks for a free spot this many navigation radii ahead, at 5 bearings inside ±45° of
+        // the bow (it never turns back for a stop).
+        private const int STOP_SPOT_RINGS = 6;
+        private const int STOP_SPOT_BEARINGS = 5;
+        private const float STOP_SPOT_HALF_ARC = 45f;
         // T7: a group's center path keeps the formation's radius clear on top of the ship's own clearance, rounded up to
         // this step: few extra graphs per clearance (the cache keeps every graph for the battle).
         private const float GROUP_CLEARANCE_STEP = 200f;
@@ -269,6 +280,7 @@ namespace EmpireAtWar.Battle.Navigation
             int registrationId = GetRegistrationId(agent);
             Vector3 origin = agent.NavigationPosition;
             destination.y = agent.NavigationHeight;
+            destination = PullBackOffHulls(agent, origin, destination);
             var route = new ShipRoute(new[] { ShipRoutePiece.Line(origin, destination) });
             bool isStationary = route.Length <= Mathf.Epsilon;
             Vector3? detour = null;
@@ -319,7 +331,11 @@ namespace EmpireAtWar.Battle.Navigation
                 pivotStart);
             ShipRoute route = ShipHullDetours.Build(graph, _waypoints, forward, turnRadius, false, default, pivotStart,
                 direct, _shipBlockers, ShipRoutePlanner.DetourHull(agent), out detour, out isShipBlocked);
-            return ReferenceEquals(route, direct) ? line : route;
+            if (!ReferenceEquals(route, direct)) return route;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            line.ShipDetours = direct.ShipDetours;
+#endif
+            return line;
         }
 
         private ShipNavigationPlan PlanRoute(
@@ -540,6 +556,10 @@ namespace EmpireAtWar.Battle.Navigation
                     continue;
                 }
 
+                // Over a slot's circle, never onto the hull itself: two ships sent to one blocked point got the same
+                // destination and stood stacked for minutes (battle 2026-12-14 12:17, 12 % of the overlap time).
+                if (pass == CandidatePass.TowardOverSlots && IsOnAnotherHull(agent, destination)) continue;
+
                 ShipRoutePlan candidatePlan;
                 using (BattleProfilerMarkers.NavigationRouteBuild.Auto())
                 {
@@ -669,6 +689,31 @@ namespace EmpireAtWar.Battle.Navigation
                 navigationRadius);
         }
 
+        public bool TryFindStopSpot(IShipNavigationAgent agent, Vector3 forward, float navigationRadius,
+            out Vector3 spot)
+        {
+            spot = default;
+            if (agent.IgnoresMapObstacles) return false;
+            int registrationId = GetRegistrationId(agent);
+            Vector3 origin = agent.NavigationPosition;
+            Vector3 bow = PlanarGeometry.NormalizeDirection(forward, Vector3.forward);
+            float step = agent.NavigationRadius;
+            for (int ring = 1; ring <= STOP_SPOT_RINGS; ring++)
+            {
+                // Straight ahead first, then half the arc and the full arc to either side.
+                for (int bearing = 0; bearing < STOP_SPOT_BEARINGS; bearing++)
+                {
+                    float angle = STOP_SPOT_HALF_ARC * 0.5f * ((bearing + 1) / 2) * (bearing % 2 == 1 ? 1f : -1f);
+                    Vector3 candidate = origin + Quaternion.AngleAxis(angle, Vector3.up) * bow * (ring * step);
+                    if (!_destinationRegistry.HasStopClearance(registrationId, ToPoint(candidate), navigationRadius))
+                        continue;
+                    spot = candidate;
+                    return true;
+                }
+            }
+            return false;
+        }
+
         /// <summary>
         /// Route blockers (plan Ship_Speed_Planning_SIPP; with speed planning on): ships on the hull's layer a new route
         /// must not run through, as hull boxes (T1). Parked ships stay put; ships of other orders in flight are tested
@@ -747,8 +792,10 @@ namespace EmpireAtWar.Battle.Navigation
                     continue;
                 }
                 if (!ship.TryGetAvoidanceState(out ShipAvoidanceState state)) continue;
-                // T0: group mates first, parked or not: a mate still waiting for its queued plan is no obstacle.
-                if (order != 0 && ship.OrderGroup == order) continue;
+                // T0: a group mate on its way, or still waiting for its queued plan, is no obstacle. A mate that stands
+                // (stopped to fire, arrived) is a parked hull like any other: mates behind it flew into it
+                // (battle 2026-12-14 12:17, 15 % of the overlap time).
+                if (order != 0 && ship.OrderGroup == order && (state.Route != null || state.HasQueuedPlan)) continue;
                 var hull = new ShipHullBox(at, Direction(Planar(state.Forward)), ship.HullHalfLength, ship.HullHalfWidth);
                 if (!state.IsFlying || state.Route == null)
                 {
@@ -765,6 +812,63 @@ namespace EmpireAtWar.Battle.Navigation
                     ? ShipRouteBlocker.Planned(hull, plan, now - plannedAt, state.RouteSpeed, oncoming)
                     : ShipRouteBlocker.Flying(hull, route, state.RouteDistance, state.RouteSpeed, oncoming));
             }
+        }
+
+        /// <summary>
+        /// Whether <paramref name="destination"/> lies on another ship's hull: where that ship stands, or where it parks
+        /// at the end of its route, widened by the own half-width. A ship about to leave its spot (its plan waits in
+        /// the queue) does not count. Only with speed planning on.
+        /// </summary>
+        private bool IsOnAnotherHull(IShipNavigationAgent agent, Vector3 destination)
+        {
+            if (!_avoidance.IsEnabled) return false;
+            ShipHullSpan span = agent.NavigationHullSpan;
+            float pad = agent is IShipAvoidanceAgent self ? self.HullHalfWidth : agent.NavigationRadius;
+            Vector2 point = Planar(destination);
+            foreach (KeyValuePair<IShipNavigationAgent, int> registration in _registrationIds)
+            {
+                IShipNavigationAgent other = registration.Key;
+                if (ReferenceEquals(other, agent) || !span.Overlaps(other.NavigationHullSpan)) continue;
+                if (!(other is IShipAvoidanceAgent ship) || !ship.TryGetAvoidanceState(out ShipAvoidanceState state))
+                    continue;
+                Vector2 center = Planar(other.NavigationPosition);
+                Vector2 forward = Direction(Planar(state.Forward));
+                if (state.Route != null)
+                {
+                    ShipRoutePiece last = state.Route.Pieces[state.Route.Pieces.Count - 1];
+                    center = Planar(last.End);
+                    forward = Direction(Planar(last.EndTangent));
+                }
+                else if (state.HasQueuedPlan)
+                {
+                    continue;
+                }
+                Vector2 offset = point - center;
+                float along = Mathf.Abs(Vector2.Dot(offset, forward));
+                float across = Mathf.Abs(forward.x * offset.y - forward.y * offset.x);
+                if (along <= ship.HullHalfLength + pad && across <= ship.HullHalfWidth + pad) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// A ship that ignores the map takes the point it is sent to without a slot search. A point on another ship's
+        /// hull is moved back along the line to the ship, to the first spot off every hull (Home One was sent onto
+        /// the Viscount's slot, battle 2026-12-14 12:17). No spot on the line: the ship stays where it is.
+        /// </summary>
+        private Vector3 PullBackOffHulls(IShipNavigationAgent agent, Vector3 origin, Vector3 destination)
+        {
+            if (!IsOnAnotherHull(agent, destination)) return destination;
+            Vector3 back = origin - destination;
+            float length = back.magnitude;
+            float step = Mathf.Max(agent is IShipAvoidanceAgent ship ? ship.HullHalfWidth : agent.NavigationRadius,
+                MIN_PULL_BACK_STEP);
+            for (float distance = step; distance < length; distance += step)
+            {
+                Vector3 candidate = destination + back * (distance / length);
+                if (!IsOnAnotherHull(agent, candidate)) return candidate;
+            }
+            return origin;
         }
 
         private static Vector2 Direction(Vector2 vector) =>

@@ -135,7 +135,8 @@ namespace EmpireAtWar.Battle.Navigation
             foreach (ShipReservation reservation in _reservations)
             {
                 if (reservation.Owner == owner) continue;
-                // R1: ships of one order fly ways that never cross (Hungarian slots); they do not time around each other.
+                // Lanes of one group path never cross (T7): their ships do not time around each other. The order is 0
+                // for a ship on any other route, so mates on their own routes do.
                 if (ownOrder != 0 && reservation.Order == ownOrder) continue;
                 if (!(ownSpan.Bottom < reservation.Span.Top && reservation.Span.Bottom < ownSpan.Top)) continue;
                 // Box: the hull now (moving reservations store it when reserved).

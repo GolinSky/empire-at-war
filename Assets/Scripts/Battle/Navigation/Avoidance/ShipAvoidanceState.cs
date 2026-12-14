@@ -19,9 +19,11 @@ namespace EmpireAtWar.Battle.Navigation
         public ShipRoute Route { get; }
         /// <summary>Route distance covered now.</summary>
         public float RouteDistance { get; }
+        /// <summary>A plan for a new destination waits in the plan queue: a ship standing with one is about to leave.</summary>
+        public bool HasQueuedPlan { get; }
 
         public ShipAvoidanceState(int revision, bool isFlying, Vector3 forward, float speed, float routeSpeed,
-            float acceleration, ShipRoute route, float routeDistance)
+            float acceleration, ShipRoute route, float routeDistance, bool hasQueuedPlan = false)
         {
             Revision = revision;
             IsFlying = isFlying;
@@ -31,6 +33,7 @@ namespace EmpireAtWar.Battle.Navigation
             Acceleration = acceleration;
             Route = route;
             RouteDistance = routeDistance;
+            HasQueuedPlan = hasQueuedPlan;
         }
     }
 }

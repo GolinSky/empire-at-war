@@ -33,6 +33,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private const float ARRIVAL_RADIUS_FACTOR = 5f;
         // Seconds between new tries to reach a slot the last plan did not reach.
         private const float MOVE_RETRY_INTERVAL = 2f;
+        // A try that did not move the ship doubles the wait, up to this.
+        private const float MOVE_RETRY_MAX_INTERVAL = 16f;
         // Seconds an arrived ship waits with no enemy in its own reach before it closes to firing range of the enemy it
         // faces. Rear rows otherwise sat behind a stopped front row for the whole fight (battle 2026-12-01: 15 s+ at
         // 420 short of the slot, facing an enemy out of reach). Longer than the facing dwell: it turns first.
@@ -64,6 +66,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private int _member;
         private float _nextSearchTime;
         private float _nextMoveRetryTime;
+        // The wait before the next try, and where the ship stood at the last one.
+        private float _moveRetryInterval = MOVE_RETRY_INTERVAL;
+        private Vector3 _moveRetryStart;
+        // Refused a stop on a taken spot: it flies to a free spot ahead (its goal) or on along its leg.
+        private bool _isSeekingStopSpot;
         // A search ran since the ship stopped on its slot; until then the order is not finished.
         private bool _hasSearched;
         private bool _hasArrived;
@@ -151,6 +158,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _hasArrived = false;
             _isStoppedShort = false;
             _isClosing = false;
+            _isSeekingStopSpot = false;
             _closeInTarget = null;
             _isFacingWithGuns = false;
             _gunFacingTarget = null;
@@ -160,7 +168,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _member = _engagement.Join();
             _weapon.SetSpreadFire(true);
             _goal = _destination;
-            if (ShouldHold())
+            bool shouldHold = ShouldHold();
+            if (shouldHold && (!_movement.IsMoving || _movement.CanStopHere()))
             {
                 // Already in reach of an enemy: it fights from here, even when its slot is behind it (a new order
                 // turned whole groups around to fly back to their rows). It may stand past its slot.
@@ -168,6 +177,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 _hasArrived = true;
                 _isStoppedShort = !IsOnGoal();
                 Note("enter:hold", atStop: true);
+            }
+            // In reach, flying, and the spot is taken: on to the free spot ahead instead of stopping inside a hull.
+            else if (shouldHold && HeadForStopSpot("enter:spotTaken"))
+            {
             }
             // A ship on its goal stays put: a re-plan this short only loops around it.
             else if (_movement.GetRange(_goal) > _movement.NavigationRadius)
@@ -180,6 +193,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 if (_movement.IsMoving) _movement.Stop();
                 Note("enter:stay");
             }
+            _moveRetryInterval = MOVE_RETRY_INTERVAL;
+            _moveRetryStart = _movement.CurrentPosition;
             _nextMoveRetryTime = _clock.Elapsed + MOVE_RETRY_INTERVAL;
             _nextSearchTime = _clock.Elapsed + UnityEngine.Random.value * SEARCH_INTERVAL;
         }
@@ -194,6 +209,15 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 {
                     // Flying with the group until an enemy is in this ship's own firing range: it fights from there.
                     if (!isSearchDue || !ShouldStop()) return;
+                    // Never inside another hull or on a slot another ship flies to: it heads for the nearest free spot
+                    // ahead and stops there, or on the first free spot on the way (battle 2026-12-14 12:17: stops on a
+                    // taken spot started 3,833 s of standing overlap; the ships behind flew into them).
+                    if (!_movement.CanStopHere())
+                    {
+                        _nextSearchTime = _clock.Elapsed + SEARCH_INTERVAL;
+                        HeadForStopSpot("stop:spotTaken");
+                        return;
+                    }
                     _movement.Stop();
                     StopShort();
                     Note("stop:enemyInRange", atStop: true);
@@ -201,6 +225,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 else if (IsOnGoal())
                 {
                     _hasArrived = true;
+                    // On the free spot it took instead of its stop: it closes in to the slot once the enemies are gone.
+                    if (_isSeekingStopSpot) StopShort();
                     Note("arrived", atStop: true);
                 }
                 else if (ShouldStop())
@@ -211,8 +237,15 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 // An anchored ship cannot leave: it only turns toward its contacts below.
                 else if (!_movement.IsAnchored && _clock.Elapsed >= _nextMoveRetryTime)
                 {
-                    // Stopped short of the slot: try again instead of holding where the failed plan left it.
-                    _nextMoveRetryTime = _clock.Elapsed + MOVE_RETRY_INTERVAL;
+                    // Stopped short of the slot: try again instead of holding where the failed plan left it. A try
+                    // that did not move the ship doubles the wait: the slot is taken or walled off, and 69 ships asked
+                    // 3,033 times in one battle (2026-12-14 12:17).
+                    Vector3 position = _movement.CurrentPosition;
+                    _moveRetryInterval = PlanarGeometry.Distance(position, _moveRetryStart) < _movement.NavigationRadius
+                        ? Mathf.Min(_moveRetryInterval * 2f, MOVE_RETRY_MAX_INTERVAL)
+                        : MOVE_RETRY_INTERVAL;
+                    _moveRetryStart = position;
+                    _nextMoveRetryTime = _clock.Elapsed + _moveRetryInterval;
                     _movement.MoveToPosition(_goal);
                     Note("move:retry");
                     return;
@@ -222,6 +255,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             {
                 // The enemies in range are gone or out of it: close in toward the slot again, never past it.
                 _isStoppedShort = false;
+                _isSeekingStopSpot = false;
                 _goal = _destination;
                 if (!IsOnGoal())
                 {
@@ -293,6 +327,19 @@ namespace EmpireAtWar.Battle.Entities.Ships
                     _facingTarget.GetFacade<IEntityTransformFacade>().Transform.position - _movement.CurrentPosition);
         }
 
+        // The nearest free spot ahead becomes the goal, once per stop: asked again only after the ship stopped or took
+        // a new goal. None in reach: it flies on and stops on the first free spot of its leg, which ends on its slot.
+        private bool HeadForStopSpot(string what)
+        {
+            if (_isSeekingStopSpot) return false;
+            _isSeekingStopSpot = true;
+            if (!_movement.TryFindStopSpot(out Vector3 spot)) return false;
+            _goal = spot;
+            _movement.MoveToPosition(_goal, preserveCourse: true);
+            Note(what);
+            return true;
+        }
+
         // An arrived ship that has faced only enemies beyond its own reach for CLOSE_IN_DELAY_SECONDS closes in.
         // Transit and anchored ships never do: one flies on, the other cannot leave.
         private bool ShouldCloseIn(bool facingInReach, float deltaTime, bool isSearchDue)
@@ -349,6 +396,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _hasArrived = true;
             _isStoppedShort = true;
             _isClosing = false;
+            _isSeekingStopSpot = false;
         }
 
         private bool IsOnGoal() =>

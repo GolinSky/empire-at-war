@@ -22,7 +22,8 @@ namespace EmpireAtWar.Battle.Navigation
         public float WindowSeconds { get; }
         /// <summary>Tracking margin the hull is padded by when planning (tried first; without it only as a fallback).</summary>
         public float Margin { get; }
-        /// <summary>The ship's order stamp (0 = none): moving ships of the same order are skipped (R1).</summary>
+        /// <summary>The ship's order group while it flies a lane of the group's path (0 = any other route): moving
+        /// ships on lanes of the same group are skipped (T7).</summary>
         public int Order { get; }
 
         public ShipSpeedRequest(int owner, ShipHullBox hullNow, ShipRoute route, float startDistance, float startSpeed,

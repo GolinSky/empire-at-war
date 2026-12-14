@@ -14,8 +14,8 @@ namespace EmpireAtWar.Battle.Navigation
         float HullHalfWidth { get; }
 
         /// <summary>Same for every ship of one order (<c>UnitOrderGroups</c>), kept through the ship's own re-plans; 0 =
-        /// none. Ships of one order never route or plan around each other: their slots are assigned so their ways do
-        /// not cross (R1, T0).</summary>
+        /// none. A route goes round a ship of the same order only when it stands for good (T0); speed planning skips
+        /// mates only on lanes of one group path (T7).</summary>
         int OrderGroup { get; }
 
         /// <summary>T7: where the ship's group order sent the group (unset for single-ship orders); its ships fly the

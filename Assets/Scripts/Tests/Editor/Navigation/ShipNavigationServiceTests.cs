@@ -1623,6 +1623,13 @@ namespace EmpireAtWar.Tests.Movement
 
             public bool CanStopAt(IShipNavigationAgent agent, Vector3 position, float navigationRadius) => IsClear;
 
+            public bool TryFindStopSpot(IShipNavigationAgent agent, Vector3 forward, float navigationRadius,
+                out Vector3 spot)
+            {
+                spot = default;
+                return false;
+            }
+
             public bool IsReachable(Vector3 from, Vector3 to, float clearance, ShipHullSpan hullSpan,
                 Vector2Range mapRange) => true;
 

@@ -1522,6 +1522,75 @@ namespace EmpireAtWar.Tests.Movement
             state.Exit();
         }
 
+        // Battle 2026-12-14 12:17: ships stopped for an enemy in range wherever they were, also inside another hull;
+        // the ships behind flew into them. A ship on a taken spot heads for the free spot ahead and stops there.
+        [Test]
+        public void AttackMove_EnemyInRangeOnATakenSpot_HeadsForTheFreeSpotAheadAndStopsOnceFree()
+        {
+            _target.Transform.position = Vector3.right * 500f;
+            Radar radar = new Radar();
+            radar.Enemies.Add(_target);
+            Vector3 point = Vector3.forward * 1000f;
+            Vector3 spot = Vector3.forward * 40f;
+            AttackMoveState state = new AttackMoveState(_movement, _weapon, radar, new FakeShipThreats(), _clock);
+            state.SetData(point, new AttackMoveEngagement());
+            state.Enter();
+            Assert.That(_movement.IsMoving, Is.True, "No enemy in reach on entry: it flies to its slot.");
+            int moves = _movement.MoveCount;
+
+            // The enemy comes into range while another hull stands on the ship's spot.
+            _target.Transform.position = Vector3.right * 50f;
+            _movement.IsSpotFree = false;
+            _movement.StopSpot = spot;
+            _clock.Restore(_clock.Elapsed + 1f);
+            state.Tick(0.1f);
+
+            Assert.That(_movement.IsMoving, Is.True, "It does not stop inside the other hull.");
+            Assert.That(_movement.MoveCount, Is.EqualTo(moves + 1));
+            Assert.That(_movement.Destination, Is.EqualTo(spot));
+
+            _clock.Restore(_clock.Elapsed + 1f);
+            state.Tick(0.1f);
+            Assert.That(_movement.MoveCount, Is.EqualTo(moves + 1), "One free spot per stop: no second search.");
+
+            _movement.IsSpotFree = true;
+            _clock.Restore(_clock.Elapsed + 1f);
+            state.Tick(0.1f);
+
+            Assert.That(_movement.IsMoving, Is.False, "On a free spot with the enemy in range it stops.");
+            state.Exit();
+        }
+
+        [Test]
+        public void Attack_InReachOnATakenSpotWhileFlyingIn_HeadsForTheFreeSpotAndHoldsWhereItsLegEnds()
+        {
+            _target.Transform.position = Vector3.right * 150f;
+            Vector3 spot = Vector3.right * 10f;
+            AttackTargetState state = new AttackTargetState(null, _weapon, _movement, FreeFocusFireClaim.Instance);
+            state.SetData(_target);
+            state.Tick(0.1f);
+            Assert.That(_movement.IsMoving, Is.True, "Beyond reach: it flies its approach leg.");
+            int moves = _movement.MoveCount;
+
+            // In reach while another hull stands on the ship's spot.
+            _target.Transform.position = Vector3.right * 95f;
+            _movement.IsSpotFree = false;
+            _movement.StopSpot = spot;
+            state.Tick(0.1f);
+
+            Assert.That(_movement.HeldTarget, Is.Null, "It does not hold inside the other hull.");
+            Assert.That(_movement.MoveCount, Is.EqualTo(moves + 1));
+            Assert.That(_movement.Destination, Is.EqualTo(spot));
+
+            state.Tick(0.1f);
+            Assert.That(_movement.MoveCount, Is.EqualTo(moves + 1), "One search per leg.");
+
+            _movement.FinishLeg();
+            state.Tick(0.1f);
+
+            Assert.That(_movement.HeldTarget, Is.SameAs(_target), "It holds where its leg ended.");
+        }
+
         [Test]
         public void AttackMove_AfterAKillTurnsToTheNextEnemyWithoutMoving()
         {
@@ -2229,7 +2298,15 @@ namespace EmpireAtWar.Tests.Movement
             public void LookInDirection(Vector3 direction) => LookDirection = direction;
             public float GetRange(Vector3 position) => Vector3.Distance(CurrentPosition, position);
             public void Stop() { CancelCombatHold(); IsMoving = false; }
-            public bool CanStopHere() => true;
+            // False: another hull or slot is on the spot the ship flies over. StopSpot: the free spot ahead, if any.
+            public bool IsSpotFree { get; set; } = true;
+            public Vector3? StopSpot { get; set; }
+            public bool CanStopHere() => IsSpotFree;
+            public bool TryFindStopSpot(out Vector3 spot)
+            {
+                spot = StopSpot ?? default;
+                return StopSpot.HasValue;
+            }
             public void HoldPosition(IEntity target)
             {
                 if (ReferenceEquals(_heldTarget, target)) return;

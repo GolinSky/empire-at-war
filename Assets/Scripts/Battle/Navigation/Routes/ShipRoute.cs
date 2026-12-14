@@ -17,9 +17,15 @@ namespace EmpireAtWar.Battle.Navigation
         public float Length { get; }
         public Vector3 InitialTangent => _pieces[0].InitialTangent;
         public Vector3[] Samples => _samples ?? (_samples = BuildSamples());
+        /// <summary>T7: the route is the ship's lane of its group's center path. Lanes of one group never cross, so their
+        /// ships do not time around each other in speed planning; ships of one order on any other route do.</summary>
+        public bool IsGroupLane { get; internal set; }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         /// <summary>Telemetry only: the start-arc sides the builder weighed and why each was rejected, or null.</summary>
         public string StartCandidates { get; set; }
+        /// <summary>Telemetry only: what <see cref="ShipHullDetours"/> met on the direct route and why each way round
+        /// was dropped, or null when no ship was in the way.</summary>
+        public string ShipDetours { get; set; }
 #endif
 
         public ShipRoute(IReadOnlyList<ShipRoutePiece> pieces) : this(CopyPieces(pieces)) { }

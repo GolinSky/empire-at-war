@@ -31,10 +31,14 @@ namespace EmpireAtWar.Battle.Entities.Ships
         void Stop();
 
         /// <summary>
-        /// False while another hull stands on the ship's spot or another ship flies to a slot there. Stop telemetry
-        /// reads it (clear=0|1); it gates no stop: a ship refused a stop flew on through hulls (battle 2026-12-11).
+        /// False while another hull stands on the ship's spot or another ship flies to a slot there. A ship that flies
+        /// in to fight does not stop there: it heads for <see cref="TryFindStopSpot"/> (Attack-Move, Attack).
         /// </summary>
         bool CanStopHere();
+
+        /// <summary>The nearest spot ahead, within 45° of the bow, where <see cref="CanStopHere"/> would hold. False:
+        /// none in reach.</summary>
+        bool TryFindStopSpot(out Vector3 spot);
 
         // Combat holds allow budgeted spacing; explicit Stop never does.
         void HoldPosition(IEntity target);

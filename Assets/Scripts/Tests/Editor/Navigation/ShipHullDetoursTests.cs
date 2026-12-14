@@ -171,6 +171,22 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(detour.HasValue, Is.False);
         }
 
+        // Battle 2026-12-14 12:17: a ship stopped to fire less than a turn radius ahead of the ship behind it. A way
+        // round at the full turn radius does not fit there; the direct route stayed and the ship rammed it. A parked
+        // hull is now tried at 2/3 and 1/3 of the turn radius too, like a moving one.
+        [Test]
+        public void ParkedHullCloseAhead_IsPassedOnATighterArcInsteadOfRammed()
+        {
+            var parked = new ShipRouteBlocker(Hull(new Vector2(5f, 200f), Vector2.up), false);
+
+            ShipRoute route = Build(parked, out ShipRoute direct, out Vector3? detour);
+
+            Assert.That(route, Is.Not.SameAs(direct), "A detour was built.");
+            Assert.That(detour.HasValue, Is.True);
+            AssertClear(route, parked);
+            AssertReaches(route);
+        }
+
         // T5: going round a hull lying across the whole way costs more than 1.3 × the direct route: the direct route
         // stays, and speed planning times the ship round the hull.
         [Test]

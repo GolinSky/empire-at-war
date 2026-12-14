@@ -94,6 +94,8 @@ namespace EmpireAtWar.Tests.Movement
             ShipNavigationPlan rightPlan = Plan(service, right, new Vector3(500f, 0f, -20f), obstacle);
 
             Assert.That(leftPlan.IsStationary || rightPlan.IsStationary, Is.False);
+            Assert.That(leftPlan.Route.IsGroupLane && rightPlan.Route.IsGroupLane, Is.True,
+                "lanes are marked: only ships on lanes of one group skip each other in speed planning");
             float leftSide = SideAtObstacle(leftPlan.Route);
             float rightSide = SideAtObstacle(rightPlan.Route);
             Assert.That(Mathf.Sign(leftSide), Is.EqualTo(Mathf.Sign(rightSide)), "one side for the whole group");

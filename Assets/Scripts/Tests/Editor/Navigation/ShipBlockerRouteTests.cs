@@ -64,6 +64,31 @@ namespace EmpireAtWar.Tests.Movement
             }
         }
 
+        // Battle 2026-12-14 12:17: a ship that stopped to fire stood on the line of the mates behind it; routes skipped
+        // every ship of the same order, so they flew into it. A mate that stands for good is a hull to go round; one
+        // whose own plan still waits in the queue is about to leave and is not.
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        public void GroupMateOnTheLine_RouteGoesRoundItOnlyWhenItStandsForGood(bool mateIsAboutToLeave,
+            bool expectsDetour)
+        {
+            const int GROUP = 5;
+            var service = new ShipNavigationService(new NoContacts(), new TestHazards(),
+                new OfflineSession(TestPlayers.Human), _clock);
+            _services.Add(service);
+            var homeOne = new Capital(new Vector3(-586f, HEIGHT, 1508f), Heading(170f), 200f, 43f, 199f, GROUP, false,
+                mateIsAboutToLeave);
+            var mc80 = new Capital(new Vector3(-430f, HEIGHT, 805f), Heading(-12f), 200f, 49f, 218f, GROUP, false);
+            service.Register(homeOne, homeOne.NavigationPosition);
+            service.Register(mc80, mc80.NavigationPosition);
+
+            ShipNavigationPlan plan = service.Plan(mc80, mc80.Forward, new Vector3(-691f, HEIGHT, 2021f),
+                Array.Empty<ObstacleContact>(), 0.5f, mc80.NavigationRadius, MapRange(4000f));
+
+            Assert.That(plan.IsStationary, Is.False);
+            Assert.That(plan.Detour.HasValue, Is.EqualTo(expectsDetour));
+        }
+
         private static Vector3 Heading(float degrees) =>
             new Vector3(Mathf.Sin(degrees * Mathf.Deg2Rad), 0f, Mathf.Cos(degrees * Mathf.Deg2Rad));
 
@@ -86,6 +111,8 @@ namespace EmpireAtWar.Tests.Movement
         // A standing capital (MC80 / Home One class: speed 26, 7°/s), each order its own group.
         private sealed class Capital : IShipAvoidanceAgent
         {
+            private readonly bool _hasQueuedPlan;
+
             public Vector3 NavigationPosition { get; }
             public Vector3 Forward { get; }
             public float NavigationHeight => HEIGHT;
@@ -101,7 +128,7 @@ namespace EmpireAtWar.Tests.Movement
             public ShipGroupFormation OrderFormation => default;
 
             public Capital(Vector3 position, Vector3 forward, float halfLength, float halfWidth, float radius,
-                int group, bool ignoresMapObstacles)
+                int group, bool ignoresMapObstacles, bool hasQueuedPlan = false)
             {
                 IgnoresMapObstacles = ignoresMapObstacles;
                 NavigationPosition = position;
@@ -110,11 +137,12 @@ namespace EmpireAtWar.Tests.Movement
                 HullHalfWidth = halfWidth;
                 NavigationRadius = radius;
                 OrderGroup = group;
+                _hasQueuedPlan = hasQueuedPlan;
             }
 
             public bool TryGetAvoidanceState(out ShipAvoidanceState state)
             {
-                state = new ShipAvoidanceState(0, false, Forward, 0f, 26f, 2f, null, 0f);
+                state = new ShipAvoidanceState(0, false, Forward, 0f, 26f, 2f, null, 0f, _hasQueuedPlan);
                 return true;
             }
 

@@ -72,6 +72,40 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(Check(watch, GROUP), Is.False);
         }
 
+        // A way round does not help against a hull on the destination: the rebuild picks the destination again.
+        [Test]
+        public void HullParksOnTheDestinationLater_RebuildOnce()
+        {
+            var onDestination = new ShipHullBox(new Vector2(0f, 1000f), Vector2.up, 60f, 30f);
+            var watch = new ShipRerouteWatch();
+            Tick(watch);
+            Assert.That(Check(watch, 0), Is.False, "The route was built with nothing on its end.");
+
+            Tick(watch, () => watch.AddParked(OTHER, 0, onDestination));
+
+            Assert.That(Check(watch, 0), Is.True);
+            Tick(watch, () => watch.AddParked(OTHER, 0, onDestination));
+            Assert.That(Check(watch, 0), Is.False, "Once per route.");
+        }
+
+        // Slots beside each other are picked that way by the planner: another ship flying to a slot that touches the
+        // own one is no reason to pick again.
+        [Test]
+        public void SlotBesideTheDestination_NoRebuild()
+        {
+            var watch = new ShipRerouteWatch();
+            Tick(watch);
+            Assert.That(Check(watch, 0), Is.False);
+            var toSlot = new ShipRoute(new[]
+            {
+                ShipRoutePiece.Line(new Vector3(800f, 0f, 1000f), new Vector3(40f, 0f, 1000f))
+            });
+
+            Tick(watch, () => watch.AddSlot(OTHER, 0, toSlot, 60f, 30f));
+
+            Assert.That(Check(watch, 0), Is.False);
+        }
+
         private static void Tick(ShipRerouteWatch watch, System.Action add = null)
         {
             watch.Begin();
