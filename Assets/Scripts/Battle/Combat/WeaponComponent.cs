@@ -433,7 +433,7 @@ namespace EmpireAtWar.Battle.Combat
 
         public bool MainBatteryReaches(IEntity target, float contactDistance, float reachFactor, bool isHolding) =>
             _reach.MainBatteryReaches(target, contactDistance, reachFactor, isHolding, _viewTransform, hardPoints,
-                _modifiers, _targets);
+                Model, _modifiers, _targets);
 
         public bool TryGetHardPointApproach(TargetGroup target, out Vector3 offset) =>
             _reach.TryGetHardPointApproach(target, hardPoints, out offset);

@@ -19,6 +19,9 @@ namespace EmpireAtWar.Battle.Combat
         // A hull too large for its range stops near hull contact, give or take navigation slack.
         private const float CONTACT_ENGAGE_FACTOR = 1.15f;
         private const float HARD_POINT_APPROACH_RANGE_FACTOR = 0.95f;
+        // Without a main battery: the share of reachable gun weight that must reach bow-on is 1 / divisor.
+        private const int SECONDARY_REACH_DIVISOR = 2;
+        private const int HELD_SECONDARY_REACH_DIVISOR = 3;
         // Facing weights are DPS in tenths, so the solver keeps integer scores.
         private const float FACING_WEIGHT_SCALE = 10f;
 
@@ -42,7 +45,14 @@ namespace EmpireAtWar.Battle.Combat
         internal bool HasEnoughRange(WeaponModel model, CombatModifiers modifiers, float distance,
             float contactDistance, ShipClass targetClass)
         {
-            return distance <= Mathf.Max(GetEngagementRange(model, modifiers, targetClass) * ENGAGE_RANGE_FACTOR,
+            return distance <= GetEnoughRangeDistance(model, modifiers, contactDistance, targetClass);
+        }
+
+        // The distance a ship stops at for a target: a bit inside its engagement range, or near hull contact.
+        private float GetEnoughRangeDistance(WeaponModel model, CombatModifiers modifiers, float contactDistance,
+            ShipClass targetClass)
+        {
+            return Mathf.Max(GetEngagementRange(model, modifiers, targetClass) * ENGAGE_RANGE_FACTOR,
                 contactDistance * CONTACT_ENGAGE_FACTOR);
         }
 
@@ -54,7 +64,8 @@ namespace EmpireAtWar.Battle.Combat
         }
 
         internal bool MainBatteryReaches(IEntity target, float contactDistance, float reachFactor, bool isHolding,
-            Transform view, List<WeaponHardPoint> hardPoints, CombatModifiers modifiers, WeaponTargets targets)
+            Transform view, List<WeaponHardPoint> hardPoints, WeaponModel model, CombatModifiers modifiers,
+            WeaponTargets targets)
         {
             Vector3 pivot = view.position;
             Vector3 bearing = PlanarGeometry.Flatten(target.GetFacade<IEntityTransformFacade>().Transform.position - pivot);
@@ -121,10 +132,87 @@ namespace EmpireAtWar.Battle.Combat
             }
 
             if (anyBearing) return reachingWeight * 2 >= bearingWeight;
+            if (!hasMainBattery)
+            {
+                float stopDistance = GetEnoughRangeDistance(model, modifiers, contactDistance, targetClass);
+                Vector3 toStop = bearing / bearingDistance * Mathf.Max(0f, bearingDistance - stopDistance);
+                return SecondariesReach(pivot, bowOnTarget, toStop, reachFactor, isHolding, targetClass, hardPoints,
+                    modifiers, targets);
+            }
             // No main gains from closing bow-on. Mains that bear but stay short even hull to hull cannot hold the ship
             // back (battle 2026-12-05: a Mandator at hull contact with a station retried 20° side-steps, turning in
             // place each time). Mains that never bear bow-on fall back to any main reaching the target.
-            return !hasMainBattery || !anyUnbearing || anyReach;
+            return !anyUnbearing || anyReach;
+        }
+
+        // A loadout with no live main battery (battle 2026-12-14: Mediator and Nebula stopped at the edge of reach
+        // with under half their guns in range and turned broadside to pull the aft mounts in). Of the gun weight that
+        // would reach from the ship's stop point, half must reach with the bow turned at the target; a ship already
+        // holding keeps holding on a third, so one gun at the range line does not restart the approach. Only range
+        // counts: closing in cannot change an arc. Guns short even from the stop point are left out, so the ship is
+        // never asked closer than HasEnoughRange. Reads _facingTargetPositions as MainBatteryReaches collected them.
+        private bool SecondariesReach(Vector3 pivot, Quaternion bowOnTarget, Vector3 toStop, float reachFactor,
+            bool isHolding, ShipClass targetClass, List<WeaponHardPoint> hardPoints, CombatModifiers modifiers,
+            WeaponTargets targets)
+        {
+            int divisor = isHolding ? HELD_SECONDARY_REACH_DIVISOR : SECONDARY_REACH_DIVISOR;
+            bool isStrikecraftTarget = targetClass.IsStrikecraft();
+            int totalWeight = 0;
+            for (int i = 0; i < hardPoints.Count; i++)
+            {
+                WeaponHardPoint mount = hardPoints[i];
+                if (mount.CanContributeToFacing(targetClass, modifiers) &&
+                    !(isStrikecraftTarget && targets.IgnoresStrikecraft(mount)))
+                {
+                    totalWeight += _facingWeights[i];
+                }
+            }
+
+            int reachableWeight = 0;
+            int reachingWeight = 0;
+            for (int i = 0; i < hardPoints.Count; i++)
+            {
+                WeaponHardPoint mount = hardPoints[i];
+                if (!mount.CanContributeToFacing(targetClass, modifiers) ||
+                    isStrikecraftTarget && targets.IgnoresStrikecraft(mount))
+                {
+                    continue;
+                }
+
+                Vector3 origin = pivot + bowOnTarget * (mount.transform.position - pivot);
+                float range = mount.MaxAttackDistance * reachFactor;
+                float rangeSquared = range * range;
+                bool reaches = false;
+                bool reachesFromStop = false;
+                for (int j = 0; j < _facingTargetPositions.Count; j++)
+                {
+                    Vector3 point = _facingTargetPositions[j];
+                    if (PlanarGeometry.DistanceSquared(origin, point) <= rangeSquared)
+                    {
+                        reaches = true;
+                        break;
+                    }
+                    reachesFromStop |= PlanarGeometry.DistanceSquared(origin, point - toStop) <= rangeSquared;
+                }
+
+                if (!reaches && !reachesFromStop)
+                {
+                    continue;
+                }
+                reachableWeight += _facingWeights[i];
+                if (!reaches)
+                {
+                    continue;
+                }
+                reachingWeight += _facingWeights[i];
+                // Enough weight reaches whatever the remaining mounts add: a holding ship stops scanning here.
+                if (reachingWeight * divisor >= totalWeight)
+                {
+                    return true;
+                }
+            }
+
+            return reachingWeight * divisor >= reachableWeight;
         }
 
         internal bool TryGetHardPointApproach(TargetGroup target, List<WeaponHardPoint> hardPoints, out Vector3 offset)

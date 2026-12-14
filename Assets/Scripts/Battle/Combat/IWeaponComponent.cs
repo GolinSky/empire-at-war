@@ -33,8 +33,10 @@ namespace EmpireAtWar.Battle.Combat
         /// False while a live main battery that bears on the target with the bow turned at it is still short of every
         /// live target hardpoint. Mains that cannot bear bow-on, or would stay short even at
         /// <paramref name="contactDistance"/> (hull to hull), are ignored; if none bears, any main in reach suffices.
-        /// True for a loadout without main batteries that can fire on it. Ranges scale by <paramref name="reachFactor"/>.
+        /// Ranges scale by <paramref name="reachFactor"/>.
         /// With <paramref name="isHolding"/>, the bearing mains in reach need only half of the bearing main weight.
+        /// A loadout without main batteries that can fire on it: of the gun weight that would reach from the ship's
+        /// stop point, half must reach bow-on (a third with <paramref name="isHolding"/>).
         /// </summary>
         bool MainBatteryReaches(IEntity target, float contactDistance, float reachFactor, bool isHolding);
 

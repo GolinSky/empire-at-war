@@ -305,9 +305,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 return;
             }
             bool facingInReach = ShipEngagement.CanEngage(_facingTarget, _movement, _weapon, isHolding: true);
-            _isFacingWithGuns = _isFacingWithGuns && _gunFacingTarget == _facingTarget
-                ? facingInReach
-                : ShipEngagement.CanEngage(_facingTarget, _movement, _weapon);
+            // In reach but with too few guns reaching bow-on, the gun facing would swing the hull broadside to pull
+            // the aft mounts in (battle 2026-12-14, Mediator and Nebula): such a target is faced bow-on.
+            _isFacingWithGuns = ShipEngagement.CanHoldOn(_facingTarget, _movement, _weapon,
+                isHolding: _isFacingWithGuns && _gunFacingTarget == _facingTarget);
             _gunFacingTarget = _facingTarget;
             if (ShouldCloseIn(facingInReach, deltaTime, isSearchDue))
             {

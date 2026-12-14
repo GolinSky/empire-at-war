@@ -1357,6 +1357,29 @@ namespace EmpireAtWar.Tests.Movement
             state.Exit();
         }
 
+        // Battle 2026-12-14: Mediator and Nebula held at the edge of reach and swung broadside to pull aft guns in.
+        [Test]
+        public void AttackMove_EnemyInReachWithTooFewGunsReachingBowOnIsFacedBowOn()
+        {
+            _target.Transform.position = Vector3.right * 50f;
+            Assert.That(ShipEngagement.CanEngage(_target, _movement, _weapon), Is.True, "Setup: in plain reach.");
+            _weapon.AllMainsReach = false;
+            Radar radar = new Radar();
+            radar.Enemies.Add(_target);
+            AttackMoveState state = new AttackMoveState(_movement, _weapon, radar, new FakeShipThreats(), _clock);
+            state.SetData(Vector3.zero, new AttackMoveEngagement());
+            state.Enter();
+            typeof(AttackMoveState).GetField("_nextSearchTime", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(state, float.NegativeInfinity);
+            state.Tick(0.1f);
+            state.Tick(ShipEngagement.FACING_DWELL_SECONDS);
+
+            Assert.That(_movement.LookTarget, Is.Null, "The gun facing would turn the hull broadside.");
+            Assert.That(_movement.LookDirection.HasValue, Is.True);
+            Assert.That(Vector3.Angle(_movement.LookDirection.Value, Vector3.right), Is.LessThan(1f), "Bow-on.");
+            state.Exit();
+        }
+
         [Test]
         public void AttackMove_CloseInThePlannerRefusesIsNotResentWhileTheShipHasNotMoved()
         {

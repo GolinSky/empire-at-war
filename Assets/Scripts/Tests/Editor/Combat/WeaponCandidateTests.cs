@@ -395,12 +395,70 @@ namespace EmpireAtWar.Tests.Weapon
                 "Closing in cannot bring these mains into range, so they must not keep the ship approaching.");
         }
 
+        // Battle 2026-12-14: Mediator and Nebula (no main battery) stopped at the edge of reach with under half their
+        // guns in range and turned broadside to pull the aft mounts in.
+        [Test]
+        public void MainBatteryReaches_WithoutMains_ClosesUntilHalfTheGunWeightReachesBowOn()
+        {
+            List<WeaponHardPoint> mounts = ConfigureMounts(3);
+            foreach (WeaponHardPoint mount in mounts)
+            {
+                mount.transform.SetParent(_weapon.transform);
+            }
+            mounts[0].transform.localPosition = Vector3.forward * 20f;
+            mounts[1].transform.localPosition = Vector3.back * 18f;
+            mounts[2].transform.localPosition = Vector3.back * 18f;
+            // Turned abeam every mount is in range; bow-on the two aft mounts sit 18 units further away.
+            _weapon.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+            TargetGroup group = Group(1);
+            group.Units[0].Transform.position = Vector3.forward * 95f;
+            FieldInfo weights = typeof(WeaponReach).GetField("_facingWeights", PRIVATE_INSTANCE);
+
+            Assert.That(_weapon.MainBatteryReaches(group.TargetEntity, 0f, 1f, false), Is.False,
+                "A third of the gun weight reaches bow-on: keep closing.");
+            Assert.That(_weapon.MainBatteryReaches(group.TargetEntity, 0f, 1f, true), Is.True,
+                "A third of the gun weight keeps a holding ship holding.");
+
+            weights.SetValue(_weapon.Reach, new[] { 2, 1, 1 });
+            Assert.That(_weapon.MainBatteryReaches(group.TargetEntity, 0f, 1f, false), Is.True,
+                "Half of the gun weight reaches bow-on.");
+
+            weights.SetValue(_weapon.Reach, new[] { 1, 1, 1 });
+            group.Units[0].Transform.position = Vector3.forward * 81f;
+            Assert.That(_weapon.MainBatteryReaches(group.TargetEntity, 0f, 1f, false), Is.True,
+                "Close enough for the aft mounts bow-on.");
+        }
+
+        [Test]
+        public void MainBatteryReaches_WithoutMains_GunsShortFromTheStopPointDoNotKeepTheShipClosing()
+        {
+            List<WeaponHardPoint> mounts = ConfigureMounts(3);
+            foreach (WeaponHardPoint mount in mounts)
+            {
+                mount.transform.SetParent(_weapon.transform);
+            }
+            mounts[0].transform.localPosition = Vector3.forward * 20f;
+            // So far aft that they stay short even from the stop point (0.8 of the engagement range).
+            mounts[1].transform.localPosition = Vector3.back * 60f;
+            mounts[2].transform.localPosition = Vector3.back * 60f;
+            TargetGroup group = Group(1);
+            group.Units[0].Transform.position = Vector3.forward * 95f;
+
+            Assert.That(_weapon.MainBatteryReaches(group.TargetEntity, 0f, 1f, false), Is.True,
+                "Only the forward mount can reach from the stop point, and it does.");
+        }
+
         private List<WeaponHardPoint> ConfigureMounts(int count, TargetPreference preference = TargetPreference.Any)
         {
             CombatModifiers modifiers = new CombatModifiers();
             typeof(WeaponComponent).GetField("_modifiers", PRIVATE_INSTANCE).SetValue(_weapon, modifiers);
             WeaponModel model = new WeaponModel(new Dictionary<(DamageType, ShipClass), float>());
-            model.SetRanges(100f, new Dictionary<ShipClass, float>());
+            Dictionary<ShipClass, float> engagementRanges = new Dictionary<ShipClass, float>();
+            foreach (ShipClass shipClass in (ShipClass[])Enum.GetValues(typeof(ShipClass)))
+            {
+                engagementRanges.Add(shipClass, 100f);
+            }
+            model.SetRanges(100f, engagementRanges);
             typeof(WeaponComponent).BaseType.GetMethod("SetModel", PRIVATE_INSTANCE)
                 .Invoke(_weapon, new object[] { model });
             _circle = new DebugRangeCircle(new RangeDebugModel(), new SelectionModel(), null, "TestRange", Color.red, 0);
