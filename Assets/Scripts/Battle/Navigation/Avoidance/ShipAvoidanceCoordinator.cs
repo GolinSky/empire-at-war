@@ -74,7 +74,12 @@ namespace EmpireAtWar.Battle.Navigation
         /// <summary>Running count of plans kept on a tick the ship was not due (O3).</summary>
         public int Kept { get; private set; }
 
-        public void Register(int id, IShipNavigationAgent agent) => _entries.Add(id, new Entry(id, agent));
+        public void Register(int id, IShipNavigationAgent agent)
+        {
+            var entry = new Entry(id, agent);
+            _entries.Add(id, entry);
+            RecordShip(entry);
+        }
 
         /// <summary>
         /// T4: ship <paramref name="id"/>'s plan from the last planning tick when it still flies
@@ -103,6 +108,8 @@ namespace EmpireAtWar.Battle.Navigation
                 _nextPlan = now + SNAPSHOT_INTERVAL;
                 _planTime = now;
                 using (_planMarker.Auto()) Replan();
+                // Telemetry only, outside the plan marker and the planMs window.
+                Record();
             }
             if (DebugView != null) DrawDebug();
         }
@@ -160,8 +167,7 @@ namespace EmpireAtWar.Battle.Navigation
             foreach (Entry entry in _order) Classify(entry);
             Flush();
             Holds += _holds;
-            Record(_order.Count, _entries.Count - _order.Count, _traffic, _holds,
-                (Stopwatch.GetTimestamp() - start) * 1000f / Stopwatch.Frequency);
+            MeasurePlan(start);
         }
 
         // O4: what the ship does this tick. A search joins the band unless a member's reservation can reach what it
@@ -358,7 +364,7 @@ namespace EmpireAtWar.Battle.Navigation
                 profile = Free(state, entry.Window);
                 entry.DebugState = ShipAvoidanceDebugState.Blocked;
                 _holds++;
-                RecordHold(entry);
+                RecordHold(entry, repeatsFailure);
                 // One rebuild per destination and set of ships around, not per route: every rebuild is a new route,
                 // so "once per route" asked again every 0.5 s (battle 2026-12-14 12:17: 17 % of all route plans).
                 Vector3 end = RouteEnd(state.Route);
@@ -507,39 +513,124 @@ namespace EmpireAtWar.Battle.Navigation
         }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        private const string HEADER = "time,planning,notPlanning,aroundTraffic,holding,planMs";
+        private const string HEADER = "time,planning,notPlanning,aroundTraffic,holding,planMs,orderTime,contacts";
         private static readonly TelemetryLog _log = new TelemetryLog("_avoidance.csv", HEADER);
-        private const string HOLD_HEADER = "time,shipId,x,z,routeDistance,speed,reason";
+        private const string HOLD_HEADER = "time,shipId,x,z,routeDistance,speed,reason,orderTime,entityId,repeat,rank";
         private static readonly TelemetryLog _holdLog = new TelemetryLog("_avoidance_holds.csv", HOLD_HEADER);
+        // orderTime columns carry Time.time, the order log's first column (_ai_orders.csv), so the logs join exactly.
+        private const string SHIP_HEADER = "time,orderTime,shipId,entityId,halfLength,halfWidth";
+        private static readonly TelemetryLog _shipLog = new TelemetryLog("_avoidance_ships.csv", SHIP_HEADER);
+        private const string CONTACT_HEADER = "time,orderTime,shipA,shipB,entityA,entityB," +
+            "xA,zA,headingA,speedA,stateA,groupA,laneA,xB,zB,headingB,speedB,stateB,groupB,laneB";
+        private static readonly TelemetryLog _contactLog = new TelemetryLog("_avoidance_contacts.csv", CONTACT_HEADER);
+        // Entity id written for a navigation agent that is not an avoidance agent.
+        private const long NO_ENTITY_ID = -1L;
+        // Placed ships this tick, reused by the contact scan.
+        private readonly List<Entry> _placed = new List<Entry>();
+        // The last planning tick's measured planning time (Replan only, without telemetry).
+        private float _planMs;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Install()
         {
             _log.Install();
             _holdLog.Install();
+            _shipLog.Install();
+            _contactLog.Install();
         }
 #endif
 
         // Telemetry only: one row per search without a safe timing (the ship flies on), with why it failed.
         [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
-        private void RecordHold(Entry entry)
+        private void RecordHold(Entry entry, bool repeatsFailure)
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            _holdLog.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0:F2},{1},{2:F0},{3:F0},{4:F0},{5:F1},{6}",
+            _holdLog.AppendLine(string.Format(CultureInfo.InvariantCulture,
+                "{0:F2},{1},{2:F0},{3:F0},{4:F0},{5:F1},{6},{7:F2},{8},{9},{10}",
                 _planTime, entry.Id, entry.Box.Center.x, entry.Box.Center.y, entry.State.RouteDistance,
-                entry.State.Speed, entry.FailureNote));
+                entry.State.Speed, entry.FailureNote, Time.time, EntityIdOf(entry), repeatsFailure ? 1 : 0,
+                _order.IndexOf(entry)));
 #endif
         }
 
         // Telemetry only: one row per planning tick.
         [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
-        private void Record(int planning, int notPlanning, int traffic, int holding, float milliseconds)
+        private void Record()
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            _log.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0:F2},{1},{2},{3},{4},{5:F2}", _planTime,
-                planning, notPlanning, traffic, holding, milliseconds));
+            int contacts = RecordContacts();
+            _log.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0:F2},{1},{2},{3},{4},{5:F2},{6:F2},{7}",
+                _planTime, _order.Count, _entries.Count - _order.Count, _traffic, _holds, _planMs, Time.time,
+                contacts));
 #endif
         }
+
+        // Telemetry only: the planning time of the tick just planned (Replan's own work, without telemetry).
+        [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+        private void MeasurePlan(long start)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            _planMs = (Stopwatch.GetTimestamp() - start) * 1000f / Stopwatch.Frequency;
+#endif
+        }
+
+        // Telemetry only: one row when an avoidance ship registers, with its hull and the entity id the order log writes.
+        [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+        private void RecordShip(Entry entry)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (entry.Avoidance == null) return;
+            _shipLog.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0:F2},{1:F2},{2},{3},{4:F2},{5:F2}",
+                _planTime, Time.time, entry.Id, entry.Avoidance.EntityId, entry.Avoidance.HullHalfLength,
+                entry.Avoidance.HullHalfWidth));
+#endif
+        }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // Telemetry only: one row per pair of placed ships whose hulls overlap now (spans and boxes read this tick).
+        private int RecordContacts()
+        {
+            _placed.Clear();
+            foreach (Entry entry in _entries.Values)
+                if (entry.IsPlaced) _placed.Add(entry);
+            int contacts = 0;
+            float orderTime = Time.time;
+            for (int i = 0; i < _placed.Count; i++)
+            {
+                Entry first = _placed[i];
+                float firstRadius = first.Box.BoundingRadius;
+                for (int j = i + 1; j < _placed.Count; j++)
+                {
+                    Entry second = _placed[j];
+                    float reach = firstRadius + second.Box.BoundingRadius;
+                    if ((second.Box.Center - first.Box.Center).sqrMagnitude > reach * reach) continue;
+                    if (!first.Span.Overlaps(second.Span) || !ShipHullBox.Overlaps(first.Box, second.Box)) continue;
+                    Entry a = first.Id < second.Id ? first : second;
+                    Entry b = a == first ? second : first;
+                    _contactLog.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0:F2},{1:F2},{2},{3},{4},{5},{6},{7}",
+                        _planTime, orderTime, a.Id, b.Id, EntityIdOf(a), EntityIdOf(b), ContactFields(a),
+                        ContactFields(b)));
+                    contacts++;
+                }
+            }
+            _placed.Clear();
+            return contacts;
+        }
+
+        // x, z, heading (degrees, 0 = +Z, 90 = +X, as the order log), speed, state, group, lane.
+        private static string ContactFields(Entry entry)
+        {
+            float heading = Mathf.Atan2(entry.Box.Forward.x, entry.Box.Forward.y) * Mathf.Rad2Deg;
+            float speed = entry.Avoidance != null ? entry.State.Speed : 0f;
+            int group = entry.Avoidance != null ? entry.Avoidance.OrderGroup : 0;
+            return string.Format(CultureInfo.InvariantCulture, "{0:F1},{1:F1},{2:F0},{3:F1},{4},{5},{6}",
+                entry.Box.Center.x, entry.Box.Center.y, heading, speed, entry.DebugState, group,
+                entry.PlanGroup != 0 ? 1 : 0);
+        }
+
+        private static long EntityIdOf(Entry entry) =>
+            entry.Avoidance != null ? entry.Avoidance.EntityId : NO_ENTITY_ID;
+#endif
 
         // O4: what a ship does this tick: search (Burst band), keep its plan (O3), fly free (O2), hold again (O1), or a
         // managed search (non-finite input).

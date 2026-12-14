@@ -125,6 +125,7 @@ namespace EmpireAtWar.Tests.Movement
             public float HullHalfLength { get; }
             public float HullHalfWidth { get; }
             public int OrderGroup { get; }
+            public long EntityId => 0L;
             public ShipGroupFormation OrderFormation => default;
 
             public Capital(Vector3 position, Vector3 forward, float halfLength, float halfWidth, float radius,

@@ -450,6 +450,7 @@ namespace EmpireAtWar.Tests.Movement
             public float NavigationRadius => Mathf.Max(Data.NavigationRadius, ShipMoveComponent.MINIMUM_NAVIGATION_RADIUS);
             // Each scenario ship has its own order: they plan around each other.
             public int OrderGroup => 0;
+            public long EntityId => 0L;
             public ShipGroupFormation OrderFormation => default;
             public float HullHalfLength => Data.HullHalfLength;
             public float HullHalfWidth => Data.HullHalfWidth;

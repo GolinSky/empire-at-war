@@ -4,8 +4,13 @@ Usage: python ship_hull_overlap.py <Loading_*_ai_orders.csv>... [--json]
 
 Hulls are boxes `HullHalfLength` x `HullHalfWidth` (ShipData) at the logged heading, on the ship's own height span.
 Positions every 1 s, interpolated between a ship's rows (gap <= 6.5 s). Episode = one pair overlapping with gaps <= 2 s.
-Beside each log, `<stem>_avoidance_holds.csv` (the planner's "no safe timing" rows) is read when present: its clock is
-matched to the order log by position, its ship ids by position at that time.
+Beside each log, `<stem>_avoidance_holds.csv` (the planner's "no safe timing" rows) is read when present. Its clock
+and ship ids come from `<stem>_avoidance_ships.csv` and the holds' `orderTime,entityId` columns when the log has them
+(planner.idSource "ships" or "holds"); older logs match the clock to the order log by position, and ship ids by
+position at that time (idSource "position").
+
+`<stem>_avoidance_contacts.csv` (exact hull contacts, one row per planning tick and pair) adds the `contacts` block;
+the key is absent for logs without that file. Its ship-seconds come from `<stem>_avoidance.csv` (one row per tick).
 
 Cause of an episode, first match wins (state at its first second):
   sameDestination   the two destinations are closer than the hulls are wide, or one lies inside the standing hull
@@ -39,6 +44,11 @@ NAMED_BEFORE = 25.0
 SAME_ORDER_SECONDS = 0.02
 HIT_WINDOW = 40
 REBUILD_WINDOW = 0.6
+PLAN_TICK = 0.2
+SHORT_EPISODE = 5.0
+SAME_WAY = 45.0
+HEAD_ON = 135.0
+STANDING = "Standing"
 CAUSES = ("sameDestination", "standingMate", "standingHull", "movingHull", "flyingMates", "other")
 
 
@@ -224,6 +234,151 @@ def named_by_planner(holds, grid, offset, spawned):
     return named, known
 
 
+def exact_names(hold_rows, ship_rows):
+    """(named, ships resolved, clock offset, id source) from the planner's own ids and order-log clock, as
+    named_by_planner; None when the log has neither the ships file nor the holds' entityId column."""
+    entity_of = {int(row["shipId"]): str(int(row["entityId"])) for row in ship_rows}
+    offsets = [float(row["orderTime"]) - float(row["time"]) for row in ship_rows]
+    for row in hold_rows:
+        if row.get("entityId"):
+            entity_of.setdefault(int(row["shipId"]), str(int(row["entityId"])))
+            offsets.append(float(row["orderTime"]) - float(row["time"]))
+    if not entity_of:
+        return None
+    offset = round(statistics.median(offsets), 2)
+    named = collections.defaultdict(list)
+    for row, (time, ship, _, _, blockers) in zip(hold_rows, read_holds(hold_rows)):
+        if ship not in entity_of:
+            continue
+        order_time = float(row["orderTime"]) if row.get("orderTime") else time + offset
+        named[entity_of[ship]].append((order_time, {entity_of[blocker]: letter for blocker, letter in blockers.items()
+                                                    if blocker in entity_of}))
+    for entries in named.values():
+        entries.sort(key=lambda entry: entry[0])
+    return named, len(entity_of), offset, "ships" if ship_rows else "holds"
+
+
+def read_contacts(rows):
+    """[(planner time, (ship id, ship id), contact)] from _avoidance_contacts.csv rows."""
+    contacts = []
+    for row in rows:
+        turn = (float(row["headingA"]) - float(row["headingB"]) + 180.0) % 360.0 - 180.0
+        contacts.append((float(row["time"]), (int(row["shipA"]), int(row["shipB"])), {
+            "flying": (row["stateA"] != STANDING, row["stateB"] != STANDING),
+            "mates": row["groupA"] == row["groupB"] and row["groupA"] != "0",
+            "lanes": row["laneA"] == "1" and row["laneB"] == "1", "turn": abs(turn)}))
+    return contacts
+
+
+def tick_seconds(times):
+    """Planning tick length: median spacing of the distinct times; PLAN_TICK when fewer than two."""
+    distinct = sorted(set(times))
+    if len(distinct) < 2:
+        return PLAN_TICK
+    return round(statistics.median(b - a for a, b in zip(distinct, distinct[1:])), 3)
+
+
+def contact_episodes(contacts):
+    """[((ship id, ship id), [(time, contact)])]: runs of one pair with gaps <= EPISODE_GAP seconds."""
+    pairs = collections.defaultdict(list)
+    for time, pair, contact in contacts:
+        pairs[pair].append((time, contact))
+    return episodes(pairs)
+
+
+def _split(contacts, tick, classify, names):
+    counts = collections.Counter(classify(contact) for _, _, contact in contacts)
+    counts.pop(None, None)
+    total = sum(counts.values())
+    return {name: {"pairSeconds": round(counts[name] * tick, 1), "share": _share(counts[name], total)}
+            for name in names}
+
+
+def state_split(contacts, tick):
+    """Pair-seconds by movement state: Standing against any flying state."""
+    return _split(contacts, tick, lambda contact: ("bothStanding", "oneFlying", "bothFlying")[sum(contact["flying"])],
+                  ("bothFlying", "oneFlying", "bothStanding"))
+
+
+def relation_split(contacts, tick):
+    """Pair-seconds of group mates on their lanes, group mates off them, and other pairs."""
+    return _split(contacts, tick, lambda contact: "other" if not contact["mates"] else
+                  "matesOnLanes" if contact["lanes"] else "matesOffLanes", ("matesOnLanes", "matesOffLanes", "other"))
+
+
+def heading_split(contacts, tick):
+    """Both-flying pair-seconds by heading difference: sameWay <= SAME_WAY, headOn >= HEAD_ON, else crossing."""
+    def classify(contact):
+        if not all(contact["flying"]):
+            return None
+        return "sameWay" if contact["turn"] <= SAME_WAY else "headOn" if contact["turn"] >= HEAD_ON else "crossing"
+    return _split(contacts, tick, classify, ("sameWay", "crossing", "headOn"))
+
+
+def short_episodes(runs, tick):
+    """Share of episodes and of their pair-seconds in episodes <= SHORT_EPISODE seconds."""
+    short = [len(run) for _, run in runs if len(run) * tick <= SHORT_EPISODE]
+    return {"episodeShare": _share(len(short), len(runs)),
+            "pairSecondsShare": _share(sum(short), sum(len(run) for _, run in runs))}
+
+
+def warnings(runs, holds, tick):
+    """Per episode, the earliest hold row of either ship naming the other within NAMED_BEFORE s before its start."""
+    named = collections.defaultdict(list)
+    for time, ship, _, _, blockers in holds:
+        for blocker in blockers:
+            named[(min(ship, blocker), max(ship, blocker))].append(time)
+    seconds = []
+    counts = collections.Counter()
+    for pair, run in runs:
+        start, end = run[0][0], run[-1][0] + tick
+        before = [time for time in named.get(pair, ()) if start - NAMED_BEFORE <= time <= start]
+        if before:
+            seconds.append(start - min(before))
+            counts["namedBefore"] += 1
+        elif any(start < time <= end for time in named.get(pair, ())):
+            counts["namedOnlyAfter"] += 1
+        else:
+            counts["neverNamed"] += 1
+    return {"warningSeconds": _durations(seconds), "namedBefore": counts["namedBefore"],
+            "namedOnlyAfter": counts["namedOnlyAfter"], "neverNamed": counts["neverNamed"]}
+
+
+def _durations(values):
+    values = sorted(values)
+    if not values:
+        return {"median": None, "p90": None, "max": None}
+    return {"median": round(statistics.median(values), 2), "p90": round(values[int(len(values) * 0.9)], 2),
+            "max": round(values[-1], 2)}
+
+
+def contacts_block(contact_rows, tick_rows, hold_rows, legacy):
+    """The exact contact metric beside the interpolated one (legacy: analyse's result so far)."""
+    contacts = read_contacts(contact_rows)
+    tick = tick_seconds([float(row["time"]) for row in tick_rows] or [time for time, _, _ in contacts])
+    runs = contact_episodes(contacts)
+    pair_seconds = round(len(contacts) * tick, 1)
+    if tick_rows:
+        ship_total, source = round(sum(int(row["planning"]) + int(row["notPlanning"]) for row in tick_rows) * tick,
+                                   1), "avoidance"
+    else:
+        ship_total, source = legacy["shipSeconds"], "orderLog"
+    repeats = [row["repeat"] for row in hold_rows if row.get("repeat")]
+    return {
+        "tickSeconds": tick, "shipSeconds": ship_total, "shipSecondsSource": source, "pairSeconds": pair_seconds,
+        "pairs": len({pair for _, pair, _ in contacts}), "episodes": len(runs),
+        "pairSecondsPer1000ShipSeconds": round(1000.0 * pair_seconds / ship_total, 1) if ship_total else None,
+        "episodeSeconds": _durations([len(run) * tick for _, run in runs]),
+        "shortEpisodes": short_episodes(runs, tick),
+        "states": state_split(contacts, tick), "relations": relation_split(contacts, tick),
+        "headings": heading_split(contacts, tick),
+        "warnings": warnings(runs, read_holds(hold_rows), tick) if hold_rows else None,
+        "repeatShare": _share(sum(1 for value in repeats if value == "1"), len(repeats)),
+        "legacy": {"pairSeconds": legacy["pairSeconds"],
+                   "pairSecondsPer1000ShipSeconds": legacy["pairSecondsPer1000ShipSeconds"]},
+    }
+
+
 def _last_issue(issued, entity, time):
     times = issued.get(entity, ())
     index = bisect.bisect(times, time + 0.01)
@@ -270,14 +425,20 @@ def cause(pair, run, ships, hulls, named, issued):
     return "flyingMates" if mates else "other"
 
 
-def analyse(rows, hulls, hold_rows=()):
+def analyse(rows, hulls, hold_rows=(), ship_rows=(), contact_rows=None, tick_rows=()):
+    """contact_rows None: the log has no contacts file, so no `contacts` key."""
     ships = read_ships(rows, hulls)
     grid = ship_seconds(ships)
     pairs = overlapping_pairs(grid, hulls)
     runs = episodes(pairs)
     holds = read_holds(hold_rows)
-    offset = clock_offset(holds, grid)
-    named, resolved = named_by_planner(holds, grid, offset, ships)
+    exact = exact_names(hold_rows, ship_rows)
+    if exact:
+        named, resolved, offset, id_source = exact
+    else:
+        offset = clock_offset(holds, grid)
+        named, resolved = named_by_planner(holds, grid, offset, ships)
+        id_source = "position"
     issued = {entity: [sample["t"] for sample in samples if sample["kind"] == "issued"]
               for entity, samples in ships.items()}
     causes = collections.Counter()
@@ -292,7 +453,7 @@ def analyse(rows, hulls, hold_rows=()):
                if depth > DEEP * min(hulls[a["type"]][1], hulls[b["type"]][1]))
     durations = sorted(len(run) for _, run in runs)
     overlapped = {(a, b, sample[0]) for (a, b), samples in pairs.items() for sample in samples}
-    return {
+    result = {
         "shipSeconds": ship_total, "pairSeconds": pair_total, "pairs": len(pairs), "episodes": len(runs),
         "pairSecondsPer1000ShipSeconds": round(1000.0 * pair_total / ship_total, 1) if ship_total else None,
         "deepShare": _share(deep, pair_total),
@@ -303,16 +464,19 @@ def analyse(rows, hulls, hold_rows=()):
                                      if a["player"] == b["player"]), pair_total),
         "causes": {name: {"pairSeconds": causes[name], "share": _share(causes[name], pair_total),
                           "episodes": cause_episodes[name]} for name in CAUSES},
-        "planner": _planner(ships, named, overlapped, offset, resolved, len(holds)),
+        "planner": _planner(ships, named, overlapped, offset, resolved, len(holds), id_source),
         "rebuildNotes": _rebuild_notes(ships, named),
     }
+    if contact_rows is not None:
+        result["contacts"] = contacts_block(contact_rows, tick_rows, hold_rows, result)
+    return result
 
 
 def _share(part, whole):
     return round(100.0 * part / whole, 1) if whole else None
 
 
-def _planner(ships, named, overlapped, offset, resolved, rows):
+def _planner(ships, named, overlapped, offset, resolved, rows, id_source):
     """What followed "standing hull, no safe timing": hull overlap within HIT_WINDOW s, and rebuild churn."""
     events = hits = 0
     last = {}
@@ -339,7 +503,8 @@ def _planner(ships, named, overlapped, offset, resolved, rows):
                 rebuilds += 1
     return {"noTimingRows": rows, "clockOffset": offset, "shipsResolved": resolved,
             "standingHullEvents": events, "standingHullEventsOverlapped": _share(hits, events),
-            "plans": plans, "rebuildsAfterNoTiming": rebuilds, "rebuildShareOfPlans": _share(rebuilds, plans)}
+            "plans": plans, "rebuildsAfterNoTiming": rebuilds, "rebuildShareOfPlans": _share(rebuilds, plans),
+            "idSource": id_source}
 
 
 def _rebuild_notes(ships, named):
@@ -364,9 +529,17 @@ def _rebuild_notes(ships, named):
     return {"outcomes": dict(outcomes), "dropped": dict(drops)}
 
 
-def holds_path(log_path):
+def holds_path(log_path, suffix="_avoidance_holds.csv"):
     path = pathlib.Path(log_path)
-    return path.with_name(path.name.replace("_ai_orders.csv", "_avoidance_holds.csv"))
+    return path.with_name(path.name.replace("_ai_orders.csv", suffix))
+
+
+def _read_beside(log_path, suffix):
+    """Rows of the file beside the order log; None when it does not exist."""
+    if not holds_path(log_path, suffix).exists():
+        return None
+    with open(holds_path(log_path, suffix), encoding="utf-8", errors="ignore") as stream:
+        return list(csv.DictReader(stream))
 
 
 def main(arguments):
@@ -378,12 +551,13 @@ def main(arguments):
     hulls = load_hulls()
     results = {}
     for path in paths:
-        hold_rows = []
-        if holds_path(path).exists():
-            with open(holds_path(path), encoding="utf-8", errors="ignore") as stream:
-                hold_rows = list(csv.DictReader(stream))
+        hold_rows = _read_beside(path, "_avoidance_holds.csv") or []
+        ship_rows = _read_beside(path, "_avoidance_ships.csv") or []
+        contact_rows = _read_beside(path, "_avoidance_contacts.csv")
+        tick_rows = _read_beside(path, "_avoidance.csv") or []
         with open(path, encoding="utf-8", errors="ignore") as stream:
-            results[pathlib.Path(path).name] = analyse(csv.DictReader(stream), hulls, hold_rows)
+            results[pathlib.Path(path).name] = analyse(csv.DictReader(stream), hulls, hold_rows, ship_rows,
+                                                       contact_rows, tick_rows)
     if as_json:
         print(json.dumps(results, indent=2))
         return 0

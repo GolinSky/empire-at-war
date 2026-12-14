@@ -27,6 +27,18 @@ def hold(time, ship_id, x, z, reason):
     return {"time": str(time), "shipId": str(ship_id), "x": str(x), "z": str(z), "reason": reason}
 
 
+def contact(time, shipA="1", shipB="2", **values):
+    """One _avoidance_contacts.csv row: two flying ships of no group, same heading, unless values say otherwise."""
+    result = {"time": str(time), "shipA": shipA, "shipB": shipB, "headingA": "0", "headingB": "0", "stateA": "Free",
+              "stateB": "Free", "groupA": "0", "groupB": "0", "laneA": "0", "laneB": "0"}
+    result.update(values)
+    return result
+
+
+def contacts(times):
+    return ship_hull_overlap.analyse([], HULLS, contact_rows=[contact(time) for time in times])["contacts"]
+
+
 class ShipHullOverlapTests(unittest.TestCase):
     def test_long_hulls_side_by_side_are_apart_and_nose_to_tail_overlap(self):
         beside = ship_hull_overlap.analyse(ship(1, 0.0) + ship(2, 25.0), HULLS)
@@ -82,6 +94,74 @@ class ShipHullOverlapTests(unittest.TestCase):
         self.assertEqual(result["planner"]["rebuildsAfterNoTiming"], 1)
         self.assertEqual(result["rebuildNotes"]["outcomes"], {"none": 1})
         self.assertEqual(result["rebuildNotes"]["dropped"]["build"], 4)
+
+    def test_exact_ids_and_clock_replace_the_position_match(self):
+        standing = ship(1, 0.0, z=60.0, moving=False)
+        mover = ship(2, 0.0, destination=(0.0, 900.0))
+        # Planner ids 7 (entity 2) and 9 (entity 1), planner clock 100 s behind: position matching cannot know either.
+        ships_file = [{"time": "100", "orderTime": "0", "shipId": "7", "entityId": "2"},
+                      {"time": "100", "orderTime": "0", "shipId": "9", "entityId": "1"}]
+        holds = [hold(103.0, 7, 500.0, 500.0, "exhausted 9f")]
+        result = ship_hull_overlap.analyse(standing + mover, HULLS, holds, ships_file)
+        self.assertEqual(result["planner"]["idSource"], "ships")
+        self.assertEqual(result["planner"]["clockOffset"], -100.0)
+        self.assertEqual(result["causes"]["standingHull"]["share"], 100.0)
+
+        new_columns = [dict(holds[0], orderTime="3.0", entityId="2"),
+                       dict(hold(103.0, 9, 500.0, 500.0, "exhausted 7m"), orderTime="3.0", entityId="1")]
+        from_holds = ship_hull_overlap.analyse(standing + mover, HULLS, new_columns)
+        self.assertEqual(from_holds["planner"]["idSource"], "holds")
+        self.assertEqual(from_holds["causes"]["standingHull"]["share"], 100.0)
+
+        old = ship_hull_overlap.analyse(standing + mover, HULLS, [hold(3.0, 1, 0.0, 0.0, "exhausted 0f")])
+        self.assertEqual(old["planner"]["idSource"], "position")
+        self.assertNotIn("contacts", old)
+
+    def test_contacts_give_pair_seconds_and_episodes_by_gap_rule(self):
+        # One pair: ticks 0.0-0.8 (5 ticks), a 1.0 s gap (one episode), then a 3.0 s gap (new episode) of 2 ticks.
+        times = [0.0, 0.2, 0.4, 0.6, 0.8, 1.8, 4.8, 5.0]
+        block = contacts(times)
+        self.assertEqual(block["tickSeconds"], 0.2)
+        self.assertEqual(block["pairSeconds"], 1.6)
+        self.assertEqual(block["pairs"], 1)
+        self.assertEqual(block["episodes"], 2)
+        self.assertEqual(block["episodeSeconds"]["max"], 1.2)
+        self.assertEqual(block["shortEpisodes"], {"episodeShare": 100.0, "pairSecondsShare": 100.0})
+
+    def test_contact_states_relations_and_headings_split_pair_seconds(self):
+        rows = [contact(0.0, stateA="Free", stateB="Blocked", groupA="4", groupB="4", laneA="1", laneB="1"),
+                contact(0.2, stateA="Free", stateB="Standing", groupA="4", groupB="4"),
+                contact(0.4, stateA="Standing", stateB="Standing"),
+                contact(0.6, stateA="Rerouted", stateB="Delayed", headingB="100"),
+                contact(0.8, stateA="Free", stateB="Free", headingB="170")]
+        block = ship_hull_overlap.analyse([], HULLS, contact_rows=rows)["contacts"]
+        self.assertEqual({name: value["pairSeconds"] for name, value in block["states"].items()},
+                         {"bothFlying": 0.6, "oneFlying": 0.2, "bothStanding": 0.2})
+        self.assertEqual({name: value["pairSeconds"] for name, value in block["relations"].items()},
+                         {"matesOnLanes": 0.2, "matesOffLanes": 0.2, "other": 0.6})
+        self.assertEqual({name: value["pairSeconds"] for name, value in block["headings"].items()},
+                         {"sameWay": 0.2, "crossing": 0.2, "headOn": 0.2})
+
+    def test_contact_ship_seconds_come_from_the_tick_file_else_the_order_log(self):
+        ticks = [{"time": str(0.2 * i), "planning": "3", "notPlanning": "2"} for i in range(10)]
+        block = ship_hull_overlap.analyse([], HULLS, contact_rows=[contact(0.0)], tick_rows=ticks)["contacts"]
+        self.assertEqual(block["shipSeconds"], 10.0)
+        self.assertEqual(block["shipSecondsSource"], "avoidance")
+        self.assertEqual(block["pairSecondsPer1000ShipSeconds"], 20.0)
+        fallback = ship_hull_overlap.analyse(ship(1, 0.0), HULLS, contact_rows=[contact(0.0)])["contacts"]
+        self.assertEqual(fallback["shipSecondsSource"], "orderLog")
+        self.assertEqual(fallback["shipSeconds"], 11)
+        self.assertEqual(fallback["legacy"]["pairSeconds"], 0)
+
+    def test_hold_row_before_an_episode_is_its_warning(self):
+        warned = [dict(hold(7.0, 2, 0.0, 0.0, "exhausted 1f"), repeat="1"), dict(hold(7.2, 2, 0.0, 0.0, "x"), repeat="0")]
+        rows = [contact(time) for time in (10.0, 10.2)] + [contact(30.0, shipA="3", shipB="4")]
+        block = ship_hull_overlap.analyse([], HULLS, warned + [hold(30.2, 4, 0.0, 0.0, "exhausted 3m")],
+                                          contact_rows=rows)["contacts"]
+        self.assertEqual(block["warnings"]["warningSeconds"]["median"], 3.0)
+        self.assertEqual((block["warnings"]["namedBefore"], block["warnings"]["namedOnlyAfter"],
+                          block["warnings"]["neverNamed"]), (1, 1, 0))
+        self.assertEqual(block["repeatShare"], 50.0)
 
     def test_shipped_ship_data_has_hull_boxes(self):
         hulls = ship_hull_overlap.load_hulls()

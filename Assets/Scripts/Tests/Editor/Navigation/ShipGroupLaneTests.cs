@@ -191,6 +191,7 @@ namespace EmpireAtWar.Tests.Movement
             public float HullHalfLength => 4f;
             public float HullHalfWidth => 2f;
             public int OrderGroup => 7;
+            public long EntityId => 0L;
             public ShipGroupFormation OrderFormation { get; }
 
             public LaneAgent(Vector3 position, ShipGroupFormation formation)

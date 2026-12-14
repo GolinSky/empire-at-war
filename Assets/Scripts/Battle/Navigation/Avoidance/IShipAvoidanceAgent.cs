@@ -18,6 +18,9 @@ namespace EmpireAtWar.Battle.Navigation
         /// mates only on lanes of one group path (T7).</summary>
         int OrderGroup { get; }
 
+        /// <summary>The entity id the order log writes; telemetry joins the avoidance logs to it.</summary>
+        long EntityId { get; }
+
         /// <summary>T7: where the ship's group order sent the group (unset for single-ship orders); its ships fly the
         /// group's center path shifted by their slot offsets.</summary>
         ShipGroupFormation OrderFormation { get; }

@@ -78,6 +78,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private PlayerId _owner;
         private ShipType _shipType;
         private ShipSpawnPose _spawnPose;
+        private long _entityId;
 
         [SerializeField] private bool logNavigationDecisions;
         private bool _isNavigationRegistered;
@@ -184,6 +185,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         public float HullHalfLength => Model.HullHalfLength;
         public float HullHalfWidth => Model.HullHalfWidth;
+        public long EntityId => _entityId;
 
         public string TakeFacingEvent()
         {
@@ -255,6 +257,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _startPosition = startPosition;
             _owner = owner;
             _shipType = shipType;
+            _entityId = entityId;
             uint phase = unchecked((uint)entityId * 2654435761u) >> 8;
             _facingResolveInterval = FACING_RESOLVE_INTERVAL +
                 ((phase / 16777215f) * 2f - 1f) * FACING_RESOLVE_JITTER;
