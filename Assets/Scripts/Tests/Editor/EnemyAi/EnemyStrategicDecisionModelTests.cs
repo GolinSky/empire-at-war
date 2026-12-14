@@ -703,6 +703,18 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(EnemyDefendBaseState.DetachmentShips(1, float.PositiveInfinity), Is.EqualTo(1));
         }
 
+        // F7 (battle 20261214_190313): the ally raided with 1–3 ships and retreated as soon as defenders arrived. A group
+        // below the minimum raid body does not raid.
+        [Test]
+        public void ExposedMine_IsNotRaidedBelowTheMinimumRaidBody()
+        {
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(CreateSnapshot(
+                    BattleVictoryCondition.DestroyOpponentBase, EnemyAiDifficulty.UltraHard,
+                    EnemyRaidStructuresState.MIN_RAID_SHIPS - 1, 3, 1, 1f,
+                    hasRaidTarget: true, hasEconomyRaidTarget: true)).State,
+                Is.Not.EqualTo(EnemyStrategicState.RaidStructures));
+        }
+
         [Test]
         public void ExposedMine_InterruptsExpansionDespiteCaptureHysteresis()
         {

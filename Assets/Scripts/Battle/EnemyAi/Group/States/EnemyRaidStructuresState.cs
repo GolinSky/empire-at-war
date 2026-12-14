@@ -1,3 +1,5 @@
+using System;
+
 namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>The group destroys a known, exposed hostile structure: income, a sabotage target or an undefended one.</summary>
@@ -40,6 +42,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 return true;
             }
+            // F7 (battle 20261214_190313): the ally raided with 1–3 ships and retreated at local ratings of 0.03–0.4
+            // as soon as defenders arrived. A group smaller than the minimum raid body does not raid.
+            if (snapshot.OwnShipCount < MIN_RAID_SHIPS)
+            {
+                return false;
+            }
             // The offense is held back because no force can assemble; too weak to raid late in the battle.
             return input.AllowOffense &&
                 !(snapshot.IsLateGame && snapshot.FleetAdvantage < input.Profile.RetreatAdvantage);
@@ -53,8 +61,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 return snapshot.OwnShipCount;
             }
-            return snapshot.HasSecuredCenter ? 2 : FleetShare(input, keepOneBack: false);
+            return Math.Min(snapshot.OwnShipCount, Math.Max(MIN_RAID_SHIPS,
+                snapshot.HasSecuredCenter ? MIN_RAID_SHIPS : FleetShare(input, keepOneBack: false)));
         }
+
+        /// <summary>F7: the smallest body that raids; a secured center sends exactly this many.</summary>
+        internal const int MIN_RAID_SHIPS = 3;
 
         public override void Execute(EnemyTaskForceExecutor executor, EnemyStrategicDecision decision,
             EnemyStrategicContext context, float? now) =>
