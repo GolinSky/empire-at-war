@@ -253,8 +253,9 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(weapons.GetDefinition(WeaponType.BelbullabTripleLaser).Family, Is.EqualTo(WeaponFamily.FighterLaser));
             Assert.That(belbullab.MemberHull, Is.GreaterThan(vulture.MemberHull));
             Assert.That(belbullab.MemberShields, Is.GreaterThan(vulture.MemberShields));
-            Assert.That(belbullab.CruiseSpeed, Is.GreaterThan(vulture.CruiseSpeed));
-            Assert.That(belbullab.CombatSpeed, Is.GreaterThan(vulture.CombatSpeed));
+            // Lore speed: the Vulture is fast, the heavier Belbullab average.
+            Assert.That(belbullab.CruiseSpeed, Is.LessThan(vulture.CruiseSpeed));
+            Assert.That(belbullab.CombatSpeed, Is.LessThan(vulture.CombatSpeed));
             Assert.That(RawDps(belbullab, weapons), Is.GreaterThanOrEqualTo(RawDps(LoadSquadron(SquadronType.ARC170), weapons)));
         }
 

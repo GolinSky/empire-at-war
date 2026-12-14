@@ -1956,7 +1956,7 @@ MonoBehaviour:
     scope: 2
     faction: 1
     unit: Vulture
-    damageMultiplier: 1.4
+    damageMultiplier: 2.6
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 'Previous battery: Vulture squadron rebalance damage target. Consolidated
@@ -1976,7 +1976,7 @@ MonoBehaviour:
     scope: 2
     faction: 3
     unit: TIEFighter
-    damageMultiplier: 2.5022
+    damageMultiplier: 1.7
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 'Previous battery: TIEFighter squadron rebalance damage target. Consolidated
@@ -2691,7 +2691,7 @@ MonoBehaviour:
     scope: 2
     faction: 3
     unit: DarthVaderTIEAdvanced
-    damageMultiplier: 2.5022
+    damageMultiplier: 1.7
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 'Previous battery: Standard TIE laser tuning with explicit Vader squadron
