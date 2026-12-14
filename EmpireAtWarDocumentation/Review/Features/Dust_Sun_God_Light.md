@@ -33,6 +33,8 @@ created: 2026-12-14
 - 2026-12-14 user: the field mixes particle kinds; only clouds should grow. Speck/deep sizes reverted (0.6–1.8 / 4–8 u). Fog ×1.5: wisps 140–300 → 210–450 u, pockets 380–600 → 570–900 u; `MapSpaceDust.BILLBOARD_MARGIN` 1720 → 2560 (≥ 2 × 900 × √2). Scatter 1 and shaft intensity 2.5 kept.
   - Offscreen (`Logs/DustCompare/before_after_clouds.png`): mean luminance toward sun 0.0004 → 0.0026, away 0.0009 → 0.0070. Fog overdraw ×2.25 area per card; GPU cost unmeasured.
 
+- 2026-12-14 bug (user screenshots): bright curved sheets with hard edges over the planet near hazard zones. Cause: `NebulaHazardSphere` fed the shafts (smear spread a halo past the GeoSphere silhouette) and its sun scatter brightened the shell. Fix: `NebulaHazardSphere.shader` reverted to its pre-feature version (no scatter, no `DustLightShafts` pass). Offscreen hazard render: shafts on = off. Rule: only soft-edged dust feeds the shafts; never hard-silhouette meshes.
+
 ## Verification
 
 - 2026-12-14: C# compile 0 errors; all 4 shaders × 2 passes compile for D3D and Metal (vertex + fragment).
