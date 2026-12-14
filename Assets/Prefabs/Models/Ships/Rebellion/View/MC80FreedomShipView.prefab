@@ -3914,11 +3914,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Components.Hangar.HangarComponent
   launchPoint: {fileID: 4768158536100601417}
   hangarHardPoint: {fileID: 250210580789554604}
-  bayHardPoints:
-  - {fileID: 250210580789554604}
-  bayLaunchPoints:
-  - {fileID: 4768158536100601417}
-  isDestroyable: 1
+  bayHardPoints: []
+  bayLaunchPoints: []
 --- !u!1 &9207749930903869842
 GameObject:
   m_ObjectHideFlags: 0

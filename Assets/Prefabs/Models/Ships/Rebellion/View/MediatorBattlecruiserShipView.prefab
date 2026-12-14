@@ -3572,6 +3572,7 @@ MonoBehaviour:
   - {fileID: 8996577108299409583}
   - {fileID: 8213445132544770774}
   - {fileID: 676955951209049671}
+  lightRenderers: []
 --- !u!114 &512475285687182114
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5684,9 +5685,7 @@ MonoBehaviour:
   launchPoint: {fileID: 1883717816563173062}
   hangarHardPoint: {fileID: 2153656140967238429}
   bayHardPoints: []
-  bayLaunchPoints:
-  - {fileID: 1883717816563173062}
-  isDestroyable: 1
+  bayLaunchPoints: []
 --- !u!1001 &1545718542174955107
 PrefabInstance:
   m_ObjectHideFlags: 0

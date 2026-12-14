@@ -33,7 +33,7 @@ namespace EmpireAtWar.Battle.Combat
 
         internal void PlayBeamEndExplosion(Vector3 position, float impactSize)
         {
-            _explosions.Play(position, Mathf.Clamp(impactSize * 4f, 1.2f, 5f));
+            _explosions.Play(position, Mathf.Clamp(impactSize * 20f, 6f, 25f));
         }
 
         public Vector3 GetImpactPosition(IHealthModelObserver target, DamageType damageType,

@@ -183,6 +183,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 4754893577117919132}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &525189247320754013
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3378840889412253498}
+  m_Layer: 0
+  m_Name: LibertyLaunchPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3378840889412253498
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525189247320754013}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: -25.405514, z: 12.6985855}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5889165115786701736}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &650572403202896558
 GameObject:
   m_ObjectHideFlags: 0
@@ -219,6 +250,37 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: -10.876701}
   m_SizeDelta: {x: 176, y: 176}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &691316644791922533
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8688861135538924382}
+  m_Layer: 0
+  m_Name: DestroyedVfxAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8688861135538924382
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 691316644791922533}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 19.125746, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1578545796718090357}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &737762597078028416
 GameObject:
   m_ObjectHideFlags: 0
@@ -7617,6 +7679,54 @@ MonoBehaviour:
     <Max>k__BackingField: 151
   mainBattery: 0
   <WeaponType>k__BackingField: 3
+--- !u!1 &6646629408886334606
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7552596716023504437}
+  - component: {fileID: 1603330463760026397}
+  m_Layer: 0
+  m_Name: Hangar
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7552596716023504437
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6646629408886334606}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6092580562340744351}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1603330463760026397
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6646629408886334606}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bb836d356ec0424bbfdd93fd3278b6a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Battle.Entities.Squadrons.HangarComponent
+  launchPoint: {fileID: 3378840889412253498}
+  hangarHardPoint: {fileID: 8920641644355473414}
+  bayHardPoints: []
+  bayLaunchPoints: []
 --- !u!1 &6668942832428047021
 GameObject:
   m_ObjectHideFlags: 0
@@ -7722,6 +7832,8 @@ Transform:
   - {fileID: 8767436291259599283}
   - {fileID: 9018397317152950977}
   - {fileID: 8471603851265611749}
+  - {fileID: 1578545796718090357}
+  - {fileID: 3378840889412253498}
   m_Father: {fileID: 6092580562340744351}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6719728014562598117
@@ -7799,6 +7911,7 @@ Transform:
   - {fileID: 5707823222578328805}
   - {fileID: 5889165115786701736}
   - {fileID: 4027532541374479314}
+  - {fileID: 7552596716023504437}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &7420938425470795247
@@ -8039,6 +8152,7 @@ MonoBehaviour:
   - {fileID: 593866679697361917}
   - {fileID: 413634103745983988}
   - {fileID: 2277952231927004520}
+  - {fileID: 8920641644355473414}
 --- !u!114 &4150898646505647277
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8158,7 +8272,7 @@ MonoBehaviour:
   <FogVisibility>k__BackingField:
   - {fileID: 4150898646505647277}
   <ShipMove>k__BackingField: {fileID: 782266143030960123}
-  <Hangar>k__BackingField: {fileID: 0}
+  <Hangar>k__BackingField: {fileID: 1603330463760026397}
   <AudioShip>k__BackingField: {fileID: 4631934501575507660}
   <AudioDialog>k__BackingField: {fileID: 5344745374318299240}
   <SquadronHealth>k__BackingField: {fileID: 0}
@@ -8198,6 +8312,7 @@ MonoBehaviour:
   - {fileID: 413634103745983988}
   - {fileID: 2277952231927004520}
   - {fileID: 3914849595212797675}
+  - {fileID: 8920641644355473414}
 --- !u!114 &3914849595212797675
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8235,6 +8350,59 @@ MonoBehaviour:
     engineHardPointIndex: 6
   - renderer: {fileID: 6088749231132642303}
     engineHardPointIndex: 6
+--- !u!1 &6802922146065231285
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1578545796718090357}
+  - component: {fileID: 8920641644355473414}
+  m_Layer: 0
+  m_Name: HP_Hangar
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1578545796718090357
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6802922146065231285}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: -12.706929, z: 12.6985855}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8688861135538924382}
+  m_Father: {fileID: 5889165115786701736}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8920641644355473414
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6802922146065231285}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31c0e7ee7c1c471b9a3c750fed830803, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.ViewComponents.Health.HardPoint
+  spawnDestroyedExplosion: 1
+  destroyedVfxAnchor: {fileID: 8688861135538924382}
+  destroyedVfxScale: 1.621527
+  unlockLevel: 1
+  healthOverride: 0
+  healthWeight: 1
+  <HardPointType>k__BackingField: 4
+  <Id>k__BackingField: 26
 --- !u!1 &7010859429967101183
 GameObject:
   m_ObjectHideFlags: 0

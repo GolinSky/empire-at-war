@@ -294,6 +294,53 @@ User: "analyze last matches again since your last change". One battle since `887
 
 - Overlap < 25 per 1,000 ship-seconds; p95 plan cost ≤ 2 ms. Expected after G1 + G2: 35–45 (estimate, not measured).
 
+## Point of View 2026-12-14 Evening (one session): Priority Inversion + Plan PB0–PB6
+
+> **Point of view, not a decision.** Written by one agent session; no user approval; nothing built. Other sessions read and edit this note: do not treat PB0–PB6 as the agreed plan, and do not delete other sections' items in favor of it. Labels `PB` (priority-based) avoid a clash with H1–H4 of [[TODOs/Features/Ship_Height_Avoidance]].
+> Written before the section `Approach Review 2026-12-14` below appeared. That review records that the user rejected G1–G4; PB3, PB4 and PB6 reuse G3, G1 and G4 and fall with them unless the user reopens them. See `Relation to the height approach` at the end of this section.
+
+Re-read of battle 19:03 (`Loading_20261214_190313_*`, `ship_hull_overlap.py` + session script) and `ShipAvoidanceCoordinator`, `ShipSpeedPlanner`, `ShipReservationTable`, `ShipHullDetours`, `ShipRouteSweep`. Numbers match the 19:03 report (64.5 per 1,000; standing hull 32.5 %, moving hull 37.3 %).
+
+### New evidence
+
+- **Priority inversion.** Moving-hull overlap: the ship that failed ("no safe timing") is the larger one in **0 s**; equal hull 950 s, smaller 789 s. Same-way pairs: the failing ship is the **front** one in 416 of 1,075 s (39 %). Equal hulls: the failing ship always has the higher id (620 s).
+  - Cause: `ComparePriority` = hull length, then id; the table is cleared every tick and only earlier ships are reserved. The higher-priority ship never sees the lower one. A front ship cannot outrun a ship behind it (no speed above route speed) → fails → `Free` at route speed → the rear ship, planned first, drives through it. Rule 3 ("capitals keep their speed") is the cause, not a fix.
+  - Stale code comment: `ComparePriority` says "Rule 3 with aging"; aging was removed in `346be5935`.
+- **Failure = full speed.** `Apply` installs `Free` (ramp to route speed) on every failure, including when the named hull is ahead. 81 % of overlap seconds follow a failure that named the partner.
+- **Speed floor is a design choice, not a user rule.** The rule is "never stop" (memory `ships-never-stop-for-avoidance`: "fly on slower, detour or overlap"). The 1/3 floor comes from 3 speed levels. SIPP-IP's guarantees need waits; with a 1/3 floor every conflict nearer than the distance lost at 1/3 speed has no answer.
+- **Turning in place is not planned.** Both-standing overlap 799 s (17 %); 692 s of it have a `turn`, `facing` or `attackHold` row within 5 s. The table reserves a standing hull's current box; a long hull swinging to face a target sweeps a circle of radius √(L² + W²). Not in G1–G4 or the revised plan.
+- **Sticky failures (likely, not verified).** O1 `NearbyKey` = set of (owner, standing/moving), no positions. Same route revision + same ships around → no new search for as long as they stay around, while the ships close in. Hold rows do not say whether a row was a repeat.
+- **Onset is abrupt.** 40 % of moving-hull episodes start deeper than half a hull width in the first sampled second (no slowdown seen before contact).
+
+### Issues in the approach
+
+1. Prioritized planning with a fixed priority is incomplete; with no feedback from failures it guarantees collisions when the lower ship cannot yield (it is in front, or the floor is too high). Standard repair: Priority-Based Search (Ma et al. 2019) — on a conflict, the pair gets an order and the higher one replans with the lower one reserved.
+2. Speed-only planning on a fixed route cannot separate merging or side-by-side routes (20 % of flying overlap): no speed keeps two ships apart when both routes end next to each other. Only the route (G3) or the destination (F1/G1) can.
+3. Two collision models disagree: planner (hull + route speed × 0.2 s margin, segment-stretched boxes, profile timing) vs route sweep (hull + 0.5 half-width, constant speed, skips hulls touched at start and end). 61 % `clear` rebuilds come from this (= G3).
+4. The revised "Implementation Plan After The 19:03 Audit" (steps 3–4: motion validation layer, structured reroute evidence, "least predicted contact" control) is a new subsystem with no first measurable step. It treats symptoms of issue 1 and of the 1/3 floor. This view: replace its steps 3–4 by PB1–PB3 below; keep its step 2 (= G1) and step 5 (verification).
+
+### Proposed plan, this view (one commit each, measured after each battle)
+
+0. **PB0 Telemetry.** Hold row: `repeat` flag, own priority rank, per blocker `a`/`b`/`s` (ahead/behind/side along own route) and the speed flown after the failure. `ship_hull_overlap.py`: cause `turning` (a standing ship of the pair has a `turn`/`facing` row at onset) and the front/rear split. Python tests in `test_ship_hull_overlap.py`.
+1. **PB1 Failed pairs swap priority (PBS-lite, one level).** In `ShipAvoidanceCoordinator`, after a band flush: a failed ship whose named blocker is a moving, higher-priority ship → replan that blocker once with the failed ship's `Free` reservation in the table; keep the new plan if found, else the old one. The pair order sticks while both stay in each other's `NearbyKey` (no ping-pong). Bounded: ≤ 1 extra search per failure. Burst: the replans go into one extra batch. **Needs user decision: rule 3 changes — a capital slows for a smaller ship ahead it would otherwise ram.**
+   - Tests (`Navigation`): scenario two same-type ships same way, front one has the higher id → 0 overlap; ISD behind a corvette → ISD slows; head-on and crossing scenarios unchanged.
+2. **PB2 Failure flies the follow speed, not full speed.** `Apply`: no safe timing and a named moving hull ahead (headings < 45° apart) → speed cap = that hull's speed along the own route, minus a gap term (signed hull gap / catch-up time), never 0 while it moves. Standing hull ahead → floor speed (1/3) while G3 rebuilds. Replaces G2 (fixed 1/3 cap cannot follow a 3–5 units/s leader). Overlapped pair: the rear ship keeps the front one as a blocker in `BuildBlocked` (skip stays for the front ship and crossings).
+   - Tests: Recusant 705/706 fixture (leader crawling 3–5, follower 34.5) → follower stays behind; overlapped same-way pair separates.
+3. **PB3 = G3 one collision verdict** (G3 rejected by the user; kept here only as this view). Failed search passes blocker id + first blocked segment to `ShipMoveComponent.Reroute`; `ShipHullDetours` wraps it even without its own hit; end-touch hulls not skipped for a ship that may not stop. Fixtures #755/#751, #877/#755.
+4. **PB4 = G1** (rejected by the user; see `Approach Review` verdict: G1 touches 10.4 %, not 53 %) dreadnoughts (`IgnoresMapObstacles`) use destination and stop-spot clearance (53 % of overlap involves them).
+5. **PB5 Turning in place** (only if PB0 shows `turning` ≥ 10 %). Facing turns pick the turn direction whose swept hull misses standing neighbours; no clear direction → turn anyway (never stop) and log it. Owner: facing code, not the planner.
+6. **PB6 = G4 cost** (G4 rejected by the user), measured after PB1 (extra searches). Then remove O1 repeat for `m` blockers if PB0 shows repeats > 30 % of failures.
+
+- Gates unchanged: < 25 pair-seconds per 1,000; < 20 % named standing → overlap in 40 s; < 3 % rebuild share; p95 ≤ 2 ms.
+- Expected order of gain (estimate, not measured): PB1 + PB2 on moving hull (24.1 per 1,000), PB4 on dreadnought pairs, PB3 on standing hulls.
+
+### Relation to the height approach (this view)
+
+- Agrees with `Approach Review` findings 1–2 (no waits → no timing; two collision models). Adds a cause it does not name: the fixed priority order (front or equal-hull ships fail and the planned-first ship drives through them).
+- PB0 (telemetry) and PB5 (turning in place, 17 % of overlap is two standing ships, 87 % of that with a turn row) apply under either approach.
+- If the user picks height separation, PB1–PB3 and PB6 are void. Lesson for it: the per-pair "smaller ship shifts" rule must not depend on planning order; an equal-hull pair needs a rule both ships compute the same way (e.g. the lower id shifts), or the inversion comes back.
+- If the user keeps speed planning, PB1 + PB2 are this view's smallest fix for the largest bucket (moving hull, 37 %).
+
 ## Approach Review 2026-12-14 (user: G1–G4 rejected, "suggest changing approach")
 
 ### Verdict
@@ -329,6 +376,39 @@ User: "analyze last matches again since your last change". One battle since `887
 - **Why:** lead time = shift ÷ climb rate. At the network limit 31.75 units/s: 51 units → 1.6 s, 110 → 3.5 s. Both < route life 5 s. Dreadnoughts never turn for it.
 - **Not verified:** what else reads ship height (weapon arcs, map obstacle spans = H2, vision, selection, squadron launch, replication); the look from the game camera; piles of 3+.
 - Second lever, independent of this one: one route per order, each ship on its slot offset, straight paths too (R1 "not done") → same-order pairs gone by construction.
+
+## Point of view 2026-12-14 — Can ships reach a clear height in time?
+
+My proposal for review only. G1–G4 remain rejected. No implementation or Unity tests. Keep the current baseline until a height trial earns replacement. See [[TODOs/Features/Ship_Speed_Planning_SIPP - Review]] and the cancelled [[TODOs/Features/Ship_Height_Avoidance]] rules 18–24, H1–H4.
+
+### What the captures establish
+
+- Rechecked all 11 December 14 order captures. The nine short ones cover 179–2,070 ship-seconds each. 12:17 → 19:03 gives 13,032/172,778 → 4,662/72,277 overlapping pair-seconds per ship-seconds (75.4 → 64.5 per 1,000). Different matches cannot isolate the fixes. Planning p95 rose from 1.14 to 2.78 ms.
+- 19:03 has 466 episodes. Standing labels cover 2,063 pair-seconds and moving labels 1,739. Both moving flags are set for 2,883. `ship_hull_overlap.py` interpolates boxes at 1 s intervals across gaps up to 6.5 s. `cause` looks from 25 s before onset into the episode. Eight moving episodes first name the partner after onset. Split warning from diagnosis.
+- Moving labels by reporting half-length give 789 smaller, 950 equal, 0 larger. Same-way (≤45°), reporter ahead at onset weighted by episode duration gives 416/1,075 (39%). This fits `ComparePriority` and earlier reservations. It does not show that swapping priority would save those seconds.
+- PB reports 799 standing pair-seconds and 692 near turns (17% and 87%). With both sampled `moving=0` I get 743, of which 285 have a turn/facing/attackHold row within ±5 s of that second. A window around a whole stationary spell counts more. Record actual yaw and distinguish contact created by rotation from a turn during existing contact.
+- Both endpoints have additional overlaps in 831/4,662 pair-seconds (18%). Counting either endpoint gives 1,983 (43%). A chain A–B–C already needs one assignment.
+
+### Replay checks in order-log seconds
+
+- #755 names #751 standing at ~1758.53. Preserving `ships=14/-/0/clear` at 1760.22 → 151 samples from 1775. Both flags read moving at the grid boundary, but #751 logs Idle at 1775.03. The logs cannot identify the sweep branch or exact onset velocity.
+- #877/#755 overlap 2307–2373, then 2376–2470 (67 and 95 samples). At ~2375.4 #877 names #755 moving **and** #884 standing. From base height, 129.44 units takes ≥4.08 s at 31.75 units/s. The apparent 0.6 s warning is late. Check for re-entry before returning to base.
+- #706 names #705 at ~1600.52 → `ships=11/-/0/clear` at 1600.77. Contact at 1602–03 precedes 1607–71. At 1610/1615 #705 logs 4.7/3.2 against #706 at 34.5. At 1600/1605 #705 logs 24.4/12.4. A continuous 25 s crawl is unproven.
+
+### Why I would trial height
+
+- All 6,525 and 4,875 failure rows say `exhausted`. `Apply` may reuse evidence and releases the speed cap. `TickRoute` still ramps and turns. `FirstHit` uses nominal travel time and skips start/end touches. The 395 clear results in 652 nearby plan rows do not identify 395 false negatives.
+- A swept follower check can reject a collision. It cannot supply a legal way past a stationary wall. A safe prefix can end where every positive forward choice hits. A least-contact choice is unresolved. A slower lead may allow matching speed with enough braking distance. The discrete 1/3 level is no guarantee of actual speed. Measure real progress and distinguish order stops from avoidance stalls.
+- Repeatable static check on `Loading_20261214_190313_*` using audit boxes and an inferred 2-unit margin. At each overlapping pair-second try both adjacent offsets from rule 19. Reject final spans intersecting any third ship in planar box contact. Either ship → 4,632/4,662, median/p90/max 51/110/216. Smaller half-length shifts, lower entity ID on ties → 4,430/4,662, p90 129.
+- At each onset use the earliest matched pair report in the preceding 25 s. Compare lead with the shortest permitted offset divided by 31.75. Of 466 episodes, 325 pass this timing screen, 48 are late, 24 have a report but no adjacent slot for the chosen ship, 69 lack a prior report. This is a proxy using inferred clocks and IDs. It ignores transit, map, latency and joint assignments. The codec ceiling is not a measured climb rate. Neither this screen nor median route lifetime predicts prevention.
+
+### Proposed sequence if approved
+
+1. **PB0 first.** Hold/shift rows need both stable IDs, common tick, repeat and original detection tick, priority ranks, ahead/behind/beside, route revision, pose, yaw rate, actual speed, predicted first contact, selected side, required time, live offset and outcome. Add `turning` to the audit with measured sweep evidence, keep legacy labels for comparison. Separate late, already touching, no slot and unknown.
+2. **Shadow replay.** Predict all nearby pairs before failure, including lane joins, already touching ships, arrivals and standing pivots. Use the corner radius for screening, then sweep the actual yaw arc. The managed and Burst filters skip same lanes, disjoint current spans and initial overlap. Reusing them unchanged misses transit conflicts. Replace cancelled rule 20’s steering prerequisite with predicted contact and a deadline including snapshot, actuation and prediction uncertainty.
+3. **Assign once per connected group.** Preserve existing safe commitments, then process longer hulls first, higher stable entity ID first on ties. Smaller or equal lower-ID ship shifts independently of speed planning order. Check both sides against all committed swept spans and pending ships. Reserve climb, hold and return together. Validate the group before committing. If neither side works, keep legal forward motion and count unresolved contact. No avoidance stop or instant height jump.
+4. **H1–H4 in stages.** Keep base tier plus live offset through replans, pivots, arrival snaps and occupied stops. `NavigationHullSpan` currently reads model height. Verify live occupancy and future reservations separately. Query map and hazard bands across full transit before enabling motion. Check replication, combat, launch, selection and camera. Keep the side until all conflicts clear and return is safe through the next predicted encounter. Recheck on order changes. Count persistent offsets.
+5. **Decision gate.** Compare matched baseline and height-only runs on identical orders, fleets, seed and host. Require <25 pair-seconds/1,000 ship-seconds, p95 ≤2 ms, zero avoidance stops, no new transit contacts or arrival regressions. Track depth, turning, piles, missed deadlines and time away from tier. Verify the three traces above and fresh battles before removing speed planning. No Unity tests without user request.
 
 ## Validation 2026-12-14 Night (author of `Approach Review`): all four views rechecked
 
@@ -484,3 +564,8 @@ Target: planning inside the navigation budget (`PLAN_BUDGET_MILLISECONDS` = 2 ms
 - [ ] G2 follow slower behind a ship flying the same way; rear ship of an overlapped pair slows
 - [ ] G3 rebuild goes round what the planner named (= F5b)
 - [ ] G4 plan cost back to p95 ≤ 2 ms
+- [ ] Proposal, one session's view, not approved (`Point of View 2026-12-14 Evening`): user decides speed planning (PB) vs height separation (`Approach Review 2026-12-14`), and PB1 (capitals slow for a smaller ship ahead)
+  - [ ] PB0 telemetry: repeat flag, priority rank, blocker ahead/behind/side; `turning` cause (useful under either approach)
+  - [ ] PB1 failed pair swaps priority (PBS-lite) — only if speed planning stays
+  - [ ] PB2 failure flies the follow speed behind a same-way hull — only if speed planning stays
+  - [ ] PB5 facing turns avoid sweeping standing neighbours (if PB0 shows ≥ 10 %)

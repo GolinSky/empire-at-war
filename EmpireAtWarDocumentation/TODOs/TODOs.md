@@ -12,6 +12,10 @@
 - [ ] **Volumetric map dust: replace the flat dust cloud cards with a sun-lit 3D dust volume (half-res raymarch); specks, pebbles and junk stay** → [[TODOs/Features/Volumetric_Map_Dust]]
   - 2026-12-14: plan written; user decided Q1–Q4 (cheaper volume on low tiers, ship shadows High+, retire light-shaft smear, prototype both looks). Phases 1–3 done 2026-12-14 (streamers, half/quarter-res feature, over the decor nebula, ship shadows on High+, light-shaft smear retired; `Map` 157/157). Phase 5 GPU: High Fidelity ≈ 0.48 ms at 1080p (÷3, 20 steps, + blur) after optimizing (was 1.45). Ocean screenshot fix: blur, fine-octave fade, opacity 0.4. Next: user in-game check.
 - [ ] **Ship speed planning around moving ships (SIPP-IP port: keep routes, plan when to be where against per-layer hull reservations; capitals first)** → [[TODOs/Features/Ship_Speed_Planning_SIPP]]
+  - 2026-12-14: battle 12:17 still overlaps on attack-moves (unchanged vs before). Fixes F0–F4 + F5a built (compiled, tests not run).
+  - 2026-12-14: battle 19:03 on those fixes: overlap 75.4 → 64.5 per 1,000 ship-seconds (target < 25), plan cost p95 2.78 ms (target ≤ 2). Fixes G1–G4 proposed, not built. Next: user decides on G1–G4.
+  - 2026-12-14: user rejected G1–G4 and asked for a change of approach. Review: speed planning cannot work here (waiting banned, routes live 5 s median, every ship plans alone). [[TODOs/Features/Ship_Speed_Planning_SIPP#Approach Review 2026-12-14 (user: G1–G4 rejected, "suggest changing approach")|Approach review]] proposes separating ships in height. Not built. Next: user decides.
+  - 2026-12-14 · [[TODOs/Features/Ship_Speed_Planning_SIPP#Point of view 2026-12-14 — Can ships reach a clear height in time?|Point of view on height timing]] proposes PB0 then a height trial. Only 325/466 episodes pass a preliminary warning and slot check. Awaiting approach decision.
   - 2026-12-11: replaces the N:ORCA steering below (user: left-right wiggle, in-place turns, wrong circles). P0–P6 in the plan.
   - 2026-12-11: P0–P3 committed (`4c16233ac`); ships block on parked ships of their own group. R1 group routes → R2 slow start arcs → R3 between groups now come before P4–P6.
   - 2026-12-11: R1–R3 built (`5ddda7084`); battle 20:33 rejected by the user (useless detours, 90° corners, pivots with the target ahead, 368 ms planning spikes). Next: trajectory rework T0–T7 and cost steps O1–O4 in the plan.
@@ -322,6 +326,9 @@
   - Status: Phases 0–4 done 2026-10-25; class win rates still uneven (Separatist cruisers 12 %); WIP uncommitted.
   - Next: user playtest; decide Empire/Rebellion DPS tuning (hardpoint simplification).
 
+
+- [ ] **Settings, hardpoint data and Unity Remote Config (A settings → B hardpoints → C remote config)** → [[TODOs/Refactoring/Settings_Hardpoints_Remote_Config]]; research [[TODOs/Refactoring/Settings_Hardpoints_Remote_Config - Research]]
+  - 2026-12-14: research done, plan written. Blocked on user answers Q1–Q6 (hardpoint pain points, health source, value location, naming, remote scope, multiplayer sync). No source edits.
 
 - [ ] **Faction scalability (per-faction data, unit/faction definitions)** → [[TODOs/Refactoring/Faction_Scalability|Faction Scalability]]
   - **Remaining**: Phase 1 playtest; Phases 2–5.
