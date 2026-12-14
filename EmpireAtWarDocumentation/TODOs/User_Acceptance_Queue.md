@@ -774,3 +774,8 @@ created: "2026-10-29\r"
 - [ ] [[Review/Features/Ambient_Space_Depth_Vfx]] — Atzerri or Tatooine: junk props denser and spread to the map edges, at varied heights.
 - [ ] [[Review/Features/Ambient_Space_Depth_Vfx]] — Large battle: dirty dust gathers around firing ships without hiding units; FPS unchanged.
 - [ ] [[Review/Features/Ambient_Space_Depth_Vfx]] — Cinema mode: stars fill the whole sky (above and below the horizon, every direction), no edge; top-down star look unchanged.
+
+## Dust Sun God Light
+
+- [ ] [[Review/Features/Dust_Sun_God_Light]] — Battle on High Fidelity/Ultra: pan so the view faces toward and away from the sun; dust and haze brighten and take the sun's color toward it, dim away. Pebbles/junk unchanged.
+- [ ] [[Review/Features/Dust_Sun_God_Light]] — High Fidelity/Ultra: light shafts streak through fog wisps, asteroid haze and hazard clouds; ships cut dark streaks; no flicker or banding while panning; FPS acceptable. Performant/Low/Balanced show no shafts.

@@ -17,22 +17,16 @@ Shader "EmpireAtWar/Vfx/Map Space Dust"
         _MapBounds ("Map XZ Bounds", Vector) = (-4500, -4500, 4500, 4500)
         _EdgeMargin ("Exterior Fade Width", Float) = 1500
         _HeightRange ("Altitude Range", Vector) = (-650, 180, 0, 0)
+        _SunScatter ("Sun Scatter Strength", Range(0, 1)) = 0.6
     }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Transparent" "Queue"="Transparent-50" }
-        Pass
-        {
-            Tags { "LightMode"="UniversalForward" }
-            Blend SrcAlpha OneMinusSrcAlpha
-            Cull Off
-            ZWrite Off
-            HLSLPROGRAM
-            #pragma vertex Vert
-            #pragma fragment Frag
+            HLSLINCLUDE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "AmbientCards.hlsl"
+            #include "SunScatter.hlsl"
             #define CARD_MAP_ACCENT 5
 
             TEXTURE2D(_MainTex);
@@ -52,6 +46,7 @@ Shader "EmpireAtWar/Vfx/Map Space Dust"
                 float4 _MapBounds;
                 float _EdgeMargin;
                 float4 _HeightRange;
+                half _SunScatter;
             CBUFFER_END
 
             // Each quad stores one normalized world seed (y < 0 = below the altitude range, deep layer);
@@ -66,6 +61,7 @@ Shader "EmpireAtWar/Vfx/Map Space Dust"
                 float kind : TEXCOORD2;
                 float3 light : TEXCOORD3;
                 float2 variation : TEXCOORD4;
+                float4 screenPos : TEXCOORD5;
             };
 
             // Indexed by PlanetBiome to retain the approximate coverage of each biome's wisps.
@@ -172,6 +168,9 @@ Shader "EmpireAtWar/Vfx/Map Space Dust"
                 }
                 output.color = tint * input.color;
                 output.color.a *= edgeFade * cameraFade;
+                // Dust and wisps scatter sunlight forward; rocks and junk are solid and lit in the fragment.
+                if (!isSolid)
+                    output.color.rgb *= SunScatterTint(normalize(center - _WorldSpaceCameraPos), _SunScatter);
                 float s, c;
                 sincos(rotation, s, c);
                 float2 corner = input.uv * 2 - 1;
@@ -181,6 +180,7 @@ Shader "EmpireAtWar/Vfx/Map Space Dust"
                 corner *= step(1.0 / 255, output.color.a);
                 float3 positionWS = center + UNITY_MATRIX_V[0].xyz * corner.x + UNITY_MATRIX_V[1].xyz * corner.y;
                 output.position = TransformWorldToHClip(positionWS);
+                output.screenPos = ShaftScreenPosition(output.position);
                 // View-axis distance is the eye depth for both perspective and orthographic cameras.
                 output.eyeDepth = dot(positionWS - _WorldSpaceCameraPos, forward);
                 output.uv = input.uv;
@@ -218,6 +218,47 @@ Shader "EmpireAtWar/Vfx/Map Space Dust"
                 half2 masks = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv).rg;
                 return CardFragment(kind, input.uv, input.color, input.light, input.variation, masks, softFade);
             }
+
+            // Only fog wisps feed the light shafts: specks and rocks are sub-pixel at quarter resolution and shimmer.
+            Varyings VertShafts(Attributes input)
+            {
+                Varyings output = Vert(input);
+                if ((int)round(output.kind) != CARD_FOG)
+                    output.position = SHAFT_CULLED_POSITION;
+                return output;
+            }
+
+            half4 FragShafts(Varyings input) : SV_Target
+            {
+                float2 screenUV = input.screenPos.xy / input.screenPos.w;
+                half softFade = saturate((SceneEyeDepthAtUV(screenUV) - input.eyeDepth) / 35);
+                half alpha = input.color.a * RoundedCloudMask(input.uv, input.variation.x) * softFade;
+                return half4(input.color.rgb * alpha, 0);
+            }
+            ENDHLSL
+
+        Pass
+        {
+            Tags { "LightMode"="UniversalForward" }
+            Blend SrcAlpha OneMinusSrcAlpha
+            Cull Off
+            ZWrite Off
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            ENDHLSL
+        }
+        Pass
+        {
+            // Drawn only by DustLightShaftsFeature into its quarter-resolution, depth-less target.
+            Tags { "LightMode"="DustLightShafts" }
+            Blend One One
+            Cull Off
+            ZWrite Off
+            ZTest Always
+            HLSLPROGRAM
+            #pragma vertex VertShafts
+            #pragma fragment FragShafts
             ENDHLSL
         }
     }

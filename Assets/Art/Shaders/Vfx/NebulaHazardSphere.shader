@@ -15,20 +15,17 @@ Shader "EmpireAtWar/NebulaHazardSphere"
         _EdgeSoftness("Silhouette fade power", Range(0.1, 4)) = 1.2
         _Flash("Flash (x, z, radius, strength)", Vector) = (0,0,1,0)
         _FlashTiming("Flash timing", Vector) = (0,0,0,0)
+        _SunScatter("Sun scatter strength", Range(0, 1)) = 0.35
+        _ShaftWeight("Light shaft contribution", Range(0, 1)) = 0.5
     }
     SubShader
     {
         // Below the fog-of-war plane (Transparent), like every other map hazard.
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Transparent" "Queue"="Transparent-50" "IgnoreProjector"="True" }
-        Pass
-        {
-            Blend One One
-            ZWrite Off
-            Cull Off
-            HLSLPROGRAM
-            #pragma vertex Vert
-            #pragma fragment Frag
+            HLSLINCLUDE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #include "SunScatter.hlsl"
 
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
@@ -40,6 +37,7 @@ Shader "EmpireAtWar/NebulaHazardSphere"
                 float4 _ScrollRate;
                 float _Distortion, _SpatialFrequency, _TemporalFrequency;
                 float4 _Flash, _FlashTiming;
+                half _SunScatter, _ShaftWeight;
             CBUFFER_END
 
             struct Attributes
@@ -55,6 +53,7 @@ Shader "EmpireAtWar/NebulaHazardSphere"
                 float2 uv : TEXCOORD0;
                 float3 positionWS : TEXCOORD1;
                 float3 normalWS : TEXCOORD2;
+                float4 screenPos : TEXCOORD3;
             };
 
             Varyings Vert(Attributes input)
@@ -68,6 +67,7 @@ Shader "EmpireAtWar/NebulaHazardSphere"
                 positionWS += radial * sin(phase) * _Distortion;
                 output.positionWS = positionWS;
                 output.positionCS = TransformWorldToHClip(positionWS);
+                output.screenPos = ShaftScreenPosition(output.positionCS);
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
                 return output;
@@ -98,9 +98,45 @@ Shader "EmpireAtWar/NebulaHazardSphere"
                             : 0.65 * (1 - smoothstep(_FlashTiming.z, _FlashTiming.w, elapsed));
                     flash = _Flash.w * envelope * exp(-dot(toFlash, toFlash) / (_Flash.z * _Flash.z)) * saturate(luminance * 3);
                 }
+                // The cloud scatters sunlight forward; the storm flash is its own light and stays untinted.
+                col *= SunScatterTint(-view, _SunScatter);
                 col = (col * _Intensity + half3(0.32, 0.75, 0.95) * flash) * edge;
                 return half4(col, 0);
             }
+
+            // The shaft target has no depth buffer: hide cloud behind hulls and rocks against the scene depth.
+            half4 FragShafts(Varyings input) : SV_Target
+            {
+                float2 screenUV = input.screenPos.xy / input.screenPos.w;
+                float eyeDepth = dot(input.positionWS - _WorldSpaceCameraPos, -UNITY_MATRIX_V[2].xyz);
+                float rawDepth = SampleSceneDepth(screenUV);
+                float sceneDepth = IsPerspectiveProjection() ? LinearEyeDepth(rawDepth, _ZBufferParams)
+                    : LinearDepthToEyeDepth(rawDepth);
+                return Frag(input) * (_ShaftWeight * step(eyeDepth, sceneDepth));
+            }
+            ENDHLSL
+
+        Pass
+        {
+            Blend One One
+            ZWrite Off
+            Cull Off
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            ENDHLSL
+        }
+        Pass
+        {
+            // Drawn only by DustLightShaftsFeature into its quarter-resolution, depth-less target.
+            Tags { "LightMode"="DustLightShafts" }
+            Blend One One
+            ZWrite Off
+            ZTest Always
+            Cull Off
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment FragShafts
             ENDHLSL
         }
     }

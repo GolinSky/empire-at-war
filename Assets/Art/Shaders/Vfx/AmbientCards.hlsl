@@ -93,10 +93,15 @@ half4 JunkColor(float2 uv, float variation, float glintPhase, half3 tint)
     return half4(tint * ribs * (0.55 + 2.2 * glint), coverage);
 }
 
+float SceneEyeDepthAtUV(float2 screenUV)
+{
+    float rawDepth = SampleSceneDepth(screenUV);
+    return IsPerspectiveProjection() ? LinearEyeDepth(rawDepth, _ZBufferParams) : LinearDepthToEyeDepth(rawDepth);
+}
+
 float SceneEyeDepth(float4 positionCS)
 {
-    float rawDepth = SampleSceneDepth(GetNormalizedScreenSpaceUV(positionCS));
-    return IsPerspectiveProjection() ? LinearEyeDepth(rawDepth, _ZBufferParams) : LinearDepthToEyeDepth(rawDepth);
+    return SceneEyeDepthAtUV(GetNormalizedScreenSpaceUV(positionCS));
 }
 
 // masks: dust (R) and wisp (G) texture channels; softFade: 0..1 fade against scene depth.

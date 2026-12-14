@@ -1,0 +1,42 @@
+---
+category: Features
+status: review
+acceptance: pending-user
+created: 2026-12-14
+---
+# Dust Sun God Light
+
+## Goal
+
+- Near-field dust reacts to the sun: brighter and sun-tinted when looking toward it ("god light").
+- Visible light shafts through dust on High Fidelity / Ultra / Cinematic.
+
+## Decision
+
+- A: shared forward scattering in every near-field dust shader. Why: ~0 cost, consistent look.
+- C: URP renderer feature, directional smear toward the sun's screen point (parallel when the sun is off screen). Why: pitched RTS camera rarely sees the sun.
+- Avoid: radial screen-space god rays from an on-screen sun point (sun almost never in view, full-screen pass for nothing).
+
+## Implementation
+
+- `Assets/Art/Shaders/Vfx/SunScatter.hlsl`: `SunPhase` = Henyey-Greenstein, g 0.45, normalized to 1 at a 90° view-sun angle, max 3; `SunScatterTint` uses the sun hue only (brightness from phase).
+- `_SunScatter` per material: map dust 0.6, asteroid haze/grains 0.6, hazard clouds 0.35. Pebbles/junk excluded (solid, already sun-lit).
+- Each dust shader adds a `DustLightShafts` LightMode pass (`MapSpaceDust`, `AsteroidFieldAmbience` fog cards only; `NebulaHazardSphere` × `_ShaftWeight` 0.5). Occlusion: manual compare with the scene depth texture (`SceneEyeDepthAtUV`), since the shaft target has no depth.
+- `Platform/Graphics/Environment/DustLightShaftsFeature` + `DustLightShaftsPass` (`BeforeRenderingPostProcessing`): quarter-res B10G11R11 dust → 32-tap smear (`Hidden/EmpireAtWar/DustLightShafts` pass 0) → additive composite (pass 1).
+- Feature settings on `URP-HighFidelity-Renderer.asset`: intensity 1.2, length 0.35 screen heights, decay 0.96. Renderer is shared by High Fidelity, Ultra, Cinematic only.
+- Skipped for cameras without post-processing (minimap), preview and reflection cameras, and when no main light.
+
+## Verification
+
+- 2026-12-14: C# compile 0 errors; all 4 shaders × 2 passes compile for D3D and Metal (vertex + fragment).
+- Offscreen High Fidelity camera render in the Editor: no console errors/warnings. Visual result and GPU cost not checked (no Play Mode).
+- Tests reviewed: `MapSpaceDustTests`, `AsteroidFieldAmbienceTests` assert shader names only → unchanged. Tests not run.
+
+## Reusable guidance
+
+- Added to [[Rules/BATTLE_PERFORMANCE_GUIDELINES]] → `Ambient depth VFX`.
+
+## TODO
+
+- [ ] User acceptance → [[TODOs/User_Acceptance_Queue#Dust Sun God Light]].
+- [ ] Tune intensity/length/scatter strengths from in-game feedback.
