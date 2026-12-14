@@ -11,6 +11,7 @@ Shader "EmpireAtWar/Vfx/Map Dust Volume"
     {
         _NoiseTex ("Noise (R billows: warp + banks, G filaments)", 3D) = "black" {}
         _DustColor ("Dust Color", Color) = (0.38, 0.46, 0.55, 1)
+        _Saturation ("Dust Color Saturation", Range(0, 1)) = 0.3
         _Density ("Density (extinction per 100 u)", Range(0, 4)) = 0.35
         _DensityScale ("Biome Density Scale", Float) = 1
         _MaxOpacity ("Max Opacity", Range(0, 1)) = 0.4
@@ -39,6 +40,7 @@ Shader "EmpireAtWar/Vfx/Map Dust Volume"
 
         CBUFFER_START(UnityPerMaterial)
             half4 _DustColor;
+            half _Saturation;
             float _Density, _DensityScale, _MaxOpacity, _Coverage, _TileSize, _Stretch;
             float4 _DriftDirection;
             float _DriftSpeed;
@@ -161,6 +163,8 @@ Shader "EmpireAtWar/Vfx/Map Dust Volume"
                 float3 toSun = _MainLightPosition.xyz;
                 half3 sunColor = _MainLightColor.rgb;
                 half3 sunHue = sunColor / max(max(sunColor.r, max(sunColor.g, sunColor.b)), 1e-4);
+                // Biome haze colors vary a lot per map: keep the dust mostly neutral, same brightness.
+                half3 dustColor = lerp(dot(_DustColor.rgb, half3(0.299, 0.587, 0.114)).xxx, _DustColor.rgb, _Saturation);
                 float phase = SunPhase(dot(ray, toSun));
                 float extinction = _Density * _DensityScale * 0.01;
                 float t = first + stride * InterleavedGradientNoise(input.positionCS.xy, 0);
@@ -182,7 +186,7 @@ Shader "EmpireAtWar/Vfx/Map Dust Volume"
                         // shadow distance.
                         sunlight *= MainLightRealtimeShadow(TransformWorldToShadowCoord(p));
                     #endif
-                        float3 source = _DustColor.rgb * (_Ambient + sunHue * (_SunStrength * sunlight * phase));
+                        float3 source = dustColor * (_Ambient + sunHue * (_SunStrength * sunlight * phase));
                         // Far dust thins out so a zoomed-out battlefield stays readable.
                         float keep = lerp(1, _FarThinning.z, smoothstep(_FarThinning.x, _FarThinning.y, t));
                         float opacity = 1 - exp(-density * keep * extinction * stride);

@@ -117,4 +117,5 @@ created: 2026-12-14
   - Material `_MaxOpacity` 0.55 → 0.4, `_Coverage` 0.22 → 0.18.
   - High Fidelity → ÷3, 20 steps (the blur hides the coarser grid): 0.37 + 0.05 blur + ~0.06 upsample ≈ 0.48 ms at 1080p, ~0.85 ms at 1440p. Balanced/Performant ÷4, 8 steps: 0.15 + 0.05 ms.
   - Offscreen Ocean crop before/after: `Logs/DustCompare/ocean_compare_div3.png`. `Map` 157/157.
+- [x] Neutral colors (2026-12-14, user: biome colors vary too much): `_Saturation` 0.3 on `MapDustVolume.mat` → dust color = lerp(luma(`DustHaze`), `DustHaze`, 0.3); brightness unchanged. Sheet `Logs/DustCompare/biome_saturation_labeled.png` (7 biomes before/after). Shader-only change; tests not run.
 - [ ] Phase 6: run `Map` tests (on user request), update `BATTLE_PERFORMANCE_GUIDELINES`.

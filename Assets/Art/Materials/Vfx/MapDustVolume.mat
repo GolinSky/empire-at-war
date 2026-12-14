@@ -38,6 +38,7 @@ Material:
     - _EdgeMargin: 1500
     - _MaxDistance: 7000
     - _MaxOpacity: 0.4
+    - _Saturation: 0.3
     - _Stretch: 5
     - _SunStrength: 1.3
     - _TileSize: 900
