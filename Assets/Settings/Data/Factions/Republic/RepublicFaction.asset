@@ -315,7 +315,7 @@ MonoBehaviour:
         isUnique: 0
         <Name>k__BackingField: ARC-170 Squadron
         <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 5
+        <AvailableLevel>k__BackingField: 2
         <Price>k__BackingField: 450
         <BuildTime>k__BackingField: 11
         <UnitCapacity>k__BackingField: 1
@@ -331,7 +331,7 @@ MonoBehaviour:
         isUnique: 0
         <Name>k__BackingField: BTL-B Y-Wing Squadron
         <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 2
+        <AvailableLevel>k__BackingField: 1
         <Price>k__BackingField: 500
         <BuildTime>k__BackingField: 14
         <UnitCapacity>k__BackingField: 1
@@ -347,7 +347,7 @@ MonoBehaviour:
         isUnique: 0
         <Name>k__BackingField: NTB-630 Naval Bomber Squadron
         <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 1
+        <AvailableLevel>k__BackingField: 3
         <Price>k__BackingField: 775
         <BuildTime>k__BackingField: 13
         <UnitCapacity>k__BackingField: 1
@@ -379,7 +379,7 @@ MonoBehaviour:
         isUnique: 0
         <Name>k__BackingField: V-Wing Squadron
         <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 5
+        <AvailableLevel>k__BackingField: 2
         <Price>k__BackingField: 475
         <BuildTime>k__BackingField: 16
         <UnitCapacity>k__BackingField: 1

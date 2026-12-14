@@ -379,7 +379,7 @@ MonoBehaviour:
         isUnique: 0
         <Name>k__BackingField: TIE Bomber Squadron
         <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 2
+        <AvailableLevel>k__BackingField: 1
         <Price>k__BackingField: 500
         <BuildTime>k__BackingField: 11
         <UnitCapacity>k__BackingField: 1
@@ -443,7 +443,7 @@ MonoBehaviour:
         isUnique: 0
         <Name>k__BackingField: TIE Punisher Squadron
         <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 1
+        <AvailableLevel>k__BackingField: 3
         <Price>k__BackingField: 775
         <BuildTime>k__BackingField: 14
         <UnitCapacity>k__BackingField: 1

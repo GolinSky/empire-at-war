@@ -315,7 +315,7 @@ MonoBehaviour:
         isUnique: 0
         <Name>k__BackingField: Belbullab-22 Squadron
         <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 1
+        <AvailableLevel>k__BackingField: 3
         <Price>k__BackingField: 750
         <BuildTime>k__BackingField: 9
         <UnitCapacity>k__BackingField: 1
