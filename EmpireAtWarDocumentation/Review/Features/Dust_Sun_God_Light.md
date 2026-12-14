@@ -30,6 +30,8 @@ created: 2026-12-14
 
 - 2026-12-14 tune (user: effect not visible): map dust `_SunScatter` 0.6 → 1 (material); feature intensity 1.2 → 2.5; specks 0.6–1.8 → 1.5–4.5 u, deep motes 4–8 → 6–12 u (`MapSpaceDustMeshBuilder`, mesh rebaked, 36,000 verts). Fog unchanged (600 max = bounds margin).
   - Offscreen before/after (`Logs/DustCompare/before_after.png`, camera 550 u, pitch 50°): mean luminance toward sun 0.0007 → 0.0013, away 0.0009 → 0.0035 (shafts).
+- 2026-12-14 user: the field mixes particle kinds; only clouds should grow. Speck/deep sizes reverted (0.6–1.8 / 4–8 u). Fog ×1.5: wisps 140–300 → 210–450 u, pockets 380–600 → 570–900 u; `MapSpaceDust.BILLBOARD_MARGIN` 1720 → 2560 (≥ 2 × 900 × √2). Scatter 1 and shaft intensity 2.5 kept.
+  - Offscreen (`Logs/DustCompare/before_after_clouds.png`): mean luminance toward sun 0.0004 → 0.0026, away 0.0009 → 0.0070. Fog overdraw ×2.25 area per card; GPU cost unmeasured.
 
 ## Verification
 

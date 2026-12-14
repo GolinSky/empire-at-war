@@ -356,7 +356,7 @@ Binding for any move, rename or split that touches an optimized unit. Copied 202
 
 - Map dust = one draw: `MapSpaceDust.asset` baked by `Editor/Rendering/MapSpaceDustMeshBuilder` (menu *Empire At War/Rendering/Rebuild Map Space Dust Mesh*). Kinds (`AmbientCards.hlsl`): 0 speck 6500, 1 fog 180, 2 pebble 700, 3 junk flake 220, 4 deep mote 1400 → 36,000 verts (test budget 40,000), 28-byte vertices.
 - Deep motes: normalized seed y −0.85…−0.1 → below `heightRange`; wrap window ×1.75 (`_DeepSpanScale`). Focus point uses each card's own altitude.
-- Fog card max 600: `MapSpaceDust.BILLBOARD_MARGIN` (1720) must cover the card diagonal (`MapSpaceDustTests` bounds check).
+- Fog card max 900 (2026-12-14, was 600): `MapSpaceDust.BILLBOARD_MARGIN` (2560, was 1720) must cover the card diagonal (`MapSpaceDustTests` bounds check).
 - Pebbles/junk are procedural in the fragment (no texture): lumpy disc lit by `_MainLightPosition`, plate with rare glint. Fade 30–140 near, 1300–2300 far.
 - Fog wisps are procedural too (`FogMask`, 2-octave warped value noise); the dust texture's G channel is no longer used by fog. Per-tile variation keys on `round((center − seed) / span)` → changes only at the wrap, where cards are fully faded. Never scale fog up in the shader (bounds margin).
 - Junk/pebble spin ≤ 0.12 rad/s; faster reads as "flying" debris.

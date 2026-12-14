@@ -52,8 +52,8 @@ namespace EmpireAtWar.Editor.Rendering
             for (int i = 0; i < FOG_CARDS; i++)
             {
                 bool pocket = Next(random) < POCKET_SHARE;
-                // 600 max: MapSpaceDust.BILLBOARD_MARGIN must cover the card diagonal. The shader only shrinks it.
-                float size = pocket ? Range(random, 380f, 600f) : Range(random, 140f, 300f);
+                // 900 max: MapSpaceDust.BILLBOARD_MARGIN must cover the card diagonal. The shader only shrinks it.
+                float size = pocket ? Range(random, 570f, 900f) : Range(random, 210f, 450f);
                 byte alpha = (byte)(Range(random, 186f, 232f) * FOG_ALPHA_SCALE);
                 // Continuous pocket weight: tints blend between thin wisps and dense pockets.
                 float pocketWeight = pocket ? Range(random, 0.6f, 1f) : Range(random, 0f, 0.4f);
@@ -64,7 +64,7 @@ namespace EmpireAtWar.Editor.Rendering
 
             for (int i = 0; i < DEEP_MOTES; i++)
             {
-                cards.Add(Seed(random, DEEP_MIN_HEIGHT, DEEP_MAX_HEIGHT), Range(random, 6f, 12f), KIND_DEEP,
+                cards.Add(Seed(random, DEEP_MIN_HEIGHT, DEEP_MAX_HEIGHT), Range(random, 4f, 8f), KIND_DEEP,
                     Angle(random), 0f, Gray(random, 255, 255, 120, 220), SPECK_UV_MIN, SPECK_UV_MAX);
             }
 
@@ -85,7 +85,7 @@ namespace EmpireAtWar.Editor.Rendering
 
             for (int i = 0; i < SPECKS; i++)
             {
-                cards.Add(Seed(random, 0f, 1f), Range(random, 1.5f, 4.5f), KIND_SPECK, Angle(random), 0f,
+                cards.Add(Seed(random, 0f, 1f), Range(random, 0.6f, 1.8f), KIND_SPECK, Angle(random), 0f,
                     Gray(random, 255, 255, 140, 255), SPECK_UV_MIN, SPECK_UV_MAX);
             }
 

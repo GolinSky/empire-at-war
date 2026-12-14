@@ -13,7 +13,7 @@ namespace EmpireAtWar.Battle.Map
         private static readonly int _dustAccentColorId = Shader.PropertyToID("_DustAccentColor");
         private static readonly int _dustAccentParametersId = Shader.PropertyToID("_DustAccentParameters");
         private static readonly int _dustBiomeId = Shader.PropertyToID("_DustBiome");
-        private const float BILLBOARD_MARGIN = 1720f;
+        private const float BILLBOARD_MARGIN = 2560f;
 
         [SerializeField] private MeshRenderer fieldRenderer;
         [SerializeField, Tooltip("World-space altitude range, including the deepest ship tier and hull margins.")]

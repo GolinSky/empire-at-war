@@ -125,7 +125,7 @@ Shader "EmpireAtWar/Vfx/Map Space Dust"
                 float tileRotation = 0;
                 if (isFog)
                 {
-                    // Scale only shrinks: MapSpaceDust.BILLBOARD_MARGIN covers the baked 600-unit maximum.
+                    // Scale only shrinks: MapSpaceDust.BILLBOARD_MARGIN covers the baked 900-unit maximum.
                     cameraFade *= step(0.28, tileHash.x) * lerp(0.45, 1.25, tileHash.z) * lerp(0.1, 1.35, region);
                     size *= lerp(0.5, 1, tileHash.y) * CLOUD_SCALE[clamp((int)_DustBiome, 0, 9)];
                     aspect = lerp(0.53, 0.98, tileHash.w) * lerp(0.95, 1.02, frac(tileHash.y + _DustBiome * 0.137));
