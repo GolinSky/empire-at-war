@@ -84,7 +84,15 @@ Shader "EmpireAtWar/Vfx/Map Dust Volume"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            // Ship shadows in the dust: MapDustVolumeFeature enables _MAP_DUST_SHIP_SHADOWS per renderer (High
+            // Fidelity+); URP sets the main-light shadow keywords per camera.
+            #pragma multi_compile _ _MAP_DUST_SHIP_SHADOWS
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            // Sample the shadow map at each ray point, never the screen-space shadow texture (that holds only
+            // the visible surface).
+            #define _SURFACE_TYPE_TRANSPARENT 1
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Random.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
             TEXTURE3D(_NoiseTex);
             SAMPLER(sampler_NoiseTex);
@@ -160,7 +168,12 @@ Shader "EmpireAtWar/Vfx/Map Dust Volume"
                     {
                         // Two-tap optical depth toward the sun: self-shadowed cores, bright sun-facing rims.
                         float sunDepth = Density(p + toSun * 60) * 60 + Density(p + toSun * 200) * 140;
-                        float sunlight = exp(-sunDepth * extinction * _Absorption * 10);
+                        float sunlight = exp(-sunDepth * extinction * _Absorption);
+                    #if defined(_MAP_DUST_SHIP_SHADOWS)
+                        // Hulls between this point and the sun cut dark shafts through the dust; 1 past the
+                        // shadow distance.
+                        sunlight *= MainLightRealtimeShadow(TransformWorldToShadowCoord(p));
+                    #endif
                         float3 source = _DustColor.rgb * (_Ambient + sunHue * (_SunStrength * sunlight * phase));
                         // Far dust thins out so a zoomed-out battlefield stays readable.
                         float keep = lerp(1, _FarThinning.z, smoothstep(_FarThinning.x, _FarThinning.y, t));

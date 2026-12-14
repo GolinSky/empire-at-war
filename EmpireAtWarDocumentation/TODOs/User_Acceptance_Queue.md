@@ -778,4 +778,8 @@ created: "2026-10-29\r"
 ## Dust Sun God Light
 
 - [ ] [[Review/Features/Dust_Sun_God_Light]] — Battle on High Fidelity/Ultra: pan so the view faces toward and away from the sun; dust and haze brighten and take the sun's color toward it, dim away. Pebbles/junk unchanged.
-- [ ] [[Review/Features/Dust_Sun_God_Light]] — High Fidelity/Ultra: light shafts streak through fog wisps, asteroid haze and hazard clouds; ships cut dark streaks; no flicker or banding while panning; FPS acceptable. Performant/Low/Balanced show no shafts.
+
+## Volumetric Map Dust
+
+- [ ] [[TODOs/Features/Volumetric_Map_Dust]] — Battle on High Fidelity/Ultra: dust streamers sit in front of the decor nebula, ships stay readable, no pixel pattern while panning; capital ships cut darker shadows through sunlit dust; FPS acceptable.
+- [ ] [[TODOs/Features/Volumetric_Map_Dust]] — Battle on Performant/Balanced: same dust, softer; FPS unchanged.

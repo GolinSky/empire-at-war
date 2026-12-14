@@ -29,20 +29,4 @@ half3 SunScatterTint(float3 viewDirWS, half strength)
     return 1 + sunHue * (strength * max(SunPhase(viewDirWS) - 1, 0));
 }
 
-// --- Light shafts (DustLightShaftsFeature) ---
-// Dust shaders add a "DustLightShafts" pass that writes sun-lit dust (premultiplied rgb) into a quarter-resolution
-// target. That target has no depth buffer, so occlusion compares against the scene depth texture by hand.
-
-// Resolution-independent screen position (xy / w = screen UV), valid in the quarter-resolution shaft target.
-float4 ShaftScreenPosition(float4 positionCS)
-{
-    float4 screenPos = positionCS * 0.5;
-    screenPos.xy = float2(screenPos.x, screenPos.y * _ProjectionParams.x) + screenPos.w;
-    screenPos.zw = positionCS.zw;
-    return screenPos;
-}
-
-// Vertices moved here are clipped: the card skips rasterization in the shaft pass.
-#define SHAFT_CULLED_POSITION float4(2, 2, 2, 1)
-
 #endif

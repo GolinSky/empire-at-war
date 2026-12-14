@@ -14,13 +14,15 @@ namespace EmpireAtWar.Platform.Graphics
         private int resolutionDivider = 2;
         [SerializeField, Range(4, 48), Tooltip("Ray steps through the dust slab.")]
         private int steps = 20;
+        [SerializeField, Tooltip("Hulls cast sun shadows into the dust (one shadow-map sample per lit ray step).")]
+        private bool shipShadows;
 
         private MapDustVolumePass _pass;
         private MapDustVolumeResetPass _resetPass;
 
         public override void Create()
         {
-            _pass = new MapDustVolumePass(resolutionDivider, steps);
+            _pass = new MapDustVolumePass(resolutionDivider, steps, shipShadows);
             _resetPass = new MapDustVolumeResetPass();
         }
 

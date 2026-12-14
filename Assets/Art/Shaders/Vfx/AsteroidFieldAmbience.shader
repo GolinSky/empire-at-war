@@ -46,7 +46,6 @@ Shader "EmpireAtWar/Vfx/Asteroid Field Ambience"
                 float kind : TEXCOORD2;
                 float3 light : TEXCOORD3;
                 float2 variation : TEXCOORD4;
-                float4 screenPos : TEXCOORD5;
             };
 
             Varyings Vert(Attributes input)
@@ -83,7 +82,6 @@ Shader "EmpireAtWar/Vfx/Asteroid Field Ambience"
                 corner *= step(1.0 / 255, output.color.a);
                 float3 positionWS = center + UNITY_MATRIX_V[0].xyz * corner.x + UNITY_MATRIX_V[1].xyz * corner.y;
                 output.position = TransformWorldToHClip(positionWS);
-                output.screenPos = ShaftScreenPosition(output.position);
                 output.eyeDepth = dot(positionWS - _WorldSpaceCameraPos, -UNITY_MATRIX_V[2].xyz);
                 output.uv = input.uv;
                 output.kind = kind;
@@ -102,22 +100,6 @@ Shader "EmpireAtWar/Vfx/Asteroid Field Ambience"
                 return CardFragment(kind, input.uv, input.color, input.light, input.variation, masks, softFade);
             }
 
-            // Only the haze feeds the light shafts: grains and pebbles are sub-pixel at quarter resolution and shimmer.
-            Varyings VertShafts(Attributes input)
-            {
-                Varyings output = Vert(input);
-                if ((int)round(output.kind) != CARD_FOG)
-                    output.position = SHAFT_CULLED_POSITION;
-                return output;
-            }
-
-            half4 FragShafts(Varyings input) : SV_Target
-            {
-                float2 screenUV = input.screenPos.xy / input.screenPos.w;
-                half softFade = saturate((SceneEyeDepthAtUV(screenUV) - input.eyeDepth) / 40);
-                half alpha = input.color.a * FogMask(input.uv, input.variation.x) * softFade;
-                return half4(input.color.rgb * alpha, 0);
-            }
             ENDHLSL
 
         Pass
@@ -129,19 +111,6 @@ Shader "EmpireAtWar/Vfx/Asteroid Field Ambience"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            ENDHLSL
-        }
-        Pass
-        {
-            // Drawn only by DustLightShaftsFeature into its quarter-resolution, depth-less target.
-            Tags { "LightMode"="DustLightShafts" }
-            Blend One One
-            Cull Off
-            ZWrite Off
-            ZTest Always
-            HLSLPROGRAM
-            #pragma vertex VertShafts
-            #pragma fragment FragShafts
             ENDHLSL
         }
     }

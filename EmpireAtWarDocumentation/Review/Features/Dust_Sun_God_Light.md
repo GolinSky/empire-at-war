@@ -45,6 +45,11 @@ created: 2026-12-14
 
 - Added to [[Rules/BATTLE_PERFORMANCE_GUIDELINES]] → `Ambient depth VFX`.
 
+## Superseded Parts (2026-12-14)
+
+- `DustLightShaftsFeature`, its pass and `DustLightShafts.shader` deleted; the volumetric dust (phase 3) provides sun shafts and ship shadows → [[TODOs/Features/Volumetric_Map_Dust]]. Fog cards (and their bigger sizes) are gone; `SunScatter.hlsl` remains for map specks and asteroid ambience.
+- Acceptance gate 2 (shafts on High+) is void; gate 1 (sun brightening) now applies to the volume + specks.
+
 ## Follow-up
 
 - User (2026-12-14): the cloud cards themselves must be rebuilt as a volume → [[TODOs/Features/Volumetric_Map_Dust]]. That plan may retire `DustLightShaftsFeature` (its Q3).

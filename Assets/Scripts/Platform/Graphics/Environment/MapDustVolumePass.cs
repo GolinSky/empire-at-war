@@ -16,14 +16,17 @@ namespace EmpireAtWar.Platform.Graphics
         private static readonly int _stepsId = Shader.PropertyToID("_MapDustSteps");
         private static readonly int _textureId = Shader.PropertyToID("_MapDustVolumeTexture");
         private static readonly int _texelSizeId = Shader.PropertyToID("_MapDustVolumeTexelSize");
+        private static readonly GlobalKeyword _shipShadowsKeyword = GlobalKeyword.Create("_MAP_DUST_SHIP_SHADOWS");
 
         private readonly int _resolutionDivider;
         private readonly int _steps;
+        private readonly bool _shipShadows;
 
-        public MapDustVolumePass(int resolutionDivider, int steps)
+        public MapDustVolumePass(int resolutionDivider, int steps, bool shipShadows)
         {
             _resolutionDivider = resolutionDivider;
             _steps = steps;
+            _shipShadows = shipShadows;
             renderPassEvent = RenderPassEvent.BeforeRenderingTransparents;
             profilingSampler = new ProfilingSampler(VOLUME_PASS_NAME);
             // Rays stop at the scene depth; the transparent-queue upsample reads it to keep hull edges clean.
@@ -56,6 +59,9 @@ namespace EmpireAtWar.Platform.Graphics
             passData.Renderers = renderGraph.CreateRendererList(new RendererListParams(renderingData.cullResults,
                 drawingSettings, filteringSettings));
             passData.Steps = _steps;
+            // Sampled only where the main light has a shadow map this frame.
+            passData.ShipShadows = _shipShadows && resources.mainShadowsTexture.IsValid();
+            if (passData.ShipShadows) builder.UseTexture(resources.mainShadowsTexture);
             passData.TexelSize = new Vector4(1f / descriptor.width, 1f / descriptor.height, descriptor.width,
                 descriptor.height);
             builder.UseRendererList(passData.Renderers);
@@ -67,6 +73,7 @@ namespace EmpireAtWar.Platform.Graphics
             builder.SetRenderFunc(static (VolumePassData data, RasterGraphContext context) =>
             {
                 context.cmd.SetGlobalFloat(_stepsId, data.Steps);
+                context.cmd.SetKeyword(_shipShadowsKeyword, data.ShipShadows);
                 context.cmd.SetGlobalVector(_texelSizeId, data.TexelSize);
                 context.cmd.SetGlobalFloat(MapDustVolumeResetPass.WeightId, 1f);
                 context.cmd.DrawRendererList(data.Renderers);
@@ -77,6 +84,7 @@ namespace EmpireAtWar.Platform.Graphics
         {
             public RendererListHandle Renderers;
             public int Steps;
+            public bool ShipShadows;
             public Vector4 TexelSize;
         }
     }

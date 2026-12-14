@@ -104,6 +104,6 @@ created: 2026-12-14
 - [x] User answers Q1–Q4 (2026-12-14).
 - [x] Phase 1 prototype: streamers + billows preview renders → user picked streamers (2026-12-14).
 - [x] Phase 2: feature, prefab wiring, cloud cards removed, low tiers (Q1) — 2026-12-14. User in-game check pending.
-- [ ] Phase 3: ship shadows in dust (High+), retire `DustLightShaftsFeature`.
+- [x] Phase 3 (2026-12-14): ship shadows in dust (High Fidelity renderer `shipShadows` = true → global keyword `_MAP_DUST_SHIP_SHADOWS`; `MainLightRealtimeShadow(TransformWorldToShadowCoord(p))` per lit step; `_SURFACE_TYPE_TRANSPARENT` forces shadow-map sampling under screen-space shadows; pass declares `mainShadowsTexture`). `DustLightShaftsFeature`/`Pass`/`DustLightShafts.shader` deleted, removed from the High Fidelity renderer; asteroid ambience shafts pass, `ShaftScreenPosition`, `SceneEyeDepthAtUV` removed. Bug found: self-shadow term had an extra ×10 → dense dust got ~0 sunlight (flat grey, no shadow response); fixed, material `_SunStrength` 1.6 → 1.3 keeps the approved brightness (+~10%). Shadow sample verified with a debug render (shadow band under a 700 u hull); visible effect is mild because a ray crosses the whole slab. `Map` 157/157.
 - [ ] Phase 5: proper GPU capture; trim High Fidelity steps if > 1.0 ms.
 - [ ] Phase 6: run `Map` tests (on user request), update `BATTLE_PERFORMANCE_GUIDELINES`.
