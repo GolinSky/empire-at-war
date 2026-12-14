@@ -57,7 +57,7 @@ created: 2026-12-14
 - Tuned defaults: tile 900 u (2400 u showed one cell per screen → uniform), coverage 0.28, density 0.9 / 100 u, stretch 5, sun 1.6, absorption 1.2, ambient 0.25.
 - Preview: offscreen, battle sun from `SceneContext`, camera pitch 50° yaw 150°, distances 550/1000/2000 u, box hull stand-ins. Sheets `Logs/DustCompare/volume_b0_v3.png` (biome 0), `volume_b1_v3.png` (biome 1, desert). Columns: current cards | billows | streamers.
 - Known: fine diagonal dither pattern at full res (phase 2 half-res + bilateral upsample should hide it); dust reads denser at 2000 u (longer grazing rays) → may need distance thinning; GPU cost unmeasured (full-res prototype).
-- Gate: user picks billows or streamers.
+- Gate passed 2026-12-14: user picked **C Streamers** (labeled sheets `Logs/DustCompare/labeled_b0_v3.png`, `labeled_b1_v3.png`). Phase 2 drops the billows look (`_LOOK_BILLOWS` keyword); the R channel stays as the warp and coverage source.
 
 ## Important Values
 
@@ -80,5 +80,5 @@ created: 2026-12-14
 ## TODO
 
 - [x] User answers Q1–Q4 (2026-12-14).
-- [ ] Phase 1 prototype: streamers + billows preview renders → user picks look.
+- [x] Phase 1 prototype: streamers + billows preview renders → user picked streamers (2026-12-14).
 - [ ] Phases 2–6.
