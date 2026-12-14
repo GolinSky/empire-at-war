@@ -3054,7 +3054,7 @@ MonoBehaviour:
     scope: 2
     faction: 2
     unit: EWing
-    damageMultiplier: 7.164
+    damageMultiplier: 7.3
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from XWingLaser.
