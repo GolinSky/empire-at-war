@@ -52,8 +52,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _bodyTransform.localRotation = _bodyRestRotation * Quaternion.Euler(0f, 0f, _bank);
         }
 
-        /// <summary>Levels the body: pooled views are reused.</summary>
-        public void Release()
+        /// <summary>Levels the body when a view starts: a dead ship keeps its roll, and pooled views are reused.</summary>
+        public void Level()
         {
             _hasSample = false;
             _bank = 0f;

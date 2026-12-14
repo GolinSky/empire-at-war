@@ -185,6 +185,7 @@ namespace EmpireAtWar.Tests.Editor
             public float UndamagedPaceSpeed => 1f;
             public bool IsAnchored => false;
             public float NavigationSpeed => 1f;
+            public Transform HullTransform => null;
 
             public event Action<Vector3> DestinationChanged { add { } remove { } }
             public event Action<Vector3> LookingAt { add { } remove { } }

@@ -220,7 +220,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 // The explosion hides the swap: the wreck appears as the ship entity is destroyed.
                 if (Data.Wreck != null)
                 {
-                    _unitWreckService.Spawn(Data.Wreck, transform, _renderState.WreckUserValue, Data.DestroyDelay);
+                    // The hull, not the root: a ship lost mid-turn leaves its wreck banked.
+                    _unitWreckService.Spawn(Data.Wreck, _shipMoveComponent.HullTransform, _renderState.WreckUserValue,
+                        Data.DestroyDelay);
                 }
 
                 _scopeRelease.Destroy(Data.DestroyDelay);

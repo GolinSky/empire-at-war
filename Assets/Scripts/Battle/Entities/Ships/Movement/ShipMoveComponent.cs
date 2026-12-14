@@ -220,6 +220,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public float CurrentSpeed => _motion.CurrentSpeed;
         public float NavigationCurrentSpeed => _motion.CurrentSpeed;
         public float NavigationRotationSpeed => Model.RotationSpeed;
+        public Transform HullTransform => bodyTransform;
         public bool IgnoresMapObstacles => Model.IgnoresMapObstacles;
         public Vector3 CurrentPosition => transform.position;
         public ShipSpeedSample SpeedSample => new ShipSpeedSample(Model.DataSpeed, Model.EngineCoefficient,
@@ -268,9 +269,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
             if (bodyTransform == null || lineRenderer == null)
                 throw new InvalidOperationException($"{name} has missing ship movement references.");
             _motion = new ShipMovementTweenPlayer(transform, lineRenderer, hyperSpaceEase);
-            // Larger hulls carry a smaller BodyRotationMaxAngle in their ShipData, so they bank less.
-            _hullBank = new ShipHullBank(transform, bodyTransform, Model.BodyRotationMaxAngle,
+            // Larger hulls carry a smaller BodyRotationMaxAngle in their ShipData, so they bank less. Made once, while
+            // the body is still level: a dead ship keeps its roll for the wreck, and a reused view levels here.
+            _hullBank ??= new ShipHullBank(transform, bodyTransform, Model.BodyRotationMaxAngle,
                 Model.RotationSpeed);
+            _hullBank.Level();
             _motion.RouteDisplayChanged += HandleRouteDisplayChanged;
             _motion.SetLineHidden(_cinematic.IsActive, IsMoving);
             _cinematic.ActiveChanged += HandleCinematicChanged;
@@ -343,7 +346,6 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _visionService.Unregister(transform);
             _enginePlumes.Stop();
             _motion.Release();
-            _hullBank.Release();
             _motion.RouteDisplayChanged -= HandleRouteDisplayChanged;
         }
 

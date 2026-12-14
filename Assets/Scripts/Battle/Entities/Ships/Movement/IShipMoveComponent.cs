@@ -18,6 +18,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         float NavigationSpeed { get; }
 
+        /// <summary>The visible hull, banked into turns: a wreck takes its pose.</summary>
+        Transform HullTransform { get; }
+
         void ApplyMoveCoefficient(float coefficient);
 
         void HandleSelection(bool isSelected);
