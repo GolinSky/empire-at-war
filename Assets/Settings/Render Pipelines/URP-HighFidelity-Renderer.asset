@@ -206,5 +206,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Platform.Graphics.MapDustVolumeFeature
   m_Active: 1
   resolutionDivider: 2
-  steps: 20
+  steps: 16
   shipShadows: 1

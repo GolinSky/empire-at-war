@@ -10,7 +10,7 @@
 ### Features
 
 - [ ] **Volumetric map dust: replace the flat dust cloud cards with a sun-lit 3D dust volume (half-res raymarch); specks, pebbles and junk stay** → [[TODOs/Features/Volumetric_Map_Dust]]
-  - 2026-12-14: plan written; user decided Q1–Q4 (cheaper volume on low tiers, ship shadows High+, retire light-shaft smear, prototype both looks). Phases 1–3 done 2026-12-14 (streamers, half/quarter-res feature, over the decor nebula, ship shadows on High+, light-shaft smear retired; `Map` 157/157). Next: phase 5 GPU capture, user in-game check.
+  - 2026-12-14: plan written; user decided Q1–Q4 (cheaper volume on low tiers, ship shadows High+, retire light-shaft smear, prototype both looks). Phases 1–3 done 2026-12-14 (streamers, half/quarter-res feature, over the decor nebula, ship shadows on High+, light-shaft smear retired; `Map` 157/157). Phase 5 GPU: High Fidelity 0.38 ms at 1080p after optimizing (was 1.45), 16 steps. Next: user in-game check.
 - [ ] **Ship speed planning around moving ships (SIPP-IP port: keep routes, plan when to be where against per-layer hull reservations; capitals first)** → [[TODOs/Features/Ship_Speed_Planning_SIPP]]
   - 2026-12-11: replaces the N:ORCA steering below (user: left-right wiggle, in-place turns, wrong circles). P0–P6 in the plan.
   - 2026-12-11: P0–P3 committed (`4c16233ac`); ships block on parked ships of their own group. R1 group routes → R2 slow start arcs → R3 between groups now come before P4–P6.

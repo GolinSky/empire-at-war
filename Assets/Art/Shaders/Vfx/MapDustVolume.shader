@@ -101,16 +101,23 @@ Shader "EmpireAtWar/Vfx/Map Dust Volume"
 
             #define SUN_ANISOTROPY 0.45
 
-            float Density(float3 p)
+            // detail = false skips the fine octave (sun self-shadow probe). Cheap ALU fades and the map-scale bank go
+            // first, so empty space costs one texture read.
+            float Density(float3 p, bool detail)
             {
                 float slabHeight = _SlabMax.y - _SlabMin.y;
                 float h = (p.y - _SlabMin.y) / slabHeight;
+                float heightFade = smoothstep(0, 0.3, h) * (1 - smoothstep(0.6, 1, h));
+                float2 edge = min(p.xz - _SlabMin.xz, _SlabMax.xz - p.xz);
+                float fades = heightFade * smoothstep(0, max(_EdgeMargin, 1), min(edge.x, edge.y));
+                [branch] if (fades <= 0) return 0;
                 float2 axis = normalize(_DriftDirection.xy + float2(1e-4, 0));
                 float2 q = p.xz - axis * (_Time.y * _DriftSpeed);
                 // Map-scale banks and clear lanes, ~5 tiles across.
                 float bank = SAMPLE_TEXTURE3D_LOD(_NoiseTex, sampler_NoiseTex,
                     float3(q.x / (_TileSize * 4.7), 0.5, q.y / (_TileSize * 4.7)), 0).r;
-                float coverage = smoothstep(1 - _Coverage - 0.25, 1 - _Coverage + 0.25, bank);
+                float coverage = smoothstep(1 - _Coverage - 0.25, 1 - _Coverage + 0.25, bank) * fades;
+                [branch] if (coverage <= 0.001) return 0;
                 // Strands run along the drift, bent by a slow billow warp so they are never straight.
                 float along = dot(q, axis), across = dot(q, float2(-axis.y, axis.x));
                 float warp = SAMPLE_TEXTURE3D_LOD(_NoiseTex, sampler_NoiseTex,
@@ -118,12 +125,9 @@ Shader "EmpireAtWar/Vfx/Map Dust Volume"
                 across += (warp - 0.5) * _TileSize * 0.5;
                 float3 uvw = float3(along / (_TileSize * _Stretch), h, across / _TileSize);
                 float strands = SAMPLE_TEXTURE3D_LOD(_NoiseTex, sampler_NoiseTex, uvw, 0).g;
-                float fine = SAMPLE_TEXTURE3D_LOD(_NoiseTex, sampler_NoiseTex, uvw * float3(3, 2, 3) + 0.37, 0).g;
-                float shape = smoothstep(0.5, 0.92, strands + (fine - 0.5) * 0.25);
-                float heightFade = smoothstep(0, 0.3, h) * (1 - smoothstep(0.6, 1, h));
-                float2 edge = min(p.xz - _SlabMin.xz, _SlabMax.xz - p.xz);
-                float edgeFade = smoothstep(0, max(_EdgeMargin, 1), min(edge.x, edge.y));
-                return shape * coverage * heightFade * edgeFade;
+                float fine = detail
+                    ? SAMPLE_TEXTURE3D_LOD(_NoiseTex, sampler_NoiseTex, uvw * float3(3, 2, 3) + 0.37, 0).g : 0.5;
+                return smoothstep(0.5, 0.92, strands + (fine - 0.5) * 0.25) * coverage;
             }
 
             // Henyey-Greenstein normalized to 1 at 90°: brighter looking toward the sun.
@@ -163,11 +167,11 @@ Shader "EmpireAtWar/Vfx/Map Dust Volume"
                 for (int i = 0; i < steps; i++)
                 {
                     float3 p = origin + ray * t;
-                    float density = Density(p);
+                    float density = Density(p, true);
                     if (density > 0.002)
                     {
-                        // Two-tap optical depth toward the sun: self-shadowed cores, bright sun-facing rims.
-                        float sunDepth = Density(p + toSun * 60) * 60 + Density(p + toSun * 200) * 140;
+                        // One coarse probe toward the sun: self-shadowed cores, bright sun-facing rims.
+                        float sunDepth = Density(p + toSun * 120, false) * 200;
                         float sunlight = exp(-sunDepth * extinction * _Absorption);
                     #if defined(_MAP_DUST_SHIP_SHADOWS)
                         // Hulls between this point and the sun cut dark shafts through the dust; 1 past the
