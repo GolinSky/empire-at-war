@@ -95,7 +95,7 @@ def Hit(matrix, target, craft, bolt, damageType, damageScale=1.0):
     row = matrix[damageType]
     damage = bolt * damageScale
     if craft[1] > 0 and not row["shieldPiercing"]:
-        shieldMultiplier = row["squadronShieldMultiplier"] * (
+        shieldMultiplier = row["damage"][target.shipClass] * (
             target.laserShield if damageType in (0, 12, 13, 14) else 1)
         shieldDamage = damage * shieldMultiplier
         if shieldDamage <= craft[1]:

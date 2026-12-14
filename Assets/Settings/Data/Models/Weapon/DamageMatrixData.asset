@@ -42,7 +42,6 @@ MonoBehaviour:
       heroStrikecraft: 0.4
     vsShield: 0.5
     shipShieldMultiplier: 1
-    squadronShieldMultiplier: 2
     shieldPiercing: 0
   - damageType: 1
     damage:
@@ -73,7 +72,6 @@ MonoBehaviour:
       heroStrikecraft: 0.45
     vsShield: 0.25
     shipShieldMultiplier: 1
-    squadronShieldMultiplier: 4
     shieldPiercing: 0
   - damageType: 11
     damage:
@@ -104,7 +102,6 @@ MonoBehaviour:
       heroStrikecraft: 0.1
     vsShield: 0
     shipShieldMultiplier: 1
-    squadronShieldMultiplier: 1
     shieldPiercing: 1
   - damageType: 2
     damage:
@@ -135,7 +132,6 @@ MonoBehaviour:
       heroStrikecraft: 0.1
     vsShield: 1
     shipShieldMultiplier: 1
-    squadronShieldMultiplier: 1
     shieldPiercing: 0
   - damageType: 4
     damage:
@@ -166,7 +162,6 @@ MonoBehaviour:
       heroStrikecraft: 0.05
     vsShield: 1.65
     shipShieldMultiplier: 1
-    squadronShieldMultiplier: 1
     shieldPiercing: 0
   - damageType: 5
     damage:
@@ -197,7 +192,6 @@ MonoBehaviour:
       heroStrikecraft: 0.3
     vsShield: 1
     shipShieldMultiplier: 1
-    squadronShieldMultiplier: 1
     shieldPiercing: 1
   - damageType: 6
     damage:
@@ -228,7 +222,6 @@ MonoBehaviour:
       heroStrikecraft: 0.02
     vsShield: 1
     shipShieldMultiplier: 1
-    squadronShieldMultiplier: 1
     shieldPiercing: 1
   - damageType: 12
     damage:
@@ -259,7 +252,6 @@ MonoBehaviour:
       heroStrikecraft: 1
     vsShield: 0.1
     shipShieldMultiplier: 1
-    squadronShieldMultiplier: 1
     shieldPiercing: 0
   - damageType: 7
     damage:
@@ -290,7 +282,6 @@ MonoBehaviour:
       heroStrikecraft: 1
     vsShield: 1
     shipShieldMultiplier: 1
-    squadronShieldMultiplier: 1
     shieldPiercing: 0
   - damageType: 8
     damage:
@@ -321,7 +312,6 @@ MonoBehaviour:
       heroStrikecraft: 1
     vsShield: 1
     shipShieldMultiplier: 1
-    squadronShieldMultiplier: 1
     shieldPiercing: 0
   - damageType: 9
     damage:
@@ -352,7 +342,6 @@ MonoBehaviour:
       heroStrikecraft: 0.5
     vsShield: 2
     shipShieldMultiplier: 1
-    squadronShieldMultiplier: 1
     shieldPiercing: 0
   - damageType: 10
     damage:
@@ -383,7 +372,6 @@ MonoBehaviour:
       heroStrikecraft: 0.5
     vsShield: 0
     shipShieldMultiplier: 1
-    squadronShieldMultiplier: 1
     shieldPiercing: 1
   - damageType: 13
     damage:
@@ -414,7 +402,6 @@ MonoBehaviour:
       heroStrikecraft: 0.4
     vsShield: 0.5
     shipShieldMultiplier: 0.8
-    squadronShieldMultiplier: 1
     shieldPiercing: 0
   - damageType: 14
     damage:
@@ -445,7 +432,6 @@ MonoBehaviour:
       heroStrikecraft: 0.4
     vsShield: 0.5
     shipShieldMultiplier: 0.19
-    squadronShieldMultiplier: 1
     shieldPiercing: 0
   - damageType: 15
     damage:
@@ -476,7 +462,6 @@ MonoBehaviour:
       heroStrikecraft: 0.8
     vsShield: 0.5
     shipShieldMultiplier: 0.6
-    squadronShieldMultiplier: 1
     shieldPiercing: 0
   - damageType: 16
     damage:
@@ -507,7 +492,6 @@ MonoBehaviour:
       heroStrikecraft: 0
     vsShield: 0
     shipShieldMultiplier: 1
-    squadronShieldMultiplier: 1
     shieldPiercing: 1
   - damageType: 17
     damage:
@@ -538,7 +522,6 @@ MonoBehaviour:
       heroStrikecraft: 1
     vsShield: 1
     shipShieldMultiplier: 1
-    squadronShieldMultiplier: 1
     shieldPiercing: 0
   - damageType: 18
     damage:
@@ -569,7 +552,6 @@ MonoBehaviour:
       heroStrikecraft: 1
     vsShield: 2
     shipShieldMultiplier: 1
-    squadronShieldMultiplier: 1
     shieldPiercing: 0
   missSpread: 6
   factionDamageScales:

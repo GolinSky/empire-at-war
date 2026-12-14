@@ -20,7 +20,7 @@ namespace EmpireAtWar.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            // Laser: 1x vs fighters, 0.5x vs shields. Torpedo: 1x vs fighters, pierces shields.
+            // Laser: 1x vs fighters and their shields (0.5x is ship shields only). Torpedo: 1x vs fighters, pierces shields.
             _matrix = ScriptableObject.CreateInstance<DamageMatrixData>();
             JsonUtility.FromJsonOverwrite(@"{""damageTypes"":[
                 {""damageType"":0,""damage"":{""fighter"":1.0},""accuracy"":{""fighter"":1.0},""vsShield"":0.5,""shieldPiercing"":false},
@@ -39,7 +39,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             SquadronHealthModel model = CreateModel(out HardPointModel[] members);
 
-            model.ApplyDamage(20f, DamageType.Laser, 1);
+            model.ApplyDamage(10f, DamageType.Laser, 1);
 
             Assert.That(model.GetMemberShields(1), Is.EqualTo(10f));
             Assert.That(model.GetMemberShields(0), Is.EqualTo(MEMBER_SHIELDS));
@@ -48,18 +48,20 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void ApplyDamage_SquadronShieldBonusDoesNotChangeShipShieldMultiplier()
+        public void ApplyDamage_ShieldsTakeTheHullClassMultiplierAndCarryTheRestToHull()
         {
             JsonUtility.FromJsonOverwrite(@"{""damageTypes"":[
-                {""damageType"":0,""damage"":{""fighter"":2},""vsShield"":0.5,""squadronShieldMultiplier"":2}
+                {""damageType"":0,""damage"":{""fighter"":2},""vsShield"":0.5}
             ]}", _matrix);
             SquadronHealthModel model = CreateModel(out HardPointModel[] members);
 
-            model.ApplyDamage(10f, DamageType.Laser, 1);
-
-            Assert.That(model.GetMemberShields(1), Is.EqualTo(10f));
-            Assert.That(model.GetMemberShields(0), Is.EqualTo(MEMBER_SHIELDS));
+            model.ApplyDamage(5f, DamageType.Laser, 1);
+            Assert.That(model.GetMemberShields(1), Is.EqualTo(MEMBER_SHIELDS - 10f));
             Assert.That(members[1].Health, Is.EqualTo(MEMBER_HULL));
+
+            model.ApplyDamage(10f, DamageType.Laser, 1);
+            Assert.That(model.GetMemberShields(1), Is.Zero);
+            Assert.That(members[1].Health, Is.EqualTo(MEMBER_HULL - 10f));
             Assert.That(_matrix.GetShieldMultiplier(DamageType.Laser), Is.EqualTo(0.5f));
         }
 

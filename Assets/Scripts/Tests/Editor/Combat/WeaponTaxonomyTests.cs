@@ -133,11 +133,13 @@ namespace EmpireAtWar.Tests.Editor
             foreach (DamageType gun in new[] { DamageType.Laser, DamageType.PointDefense })
             {
                 Assert.That(matrix.GetShieldMultiplier(gun), Is.LessThanOrEqualTo(1f), gun + " must not buff ship shield damage.");
-                Assert.That(matrix.GetSquadronShieldMultiplier(gun), Is.GreaterThanOrEqualTo(matrix.GetShieldMultiplier(gun)),
-                    gun + " must not be weaker against squadron shields than ship shields.");
                 foreach (ShipClass strikecraft in new[] { ShipClass.Fighter, ShipClass.Bomber, ShipClass.Interceptor })
+                {
+                    Assert.That(matrix.GetDamageMultiplier(gun, strikecraft), Is.GreaterThanOrEqualTo(matrix.GetShieldMultiplier(gun)),
+                        gun + " must not be weaker against squadron shields than ship shields.");
                     Assert.That(matrix.GetDamageMultiplier(gun, strikecraft),
                         Is.GreaterThan(matrix.GetDamageMultiplier(gun, ShipClass.Frigate)), gun + " vs " + strikecraft);
+                }
             }
         }
 

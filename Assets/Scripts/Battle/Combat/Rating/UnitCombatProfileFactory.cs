@@ -58,7 +58,7 @@ namespace EmpireAtWar.Battle.Combat
                     else
                     {
                         float shieldMultiplier = target.IsStrikecraft()
-                            ? damageMatrix.GetSquadronShieldMultiplier(weapon.DamageType)
+                            ? damageMatrix.GetDamageMultiplier(weapon.DamageType, target)
                             : damageMatrix.GetShipShieldMultiplier(weapon.DamageType);
                         hullDps[index] += hullHitDps;
                         shieldDps[index] += hitDps * shieldMultiplier;
@@ -81,7 +81,7 @@ namespace EmpireAtWar.Battle.Combat
                         {
                             hullDps[index] += hullHitDps;
                             shieldDps[index] += hitDps * (target.IsStrikecraft()
-                                ? damageMatrix.GetSquadronShieldMultiplier(ability.DamageType)
+                                ? damageMatrix.GetDamageMultiplier(ability.DamageType, target)
                                 : damageMatrix.GetShipShieldMultiplier(ability.DamageType));
                         }
                     }

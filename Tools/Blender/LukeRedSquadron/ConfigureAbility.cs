@@ -58,7 +58,6 @@ public static class LukeAbilityConfiguration
                 precision.FindPropertyRelative(group + "." + shipClass).floatValue = new[] { "capital", "heavyCapital", "structure" }.Contains(shipClass) ? 1f : 0f;
         precision.FindPropertyRelative("vsShield").floatValue = 0f;
         precision.FindPropertyRelative("shipShieldMultiplier").floatValue = 1f;
-        precision.FindPropertyRelative("squadronShieldMultiplier").floatValue = 1f;
         precision.FindPropertyRelative("shieldPiercing").boolValue = true;
         matrix.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(matrix.targetObject);
         AssetDatabase.SaveAssets();

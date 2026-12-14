@@ -44,12 +44,6 @@ namespace EmpireAtWar.Battle.Combat
             return profile.VsShield * profile.ShipShieldMultiplier;
         }
 
-        public float GetSquadronShieldMultiplier(DamageType damageType)
-        {
-            DamageTypeProfile profile = GetProfile(damageType);
-            return profile.VsShield * profile.SquadronShieldMultiplier;
-        }
-
         public bool IsShieldPiercing(DamageType damageType) => GetProfile(damageType).ShieldPiercing;
 
         /// <summary>Scale on hits of this damage type fired by this faction's units; 1 when the faction has none.</summary>

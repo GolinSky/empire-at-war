@@ -47,7 +47,7 @@ namespace EmpireAtWar.Tests.Editor
 
         [TestCase(WeaponType.Laser, true)]
         [TestCase(WeaponType.PointDefense, false)]
-        public void CombatRating_UsesSquadronShieldBonusOnlyForStrikecraftTargets(
+        public void CombatRating_SquadronShieldsTakeTheHullMultiplier(
             WeaponType weaponType, bool canHitCapital)
         {
             WeaponsData weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>(WEAPONS_DATA);
@@ -58,7 +58,7 @@ namespace EmpireAtWar.Tests.Editor
             WeaponProfile weapon = weapons.GetProfile(weaponType);
             float rawDps = weapon.Damage * weapon.ShotsPerSalvo / weapon.Reload;
             float fighterShieldDps = HitDps(ShipClass.Fighter) *
-                matrix.GetSquadronShieldMultiplier(weapon.DamageType);
+                matrix.GetDamageMultiplier(weapon.DamageType, ShipClass.Fighter);
             float capitalShieldDps = canHitCapital
                 ? HitDps(ShipClass.Capital) * matrix.GetShipShieldMultiplier(weapon.DamageType)
                 : 0f;

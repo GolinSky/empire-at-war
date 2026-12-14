@@ -168,8 +168,8 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             bool absorbed = false;
             if (!IsShieldSuppressed && _shields[memberId] > 0f && !_damageMatrix.IsShieldPiercing(damageType))
             {
-                // The part of the hit the member's shield could not hold carries on to its hull.
-                float shieldMultiplier = _damageMatrix.GetSquadronShieldMultiplier(damageType) *
+                // Shields take the same class multiplier as hull; the part the shield could not hold carries on to the hull.
+                float shieldMultiplier = _damageMatrix.GetDamageMultiplier(damageType, ShipClass) *
                     (damageType is DamageType.Laser or DamageType.FighterLaser or DamageType.InterceptorLaser
                         or DamageType.HeroLaser
                         ? _data.LaserShieldDamageMultiplier

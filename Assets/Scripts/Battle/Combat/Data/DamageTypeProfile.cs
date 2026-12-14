@@ -19,9 +19,6 @@ namespace EmpireAtWar.Battle.Combat
         [Tooltip("Additional shield damage multiplier for ships and structures.")]
         [SerializeField] private float shipShieldMultiplier = 1f;
 
-        [Tooltip("Additional shield damage multiplier for squadron members only.")]
-        [SerializeField] private float squadronShieldMultiplier = 1f;
-
         [Tooltip("Ignores shields and always damages hardpoints and hull.")]
         [SerializeField] private bool shieldPiercing;
 
@@ -30,7 +27,6 @@ namespace EmpireAtWar.Battle.Combat
         public ShipClassValues Accuracy => accuracy;
         public float VsShield => vsShield;
         public float ShipShieldMultiplier => shipShieldMultiplier;
-        public float SquadronShieldMultiplier => squadronShieldMultiplier;
         public bool ShieldPiercing => shieldPiercing;
     }
 }
