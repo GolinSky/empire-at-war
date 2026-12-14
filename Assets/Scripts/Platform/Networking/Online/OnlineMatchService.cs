@@ -22,8 +22,8 @@ namespace EmpireAtWar.Platform.Networking
         IOnlineLocalSlot
     {
         public const float RECONNECT_GRACE_SECONDS = ReconnectReservations.GRACE_SECONDS;
-        // 6: the battle setup carries the map's center nebula flag (SkirmishSetupSave.centerNebula).
-        internal const int LOBBY_PROTOCOL_VERSION = 6;
+        // 7: the battle setup no longer carries the center nebula flag; no hazard sits on the main relay.
+        internal const int LOBBY_PROTOCOL_VERSION = 7;
         private const float CONNECT_TIMEOUT_SECONDS = 30f;
         private const float KICK_DISCONNECT_DELAY = 0.5f;
 

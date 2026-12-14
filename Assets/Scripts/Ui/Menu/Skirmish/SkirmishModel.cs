@@ -81,11 +81,10 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             Changed?.Invoke();
         }
 
-        /// <param name="centerNebula">Drawn by <see cref="CenterNebulaPicker"/> when the battle actually starts.</param>
-        public BattleDefinition CreateBattle(bool centerNebula = false)
+        public BattleDefinition CreateBattle()
         {
             return SkirmishPreset.Create(CreatePlayers(), Planet, MapSize,
-                VictoryCondition, StartingMoney, SuperWeapons, SkirmishPreset.NewMapSeed(), centerNebula).Build();
+                VictoryCondition, StartingMoney, SuperWeapons, SkirmishPreset.NewMapSeed()).Build();
         }
 
         /// <param name="occupant">

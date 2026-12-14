@@ -9,16 +9,13 @@ namespace EmpireAtWar.Battle.Flow
         public MapSize Size { get; }
         /// <summary>Seeds the generated layout; only <see cref="MapType.Full"/> maps use it.</summary>
         public int Seed { get; }
-        /// <summary>The first nebula covers the main relay; drawn once by <see cref="CenterNebulaPicker"/>.</summary>
-        public bool CenterNebula { get; }
 
-        public MapSpec(MapType type, PlanetType planet, MapSize size, int seed = 0, bool centerNebula = false)
+        public MapSpec(MapType type, PlanetType planet, MapSize size, int seed = 0)
         {
             Type = type;
             Planet = planet;
             Size = size;
             Seed = seed;
-            CenterNebula = centerNebula;
         }
     }
 }

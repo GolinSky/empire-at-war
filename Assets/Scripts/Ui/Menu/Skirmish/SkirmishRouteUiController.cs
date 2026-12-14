@@ -22,7 +22,6 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         private readonly TeamColorPalette _teamColorPalette;
         private readonly SkirmishModel _model;
         private readonly ISettingsService _settings;
-        private readonly CenterNebulaPicker _centerNebula;
         private readonly TooltipRequests _tooltips;
         private TooltipHoverSubscription _tooltipHover;
 
@@ -34,11 +33,9 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             IGameFlow gameCommand,
             ITooltipService tooltipService,
             SkirmishModel model, TeamColorPalette teamColorPalette,
-            IMenuFactionSfxService factionAudio, IPopupService popups, ISettingsService settings,
-            CenterNebulaPicker centerNebula) : base(uiService, cancelRouter)
+            IMenuFactionSfxService factionAudio, IPopupService popups, ISettingsService settings) : base(uiService, cancelRouter)
         {
             _settings = settings;
-            _centerNebula = centerNebula;
             _planetPicker = new SkirmishPlanetPicker(uiService, popups);
             _teamColorPalette = teamColorPalette;
             _factionAudio = factionAudio;
@@ -104,7 +101,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         {
             if (!_model.CanStart) return;
             _planetPicker.Close();
-            _gameCommand.StartBattle(_model.CreateBattle(_centerNebula.Draw(_model.Planet)));
+            _gameCommand.StartBattle(_model.CreateBattle());
         }
 
         private void OpenPlanetPicker()

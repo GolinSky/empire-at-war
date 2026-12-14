@@ -25,17 +25,6 @@ namespace EmpireAtWar.Tests.Editor
             AssertSameDefinition(battle, RoundTrip(battle));
         }
 
-        [TestCase(true)]
-        [TestCase(false)]
-        public void Skirmish_JsonRoundTrip_KeepsCenterNebula(bool centerNebula)
-        {
-            BattleDefinition battle = new SkirmishModel(TestStartingMoney.Default).CreateBattle(centerNebula);
-
-            Assert.That(battle.Map.CenterNebula, Is.EqualTo(centerNebula));
-            Assert.That(RoundTrip(battle).Map.CenterNebula, Is.EqualTo(centerNebula),
-                "Saves and online clients rebuild the map from this flag");
-        }
-
         [Test]
         public void Skirmish_SetupScreenBattle_RoundTripsWithItsSeed()
         {
