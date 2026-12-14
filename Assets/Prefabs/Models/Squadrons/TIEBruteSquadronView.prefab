@@ -175,8 +175,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 18
   yAxisRange:
-    <Min>k__BackingField: -90
-    <Max>k__BackingField: 90
+    <Min>k__BackingField: -22.5
+    <Max>k__BackingField: 22.5
   mainBattery: 0
   <WeaponType>k__BackingField: 132
 --- !u!1 &276013368849672623
@@ -1341,8 +1341,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 12
   yAxisRange:
-    <Min>k__BackingField: -90
-    <Max>k__BackingField: 90
+    <Min>k__BackingField: -22.5
+    <Max>k__BackingField: 22.5
   mainBattery: 0
   <WeaponType>k__BackingField: 132
 --- !u!1 &2875319126085076115
@@ -1929,8 +1929,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 2
   yAxisRange:
-    <Min>k__BackingField: -90
-    <Max>k__BackingField: 90
+    <Min>k__BackingField: -22.5
+    <Max>k__BackingField: 22.5
   mainBattery: 0
   <WeaponType>k__BackingField: 132
 --- !u!1 &3429355098608783562
@@ -2472,8 +2472,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 0
   yAxisRange:
-    <Min>k__BackingField: -90
-    <Max>k__BackingField: 90
+    <Min>k__BackingField: -22.5
+    <Max>k__BackingField: 22.5
   mainBattery: 0
   <WeaponType>k__BackingField: 132
 --- !u!1 &4216476956617131918
@@ -2595,8 +2595,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 4
   yAxisRange:
-    <Min>k__BackingField: -90
-    <Max>k__BackingField: 90
+    <Min>k__BackingField: -22.5
+    <Max>k__BackingField: 22.5
   mainBattery: 0
   <WeaponType>k__BackingField: 132
 --- !u!1 &4404420516468377751
@@ -2686,8 +2686,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 8
   yAxisRange:
-    <Min>k__BackingField: -90
-    <Max>k__BackingField: 90
+    <Min>k__BackingField: -22.5
+    <Max>k__BackingField: 22.5
   mainBattery: 0
   <WeaponType>k__BackingField: 132
 --- !u!1 &4794874333741086605
@@ -2862,8 +2862,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 14
   yAxisRange:
-    <Min>k__BackingField: -90
-    <Max>k__BackingField: 90
+    <Min>k__BackingField: -22.5
+    <Max>k__BackingField: 22.5
   mainBattery: 0
   <WeaponType>k__BackingField: 132
 --- !u!1 &5263371926447453738
@@ -3322,8 +3322,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 16
   yAxisRange:
-    <Min>k__BackingField: -90
-    <Max>k__BackingField: 90
+    <Min>k__BackingField: -22.5
+    <Max>k__BackingField: 22.5
   mainBattery: 0
   <WeaponType>k__BackingField: 132
 --- !u!1 &6611669699117958638
@@ -4188,8 +4188,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 10
   yAxisRange:
-    <Min>k__BackingField: -90
-    <Max>k__BackingField: 90
+    <Min>k__BackingField: -22.5
+    <Max>k__BackingField: 22.5
   mainBattery: 0
   <WeaponType>k__BackingField: 132
 --- !u!1 &8616059663970530425
@@ -4294,8 +4294,8 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 6
   yAxisRange:
-    <Min>k__BackingField: -90
-    <Max>k__BackingField: 90
+    <Min>k__BackingField: -22.5
+    <Max>k__BackingField: 22.5
   mainBattery: 0
   <WeaponType>k__BackingField: 132
 --- !u!1 &9120503480572074864
