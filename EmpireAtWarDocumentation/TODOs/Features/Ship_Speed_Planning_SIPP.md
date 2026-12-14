@@ -122,6 +122,7 @@ created: 2026-12-11
 - 2026-12-14, battle 19:03 (first long battle on F0–F5a): overlap 75.4 → 64.5 per 1,000 ship-seconds, target < 25 not met; plan cost p95 1.14 → 2.78 ms. Same destination gone, standing overlap halved, two flying ships unchanged (62 % of overlap), free-flying dreadnoughts in 53 %. F6 dropped (limits are not the limiter). Fixes G1–G4 proposed, not built. See `Battle 2026-12-14 19:03`.
 - 2026-12-14, user rejected G1–G4 and asked for a change of approach. Code and log review: speed planning cannot work here (waiting banned, routes live 5 s median, every ship plans alone). Proposed: separate in height, not in time. Not built; user decides. See `Approach Review 2026-12-14`.
 - 2026-12-14 night: four views rechecked on the 19:03 log (`Validation 2026-12-14 Night`). Other agents' numbers reproduce. Height: 99 % is room; reach with zero warning is 51–72 % of overlap time. Priority swap + follow speed ≤ 23 %. All views agree on contact telemetry first. Next: user decides.
+- 2026-12-14 night: contact telemetry built (two Opus subagents: game code, audit tool). Exact hull contacts every 0.2 s with entity ids and the order log's clock. No behaviour change. Compiled 0 errors, Unity tests not run, Python tests 14/14. Next: user battle ≥ 20 min, then the audit.
 - Old next: T0. P4 approach below stays for reference. Old next: P4 side lanes. Approach: local lane change — route offset around the blocking hull with turn-radius arcs (route geometry pieces), map clearance via `ShipAvoidancePlanner.IsSegmentClear`, keep-right side, then the same speed planner. Not via the nav-mesh: dynamic ship contacts would build a new `ShipNavMesh` per change (`ShipNavigationCache` never evicts).
 
 ## Battle 2026-12-14 12:17: Overlap On Attack-Moves (report + proposed fixes)
@@ -472,7 +473,13 @@ Target: planning inside the navigation budget (`PLAN_BUDGET_MILLISECONDS` = 2 ms
 - [x] User: one Editor AI battle ≥ 20 min → `ship_hull_overlap.py` (battle 19:03: 64.5 per 1,000, no target met)
 - [x] User decides on G1–G4 (`Battle 2026-12-14 19:03`) → rejected 2026-12-14: G1 touches standing overlap only (10 %), G2–G4 patch the same planner. G1–G4 below on hold.
 - [ ] User decides on the approach change: separate in height (`Approach Review 2026-12-14`; corrected in `Validation 2026-12-14 Night`: 51–72 % reach with zero warning, a trial, not a promise)
-- [ ] Contact telemetry per planning tick (PB0, agreed by all four views, behaviour-neutral) — waits for the user's go
+- [x] Contact telemetry per planning tick (PB0, agreed by all four views, behaviour-neutral) — built 2026-12-14 (user: "build telemetry - then commit"). Compiled 0 errors; Unity tests not run; Python audit tests 14/14.
+  - New logs (Editor + development builds): `_avoidance_contacts.csv` (one row per 0.2 s tick per overlapping hull pair: both planner ids, both entity ids, pose, speed, state, order group, lane), `_avoidance_ships.csv` (planner id → entity id, hull size).
+  - Added columns: `_avoidance_holds.csv` + `orderTime,entityId,repeat,rank`; `_avoidance.csv` + `orderTime,contacts`. `orderTime` = `Time.time` = the order log's first column → exact join, no clock or id guessing.
+  - `IShipAvoidanceAgent.EntityId` (new); contact scan runs after `Replan`, outside `planMs` and the plan profiler marker.
+  - `ship_hull_overlap.py`: `contacts` block (exact pair-seconds, episodes, state / mates-on-lanes / heading splits, short episodes, warning seconds, repeat share, legacy metric beside it); `planner.idSource` = `ships` | `holds` | `position`. Old logs give the old numbers (19:03: 64.5 per 1,000 unchanged).
+  - Not in this step (PB0 extras): blocker ahead/behind/side per hold row, speed flown after a failure, `turning` cause.
+- [ ] User: one Editor AI battle ≥ 20 min on the telemetry build → `ship_hull_overlap.py` → exact overlap, warning times, repeat share. Then decide height trial vs speed planning.
 - [ ] G1 free-flying dreadnoughts take a free destination and stop spot
 - [ ] G2 follow slower behind a ship flying the same way; rear ship of an overlapped pair slows
 - [ ] G3 rebuild goes round what the planner named (= F5b)
