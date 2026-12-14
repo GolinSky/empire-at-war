@@ -16,6 +16,8 @@ namespace EmpireAtWar.Battle.Map
         private static readonly int _densityScaleId = Shader.PropertyToID("_DensityScale");
         // Largest card is a 14 u pebble: the margin covers its diagonal.
         private const float BILLBOARD_MARGIN = 64f;
+        // Lowest normalized card altitude: MapSpaceDustMeshBuilder.DEEP_MIN_HEIGHT (deep parallax motes).
+        private const float LOWEST_CARD_SEED = -0.85f;
         // The volume fades out over at least this width, so a map without an exterior margin has no hard dust edge.
         private const float MIN_VOLUME_EDGE_FADE = 600f;
         // Haze alpha the volume's density is tuned for (default biome); other biomes scale density by their alpha.
@@ -42,11 +44,13 @@ namespace EmpireAtWar.Battle.Map
             fieldRenderer.SetPropertyBlock(properties);
 
             // Vertices are positioned in world space by the shader, independent of the prefab transform.
+            // Centered on the altitude range; deep motes sit below it (negative normalized seeds), so the bounds
+            // reach down to them.
+            float middle = (heightRange.x + heightRange.y) * 0.5f;
+            float bottom = heightRange.x + LOWEST_CARD_SEED * (heightRange.y - heightRange.x);
             fieldRenderer.bounds = new Bounds(
-                new Vector3((min.x + max.x) * 0.5f, (heightRange.x + heightRange.y) * 0.5f,
-                    (min.y + max.y) * 0.5f),
-                new Vector3(max.x - min.x + edgeMargin * 2f, heightRange.y - heightRange.x,
-                    max.y - min.y + edgeMargin * 2f)
+                new Vector3((min.x + max.x) * 0.5f, middle, (min.y + max.y) * 0.5f),
+                new Vector3(max.x - min.x + edgeMargin * 2f, (middle - bottom) * 2f, max.y - min.y + edgeMargin * 2f)
                 + Vector3.one * BILLBOARD_MARGIN);
             fieldRenderer.enabled = true;
             ConfigureVolume(min, max, edgeMargin);

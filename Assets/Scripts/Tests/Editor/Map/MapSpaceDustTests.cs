@@ -281,8 +281,9 @@ namespace EmpireAtWar.Tests.Editor
                     dust.ApplyAtmosphere(atmosphere);
                     volume.GetPropertyBlock(properties);
                     Color color = properties.GetColor("_DustColor");
-                    Assert.That(new Vector3(color.r, color.g, color.b),
-                        Is.EqualTo(new Vector3(atmosphere.DustHaze.r, atmosphere.DustHaze.g, atmosphere.DustHaze.b)), biome.ToString());
+                    Assert.That(color.r, Is.EqualTo(atmosphere.DustHaze.r).Within(1e-4f), biome.ToString());
+                    Assert.That(color.g, Is.EqualTo(atmosphere.DustHaze.g).Within(1e-4f), biome.ToString());
+                    Assert.That(color.b, Is.EqualTo(atmosphere.DustHaze.b).Within(1e-4f), biome.ToString());
                     float scale = properties.GetFloat("_DensityScale");
                     Assert.That(scale, Is.GreaterThan(0f), biome.ToString());
                     scales.Add(scale / atmosphere.DustHaze.a);

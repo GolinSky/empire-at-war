@@ -69,7 +69,9 @@ created: 2026-12-14
 - Verified: compile 0 errors; offscreen render through the real path (prefab → `Configure` → `ApplyAtmosphere` → feature) on High Fidelity and Performant at 550/1000/2000 u (`Logs/DustCompare/phase2_hf_b0_v2.png`, `phase2_timing_q0.png`); hull edges clean.
 - Cost (Editor wall-clock with readback, 1920×1080, 30 frames, not a GPU capture): High Fidelity +1.2 ms, Performant +0.2 ms. Over the 1.0 ms target → reduce High Fidelity steps or measure properly in phase 5.
 - Known: Performant shows a blocky dither at quarter res; `ActiveVolumeCount` is not decremented in Edit Mode (no `OnDisable` outside Play Mode) → feature may run with an empty list until the next domain reload; Edit Mode only.
-- Tests (written, not run, user rule): `MapSpaceDustTests` — no fog cards, volume binding, `Configure` slab, biome tint/density, every quality renderer has the feature; removed `_DustBiome` assert.
+- Tests: `MapSpaceDustTests` — no fog cards, volume binding, `Configure` slab, biome tint/density, every quality renderer has the feature; removed `_DustBiome` assert.
+  - 2026-12-14 `Map` run 1: 154/156. Real bug: `BILLBOARD_MARGIN` 64 left deep motes (seed y down to −0.85 → −1355 u) outside the field bounds → culling. Fix: bounds stay centered on `heightRange` and extend down to `LOWEST_CARD_SEED` −0.85 (mirrors `MapSpaceDustMeshBuilder.DEEP_MIN_HEIGHT`). Biome tint test compared floats exactly → tolerance 1e-4.
+  - Final `Map` run: 156/156 passed (one earlier attempt lost to a domain reload from another session; nothing ran).
 
 ## Important Values
 
