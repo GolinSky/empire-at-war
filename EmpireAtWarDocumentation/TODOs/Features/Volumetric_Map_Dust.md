@@ -43,12 +43,12 @@ created: 2026-12-14
 5. Cost: `render_audit_capture` with/without the volume on Windows (Ultra + High Fidelity); user checks Mac (M2).
 6. Tests + docs: `MapSpaceDustTests` (no fog kind, bounds), feature wiring test (renderer has feature + shader), `DependencyDirectionTests`; update [[Rules/BATTLE_PERFORMANCE_GUIDELINES]] `Ambient depth VFX`.
 
-## Open Questions (user)
+## User Decisions (2026-12-14)
 
-- Q1 Performant/Low/Balanced: cheaper volume (quarter res, 8 steps) or keep the current cloud cards there?
-- Q2 Ships cast shadows into the dust (main-light shadow map; may not cover the whole RTS view)?
-- Q3 Remove the light-shaft smear (`DustLightShaftsFeature`) once the volume lights itself?
-- Q4 Look: directional streamers (drift-stretched) or softer billowy banks?
+- Q1 Performant/Low/Balanced → cheaper volume: quarter res, ~8 steps (same look on every tier).
+- Q2 Ship shadows in the dust → yes, High Fidelity/Ultra/Cinematic only (main-light shadow map).
+- Q3 `DustLightShaftsFeature` → remove once the volume lights itself (phase 3).
+- Q4 Look → phase 1 renders both directional streamers and soft billowy banks side by side; user picks.
 
 ## Important Values
 
@@ -70,6 +70,6 @@ created: 2026-12-14
 
 ## TODO
 
-- [ ] User answers Q1–Q4.
-- [ ] Phase 1 prototype + preview renders → user picks look.
+- [x] User answers Q1–Q4 (2026-12-14).
+- [ ] Phase 1 prototype: streamers + billows preview renders → user picks look.
 - [ ] Phases 2–6.
