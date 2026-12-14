@@ -119,6 +119,7 @@ created: 2026-12-11
 - 2026-12-13, battles 12:20 / 12:50: Home One and MC80 Independence rammed head-on. Causes: (1) wraps round an oncoming capital at the full turn radius could not be built, refused sharp detours kept the direct route (`c1c0ae99b`: moving hulls retry wraps at 2/3 and 1/3 radius; a refused-but-clear quickest candidate is flown); (2) both are `IgnoresMapObstacles` (14 dreadnoughts/heroes) → `PlanUnrestricted` never collected ship blockers (`85c538bb9`: `DetourShips` on a map-free graph). User confirmed in-game 2026-12-13: "now they worked". Tests: `ShipHullDetoursTests` 18/18, `ShipBlockerRouteTests` 2/2, `ShipNavigationServiceTests` 52/52.
 - 2026-12-14, battle 12:17 (source `110e11ab1`), user: ships still overlap on attack-moves. Log analysis: overlap unchanged (20.8 % of ship-seconds on the circle metric); 5 causes found, fixes F0–F6 proposed. See `Battle 2026-12-14 12:17`.
 - 2026-12-14 later: F0–F4 and F5a built on user request ("do all the plan"); F5b and F6 wait for the next battle's log. Compiled 0 errors, Unity tests not run. See `Built 2026-12-14`. Next: user battle ≥ 20 min, then `ship_hull_overlap.py`.
+- 2026-12-14, battle 19:03 (first long battle on F0–F5a): overlap 75.4 → 64.5 per 1,000 ship-seconds, target < 25 not met; plan cost p95 1.14 → 2.78 ms. Same destination gone, standing overlap halved, two flying ships unchanged (62 % of overlap), free-flying dreadnoughts in 53 %. F6 dropped (limits are not the limiter). Fixes G1–G4 proposed, not built. See `Battle 2026-12-14 19:03`.
 - Old next: T0. P4 approach below stays for reference. Old next: P4 side lanes. Approach: local lane change — route offset around the blocking hull with turn-radius arcs (route geometry pieces), map clearance via `ShipAvoidancePlanner.IsSegmentClear`, keep-right side, then the same speed planner. Not via the nav-mesh: dynamic ship contacts would build a new `ShipNavMesh` per change (`ShipNavigationCache` never evicts).
 
 ## Battle 2026-12-14 12:17: Overlap On Attack-Moves (report + proposed fixes)
@@ -222,6 +223,74 @@ User report: ships still overlap on attack-moves. Status: every step P0–P5, R1
 - Avoidance never stops a ship; a stopped ship is never rerouted; no overlap hop.
 - Stale in this note: Rules 5 and 6 (hold, side lane) describe the state before `346be5935`.
 
+## Battle 2026-12-14 19:03: Result Of F0–F5a (report + proposed fixes G1–G4)
+
+User: "analyze last matches again since your last change". One battle since `887ba816e` is long enough: `BattleTelemetry/Loading_20261214_190313_*`. Editor AI battle, 4 players, 374 ships, 2,360 s, Republic + Separatist fleets (12:17 was Empire + Rebellion). Its `plan` rows carry `ships=` → ran on the F0–F5a code. Five shorter logs (16:38–18:31, ≤ 4 min) not used.
+
+### Result against the targets
+
+| Metric | 12:17 | 19:03 | Target |
+|---|---|---|---|
+| Overlap pair-seconds per 1,000 ship-seconds | 75.4 | **64.5** | < 25 |
+| Episode length median / p90 / max | 10 / 60 / 263 s | 5 / 24 / 155 s | — |
+| "Standing hull, no timing" → overlap in 40 s | 72 % | 63 % | < 20 % |
+| Rebuilds after a no-timing row, share of plans | 17 % | 8 % | < 3 % |
+| Plan cost avg / p95 / p99 per tick | 0.43 / 1.14 / 1.88 ms | 0.91 / **2.78** / 4.76 ms | p95 ≤ 2 ms |
+
+- No target met. Overlap −14 %. Plan cost up: 0.038 → 0.051 ms per planning ship (mates now time each other, F2), 11 → 18 ships planning per tick; 9.1 % of ticks > 2 ms (was 0.8 %).
+- Fleets differ between the two battles → compare rates per state, not totals.
+
+### What worked, what did not (pair-seconds per 1,000 ship-seconds)
+
+| Cause | 12:17 | 19:03 | Verdict |
+|---|---|---|---|
+| Same destination (F1) | 15.0 | 0.0 | fixed |
+| Standing mate (F2) | 11.6 | 7.6 | partly |
+| Other standing hull (F3, F4) | 25.0 | 21.0 | little |
+| Moving hull, no timing | 10.5 | **24.1** | worse |
+| Flying mates never timed (F2) | 8.6 | 5.8 | moved to the row above |
+| Other | 4.7 | 6.1 | — |
+
+- By state: both standing 31.4 → 10.3 (per 1,000 standing ship-seconds: 58 → 28); one flying into one standing 17.7 → 14.3; **both flying 26.3 → 39.9** (per 1,000 flying ship-seconds: 57 → 63, unchanged). Both flying is now 62 % of the overlap time.
+- F3: `stop:enemyInRange` on a taken spot 0 of 211. Gate fired 118 times (`enter:spotTaken` 43, `stop:spotTaken` 37, `leg:stopSpot` 38). Left: 189 stop notes with `clear=0` (10 %): `enter:hold` 50 and `enter:stay` 50 (ship already standing), `arrived` 34, `hold:inReach` 29, `hold:replacementInReach` 23 (not gated).
+- F2: mates are timed now, but timing fails: `exhausted …m` 4,187 blocker mentions in 39 min (12:17: 2,293 in 111 min). Mate overlap while flying per 1,000 flying ship-seconds: 20.6 → 26.2. No gain, and it is the source of the plan-cost rise.
+- F5a: rebuild share halved, not < 3 %.
+
+### Why two flying ships still overlap (2,791 s, 326 episodes)
+
+- Who: same order 43 %, same player other order 33 %, other player 25 % (12:17: 3 %).
+- Shape: same way (headings < 30° apart) 51 % — column 31 %, side by side 20 %; crossing 45 %; head-on 4 %.
+- Length: same way > 15 s = 855 s in 27 episodes (18 % of all overlap); crossing ≤ 5 s = 289 s in 110 episodes.
+- Mechanism 1, no way to wait: `ShipSpeedPlanner` has 3 levels, floor 1/3 speed, speed 0 only at the route end, a ship at rest must leave on tick 0 (`Search`: "never waits where it is"). A conflict nearer than the distance the ship can lose at 1/3 speed has no safe timing → flies on at full speed.
+- Mechanism 2, overlapped pairs ignore each other: `ShipReservationTable.BuildBlocked` skips every hull the own hull overlaps now (both ships) → neither slows → a same-way pair stays overlapped to the destination.
+- Mechanism 3, the rebuild does not help. After a no-timing row (652 rebuilds): own sweep says `clear` 61 %, `none` 23 %, `round` 13 %, `sharp` 3 %. The named hull is overlapped within 40 s after: `clear` 66–78 %, `none` 63–69 %, `round` 55 % (standing, 40 cases) / 86 % (moving, 37 cases), `sharp` 75–80 %.
+  - `clear` with a standing hull (152): 37 % destination pose touches the hull (end-touch skip), rest: hull within ~30 of the bow or the route not straight.
+  - Rejected ways round (1,343): `build` 75 %, `hit` 20 %, `deep` 3 %, `refused` 2 %, `long` 1 %. → length and depth limits are not the limiter: **F6 as proposed is dropped**.
+- Traced, 1,607 s: RecusantDreadnought 705 and 706, one order, destinations 410 apart on one line, start 188 apart. 705 (ahead) swings its heading −144/−101/−139/−100° and crawls at 3–5 (full 34.5) for 25 s. 706: `exhausted 705m` → rebuild `ships=11/-/0/clear` → flies through 705 at 34.5 → both at 34.5, 136 apart (hull 177 long) for 50 s until 706 arrives. Overlapped 65 s.
+
+### Free-flying dreadnoughts
+
+- The 14 hulls with `IgnoresMapObstacles` (here Secutor, Invincible, Lucrehulk, Malevolence, RecusantDreadnought, Mandator, Praetor): 23 % of ship-seconds, in **53 % of the overlap time** (12:17: 16 % and 32 %).
+- Rate of pairs with such a hull per 1,000 of their ship-seconds: 146 → 147. Pairs of other ships only: **61.6 → 39.7** per 1,000 (−36 %).
+- Code: `PlanUnrestricted` commits the destination with `requireClearance: false`; `CanStopAt` returns true; `TryFindStopSpot` returns false → F1 slot search and F3 gate skip them. Hull widths up to 486 (Praetor), Lucrehulk 288.
+
+### Side finding (not from F0–F5a)
+
+- Flying ships swing their heading back and forth (> 15° each way between 5 s samples): 3.9 % of flying samples, 49 of 374 ships (12:17: 3.8 %). A swinging ship crawls; the ship behind has no timing. Owner: route follower / turn code, not this plan. `turn:reverse` rows: 1,298.
+
+### Proposed fixes (order = share of overlap)
+
+1. **G1 Free-flying dreadnoughts take a free spot** (in 53 % of overlap). They keep ignoring the map; destinations and combat stops go through `ShipDestinationRegistry` clearance like other ships (`PlanUnrestricted`: nearest free spot back along the line; `CanStopAt` / `TryFindStopSpot` no longer short-cut).
+2. **G2 Follow slower** (same way: 30 % of overlap; 16 % lies past the first 8 s of an episode). No safe timing and the blocker flies the same way ahead (headings < 45° apart) → fly the floor speed (1/3) until the bow is clear, not full speed. A pair that overlaps now: the rear ship does the same; the front one flies on (`BuildBlocked` skip stays for the front ship and for crossings). Not a stop. Needs the same change in `ShipSpeedPlanKernel` only if done in the table; cheaper in `ShipAvoidanceCoordinator.Apply`.
+3. **G3 Rebuild goes round what the planner named** (= F5b, now measured: 61 % `clear`). The failed search passes the hull and the place of its first blocked segment; `ShipHullDetours` wraps that place even when its own sweep sees no hit; end-touch hulls are not skipped for a ship that may not stop. Open risk: detours round moving hulls fail today (86 % still overlap, 37 cases).
+4. **G4 Plan cost** back under p95 2 ms: mates on one lane line are already skipped; skip mates farther than one window apart before the box tests, or cut the O1 repeat for `…m` rows. Measure first (`ShipAvoidanceCoordinator` markers).
+- Not proposed: crossings ≤ 5 s (6 % of overlap) — no fix without a wait, and waits are ruled out.
+- Not proposed: a ship at rest delaying its own start for a passing hull. Only 3.9 % of the no-timing rows come from a ship at rest (20 % sit within 7 units of the route start, but already moving), and it is a wait (2026-12-11 rule).
+
+### Targets (unchanged)
+
+- Overlap < 25 per 1,000 ship-seconds; p95 plan cost ≤ 2 ms. Expected after G1 + G2: 35–45 (estimate, not measured).
+
 ## Trajectory Rework (T)
 
 Replaces `ShipRouteDetours`. Goal: a route leaves along the bow, has no corner tighter than the hull's arc, and goes round a ship only when the hull would really touch it.
@@ -317,7 +386,12 @@ Target: planning inside the navigation budget (`PLAN_BUDGET_MILLISECONDS` = 2 ms
 - [x] F3 combat stop (Attack-Move, Attack) and arrival only on a free spot
 - [x] F4 tight wraps round parked hulls
 - [x] F5a one rebuild per destination and blocker set
-- [ ] F5b rebuild wraps the hulls the planner named — after the next battle's `ships=` rows
-- [ ] F6 detour limits — after the next battle's `rebuildNotes`
+- [ ] F5b rebuild wraps the hulls the planner named — measured in battle 19:03 (61 % of rebuilds `clear`); now G3
+- [x] ~~F6 detour limits~~ — dropped 2026-12-14: rejected ways round are `build` 75 %, `hit` 20 %; `long` 1 %, `deep` 3 %
 - [ ] Run `Navigation`, `BattleInput`, `Ships` (on user request): F1–F5 tests were written, not run
-- [ ] User: one Editor AI battle ≥ 20 min → `python Tools/BattleAudit/ship_hull_overlap.py <log>` against the targets
+- [x] User: one Editor AI battle ≥ 20 min → `ship_hull_overlap.py` (battle 19:03: 64.5 per 1,000, no target met)
+- [ ] User decides on G1–G4 (`Battle 2026-12-14 19:03`)
+- [ ] G1 free-flying dreadnoughts take a free destination and stop spot
+- [ ] G2 follow slower behind a ship flying the same way; rear ship of an overlapped pair slows
+- [ ] G3 rebuild goes round what the planner named (= F5b)
+- [ ] G4 plan cost back to p95 ≤ 2 ms
