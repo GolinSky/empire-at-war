@@ -20,16 +20,18 @@ namespace EmpireAtWar.Ui.Hud.Map
         private readonly IEntityLocator _entities;
         private readonly IVisionService _vision;
         private readonly ILocalPlayer _localPlayer;
+        private readonly IPlayerRoster _playerRoster;
         private readonly MiniMapData _miniMapData;
         private readonly ISlowTickService _slowTick;
         private readonly Dictionary<long, UnitMark> _marks = new Dictionary<long, UnitMark>();
 
         public UnitMiniMapMarks(IEntityLocator entities, IVisionService vision, ILocalPlayer localPlayer,
-            MiniMapData miniMapData, ISlowTickService slowTick)
+            MiniMapData miniMapData, ISlowTickService slowTick, IPlayerRoster playerRoster)
         {
             _entities = entities;
             _vision = vision;
             _localPlayer = localPlayer;
+            _playerRoster = playerRoster;
             _miniMapData = miniMapData;
             _slowTick = slowTick;
         }
@@ -75,6 +77,7 @@ namespace EmpireAtWar.Ui.Hud.Map
         private static MarkType ToMarkType(MiniMapKind kind) => kind switch
         {
             MiniMapKind.Ship => MarkType.Ship,
+            MiniMapKind.Squadron => MarkType.Squadron,
             MiniMapKind.DefendPlatform => MarkType.DefendPlatform,
             MiniMapKind.MiningFacility => MarkType.MiningFacility,
             MiniMapKind.TibannaGasStation => MarkType.TibannaGasStation,
@@ -106,7 +109,9 @@ namespace EmpireAtWar.Ui.Hud.Map
 
             public void Show()
             {
-                _marker = new MiniMapMarker(_type, Entity.Owner);
+                TeamId squadronTeam = _type == MarkType.Squadron
+                    ? _owner._playerRoster.Get(Entity.Owner).Team : default;
+                _marker = new MiniMapMarker(_type, Entity.Owner, squadronTeam);
                 Vector3 position = _transform.position;
                 _marker.SetPosition(position.x, position.z);
                 _marker.SetVisible(IsFriendly);

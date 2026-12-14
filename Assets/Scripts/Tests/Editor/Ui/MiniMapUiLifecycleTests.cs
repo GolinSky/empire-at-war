@@ -27,11 +27,76 @@ namespace EmpireAtWar.Tests.Editor
                 foreach (string field in new[] { "miniMapRectTransform", "tooltipHover", "iconParent",
                              "mapImage", "cameraFootprintView", "obstacleView", "hazardView", "moveTargetView", "fogImage" })
                     Assert.That(ui.FindProperty(field).objectReferenceValue, Is.Not.Null, field);
+                var data = AssetDatabase.LoadAssetAtPath<MiniMapData>("Assets/Settings/Data/Models/MiniMap/MiniMapData.asset");
+                Assert.That(data.SquadronBadgePrefab, Is.Not.Null);
             }
             finally
             {
                 PrefabUtility.UnloadPrefabContents(root);
             }
+        }
+
+        [Test]
+        public void SquadronLayout_GroupsOverlappingMarkersAcrossCellBoundariesForTheSameTeam()
+        {
+            var layout = new MiniMapSquadronLayout();
+            TeamId friendly = new TeamId(0);
+            TeamId hostile = new TeamId(1);
+
+            int friendlyCluster = layout.Add(friendly, new Vector2(9f, -1f));
+            Assert.That(layout.Add(friendly, new Vector2(11f, 1f)), Is.EqualTo(friendlyCluster));
+            int hostileCluster = layout.Add(hostile, new Vector2(11f, 1f));
+
+            Assert.That(hostileCluster, Is.Not.EqualTo(friendlyCluster));
+            Assert.That(layout.GetCount(friendlyCluster), Is.EqualTo(2));
+            Assert.That(layout.GetCount(hostileCluster), Is.EqualTo(1));
+        }
+
+        [TestCase(10f, 0f)]
+        [TestCase(0f, -10f)]
+        public void SquadronLayout_KeepsTouchingMarkersSeparate(float x, float y)
+        {
+            var layout = new MiniMapSquadronLayout();
+            TeamId team = new TeamId(0);
+
+            int first = layout.Add(team, Vector2.zero);
+            int second = layout.Add(team, new Vector2(x, y));
+
+            Assert.That(second, Is.Not.EqualTo(first));
+            Assert.That(layout.GetCount(first), Is.EqualTo(1));
+            Assert.That(layout.GetCount(second), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void SquadronLayout_GroupsOnlyMarkersOverlappingTheRepresentative()
+        {
+            var layout = new MiniMapSquadronLayout();
+            TeamId team = new TeamId(0);
+
+            int first = layout.Add(team, Vector2.zero);
+            Assert.That(layout.Add(team, new Vector2(8f, 0f)), Is.EqualTo(first));
+            int second = layout.Add(team, new Vector2(16f, 0f));
+
+            Assert.That(second, Is.Not.EqualTo(first));
+            Assert.That(layout.GetCount(first), Is.EqualTo(2));
+            Assert.That(layout.GetCount(second), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void SquadronLayout_ClearAllowsReuseWithoutCarryingOverRepresentatives()
+        {
+            var layout = new MiniMapSquadronLayout();
+            TeamId team = new TeamId(0);
+            layout.Add(team, Vector2.zero);
+            layout.Add(team, Vector2.one);
+
+            layout.Clear();
+
+            int first = layout.Add(team, new Vector2(100f, 100f));
+            int second = layout.Add(team, Vector2.zero);
+            Assert.That(second, Is.Not.EqualTo(first));
+            Assert.That(layout.GetCount(first), Is.EqualTo(1));
+            Assert.That(layout.GetCount(second), Is.EqualTo(1));
         }
 
         [TestCase(false)]

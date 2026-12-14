@@ -20,5 +20,6 @@
         TacticalDefend = 15,
         TacticalRally = 16,
         TacticalRetreat = 17,
+        Squadron = 18,
     }
 }

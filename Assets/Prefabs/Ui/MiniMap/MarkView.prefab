@@ -96,6 +96,8 @@ MonoBehaviour:
   arrivalRing: {fileID: 579108921578743964}
   tacticalMarkerSettings: {fileID: 11400000, guid: 5d6b4c5f484d6674c8248487cb61b435,
     type: 2}
+  contestedZoneSprite: {fileID: 21300000, guid: 89b070c505cb62643aa8d19f369c4849,
+    type: 3}
 --- !u!114 &8181176583217421624
 MonoBehaviour:
   m_ObjectHideFlags: 0

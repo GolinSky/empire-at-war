@@ -146,6 +146,9 @@ namespace EmpireAtWar.Ui.Hud.Map
                 Vector3 point = footprint[i];
                 _model.CameraMark.AddVertex(point.x, point.z);
             }
+
+            if (_miniMapView != null && _miniMapView.IsVisible)
+                _miniMapView.RefreshSquadronClusters(UnityEngine.Time.unscaledTime);
         }
 
         public void Activate(bool isActive)
@@ -188,7 +191,7 @@ namespace EmpireAtWar.Ui.Hud.Map
                             MarkType.EnemyMining => "Enemy mine",
                             MarkType.DefendPlatform => "Defense platform",
                             MarkType.MiningFacility => "Mining facility",
-                            MarkType.ReinforcementZone => "Reinforcement zone",
+                            MarkType.ReinforcementZone => marker.IsContested ? "Contested reinforcement zone" : "Reinforcement zone",
                             MarkType.CaptureSite => "Capture site",
                             MarkType.SatelliteSite => "Satellite site",
                             MarkType.TibannaGasStation => "Tibanna Gas Station",
@@ -198,7 +201,7 @@ namespace EmpireAtWar.Ui.Hud.Map
                         },
                         description: marker.MarkType switch
                         {
-                            MarkType.ReinforcementZone => "Friendly reinforcement zone. Check visibility and clearance before deploying.",
+                            MarkType.ReinforcementZone => "Check ownership, visibility, and clearance before deploying.",
                             MarkType.CaptureSite or MarkType.SatelliteSite => "Bring ships or squadrons within capture range.",
                             _ => "Click to move the camera here."
                         },

@@ -1,5 +1,6 @@
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
@@ -10,6 +11,7 @@ using EmpireAtWar.Platform.Camera;
 using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Platform.Saves;
+using EmpireAtWar.Ui.Hud.Map;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -20,6 +22,65 @@ namespace EmpireAtWar.Tests.Editor
     {
         private const BindingFlags PRIVATE_INSTANCE =
             BindingFlags.Instance | BindingFlags.NonPublic;
+
+        [Test, Category("Ui")]
+        public void MinimapRelay_MasksHiddenContestsAndKeepsLastSeenOwner()
+        {
+            GameObject root = new GameObject(nameof(ReinforcementZonesSystemTests));
+            ReinforcementZoneData zoneData = ScriptableObject.CreateInstance<ReinforcementZoneData>();
+            MiniMapData minimap = ScriptableObject.CreateInstance<MiniMapData>();
+            PlayerRoster roster = TestPlayers.CreateTeamGame();
+            VisionService vision = new VisionService(roster, true, () => 0f);
+            ReinforcementZoneMiniMapMarks presenter = null;
+            try
+            {
+                ReinforcementZoneComponent zone = CreateZone(root.transform, PlayerId.None, true, Vector3.zero);
+                ReinforcementZonesSystem system = CreateSystem(
+                    root, zoneData, new BattleAreaService(roster), vision, zone);
+                ReinforcementZoneSave[] enemyContest =
+                {
+                    ReinforcementZoneSave.Create(TestPlayers.Enemy, TestPlayers.Human, 0.25f, true)
+                };
+                system.RestoreZones(enemyContest);
+
+                presenter = new ReinforcementZoneMiniMapMarks(
+                    minimap, system, new ReplayNotifier<BattleState>(BattleState.Running));
+                presenter.Initialize();
+                MiniMapMarker marker = minimap.Markers[0];
+                Assert.That(marker.Visible, Is.True);
+                Assert.That(marker.Owner, Is.EqualTo(PlayerId.None));
+                Assert.That(marker.IsContested, Is.False);
+
+                int refreshes = 0;
+                marker.Changed += () => refreshes++;
+                vision.Register(TestPlayers.Human, root.transform, 100f);
+                system.RestoreZones(enemyContest);
+                presenter.LateTick();
+                presenter.LateTick();
+                Assert.That(marker.Owner, Is.EqualTo(TestPlayers.Enemy));
+                Assert.That(marker.IsContested, Is.True);
+                Assert.That(refreshes, Is.EqualTo(1));
+
+                vision.Unregister(root.transform);
+                system.RestoreZones(new[]
+                {
+                    ReinforcementZoneSave.Create(TestPlayers.SecondEnemy, TestPlayers.Human, 0.25f, true)
+                });
+                presenter.LateTick();
+                presenter.LateTick();
+                Assert.That(marker.Visible, Is.True);
+                Assert.That(marker.Owner, Is.EqualTo(TestPlayers.Enemy));
+                Assert.That(marker.IsContested, Is.False);
+                Assert.That(refreshes, Is.EqualTo(2));
+            }
+            finally
+            {
+                if (presenter != null) presenter.LateDispose();
+                Object.DestroyImmediate(minimap);
+                Object.DestroyImmediate(zoneData);
+                Object.DestroyImmediate(root);
+            }
+        }
 
         [Test]
         public void RelaySave_JsonRoundTripRestoresCaptureAndRelayServices()

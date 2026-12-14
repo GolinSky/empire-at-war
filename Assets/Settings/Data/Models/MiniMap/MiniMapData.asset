@@ -48,5 +48,9 @@ MonoBehaviour:
       value: {fileID: 21300000, guid: 5ed2b632c53a59f4c8c236fd17f94415, type: 3}
     - key: 17
       value: {fileID: 21300000, guid: 2a2ed125427b81345a4abe4f25a0c034, type: 3}
+    - key: 18
+      value: {fileID: 21300000, guid: 46d15c5dbdd517a4d9753e92a2dbd285, type: 3}
   <MarkViewPrefab>k__BackingField: {fileID: 4051374237946736738, guid: ec4540f8f43e06440af603e172aaa66d,
+    type: 3}
+  <SquadronBadgePrefab>k__BackingField: {fileID: 5210037511195186056, guid: ffbdf46463a94144ea09e7ca66231573,
     type: 3}

@@ -17,9 +17,11 @@ namespace EmpireAtWar.Tests.Editor
     [Category("Ui")]
     public sealed class MiniMapUnitMarkerVisibilityTests
     {
-        [TestCase(true)]
-        [TestCase(false)]
-        public void MarkerUsesHullOrPointAndFiringRevealButStillRejectsCloak(bool hasFootprint)
+        [TestCase(true, MiniMapKind.Ship, MarkType.Ship)]
+        [TestCase(false, MiniMapKind.Ship, MarkType.Ship)]
+        [TestCase(false, MiniMapKind.Squadron, MarkType.Squadron)]
+        public void MarkerUsesHullOrPointAndFiringRevealButStillRejectsCloak(
+            bool hasFootprint, MiniMapKind kind, MarkType expectedMarkType)
         {
             GameObject target = new GameObject("Target");
             GameObject source = new GameObject("Source");
@@ -38,18 +40,22 @@ namespace EmpireAtWar.Tests.Editor
                 });
                 var facades = new List<IEntityFacade>
                 {
-                    new MiniMapKindFacade(MiniMapKind.Ship), new EntityTransformFacade(target.transform),
+                    new MiniMapKindFacade(kind), new EntityTransformFacade(target.transform),
                     new CombatModifiersFacade(modifiers)
                 };
                 if (hasFootprint) facades.Add(footprint);
                 var locator = new EntityLocator();
                 var slowTicks = new SlowTicks();
-                marks = new UnitMiniMapMarks(locator, vision, TestPlayers.CreateLocalPlayer(relations), data, slowTicks);
+                marks = new UnitMiniMapMarks(locator, vision, TestPlayers.CreateLocalPlayer(relations), data,
+                    slowTicks, relations);
                 marks.Initialize();
                 var entity = new Entity(new Health(), locator, facades, TestPlayers.Enemy, 7,
                     Array.Empty<IPooledEntityEvents>());
                 entity.Initialize();
                 MiniMapMarker marker = data.Markers[0];
+                Assert.That(marker.MarkType, Is.EqualTo(expectedMarkType));
+                if (kind == MiniMapKind.Squadron)
+                    Assert.That(marker.SquadronTeam, Is.EqualTo(relations.Get(TestPlayers.Enemy).Team));
                 vision.Register(TestPlayers.Human, source.transform, 100f);
 
                 Assert.That(vision.IsVisible(TestPlayers.Human, target.transform.position), Is.False);

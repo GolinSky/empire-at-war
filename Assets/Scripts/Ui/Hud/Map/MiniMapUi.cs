@@ -19,6 +19,12 @@ namespace EmpireAtWar.Ui.Hud.Map
         private const float FADE_DURATION = 0.3f;
         private const float ORIGIN_MAP_ALPHA = 0.8f;
         private const int MAX_ALERTS = 8;
+        private const float SQUADRON_MOVE_REFRESH_SECONDS = 0.1f;
+        private static readonly Vector2Int[] BADGE_CELL_OFFSETS =
+        {
+            Vector2Int.zero, Vector2Int.up, Vector2Int.down, Vector2Int.right, Vector2Int.left,
+            new Vector2Int(1, 1), new Vector2Int(-1, 1), new Vector2Int(1, -1), new Vector2Int(-1, -1)
+        };
         private const float COMBAT_ALERT_SECONDS = 3f;
         private const float COMBAT_DISC_ALPHA = 0.35f;
         private static readonly Color COMBAT_ALERT_COLOR = new Color(232f / 255f, 110f / 255f, 108f / 255f, 0.85f);
@@ -35,8 +41,17 @@ namespace EmpireAtWar.Ui.Hud.Map
         [SerializeField] private MiniMapTargetView targetView;
         [SerializeField] private MiniMapAlertView alertTemplate;
         private readonly List<MiniMapAlertView> _alertViews = new List<MiniMapAlertView>(MAX_ALERTS);
-        private List<Image> _mapMarkers = new List<Image>();
-        private Dictionary<MiniMapMarker, MarkView> _markerViews =
+        private readonly List<MarkView> _squadronViews = new List<MarkView>();
+        private readonly MiniMapSquadronLayout _squadronLayout = new MiniMapSquadronLayout();
+        private readonly List<(MarkView View, int Cluster)> _squadronAssignments = new List<(MarkView, int)>();
+        private readonly List<MarkView> _squadronLeaders = new List<MarkView>();
+        private readonly List<MiniMapSquadronBadge> _squadronBadges = new List<MiniMapSquadronBadge>();
+        private readonly HashSet<Vector2Int> _badgeCells = new HashSet<Vector2Int>();
+        private int _visibleBadgeCount;
+        private bool _squadronClustersDirty;
+        private bool _squadronClustersUrgent;
+        private float _nextSquadronMoveRefresh;
+        private readonly Dictionary<MiniMapMarker, MarkView> _markerViews =
             new Dictionary<MiniMapMarker, MarkView>();
         private Vector2Range _mapRange;
         private Tween _markerFade;
@@ -94,6 +109,12 @@ namespace EmpireAtWar.Ui.Hud.Map
             foreach (MarkView view in _markerViews.Values) view.Release();
             // Inactive prefabs may be destroyed without Unity invoking OnDestroy.
             if (this == null) return;
+            for (int i = 0; i < _visibleBadgeCount; i++)
+            {
+                MiniMapSquadronBadge badge = _squadronBadges[i];
+                if (badge != null) badge.Hide();
+            }
+            _visibleBadgeCount = 0;
             mapImage.DOKill();
             cameraFootprintView.DOKill();
             obstacleView.DOKill();
@@ -108,6 +129,7 @@ namespace EmpireAtWar.Ui.Hud.Map
             {
                 view.Refresh();
             }
+            if (_squadronViews.Count > 0) InvalidateSquadronClusters(true);
         }
 
         public void SetFog(Texture mask)
@@ -127,7 +149,12 @@ namespace EmpireAtWar.Ui.Hud.Map
             }
             tooltipHover.Register(view.TooltipTrigger);
             _markerViews.Add(marker, view);
-            _mapMarkers.Add(view.IconImage);
+            view.SetFadeAlpha(_markerAlpha);
+            if (marker.MarkType == MarkType.Squadron)
+            {
+                _squadronViews.Add(view);
+                InvalidateSquadronClusters(true);
+            }
         }
 
         private void RemoveMarker(MiniMapMarker marker)
@@ -137,7 +164,11 @@ namespace EmpireAtWar.Ui.Hud.Map
                 return;
             }
 
-            _mapMarkers.Remove(view.IconImage);
+            if (marker.MarkType == MarkType.Squadron)
+            {
+                _squadronViews.Remove(view);
+                InvalidateSquadronClusters(true);
+            }
             view.Release();
             // Scene teardown can destroy the view before the marker presenter is disposed.
             if (view != null)
@@ -145,6 +176,77 @@ namespace EmpireAtWar.Ui.Hud.Map
                 if (Application.isPlaying) Destroy(view.gameObject);
                 else DestroyImmediate(view.gameObject);
             }
+        }
+
+        internal void InvalidateSquadronClusters(bool urgent)
+        {
+            _squadronClustersDirty = true;
+            _squadronClustersUrgent |= urgent;
+        }
+
+        internal void RefreshSquadronClusters(float now)
+        {
+            if (!_squadronClustersDirty || (!_squadronClustersUrgent && now < _nextSquadronMoveRefresh)) return;
+            _squadronClustersDirty = false;
+            _squadronClustersUrgent = false;
+            _nextSquadronMoveRefresh = now + SQUADRON_MOVE_REFRESH_SECONDS;
+
+            _squadronLayout.Clear();
+            _squadronAssignments.Clear();
+            _squadronLeaders.Clear();
+            foreach (MarkView view in _squadronViews)
+            {
+                if (!view.Marker.Visible) continue;
+                int cluster = _squadronLayout.Add(view.Marker.SquadronTeam, view.Position);
+                if (cluster == _squadronLeaders.Count) _squadronLeaders.Add(view);
+                _squadronAssignments.Add((view, cluster));
+            }
+
+            foreach (var (view, cluster) in _squadronAssignments)
+                view.SetClustered(_squadronLayout.GetCount(cluster) > 1);
+
+            _badgeCells.Clear();
+            int badgeCount = 0;
+            for (int cluster = 0; cluster < _squadronLeaders.Count; cluster++)
+            {
+                int count = _squadronLayout.GetCount(cluster);
+                if (count < 2) continue;
+                if (badgeCount == _squadronBadges.Count)
+                    _squadronBadges.Add(Instantiate(_model.SquadronBadgePrefab, iconParent, false));
+
+                MarkView leader = _squadronLeaders[cluster];
+                MiniMapSquadronBadge badge = _squadronBadges[badgeCount++];
+                badge.Show(PlaceSquadronBadge(leader.Position, badge.Size), leader.IconImage.color, count);
+            }
+
+            for (int i = badgeCount; i < _visibleBadgeCount; i++) _squadronBadges[i].Hide();
+            _visibleBadgeCount = badgeCount;
+        }
+
+        private Vector2 PlaceSquadronBadge(Vector2 anchor, Vector2 size)
+        {
+            Rect rect = MiniMapRect;
+            int columns = Mathf.FloorToInt(rect.width / size.x);
+            int rows = Mathf.FloorToInt(rect.height / size.y);
+            if (columns == 0 || rows == 0) return rect.center;
+
+            Vector2 local = anchor - rect.min;
+            var center = new Vector2Int(
+                Mathf.Clamp(Mathf.FloorToInt(local.x / size.x), 0, columns - 1),
+                Mathf.Clamp(Mathf.FloorToInt(local.y / size.y), 0, rows - 1));
+            // Opposing clusters can share an anchor. Reserve separate nearby badge slots.
+            foreach (Vector2Int offset in BADGE_CELL_OFFSETS)
+            {
+                Vector2Int cell = center + offset;
+                if (cell.x < 0 || cell.x >= columns || cell.y < 0 || cell.y >= rows) continue;
+                if (_badgeCells.Add(cell))
+                    return rect.min + new Vector2((cell.x + 0.5f) * size.x, (cell.y + 0.5f) * size.y);
+            }
+
+            Vector2 half = size * 0.5f;
+            return new Vector2(
+                Mathf.Clamp(anchor.x, rect.xMin + half.x, rect.xMax - half.x),
+                Mathf.Clamp(anchor.y, rect.yMin + half.y, rect.yMax - half.y));
         }
 
         // Pooled: at most MAX_ALERTS pings at once; a new one reuses the oldest when all are playing.
@@ -312,12 +414,8 @@ namespace EmpireAtWar.Ui.Hud.Map
         private void UpdateMarkerAlpha(float alpha)
         {
             _markerAlpha = alpha;
-            for (var i = 0; i < _mapMarkers.Count; i++)
-            {
-                Color color = _mapMarkers[i].color;
-                color.a = alpha;
-                _mapMarkers[i].color = color;
-            }
+            foreach (MarkView view in _markerViews.Values) view.SetFadeAlpha(alpha);
+            for (int i = 0; i < _visibleBadgeCount; i++) _squadronBadges[i].SetAlpha(alpha);
         }
     }
 }

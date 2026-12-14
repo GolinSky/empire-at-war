@@ -14,6 +14,7 @@ namespace EmpireAtWar.Ui.Hud.Map
         event Action<MiniMapAlertType, Vector3> OnAlertAdded;
 
         MarkView MarkViewPrefab { get;}
+        MiniMapSquadronBadge SquadronBadgePrefab { get; }
         Vector2Range MapRange { get; }
         CameraMarkData CameraMark { get;}
         IReadOnlyList<MiniMapMarker> Markers { get; }

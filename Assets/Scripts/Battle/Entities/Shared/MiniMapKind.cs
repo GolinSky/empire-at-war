@@ -8,5 +8,6 @@ namespace EmpireAtWar.Battle.Entities
         DefendPlatform = 2,
         MiningFacility = 3,
         TibannaGasStation = 4,
+        Squadron = 5,
     }
 }

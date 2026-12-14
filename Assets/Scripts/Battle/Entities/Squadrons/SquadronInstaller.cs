@@ -27,6 +27,8 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             _squadronFaction = squadronFaction;
         }
 
+        protected override MiniMapKind? MiniMapKindOverride => MiniMapKind.Squadron;
+
         protected override void InstallFeatures(IContainerBuilder builder)
         {
             builder.RegisterInstance(Data).AsSelf().AsImplementedInterfaces();

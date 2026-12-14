@@ -31,6 +31,7 @@ namespace EmpireAtWar.Ui.Hud.Map
 
         [field:SerializeField] public DictionaryWrapper<MarkType, Sprite> MarkWrapper { get; private set; }
         [field:SerializeField] public MarkView MarkViewPrefab { get; private set; }
+        [field:SerializeField] public MiniMapSquadronBadge SquadronBadgePrefab { get; private set; }
 
         public bool IsInputBlocked { get; set; }
 

@@ -9,6 +9,8 @@ namespace EmpireAtWar.Ui.Hud.Map
 
         public IEnumerable<KeyValuePair<T, MiniMapMarker>> Pairs => _markers;
 
+        public Dictionary<T, MiniMapMarker>.Enumerator GetEnumerator() => _markers.GetEnumerator();
+
         public MiniMapMarkerCollection(MiniMapData miniMapData)
         {
             _miniMapData = miniMapData;

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Ui.Hud.Map
@@ -41,11 +42,13 @@ namespace EmpireAtWar.Ui.Hud.Map
             _hasMarkers = true;
             foreach (ReinforcementZone zone in _reinforcementZonesSystem.Zones)
             {
-                MiniMapMarker marker = new MiniMapMarker(MarkType.ReinforcementZone, zone.Owner);
+                PlayerId owner = !zone.IsCapturable || zone.IsRevealed ? zone.Owner : PlayerId.None;
+                MiniMapMarker marker = new MiniMapMarker(MarkType.ReinforcementZone, owner);
                 // Zones are known terrain: always drawn, with the owner from the last sighting.
                 marker.SetPosition(zone.Center.x, zone.Center.z);
                 marker.SetWorldDiameter(zone.Radius * 2f);
                 marker.SetVisible(true);
+                RefreshMarker(zone, marker);
                 _markers.Add(zone, marker);
             }
         }
@@ -58,7 +61,7 @@ namespace EmpireAtWar.Ui.Hud.Map
 
         public void LateTick()
         {
-            foreach (KeyValuePair<ReinforcementZone, MiniMapMarker> pair in _markers.Pairs)
+            foreach (KeyValuePair<ReinforcementZone, MiniMapMarker> pair in _markers)
             {
                 RefreshMarker(pair.Key, pair.Value);
             }
@@ -70,7 +73,11 @@ namespace EmpireAtWar.Ui.Hud.Map
         {
             if (zone.IsRevealed)
             {
-                marker.SetOwner(zone.Owner);
+                marker.SetReinforcementZoneState(zone.Owner, zone.IsContested);
+            }
+            else if (marker.IsContested)
+            {
+                marker.SetReinforcementZoneState(marker.Owner, false);
             }
         }
     }
