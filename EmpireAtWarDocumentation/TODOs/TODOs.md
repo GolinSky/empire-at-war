@@ -383,6 +383,7 @@ Code complete; only user acceptance left. Gates → [[TODOs/User_Acceptance_Queu
 
 ### Bugs
 
+- [ ] **Enemy AI: station assault rated on the whole fleet, kept below the entry line, center push, must-spend hold, no 1-ship raids (user battle 2026-12-14)** → [[Review/Bugs/Enemy_AI_Station_Assault_Gate_And_Center_Hold|Enemy AI Station Assault Gate and Center Hold]]; rules [[Rules/ENEMY_AI_CHANGE_RULES]] — 2026-12-14: F1–F5, F7 implemented (`65182c42a`, `3e1a29bdb`, `bb16df456`); F6 closed on evidence. D1–D3 took the proposals (push 1.5, keep 0.75 / 45 s, reserve unchanged). `EnemyAi` 1,314/1,314. Gate: user check battle.
 - [ ] **Ship AO re-baked on UV2: 103 maps, no shared texels** → [[Review/Bugs/Ship_AO_UV2_Rebake|Ship AO UV2 Rebake]] — 2026-12-10: `_OcclusionUV` switch in Ship Lit/Wreck, UV2 layout + import unwrap, raycast baker ([[AssetPipeline/Guides/SHIP_AO_BAKE]]); UV2 sharing ≤ 1.0× on all 103 (UV0 up to 280×). Tests not run. Gate: in-game look.
 - [ ] **Squadron class rebalance: Avenger interceptor, Belbullab fighter, V-19 price cut** → [[Review/Bugs/Squadron_Class_Rebalance|Squadron Class Rebalance]] — 2026-12-01: implemented and verified in Unity EditMode. Battle acceptance pending.
 - [ ] **Shield impact spam, beam-on-shield rings, laser white line at distance, tractor beam look** → [[Review/Bugs/Shield_And_Beam_Vfx_Fixes]]

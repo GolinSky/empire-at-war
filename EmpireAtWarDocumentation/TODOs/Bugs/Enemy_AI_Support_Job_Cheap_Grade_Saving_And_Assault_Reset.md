@@ -291,6 +291,7 @@ One behaviour change per commit. Every step: telemetry row + test + `battle_gate
   - 14 of 25 losing-fight retreats used a start rating older than 180 s.
   - Any start ≥ 2.0 → every later dip under 1.0 forces a retreat for the rest of that "fight".
 - Cost: the retreat latches up to 45 s (`MAX_RETREAT_LATCH_SECONDS`); losses in `RetreatValue`: `Player1` 18, `Player3` 13, `Player2` 6.
+- More evidence, battle `20261214_190313` (user 2026-12-14, "retreat all the time"): `Player1` retreated at 0.99 (551 s), `Player3` at 0.93 (1,738 s); late-game losing-fight retreats at 0.5–0.9 for all three AIs. Source: [[Review/Bugs/Enemy_AI_Station_Assault_Gate_And_Center_Hold]] C7; that plan does not change `IsLosingFight`.
 - Retreat → re-engage → retreat loops: `Player3` 2,570 s (11 s), 2,583 s (9 s), 2,923 s (10 s), 2,950 s (6 s); `Player2` 1,130 s (13 s), 1,146 s (5 s).
 - Known since battle `20261206_181755` (one fight 1,100 s on start 2.11); Step 5 fixed it for assault entries only (`NoteAssault`).
 - Proposed, one commit each:
