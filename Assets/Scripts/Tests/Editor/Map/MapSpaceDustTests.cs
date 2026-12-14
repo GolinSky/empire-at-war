@@ -312,6 +312,8 @@ namespace EmpireAtWar.Tests.Editor
                     MapDustVolumeFeature[] features = data.rendererFeatures.OfType<MapDustVolumeFeature>().ToArray();
                     Assert.That(features, Has.Length.EqualTo(1), $"{QualitySettings.names[level]}: {data.name}");
                     Assert.That(features[0].isActive, Is.True, data.name);
+                    Assert.That(new SerializedObject(features[0]).FindProperty("blurShader").objectReferenceValue,
+                        Is.Not.Null, data.name);
                 }
             }
         }

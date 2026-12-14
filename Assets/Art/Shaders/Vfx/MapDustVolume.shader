@@ -13,8 +13,8 @@ Shader "EmpireAtWar/Vfx/Map Dust Volume"
         _DustColor ("Dust Color", Color) = (0.38, 0.46, 0.55, 1)
         _Density ("Density (extinction per 100 u)", Range(0, 4)) = 0.35
         _DensityScale ("Biome Density Scale", Float) = 1
-        _MaxOpacity ("Max Opacity", Range(0, 1)) = 0.55
-        _Coverage ("Coverage", Range(0, 1)) = 0.22
+        _MaxOpacity ("Max Opacity", Range(0, 1)) = 0.4
+        _Coverage ("Coverage", Range(0, 1)) = 0.18
         _TileSize ("Noise Tile Width (u)", Float) = 900
         _Stretch ("Streamer Stretch Along Drift", Range(1, 6)) = 5
         _DriftDirection ("Drift Direction (xz)", Vector) = (0.8, 0.6, 0, 0)
@@ -27,6 +27,7 @@ Shader "EmpireAtWar/Vfx/Map Dust Volume"
         _SunStrength ("Sun Strength", Range(0, 4)) = 1.6
         _MaxDistance ("Max Ray Distance (u)", Float) = 7000
         _FarThinning ("Far Thinning (start u, end u, density kept)", Vector) = (900, 2400, 0.4, 0)
+        _FineFade ("Fine Octave Fade (start u, end u)", Vector) = (300, 800, 0, 0)
     }
     SubShader
     {
@@ -44,6 +45,7 @@ Shader "EmpireAtWar/Vfx/Map Dust Volume"
             float4 _SlabMin, _SlabMax;
             float _EdgeMargin, _Absorption, _Ambient, _SunStrength, _MaxDistance;
             float4 _FarThinning;
+            float4 _FineFade;
         CBUFFER_END
 
         struct Attributes { float3 positionOS : POSITION; };
@@ -101,9 +103,10 @@ Shader "EmpireAtWar/Vfx/Map Dust Volume"
 
             #define SUN_ANISOTROPY 0.45
 
-            // detail = false skips the fine octave (sun self-shadow probe). Cheap ALU fades and the map-scale bank go
-            // first, so empty space costs one texture read.
-            float Density(float3 p, bool detail)
+            // fineWeight 0 skips the fine octave (sun probe, distant samples: at 2 u per texel and no mips it
+            // aliases into a pixel pattern). Cheap ALU fades and the map-scale bank go first, so empty space costs
+            // one texture read.
+            float Density(float3 p, float fineWeight)
             {
                 float slabHeight = _SlabMax.y - _SlabMin.y;
                 float h = (p.y - _SlabMin.y) / slabHeight;
@@ -125,9 +128,9 @@ Shader "EmpireAtWar/Vfx/Map Dust Volume"
                 across += (warp - 0.5) * _TileSize * 0.5;
                 float3 uvw = float3(along / (_TileSize * _Stretch), h, across / _TileSize);
                 float strands = SAMPLE_TEXTURE3D_LOD(_NoiseTex, sampler_NoiseTex, uvw, 0).g;
-                float fine = detail
+                float fine = fineWeight > 0
                     ? SAMPLE_TEXTURE3D_LOD(_NoiseTex, sampler_NoiseTex, uvw * float3(3, 2, 3) + 0.37, 0).g : 0.5;
-                return smoothstep(0.5, 0.92, strands + (fine - 0.5) * 0.25) * coverage;
+                return smoothstep(0.5, 0.92, strands + (fine - 0.5) * 0.25 * fineWeight) * coverage;
             }
 
             // Henyey-Greenstein normalized to 1 at 90°: brighter looking toward the sun.
@@ -167,11 +170,12 @@ Shader "EmpireAtWar/Vfx/Map Dust Volume"
                 for (int i = 0; i < steps; i++)
                 {
                     float3 p = origin + ray * t;
-                    float density = Density(p, true);
+                    // The fine octave fades out before its texels shrink below a low-res pixel.
+                    float density = Density(p, 1 - smoothstep(_FineFade.x, _FineFade.y, t));
                     if (density > 0.002)
                     {
                         // One coarse probe toward the sun: self-shadowed cores, bright sun-facing rims.
-                        float sunDepth = Density(p + toSun * 120, false) * 200;
+                        float sunDepth = Density(p + toSun * 120, 0) * 200;
                         float sunlight = exp(-sunDepth * extinction * _Absorption);
                     #if defined(_MAP_DUST_SHIP_SHADOWS)
                         // Hulls between this point and the sun cut dark shafts through the dust; 1 past the
@@ -241,16 +245,10 @@ Shader "EmpireAtWar/Vfx/Map Dust Volume"
                         bestUV = texelUV;
                     }
                 }
-                if (edge)
-                    return SAMPLE_TEXTURE2D_LOD(_MapDustVolumeTexture, sampler_PointClamp, bestUV, 0);
-                // Four bilinear taps one texel apart = 4x4 box over the low-res texels: averages out the
-                // interleaved-gradient ray jitter, which is designed to cancel over small neighbourhoods.
-                half4 sum = 0;
-                UNITY_UNROLL
-                for (int j = 0; j < 4; j++)
-                    sum += SAMPLE_TEXTURE2D_LOD(_MapDustVolumeTexture, sampler_LinearClamp,
-                        uv + (offsets[j] * 2 - 1) * lowTexel, 0);
-                return sum * 0.25;
+                // The low-res target is already blurred (MapDustVolumeBlur): bilinear here, matching texel at edges.
+                return edge
+                    ? SAMPLE_TEXTURE2D_LOD(_MapDustVolumeTexture, sampler_PointClamp, bestUV, 0)
+                    : SAMPLE_TEXTURE2D_LOD(_MapDustVolumeTexture, sampler_LinearClamp, uv, 0);
             }
             ENDHLSL
         }

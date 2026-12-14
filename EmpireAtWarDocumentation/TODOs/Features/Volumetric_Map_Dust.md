@@ -110,4 +110,11 @@ created: 2026-12-14
   - Optimized `Density(p, detail)`: ALU fades first, then the bank (1 fetch) → early out; one coarse sun probe at 120 u × 200 without the fine octave (was 2 full probes). Lit step 12 → 7 fetches. 20 steps 0.57 ms (1000 u), 0.62 ms (2000 u); 14 steps 0.41 ms. Look unchanged (~10% dimmer = approved brightness).
   - High Fidelity steps 20 → 16: 0.38 ms at 1080p → ~0.68 ms + ~0.12 ms upsample ≈ 0.8 ms at 1440p (target ≤ 1.0 ms). Quarter res: 20 steps 0.16 ms; 8 steps (Balanced/Performant) below the floor (< ~0.1 ms) + 0.06 ms upsample.
   - Not measured: Mac/M2, real battle frame with ships and nebula (needs Play Mode). `Map` 157/157.
+  - Correction (same day, repeated runs): the 0.38 ms reading for 16 steps was an outlier (below the 14-step reading; GPU clock state). Stable re-measurements: ÷2 16 steps 0.64–0.67 ms, ÷2 12 steps 0.50 ms, ÷3 16 steps 0.31 ms, ÷3 20 steps 0.37 ms. Take ≥ 2 runs per setting and compare only within one session.
+- [x] In-game fix (2026-12-14, Ocean screenshot: "less transparent, pixeled/tiled"):
+  - Fine noise octave fades out over `_FineFade` 300 → 800 u (2 u texels, no mips → aliasing grid).
+  - `Hidden/EmpireAtWar/MapDustVolumeBlur`: separable 7-tap Gaussian at the dust resolution, neighbours weighted by scene-depth match (falloff 5%) → removes the ray-jitter pattern; upsample back to plain bilinear (matching texel at edges). Feature field `blurShader` on all 3 renderers. Blur 0.05–0.08 ms.
+  - Material `_MaxOpacity` 0.55 → 0.4, `_Coverage` 0.22 → 0.18.
+  - High Fidelity → ÷3, 20 steps (the blur hides the coarser grid): 0.37 + 0.05 blur + ~0.06 upsample ≈ 0.48 ms at 1080p, ~0.85 ms at 1440p. Balanced/Performant ÷4, 8 steps: 0.15 + 0.05 ms.
+  - Offscreen Ocean crop before/after: `Logs/DustCompare/ocean_compare_div3.png`. `Map` 157/157.
 - [ ] Phase 6: run `Map` tests (on user request), update `BATTLE_PERFORMANCE_GUIDELINES`.

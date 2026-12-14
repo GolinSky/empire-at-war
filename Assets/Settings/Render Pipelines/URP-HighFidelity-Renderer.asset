@@ -205,6 +205,7 @@ MonoBehaviour:
   m_Name: MapDustVolume
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Platform.Graphics.MapDustVolumeFeature
   m_Active: 1
-  resolutionDivider: 2
-  steps: 16
+  blurShader: {fileID: 4800000, guid: 337bafa6158d49b459e898b30174f00e, type: 3}
+  resolutionDivider: 3
+  steps: 20
   shipShadows: 1
