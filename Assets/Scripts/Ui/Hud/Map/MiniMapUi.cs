@@ -23,7 +23,10 @@ namespace EmpireAtWar.Ui.Hud.Map
         private static readonly Vector2Int[] BADGE_CELL_OFFSETS =
         {
             Vector2Int.zero, Vector2Int.up, Vector2Int.down, Vector2Int.right, Vector2Int.left,
-            new Vector2Int(1, 1), new Vector2Int(-1, 1), new Vector2Int(1, -1), new Vector2Int(-1, -1)
+            new Vector2Int(1, 1), new Vector2Int(-1, 1), new Vector2Int(1, -1), new Vector2Int(-1, -1),
+            new Vector2Int(0, 2), new Vector2Int(0, -2), new Vector2Int(2, 0), new Vector2Int(-2, 0),
+            new Vector2Int(1, 2), new Vector2Int(-1, 2), new Vector2Int(1, -2), new Vector2Int(-1, -2),
+            new Vector2Int(2, 1), new Vector2Int(-2, 1), new Vector2Int(2, -1), new Vector2Int(-2, -1)
         };
         private const float COMBAT_ALERT_SECONDS = 3f;
         private const float COMBAT_DISC_ALPHA = 0.35f;
@@ -41,10 +44,12 @@ namespace EmpireAtWar.Ui.Hud.Map
         [SerializeField] private MiniMapTargetView targetView;
         [SerializeField] private MiniMapAlertView alertTemplate;
         private readonly List<MiniMapAlertView> _alertViews = new List<MiniMapAlertView>(MAX_ALERTS);
+        private readonly List<MarkView> _stationViews = new List<MarkView>();
         private readonly List<MarkView> _squadronViews = new List<MarkView>();
         private readonly MiniMapSquadronLayout _squadronLayout = new MiniMapSquadronLayout();
         private readonly List<(MarkView View, int Cluster)> _squadronAssignments = new List<(MarkView, int)>();
-        private readonly List<MarkView> _squadronLeaders = new List<MarkView>();
+        private readonly List<(MarkView View, bool HasBadge)> _squadronLeaders =
+            new List<(MarkView, bool)>();
         private readonly List<MiniMapSquadronBadge> _squadronBadges = new List<MiniMapSquadronBadge>();
         private readonly HashSet<Vector2Int> _badgeCells = new HashSet<Vector2Int>();
         private int _visibleBadgeCount;
@@ -142,10 +147,19 @@ namespace EmpireAtWar.Ui.Hud.Map
         {
             MarkView view = Instantiate(_model.MarkViewPrefab);
             view.SetData(this, _playerColors, iconParent, marker, _model.GetIcon(marker.MarkType));
-            if (marker.WorldDiameter > 0f)
+            if (view.IsStation)
+            {
+                _stationViews.Add(view);
+                InvalidateSquadronClusters(true);
+            }
+            else if (marker.WorldDiameter > 0f)
             {
                 // Zones are known terrain: draw them over the fog layer, but under every other marker.
                 view.transform.SetSiblingIndex(fogImage.transform.parent.GetSiblingIndex() + 1);
+            }
+            else
+            {
+                PutBelowStations(view.transform);
             }
             tooltipHover.Register(view.TooltipTrigger);
             _markerViews.Add(marker, view);
@@ -164,7 +178,12 @@ namespace EmpireAtWar.Ui.Hud.Map
                 return;
             }
 
-            if (marker.MarkType == MarkType.Squadron)
+            if (view.IsStation)
+            {
+                _stationViews.Remove(view);
+                InvalidateSquadronClusters(true);
+            }
+            else if (marker.MarkType == MarkType.Squadron)
             {
                 _squadronViews.Remove(view);
                 InvalidateSquadronClusters(true);
@@ -176,6 +195,12 @@ namespace EmpireAtWar.Ui.Hud.Map
                 if (Application.isPlaying) Destroy(view.gameObject);
                 else DestroyImmediate(view.gameObject);
             }
+        }
+
+        private void PutBelowStations(Transform marker)
+        {
+            if (_stationViews.Count > 0)
+                marker.SetSiblingIndex(_stationViews[0].transform.GetSiblingIndex());
         }
 
         internal void InvalidateSquadronClusters(bool urgent)
@@ -198,37 +223,73 @@ namespace EmpireAtWar.Ui.Hud.Map
             {
                 if (!view.Marker.Visible) continue;
                 int cluster = _squadronLayout.Add(view.Marker.SquadronTeam, view.Position);
-                if (cluster == _squadronLeaders.Count) _squadronLeaders.Add(view);
+                if (cluster == _squadronLeaders.Count) _squadronLeaders.Add((view, false));
                 _squadronAssignments.Add((view, cluster));
             }
 
-            foreach (var (view, cluster) in _squadronAssignments)
-                view.SetClustered(_squadronLayout.GetCount(cluster) > 1);
-
             _badgeCells.Clear();
             int badgeCount = 0;
+            Vector2 size = default;
             for (int cluster = 0; cluster < _squadronLeaders.Count; cluster++)
             {
                 int count = _squadronLayout.GetCount(cluster);
                 if (count < 2) continue;
-                if (badgeCount == _squadronBadges.Count)
-                    _squadronBadges.Add(Instantiate(_model.SquadronBadgePrefab, iconParent, false));
+                if (size == Vector2.zero)
+                {
+                    size = _model.SquadronBadgePrefab.Size;
+                    ReserveStationBadgeCells(size);
+                }
 
-                MarkView leader = _squadronLeaders[cluster];
-                MiniMapSquadronBadge badge = _squadronBadges[badgeCount++];
-                badge.Show(PlaceSquadronBadge(leader.Position, badge.Size), leader.IconImage.color, count);
+                MarkView leader = _squadronLeaders[cluster].View;
+                if (!TryPlaceSquadronBadge(leader.Position, size, out Vector2 position)) continue;
+                if (badgeCount == _squadronBadges.Count)
+                {
+                    MiniMapSquadronBadge created = Instantiate(_model.SquadronBadgePrefab, iconParent, false);
+                    PutBelowStations(created.transform);
+                    _squadronBadges.Add(created);
+                }
+
+                _squadronBadges[badgeCount++].Show(position, leader.IconImage.color, count);
+                _squadronLeaders[cluster] = (leader, true);
             }
+
+            foreach (var (view, cluster) in _squadronAssignments)
+                view.SetClustered(_squadronLeaders[cluster].HasBadge);
 
             for (int i = badgeCount; i < _visibleBadgeCount; i++) _squadronBadges[i].Hide();
             _visibleBadgeCount = badgeCount;
         }
 
-        private Vector2 PlaceSquadronBadge(Vector2 anchor, Vector2 size)
+        private void ReserveStationBadgeCells(Vector2 size)
         {
             Rect rect = MiniMapRect;
             int columns = Mathf.FloorToInt(rect.width / size.x);
             int rows = Mathf.FloorToInt(rect.height / size.y);
-            if (columns == 0 || rows == 0) return rect.center;
+            foreach (MarkView station in _stationViews)
+            {
+                if (!station.Marker.Visible) continue;
+                Vector2 half = station.IconImage.rectTransform.sizeDelta * 0.5f;
+                Vector2 min = station.Position - half - rect.min;
+                Vector2 max = station.Position + half - rect.min;
+                int firstX = Mathf.Max(0, Mathf.FloorToInt(min.x / size.x));
+                int endX = Mathf.Min(columns, Mathf.CeilToInt(max.x / size.x));
+                int firstY = Mathf.Max(0, Mathf.FloorToInt(min.y / size.y));
+                int endY = Mathf.Min(rows, Mathf.CeilToInt(max.y / size.y));
+                for (int y = firstY; y < endY; y++)
+                {
+                    for (int x = firstX; x < endX; x++)
+                        _badgeCells.Add(new Vector2Int(x, y));
+                }
+            }
+        }
+
+        private bool TryPlaceSquadronBadge(Vector2 anchor, Vector2 size, out Vector2 position)
+        {
+            position = default;
+            Rect rect = MiniMapRect;
+            int columns = Mathf.FloorToInt(rect.width / size.x);
+            int rows = Mathf.FloorToInt(rect.height / size.y);
+            if (columns == 0 || rows == 0) return false;
 
             Vector2 local = anchor - rect.min;
             var center = new Vector2Int(
@@ -239,14 +300,12 @@ namespace EmpireAtWar.Ui.Hud.Map
             {
                 Vector2Int cell = center + offset;
                 if (cell.x < 0 || cell.x >= columns || cell.y < 0 || cell.y >= rows) continue;
-                if (_badgeCells.Add(cell))
-                    return rect.min + new Vector2((cell.x + 0.5f) * size.x, (cell.y + 0.5f) * size.y);
+                if (!_badgeCells.Add(cell)) continue;
+                position = rect.min + new Vector2((cell.x + 0.5f) * size.x, (cell.y + 0.5f) * size.y);
+                return true;
             }
 
-            Vector2 half = size * 0.5f;
-            return new Vector2(
-                Mathf.Clamp(anchor.x, rect.xMin + half.x, rect.xMax - half.x),
-                Mathf.Clamp(anchor.y, rect.yMin + half.y, rect.yMax - half.y));
+            return false;
         }
 
         // Pooled: at most MAX_ALERTS pings at once; a new one reuses the oldest when all are playing.

@@ -39,6 +39,7 @@ namespace EmpireAtWar.Ui.Hud.Map
 
         public Image IconImage => iconImage;
         internal MiniMapMarker Marker => _marker;
+        internal bool IsStation => _marker.MarkType is MarkType.PlayerBase or MarkType.EnemyBase;
         internal Vector2 Position => _position;
 
         public void SetData(
@@ -154,6 +155,8 @@ namespace EmpireAtWar.Ui.Hud.Map
             iconImage.enabled = _marker.Visible && !_clustered;
             if (_marker.MarkType == MarkType.Squadron && (visibilityChanged || (moved && _wasVisible)))
                 _miniMapPositionConvector.InvalidateSquadronClusters(visibilityChanged);
+            else if (IsStation && (visibilityChanged || (moved && _wasVisible)))
+                _miniMapPositionConvector.InvalidateSquadronClusters(true);
         }
     }
 }
