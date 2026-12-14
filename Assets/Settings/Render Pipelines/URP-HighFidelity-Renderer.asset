@@ -135,7 +135,8 @@ MonoBehaviour:
   - {fileID: 1395004938439143634}
   - {fileID: -5968152113757955700}
   - {fileID: -6975468051012196868}
-  m_RendererFeatureMap: adc0de57c6d2eee55a9d875fc8dbe2d4b897a8f26d7fbc1d873fd84616de5be4d2b094b7990d5c138cd9f5ed45dd2cadfce554e5c328329f
+  - {fileID: 3437923981721898844}
+  m_RendererFeatureMap: adc0de57c6d2eee55a9d875fc8dbe2d4b897a8f26d7fbc1d873fd84616de5be4d2b094b7990d5c138cd9f5ed45dd2cadfce554e5c328329f5c8f547fa5f5b52f
   m_UseNativeRenderPass: 0
   xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
@@ -209,3 +210,19 @@ MonoBehaviour:
     perObjectData: 0
     enableDynamicBatching: 0
     enableInstancing: 0
+--- !u!114 &3437923981721898844
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2345fad6e5da354597b30b8311c1552, type: 3}
+  m_Name: MapDustVolume
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Platform.Graphics.MapDustVolumeFeature
+  m_Active: 1
+  compositeShader: {fileID: 4800000, guid: 597830a5ecee2f14da6789ae4a3da240, type: 3}
+  resolutionDivider: 2
+  steps: 20

@@ -3,10 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Map;
+using EmpireAtWar.Platform.Graphics;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using Object = UnityEngine.Object;
 
 namespace EmpireAtWar.Tests.Editor
@@ -20,6 +22,8 @@ namespace EmpireAtWar.Tests.Editor
         // One draw call; raised from 18000 for the pebble, junk and deep-parallax layers (2026-12-05).
         private const int MAX_VERTEX_BUDGET = 40000;
         // Card kinds, matching AmbientCards.hlsl.
+        private const int KIND_SPECK = 0;
+        private const int KIND_FOG = 1;
         private const int KIND_PEBBLE = 2;
         private const int KIND_JUNK = 3;
         private const int KIND_DEEP = 4;
@@ -115,7 +119,6 @@ namespace EmpireAtWar.Tests.Editor
                     var expected = new Vector4(atmosphere.DustAccentDensity, atmosphere.DustAccentStretch,
                         atmosphere.DustAccentDrift.x, atmosphere.DustAccentDrift.y);
                     Assert.That(properties.GetVector("_DustAccentParameters"), Is.EqualTo(expected), biome.ToString());
-                    Assert.That(properties.GetFloat("_DustBiome"), Is.EqualTo((float)biome), biome.ToString());
                 }
             }
             finally
@@ -145,7 +148,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void BakedField_HasBothLayersAcrossTheFullAltitudeRangeWithinBudget()
+        public void BakedField_HasSpecksAcrossTheFullAltitudeRangeAndNoCloudCards()
         {
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PREFAB_PATH);
             Mesh mesh = prefab.GetComponent<MeshFilter>().sharedMesh;
@@ -156,7 +159,9 @@ namespace EmpireAtWar.Tests.Editor
             var cards = new List<Vector4>();
             mesh.GetUVs(1, cards);
             Assert.That(cards.Count, Is.EqualTo(seeds.Length));
-            foreach (int kind in new[] { 0, 1 })
+            // Dust clouds are the separate volume (MapDustVolume), never billboard cards.
+            Assert.That(cards.Any(card => Mathf.RoundToInt(card.y) == KIND_FOG), Is.False, "Fog cards are baked again");
+            foreach (int kind in new[] { KIND_SPECK })
             {
                 float[] heights = Enumerable.Range(0, seeds.Length / 4)
                     .Select(index => index * 4)
@@ -206,6 +211,109 @@ namespace EmpireAtWar.Tests.Editor
             finally
             {
                 Object.DestroyImmediate(instance);
+            }
+        }
+
+        [Test]
+        public void BattlePrefab_BindsTheDustVolume()
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PREFAB_PATH);
+            var properties = new SerializedObject(prefab.GetComponent<MapSpaceDust>());
+            var volume = (MeshRenderer)properties.FindProperty("volumeRenderer").objectReferenceValue;
+            Assert.That(volume, Is.Not.Null, "Dust clouds are drawn by the volume box.");
+            Assert.That(volume.transform.IsChildOf(prefab.transform), Is.True);
+            Assert.That(volume.enabled, Is.False, "The volume shows only after Configure.");
+            Assert.That(volume.sharedMaterial.shader.name, Is.EqualTo("EmpireAtWar/Vfx/Map Dust Volume"));
+            Assert.That(volume.sharedMaterial.GetTexture("_NoiseTex"), Is.InstanceOf<Texture3D>());
+            Assert.That(volume.shadowCastingMode, Is.EqualTo(ShadowCastingMode.Off));
+            Assert.That(volume.GetComponent<MeshFilter>().sharedMesh, Is.Not.Null);
+        }
+
+        [Test]
+        public void Configure_FitsTheVolumeToTheMapAndItsMargin()
+        {
+            GameObject instance = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(PREFAB_PATH));
+            try
+            {
+                instance.transform.SetPositionAndRotation(new Vector3(173f, 48f, -91f), Quaternion.Euler(0f, 31f, 0f));
+                MapSpaceDust dust = instance.GetComponent<MapSpaceDust>();
+                var volume = (MeshRenderer)new SerializedObject(dust).FindProperty("volumeRenderer").objectReferenceValue;
+                Vector2 altitude = new SerializedObject(dust).FindProperty("heightRange").vector2Value;
+                const float EDGE_MARGIN = 1500f;
+                var min = new Vector2(-3000f, -2500f);
+                var max = new Vector2(3200f, 2800f);
+                dust.Configure(min, max, EDGE_MARGIN);
+
+                var properties = new MaterialPropertyBlock();
+                volume.GetPropertyBlock(properties);
+                Vector4 slabMin = properties.GetVector("_SlabMin");
+                Vector4 slabMax = properties.GetVector("_SlabMax");
+                Assert.That(volume.enabled, Is.True);
+                Assert.That((Vector3)slabMin, Is.EqualTo(new Vector3(min.x - EDGE_MARGIN, altitude.x, min.y - EDGE_MARGIN)));
+                Assert.That((Vector3)slabMax, Is.EqualTo(new Vector3(max.x + EDGE_MARGIN, altitude.y, max.y + EDGE_MARGIN)));
+                Assert.That(properties.GetFloat("_EdgeMargin"), Is.GreaterThanOrEqualTo(EDGE_MARGIN));
+                // The box's back faces must cover the whole slab, whatever the dust prefab's own transform.
+                Assert.That(volume.bounds.Contains((Vector3)slabMin + Vector3.one), Is.True);
+                Assert.That(volume.bounds.Contains((Vector3)slabMax - Vector3.one), Is.True);
+                Assert.That(MapSpaceDust.ActiveVolumeCount, Is.GreaterThan(0));
+            }
+            finally
+            {
+                Object.DestroyImmediate(instance);
+            }
+        }
+
+        [Test]
+        public void BiomeDust_TintsAndScalesTheVolumeForEveryBiome()
+        {
+            const string SETTINGS_PATH = "Assets/Settings/Data/Models/Map/PlanetAtmosphereSettings.asset";
+            var settings = AssetDatabase.LoadAssetAtPath<PlanetAtmosphereSettings>(SETTINGS_PATH);
+            GameObject instance = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(PREFAB_PATH));
+            try
+            {
+                MapSpaceDust dust = instance.GetComponent<MapSpaceDust>();
+                var volume = (MeshRenderer)new SerializedObject(dust).FindProperty("volumeRenderer").objectReferenceValue;
+                var properties = new MaterialPropertyBlock();
+                var scales = new List<float>();
+                foreach (PlanetBiome biome in Enum.GetValues(typeof(PlanetBiome)))
+                {
+                    PlanetAtmosphere atmosphere = settings.Get(biome);
+                    dust.ApplyAtmosphere(atmosphere);
+                    volume.GetPropertyBlock(properties);
+                    Color color = properties.GetColor("_DustColor");
+                    Assert.That(new Vector3(color.r, color.g, color.b),
+                        Is.EqualTo(new Vector3(atmosphere.DustHaze.r, atmosphere.DustHaze.g, atmosphere.DustHaze.b)), biome.ToString());
+                    float scale = properties.GetFloat("_DensityScale");
+                    Assert.That(scale, Is.GreaterThan(0f), biome.ToString());
+                    scales.Add(scale / atmosphere.DustHaze.a);
+                }
+
+                // Denser biome haze → denser dust, in proportion.
+                Assert.That(scales, Is.All.EqualTo(scales[0]).Within(1e-4f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(instance);
+            }
+        }
+
+        [Test]
+        public void EveryQualityRenderer_DrawsTheDustVolume()
+        {
+            for (int level = 0; level < QualitySettings.names.Length; level++)
+            {
+                var pipeline = (UniversalRenderPipelineAsset)QualitySettings.GetRenderPipelineAssetAt(level);
+                Assert.That(pipeline, Is.Not.Null, QualitySettings.names[level]);
+                var renderers = new SerializedObject(pipeline).FindProperty("m_RendererDataList");
+                for (int i = 0; i < renderers.arraySize; i++)
+                {
+                    var data = (ScriptableRendererData)renderers.GetArrayElementAtIndex(i).objectReferenceValue;
+                    MapDustVolumeFeature[] features = data.rendererFeatures.OfType<MapDustVolumeFeature>().ToArray();
+                    Assert.That(features, Has.Length.EqualTo(1), $"{QualitySettings.names[level]}: {data.name}");
+                    Assert.That(features[0].isActive, Is.True, data.name);
+                    Assert.That(new SerializedObject(features[0]).FindProperty("compositeShader").objectReferenceValue,
+                        Is.Not.Null, data.name);
+                }
             }
         }
     }

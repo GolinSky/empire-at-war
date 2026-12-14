@@ -8,16 +8,29 @@ namespace EmpireAtWar.Battle.Map
         private static readonly int _mapBoundsId = Shader.PropertyToID("_MapBounds");
         private static readonly int _heightRangeId = Shader.PropertyToID("_HeightRange");
         private static readonly int _edgeMarginId = Shader.PropertyToID("_EdgeMargin");
-        private static readonly int _wispColorId = Shader.PropertyToID("_WispColor");
-        private static readonly int _pocketColorId = Shader.PropertyToID("_PocketColor");
         private static readonly int _dustAccentColorId = Shader.PropertyToID("_DustAccentColor");
         private static readonly int _dustAccentParametersId = Shader.PropertyToID("_DustAccentParameters");
-        private static readonly int _dustBiomeId = Shader.PropertyToID("_DustBiome");
-        private const float BILLBOARD_MARGIN = 2560f;
+        private static readonly int _slabMinId = Shader.PropertyToID("_SlabMin");
+        private static readonly int _slabMaxId = Shader.PropertyToID("_SlabMax");
+        private static readonly int _dustColorId = Shader.PropertyToID("_DustColor");
+        private static readonly int _densityScaleId = Shader.PropertyToID("_DensityScale");
+        // Largest card is a 14 u pebble: the margin covers its diagonal.
+        private const float BILLBOARD_MARGIN = 64f;
+        // The volume fades out over at least this width, so a map without an exterior margin has no hard dust edge.
+        private const float MIN_VOLUME_EDGE_FADE = 600f;
+        // Haze alpha the volume's density is tuned for (default biome); other biomes scale density by their alpha.
+        private const float REFERENCE_HAZE_ALPHA = 0.095f;
 
         [SerializeField] private MeshRenderer fieldRenderer;
+        [SerializeField, Tooltip("Box over the battle slab that raymarches the dust clouds (MapDustVolumeFeature).")]
+        private MeshRenderer volumeRenderer;
         [SerializeField, Tooltip("World-space altitude range, including the deepest ship tier and hull margins.")]
         private Vector2 heightRange = new Vector2(-650f, 180f);
+
+        private bool _isVolumeCounted;
+
+        /// <summary>Configured dust volumes; MapDustVolumeFeature renders only while this is above zero.</summary>
+        public static int ActiveVolumeCount { get; private set; }
 
         public void Configure(Vector2 min, Vector2 max, float edgeMargin)
         {
@@ -36,22 +49,62 @@ namespace EmpireAtWar.Battle.Map
                     max.y - min.y + edgeMargin * 2f)
                 + Vector3.one * BILLBOARD_MARGIN);
             fieldRenderer.enabled = true;
+            ConfigureVolume(min, max, edgeMargin);
         }
 
         public void ApplyAtmosphere(PlanetAtmosphere atmosphere)
         {
             var properties = new MaterialPropertyBlock();
             fieldRenderer.GetPropertyBlock(properties);
-            Color haze = atmosphere.DustHaze;
-            properties.SetColor(_pocketColorId, haze);
-            haze.a *= 0.22f;
-            properties.SetColor(_wispColorId, haze);
             properties.SetColor(_dustAccentColorId, atmosphere.DustAccent);
-            properties.SetFloat(_dustBiomeId, (int)atmosphere.Biome);
             Vector2 drift = atmosphere.DustAccentDrift;
             properties.SetVector(_dustAccentParametersId,
                 new Vector4(atmosphere.DustAccentDensity, atmosphere.DustAccentStretch, drift.x, drift.y));
             fieldRenderer.SetPropertyBlock(properties);
+
+            var volumeProperties = new MaterialPropertyBlock();
+            volumeRenderer.GetPropertyBlock(volumeProperties);
+            Color haze = atmosphere.DustHaze;
+            volumeProperties.SetColor(_dustColorId, new Color(haze.r, haze.g, haze.b, 1f));
+            volumeProperties.SetFloat(_densityScaleId, haze.a / REFERENCE_HAZE_ALPHA);
+            volumeRenderer.SetPropertyBlock(volumeProperties);
+        }
+
+        private void ConfigureVolume(Vector2 min, Vector2 max, float edgeMargin)
+        {
+            var slabMin = new Vector3(min.x - edgeMargin, heightRange.x, min.y - edgeMargin);
+            var slabMax = new Vector3(max.x + edgeMargin, heightRange.y, max.y + edgeMargin);
+            var properties = new MaterialPropertyBlock();
+            volumeRenderer.GetPropertyBlock(properties);
+            properties.SetVector(_slabMinId, slabMin);
+            properties.SetVector(_slabMaxId, slabMax);
+            properties.SetFloat(_edgeMarginId, Mathf.Max(edgeMargin, MIN_VOLUME_EDGE_FADE));
+            volumeRenderer.SetPropertyBlock(properties);
+
+            // The unit cube's back faces only have to cover the slab on screen; the shader clips rays to the slab.
+            volumeRenderer.transform.SetPositionAndRotation((slabMin + slabMax) * 0.5f, Quaternion.identity);
+            volumeRenderer.transform.localScale = slabMax - slabMin;
+            volumeRenderer.enabled = true;
+            CountVolume();
+        }
+
+        private void CountVolume()
+        {
+            if (_isVolumeCounted) return;
+            _isVolumeCounted = true;
+            ActiveVolumeCount++;
+        }
+
+        private void OnEnable()
+        {
+            if (volumeRenderer.enabled) CountVolume();
+        }
+
+        private void OnDisable()
+        {
+            if (!_isVolumeCounted) return;
+            _isVolumeCounted = false;
+            ActiveVolumeCount--;
         }
     }
 }

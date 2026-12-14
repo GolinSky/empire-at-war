@@ -18,16 +18,10 @@ namespace EmpireAtWar.Editor.Rendering
 
         // Kinds match AmbientCards.hlsl.
         private const float KIND_SPECK = 0f;
-        private const float KIND_FOG = 1f;
         private const float KIND_PEBBLE = 2f;
         private const float KIND_JUNK = 3f;
         private const float KIND_DEEP = 4f;
 
-        // About 28% are hidden per map tile by the shader, so ~130 show at once.
-        private const int FOG_CARDS = 180;
-        private const float POCKET_SHARE = 0.35f;
-        // Fog alpha scale: more, fainter cards → smoother haze with the same overall density.
-        private const float FOG_ALPHA_SCALE = 0.78f;
         private const int DEEP_MOTES = 1400;
         private const int PEBBLES = 700;
         private const int JUNK_FLAKES = 220;
@@ -48,20 +42,8 @@ namespace EmpireAtWar.Editor.Rendering
             var cards = new CardWriter();
             var random = new Random(SEED);
 
-            // Draw order inside the single draw: fog, deep layer, solids, then specks on top.
-            for (int i = 0; i < FOG_CARDS; i++)
-            {
-                bool pocket = Next(random) < POCKET_SHARE;
-                // 900 max: MapSpaceDust.BILLBOARD_MARGIN must cover the card diagonal. The shader only shrinks it.
-                float size = pocket ? Range(random, 570f, 900f) : Range(random, 210f, 450f);
-                byte alpha = (byte)(Range(random, 186f, 232f) * FOG_ALPHA_SCALE);
-                // Continuous pocket weight: tints blend between thin wisps and dense pockets.
-                float pocketWeight = pocket ? Range(random, 0.6f, 1f) : Range(random, 0f, 0.4f);
-                // Full UVs: the shader draws a procedural wisp per card instead of the shared texture shape.
-                cards.Add(Seed(random, 0f, 1f), size, KIND_FOG, Angle(random), pocketWeight,
-                    new Color32(255, 255, 255, alpha), Vector2.zero, Vector2.one);
-            }
-
+            // Draw order inside the single draw: deep layer, solids, then specks on top. Dust clouds are the
+            // separate volume (MapDustVolume.shader).
             for (int i = 0; i < DEEP_MOTES; i++)
             {
                 cards.Add(Seed(random, DEEP_MIN_HEIGHT, DEEP_MAX_HEIGHT), Range(random, 4f, 8f), KIND_DEEP,

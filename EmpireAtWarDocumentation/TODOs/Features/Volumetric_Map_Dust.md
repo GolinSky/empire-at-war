@@ -59,6 +59,18 @@ created: 2026-12-14
 - Known: fine diagonal dither pattern at full res (phase 2 half-res + bilateral upsample should hide it); dust reads denser at 2000 u (longer grazing rays) → may need distance thinning; GPU cost unmeasured (full-res prototype).
 - Gate passed 2026-12-14: user picked **C Streamers** (labeled sheets `Logs/DustCompare/labeled_b0_v3.png`, `labeled_b1_v3.png`). Phase 2 drops the billows look (`_LOOK_BILLOWS` keyword); the R channel stays as the warp and coverage source.
 
+## Phase 2 Progress (2026-12-14)
+
+- `MapDustVolume.shader`: streamers only (billows removed), LightMode `MapDustVolume`, steps from global `_MapDustSteps`, screen UV from a clip-space interpolant (valid at reduced resolution), far thinning `_FarThinning` (900 → 2400 u keeps 40%).
+- `Platform/Graphics/Environment/MapDustVolumeFeature` + `MapDustVolumePass` (`BeforeRenderingTransparents`): RGBA16F target cleared → renderer list `MapDustVolume` → `Hidden/EmpireAtWar/MapDustVolumeComposite` (depth-aware: point-sample matching-depth texel at hull edges, else 4-tap tent over the low-res texels). Runs only while `MapSpaceDust.ActiveVolumeCount > 0` and the camera has post-processing.
+- Renderers: High Fidelity (High Fidelity/Ultra/Cinematic) ÷2, 20 steps; Balanced (Balanced/Low) and Performant ÷4, 8 steps → Q1 (low tiers) covered here.
+- `MapSpaceDust`: `volumeRenderer` child `DustVolume` (built-in cube, `MapDustVolume.mat`, shadows off, disabled until `Configure`). Slab = map bounds ± edge margin × `heightRange`; edge fade ≥ 600 u. `ApplyAtmosphere` → `_DustColor` = `DustHaze` rgb, `_DensityScale` = `DustHaze.a / 0.095`.
+- Cloud cards removed: `MapSpaceDustMeshBuilder` no fog loop (35,280 verts, card layout reshuffled since the fog loop no longer consumes randoms); `MapSpaceDust.shader` fog code, `_WispColor`/`_PocketColor`/`_DustBiome` and its `DustLightShafts` pass removed; `BILLBOARD_MARGIN` 2560 → 64.
+- Verified: compile 0 errors; offscreen render through the real path (prefab → `Configure` → `ApplyAtmosphere` → feature) on High Fidelity and Performant at 550/1000/2000 u (`Logs/DustCompare/phase2_hf_b0_v2.png`, `phase2_timing_q0.png`); hull edges clean.
+- Cost (Editor wall-clock with readback, 1920×1080, 30 frames, not a GPU capture): High Fidelity +1.2 ms, Performant +0.2 ms. Over the 1.0 ms target → reduce High Fidelity steps or measure properly in phase 5.
+- Known: Performant shows a blocky dither at quarter res; `ActiveVolumeCount` is not decremented in Edit Mode (no `OnDisable` outside Play Mode) → feature may run with an empty list until the next domain reload; Edit Mode only.
+- Tests (written, not run, user rule): `MapSpaceDustTests` — no fog cards, volume binding, `Configure` slab, biome tint/density, every quality renderer has the feature; removed `_DustBiome` assert.
+
 ## Important Values
 
 - Slab 830 u thick × (9000 + 2 × 1500) u wide; half-res target; 16/24 steps; noise tile ≈ 2400 u.
@@ -81,4 +93,7 @@ created: 2026-12-14
 
 - [x] User answers Q1–Q4 (2026-12-14).
 - [x] Phase 1 prototype: streamers + billows preview renders → user picked streamers (2026-12-14).
-- [ ] Phases 2–6.
+- [x] Phase 2: feature, prefab wiring, cloud cards removed, low tiers (Q1) — 2026-12-14. User in-game check pending.
+- [ ] Phase 3: ship shadows in dust (High+), retire `DustLightShaftsFeature`.
+- [ ] Phase 5: proper GPU capture; trim High Fidelity steps if > 1.0 ms.
+- [ ] Phase 6: run `Map` tests (on user request), update `BATTLE_PERFORMANCE_GUIDELINES`.
