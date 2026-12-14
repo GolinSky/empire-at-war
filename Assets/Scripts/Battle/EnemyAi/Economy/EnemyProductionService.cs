@@ -367,7 +367,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             Model.MustSpend = EnemyMustSpendRule.MustSpend(
                 EnemyMustSpendRule.IsReserveFull(Model.IsAtUnitCap, now, _reserveFullAt), _economyModel.Money,
-                EnemyMustSpendRule.FleetReplacementCost(price, slots, _reinforcementData.MaxUnitCapacity));
+                EnemyMustSpendRule.FleetReplacementCost(price, slots, _reinforcementData.MaxUnitCapacity),
+                Model.MustSpend);
             return new EnemyReinforcementBudget(_economyModel.Money, capacityCredits, readySeconds);
         }
 

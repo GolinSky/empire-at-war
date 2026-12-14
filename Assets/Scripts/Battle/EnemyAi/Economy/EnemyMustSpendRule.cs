@@ -17,8 +17,19 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public const float RESERVE_FULL_HOLD_SECONDS = 20f;
 
-        public static bool MustSpend(bool reserveFull, float money, float fleetReplacementCost) =>
-            reserveFull && money >= fleetReplacementCost;
+        /// <summary>
+        /// Share of the fleet replacement cost below which a running must-spend ends. Battle 20261214_190313: each
+        /// purchase dropped the bank under the entry line and must-spend flipped 17 times in 3 min (7 assault stints of
+        /// 0.5–20 s).
+        /// </summary>
+        public const float RELEASE_COST_SHARE = 0.5f;
+
+        /// <summary>
+        /// Must-spend turns on with a full reserve and one fleet replacement banked; once on, it stays on until the bank
+        /// falls under <see cref="RELEASE_COST_SHARE"/> of that cost.
+        /// </summary>
+        public static bool MustSpend(bool reserveFull, float money, float fleetReplacementCost, bool wasMustSpend) =>
+            reserveFull && money >= (wasMustSpend ? RELEASE_COST_SHARE : 1f) * fleetReplacementCost;
 
         /// <summary>
         /// The reserve counts as full at the cap and for <see cref="RESERVE_FULL_HOLD_SECONDS"/> after it. A time from

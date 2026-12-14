@@ -62,7 +62,20 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(true, 99f, 100f, false)]
         [TestCase(false, 1000f, 100f, false)]
         public void MustSpend_NeedsAFullReserveAndAFleetReplacement(bool reserveFull, float money, float cost, bool expected) =>
-            Assert.That(EnemyMustSpendRule.MustSpend(reserveFull, money, cost), Is.EqualTo(expected));
+            Assert.That(EnemyMustSpendRule.MustSpend(reserveFull, money, cost, false), Is.EqualTo(expected));
+
+        // Battle 20261214_190313: a purchase dropped the bank under the entry line and must-spend flipped 17 times in
+        // 3 min. Once on, it holds down to the release share of the replacement cost.
+        [Test]
+        public void MustSpend_HoldsUntilTheBankFallsUnderTheReleaseLine()
+        {
+            const float COST = 100f;
+            float release = EnemyMustSpendRule.RELEASE_COST_SHARE * COST;
+            Assert.That(EnemyMustSpendRule.MustSpend(true, 0.9f * COST, COST, false), Is.False, "Not yet on.");
+            Assert.That(EnemyMustSpendRule.MustSpend(true, 0.9f * COST, COST, true), Is.True, "Held after a purchase.");
+            Assert.That(EnemyMustSpendRule.MustSpend(true, release - 1f, COST, true), Is.False, "Released.");
+            Assert.That(EnemyMustSpendRule.MustSpend(false, COST, COST, true), Is.False, "Reserve no longer full.");
+        }
 
         // Spectator battle 2026-12-05 21:38: one ship death dropped the reserve below the cap and must-spend flipped
         // every second. The reserve stays full for the hold after the cap was last reached.
