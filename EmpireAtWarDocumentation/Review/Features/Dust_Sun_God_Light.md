@@ -19,7 +19,9 @@ created: 2026-12-14
 
 ## Implementation
 
-- `Assets/Art/Shaders/Vfx/SunScatter.hlsl`: `SunPhase` = Henyey-Greenstein, g 0.45, normalized to 1 at a 90° view-sun angle, max 3; `SunScatterTint` uses the sun hue only (brightness from phase).
+- `Assets/Art/Shaders/Vfx/SunScatter.hlsl`: `SunPhase` = Henyey-Greenstein, g 0.45, normalized to 1 at view-sun cos −0.4 (usual RTS view), max 3; `SunScatterTint` = 1 + sunHue × strength × max(phase − 1, 0) → only brightens.
+  - 2026-12-14 bug: first version normalized at 90° and dimmed back-scatter. Battle sun (`SceneContext` `BattleAtmosphere.sun`, rot 30°/290°) shines from above and the camera looks down → map dust 20–40% darker; user saw it as gone. Rule: dust sun lighting never dims.
+  - Offscreen render after fix (sun from `SceneContext`, camera pitch 50°, 4 yaws): mean luminance ≥ unlit at every yaw; up to 2.1× lit pixels toward the sun.
 - `_SunScatter` per material: map dust 0.6, asteroid haze/grains 0.6, hazard clouds 0.35. Pebbles/junk excluded (solid, already sun-lit).
 - Each dust shader adds a `DustLightShafts` LightMode pass (`MapSpaceDust`, `AsteroidFieldAmbience` fog cards only; `NebulaHazardSphere` × `_ShaftWeight` 0.5). Occlusion: manual compare with the scene depth texture (`SceneEyeDepthAtUV`), since the shaft target has no depth.
 - `Platform/Graphics/Environment/DustLightShaftsFeature` + `DustLightShaftsPass` (`BeforeRenderingPostProcessing`): quarter-res B10G11R11 dust → 32-tap smear (`Hidden/EmpireAtWar/DustLightShafts` pass 0) → additive composite (pass 1).

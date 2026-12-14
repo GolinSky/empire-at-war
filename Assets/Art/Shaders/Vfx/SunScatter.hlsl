@@ -1,30 +1,32 @@
 #ifndef EMPIRE_SUN_SCATTER_INCLUDED
 #define EMPIRE_SUN_SCATTER_INCLUDED
 
-// Forward scattering of the main light (the sun) by dust: dust brightens and takes the sun's hue when the view
-// looks toward the sun, and dims when the sun is behind the camera. Shared by every near-field dust shader.
-// Needs URP Core.hlsl (_MainLightPosition, _MainLightColor).
+// Forward scattering of the main light (the sun) by dust: dust brightens toward the sun's hue when the view
+// looks toward the sun. It never dims: the battle sun shines from above and the RTS camera looks down, so most
+// views face away from the sun, and the faint map dust vanished when back-scatter darkened it.
+// Shared by every near-field dust shader. Needs URP Core.hlsl (_MainLightPosition, _MainLightColor).
 
 #define SUN_SCATTER_ANISOTROPY 0.45
+// View-sun cosine of the usual RTS view (camera pitched down, sun 30° above the plane): phase 1 here.
+#define SUN_SCATTER_REFERENCE_COS -0.4
 #define SUN_SCATTER_MAX 3.0
 
-// Henyey-Greenstein phase normalized to 1 at a 90° view-sun angle, so the side-lit RTS view keeps its old look.
-// viewDirWS: normalized camera → point direction.
+// Henyey-Greenstein phase relative to the usual RTS view. viewDirWS: normalized camera → point direction.
 half SunPhase(float3 viewDirWS)
 {
     const float g = SUN_SCATTER_ANISOTROPY;
     float cosAngle = dot(viewDirWS, _MainLightPosition.xyz);
-    float ratio = (1 + g * g) / (1 + g * g - 2 * g * cosAngle);
+    float ratio = (1 + g * g - 2 * g * SUN_SCATTER_REFERENCE_COS) / (1 + g * g - 2 * g * cosAngle);
     return min(SUN_SCATTER_MAX, ratio * sqrt(ratio));
 }
 
-// Multiplier for dust color. strength 0 = unlit look, 1 = fully sun-driven. Only the sun's hue is used:
-// brightness comes from the phase, so light intensity changes never blow the dust out.
+// Multiplier for dust color: 1 (unchanged) away from the sun, plus sun-hued light toward it. strength 0 = off.
+// Only the sun's hue is used, so light intensity changes never blow the dust out.
 half3 SunScatterTint(float3 viewDirWS, half strength)
 {
     half3 sun = _MainLightColor.rgb;
     half3 sunHue = sun / max(max(sun.r, max(sun.g, sun.b)), 1e-4);
-    return lerp(half3(1, 1, 1), sunHue * SunPhase(viewDirWS), strength);
+    return 1 + sunHue * (strength * max(SunPhase(viewDirWS) - 1, 0));
 }
 
 // --- Light shafts (DustLightShaftsFeature) ---
