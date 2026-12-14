@@ -19,6 +19,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>The chosen ship is affordable but does not fit the free unit capacity.</summary>
         bool IsAtUnitCap { get; }
         int HeldShips { get; }
+        /// <summary>Summed price of the finished ships waiting in the build queue to land.</summary>
+        float HeldShipValue { get; }
         /// <summary>Population of finished combat units waiting in the build queue to land (G7).</summary>
         int ReserveReadyCapacity { get; }
         /// <summary>Finished assault capitals waiting in the build queue to land.</summary>

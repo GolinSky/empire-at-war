@@ -449,6 +449,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 maxBlockedHoldSeconds: EnemyDeploymentRules.MAX_DEPLOYMENT_HOLD_SECONDS,
                 shipDeployOrder: strongestFirst ? _strongestShipFirst : _smallestShipFirst);
             Model.HeldShips = _builds.CountHeldShips();
+            Model.HeldShipValue = _builds.SumHeldShipValue();
             Model.ReserveReadyCapacity = _builds.CountReadyCombatCapacity();
             Model.HeldAssaultCapitals = Model.CurrentLevel >= 4 ? CountHeldAssaultCapitals() : 0;
         }

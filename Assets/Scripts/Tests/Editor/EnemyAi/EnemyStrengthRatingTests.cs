@@ -653,7 +653,7 @@ namespace EmpireAtWar.Tests.Editor
                 var own = new ForceComposition();
                 own.Add(rated.Profile, 1000f, 0f, 1f);
                 rated.RefreshPicture(0f);
-                return rated.Builder.Group.RateAssaultAt(own, 1000f, basePosition);
+                return rated.Builder.Group.RateAssaultAt(own, 1000f, basePosition, false, 0f);
             }
 
             float without = RateAssault(empty);
@@ -663,6 +663,31 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(seen, Is.LessThan(without), "The base defends itself.");
             Assert.That(unseen, Is.EqualTo(seen).Within(1e-4f), "Seen or not, the standing base counts the same.");
+        }
+
+        // F1 / F4 (battle 20261214_190313): the 3–9 ship main group rated the station 0.1–0.6 while the fleet rated
+        // 2.5–4. The main force's assault counts the own ships the assault recalls, wherever they are, and the finished
+        // ships waiting to land.
+        [Test]
+        public void AssaultRating_CountsTheRecalledFleetAndTheHeldShips()
+        {
+            Vector3 basePosition = Vector3.right * 2000f;
+            Scene scene = CreateScene();
+            scene.AddStation(10, TestPlayers.Human, basePosition, 50000f);
+            scene.AddShip(20, TestPlayers.Enemy, Vector3.left * 30000f, 1000f);
+            float Rate(bool withOwnFleet, float heldCredits)
+            {
+                var own = new ForceComposition();
+                own.Add(scene.Profile, 1000f, 0f, 1f);
+                scene.RefreshPicture(0f);
+                return scene.Builder.Group.RateAssaultAt(own, 1000f, basePosition, withOwnFleet, heldCredits);
+            }
+
+            float group = Rate(false, 0f);
+            float fleet = Rate(true, 0f);
+            Assert.That(scene.Builder.Group.AssaultJoinShips, Is.EqualTo(1), "The far ship joins.");
+            Assert.That(fleet, Is.GreaterThan(group), "The recalled ship counts.");
+            Assert.That(Rate(false, 5000f), Is.GreaterThan(group), "Held ships count.");
         }
 
         // H2: the local fight keeps counting only hostile stations it has seen.

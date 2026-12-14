@@ -64,8 +64,26 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal PlayerSlot Owner => _owner;
         /// <summary>The economy's read-only side, for rows that report it (fleet job labels of the group roster).</summary>
         internal IEnemyEconomyObserver Economy => _faction;
-        /// <summary>Fleet advantage that keeps an assault under way when its opening conditions lapse (W33).</summary>
-        public const float ASSAULT_KEEP_ADVANTAGE = 2f;
+        /// <summary>
+        /// Assault rating that keeps an assault under way when its opening conditions lapse (W33). Below the entry line
+        /// (1.0): battle 20261214_190313's only real assault entered at 1.05 and left at 1.00 nine seconds later.
+        /// </summary>
+        public const float ASSAULT_KEEP_ADVANTAGE = 0.75f;
+        /// <summary>An assault under way stays at least this long; a losing-fight retreat still ends it sooner.</summary>
+        public const float MIN_ASSAULT_SECONDS = 45f;
+        /// <summary>At the unit cap a fleet this many times the base's defense assaults in the end game without capitals.</summary>
+        public const float CAPPED_END_GAME_ADVANTAGE = 2f;
+        /// <summary>
+        /// Assault rating from which a fleet holding the center and most zones pushes the station without capitals or a
+        /// reinforcement plan (D1 proposal). Battle 20261214_190313: assaultRaw 1.0–1.3 for 15 min with center and zone
+        /// majority, gate shut by 0 capitals.
+        /// </summary>
+        public const float CENTER_PUSH_ADVANTAGE = 1.5f;
+        /// <summary>
+        /// Share of the finished ships waiting off-map that counts in the assault rating: they land as the assault's
+        /// losses free field slots (battle 20261214_190313: 38 waited, 118 bought units never landed).
+        /// </summary>
+        public const float HELD_SHIP_ASSAULT_SHARE = 0.5f;
         /// <summary>
         /// Assault rating at the hostile base (its station, platforms and repairers counted) from which the fleet pushes
         /// without the center and without assault capitals.
@@ -495,7 +513,21 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal static bool HasAssaultCapitals(int capitals, bool allyAssault, bool capitalCapped,
             bool decisiveSurplus, bool endGame, float assaultRaw) =>
             allyAssault || capitals >= EnemyFactionModel.MINIMUM_ASSAULT_CAPITALS || assaultRaw >= PUSH_ADVANTAGE ||
-            capitalCapped && (decisiveSurplus || endGame && assaultRaw >= ASSAULT_KEEP_ADVANTAGE);
+            capitalCapped && (decisiveSurplus || endGame && assaultRaw >= CAPPED_END_GAME_ADVANTAGE);
+
+        /// <summary>
+        /// F2: an assault under way goes on while it rates at least <see cref="ASSAULT_KEEP_ADVANTAGE"/>, and for
+        /// <see cref="MIN_ASSAULT_SECONDS"/> regardless; its opening terms (capitals, center, plan) no longer apply.
+        /// </summary>
+        internal static bool KeepsAssault(bool assaultUnderWay, float assaultRaw, float assaultHeldSeconds) =>
+            assaultUnderWay && (assaultRaw >= ASSAULT_KEEP_ADVANTAGE || assaultHeldSeconds < MIN_ASSAULT_SECONDS);
+
+        /// <summary>
+        /// F5: a fleet holding the center and most zones pushes the station at <see cref="CENTER_PUSH_ADVANTAGE"/>
+        /// without assault capitals and without a reinforcement plan.
+        /// </summary>
+        internal static bool IsCenterPush(float assaultRaw, bool securedCenter, bool zoneMajority) =>
+            securedCenter && zoneMajority && assaultRaw >= CENTER_PUSH_ADVANTAGE;
 
 
         /// <summary>
@@ -928,13 +960,20 @@ namespace EmpireAtWar.Battle.EnemyAi
             // W63: an assault or a hunt is rated where it fights: what each side can bring to the target in the reach
             // window, not what stands around the group now.
             // The base's own guns, platforms and repairers count: the assault is rated against what defends it.
+            // F1 / F4 (battle 20261214_190313): a main force rates the force the assault recalls (its zone and capture
+            // forces, wherever they are) and a share of the finished ships waiting to land; the 3–9 ship main group
+            // alone rated 0.1–0.6 while the fleet rated 2.5–4.
+            float heldShipCredits = preferStrategicObjectives ? HELD_SHIP_ASSAULT_SHARE * _faction.HeldShipValue : 0f;
             float assaultRaw = focus.EnemyBaseTarget == null ? ratings.FleetRaw : ClampAdvantage(ratings.TradeCorrection *
                 _group.RateAssaultAt(_group.OwnForce, _group.OwnForceValue,
-                    focus.EnemyBaseTarget.GetFacade<IEntityTransformFacade>().Transform.position));
+                    focus.EnemyBaseTarget.GetFacade<IEntityTransformFacade>().Transform.position,
+                    preferStrategicObjectives, heldShipCredits));
+            int joinShips = focus.EnemyBaseTarget == null ? 0 : _group.AssaultJoinShips;
             bool hasDecisiveSurplus = _faction.HasAssaultSurplus && assaultRaw >= 2f &&
                 assaultInvestment >= 2f * ratings.UnseenInvestment;
-            // An assault under way is not dropped for a hostile force the fleet still outmatches 2 : 1 (W33).
-            bool keepsAssault = _cycle.AssaultUnderWay &&assaultRaw >= ASSAULT_KEEP_ADVANTAGE;
+            // F2: an assault under way goes on above the keep line (below the entry line) and for its minimum time;
+            // its opening terms no longer apply. Station pressure still calls it home; a losing fight still retreats.
+            bool keepsAssault = KeepsAssault(_cycle.AssaultUnderWay, assaultRaw, _cycle.AssaultHeldSeconds);
             // S4: the end game skips the center and zone-majority terms; S6: so does joining an allied assault, which
             // also needs no capital strike group and no reinforcement wave (the allied ships are the strike).
             bool endGame = preferStrategicObjectives && EndGameSituation;
@@ -952,16 +991,18 @@ namespace EmpireAtWar.Battle.EnemyAi
             // it waives the center term and (battle 20261210_134157: 6.5 min idle at assaultRaw >= 3 with
             // reinforcementPlan=False) the reinforcement plan term.
             bool pushes = assaultRaw >= PUSH_ADVANTAGE;
+            // F5: holding the center and most zones, a lower line waives the capital and plan terms.
+            bool centerPush = IsCenterPush(assaultRaw, securedCenter, hasZoneMajority);
             bool assaultPlanned = IsAssaultPlanned(assaultRaw, allyAssault, _faction.HasAssaultReinforcementPlan,
                 hasZoneMajority, hasDecisiveSurplus, endGame);
+            bool opens = (center == null || securedCenter || skipsCenter || pushes) &&
+                (centerPush || HasAssaultCapitals(gateCapitals, allyAssault, _faction.IsAssaultCapitalCapped,
+                    hasDecisiveSurplus, endGame, assaultRaw) && assaultPlanned);
             bool canAssault = preferStrategicObjectives &&
-                (center == null || securedCenter || skipsCenter || pushes) &&
                 !_stationPressure.HasPressure && focus.OwnBase != null && _productionAccess.HasHostBase &&
-                HasAssaultCapitals(gateCapitals, allyAssault, _faction.IsAssaultCapitalCapped, hasDecisiveSurplus,
-                    endGame, assaultRaw) &&
-                (assaultPlanned || keepsAssault);
+                (opens || keepsAssault);
             AssaultGate = FormattableString.Invariant(
-                $"capitals={_assaultCapitals.Count};fleetCapitals={FleetAssaultCapitals};heldCapitals={_faction.HeldAssaultCapitals};capitalCapped={_faction.IsAssaultCapitalCapped};reinforcementPlan={_faction.HasAssaultReinforcementPlan};zoneMajority={hasZoneMajority};decisiveSurplus={hasDecisiveSurplus};keep={keepsAssault};assaultRaw={assaultRaw:F2};objective={_gameModel.VictoryCondition};securedCenter={securedCenter};stationPressure={_stationPressure.HasPressure};hostBase={_productionAccess.HasHostBase};reserveShips={ownShipCount};press={PressSituation};endGame={endGame};allyAssault={allyAssault};canAssault={canAssault};reserveReady={_faction.ReserveReadyCapacity};push={pushes};{_humanAllyWatch.SiegeTelemetry};defenseHolds={_stationPressure.DefenseHolds};homeGuard={_stationPressure.HomeGuardShips};released={_stationPressure.ReleasedShips}");
+                $"capitals={_assaultCapitals.Count};fleetCapitals={FleetAssaultCapitals};heldCapitals={_faction.HeldAssaultCapitals};capitalCapped={_faction.IsAssaultCapitalCapped};reinforcementPlan={_faction.HasAssaultReinforcementPlan};zoneMajority={hasZoneMajority};decisiveSurplus={hasDecisiveSurplus};keep={keepsAssault};assaultRaw={assaultRaw:F2};objective={_gameModel.VictoryCondition};securedCenter={securedCenter};stationPressure={_stationPressure.HasPressure};hostBase={_productionAccess.HasHostBase};reserveShips={ownShipCount};press={PressSituation};endGame={endGame};allyAssault={allyAssault};canAssault={canAssault};reserveReady={_faction.ReserveReadyCapacity};push={pushes};{_humanAllyWatch.SiegeTelemetry};defenseHolds={_stationPressure.DefenseHolds};homeGuard={_stationPressure.HomeGuardShips};released={_stationPressure.ReleasedShips};centerPush={centerPush};assaultJoinShips={joinShips};heldShipCredits={heldShipCredits:F0};assaultHeld={_cycle.AssaultHeldSeconds:F1}");
             return new EnemyAssaultGateResult(endGame, allyAssault, skipsCenter, canAssault);
         }
 

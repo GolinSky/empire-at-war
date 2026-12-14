@@ -2384,6 +2384,31 @@ namespace EmpireAtWar.Tests.Editor
                 decisive, endGame), Is.EqualTo(expected));
         }
 
+        // F2 (battle 20261214_190313): the only real assault entered at 1.05 and left at 1.00 nine seconds later. An
+        // assault under way goes on above the keep line and for its minimum time.
+        [Test]
+        public void KeepsAssault_HoldsBelowTheEntryLineAndForItsMinimumTime()
+        {
+            const float KEEP = EnemyStrategicContextBuilder.ASSAULT_KEEP_ADVANTAGE;
+            const float LONG = EnemyStrategicContextBuilder.MIN_ASSAULT_SECONDS + 1f;
+            Assert.That(KEEP, Is.LessThan(1f), "Keep line below the entry line.");
+            Assert.That(EnemyStrategicContextBuilder.KeepsAssault(true, 1f, LONG), Is.True, "Entered at 1.05, now 1.00.");
+            Assert.That(EnemyStrategicContextBuilder.KeepsAssault(true, KEEP * 0.8f, LONG), Is.False, "Below the keep line.");
+            Assert.That(EnemyStrategicContextBuilder.KeepsAssault(true, KEEP * 0.8f, 1f), Is.True, "Minimum time.");
+            Assert.That(EnemyStrategicContextBuilder.KeepsAssault(false, 3f, 1f), Is.False, "No assault under way.");
+        }
+
+        // F5 (battle 20261214_190313): assaultRaw 1.0–1.3 with the center and most zones for 15 min, gate shut by 0
+        // capitals. Holding both, the center push line opens it.
+        [TestCase(true, true, 1f, true)]
+        [TestCase(true, false, 1f, false)]
+        [TestCase(false, true, 1f, false)]
+        [TestCase(true, true, 0.9f, false)]
+        public void CenterPush_NeedsCenterZoneMajorityAndThePushLine(bool center, bool majority, float lineShare,
+            bool expected) =>
+            Assert.That(EnemyStrategicContextBuilder.IsCenterPush(
+                EnemyStrategicContextBuilder.CENTER_PUSH_ADVANTAGE * lineShare, center, majority), Is.EqualTo(expected));
+
         // S5: an allied station's defence attacks the known attacker instead of attack-moving to the station.
         [Test]
         public void AllyDefenseAnswer_AttacksTheKnownAttacker()

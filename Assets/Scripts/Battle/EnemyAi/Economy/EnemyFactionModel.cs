@@ -32,6 +32,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>The chosen ship is affordable but does not fit the free unit capacity. Set by production.</summary>
         public bool IsAtUnitCap { get; set; }
         public int HeldShips { get; set; }
+        /// <summary>Summed price of the finished ships waiting in the build queue to land. Set by production.</summary>
+        public float HeldShipValue { get; set; }
         /// <summary>Population of finished combat units waiting in the build queue to land (G7). Set by the controller.</summary>
         public int ReserveReadyCapacity { get; set; }
         /// <summary>G3: reserve full and money for a fleet replacement; the fleet must attack. Set by the controller.</summary>

@@ -101,8 +101,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         private void BuildContext(ISet<string> reservedObjectives, float now, EnemyGroupRole role)
         {
             _role = role;
+            bool assaultUnderWay = _hasDecision && Decision.State == EnemyStrategicState.AssaultBase;
             EnemyGroupCycleInput cycle = new EnemyGroupCycleInput(_groupId, Executor.Body, StrikeCycle.Strikers,
-                assaultUnderWay: _hasDecision && Decision.State == EnemyStrategicState.AssaultBase);
+                assaultUnderWay, assaultUnderWay ? DecisionModel.StateHeldSeconds : 0f);
             Context = ContextBuilder.Build(Ships, reservedObjectives, preferStrategicObjectives: IsMainForce,
                 unbuiltMinesOnly: _unbuiltMinesOnly, cycle: cycle);
             RecordLosses();

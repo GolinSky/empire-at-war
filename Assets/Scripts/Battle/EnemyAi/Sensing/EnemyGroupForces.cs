@@ -3,6 +3,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.SpaceStations;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
@@ -186,16 +187,51 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// it assaulted, lost and never damaged the station. Fleets, credits turned into ships within the reach window
         /// and income count on both sides as in every reach rating; the difficulty's attack ratio judges the result.
         /// </summary>
-        internal float RateAssaultAt(ForceComposition own, float ownValue, Vector3 area)
+        internal float RateAssaultAt(ForceComposition own, float ownValue, Vector3 area, bool withOwnFleet,
+            float heldShipCredits)
         {
             const float RADIUS = EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS;
             CollectReach(own, area, false);
+            AssaultJoinShips = withOwnFleet ? AddOwnFleetBeyondReach(area) : 0;
             EnemyStructureScan.AddAlliedArmedStructures(ReachOwnForce, _worldSnapshot, _playerRoster, _forceBuilder,
                 _owner.Id, area, RADIUS);
             _nearby.AddTeamStations(ReachOwnForce, area, RADIUS);
             AddHostileBaseDefense(area, byStationReach: false);
-            return EnemyFleetRating.Rate(ReachOwnForce, ReachHostileForce, own, ownValue, OwnCredits,
+            return EnemyFleetRating.Rate(ReachOwnForce, ReachHostileForce, own, ownValue, OwnCredits + heldShipCredits,
                 HostileIncomeCredits, RatedOwnForce, RatedHostileForce);
+        }
+
+        /// <summary>Own units outside the group that the last assault rating counted as joining it (F1, telemetry).</summary>
+        internal int AssaultJoinShips { get; private set; }
+
+        /// <summary>
+        /// F1 (battle 20261214_190313): the assault recalls the player's zone and capture forces, so they count wherever
+        /// they are. Adds the player's own units that <see cref="CollectReach"/> left out (beyond the reach window) and
+        /// returns how many.
+        /// </summary>
+        private int AddOwnFleetBeyondReach(Vector3 area)
+        {
+            int added = 0;
+            IReadOnlyList<AiWorldSnapshot.Entry> owned = _worldSnapshot.GetOwnedUnits(_owner.Id);
+            for (int i = 0; i < owned.Count; i++)
+            {
+                AiWorldSnapshot.Entry entry = owned[i];
+                if (!entry.IsUnit || entry.Entity.Status.IsDestroyed || ReachExcluded.Contains(entry.Id))
+                {
+                    continue;
+                }
+                UnitCombatProfile profile = _forceBuilder.GetProfile(entry.UnitTypeId);
+                if (CombatMatchup.CanReach(EnemyZoneGeometry.PlanarDistance(entry.Position, area),
+                        EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS, profile.Speed,
+                        EnemyFleetRating.REACH_WINDOW_SECONDS))
+                {
+                    continue;
+                }
+                ReachOwnForce.Add(profile, entry.Hull, entry.Shields, entry.OffenseScale,
+                    UnitCombatScaling.GetShieldRegen(profile, entry.Entity.Health()));
+                added++;
+            }
+            return added;
         }
 
         /// <summary>

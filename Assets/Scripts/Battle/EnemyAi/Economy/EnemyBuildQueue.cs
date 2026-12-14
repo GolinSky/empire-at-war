@@ -112,6 +112,20 @@ namespace EmpireAtWar.Battle.EnemyAi
             return count;
         }
 
+        /// <summary>Summed price of the finished ships still waiting to land.</summary>
+        public float SumHeldShipValue()
+        {
+            float value = 0f;
+            for (int i = 0; i < _builds.Count; i++)
+            {
+                if (_builds[i].TimeLeft <= 0f && _builds[i].Request is ShipUnitRequest)
+                {
+                    value += _builds[i].Request.FactionData.Price;
+                }
+            }
+            return value;
+        }
+
         /// <summary>Population of finished ships and squadrons still waiting to land.</summary>
         public int CountReadyCombatCapacity()
         {

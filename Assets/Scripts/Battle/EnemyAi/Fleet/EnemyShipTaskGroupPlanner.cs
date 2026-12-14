@@ -401,6 +401,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _recall = "endGameStrike";
                 _assignment.RecallAll();
             }
+            // F1 (battle 20261214_190313): the assault is rated on the whole fleet, so every zone force that does not
+            // hold a zone under attack joins it; the 3–9 ship main group alone never damaged a station.
+            else if (_reserve.Decision.State == EnemyStrategicState.AssaultBase)
+            {
+                _recall = "assault";
+                _assignment.RecallUnlessHeldUnderAttack(zones);
+            }
             // 2026-11-29 F3: an allied station under pressure gets the whole fleet: every zone force that does not
             // hold a zone under attack joins the answering main force (6 of 17 ships answered, the station fell).
             if (!_reserve.AllyDefenseRequester.IsNone)
