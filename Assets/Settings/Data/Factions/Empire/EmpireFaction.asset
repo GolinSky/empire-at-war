@@ -364,7 +364,7 @@ MonoBehaviour:
         <Name>k__BackingField: TIE Fighter Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 350
+        <Price>k__BackingField: 300
         <BuildTime>k__BackingField: 9
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 7c8d76c748665eb4f8c008d83b753703,
@@ -380,7 +380,7 @@ MonoBehaviour:
         <Name>k__BackingField: TIE Bomber Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 2
-        <Price>k__BackingField: 450
+        <Price>k__BackingField: 500
         <BuildTime>k__BackingField: 11
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 6deef1e660f9c3a41b4d343f91418382,
@@ -396,7 +396,7 @@ MonoBehaviour:
         <Name>k__BackingField: TIE Avenger Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 750
+        <Price>k__BackingField: 725
         <BuildTime>k__BackingField: 19
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 3ebf9b17840b8ee4daae27c4f063d4af,
@@ -412,7 +412,7 @@ MonoBehaviour:
         <Name>k__BackingField: TIE Interceptor Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 550
+        <Price>k__BackingField: 475
         <BuildTime>k__BackingField: 14
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 64e95301a26b2ca498bc930f9eae7727,
@@ -428,7 +428,7 @@ MonoBehaviour:
         <Name>k__BackingField: TIE Brute Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 400
+        <Price>k__BackingField: 450
         <BuildTime>k__BackingField: 10
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 2dc8ad80492076941aae35ba3ce7c2aa,
@@ -444,7 +444,7 @@ MonoBehaviour:
         <Name>k__BackingField: TIE Punisher Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 550
+        <Price>k__BackingField: 775
         <BuildTime>k__BackingField: 14
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: fe8c1e85b0bf680479b5946516c3041f,
@@ -476,7 +476,7 @@ MonoBehaviour:
         <Name>k__BackingField: TIE Defender Squadron
         <MaxCount>k__BackingField: 3
         <AvailableLevel>k__BackingField: 4
-        <Price>k__BackingField: 1000
+        <Price>k__BackingField: 750
         <BuildTime>k__BackingField: 25
         <UnitCapacity>k__BackingField: 2
         <Icon>k__BackingField: {fileID: 21300000, guid: e18689d7f5884dd8aa29ea1e58dffee2,

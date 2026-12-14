@@ -332,7 +332,7 @@ MonoBehaviour:
         <Name>k__BackingField: BTL-B Y-Wing Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 2
-        <Price>k__BackingField: 550
+        <Price>k__BackingField: 500
         <BuildTime>k__BackingField: 14
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 8aec8fa8b8581064dbf2721ad11585bb,
@@ -348,7 +348,7 @@ MonoBehaviour:
         <Name>k__BackingField: NTB-630 Naval Bomber Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 500
+        <Price>k__BackingField: 775
         <BuildTime>k__BackingField: 13
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 83b847ad5990b534c940f6bcc1abfbf1,
@@ -364,7 +364,7 @@ MonoBehaviour:
         <Name>k__BackingField: V-19 Torrent Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 2
-        <Price>k__BackingField: 350
+        <Price>k__BackingField: 450
         <BuildTime>k__BackingField: 10
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 47bb7927ce6b11a40a4930c0e6e95426,
@@ -380,7 +380,7 @@ MonoBehaviour:
         <Name>k__BackingField: V-Wing Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 5
-        <Price>k__BackingField: 625
+        <Price>k__BackingField: 475
         <BuildTime>k__BackingField: 16
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 6db48aa8ac87e0e4faf79f796d5b3f37,
@@ -476,7 +476,7 @@ MonoBehaviour:
         <Name>k__BackingField: Clone Z-95 Headhunter Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 375
+        <Price>k__BackingField: 300
         <BuildTime>k__BackingField: 10
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 606260892ae83044da4399eee92d70db,
@@ -492,7 +492,7 @@ MonoBehaviour:
         <Name>k__BackingField: Naboo N-1 Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 425
+        <Price>k__BackingField: 300
         <BuildTime>k__BackingField: 11
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: fed48a27458b6314e8bfcda25253c1f1,

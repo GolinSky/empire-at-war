@@ -316,7 +316,7 @@ MonoBehaviour:
         <Name>k__BackingField: Belbullab-22 Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 500
+        <Price>k__BackingField: 750
         <BuildTime>k__BackingField: 9
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 6475693b4e9a23943aa6f6d43d698437,
@@ -332,7 +332,7 @@ MonoBehaviour:
         <Name>k__BackingField: Advanced Droid Bomber Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 400
+        <Price>k__BackingField: 350
         <BuildTime>k__BackingField: 10
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 0148d1e047b1c024494b31fb02e655ed,
@@ -348,7 +348,7 @@ MonoBehaviour:
         <Name>k__BackingField: Vulture Droid Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 300
+        <Price>k__BackingField: 450
         <BuildTime>k__BackingField: 8
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 9fcb02cde6a89f84a91b532e31af44f4,
@@ -412,7 +412,7 @@ MonoBehaviour:
         <Name>k__BackingField: Hyena-class Bomber Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 475
+        <Price>k__BackingField: 775
         <BuildTime>k__BackingField: 12
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: cbb36475babac7c448e384cde9579370,
@@ -428,7 +428,7 @@ MonoBehaviour:
         <Name>k__BackingField: Droid Tri-Fighter Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 2
-        <Price>k__BackingField: 500
+        <Price>k__BackingField: 475
         <BuildTime>k__BackingField: 13
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 38a69a6c0e25f524f853338e8cc67368,
@@ -460,7 +460,7 @@ MonoBehaviour:
         <Name>k__BackingField: Coyote Bomber Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 375
+        <Price>k__BackingField: 500
         <BuildTime>k__BackingField: 10
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 33233fd13b8048f4c8c57d95aa9fe5ff,

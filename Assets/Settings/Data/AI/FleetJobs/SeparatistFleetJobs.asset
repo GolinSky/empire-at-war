@@ -119,15 +119,15 @@ MonoBehaviour:
     ship: 0
     squadron: 106
   - job: 6
-    grade: 1
+    grade: 2
     ship: 0
     squadron: 101
   - job: 6
-    grade: 2
+    grade: 1
     ship: 0
     squadron: 109
   - job: 7
-    grade: 0
+    grade: 1
     ship: 0
     squadron: 107
   - job: 7
@@ -135,11 +135,11 @@ MonoBehaviour:
     ship: 0
     squadron: 100
   - job: 7
-    grade: 1
+    grade: 2
     ship: 0
     squadron: 108
   - job: 7
-    grade: 2
+    grade: 1
     ship: 0
     squadron: 102
   - job: 8
@@ -150,3 +150,5 @@ MonoBehaviour:
     grade: 0
     ship: 102
     squadron: 0
+  hasStealthScout: 0
+  stealthScout: 0

@@ -364,7 +364,7 @@ MonoBehaviour:
         <Name>k__BackingField: A-Wing Interceptor Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 750
+        <Price>k__BackingField: 725
         <BuildTime>k__BackingField: 19
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 524d65b06058f0a428ee3d2a9b9b78e9,
@@ -380,7 +380,7 @@ MonoBehaviour:
         <Name>k__BackingField: T-65 X-Wing Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 500
+        <Price>k__BackingField: 450
         <BuildTime>k__BackingField: 13
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: ea53c8c126651444aaedb6d6761e02b3,
@@ -396,7 +396,7 @@ MonoBehaviour:
         <Name>k__BackingField: BTL-A4 Y-Wing Bomber Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 600
+        <Price>k__BackingField: 500
         <BuildTime>k__BackingField: 15
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 793233063a2c3d241ab5dbc0af1a35d4,
@@ -444,7 +444,7 @@ MonoBehaviour:
         <Name>k__BackingField: T-Wing Interceptor Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 400
+        <Price>k__BackingField: 325
         <BuildTime>k__BackingField: 11
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: ac633e48f5fc82c438aabe7ffbd0d14e,
@@ -460,7 +460,7 @@ MonoBehaviour:
         <Name>k__BackingField: E-Wing Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 700
+        <Price>k__BackingField: 750
         <BuildTime>k__BackingField: 18
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 9100f9ef3c1c14c4a93b9fb8609892e3,
@@ -476,7 +476,7 @@ MonoBehaviour:
         <Name>k__BackingField: B-Wing Heavy Assault Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 750
+        <Price>k__BackingField: 775
         <BuildTime>k__BackingField: 19
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 92956b3628c9a204096b6524ee1217e6,
@@ -492,7 +492,7 @@ MonoBehaviour:
         <Name>k__BackingField: U-Wing Squadron
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 2
-        <Price>k__BackingField: 550
+        <Price>k__BackingField: 450
         <BuildTime>k__BackingField: 14
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: d57ba2a9c45adf44ebecfbb9347fa1b0,
