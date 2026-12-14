@@ -30,10 +30,14 @@ Material:
     m_Ints: []
     m_Floats:
     - _DeepSpanScale: 1.75
+    - _DustBiome: -1
     - _EdgeMargin: 1500
     - _FieldSpan: 3200
+    - _SunScatter: 1
     m_Colors:
     - _DeepColor: {r: 0.54999995, g: 0.65999997, b: 0.82, a: 0.4}
+    - _DustAccentColor: {r: 0, g: 0, b: 0, a: 0}
+    - _DustAccentParameters: {r: 0, g: 1, b: 0, a: 0}
     - _DustColor: {r: 0.62, g: 0.72, b: 0.82, a: 0.55}
     - _HeightRange: {r: -650, g: 180, b: 0, a: 0}
     - _JunkColor: {r: 0.47999996, g: 0.52, b: 0.56, a: 0.85}

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Platform.Graphics.DustLightShaftsFeature
   m_Active: 1
   shader: {fileID: 4800000, guid: eaeec7586139f8f4292690356af67980, type: 3}
-  intensity: 1.2
+  intensity: 2.5
   length: 0.35
   decay: 0.96
 --- !u!114 &-5968152113757955700

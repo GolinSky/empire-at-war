@@ -28,6 +28,9 @@ created: 2026-12-14
 - Feature settings on `URP-HighFidelity-Renderer.asset`: intensity 1.2, length 0.35 screen heights, decay 0.96. Renderer is shared by High Fidelity, Ultra, Cinematic only.
 - Skipped for cameras without post-processing (minimap), preview and reflection cameras, and when no main light.
 
+- 2026-12-14 tune (user: effect not visible): map dust `_SunScatter` 0.6 → 1 (material); feature intensity 1.2 → 2.5; specks 0.6–1.8 → 1.5–4.5 u, deep motes 4–8 → 6–12 u (`MapSpaceDustMeshBuilder`, mesh rebaked, 36,000 verts). Fog unchanged (600 max = bounds margin).
+  - Offscreen before/after (`Logs/DustCompare/before_after.png`, camera 550 u, pitch 50°): mean luminance toward sun 0.0007 → 0.0013, away 0.0009 → 0.0035 (shafts).
+
 ## Verification
 
 - 2026-12-14: C# compile 0 errors; all 4 shaders × 2 passes compile for D3D and Metal (vertex + fragment).
