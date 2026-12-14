@@ -9,6 +9,8 @@
 
 ### Features
 
+- [ ] **Volumetric map dust: replace the flat dust cloud cards with a sun-lit 3D dust volume (half-res raymarch); specks, pebbles and junk stay** → [[TODOs/Features/Volumetric_Map_Dust]]
+  - 2026-12-14: plan written. Blocked on user answers Q1–Q4 (low tiers, ship shadows in dust, retire light-shaft smear, streamers vs billows). Phase 1 = look prototype with preview renders.
 - [ ] **Ship speed planning around moving ships (SIPP-IP port: keep routes, plan when to be where against per-layer hull reservations; capitals first)** → [[TODOs/Features/Ship_Speed_Planning_SIPP]]
   - 2026-12-11: replaces the N:ORCA steering below (user: left-right wiggle, in-place turns, wrong circles). P0–P6 in the plan.
   - 2026-12-11: P0–P3 committed (`4c16233ac`); ships block on parked ships of their own group. R1 group routes → R2 slow start arcs → R3 between groups now come before P4–P6.

@@ -1,0 +1,75 @@
+---
+category: Features
+status: todo
+created: 2026-12-14
+---
+# Volumetric Map Dust
+
+## Goal
+
+- Replace the map dust **clouds** with a real 3D dust volume: depth, parallax, dust-like wispy shape, sun-lit with self-shadowing.
+- Keep specks, pebbles, junk and deep motes as they are (`MapSpaceDust` particle kinds 0, 2, 3, 4).
+- User (2026-12-14): current clouds "not volumetric, no depth, random shape, not like dust".
+
+## Decision
+
+- Chosen: screen-space raymarch of a thin dust slab through a baked tiling 3D noise texture, at half resolution, composited with depth-aware upsampling. Why: true depth and parallax; ships and planets hide it naturally; sun in-scattering gives god light without a separate smear pass.
+- Reuse: raymarch, dither and transmission loop from `NebulaBillowVolume.shader` (R density, G/B precomputed optical depth); phase from `SunScatter.hlsl` `SunPhase`.
+- Avoid: more/bigger billboard cards (still flat, current problem); per-card sphere-traced impostors (no shared volume, seams between cards); full-res raymarch (cost).
+
+## Current State (2026-12-14)
+
+- Clouds = 180 `CARD_FOG` billboards in `MapSpaceDust.asset` (36,000 verts total, one draw). Sizes 210–450 u wisps, 570–900 u pockets; `RoundedCloudMask` + `FogMask` 2D noise per card → round random blobs, no parallax.
+- `BILLBOARD_MARGIN` 2560 sized for 900 u fog cards → shrinks back once cards are gone.
+- Sun lighting today: `SunScatter.hlsl` (vertex tint) + `DustLightShaftsFeature` (High Fidelity renderer, quarter-res smear) → [[Review/Features/Dust_Sun_God_Light]].
+- Battle sun: `SceneContext` `BattleAtmosphere.sun`, fixed rotation (30°, 290°); per-biome color/intensity only. Altitude range `heightRange` −650…180 u. Map 9000² + edge margin 1500 (`BattleMapBuilder` → `MapSpaceDust.Configure`).
+- Biome tint: `PlanetAtmosphere.DustHaze` → `_WispColor`/`_PocketColor` via `MapSpaceDust.ApplyAtmosphere`.
+
+## Design
+
+- Volume: horizontal slab over map bounds, altitude −650…180 u (830 u), density fades at slab top/bottom and over the 1500 u edge margin.
+- Shape: domain-warped FBM with billow + ridged octaves, stretched ~3:1 along one drift direction → streamers and filaments, not blobs. Map-scale low-frequency mask → clear lanes vs dense banks.
+- Noise texture: baked once (editor menu, like `MapSpaceDustMeshBuilder`), tiling, ~128×32×128 RG8 (R density, G optical depth toward the fixed sun). One tile ≈ 2400 u horizontal. Slow drift via UV offset in time.
+- Lighting per sample: `exp(−sunDepth × absorption)` self-shadow + `SunPhase` forward scatter × sun hue + biome `DustHaze` ambient. Optional: main-light shadow map → ships cut real shadow shafts.
+- Render: `MapDustVolumeFeature` (Platform/Graphics/Environment), `BeforeRenderingTransparents` → half-res raymarch (ray clipped to slab and scene depth) → bilateral upsample → blend over camera color. Lasers, engines and UI draw on top.
+- Steps by quality: High Fidelity 16, Ultra/Cinematic 24; jitter + temporal-free dither (no TAA dependency).
+
+## Phases
+
+1. Prototype look (no game wiring): bake noise, raymarch shader, offscreen preview renders (battle sun, pitch 50°, distances 550/1000/2000 u, 2 biomes) vs current cards. **Gate: user picks the look.**
+2. Renderer feature on the High Fidelity renderer; dust-free regions, map edge fade, biome color, drift. Remove `CARD_FOG` from `MapSpaceDustMeshBuilder` (rebake), shrink `BILLBOARD_MARGIN`.
+3. Lighting: self-shadow + phase; decide shadow-map ship shafts (Q2). Retire `DustLightShaftsFeature` if the volume covers the god light (Q3).
+4. Low tiers per Q1 (Balanced/Low/Performant renderers).
+5. Cost: `render_audit_capture` with/without the volume on Windows (Ultra + High Fidelity); user checks Mac (M2).
+6. Tests + docs: `MapSpaceDustTests` (no fog kind, bounds), feature wiring test (renderer has feature + shader), `DependencyDirectionTests`; update [[Rules/BATTLE_PERFORMANCE_GUIDELINES]] `Ambient depth VFX`.
+
+## Open Questions (user)
+
+- Q1 Performant/Low/Balanced: cheaper volume (quarter res, 8 steps) or keep the current cloud cards there?
+- Q2 Ships cast shadows into the dust (main-light shadow map; may not cover the whole RTS view)?
+- Q3 Remove the light-shaft smear (`DustLightShaftsFeature`) once the volume lights itself?
+- Q4 Look: directional streamers (drift-stretched) or softer billowy banks?
+
+## Important Values
+
+- Slab 830 u thick × (9000 + 2 × 1500) u wide; half-res target; 16/24 steps; noise tile ≈ 2400 u.
+- Budget target (assumption until measured): ≤ 1.0 ms GPU at 1440p half-res on Windows test machine.
+
+## Edge Cases
+
+- Camera inside the slab (cinema mode, low zoom) → ray starts at camera; near fade so the screen is not filled.
+- Huge hulls (Executor 1,056 u radius) cross the slab → depth clip; bilateral upsample avoids halos at hull edges.
+- Planets/background behind the slab → only dust in front of scene depth accumulates.
+- Fog of war: dust stays visible (decor), same as today.
+- Minimap/preview cameras: skipped (post-process-less cameras, as `DustLightShaftsFeature`).
+
+## Files
+
+- Existing: `Assets/Art/Shaders/Vfx/MapSpaceDust.shader`, `AmbientCards.hlsl`, `SunScatter.hlsl`, `NebulaBillowVolume.shader`; `Assets/Scripts/Battle/Map/Environment/MapSpaceDust.cs`; `Assets/Scripts/Editor/Rendering/MapSpaceDustMeshBuilder.cs`; `Assets/Scripts/Platform/Graphics/Environment/DustLightShafts*.cs`; `Assets/Settings/Render Pipelines/URP-*-Renderer.asset`.
+- New (planned): `Assets/Art/Shaders/Vfx/MapDustVolume.shader`, baked `Assets/Art/Textures/Vfx/MapDustVolume.asset` (Texture3D), editor baker, `MapDustVolumeFeature` + pass.
+
+## TODO
+
+- [ ] User answers Q1–Q4.
+- [ ] Phase 1 prototype + preview renders → user picks look.
+- [ ] Phases 2–6.

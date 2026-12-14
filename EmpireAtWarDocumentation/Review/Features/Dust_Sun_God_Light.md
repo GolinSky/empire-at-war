@@ -45,6 +45,10 @@ created: 2026-12-14
 
 - Added to [[Rules/BATTLE_PERFORMANCE_GUIDELINES]] → `Ambient depth VFX`.
 
+## Follow-up
+
+- User (2026-12-14): the cloud cards themselves must be rebuilt as a volume → [[TODOs/Features/Volumetric_Map_Dust]]. That plan may retire `DustLightShaftsFeature` (its Q3).
+
 ## TODO
 
 - [ ] User acceptance → [[TODOs/User_Acceptance_Queue#Dust Sun God Light]].
