@@ -378,11 +378,11 @@ namespace EmpireAtWar.Tests.Editor
         {
             for (int seed = 0; seed < 20; seed++)
             {
-                IReadOnlyList<HazardSpot> spots = PlaceRelayTestHazards(false, seed);
+                IReadOnlyList<HazardSpot> spots = PlaceRelayTestHazards(seed);
                 Assert.That(spots.Count, Is.EqualTo(2), $"seed {seed}");
                 HazardSpot nebula = spots.Single(spot => spot.Data.HazardType == HazardType.Nebula);
                 HazardSpot storm = spots.Single(spot => spot.Data.HazardType == HazardType.IonStorm);
-                // Unflagged planets keep the nebula on an outer relay (x = ±3000), never the main relay at 0.
+                // The nebula sits on an outer relay (x = ±3000), never the main relay at 0.
                 Assert.That(Mathf.Abs(nebula.Center.z), Is.LessThan(TOLERANCE), $"seed {seed}");
                 Assert.That(Mathf.Abs(Mathf.Abs(nebula.Center.x) - 3000f), Is.LessThan(TOLERANCE),
                     $"seed {seed}: nebula at {nebula.Center} must sit on an outer relay");
@@ -393,23 +393,15 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(storm.Center.z, Is.InRange(-1200f - TOLERANCE, 1200f + TOLERANCE), $"seed {seed}");
                 foreach (HazardSpot spot in spots)
                     Assert.That(spot.GetClearance(Vector3.zero), Is.GreaterThan(_radii.MainZone),
-                        $"seed {seed}: without the center flag no zone touches the main relay");
-            }
-        }
-
-        [Test]
-        public void Hazards_CenterNebulaFlagPutsTheNebulaOnTheMainRelay()
-        {
-            for (int seed = 0; seed < 20; seed++)
-            {
-                HazardSpot nebula = PlaceRelayTestHazards(true, seed)
-                    .Single(spot => spot.Data.HazardType == HazardType.Nebula);
-                Assert.That(nebula.Center.sqrMagnitude, Is.LessThan(TOLERANCE), $"seed {seed}");
+                        $"seed {seed}: no hazard touches the main relay");
+                foreach (Vector3 relay in new[] { Vector3.right * 3000f, Vector3.left * 3000f })
+                    Assert.That(storm.GetClearance(relay), Is.GreaterThan(_radii.Zone),
+                        $"seed {seed}: an ion storm touches no relay");
             }
         }
 
         // Main relay at the origin, outer relays at x = ±3000, one lane along z through the origin; Large map.
-        private IReadOnlyList<HazardSpot> PlaceRelayTestHazards(bool centerNebula, int seed)
+        private IReadOnlyList<HazardSpot> PlaceRelayTestHazards(int seed)
         {
             MapGenerationSettings settings = UnityEngine.Object.Instantiate(_settings);
             try
@@ -434,7 +426,7 @@ namespace EmpireAtWar.Tests.Editor
                 MapSizeSettings size = settings.GetSize(MapSize.Large);
                 MapStation[] stations = new StationPlacer(settings, _radii).Place(size, players, new Random(11));
                 MapLane[] lanes = { new MapLane(new[] { Vector3.back * 3000f, Vector3.forward * 3000f }) };
-                return new HazardPlacer(settings).Place(size, stations, nodes, lanes, centerNebula, seed);
+                return new HazardPlacer(settings).Place(size, stations, nodes, lanes, seed);
             }
             finally
             {
