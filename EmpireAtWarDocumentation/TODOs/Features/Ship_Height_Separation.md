@@ -171,6 +171,29 @@ created: 2026-12-15
      - **Telemetry:** `_avoidance_height.csv` `time,orderTime,shipId,entityId,partnerId,partnerEntityId,side,shift,lead,outcome,seconds`; outcomes `shifted | late | extended | noSide | held | released`, one row per transition. `ship_hull_overlap.py` → `height` block (assignments, late and unresolved share, shift, lead, time off base, open at end, per ship-minute); Python tests 23/23.
      - **Tests added (not run):** `ShipHeightSeparationTests` (16 methods: head-on, equal hulls, flying vs standing, two standing, late, lead time, smaller side, side taken, no side, obstacle band, floor, pile of three, side kept and extended, return, held, span inside span, stopped while shifted); `ShipBlockerRouteTests.HeadOnPair_HeightSeparation_OnlyWhenOn_OnlyTheSmallerShifts` (coordinator, off and on). Fakes updated: 9 obstacle providers, 3 avoidance agents, 2 cheat fakes.
      - **Changed from the brief:** a side's free check looks only at the heights the climb newly enters (a ship already at Y's own height meets it with or without the climb; checking the whole span made every pile `noSide`).
+   - **First look 2026-12-15, spectator, seed −1914649481, 4 AiUltraHard, 1,300 game s** (`Logs/BattleScenarios/hs3_spectator_off | on1 | on2`; runner switch `battle.heightSeparation`, `spectator_height.json`):
+
+     | Value | Off `191323` | On `191925` | On `192536` |
+     |---|---|---|---|
+     | Contact pair-seconds per 1,000 ship-seconds | 39.0 | 7.6 | 2.8 |
+     | Contact pair-seconds | 1,874 | 390 | 140 |
+     | Both flying | 1,026 | 66 | 62 |
+     | One flying | 496 | 68 | 49 |
+     | Both standing (HS4 scope) | 353 | 256 | 29 |
+     | Between different base heights | 380 | 128 | 100 |
+     | Episodes, median length | 252, 3.6 s | 124, 0.8 s | 98, 0.7 s |
+     | Shifts (late share) | — | 407 (12.5 %) | 330 (10.6 %) |
+     | Unresolved (`noSide`) share | — | 9.2 % | 8.1 % |
+     | Shift median / p90 / max | — | 30 / 60 / 129 | 27 / 70 / 259 |
+     | Warning before contact, median / p90 | — | 0.4 / 1.2 s | 0.4 / 1.6 s |
+     | Time off base, median / p90 / max | — | 4.5 / 16 / 67 s | 5.0 / 23 / 178 s |
+     | Ships off base > 30 s | — | 15 | 21 |
+     | Plan cost `planMs` p50 / p95 | 0.73 / 2.60 | 1.71 / 4.57 | 1.72 / 3.90 |
+     | Failed speed searches, share of planning ship-ticks | 1.5 % | 0.9 % | 0.7 % |
+
+     - Off matches the morning baseline (36.7, 45.5) → HS1–HS3 change nothing with the toggle off. Console: 0 errors in all three.
+     - Gate so far: overlap < 15 ✓ (both), different-height contact not higher ✓, unresolved < 10 % ✓ (close), **plan cost ≤ 2 ms ✗** (the height pass adds about 1 ms median, 1.3–2 ms at p95).
+     - Open after this look: plan cost (pair reject per yielding ship, samples); one shift of 259 units and one ship 178 s off base (pile + extend); user has not looked at it in game.
    - **Known limits to watch in HS5:**
      - A thicker ship of the same height within `H` that is not yet a blocker makes both sides "not free" → `noSide`. Lever if the unresolved share is high: clear it too instead of refusing.
      - A shifted ship that meets a new larger ship at its shifted height climbs further on the same side; it does not go back to a free base height.
@@ -255,7 +278,9 @@ created: 2026-12-15
 - [ ] HS2 Unity tests: `Navigation` (and `EnemyAi`, fake only) on request
 - [x] HS3 assignment behind the cheat toggle (2026-12-15: built, compiled, Unity tests not run, no battle run)
 - [ ] HS3 Unity tests on request: `-TestName ShipHeightSeparationTests`, `ShipBlockerRouteTests`, `CheatPresenterTests`; then `Navigation`, `EnemyAi`
-- [ ] After HS3: one scripted run with the toggle off (must match the baseline) and one with it on (first look; Play Mode: user's go). The scenario runner needs a switch for the toggle.
+- [x] After HS3: spectator first look, 1 off + 2 on (2026-12-15: 39.0 → 7.6 and 2.8 per 1,000; runner switch added)
+- [ ] Plan cost of the height pass: 3.9–4.6 ms p95 against the 2 ms gate
+- [ ] Scripted scenarios with the toggle on (fixed line-ups; Play Mode: user's go)
 - [ ] HS4 standing ships, stop at a free height, save/restore
 - [ ] HS5 trial battles against the gate; user looks at it in game
 - [ ] HS6 keep, tune or drop; follow-up plan for removing the speed search only on keep
