@@ -86,6 +86,7 @@ namespace EmpireAtWar.Presenters.Cheats
             _view.SuperWeaponCooldownToggled += SetSuperWeaponCooldownDisabled;
             _view.RangeDebugToggled += SetRangeDebug;
             _view.ShipAvoidanceToggled += SetShipAvoidance;
+            _view.ShipHeightSeparationToggled += SetShipHeightSeparation;
             _view.AvoidanceDebugToggled += SetAvoidanceDebug;
             _view.DestroyOwnShipsRequested += DestroyOwnShips;
             _view.DestroyOwnSquadronsRequested += DestroyOwnSquadrons;
@@ -111,6 +112,7 @@ namespace EmpireAtWar.Presenters.Cheats
             _view.SuperWeaponCooldownToggled -= SetSuperWeaponCooldownDisabled;
             _view.RangeDebugToggled -= SetRangeDebug;
             _view.ShipAvoidanceToggled -= SetShipAvoidance;
+            _view.ShipHeightSeparationToggled -= SetShipHeightSeparation;
             _view.AvoidanceDebugToggled -= SetAvoidanceDebug;
             _view.DestroyOwnShipsRequested -= DestroyOwnShips;
             _view.DestroyOwnSquadronsRequested -= DestroyOwnSquadrons;
@@ -208,6 +210,14 @@ namespace EmpireAtWar.Presenters.Cheats
             _view.SetStatus(isEnabled
                 ? "Speed planning on: ships keep their routes and time their speed around other ships."
                 : "Speed planning off: ships fly their routes at route speed.");
+        }
+
+        private void SetShipHeightSeparation(bool isEnabled)
+        {
+            _cheatService.SetShipHeightSeparation(isEnabled);
+            _view.SetStatus(isEnabled
+                ? "Height separation on: the smaller of two meeting ships passes over or under the other."
+                : "Height separation off: shifted ships return to their base height.");
         }
 
         private void SetAvoidanceDebug(bool isEnabled)

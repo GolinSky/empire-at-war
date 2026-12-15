@@ -124,6 +124,8 @@ namespace EmpireAtWar.Services.Cheats
 
         public void SetShipAvoidance(bool isEnabled) => _navigation.IsAvoidanceEnabled = isEnabled;
 
+        public void SetShipHeightSeparation(bool isEnabled) => _navigation.IsHeightSeparationEnabled = isEnabled;
+
         public void SetAvoidanceDebug(bool isEnabled)
         {
             if (isEnabled && _avoidanceRings == null) _avoidanceRings = new ShipSpeedPlanDebugBoxes(_rangeCircleFactory);

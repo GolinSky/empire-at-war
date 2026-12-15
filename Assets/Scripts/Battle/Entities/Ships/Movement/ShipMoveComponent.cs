@@ -186,6 +186,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public float HullHalfLength => Model.HullHalfLength;
         public float HullHalfWidth => Model.HullHalfWidth;
         public long EntityId => _entityId;
+        public float ClimbRate => Model.ClimbRate;
+
+        public void SetHeightOffsetTarget(float target) => Model.SetHeightOffsetTarget(target);
 
         public string TakeFacingEvent()
         {
@@ -363,11 +366,14 @@ namespace EmpireAtWar.Battle.Entities.Ships
             MovingChanged?.Invoke(isMoving);
         }
 
-        // Height = base + offset, with or without a route: the follower flies at route (base) height and this sets the
-        // live height after it. A stunned or anchored ship keeps its offset. Writes only when the height differs.
+        // Height = base + offset while the ship is shifted (only the host's coordinator sets a target), with or without a
+        // route; it also writes the last step back onto base height. A stunned or anchored ship keeps its offset.
         private void ApplyHeight(float deltaTime)
         {
+            float before = Model.HeightOffset;
             if (!_modifiers.IsIonDisabled && !_modifiers.IsAnchored) Model.StepHeightOffset(deltaTime);
+            // Not shifted: the route follower (host) or the keyframes (online client) own the height.
+            if (before == 0f && Model.HeightOffset == 0f) return;
             Vector3 position = transform.position;
             float height = Model.CurrentHeight;
             if (position.y == height) return;

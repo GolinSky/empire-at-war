@@ -840,6 +840,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class TestObstacles : IMapObstacleContactProvider
         {
+            public float FloorHeight => float.NegativeInfinity;
             public void CopyContacts(List<ObstacleContact> destination) => destination.Clear();
         }
 

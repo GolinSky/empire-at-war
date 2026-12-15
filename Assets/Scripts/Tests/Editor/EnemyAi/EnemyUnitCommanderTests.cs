@@ -6349,6 +6349,7 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class RetreatObstacleProvider : IMapObstacleContactProvider
         {
             public List<ObstacleContact> Contacts { get; } = new List<ObstacleContact>();
+            public float FloorHeight => float.NegativeInfinity;
 
             public void CopyContacts(List<ObstacleContact> destination)
             {

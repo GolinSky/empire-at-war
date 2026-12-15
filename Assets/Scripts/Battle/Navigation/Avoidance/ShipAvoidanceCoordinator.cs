@@ -33,7 +33,11 @@ namespace EmpireAtWar.Battle.Navigation
         private const float ROUTE_BOUNDS_SLACK = 0.01f;
         // Route ends this close are one destination: a rebuild to it was asked already.
         private const float SAME_END_DISTANCE = 1f;
+        // Entity id of a navigation agent that is not an avoidance agent (telemetry and the height tie-break).
+        private const long NO_ENTITY_ID = -1L;
         private static readonly ProfilerMarker _planMarker = new ProfilerMarker("Battle.Avoidance.Plan");
+        private static readonly ShipHeightSeparationResult _released =
+            new ShipHeightSeparationResult(0f, ShipHeightOutcome.Released, -1, 0f);
         private readonly Dictionary<int, Entry> _entries = new Dictionary<int, Entry>();
         private readonly List<Entry> _order = new List<Entry>();
         private readonly List<ShipAvoidanceDebugShip> _debugShips = new List<ShipAvoidanceDebugShip>();
@@ -53,14 +57,26 @@ namespace EmpireAtWar.Battle.Navigation
         private int _traffic;
         private float _nextPlan;
         private float _planTime;
+        // Plan Ship_Height_Separation: the assignment, its inputs (placed ships, same order as their entries), the raw
+        // map contacts, and whether any ship still holds a target.
+        private readonly IMapObstacleContactProvider _mapObstacles;
+        private readonly ShipHeightSeparation _heightSeparation = new ShipHeightSeparation();
+        private readonly List<ShipHeightSeparationShip> _heightShips = new List<ShipHeightSeparationShip>();
+        private readonly List<Entry> _heightEntries = new List<Entry>();
+        private readonly List<ObstacleContact> _mapContacts = new List<ObstacleContact>();
+        private bool _hasHeightTargets;
 
-        public ShipAvoidanceCoordinator()
+        public ShipAvoidanceCoordinator(IMapObstacleContactProvider mapObstacles)
         {
+            _mapObstacles = mapObstacles;
             _planner = new ShipSpeedPlanner(_table);
         }
 
         // On by default (user, 2026-12-11 after battle 22:15); the cheat can turn it off for A/B battles.
         public bool IsEnabled { get; set; } = true;
+        /// <summary>Height separation trial (plan Ship_Height_Separation), off by default. Off: shifted ships get target
+        /// 0 once, then nothing of it runs.</summary>
+        public bool IsHeightSeparationEnabled { get; set; }
         /// <summary>Debug cheat: when set, every tick draws every registered ship's hull box (live pose).</summary>
         public IShipAvoidanceDebugView DebugView { get; set; }
         /// <summary>Running counts: plans made, and searches without a safe timing (the ship flew on; the log file keeps
@@ -167,7 +183,81 @@ namespace EmpireAtWar.Battle.Navigation
             foreach (Entry entry in _order) Classify(entry);
             Flush();
             Holds += _holds;
+            if (IsHeightSeparationEnabled) SeparateHeights();
+            else if (_hasHeightTargets) ClearHeightTargets();
             MeasurePlan(start);
+        }
+
+        // Plan Ship_Height_Separation: every placed ship's height target from who meets whom this tick.
+        private void SeparateHeights()
+        {
+            _heightShips.Clear();
+            _heightEntries.Clear();
+            _hasHeightTargets = false;
+            foreach (Entry entry in _entries.Values)
+            {
+                if (!entry.IsPlaced)
+                {
+                    if (entry.HeightTarget != 0f) ApplyHeight(entry, _released, null);
+                    continue;
+                }
+                _heightEntries.Add(entry);
+                _heightShips.Add(HeightShip(entry));
+            }
+            _mapObstacles.CopyContacts(_mapContacts);
+            _heightSeparation.Assign(_heightShips, _mapContacts, _mapObstacles.FloorHeight);
+            IReadOnlyList<ShipHeightSeparationResult> results = _heightSeparation.Results;
+            for (int i = 0; i < results.Count; i++)
+            {
+                ShipHeightSeparationResult result = results[i];
+                Entry partner = result.PartnerIndex >= 0 ? _heightEntries[result.PartnerIndex] : null;
+                ApplyHeight(_heightEntries[i], result, partner);
+            }
+        }
+
+        // Toggle turned off: every shifted ship glides back to base height, once.
+        private void ClearHeightTargets()
+        {
+            foreach (Entry entry in _entries.Values)
+            {
+                if (entry.HeightTarget != 0f) ApplyHeight(entry, _released, null);
+            }
+            _hasHeightTargets = false;
+        }
+
+        private void ApplyHeight(Entry entry, in ShipHeightSeparationResult result, Entry partner)
+        {
+            if (result.Target != entry.HeightTarget)
+            {
+                entry.HeightTarget = result.Target;
+                entry.Avoidance.SetHeightOffsetTarget(result.Target);
+            }
+            RecordHeight(entry, partner, result);
+            if (entry.HeightTarget != 0f) _hasHeightTargets = true;
+        }
+
+        private ShipHeightSeparationShip HeightShip(Entry entry)
+        {
+            IShipNavigationAgent agent = entry.Agent;
+            bool isAvoidanceAgent = entry.Avoidance != null;
+            return new ShipHeightSeparationShip
+            {
+                Id = entry.Id,
+                EntityId = isAvoidanceAgent ? entry.Avoidance.EntityId : NO_ENTITY_ID,
+                Box = entry.Box,
+                HalfLength = entry.HalfLength,
+                HalfWidth = entry.HalfWidth,
+                BaseSpan = agent.NavigationBaseHullSpan,
+                LiveSpan = entry.LiveSpan,
+                CanYield = entry.Plans,
+                Profile = entry.Profile,
+                Age = _planTime - entry.PlannedAt,
+                ClimbRate = isAvoidanceAgent ? entry.Avoidance.ClimbRate : 0f,
+                Target = entry.HeightTarget,
+                IgnoresMapObstacles = agent.IgnoresMapObstacles,
+                Route = isAvoidanceAgent ? entry.State.Route : null,
+                RouteDistance = isAvoidanceAgent ? entry.State.RouteDistance : 0f
+            };
         }
 
         // O4: what the ship does this tick. A search joins the band unless a member's reservation can reach what it
@@ -433,7 +523,9 @@ namespace EmpireAtWar.Battle.Navigation
         {
             IShipNavigationAgent agent = entry.Agent;
             Vector3 position = agent.NavigationPosition;
-            entry.Span = entry.Avoidance != null ? entry.Avoidance.SweptHullSpan : agent.NavigationHullSpan;
+            // Rule 17: a shifted ship plans and reserves at its target height only, so the span test skips the pair.
+            if (entry.HeightTarget != 0f) entry.Span = agent.NavigationBaseHullSpan.Shifted(entry.HeightTarget);
+            else entry.Span = entry.Avoidance != null ? entry.Avoidance.SweptHullSpan : agent.NavigationHullSpan;
             entry.LiveSpan = agent.NavigationHullSpan;
             entry.IsPlaced = true;
             entry.WasPlanning = entry.Plans;
@@ -525,8 +617,11 @@ namespace EmpireAtWar.Battle.Navigation
         private const string CONTACT_HEADER = "time,orderTime,shipA,shipB,entityA,entityB," +
             "xA,zA,headingA,speedA,stateA,groupA,laneA,xB,zB,headingB,speedB,stateB,groupB,laneB,yA,yB,offsetA,offsetB";
         private static readonly TelemetryLog _contactLog = new TelemetryLog("_avoidance_contacts.csv", CONTACT_HEADER);
-        // Entity id written for a navigation agent that is not an avoidance agent.
-        private const long NO_ENTITY_ID = -1L;
+        private const string HEIGHT_HEADER =
+            "time,orderTime,shipId,entityId,partnerId,partnerEntityId,side,shift,lead,outcome,seconds";
+        private static readonly TelemetryLog _heightLog = new TelemetryLog("_avoidance_height.csv", HEIGHT_HEADER);
+        // Partner id written when a height row has no partner.
+        private const int NO_PARTNER_ID = -1;
         // Placed ships this tick, reused by the contact scan.
         private readonly List<Entry> _placed = new List<Entry>();
         // The last planning tick's measured planning time (Replan only, without telemetry).
@@ -539,6 +634,7 @@ namespace EmpireAtWar.Battle.Navigation
             _holdLog.Install();
             _shipLog.Install();
             _contactLog.Install();
+            _heightLog.Install();
         }
 #endif
 
@@ -586,6 +682,55 @@ namespace EmpireAtWar.Battle.Navigation
             _shipLog.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0:F2},{1:F2},{2},{3},{4:F2},{5:F2}",
                 _planTime, Time.time, entry.Id, entry.Avoidance.EntityId, entry.Avoidance.HullHalfLength,
                 entry.Avoidance.HullHalfWidth));
+#endif
+        }
+
+        // Telemetry only: one row per height transition (shifted, late, extended, released; noSide and held when they
+        // begin), not per tick.
+        [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+        private void RecordHeight(Entry entry, Entry partner, in ShipHeightSeparationResult result)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            ShipHeightOutcome previous = entry.HeightOutcome;
+            entry.HeightOutcome = result.Outcome;
+            string outcome;
+            float seconds = _planTime - entry.HeightShiftStart;
+            switch (result.Outcome)
+            {
+                case ShipHeightOutcome.Shifted:
+                    entry.HeightShiftStart = _planTime;
+                    outcome = "shifted";
+                    seconds = 0f;
+                    break;
+                case ShipHeightOutcome.Late:
+                    entry.HeightShiftStart = _planTime;
+                    outcome = "late";
+                    seconds = 0f;
+                    break;
+                case ShipHeightOutcome.Extended:
+                    outcome = "extended";
+                    break;
+                case ShipHeightOutcome.NoSide:
+                    if (previous == ShipHeightOutcome.NoSide) return;
+                    outcome = "noSide";
+                    seconds = 0f;
+                    break;
+                case ShipHeightOutcome.Held:
+                    if (previous == ShipHeightOutcome.Held) return;
+                    outcome = "held";
+                    break;
+                case ShipHeightOutcome.Released:
+                    outcome = "released";
+                    break;
+                default:
+                    return;
+            }
+            string side = result.Target > 0f ? "up" : result.Target < 0f ? "down" : "none";
+            _heightLog.AppendLine(string.Format(CultureInfo.InvariantCulture,
+                "{0:F2},{1:F2},{2},{3},{4},{5},{6},{7:F1},{8:F2},{9},{10:F2}",
+                _planTime, Time.time, entry.Id, EntityIdOf(entry), partner != null ? partner.Id : NO_PARTNER_ID,
+                partner != null ? EntityIdOf(partner) : NO_ENTITY_ID, side, result.Target, result.Lead, outcome,
+                seconds));
 #endif
         }
 
@@ -718,6 +863,11 @@ namespace EmpireAtWar.Battle.Navigation
             public ShipSpeedProfile Profile;
             public float PlannedAt;
             public ShipAvoidanceDebugState DebugState;
+            // Height separation: the offset target this coordinator last set (its only writer); telemetry: when the
+            // shift began and last tick's outcome.
+            public float HeightTarget;
+            public float HeightShiftStart;
+            public ShipHeightOutcome HeightOutcome;
 
             public Entry(int id, IShipNavigationAgent agent)
             {

@@ -189,6 +189,12 @@ namespace EmpireAtWar.Battle.Navigation
             get => _avoidance.IsEnabled;
             set => _avoidance.IsEnabled = value;
         }
+        /// <summary>Dev toggle: height separation trial (plan Ship_Height_Separation), off by default; host only.</summary>
+        public bool IsHeightSeparationEnabled
+        {
+            get => _avoidance.IsHeightSeparationEnabled;
+            set => _avoidance.IsHeightSeparationEnabled = value;
+        }
         /// <summary>Debug cheat: draws every ship's avoidance circles while set (host only, like avoidance).</summary>
         public IShipAvoidanceDebugView AvoidanceDebugView
         {
@@ -241,7 +247,7 @@ namespace EmpireAtWar.Battle.Navigation
             _hazards = hazards;
             _session = session;
             _clock = clock;
-            _avoidance = new ShipAvoidanceCoordinator();
+            _avoidance = new ShipAvoidanceCoordinator(mapObstacleContactProvider);
         }
 
         public ShipNavigationPlan Plan(

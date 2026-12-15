@@ -125,6 +125,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class FakeObstacles : IMapObstacleContactProvider
         {
+            public float FloorHeight => float.NegativeInfinity;
             public void CopyContacts(List<ObstacleContact> destination) { }
         }
     }

@@ -423,6 +423,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class NoObstacles : IMapObstacleContactProvider
         {
+            public float FloorHeight => float.NegativeInfinity;
             public void CopyContacts(List<ObstacleContact> destination) => destination.Clear();
         }
 

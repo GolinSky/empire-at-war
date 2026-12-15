@@ -23,5 +23,8 @@ namespace EmpireAtWar.Battle.Navigation
         // Both spans and the gap between them.
         public ShipHullSpan Union(ShipHullSpan other) =>
             new ShipHullSpan(Math.Min(Bottom, other.Bottom), Math.Max(Top, other.Top));
+
+        // The same span moved up (positive) or down by offset.
+        public ShipHullSpan Shifted(float offset) => new ShipHullSpan(Bottom + offset, Top + offset);
     }
 }

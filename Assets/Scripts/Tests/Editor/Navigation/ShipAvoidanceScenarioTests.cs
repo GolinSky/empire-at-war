@@ -251,6 +251,7 @@ namespace EmpireAtWar.Tests.Movement
 
         private sealed class NoMapObstacles : IMapObstacleContactProvider
         {
+            public float FloorHeight => float.NegativeInfinity;
             public void CopyContacts(List<ObstacleContact> destination) => destination.Clear();
         }
 
@@ -455,6 +456,7 @@ namespace EmpireAtWar.Tests.Movement
             public int OrderGroup => 0;
             public long EntityId => 0L;
             public ShipGroupFormation OrderFormation => default;
+            public float ClimbRate => Data.ClimbRate;
             public float HullHalfLength => Data.HullHalfLength;
             public float HullHalfWidth => Data.HullHalfWidth;
 
@@ -482,6 +484,9 @@ namespace EmpireAtWar.Tests.Movement
             }
 
             public void SetSpeedPlan(int revision, ShipSpeedProfile profile) => _motion.SetSpeedPlan(revision, profile);
+
+            // Scenario ships run with height separation off: no target is ever set.
+            public void SetHeightOffsetTarget(float target) => throw new NotSupportedException();
 
             // Trace: why a ship does not plan (pivoting, braking, no route).
             public string Flags => $" yaw={_root.transform.eulerAngles.y:F0}" + (_motion.IsTurningToRoute ? " pivot" : "") + (_motion.IsBraking ? " brake" : "") +

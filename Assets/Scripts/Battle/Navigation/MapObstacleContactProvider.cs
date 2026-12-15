@@ -10,14 +10,20 @@ namespace EmpireAtWar.Battle.Navigation
     {
         private readonly INotifier<BattleMap> _battleMap;
         private readonly IStationRegistry _stations;
+        private readonly MapGenerationSettings _settings;
         private readonly List<MapObstacle> _sources = new List<MapObstacle>();
         private IReadOnlyList<StationObstacle> _stationObstacles = Array.Empty<StationObstacle>();
 
-        public MapObstacleContactProvider(INotifier<BattleMap> battleMap, IStationRegistry stations)
+        public MapObstacleContactProvider(INotifier<BattleMap> battleMap, IStationRegistry stations,
+            MapGenerationSettings settings)
         {
             _battleMap = battleMap;
             _stations = stations;
+            _settings = settings;
         }
+
+        // The planet surface ceiling: no hull goes below it.
+        public float FloorHeight => _settings.PlanetSurfaceCeiling;
 
         public void Initialize()
         {

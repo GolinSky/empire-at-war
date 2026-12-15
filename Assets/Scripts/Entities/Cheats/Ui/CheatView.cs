@@ -69,6 +69,8 @@ namespace EmpireAtWar.Views.Cheats
         private bool _showRanges;
         // Speed planning is on by default (ShipAvoidanceCoordinator.IsEnabled); the toggle turns it off for A/B runs.
         private bool _shipAvoidance = true;
+        // Height separation trial: off by default (ShipAvoidanceCoordinator.IsHeightSeparationEnabled).
+        private bool _shipHeightSeparation;
         private bool _avoidanceDebug;
         private bool _superWeaponCooldownDisabled;
         private bool _networkStatusAvailable;
@@ -103,6 +105,7 @@ namespace EmpireAtWar.Views.Cheats
         public event Action<bool> RangeDebugToggled;
 
         public event Action<bool> ShipAvoidanceToggled;
+        public event Action<bool> ShipHeightSeparationToggled;
         public event Action<bool> AvoidanceDebugToggled;
 
         public event Action<bool> NetworkStatusToggled;
@@ -442,6 +445,14 @@ namespace EmpireAtWar.Views.Cheats
             {
                 _shipAvoidance = shipAvoidance;
                 ShipAvoidanceToggled?.Invoke(_shipAvoidance);
+            }
+
+            bool shipHeightSeparation = GUILayout.Toggle(_shipHeightSeparation,
+                "Ships pass over or under each other (height separation trial)");
+            if (shipHeightSeparation != _shipHeightSeparation)
+            {
+                _shipHeightSeparation = shipHeightSeparation;
+                ShipHeightSeparationToggled?.Invoke(_shipHeightSeparation);
             }
 
             bool avoidanceDebug = GUILayout.Toggle(_avoidanceDebug,

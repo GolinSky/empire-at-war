@@ -110,6 +110,46 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(plan.Detour.HasValue, Is.True, "Base spans overlap: Home One still blocks the line.");
         }
 
+        // Plan Ship_Height_Separation HS3: off (the default) no ship ever gets a height target; on, the smaller of two
+        // ships about to meet head-on shifts and the larger keeps its height.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void HeadOnPair_HeightSeparation_OnlyWhenOn_OnlyTheSmallerShifts(bool isOn)
+        {
+            var service = new ShipNavigationService(new NoContacts(), new TestHazards(),
+                new OfflineSession(TestPlayers.Human), _clock);
+            _services.Add(service);
+            service.IsHeightSeparationEnabled = isOn;
+            var large = new Capital(new Vector3(0f, HEIGHT, 0f), Vector3.forward, 200f, 43f, 199f, 1, false)
+            {
+                EntityId = 1L,
+                FlyingRoute = new ShipRoute(new[]
+                    { ShipRoutePiece.Line(new Vector3(0f, HEIGHT, 0f), new Vector3(0f, HEIGHT, 2000f)) })
+            };
+            var small = new Capital(new Vector3(0f, HEIGHT, 350f), Vector3.back, 100f, 30f, 104f, 2, false)
+            {
+                EntityId = 2L,
+                FlyingRoute = new ShipRoute(new[]
+                    { ShipRoutePiece.Line(new Vector3(0f, HEIGHT, 350f), new Vector3(0f, HEIGHT, -1650f)) })
+            };
+            service.Register(large, large.NavigationPosition);
+            service.Register(small, small.NavigationPosition);
+
+            service.TickAvoidance();
+
+            Assert.That(large.HeightTargets, Is.Empty, "The larger ship keeps its height.");
+            if (isOn)
+            {
+                Assert.That(small.HeightTargets.Count, Is.EqualTo(1));
+                Assert.That(Mathf.Abs(small.HeightTargets[0]), Is.GreaterThanOrEqualTo(60f),
+                    "The shift clears the other hull's span (60 thick) from the own base span.");
+            }
+            else
+            {
+                Assert.That(small.HeightTargets, Is.Empty, "Off: no height target is ever set.");
+            }
+        }
+
         private static Vector3 Heading(float degrees) =>
             new Vector3(Mathf.Sin(degrees * Mathf.Deg2Rad), 0f, Mathf.Cos(degrees * Mathf.Deg2Rad));
 
@@ -126,6 +166,7 @@ namespace EmpireAtWar.Tests.Movement
 
         private sealed class NoContacts : IMapObstacleContactProvider
         {
+            public float FloorHeight => float.NegativeInfinity;
             public void CopyContacts(List<ObstacleContact> destination) => destination.Clear();
         }
 
@@ -149,8 +190,13 @@ namespace EmpireAtWar.Tests.Movement
             public float HullHalfLength { get; }
             public float HullHalfWidth { get; }
             public int OrderGroup { get; }
-            public long EntityId => 0L;
+            public long EntityId { get; set; }
             public ShipGroupFormation OrderFormation => default;
+            public float ClimbRate => 31.75f;
+            // Set: the ship flies this route at 26 from its start (it plans); unset: it stands.
+            public ShipRoute FlyingRoute { get; set; }
+            // Every height offset target the coordinator set, in order.
+            public List<float> HeightTargets { get; } = new List<float>();
 
             public Capital(Vector3 position, Vector3 forward, float halfLength, float halfWidth, float radius,
                 int group, bool ignoresMapObstacles, bool hasQueuedPlan = false)
@@ -167,11 +213,15 @@ namespace EmpireAtWar.Tests.Movement
 
             public bool TryGetAvoidanceState(out ShipAvoidanceState state)
             {
-                state = new ShipAvoidanceState(0, false, Forward, 0f, 26f, 2f, null, 0f, _hasQueuedPlan);
+                bool isFlying = FlyingRoute != null;
+                state = new ShipAvoidanceState(0, isFlying, Forward, isFlying ? 26f : 0f, 26f, 2f, FlyingRoute, 0f,
+                    _hasQueuedPlan);
                 return true;
             }
 
             public void SetSpeedPlan(int revision, ShipSpeedProfile profile) { }
+
+            public void SetHeightOffsetTarget(float target) => HeightTargets.Add(target);
 
             public void Reroute(int revision) { }
         }

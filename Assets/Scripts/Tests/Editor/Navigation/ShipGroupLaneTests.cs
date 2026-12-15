@@ -192,6 +192,8 @@ namespace EmpireAtWar.Tests.Movement
 
             public FixedContacts(ObstacleContact contact) => _contact = contact;
 
+            public float FloorHeight => float.NegativeInfinity;
+
             public void CopyContacts(List<ObstacleContact> destination)
             {
                 destination.Clear();
@@ -216,6 +218,7 @@ namespace EmpireAtWar.Tests.Movement
             public int OrderGroup => 7;
             public long EntityId => 0L;
             public ShipGroupFormation OrderFormation { get; }
+            public float ClimbRate => 31.75f;
 
             public LaneAgent(Vector3 position, ShipGroupFormation formation)
             {
@@ -230,6 +233,8 @@ namespace EmpireAtWar.Tests.Movement
             }
 
             public void SetSpeedPlan(int revision, ShipSpeedProfile profile) { }
+
+            public void SetHeightOffsetTarget(float target) { }
 
             public void Reroute(int revision) { }
         }

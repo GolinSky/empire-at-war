@@ -416,7 +416,7 @@ namespace EmpireAtWar.Tests.Movement
         public void MapContacts_RemoveDestroyedStationFootprint()
         {
             var stations = new FakeStationRegistry { IsAlive = true };
-            var provider = new MapObstacleContactProvider(null, stations);
+            var provider = new MapObstacleContactProvider(null, stations, null);
             provider.UpdateState(new BattleMap(null, null, null,
                 System.Array.Empty<MapObstacle>(),
                 new[] { new StationObstacle(new PlayerId(0), Vector3.zero) }));
@@ -1594,6 +1594,7 @@ namespace EmpireAtWar.Tests.Movement
             private readonly IReadOnlyList<ObstacleContact> _contacts;
 
             public int CopyCount { get; private set; }
+            public float FloorHeight => float.NegativeInfinity;
 
             public FakeMapObstacleContactProvider(
                 IReadOnlyList<ObstacleContact> contacts)
