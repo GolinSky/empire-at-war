@@ -347,14 +347,14 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         [Test]
-        public void CalculateCompactDestinations_AssignsClosestShipToCenter()
+        public void CalculateCompactDestinations_LargestUnitTakesThePointAndTheNextTouchesIt()
         {
             List<FormationPoint> positions = new List<FormationPoint>
             {
                 new FormationPoint(-100f, 0f),
                 new FormationPoint(8f, 0f)
             };
-            List<float> radii = new List<float> { 5f, 5f };
+            List<float> radii = new List<float> { 12f, 5f };
             List<FormationPoint> destinations = new List<FormationPoint>();
             FormationPoint target = new FormationPoint(10f, 0f);
 
@@ -365,11 +365,154 @@ namespace EmpireAtWar.Tests.Movement
                 destinations);
 
             Assert.That(destinations, Has.Count.EqualTo(2));
-            Assert.That(destinations[1].X, Is.EqualTo(target.X));
-            Assert.That(destinations[1].Z, Is.EqualTo(target.Z));
+            Assert.That(destinations[0].X, Is.EqualTo(target.X), "The larger hull takes the point, though farther.");
+            Assert.That(destinations[0].Z, Is.EqualTo(target.Z));
             Assert.That(
-                Distance(destinations[0], target),
-                Is.EqualTo(10f).Within(0.001f));
+                Distance(destinations[1], target),
+                Is.EqualTo(radii[0] + radii[1]).Within(0.2f),
+                "The smaller hull stands next to it, spaced by both hulls.");
+        }
+
+        // Mixed and equal sizes, with and without a reserved hull on the point: no two slots overlap.
+        [TestCase(1, false, 0f)]
+        [TestCase(2, false, 0f)]
+        [TestCase(3, true, 0f)]
+        [TestCase(4, false, 250f)]
+        [TestCase(5, true, 250f)]
+        public void CalculateCompactDestinations_NoTwoSlotsOverlap(int seed, bool equalRadii, float occupiedRadius)
+        {
+            var random = new System.Random(seed);
+            var positions = new List<FormationPoint>();
+            var radii = new List<float>();
+            for (int i = 0; i < 30; i++)
+            {
+                positions.Add(new FormationPoint((float)random.NextDouble() * 2000f - 1000f,
+                    (float)random.NextDouble() * 2000f - 1000f));
+                radii.Add(equalRadii ? 40f : 6f + (float)random.NextDouble() * 300f);
+            }
+            var target = new FormationPoint(3000f, -1500f);
+            var destinations = new List<FormationPoint>();
+
+            FormationLayout.CalculateCompactDestinations(positions, radii, target, destinations, occupiedRadius);
+
+            Assert.That(destinations, Has.Count.EqualTo(positions.Count));
+            for (int first = 0; first < destinations.Count; first++)
+            {
+                if (occupiedRadius > 0f)
+                {
+                    Assert.That(Distance(destinations[first], target),
+                        Is.GreaterThanOrEqualTo(occupiedRadius + radii[first] - 0.01f), "No slot on the reserved hull.");
+                }
+
+                for (int second = first + 1; second < destinations.Count; second++)
+                {
+                    Assert.That(Distance(destinations[first], destinations[second]),
+                        Is.GreaterThanOrEqualTo(radii[first] + radii[second] - 0.01f),
+                        $"Slots {first} and {second} overlap.");
+                }
+            }
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        public void CalculateCompactDestinations_OneOfTheLargestStandsOnThePoint(int seed)
+        {
+            var random = new System.Random(seed);
+            var positions = new List<FormationPoint>();
+            var radii = new List<float>();
+            for (int i = 0; i < 12; i++)
+            {
+                positions.Add(new FormationPoint((float)random.NextDouble() * 400f, (float)random.NextDouble() * 400f));
+                // Two hulls share the largest size.
+                radii.Add(i < 2 ? 150f : 10f + (float)random.NextDouble() * 100f);
+            }
+            var target = new FormationPoint(-800f, 900f);
+            var destinations = new List<FormationPoint>();
+
+            FormationLayout.CalculateCompactDestinations(positions, radii, target, destinations);
+
+            int onPoint = 0;
+            for (int i = 0; i < destinations.Count; i++)
+            {
+                if (destinations[i].X != target.X || destinations[i].Z != target.Z) continue;
+                onPoint++;
+                Assert.That(radii[i], Is.EqualTo(150f), "The unit on the point is one of the largest.");
+            }
+
+            Assert.That(onPoint, Is.EqualTo(1));
+        }
+
+        // Battle log 2026-12-15: every slot was spaced by twice the largest hull, so one radius-483 Mandator put the
+        // group's outer ring 2,898 from the point. Each unit now keeps room for its own hull only.
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(3)]
+        public void CalculateCompactDestinations_OneHugeHullDoesNotSpaceTheWholeGroup(int seed)
+        {
+            const float HUGE_RADIUS = 483f;
+            var random = new System.Random(seed);
+            var positions = new List<FormationPoint>();
+            var radii = new List<float>();
+            for (int i = 0; i < 15; i++)
+            {
+                positions.Add(new FormationPoint((float)random.NextDouble() * 1000f, (float)random.NextDouble() * 1000f));
+                radii.Add(i == 7 ? HUGE_RADIUS : 6f + (float)random.NextDouble() * 94f);
+            }
+            var target = new FormationPoint(5000f, 2000f);
+            var destinations = new List<FormationPoint>();
+
+            FormationLayout.CalculateCompactDestinations(positions, radii, target, destinations);
+
+            for (int i = 0; i < destinations.Count; i++)
+            {
+                Assert.That(Distance(destinations[i], target), Is.LessThanOrEqualTo(2f * HUGE_RADIUS),
+                    $"Unit {i} (radius {radii[i]}) is laid out by the huge hull's size.");
+            }
+        }
+
+        [Test]
+        public void CalculateCompactDestinations_SmallUnitsPackTightlyAroundThePoint()
+        {
+            const float RADIUS = 6f;
+            var positions = new List<FormationPoint>();
+            var radii = new List<float>();
+            for (int i = 0; i < 20; i++)
+            {
+                positions.Add(new FormationPoint(i * 15f, (i % 4) * 15f));
+                radii.Add(RADIUS);
+            }
+            var target = new FormationPoint(-2000f, 0f);
+            var destinations = new List<FormationPoint>();
+
+            FormationLayout.CalculateCompactDestinations(positions, radii, target, destinations);
+
+            // A hexagonal packing holds 19 within two hull widths of the point; the 20th starts the third ring.
+            for (int i = 0; i < destinations.Count; i++)
+            {
+                Assert.That(Distance(destinations[i], target), Is.LessThanOrEqualTo(3f * (2f * RADIUS + 0.1f)));
+            }
+        }
+
+        [Test]
+        public void CalculateCompactDestinations_SameInputGivesTheSameSlots()
+        {
+            var random = new System.Random(7);
+            var positions = new List<FormationPoint>();
+            var radii = new List<float>();
+            for (int i = 0; i < 40; i++)
+            {
+                positions.Add(new FormationPoint((float)random.NextDouble() * 1000f, (float)random.NextDouble() * 1000f));
+                radii.Add(i % 5 == 0 ? 40f : 6f + (float)random.NextDouble() * 200f);
+            }
+            var target = new FormationPoint(-1500f, 300f);
+            var first = new List<FormationPoint>();
+            var second = new List<FormationPoint>();
+
+            FormationLayout.CalculateCompactDestinations(positions, radii, target, first);
+            FormationLayout.CalculateCompactDestinations(positions, radii, target, second);
+
+            Assert.That(second, Is.EqualTo(first));
         }
 
         [Test]
@@ -408,6 +551,7 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         // Slots by least total squared distance: any pair that swapped its order could trade slots for a lower total.
+        // Units of one size band share interchangeable slots, the point included, so the rule holds for every pair.
         [TestCase(1)]
         [TestCase(2)]
         [TestCase(3)]
@@ -422,7 +566,8 @@ namespace EmpireAtWar.Tests.Movement
             {
                 positions.Add(new FormationPoint((float)random.NextDouble() * 400f - 200f,
                     (float)random.NextDouble() * 400f - 200f));
-                radii.Add(5f + (float)random.NextDouble() * 10f);
+                // 10 to 15: one size band.
+                radii.Add(10f + (float)random.NextDouble() * 5f);
             }
             var destinations = new List<FormationPoint>();
 
@@ -433,13 +578,10 @@ namespace EmpireAtWar.Tests.Movement
             for (int first = 0; first < positions.Count; first++)
             for (int second = first + 1; second < positions.Count; second++)
             {
-                if (IsOnPoint(destinations[first]) || IsOnPoint(destinations[second])) continue;
                 float order = (positions[first].X - positions[second].X) * (destinations[first].X - destinations[second].X) +
                     (positions[first].Z - positions[second].Z) * (destinations[first].Z - destinations[second].Z);
                 Assert.That(order, Is.GreaterThanOrEqualTo(-1f), $"Ships {first} and {second} swap their order.");
             }
-
-            static bool IsOnPoint(FormationPoint point) => point.X == 600f && point.Z == 300f;
         }
 
         // Battle 2026-12-15 10:41: a Star Destroyer behind a Gladiator got the slot ahead of the Gladiator's and flew
@@ -449,7 +591,8 @@ namespace EmpireAtWar.Tests.Movement
         {
             const int FRONT = 1;
             const int REAR = 2;
-            // The lead ship is closest to the target and takes the point; the other two follow in one column.
+            // One size: the assignment hands out all three slots, the point included; the lead ship flies ahead of the
+            // other two, which follow in one column.
             var positions = new[]
             {
                 new FormationPoint(500f, 0f), new FormationPoint(0f, 0f), new FormationPoint(-200f, 30f)

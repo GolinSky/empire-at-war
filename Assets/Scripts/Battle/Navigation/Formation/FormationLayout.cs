@@ -19,6 +19,12 @@ namespace EmpireAtWar.Battle.Navigation
     public static class FormationLayout
     {
         private const int HEXAGONAL_RING_SIDE_COUNT = 6;
+        // A unit shares its size band (and the band's slot size) while 1.5 times its radius reaches the band's largest.
+        private const float SIZE_BAND_RATIO = 1.5f;
+        // Gap between neighbouring compact slots.
+        private const double SLOT_EPSILON = 0.1d;
+        // Equally close spots (squared distance) go to the first found: around a disc that is the one along the heading.
+        private const double SLOT_TIE_TOLERANCE = 1e-6d;
         // A row wider than this many ships continues in a second line behind it.
         private const int MAX_SHIPS_PER_LINE = 6;
         // Attack-move slots keep a hull gap: slots spaced hull to hull left holding ships touching (battle
@@ -122,6 +128,11 @@ namespace EmpireAtWar.Battle.Navigation
             }
         }
 
+        /// <summary>
+        /// Packs the group around <paramref name="targetCenter"/>, largest hulls first, each unit at the free spot
+        /// closest to the point with room for its own hull: one huge hull no longer spaces the whole group by its size.
+        /// The largest hull takes the point unless <paramref name="occupiedRadius"/> keeps a disc around it free.
+        /// </summary>
         public static void CalculateCompactDestinations(
             IReadOnlyList<FormationPoint> positions,
             IReadOnlyList<float> radii,
@@ -166,7 +177,6 @@ namespace EmpireAtWar.Battle.Navigation
                 return;
             }
 
-            float maximumRadius = 0f;
             for (int i = 0; i < radii.Count; i++)
             {
                 if (radii[i] <= 0f)
@@ -176,54 +186,52 @@ namespace EmpireAtWar.Battle.Navigation
                         "Formation radii must be greater than zero.");
                 }
 
-                maximumRadius = Math.Max(maximumRadius, radii[i]);
                 destinations.Add(targetCenter);
             }
 
-            int assignedCount = occupiedRadius <= 0f ? 1 : 0;
+            int count = positions.Count;
             FormationPoint center = CalculateCenter(positions);
             double heading = Math.Atan2(targetCenter.Z - center.Z, targetCenter.X - center.X);
-            BuildCompactSlots(slots, targetCenter,
-                Math.Max(maximumRadius * 2f, occupiedRadius + maximumRadius + 0.1f),
-                positions.Count - assignedCount, heading);
-            int slotOffset = positions.Count;
-            bool[] assigned = ArrayPool<bool>.Shared.Rent(slotOffset + slots.Count);
+            int[] order = ArrayPool<int>.Shared.Rent(count);
+            float[] slotRadii = ArrayPool<float>.Shared.Rent(count);
+            int[] chosen = ArrayPool<int>.Shared.Rent(count);
+            Disc[] discs = ArrayPool<Disc>.Shared.Rent(count + 1);
             try
             {
-                Array.Clear(assigned, 0, slotOffset + slots.Count);
-                if (assignedCount != 0)
+                SortBySizeDescending(radii, order, count);
+                // Size bands: every slot of a band is sized by the band's largest hull, so its slots are interchangeable.
+                float bandRadius = 0f;
+                for (int k = 0; k < count; k++)
                 {
-                    // The ship closest to the target takes the point (the target itself).
-                    assigned[FindClosestPosition(positions, targetCenter, assigned, 0)] = true;
+                    float radius = radii[order[k]];
+                    if (k == 0 || radius * SIZE_BAND_RATIO < bandRadius)
+                    {
+                        bandRadius = radius;
+                    }
+
+                    slotRadii[k] = bandRadius;
                 }
 
-                // The rest by minimum total squared distance (Hungarian; CAPT, Turpin et al. 2014): ships keep their
-                // order, so none gets a slot ahead of the mate flying ahead of it. Plain distance cannot tell who goes
-                // in front when a group flies one way (every assignment adds up to the same length within a unit):
-                // the rear ship got the front slot and flew through its mate (battle 2026-12-15 10:41).
-                int remaining = positions.Count - assignedCount;
-                int[] ships = ArrayPool<int>.Shared.Rent(remaining);
-                int[] chosen = ArrayPool<int>.Shared.Rent(remaining);
-                try
+                PackSlots(slots, slotRadii, count, targetCenter, occupiedRadius, heading, discs);
+                // A new band always has a smaller radius than the one before, so equal slot radii mark one band.
+                for (int start = 0; start < count;)
                 {
-                    int count = 0;
-                    for (int i = 0; i < positions.Count; i++)
+                    int end = start + 1;
+                    while (end < count && slotRadii[end] == slotRadii[start])
                     {
-                        if (!assigned[i]) ships[count++] = i;
+                        end++;
                     }
-                    MinimumCostAssignment.Solve(count, slots.Count,
-                        (row, column) => SquaredLength(positions[ships[row]], slots[column]), chosen);
-                    for (int row = 0; row < count; row++) destinations[ships[row]] = slots[chosen[row]];
-                }
-                finally
-                {
-                    ArrayPool<int>.Shared.Return(ships);
-                    ArrayPool<int>.Shared.Return(chosen);
+
+                    AssignBand(positions, slots, order, start, end - start, destinations, chosen);
+                    start = end;
                 }
             }
             finally
             {
-                ArrayPool<bool>.Shared.Return(assigned);
+                ArrayPool<int>.Shared.Return(order);
+                ArrayPool<float>.Shared.Return(slotRadii);
+                ArrayPool<int>.Shared.Return(chosen);
+                ArrayPool<Disc>.Shared.Return(discs);
             }
         }
 
@@ -453,60 +461,175 @@ namespace EmpireAtWar.Battle.Navigation
                 targetCenter.Z + zOffset);
         }
 
-        private static void BuildCompactSlots(
-            List<FormationPoint> slots,
-            FormationPoint center,
-            float spacing,
-            int requiredCount,
-            double heading)
+        // Largest radius first; equal radii keep their index order.
+        private static void SortBySizeDescending(IReadOnlyList<float> radii, int[] order, int count)
         {
-            slots.Clear();
-            for (int ring = 1; slots.Count < requiredCount; ring++)
+            for (int unit = 0; unit < count; unit++)
             {
-                int slotCount = HEXAGONAL_RING_SIDE_COUNT * ring;
-                float radius = spacing * ring;
-                for (int slot = 0; slot < slotCount; slot++)
+                int k = unit;
+                while (k > 0 && radii[order[k - 1]] < radii[unit])
                 {
-                    double angle = heading + slot * Math.PI * 2d / slotCount;
-                    slots.Add(new FormationPoint(
-                        center.X + (float)Math.Cos(angle) * radius,
-                        center.Z + (float)Math.Sin(angle) * radius));
+                    order[k] = order[k - 1];
+                    k--;
                 }
+
+                order[k] = unit;
             }
         }
 
-        private static int FindClosestPosition(
-            IReadOnlyList<FormationPoint> positions,
-            FormationPoint target,
-            bool[] excludedPositions,
-            int offset)
+        // Greedy disc packing, one slot per entry of slotRadii in that order: each slot takes the free spot closest to
+        // the point among the spots touching one placed disc (six around it, heading first) or two at once.
+        private static void PackSlots(
+            List<FormationPoint> slots,
+            float[] slotRadii,
+            int count,
+            FormationPoint targetCenter,
+            float occupiedRadius,
+            double heading,
+            Disc[] discs)
         {
-            int closestIndex = -1;
-            float closestDistance = float.PositiveInfinity;
-            for (int i = 0; i < positions.Count; i++)
+            slots.Clear();
+            int placed = 0;
+            if (occupiedRadius > 0f)
             {
-                if (excludedPositions[offset + i])
+                discs[placed++] = new Disc(targetCenter.X, targetCenter.Z, occupiedRadius);
+            }
+
+            for (int k = 0; k < count; k++)
+            {
+                double radius = slotRadii[k];
+                double bestX = targetCenter.X;
+                double bestZ = targetCenter.Z;
+                if (placed > 0)
                 {
-                    continue;
+                    double bestScore = double.PositiveInfinity;
+                    for (int a = 0; a < placed; a++)
+                    {
+                        double reach = discs[a].Radius + radius + SLOT_EPSILON;
+                        for (int side = 0; side < HEXAGONAL_RING_SIDE_COUNT; side++)
+                        {
+                            double angle = heading + side * Math.PI * 2d / HEXAGONAL_RING_SIDE_COUNT;
+                            ConsiderSlot(discs[a].X + Math.Cos(angle) * reach, discs[a].Z + Math.Sin(angle) * reach,
+                                radius, discs, placed, targetCenter, ref bestScore, ref bestX, ref bestZ);
+                        }
+                    }
+
+                    for (int a = 0; a < placed; a++)
+                    {
+                        double reachA = discs[a].Radius + radius + SLOT_EPSILON;
+                        for (int b = a + 1; b < placed; b++)
+                        {
+                            double reachB = discs[b].Radius + radius + SLOT_EPSILON;
+                            double dx = discs[b].X - discs[a].X;
+                            double dz = discs[b].Z - discs[a].Z;
+                            double distance = Math.Sqrt(dx * dx + dz * dz);
+                            // Too far apart to touch both, or one circle inside the other.
+                            if (distance < 1e-6d || distance > reachA + reachB ||
+                                distance < Math.Abs(reachA - reachB))
+                            {
+                                continue;
+                            }
+
+                            double along = (reachA * reachA - reachB * reachB + distance * distance) / (2d * distance);
+                            double squaredHeight = reachA * reachA - along * along;
+                            if (squaredHeight < 0d)
+                            {
+                                continue;
+                            }
+
+                            double height = Math.Sqrt(squaredHeight);
+                            double unitX = dx / distance;
+                            double unitZ = dz / distance;
+                            double baseX = discs[a].X + unitX * along;
+                            double baseZ = discs[a].Z + unitZ * along;
+                            ConsiderSlot(baseX - unitZ * height, baseZ + unitX * height,
+                                radius, discs, placed, targetCenter, ref bestScore, ref bestX, ref bestZ);
+                            ConsiderSlot(baseX + unitZ * height, baseZ - unitX * height,
+                                radius, discs, placed, targetCenter, ref bestScore, ref bestX, ref bestZ);
+                        }
+                    }
                 }
 
-                float x = positions[i].X - target.X;
-                float z = positions[i].Z - target.Z;
-                float distance = x * x + z * z;
-                if (distance < closestDistance)
+                discs[placed++] = new Disc(bestX, bestZ, radius);
+                slots.Add(new FormationPoint((float)bestX, (float)bestZ));
+            }
+        }
+
+        // Distance first: most spots are farther than the best so far, and the overlap test walks every placed disc.
+        private static void ConsiderSlot(
+            double x,
+            double z,
+            double radius,
+            Disc[] discs,
+            int placed,
+            FormationPoint targetCenter,
+            ref double bestScore,
+            ref double bestX,
+            ref double bestZ)
+        {
+            double toPointX = x - targetCenter.X;
+            double toPointZ = z - targetCenter.Z;
+            double score = toPointX * toPointX + toPointZ * toPointZ;
+            if (score >= bestScore - SLOT_TIE_TOLERANCE)
+            {
+                return;
+            }
+
+            for (int i = 0; i < placed; i++)
+            {
+                double dx = x - discs[i].X;
+                double dz = z - discs[i].Z;
+                double clearance = discs[i].Radius + radius;
+                if (dx * dx + dz * dz < clearance * clearance)
                 {
-                    closestDistance = distance;
-                    closestIndex = i;
+                    return;
                 }
             }
 
-            if (closestIndex < 0)
+            bestScore = score;
+            bestX = x;
+            bestZ = z;
+        }
+
+        // Inside one size band, by minimum total squared distance (Hungarian; CAPT, Turpin et al. 2014): ships keep
+        // their order, so none gets a slot ahead of the mate flying ahead of it. Plain distance cannot tell who goes in
+        // front when a group flies one way (every assignment adds up to the same length within a unit): the rear ship
+        // got the front slot and flew through its mate (battle 2026-12-15 10:41).
+        private static void AssignBand(
+            IReadOnlyList<FormationPoint> positions,
+            List<FormationPoint> slots,
+            int[] order,
+            int start,
+            int count,
+            IList<FormationPoint> destinations,
+            int[] chosen)
+        {
+            if (count == 1)
             {
-                throw new InvalidOperationException(
-                    "No available formation position was found.");
+                destinations[order[start]] = slots[start];
+                return;
             }
 
-            return closestIndex;
+            MinimumCostAssignment.Solve(count, count,
+                (row, column) => SquaredLength(positions[order[start + row]], slots[start + column]), chosen);
+            for (int row = 0; row < count; row++)
+            {
+                destinations[order[start + row]] = slots[start + chosen[row]];
+            }
+        }
+
+        private readonly struct Disc
+        {
+            public double X { get; }
+            public double Z { get; }
+            public double Radius { get; }
+
+            public Disc(double x, double z, double radius)
+            {
+                X = x;
+                Z = z;
+                Radius = radius;
+            }
         }
     }
 }
