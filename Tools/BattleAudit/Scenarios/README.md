@@ -1,0 +1,83 @@
+# Battle Scenarios
+
+Repeatable scripted battles for ship avoidance telemetry. Each ship starts every scenario from a fixed line-up, so two runs start from the same geometry.
+
+## Rules
+
+- Agents need the user's go for every Play Mode run.
+- Tooling only: the files live outside `Assets/`, Unity never compiles them into the game.
+- Never edit a file here while `run_battle.sh` runs.
+- The runner freezes the enemy AI at runtime: `EnemyAiScheduler.UpdateState(BattleState.Paused)` after spawn and before every line-up and scenario (`battle.freezeEnemyAi`).
+- Game speed: 4x through `BattleOrchestrator.ToggleSpeedUp()` (HUD toggle); never `Time.timeScale`.
+
+## Files
+
+- `run_battle.sh` — driver: preconditions → Play Mode → battle → line-ups and scenarios → `Finish` → leaves Play Mode.
+- `ScenarioRunner.cs` — entries for `unity command script run`: `Ready`, `Clock`, `StartBattle`, `Prepare`, `AssignGroups`, `Lineup`, `Scenario`, `Finish`.
+- `scenarios.json` — scripted battle: setup, groups, line-ups, steps S1..S9 + P1, P2.
+- `spectator.json` — 4 AiUltraHard spectator battle, Medium, seed `-1914649481`, ≥ 1300 game s.
+- `lineup.py` — prints line-up slots for a new line-up.
+- `contact_seconds.py` — contact pair-seconds per step and battle totals from a manifest + telemetry.
+
+## Run One Battle
+
+Preconditions (the driver checks them and exits `2` otherwise):
+- `unity command editor status --json` → `status` `ready`, `compiling` false, `playMode` `stopped`.
+- `unity command scene list_open --json` → `MainMenuScene` open, not dirty.
+- No modal dialog; no test run; no other session driving this Editor.
+
+```bash
+# from the project root
+Tools/BattleAudit/Scenarios/run_battle.sh Tools/BattleAudit/Scenarios/scenarios.json            # → Logs/BattleScenarios/<yyyyMMdd_HHmmss>/
+Tools/BattleAudit/Scenarios/run_battle.sh Tools/BattleAudit/Scenarios/spectator.json <outDir>
+PYTHONDONTWRITEBYTECODE=1 python Tools/BattleAudit/Scenarios/contact_seconds.py <outDirA>,<outDirB>
+```
+
+- Scripted battle: ~7.5 min wall (~1650 game s). Spectator: ~6.5 min wall.
+- Run it in the background and poll `<outDir>/run.log`; each Editor call returns within 2 min.
+- Exit `0` done, `1` a step failed (Play Mode stopped), `2` Editor not ready (nothing started).
+
+## Output
+
+`<outDir>/` (default `Logs/BattleScenarios/<timestamp>/`, git-ignored):
+- `run.log` — one line per call.
+- `manifest.json`:
+  - `telemetryStem` (`<stem>_avoidance*.csv` in `%USERPROFILE%/AppData/LocalLow/GolinSkyCompany/EmpireAtWar/BattleTelemetry/`), `mapFile`, `mapSeed`.
+  - `groups` → entity ids in group order.
+  - per step: `lineup`, `lineupShips` (slot, approach, `actualAtStart`, `distanceAtStart`), `lineupAllInPlace`, `startTime`/`endTime` (`Time.time`, same clock as telemetry `orderTime`), `endReason`, `orders` (time, entity ids, destination after order snap, API), `startPositions`, `finalPositions`.
+
+## Steps
+
+- Step = optional line-up, then orders, then settle.
+- Line-up: each ship gets its own `IPlayerUnitOrders.IssueWaypointMove([ship], [approach, slot])`; ends when every ship is within `lineupSettle.slotTolerance` (5) of its slot and still for 3 s, or at 150 game s.
+- Orders: `IssueMove` / `IssueAttackMove(receivers, point, MovePace.Formation)` (HUD right-click path: order snap, y = first receiver's height); `at` = game seconds after the step start.
+- Settle: every ordered ship moves < 2.5 u/s for 3 s, ≥ 5 s after the last order, max 90 game s.
+- `ships`: `"G1"` = group, `"G2:4"` = member 4 of `G2`.
+
+| Step | Line-up | Orders |
+|---|---|---|
+| S1_single_ship | start | G2:4 → (-2100,-2300) |
+| S2_group_straight_long | — (G1 still on `start`) | G1 → (-1000,-2000) |
+| S3_group_behind_asteroids | S3 | G1 → (-1300,-4150) |
+| P1_prep | start | G1 → (-2000,-3000); G2 → (-900,-3000) |
+| S4_crossing_90deg | — (P1 is its setup) | G1 → (-900,-1900); G2 → (-2000,-1900) |
+| S5_head_on | S5 | G1 → (-2000,-1900); G2 → (-900,-1900) |
+| P2_prep_line_singles | — | G2:0..4 alone → x -1450, z -1500/-1700/-1900/-2100/-2300 |
+| S6_through_standing_line | S6 (G1) | G1 → (-900,-1950) |
+| S7_attack_move | S7 (G1) | G1 attack-move → (-1400,-2800) |
+| S8_churn | S8 (G1) | G1 → 8 moves every 5 s: (-1800,-2700), (-1000,-2800), (-1900,-2400), (-1100,-2500), repeat |
+| S9_tight_destination_on_line | S9 (G1) | G1 → (-1450,-1900) |
+
+## Line-Up Spacing
+
+- Free space between hulls ≥ 1.5 × the longer hull length (`2 × HullHalfLength`), side by side and front to back.
+- Side pitch = `halfWidthA + halfWidthB + 1.5 × max(lengthA, lengthB)`; row pitch = max half-lengths of both rows + `1.5 × longest hull`.
+- G1: two rows (ISDI, ISDII, Tector, Gladiator | VictoryI, Arquitens, Raider, Tartan). G2: ISDI, VictoryII | Arquitens, Tartan, Raider.
+- Slots avoid asteroid fields (Large map seed `1618723564`), the own station and the standing G2 line.
+
+## Add a Scenario
+
+1. Pick destinations and groups; add the step to `steps` in `scenarios.json`.
+2. Needs a fixed start → add a line-up: `python lineup.py <cx> <cz> <facingX> <facingZ> "<front types>|<back types>"`, paste the slots into `lineups` with `"ship": "G1:<i>"`, set the step's `lineup`.
+3. Check slots against obstacles: in Play Mode, `MapObstacle.WorldBounds` of every `MapObstacle`.
+4. New ship type → add its hull to `HULLS` in `lineup.py` and to a group's `types`.

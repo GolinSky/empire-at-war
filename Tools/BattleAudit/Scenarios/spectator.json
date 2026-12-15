@@ -1,0 +1,17 @@
+{
+ "note": "Spectator baseline: 4 AiUltraHard, Empire + Rebellion vs Republic + Separatist, Medium Coruscant, 4x. Seed = the 2026-12-15 morning spectator map (Battle_20261215_102305_map.csv). No groups, no steps.",
+ "battle": {
+  "mapSize": "Medium",
+  "planet": "Coruscant",
+  "seed": -1914649481,
+  "freezeEnemyAi": false,
+  "minGameSeconds": 1300,
+  "players": [
+   {"occupant": "Spectator"},
+   {"occupant": "AiUltraHard", "faction": "Empire", "team": 0},
+   {"occupant": "AiUltraHard", "faction": "Rebellion", "team": 0},
+   {"occupant": "AiUltraHard", "faction": "Republic", "team": 1},
+   {"occupant": "AiUltraHard", "faction": "Separatist", "team": 1}
+  ]
+ }
+}
