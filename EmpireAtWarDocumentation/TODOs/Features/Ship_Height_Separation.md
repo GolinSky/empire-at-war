@@ -127,6 +127,11 @@ created: 2026-12-15
      - Orders: new `IOrderHeightFacade` (`ShipOrderFacade.OrderHeight` = base height); `PlayerOrderInputHandler.ReferencePosition` uses it. `IMoveFacade.WorldPosition` stays live: `ShipUiController.FocusEntityIfOffScreen` and `CinematicCamera` need the live Y.
      - Telemetry: contact rows end with `offsetA,offsetB`.
      - Tests added: `ShipMoveModelTests` (offset start, climb to target and back), `ShipNavigationServiceTests` (straight, path-graph and map-ignoring routes stay at base height with the hull 40 above), `ShipGroupLaneTests` (lane at base height), `ShipHeightTierTests` (climb rate > 0). Fakes of `IShipMoveData` updated (3).
+   - **Battle check 2026-12-15** (`Loading_20261215_142304`, `Logs/BattleScenarios/hs1_check`, same scenarios and map seed as the baseline):
+     - S1..S9 total 33.2 pair-seconds (baseline 33.8 / 49.7). Whole battle 261.1 pair-seconds over 21,579 ship-seconds = 12.1 per 1,000 (baseline 12.7 / 11.4).
+     - Per step: obstacle 29.8 (22.5 / 29.9; same worst pair as run B, Tector–Gladiator 16.4 s), prep 19.0 (19.1 / 19.1), crossing 3.4 (11.1 / 19.4; start not fixed, see HS0 open item), head-on 0 (0.2 / 0.4), the rest 0.
+     - All 1,219 contact rows: offset 0.0 on both ships; heights only tier values (−154, 80). `flatContacts ≥ contacts` on every tick. Console: 0 errors.
+     - Line-ups: all in place. One ship 3.7 units off its slot (Raider 101, first line-up, random spawn start; baseline 0.0 everywhere). Within the 5-unit tolerance; cause not traced.
    - Moved to HS2: the registry's live span (matters only once offsets exist).
    - **For HS3:** online clients also run `ShipMoveComponent.Tick`; their models keep offset 0 while the host's keyframes carry the real Y → the writer must be host-only before any offset is set, or it snaps clients to base height every frame. The component has no host/client flag today.
 3. **HS2 Height-aware checks**
@@ -207,7 +212,8 @@ created: 2026-12-15
 - [x] HS0 telemetry columns, tool fixes, scenario runner with fixed line-ups, baseline (2026-12-15; height log moved to HS3, offset columns to HS1)
 - [ ] Before HS5: own line-up for the crossing scenario
 - [x] HS1 live height with offset 0 (2026-12-15: built, compiled, Unity tests not run; registry span moved to HS2)
-- [ ] After HS1: one scripted baseline run to confirm nothing changed (Play Mode: user's go); `Navigation`, `Ships`, `BattleInput`, `GameFlow` on request
+- [x] After HS1: one scripted run, contact numbers inside the baseline range, offsets all 0 (2026-12-15)
+- [ ] HS1 Unity tests: `Navigation`, `Ships`, `BattleInput`, `GameFlow` on request
 - [ ] HS3 precondition: height writer host-only (clients take Y from keyframes)
 - [ ] HS2 height-aware checks (swept spans, obstacle band, map limits)
 - [ ] HS3 assignment behind the cheat toggle
