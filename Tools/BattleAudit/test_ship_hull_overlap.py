@@ -35,6 +35,13 @@ def contact(time, shipA="1", shipB="2", **values):
     return result
 
 
+def height(time, ship_id, outcome, side="none", shift=0.0, lead=0.0, seconds=0.0):
+    """One _avoidance_height.csv row; partner -1 (the block reads no partner)."""
+    return {"time": str(time), "orderTime": str(time), "shipId": str(ship_id), "entityId": str(100 + ship_id),
+            "partnerId": "-1", "partnerEntityId": "-1", "side": side, "shift": str(shift), "lead": str(lead),
+            "outcome": outcome, "seconds": str(seconds)}
+
+
 def contacts(times):
     return ship_hull_overlap.analyse([], HULLS, contact_rows=[contact(time) for time in times])["contacts"]
 
@@ -185,6 +192,55 @@ class ShipHullOverlapTests(unittest.TestCase):
         self.assertEqual({name: value["pairSeconds"] for name, value in block["heights"].items()},
                          {"sameHeight": 0.2, "otherHeight": 0.2})
         self.assertIsNone(ship_hull_overlap.analyse([], HULLS, contact_rows=[contact(0.0)])["contacts"]["heights"])
+
+    def test_missing_height_log_is_unavailable_and_changes_nothing_else(self):
+        log = ship(1, 0.0) + ship(2, 0.0, z=90.0, destination=(0.0, 2000.0))
+        without = ship_hull_overlap.analyse(log, HULLS, contact_rows=[contact(0.0)])
+        self.assertEqual(without["height"], {"available": False})
+        with_log = ship_hull_overlap.analyse(log, HULLS, contact_rows=[contact(0.0)],
+                                             height_rows=[height(1.0, 1, "shifted", "up", 20.0, 2.0)])
+        self.assertTrue(with_log["height"]["available"])
+        without.pop("height")
+        with_log.pop("height")
+        self.assertEqual(with_log, without)
+
+    def test_height_log_counts_every_outcome(self):
+        rows = [height(1.0, 1, "shifted", "up", 20.0, 2.0), height(2.0, 2, "late", "down", -30.0),
+                height(3.0, 3, "noSide"), height(4.0, 4, "shifted", "up", 10.0, 4.0),
+                height(5.0, 2, "extended", "down", -40.0, seconds=3.0),
+                height(7.0, 2, "held", "down", -40.0, seconds=5.0),
+                height(11.0, 1, "released", seconds=10.0), height(42.0, 2, "released", seconds=40.0)]
+        ticks = [{"time": str(0.2 * i), "planning": "3", "notPlanning": "2"} for i in range(10)]
+        block = ship_hull_overlap.analyse([], HULLS, contact_rows=[contact(0.0)], tick_rows=ticks,
+                                          height_rows=rows)["height"]
+        self.assertEqual({key: block[key] for key in ("assignments", "late", "extended", "noSide", "held", "released")},
+                         {"assignments": 3, "late": 1, "extended": 1, "noSide": 1, "held": 1, "released": 2})
+        self.assertEqual((block["lateShare"], block["unresolvedShare"]), (33.3, 25.0))
+        self.assertEqual(block["side"], {"up": 2, "down": 1})
+        self.assertEqual(block["shift"], {"median": 20.0, "p90": 30.0, "max": 30.0})
+        self.assertEqual(block["lead"], {"median": 3.0, "p90": 4.0})
+        self.assertEqual(block["offBase"], {"totalSeconds": 50.0, "median": 25.0, "p90": 40.0, "max": 40.0,
+                                            "over30": 1, "openAtEnd": 1})
+        self.assertEqual(block["perShipMinute"], 18.0, "3 assignments in the contact block's 10 ship-seconds")
+
+    def test_ship_shifted_again_after_its_release_is_open_at_end(self):
+        rows = [height(1.0, 1, "shifted", "up", 20.0, 2.0), height(5.0, 1, "released", seconds=4.0),
+                height(6.0, 1, "late", "down", -20.0), height(7.0, 2, "shifted", "up", 20.0, 1.0),
+                height(9.0, 2, "held", seconds=2.0), height(12.0, 2, "released", seconds=5.0)]
+        block = ship_hull_overlap.analyse([], HULLS, height_rows=rows)["height"]
+        self.assertEqual(block["offBase"]["openAtEnd"], 1)
+
+    def test_release_counts_over_30_seconds_only_above_30(self):
+        rows = [height(1.0, ship_id, "released", seconds=seconds)
+                for ship_id, seconds in ((1, 30.0), (2, 30.5), (3, 90.0))]
+        block = ship_hull_overlap.analyse([], HULLS, height_rows=rows)["height"]
+        self.assertEqual(block["offBase"]["over30"], 2)
+        self.assertEqual(block["offBase"]["openAtEnd"], 0)
+
+    def test_unresolved_share_is_zero_without_assignments_or_no_side(self):
+        block = ship_hull_overlap.analyse([], HULLS, height_rows=[height(1.0, 1, "held", seconds=2.0)])["height"]
+        self.assertEqual((block["assignments"], block["noSide"], block["unresolvedShare"]), (0, 0, 0.0))
+        self.assertIsNone(block["perShipMinute"], "no ship-seconds in an empty order log")
 
     def test_ship_registered_before_the_first_tick_gives_no_clock_reading(self):
         ships_file = [{"time": "0.00", "orderTime": "69.0", "shipId": "7", "entityId": "2"},

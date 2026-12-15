@@ -13,6 +13,9 @@ position at that time (idSource "position").
 the key is absent for logs without that file. `<stem>_avoidance.csv` (one row per tick) gives the tick lengths and
 the ship-seconds: a contact row lasts until the next planning tick.
 
+`<stem>_avoidance_height.csv` (one row per height shift transition) adds the `height` block; `available` false for
+logs without rows.
+
 Cause of an episode, first match wins (state at its first second):
   sameDestination   the two destinations are closer than the hulls are wide, or one lies inside the standing hull
   standingMate      the planner named the partner as a standing hull; both got their last order in the same instant
@@ -51,7 +54,9 @@ SAME_HEIGHT = 1.0
 SHORT_EPISODE = 5.0
 SAME_WAY = 45.0
 HEAD_ON = 135.0
+OFF_BASE_LONG = 30.0
 STANDING = "Standing"
+ASSIGNED = ("shifted", "late")
 CAUSES = ("sameDestination", "standingMate", "standingHull", "movingHull", "flyingMates", "other")
 
 
@@ -386,6 +391,52 @@ def _durations(values):
             "max": round(values[-1], 2)}
 
 
+def exact_ship_seconds(tick_rows, lengths, legacy):
+    """(ship-seconds, source): Σ(planning + notPlanning) × tick length from the tick file, else the interpolated
+    ship-seconds of the order log (legacy: analyse's result so far)."""
+    if not tick_rows:
+        return legacy["shipSeconds"], "orderLog"
+    return round(sum((int(row["planning"]) + int(row["notPlanning"])) * lengths[float(row["time"])]
+                     for row in tick_rows), 1), "avoidance"
+
+
+def open_at_end(rows):
+    """Ships whose last assignment (`shifted`/`late`) has no later `released` row, in file order."""
+    shifted = {}
+    for row in rows:
+        if row["outcome"] in ASSIGNED:
+            shifted[row["shipId"]] = True
+        elif row["outcome"] == "released":
+            shifted[row["shipId"]] = False
+    return sum(shifted.values())
+
+
+def height_block(height_rows, tick_rows, legacy):
+    """Height shift transitions from _avoidance_height.csv (logs from 2026-12-15 on); available false without rows."""
+    if not height_rows:
+        return {"available": False}
+    counts = collections.Counter(row["outcome"] for row in height_rows)
+    assigned = [row for row in height_rows if row["outcome"] in ASSIGNED]
+    released = [float(row["seconds"]) for row in height_rows if row["outcome"] == "released"]
+    lead = _durations([float(row["lead"]) for row in height_rows if row["outcome"] == "shifted"])
+    times = [float(row["time"]) for row in tick_rows]
+    ship_total, _ = exact_ship_seconds(tick_rows, tick_lengths(times, tick_seconds(times)), legacy)
+    unresolved = len(assigned) + counts["noSide"]
+    return {
+        "available": True, "assignments": len(assigned), "late": counts["late"],
+        "lateShare": _share(counts["late"], len(assigned)), "extended": counts["extended"],
+        "noSide": counts["noSide"], "unresolvedShare": _share(counts["noSide"], unresolved) if unresolved else 0.0,
+        "held": counts["held"], "released": counts["released"],
+        "side": {side: sum(1 for row in assigned if row["side"] == side) for side in ("up", "down")},
+        "shift": _durations([abs(float(row["shift"])) for row in assigned]),
+        "lead": {"median": lead["median"], "p90": lead["p90"]},
+        "offBase": dict(totalSeconds=round(sum(released), 1), **_durations(released),
+                        over30=sum(1 for seconds in released if seconds > OFF_BASE_LONG),
+                        openAtEnd=open_at_end(height_rows)),
+        "perShipMinute": round(60.0 * len(assigned) / ship_total, 3) if ship_total else None,
+    }
+
+
 def contacts_block(contact_rows, tick_rows, hold_rows, legacy):
     """The exact contact metric beside the interpolated one (legacy: analyse's result so far)."""
     tick = tick_seconds([float(row["time"]) for row in tick_rows] or [float(row["time"]) for row in contact_rows])
@@ -394,14 +445,10 @@ def contacts_block(contact_rows, tick_rows, hold_rows, legacy):
     contacts = read_contacts(contact_rows, lengths, tick)
     runs = contact_episodes(contacts)
     pair_seconds = round(sum(contact["seconds"] for _, _, contact in contacts), 1)
+    ship_total, source = exact_ship_seconds(tick_rows, lengths, legacy)
     flat = None
-    if tick_rows:
-        ship_total, source = round(sum((int(row["planning"]) + int(row["notPlanning"])) * lengths[float(row["time"])]
-                                       for row in tick_rows), 1), "avoidance"
-        if tick_rows[0].get("flatContacts"):
-            flat = round(sum(int(row["flatContacts"]) * lengths[float(row["time"])] for row in tick_rows), 1)
-    else:
-        ship_total, source = legacy["shipSeconds"], "orderLog"
+    if tick_rows and tick_rows[0].get("flatContacts"):
+        flat = round(sum(int(row["flatContacts"]) * lengths[float(row["time"])] for row in tick_rows), 1)
     repeats = [row["repeat"] for row in hold_rows if row.get("repeat")]
     return {
         "tickSeconds": tick, "shipSeconds": ship_total, "shipSecondsSource": source, "pairSeconds": pair_seconds,
@@ -464,7 +511,7 @@ def cause(pair, run, ships, hulls, named, issued):
     return "flyingMates" if mates else "other"
 
 
-def analyse(rows, hulls, hold_rows=(), ship_rows=(), contact_rows=None, tick_rows=()):
+def analyse(rows, hulls, hold_rows=(), ship_rows=(), contact_rows=None, tick_rows=(), height_rows=()):
     """contact_rows None: the log has no contacts file, so no `contacts` key."""
     ships = read_ships(rows, hulls)
     grid = ship_seconds(ships)
@@ -508,6 +555,7 @@ def analyse(rows, hulls, hold_rows=(), ship_rows=(), contact_rows=None, tick_row
     }
     if contact_rows is not None:
         result["contacts"] = contacts_block(contact_rows, tick_rows, hold_rows, result)
+    result["height"] = height_block(height_rows, tick_rows, result)
     return result
 
 
@@ -594,9 +642,10 @@ def main(arguments):
         ship_rows = _read_beside(path, "_avoidance_ships.csv") or []
         contact_rows = _read_beside(path, "_avoidance_contacts.csv")
         tick_rows = _read_beside(path, "_avoidance.csv") or []
+        height_rows = _read_beside(path, "_avoidance_height.csv") or []
         with open(path, encoding="utf-8", errors="ignore") as stream:
             results[pathlib.Path(path).name] = analyse(csv.DictReader(stream), hulls, hold_rows, ship_rows,
-                                                       contact_rows, tick_rows)
+                                                       contact_rows, tick_rows, height_rows)
     if as_json:
         print(json.dumps(results, indent=2))
         return 0
