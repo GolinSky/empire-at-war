@@ -124,6 +124,7 @@ created: 2026-12-11
 - 2026-12-14 night: four views rechecked on the 19:03 log (`Validation 2026-12-14 Night`). Other agents' numbers reproduce. Height: 99 % is room; reach with zero warning is 51–72 % of overlap time. Priority swap + follow speed ≤ 23 %. All views agree on contact telemetry first. Next: user decides.
 - 2026-12-14 night: contact telemetry built (two Opus subagents: game code, audit tool). Exact hull contacts every 0.2 s with entity ids and the order log's clock. No behaviour change. Compiled 0 errors, Unity tests not run, Python tests 14/14. Next: user battle ≥ 20 min, then the audit.
 - 2026-12-15: agent-run matches on the telemetry build (user request): one spectator battle + 9 scripted move scenarios. Exact overlap 36.7 per 1,000; the old 5 s method was within 2.6 %. Half of flying contact is between two ships the planner rated free. Largest scripted cause: a faster ship of one order catches a mate ahead on the same line. Height shift clears 81 % with zero warning at 31.75 units/s. See `Matches 2026-12-15`. Next: user decides.
+- 2026-12-15: same-order catch-up traced and fixed: slots by least total squared distance (CAPT) instead of distance, so a rear ship no longer gets the slot ahead of the mate in front of it. Compiled 0 errors; Unity tests not run. See `Same-Order Catch-Up`. Next: user battle check; then the height trial plan.
 - Old next: T0. P4 approach below stays for reference. Old next: P4 side lanes. Approach: local lane change — route offset around the blocking hull with turn-radius arcs (route geometry pieces), map clearance via `ShipAvoidancePlanner.IsSegmentClear`, keep-right side, then the same speed planner. Not via the nav-mesh: dynamic ship contacts would build a new `ShipNavMesh` per change (`ShipNavigationCache` never evicts).
 
 ## Battle 2026-12-14 12:17: Overlap On Attack-Moves (report + proposed fixes)
@@ -507,6 +508,29 @@ Two Opus subagents: one drove the Editor (Play Mode authorized by the user for t
 - New, cheaper cause to fix first or alongside: a faster ship of one order catching a mate ahead on the same line. No avoidance layer needed: pace or slot order.
 - Speed planner: half of flying contact is between two ships it rated free. PB1/PB2 (priority swap, follow speed) cannot touch those.
 
+## Same-Order Catch-Up: Cause And Fix (2026-12-15, user: "catch-up first")
+
+### Cause (traced in code, confirmed in log `104111`)
+
+1. `FormationLayout.CalculateCompactDestinations` gave slots by least total **distance**. For a group flying one way every assignment adds up to the same length: the swapped one won by 0.6 of 3,230 units (crossing scenario), 0.4–1.3 in the obstacle one. → who gets the front slot was arbitrary. ISDI 95 started 201 behind Gladiator 98 (33 to the side) and got the slot 251 ahead of the Gladiator's.
+2. `PaceCluster.TryGetSpeedCap`: a member more than `LEAD_TOLERANCE` (150) behind the cluster's mean remaining distance is uncapped. The ISDI was 285–409 "behind" → flew its own 20; the cluster pace was 18 (Tector). Speed switches 18 → 20 exactly when its lag crosses 150.
+3. Speed planning cannot help: the Gladiator is the lower-priority ship, capped at pace, in front.
+
+### Fix (built, compiled 0 errors, Unity tests not run)
+
+- Known pattern: CAPT (Turpin, Michael, Kumar 2014): assign by least total **squared** distance → no pair swaps its order.
+- `FormationLayout`: cost `Length` → `SquaredLength` (one line). `MinimumCostAssignment` unchanged.
+- Simulated before the change (straight flights at one pace, hull overlap pair-seconds): 16 logged group orders 380 → 214; 60 synthetic group moves 1,772 → 816 (orders with overlap 52 → 31).
+- Trade-off: paths may now cross (0–3 per 8-ship order in the logged set; distance cost: 0). The simulation counts those crossings and still halves overlap. One logged order got worse (26 → 100 s).
+- Tests (`FormationModelTests`, `Navigation`): `CalculateCompactDestinations_PathsNeverCross` → `…_ShipsKeepTheirOrder` (contract changed on purpose); new `…_RearShipOfAColumnKeepsTheRearSlot` (fails on the distance cost: 6,050.5 vs 6,051.4).
+- Covers: move orders and every caller of the compact layout (`UnitOrderService.Compact`, `EnemySpawnZoneExit`, one-row attack-moves).
+
+### Not covered
+
+- Attack-move rows (`CalculateRowDestinations`) put the largest hulls in front by design → a capital behind a smaller mate still has to pass it.
+- The uncapped catch-up itself (cause 2) is unchanged. Spectator `102259`: group mates flying one way = 22 % of contact; the rear mate is > 5 % faster in a third of that (7.6 % of all contact) → ceiling of a "no catch-up through a mate ahead" rule in `PaceCluster`.
+- Obstacle scenario: the pair's detour lines sat 53 units apart (half-widths sum 76); neither ship was on a lane. Not traced.
+
 ## Trajectory Rework (T)
 
 Replaces `ShipRouteDetours`. Goal: a route leaves along the bow, has no corner tighter than the hull's arc, and goes round a ship only when the hull would really touch it.
@@ -616,7 +640,10 @@ Target: planning inside the navigation budget (`PLAN_BUDGET_MILLISECONDS` = 2 ms
   - Not in this step (PB0 extras): blocker ahead/behind/side per hold row, speed flown after a failure, `turning` cause.
 - [x] One AI battle ≥ 20 min on the telemetry build + scripted move scenarios (agent-run 2026-12-15, user request) → `Matches 2026-12-15`. Spectator 36.7 per 1,000; height shift clears 81 % with zero warning at 31.75 units/s.
 - [ ] User decides: height trial (H1–H4) and/or the same-order catch-up fix (faster ship behind a mate on one line)
-- [ ] Trace why a ship flies above its group's pace (`ShipOrderPace`, `PaceCluster.TryGetSpeedCap`): ISDI 20 vs pace 18 in `104111`
+- [x] Trace why a ship flies above its group's pace: lag correction uncaps a member > 150 behind the mean, and the slot picker had put it behind the mate it must pass → `Same-Order Catch-Up`
+- [x] Slots by least total squared distance (CAPT) so no pair of one order swaps its order — built 2026-12-15, compiled, Unity tests not run
+- [ ] User: battle check of group moves (rear ships keep rear slots; watch for crossing paths inside a group)
+- [ ] Open: no catch-up through a mate ahead (`PaceCluster`, ceiling 7.6 % of spectator contact); attack-move rows force capitals past smaller mates; why the obstacle-scenario pair had no lanes
 - [ ] Telemetry/tool defects: ships-file `time` 0 before the first tick; `contacts_block` real tick spacing; `warnings()` first-tick naming; order-log `start` rows y = 0
 - [ ] G1 free-flying dreadnoughts take a free destination and stop spot
 - [ ] G2 follow slower behind a ship flying the same way; rear ship of an overlapped pair slows
