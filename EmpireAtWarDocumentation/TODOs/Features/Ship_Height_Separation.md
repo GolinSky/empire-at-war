@@ -1,6 +1,6 @@
 ---
 category: Features
-status: todo
+status: in-progress
 created: 2026-12-15
 ---
 # Ship Height Separation (trial)
@@ -104,6 +104,15 @@ created: 2026-12-15
    - New `_avoidance_height.csv`: one row per assignment and release: time, `orderTime`, both entity ids, yielding ship, side, shift, lead at decision, outcome (`shifted | late | noSide | released | held`).
    - `ship_hull_overlap.py`: weight contact rows by the real tick spacing (today rows × median tick, 6.3 % low); `height` block (assignments, late share, unresolved, time off base height, shifts per ship-minute).
    - Baseline: one spectator battle and the nine scripted scenarios on a fixed seed with fixed spawn points (the cheat spawn scatters ships; add fixed positions to the scenario helper).
+   - **Done 2026-12-15** (compiled 0 errors, Unity tests not run, Python tests 18/18):
+     - Contact rows end with `yA,yB`; `_avoidance.csv` ends with `flatContacts`. Offset columns come with HS1 (no offset exists yet); the height log `_avoidance_height.csv` comes with HS3 (nothing would write it before).
+     - `ship_hull_overlap.py`: a contact row lasts until the next planning tick (max 0.5 s); `heights` split, `flatPairSeconds`; a naming on the first contact tick is no warning; a ship registered before the first tick gives no clock reading.
+     - Runner: `Tools/BattleAudit/Scenarios/` (`run_battle.sh`, `ScenarioRunner.cs`, `scenarios.json`, `spectator.json`, `contact_seconds.py`, `lineup.py`, README). Every ship is ordered alone to a fixed slot before a scenario; all line-ups ended exactly in place (0.0 units off) in both runs.
+   - **Baseline (toggle does not exist yet = off), agent-run:**
+     - Scripted, map seed 1618723564: `Loading_20261215_121023` / `121805`. Scenario total 33.8 / 49.7 pair-seconds (obstacle 22.5 / 29.9, crossing 11.1 / 19.4, prep move 19.1 / 19.1, head-on 0.2 / 0.4, the rest 0). Whole battle 267.4 / 245.1 pair-seconds = 12.7 / 11.4 per 1,000. Every contact is between ships of one height.
+     - Spectator, seed −1914649481: `Loading_20261215_122552`: 2,081 pair-seconds, 45.5 per 1,000 (the morning battle on the same seed: 36.7 → battle-to-battle spread about ±10 %). 260 episodes; named before contact 232, median warning 3.9 s; repeats 70 % of hold rows.
+     - Spectator heights: same height 1,935 pair-seconds, different heights 146 (7 %). Flat (any height) 9,580 → fixed heights remove 78 %.
+   - Open: the crossing scenario starts from wherever the prep move stopped (90 s cap; 11 s vs 37 s CLI delay) → max 460 units apart between runs. Give it its own line-up before HS5.
 2. **HS1 Live height, behaviour unchanged (offset stays 0)**
    - `ShipMoveModel`: `HeightOffset`, `CurrentHeight`. `ShipMoveComponent`: ticks the offset toward a target at the climb rate, with or without a route; writes Y = base + offset.
    - Follower and tween player work at base height; routes built at base height (5 sites above); stored destinations flattened to base; order point projected at base height.
@@ -129,9 +138,9 @@ created: 2026-12-15
 
 | Value | Off (baseline) | On, required |
 |---|---|---|
-| Overlap pair-seconds per 1,000 ship-seconds, spectator | 36.7 (one battle) | < 15 |
-| Scripted scenarios, total pair-seconds | 39–136 (three runs, random spawns) | < 20 on fixed spawns |
-| Contacts between ships of different base heights | measure | not higher |
+| Overlap pair-seconds per 1,000 ship-seconds, spectator | 36.7 and 45.5 (two battles, one seed) | < 15 |
+| Scripted scenarios, total pair-seconds | 33.8 and 49.7 (fixed line-ups) | < 20 |
+| Contact between ships of different heights, spectator | 146 pair-seconds (7 % of contact) | not higher |
 | Plan cost p95 | 2.78 ms (2026-12-14) | ≤ 2 ms |
 | Unresolved pairs (rule 11) | — | < 10 % of assignments |
 | Ships off base height > 30 s | — | reported |
@@ -156,12 +165,12 @@ created: 2026-12-15
 - Speed planning when a span changes between ticks (repeat key, stagger, bands).
 - Look: capitals sliding 50–130 units; fog hole, dust and hazard visuals above 180; cinematic camera.
 
-## Open Decisions (user)
+## Decisions (user, 2026-12-15: "Yes, start step 1")
 
-1. Climb rate for the trial. Recommended: 31.75 units/s (network limit; 81 % cleared with zero warning, 53 % at 8).
-2. Level slide, or pitch the hull a few degrees while it climbs? Recommended: level slide for the trial.
-3. May a standing ship keep a shifted height until the place under it clears? Recommended: yes (HS4).
-4. A cap on the offset beyond the map limits? Recommended: none (measured need: max 133).
+1. Climb rate for the trial: 31.75 units/s (network limit; 81 % cleared with zero warning, 53 % at 8).
+2. Level slide, no pitch, for the trial.
+3. A standing ship may keep a shifted height until the place under it clears (HS4).
+4. No cap on the offset beyond the map limits (measured need: max 133).
 
 ## Files
 
@@ -182,8 +191,9 @@ created: 2026-12-15
 
 ## TODO
 
-- [ ] User decides 1–4 (`Open Decisions`) and gives the go for HS0
-- [ ] HS0 telemetry columns, height log, tool fixes, fixed-spawn baseline
+- [x] User decides 1–4 and gives the go for HS0 (2026-12-15: all four recommended defaults accepted)
+- [x] HS0 telemetry columns, tool fixes, scenario runner with fixed line-ups, baseline (2026-12-15; height log moved to HS3, offset columns to HS1)
+- [ ] Before HS5: own line-up for the crossing scenario
 - [ ] HS1 live height with offset 0 (no behaviour change)
 - [ ] HS2 height-aware checks (swept spans, obstacle band, map limits)
 - [ ] HS3 assignment behind the cheat toggle
