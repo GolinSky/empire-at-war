@@ -447,6 +447,9 @@ namespace EmpireAtWar.Tests.Movement
             public float NavigationHeight => Data.Height;
             public ShipHullSpan NavigationHullSpan =>
                 new ShipHullSpan(Data.Height + Data.HullBottom, Data.Height + Data.HullTop);
+            // Scenario ships never shift height: base and swept spans are the live span.
+            public ShipHullSpan NavigationBaseHullSpan => NavigationHullSpan;
+            public ShipHullSpan SweptHullSpan => NavigationHullSpan;
             public float NavigationRadius => Mathf.Max(Data.NavigationRadius, ShipMoveComponent.MINIMUM_NAVIGATION_RADIUS);
             // Each scenario ship has its own order: they plan around each other.
             public int OrderGroup => 0;

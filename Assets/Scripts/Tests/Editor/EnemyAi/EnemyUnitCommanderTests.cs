@@ -6324,6 +6324,7 @@ namespace EmpireAtWar.Tests.Editor
             public Vector3 NavigationPosition => WorldPosition;
             public float NavigationHeight => 0f;
             public ShipHullSpan NavigationHullSpan => ShipHullSpan.Unbounded;
+            public ShipHullSpan NavigationBaseHullSpan => ShipHullSpan.Unbounded;
             public float NavigationRadius => 5f;
             public float NavigationSpeed => 10f;
             public float NavigationCurrentSpeed => 0f;

@@ -16,6 +16,7 @@ namespace EmpireAtWar.Battle.Navigation
         Vector3 NavigationPosition { get; }
         float NavigationHeight { get; }
         ShipHullSpan NavigationHullSpan { get; }
+        ShipHullSpan NavigationBaseHullSpan { get; }
         float NavigationRadius { get; }
         float NavigationSpeed { get; }
         float NavigationCurrentSpeed { get; }
@@ -354,7 +355,8 @@ namespace EmpireAtWar.Battle.Navigation
             int registrationId = GetRegistrationId(agent);
             Vector3 origin = agent.NavigationPosition;
             origin.y = agent.NavigationHeight;
-            BuildNavigationContacts(obstacleContacts, agent.NavigationHullSpan);
+            // The route runs at base height: an offset never changes the contact set (or the cached nav graph).
+            BuildNavigationContacts(obstacleContacts, agent.NavigationBaseHullSpan);
             CollectShipBlockers(agent, requestedDestination);
 
             bool canReuseStationary = preserveCourse && !reserveAsPending;
@@ -608,7 +610,8 @@ namespace EmpireAtWar.Battle.Navigation
             int registrationId = _destinationRegistry.Register(
                 () => ToPoint(agent.NavigationPosition),
                 agent.NavigationRadius,
-                agent.NavigationHullSpan,
+                () => agent.NavigationHullSpan,
+                agent.NavigationBaseHullSpan,
                 ToPoint(initialFinalPosition));
             _registrationIds.Add(agent, registrationId);
             _avoidance.Register(registrationId, agent);
@@ -772,11 +775,13 @@ namespace EmpireAtWar.Battle.Navigation
             return graph.TryFindPath(to, height, _groupWaypoints);
         }
 
+        // Base spans on both sides: routes run and ships park at base height; a passing height shift must not make
+        // routes flicker.
         private void CollectShipBlockers(IShipNavigationAgent agent, Vector3 destination)
         {
             _shipBlockers.Clear();
             if (!_avoidance.IsEnabled) return;
-            ShipHullSpan span = agent.NavigationHullSpan;
+            ShipHullSpan span = agent.NavigationBaseHullSpan;
             Vector2 origin = Planar(agent.NavigationPosition);
             Vector2 heading = Planar(destination) - origin;
             heading = heading.sqrMagnitude > Mathf.Epsilon ? heading.normalized : Vector2.zero;
@@ -785,7 +790,7 @@ namespace EmpireAtWar.Battle.Navigation
             foreach (KeyValuePair<IShipNavigationAgent, int> registration in _registrationIds)
             {
                 IShipNavigationAgent other = registration.Key;
-                if (ReferenceEquals(other, agent) || !span.Overlaps(other.NavigationHullSpan)) continue;
+                if (ReferenceEquals(other, agent) || !span.Overlaps(other.NavigationBaseHullSpan)) continue;
                 Vector2 at = Planar(other.NavigationPosition);
                 if (!(other is IShipAvoidanceAgent ship))
                 {
@@ -820,18 +825,18 @@ namespace EmpireAtWar.Battle.Navigation
         /// <summary>
         /// Whether <paramref name="destination"/> lies on another ship's hull: where that ship stands, or where it parks
         /// at the end of its route, widened by the own half-width. A ship about to leave its spot (its plan waits in
-        /// the queue) does not count. Only with speed planning on.
+        /// the queue) does not count. Only with speed planning on. Base spans on both sides: ships park at base height.
         /// </summary>
         private bool IsOnAnotherHull(IShipNavigationAgent agent, Vector3 destination)
         {
             if (!_avoidance.IsEnabled) return false;
-            ShipHullSpan span = agent.NavigationHullSpan;
+            ShipHullSpan span = agent.NavigationBaseHullSpan;
             float pad = agent is IShipAvoidanceAgent self ? self.HullHalfWidth : agent.NavigationRadius;
             Vector2 point = Planar(destination);
             foreach (KeyValuePair<IShipNavigationAgent, int> registration in _registrationIds)
             {
                 IShipNavigationAgent other = registration.Key;
-                if (ReferenceEquals(other, agent) || !span.Overlaps(other.NavigationHullSpan)) continue;
+                if (ReferenceEquals(other, agent) || !span.Overlaps(other.NavigationBaseHullSpan)) continue;
                 if (!(other is IShipAvoidanceAgent ship) || !ship.TryGetAvoidanceState(out ShipAvoidanceState state))
                     continue;
                 Vector2 center = Planar(other.NavigationPosition);

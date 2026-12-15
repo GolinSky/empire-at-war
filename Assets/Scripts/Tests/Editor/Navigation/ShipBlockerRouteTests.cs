@@ -89,6 +89,27 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(plan.Detour.HasValue, Is.EqualTo(expectsDetour));
         }
 
+        // Plan Ship_Height_Separation HS2: routes run and ships park at base height; a parked hull lifted clear for a
+        // moment is still a hull to go round, so routes do not flicker with height shifts.
+        [Test]
+        public void CapitalParkedOnTheLine_LiftedClearForNow_RouteStillGoesRoundIt()
+        {
+            var service = new ShipNavigationService(new NoContacts(), new TestHazards(),
+                new OfflineSession(TestPlayers.Human), _clock);
+            _services.Add(service);
+            var homeOne = new Capital(new Vector3(-586f, HEIGHT, 1508f), Heading(170f), 200f, 43f, 199f, 1, false);
+            var mc80 = new Capital(new Vector3(-430f, HEIGHT, 805f), Heading(-12f), 200f, 49f, 218f, 2, false);
+            homeOne.NavigationHullSpan = new ShipHullSpan(HEIGHT + 100f, HEIGHT + 160f);
+            service.Register(homeOne, homeOne.NavigationPosition);
+            service.Register(mc80, mc80.NavigationPosition);
+
+            ShipNavigationPlan plan = service.Plan(mc80, mc80.Forward, new Vector3(-691f, HEIGHT, 2021f),
+                Array.Empty<ObstacleContact>(), 0.5f, mc80.NavigationRadius, MapRange(4000f));
+
+            Assert.That(plan.IsStationary, Is.False);
+            Assert.That(plan.Detour.HasValue, Is.True, "Base spans overlap: Home One still blocks the line.");
+        }
+
         private static Vector3 Heading(float degrees) =>
             new Vector3(Mathf.Sin(degrees * Mathf.Deg2Rad), 0f, Mathf.Cos(degrees * Mathf.Deg2Rad));
 
@@ -116,7 +137,10 @@ namespace EmpireAtWar.Tests.Movement
             public Vector3 NavigationPosition { get; }
             public Vector3 Forward { get; }
             public float NavigationHeight => HEIGHT;
-            public ShipHullSpan NavigationHullSpan => new ShipHullSpan(HEIGHT - 30f, HEIGHT + 30f);
+            // Live span: settable to lift the hull off its base height.
+            public ShipHullSpan NavigationHullSpan { get; set; } = new ShipHullSpan(HEIGHT - 30f, HEIGHT + 30f);
+            public ShipHullSpan NavigationBaseHullSpan => new ShipHullSpan(HEIGHT - 30f, HEIGHT + 30f);
+            public ShipHullSpan SweptHullSpan => NavigationBaseHullSpan.Union(NavigationHullSpan);
             public float NavigationRadius { get; }
             public float NavigationSpeed => 26f;
             public float NavigationCurrentSpeed => 0f;

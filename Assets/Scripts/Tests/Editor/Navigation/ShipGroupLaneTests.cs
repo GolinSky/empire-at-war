@@ -204,6 +204,7 @@ namespace EmpireAtWar.Tests.Movement
             public Vector3 NavigationPosition { get; }
             public float NavigationHeight => 0f;
             public ShipHullSpan NavigationHullSpan => ShipHullSpan.Unbounded;
+            public ShipHullSpan NavigationBaseHullSpan => ShipHullSpan.Unbounded;
             public float NavigationRadius => 4f;
             public float NavigationSpeed => 10f;
             public float NavigationCurrentSpeed => 0f;
@@ -211,6 +212,7 @@ namespace EmpireAtWar.Tests.Movement
             public bool IgnoresMapObstacles => false;
             public float HullHalfLength => 4f;
             public float HullHalfWidth => 2f;
+            public ShipHullSpan SweptHullSpan => ShipHullSpan.Unbounded;
             public int OrderGroup => 7;
             public long EntityId => 0L;
             public ShipGroupFormation OrderFormation { get; }

@@ -13,6 +13,9 @@ namespace EmpireAtWar.Battle.Navigation
         float HullHalfLength { get; }
         float HullHalfWidth { get; }
 
+        /// <summary>Every height the hull can occupy while it climbs or returns: base, current and target height.</summary>
+        ShipHullSpan SweptHullSpan { get; }
+
         /// <summary>Same for every ship of one order (<c>UnitOrderGroups</c>), kept through the ship's own re-plans; 0 =
         /// none. A route goes round a ship of the same order only when it stands for good (T0); speed planning skips
         /// mates only on lanes of one group path (T7).</summary>

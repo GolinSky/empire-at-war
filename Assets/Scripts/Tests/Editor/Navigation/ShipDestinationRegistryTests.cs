@@ -14,6 +14,7 @@ namespace EmpireAtWar.Tests.Movement
             int firstShip = registry.Register(
                 () => new FormationPoint(-50f, 0f),
                 5f,
+                () => ShipHullSpan.Unbounded,
                 ShipHullSpan.Unbounded,
                 new FormationPoint(0f, 0f));
             registry.ReservePendingFinalPosition(
@@ -36,6 +37,7 @@ namespace EmpireAtWar.Tests.Movement
             int ship = registry.Register(
                 () => currentPosition,
                 5f,
+                () => ShipHullSpan.Unbounded,
                 ShipHullSpan.Unbounded,
                 new FormationPoint(40f, 0f));
 
@@ -56,10 +58,10 @@ namespace EmpireAtWar.Tests.Movement
             FormationPoint firstPosition = new FormationPoint(0f, 0f);
             FormationPoint secondPosition = new FormationPoint(4f, 0f);
             ShipDestinationRegistry registry = new ShipDestinationRegistry();
-            int first = registry.Register(() => firstPosition, 5f, ShipHullSpan.Unbounded,
-                new FormationPoint(200f, 0f));
-            int second = registry.Register(() => secondPosition, 5f, ShipHullSpan.Unbounded,
-                new FormationPoint(200f, 40f));
+            int first = registry.Register(() => firstPosition, 5f, () => ShipHullSpan.Unbounded,
+                ShipHullSpan.Unbounded, new FormationPoint(200f, 0f));
+            int second = registry.Register(() => secondPosition, 5f, () => ShipHullSpan.Unbounded,
+                ShipHullSpan.Unbounded, new FormationPoint(200f, 40f));
 
             Assert.That(registry.HasStopClearance(first, firstPosition, 5f), Is.True);
             Assert.That(registry.HasStopClearance(second, secondPosition, 5f), Is.False);
@@ -81,10 +83,10 @@ namespace EmpireAtWar.Tests.Movement
             var standingAt = new FormationPoint(100f, 0f);
             var slot = new FormationPoint(200f, 0f);
             ShipDestinationRegistry registry = new ShipDestinationRegistry();
-            registry.Register(() => leavingAt, 5f, ShipHullSpan.Unbounded, slot);
-            registry.Register(() => standingAt, 5f, ShipHullSpan.Unbounded, standingAt);
-            int ship = registry.Register(() => new FormationPoint(-300f, 0f), 5f, ShipHullSpan.Unbounded,
-                new FormationPoint(-300f, 0f));
+            registry.Register(() => leavingAt, 5f, () => ShipHullSpan.Unbounded, ShipHullSpan.Unbounded, slot);
+            registry.Register(() => standingAt, 5f, () => ShipHullSpan.Unbounded, ShipHullSpan.Unbounded, standingAt);
+            int ship = registry.Register(() => new FormationPoint(-300f, 0f), 5f, () => ShipHullSpan.Unbounded,
+                ShipHullSpan.Unbounded, new FormationPoint(-300f, 0f));
 
             Assert.That(registry.HasClearance(ship, leavingAt, 5f), Is.True);
             Assert.That(registry.HasClearance(ship, slot, 5f), Is.False);
@@ -111,9 +113,10 @@ namespace EmpireAtWar.Tests.Movement
         {
             var standingAt = new FormationPoint(0f, 0f);
             ShipDestinationRegistry registry = new ShipDestinationRegistry();
-            int standing = registry.Register(() => standingAt, 5f, ShipHullSpan.Unbounded, standingAt);
-            int ship = registry.Register(() => new FormationPoint(-300f, 0f), 5f, ShipHullSpan.Unbounded,
-                new FormationPoint(-300f, 0f));
+            int standing = registry.Register(() => standingAt, 5f, () => ShipHullSpan.Unbounded,
+                ShipHullSpan.Unbounded, standingAt);
+            int ship = registry.Register(() => new FormationPoint(-300f, 0f), 5f, () => ShipHullSpan.Unbounded,
+                ShipHullSpan.Unbounded, new FormationPoint(-300f, 0f));
             Assert.That(registry.HasClearance(ship, standingAt, 5f), Is.False);
 
             registry.NoteQueuedOrder(standing);
@@ -139,11 +142,12 @@ namespace EmpireAtWar.Tests.Movement
             FormationPoint flyingPosition = new FormationPoint(0f, 0f);
             FormationPoint standingPosition = new FormationPoint(4f, 0f);
             ShipDestinationRegistry registry = new ShipDestinationRegistry();
-            int flying = registry.Register(() => flyingPosition, 5f, ShipHullSpan.Unbounded,
-                new FormationPoint(200f, 0f));
-            registry.Register(() => standingPosition, 5f, ShipHullSpan.Unbounded, standingPosition);
-            registry.Register(() => new FormationPoint(-300f, 0f), 5f, ShipHullSpan.Unbounded,
-                new FormationPoint(60f, 0f));
+            int flying = registry.Register(() => flyingPosition, 5f, () => ShipHullSpan.Unbounded,
+                ShipHullSpan.Unbounded, new FormationPoint(200f, 0f));
+            registry.Register(() => standingPosition, 5f, () => ShipHullSpan.Unbounded, ShipHullSpan.Unbounded,
+                standingPosition);
+            registry.Register(() => new FormationPoint(-300f, 0f), 5f, () => ShipHullSpan.Unbounded,
+                ShipHullSpan.Unbounded, new FormationPoint(60f, 0f));
 
             Assert.That(registry.HasStopClearance(flying, flyingPosition, 5f), Is.False,
                 "A later ship that stands still blocks.");
@@ -159,6 +163,7 @@ namespace EmpireAtWar.Tests.Movement
             int ship = registry.Register(
                 () => new FormationPoint(-50f, 0f),
                 5f,
+                () => ShipHullSpan.Unbounded,
                 ShipHullSpan.Unbounded,
                 new FormationPoint(0f, 0f));
             registry.ReservePendingFinalPosition(
@@ -182,12 +187,14 @@ namespace EmpireAtWar.Tests.Movement
             registry.Register(
                 () => new FormationPoint(-50f, 0f),
                 5f,
+                () => ShipHullSpan.Unbounded,
                 ShipHullSpan.Unbounded,
                 new FormationPoint(0f, 0f));
 
             Assert.DoesNotThrow(() => registry.Register(
                 () => new FormationPoint(50f, 0f),
                 5f,
+                () => ShipHullSpan.Unbounded,
                 ShipHullSpan.Unbounded,
                 new FormationPoint(0f, 0f)));
         }
@@ -199,12 +206,14 @@ namespace EmpireAtWar.Tests.Movement
             registry.Register(
                 () => new FormationPoint(-50f, 0f),
                 5f,
+                () => new ShipHullSpan(-20f, -10f),
                 new ShipHullSpan(-20f, -10f),
                 new FormationPoint(0f, 0f));
 
             Assert.DoesNotThrow(() => registry.Register(
                 () => new FormationPoint(50f, 0f),
                 5f,
+                () => new ShipHullSpan(-5f, 5f),
                 new ShipHullSpan(-5f, 5f),
                 new FormationPoint(0f, 0f)));
         }
@@ -216,7 +225,7 @@ namespace EmpireAtWar.Tests.Movement
             var position = new FormationPoint(0f, 0f);
             int reads = 0;
             registry.Register(() => { reads++; return position; }, 2f,
-                ShipHullSpan.Unbounded, new FormationPoint(-100f, 0f));
+                () => ShipHullSpan.Unbounded, ShipHullSpan.Unbounded, new FormationPoint(-100f, 0f));
             reads = 0;
 
             registry.BeginSpatialQueries();
@@ -241,7 +250,7 @@ namespace EmpireAtWar.Tests.Movement
         {
             var registry = new ShipDestinationRegistry();
             int ship = registry.Register(() => new FormationPoint(-100f, 0f), 2f,
-                ShipHullSpan.Unbounded, new FormationPoint(0f, 0f));
+                () => ShipHullSpan.Unbounded, ShipHullSpan.Unbounded, new FormationPoint(0f, 0f));
             registry.ReservePendingFinalPosition(ship, new FormationPoint(20f, 0f));
             registry.BeginSpatialQueries();
             try
@@ -262,7 +271,7 @@ namespace EmpireAtWar.Tests.Movement
                 registry.Unregister(ship);
                 Assert.That(registry.HasClearance(new FormationPoint(-100f, 0f), 2f), Is.True);
                 registry.Register(() => new FormationPoint(100f, 0f), 2f,
-                    ShipHullSpan.Unbounded, new FormationPoint(100f, 0f));
+                    () => ShipHullSpan.Unbounded, ShipHullSpan.Unbounded, new FormationPoint(100f, 0f));
                 Assert.That(registry.HasClearance(new FormationPoint(100f, 0f), 2f), Is.False);
             }
             finally
@@ -276,9 +285,9 @@ namespace EmpireAtWar.Tests.Movement
         {
             var registry = new ShipDestinationRegistry();
             int large = registry.Register(() => new FormationPoint(-199f, 0f), 100f,
-                new ShipHullSpan(-5f, 5f), new FormationPoint(-199f, 0f));
+                () => new ShipHullSpan(-5f, 5f), new ShipHullSpan(-5f, 5f), new FormationPoint(-199f, 0f));
             int high = registry.Register(() => new FormationPoint(500f, 0f), 1f,
-                new ShipHullSpan(10f, 20f), new FormationPoint(500f, 0f));
+                () => new ShipHullSpan(10f, 20f), new ShipHullSpan(10f, 20f), new FormationPoint(500f, 0f));
             registry.BeginSpatialQueries();
             try
             {
@@ -300,9 +309,9 @@ namespace EmpireAtWar.Tests.Movement
             var registry = new ShipDestinationRegistry();
             for (int i = 0; i < 130; i++)
                 registry.Register(() => new FormationPoint(0f, 0f), 1f,
-                    new ShipHullSpan(-10f, -5f), new FormationPoint(0f, 0f));
+                    () => new ShipHullSpan(-10f, -5f), new ShipHullSpan(-10f, -5f), new FormationPoint(0f, 0f));
             int high = registry.Register(() => new FormationPoint(100f, 0f), 1f,
-                new ShipHullSpan(5f, 10f), new FormationPoint(100f, 0f));
+                () => new ShipHullSpan(5f, 10f), new ShipHullSpan(5f, 10f), new FormationPoint(100f, 0f));
             registry.BeginSpatialQueries();
             try
             {
@@ -324,7 +333,7 @@ namespace EmpireAtWar.Tests.Movement
             var position = new FormationPoint(0f, 0f);
             int reads = 0;
             int ship = registry.Register(() => { reads++; return position; }, 2f,
-                ShipHullSpan.Unbounded, position);
+                () => ShipHullSpan.Unbounded, ShipHullSpan.Unbounded, position);
             int registeredVersion = registry.ReservationVersion;
             reads = 0;
             position = new FormationPoint(10f, 0f);
@@ -347,6 +356,61 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(registry.ReservationVersion, Is.EqualTo(registeredVersion + 4));
             registry.Unregister(ship);
             Assert.That(registry.ReservationVersion, Is.EqualTo(registeredVersion + 5));
+        }
+
+        // Plan Ship_Height_Separation HS2: the hull where it is now counts at its live span; its slots at base height.
+        [Test]
+        public void StopClearance_FlyingHullLiftedClear_DoesNotBlockUnderIt_ButItsSlotStillBlocksAtBaseHeight()
+        {
+            var baseSpan = new ShipHullSpan(-10f, 10f);
+            ShipHullSpan flyingSpan = new ShipHullSpan(100f, 120f);
+            var flyingAt = new FormationPoint(0f, 0f);
+            var flyingSlot = new FormationPoint(200f, 0f);
+            var registry = new ShipDestinationRegistry();
+            registry.Register(() => flyingAt, 5f, () => flyingSpan, baseSpan, flyingSlot);
+            int asking = registry.Register(() => new FormationPoint(-300f, 0f), 5f, () => baseSpan, baseSpan,
+                new FormationPoint(-300f, 0f));
+
+            Assert.That(registry.HasStopClearance(asking, new FormationPoint(2f, 0f), 5f), Is.True,
+                "The flying hull is lifted clear above.");
+            Assert.That(registry.HasStopClearance(asking, new FormationPoint(198f, 0f), 5f), Is.False,
+                "Its slot blocks at base height.");
+            Assert.That(registry.HasClearance(asking, flyingSlot, 5f), Is.False);
+            registry.BeginSpatialQueries();
+            try
+            {
+                Assert.That(registry.HasClearance(asking, flyingSlot, 5f), Is.False, "Spatial index.");
+            }
+            finally
+            {
+                registry.EndSpatialQueries();
+            }
+
+            flyingSpan = new ShipHullSpan(-5f, 15f);
+            Assert.That(registry.HasStopClearance(asking, new FormationPoint(2f, 0f), 5f), Is.False,
+                "The flying hull overlaps the asking ship's height again.");
+        }
+
+        // A span that contains the other overlaps it (rule 19 of the old height plan).
+        [Test]
+        public void OwnSlotClearance_SlotWhoseSpanContainsTheAskingSpan_Blocks()
+        {
+            var slot = new FormationPoint(0f, 0f);
+            var registry = new ShipDestinationRegistry();
+            registry.Register(() => slot, 5f, () => new ShipHullSpan(-50f, 50f), new ShipHullSpan(-50f, 50f), slot);
+            int asking = registry.Register(() => new FormationPoint(-300f, 0f), 5f, () => new ShipHullSpan(-5f, 5f),
+                new ShipHullSpan(-5f, 5f), new FormationPoint(-300f, 0f));
+
+            Assert.That(registry.HasClearance(asking, slot, 5f), Is.False);
+            registry.BeginSpatialQueries();
+            try
+            {
+                Assert.That(registry.HasClearance(asking, slot, 5f), Is.False, "Spatial index.");
+            }
+            finally
+            {
+                registry.EndSpatialQueries();
+            }
         }
     }
 }

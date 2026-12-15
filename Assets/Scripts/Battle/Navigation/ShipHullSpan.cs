@@ -1,3 +1,5 @@
+using System;
+
 namespace EmpireAtWar.Battle.Navigation
 {
     /// <summary>World-space vertical extent of a ship hull. Ships whose spans do not
@@ -17,5 +19,9 @@ namespace EmpireAtWar.Battle.Navigation
         }
 
         public bool Overlaps(ShipHullSpan other) => Bottom < other.Top && other.Bottom < Top;
+
+        // Both spans and the gap between them.
+        public ShipHullSpan Union(ShipHullSpan other) =>
+            new ShipHullSpan(Math.Min(Bottom, other.Bottom), Math.Max(Top, other.Top));
     }
 }

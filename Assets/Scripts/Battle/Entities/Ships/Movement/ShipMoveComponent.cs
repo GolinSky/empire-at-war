@@ -215,6 +215,19 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public float NavigationHeight => Model.Height;
         public ShipHullSpan NavigationHullSpan =>
             new ShipHullSpan(Model.CurrentHeight + Model.HullBottom, Model.CurrentHeight + Model.HullTop);
+        public ShipHullSpan NavigationBaseHullSpan =>
+            new ShipHullSpan(Model.Height + Model.HullBottom, Model.Height + Model.HullTop);
+        // Base, current and target height: every place the hull can be in while it climbs or returns.
+        public ShipHullSpan SweptHullSpan
+        {
+            get
+            {
+                float target = Model.Height + Model.HeightOffsetTarget;
+                float low = Mathf.Min(Model.Height, Mathf.Min(Model.CurrentHeight, target));
+                float high = Mathf.Max(Model.Height, Mathf.Max(Model.CurrentHeight, target));
+                return new ShipHullSpan(low + Model.HullBottom, high + Model.HullTop);
+            }
+        }
         public float NavigationRadius => Mathf.Max(Model.NavigationRadius, MINIMUM_NAVIGATION_RADIUS);
         public float NavigationSpeed => Model.Speed;
         // Arriving, ion-disabled or anchored ships are not moving and must not stop the group.

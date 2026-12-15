@@ -433,7 +433,8 @@ namespace EmpireAtWar.Battle.Navigation
         {
             IShipNavigationAgent agent = entry.Agent;
             Vector3 position = agent.NavigationPosition;
-            entry.Span = agent.NavigationHullSpan;
+            entry.Span = entry.Avoidance != null ? entry.Avoidance.SweptHullSpan : agent.NavigationHullSpan;
+            entry.LiveSpan = agent.NavigationHullSpan;
             entry.IsPlaced = true;
             entry.WasPlanning = entry.Plans;
             entry.Plans = false;
@@ -610,7 +611,7 @@ namespace EmpireAtWar.Battle.Navigation
                     if (!ShipHullBox.Overlaps(first.Box, second.Box)) continue;
                     // Boxes overlap at any height: what a height shift can run into (plan Ship_Height_Separation).
                     flatContacts++;
-                    if (!first.Span.Overlaps(second.Span)) continue;
+                    if (!first.LiveSpan.Overlaps(second.LiveSpan)) continue;
                     Entry a = first.Id < second.Id ? first : second;
                     Entry b = a == first ? second : first;
                     _contactLog.AppendLine(string.Format(CultureInfo.InvariantCulture,
@@ -684,7 +685,10 @@ namespace EmpireAtWar.Battle.Navigation
             public readonly IShipNavigationAgent Agent;
             public readonly IShipAvoidanceAgent Avoidance;
             public ShipAvoidanceState State;
+            // Planning span: every height the hull can occupy this window (base, current, target); reservations carry it.
             public ShipHullSpan Span;
+            // Where the hull is now (contact telemetry).
+            public ShipHullSpan LiveSpan;
             public ShipHullBox Box;
             public float HalfLength;
             public float HalfWidth;

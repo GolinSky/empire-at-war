@@ -37,6 +37,19 @@ namespace EmpireAtWar.Battle.Navigation
                 !Separates(b.Forward, offset, a, b, aSide, bSide) && !Separates(bSide, offset, a, b, aSide, bSide);
         }
 
+        /// <summary>Exact test against a disc (a map obstacle's footprint): the disc center moved into the box frame,
+        /// clamped to the half extents, against the radius.</summary>
+        public bool OverlapsDisc(Vector2 center, float radius)
+        {
+            Vector2 offset = center - Center;
+            var side = new Vector2(Forward.y, -Forward.x);
+            float along = Vector2.Dot(offset, Forward);
+            float across = Vector2.Dot(offset, side);
+            float outAlong = along - Mathf.Clamp(along, -HalfLength, HalfLength);
+            float outAcross = across - Mathf.Clamp(across, -HalfWidth, HalfWidth);
+            return outAlong * outAlong + outAcross * outAcross <= radius * radius;
+        }
+
         private static bool Separates(Vector2 axis, Vector2 offset, in ShipHullBox a, in ShipHullBox b, Vector2 aSide,
             Vector2 bSide)
         {

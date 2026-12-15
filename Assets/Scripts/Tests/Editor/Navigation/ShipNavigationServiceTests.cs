@@ -387,6 +387,31 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(detour.Route.Length, Is.GreaterThan(160f));
         }
 
+        // Plan Ship_Height_Separation HS2: a route runs at base height, so map obstacles are filtered by the base span;
+        // a height offset never changes the route (or the contact set behind the cached graph).
+        [Test]
+        public void Plan_MapObstaclesFilteredByBaseSpan_NotByTheShiftedLiveSpan()
+        {
+            ObstacleContact station = new StationObstacle(new PlayerId(0), Vector3.zero).GetContact(30f, -10f, 10f);
+            var unshifted = new FakeAgent(new Vector3(-80f, 20f, 0f), 20f, 5f, 10f, 5f,
+                new ShipHullSpan(15f, 25f));
+            var shiftedIntoBand = new FakeAgent(new Vector3(-80f, 10f, 0f), 20f, 5f, 10f, 5f,
+                new ShipHullSpan(15f, 25f)) { NavigationHullSpan = new ShipHullSpan(5f, 15f) };
+            var baseInBand = new FakeAgent(new Vector3(-80f, 20f, 0f), 0f, 5f, 10f, 5f,
+                new ShipHullSpan(-5f, 5f)) { NavigationHullSpan = new ShipHullSpan(15f, 25f) };
+
+            ShipNavigationPlan straight = Plan(CreateService(new[] { station }), unshifted, new Vector3(80f, 20f, 0f));
+            ShipNavigationPlan shifted = Plan(CreateService(new[] { station }), shiftedIntoBand,
+                new Vector3(80f, 20f, 0f));
+            ShipNavigationPlan detour = Plan(CreateService(new[] { station }), baseInBand, new Vector3(80f, 0f, 0f));
+
+            Assert.That(straight.Route.Length, Is.EqualTo(160f).Within(0.05f));
+            Assert.That(shifted.Route.Length, Is.EqualTo(straight.Route.Length).Within(0.05f),
+                "The live span reaches into the station's band; the base span is clear of it.");
+            Assert.That(detour.Route.Length, Is.GreaterThan(160f),
+                "The base span is in the station's band; lifting the live span out does not clear the route.");
+        }
+
         [Test]
         public void MapContacts_RemoveDestroyedStationFootprint()
         {
@@ -1536,7 +1561,9 @@ namespace EmpireAtWar.Tests.Movement
         {
             public Vector3 NavigationPosition { get; }
             public float NavigationHeight { get; }
-            public ShipHullSpan NavigationHullSpan { get; }
+            // Live span: settable to shift the hull off its base height.
+            public ShipHullSpan NavigationHullSpan { get; set; }
+            public ShipHullSpan NavigationBaseHullSpan { get; set; }
             public float NavigationRadius { get; }
             public float NavigationSpeed { get; }
             public float NavigationCurrentSpeed { get; set; }
@@ -1557,6 +1584,7 @@ namespace EmpireAtWar.Tests.Movement
                 NavigationSpeed = speed;
                 NavigationRotationSpeed = rotationSpeed;
                 NavigationHullSpan = hullSpan ?? ShipHullSpan.Unbounded;
+                NavigationBaseHullSpan = NavigationHullSpan;
             }
         }
 

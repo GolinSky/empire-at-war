@@ -40,10 +40,13 @@ namespace EmpireAtWar.Battle.Navigation
             }
         }
 
+        /// <summary><paramref name="currentHullSpan"/>: where the hull is now (live height); <paramref name="baseHullSpan"/>:
+        /// the hull at base height, where its slots are.</summary>
         public int Register(
             Func<FormationPoint> currentPosition,
             float navigationRadius,
-            ShipHullSpan hullSpan,
+            Func<ShipHullSpan> currentHullSpan,
+            ShipHullSpan baseHullSpan,
             FormationPoint initialFinalPosition)
         {
 
@@ -53,7 +56,8 @@ namespace EmpireAtWar.Battle.Navigation
             _entries.Add(registrationId, new Entry(
                 currentPosition: currentPosition,
                 navigationRadius: navigationRadius,
-                hullSpan: hullSpan,
+                currentHullSpan: currentHullSpan,
+                baseHullSpan: baseHullSpan,
                 activeFinalPosition: initialFinalPosition));
             _spatialDirty = true;
             _version++;
@@ -86,7 +90,9 @@ namespace EmpireAtWar.Battle.Navigation
             float navigationRadius)
         {
             Entry entry = GetEntry(registrationId);
-            return IsPositionClear(position, navigationRadius, entry.HullSpan, registrationId, countLeavingHulls: false);
+            // A slot is where the ship will park: at base height.
+            return IsPositionClear(position, navigationRadius, entry.BaseHullSpan, registrationId,
+                countLeavingHulls: false);
         }
 
         /// <summary>Clearance for a ship that wants to stop where it flies. Standing hulls and reserved slots always
@@ -99,17 +105,20 @@ namespace EmpireAtWar.Battle.Navigation
             float navigationRadius)
         {
             ValidateRadius(navigationRadius);
-            ShipHullSpan hullSpan = GetEntry(registrationId).HullSpan;
+            // It stops where it flies and then settles to base height: both heights count.
+            Entry asking = GetEntry(registrationId);
+            ShipHullSpan hullSpan = asking.BaseHullSpan.Union(asking.CurrentHullSpan());
             foreach (KeyValuePair<int, Entry> pair in _entries)
             {
                 Entry entry = pair.Value;
-                if (pair.Key == registrationId || !entry.HullSpan.Overlaps(hullSpan)) continue;
+                if (pair.Key == registrationId) continue;
                 FormationPoint current = entry.CurrentPosition();
                 bool fliesOn = pair.Key > registrationId &&
                     (!entry.ActiveFinalPosition.HasValue || !PositionsEqual(entry.ActiveFinalPosition.Value, current));
-                if (!fliesOn &&
+                if (!fliesOn && entry.CurrentHullSpan().Overlaps(hullSpan) &&
                     !FormationLayout.HasClearance(position, navigationRadius, current, entry.NavigationRadius))
                     return false;
+                if (!entry.BaseHullSpan.Overlaps(hullSpan)) continue;
                 if (entry.ActiveFinalPosition.HasValue && !FormationLayout.HasClearance(
                         position, navigationRadius, entry.ActiveFinalPosition.Value, entry.NavigationRadius))
                     return false;
@@ -238,16 +247,19 @@ namespace EmpireAtWar.Battle.Navigation
             {
                 Entry entry = pair.Value;
                 FormationPoint current = entry.CurrentPosition();
-                AddSpatialPoint(pair.Key, entry, current, IsLeaving(entry, current));
+                // The hull where it is now at its live span; its slots at base height.
+                AddSpatialPoint(pair.Key, entry, current, entry.CurrentHullSpan(), IsLeaving(entry, current));
                 if (entry.ActiveFinalPosition.HasValue)
-                    AddSpatialPoint(pair.Key, entry, entry.ActiveFinalPosition.Value, IsLeavingSlot(entry, current));
+                    AddSpatialPoint(pair.Key, entry, entry.ActiveFinalPosition.Value, entry.BaseHullSpan,
+                        IsLeavingSlot(entry, current));
                 if (entry.PendingFinalPosition.HasValue)
-                    AddSpatialPoint(pair.Key, entry, entry.PendingFinalPosition.Value, false);
+                    AddSpatialPoint(pair.Key, entry, entry.PendingFinalPosition.Value, entry.BaseHullSpan, false);
             }
             _spatialDirty = false;
         }
 
-        private void AddSpatialPoint(int registrationId, Entry entry, FormationPoint position, bool isLeavingHull)
+        private void AddSpatialPoint(int registrationId, Entry entry, FormationPoint position, ShipHullSpan hullSpan,
+            bool isLeavingHull)
         {
             var cell = ((int)Math.Floor(position.X / _spatialCellSize),
                 (int)Math.Floor(position.Z / _spatialCellSize));
@@ -257,7 +269,7 @@ namespace EmpireAtWar.Battle.Navigation
                 if (bucket == _spatialBuckets.Count) _spatialBuckets.Add(new List<SpatialPoint>());
                 _spatialCells.Add(cell, bucket);
             }
-            _spatialBuckets[bucket].Add(new SpatialPoint(registrationId, entry, position, isLeavingHull));
+            _spatialBuckets[bucket].Add(new SpatialPoint(registrationId, entry, position, hullSpan, isLeavingHull));
         }
 
         private bool IsSpatialPositionClear(FormationPoint position, float radius,
@@ -292,7 +304,7 @@ namespace EmpireAtWar.Battle.Navigation
                         SpatialPoint point = points[i];
                         if (point.RegistrationId == ignoredRegistrationId ||
                             !countLeavingHulls && point.IsLeavingHull ||
-                            !point.Entry.HullSpan.Overlaps(hullSpan)) continue;
+                            !point.HullSpan.Overlaps(hullSpan)) continue;
                         if (!FormationLayout.HasClearance(position, radius,
                                 point.Position, point.Entry.NavigationRadius))
                             return false;
@@ -307,14 +319,18 @@ namespace EmpireAtWar.Battle.Navigation
             public readonly int RegistrationId;
             public readonly Entry Entry;
             public readonly FormationPoint Position;
+            // Live span for the hull's current place, base span for a slot.
+            public readonly ShipHullSpan HullSpan;
             // The hull of a leaving ship (IsLeaving), or the slot it is leaving (IsLeavingSlot).
             public readonly bool IsLeavingHull;
 
-            public SpatialPoint(int registrationId, Entry entry, FormationPoint position, bool isLeavingHull)
+            public SpatialPoint(int registrationId, Entry entry, FormationPoint position, ShipHullSpan hullSpan,
+                bool isLeavingHull)
             {
                 RegistrationId = registrationId;
                 Entry = entry;
                 Position = position;
+                HullSpan = hullSpan;
                 IsLeavingHull = isLeavingHull;
             }
         }
@@ -333,15 +349,16 @@ namespace EmpireAtWar.Battle.Navigation
             foreach (KeyValuePair<int, Entry> pair in _entries)
             {
                 Entry entry = pair.Value;
-                // Ships whose hulls cannot touch vertically pass over each other.
-                if (pair.Key == ignoredRegistrationId ||
-                    !entry.HullSpan.Overlaps(hullSpan))
+                if (pair.Key == ignoredRegistrationId)
                 {
                     continue;
                 }
 
+                // Ships whose hulls cannot touch vertically pass over each other: the hull at its live span, its
+                // slots at base height.
                 FormationPoint current = entry.CurrentPosition();
                 if ((countLeavingHulls || !IsLeaving(entry, current)) &&
+                    entry.CurrentHullSpan().Overlaps(hullSpan) &&
                     !FormationLayout.HasClearance(
                         position,
                         navigationRadius,
@@ -349,6 +366,11 @@ namespace EmpireAtWar.Battle.Navigation
                         entry.NavigationRadius))
                 {
                     return false;
+                }
+
+                if (!entry.BaseHullSpan.Overlaps(hullSpan))
+                {
+                    continue;
                 }
 
                 if (entry.ActiveFinalPosition.HasValue &&
@@ -412,7 +434,10 @@ namespace EmpireAtWar.Battle.Navigation
         {
             public Func<FormationPoint> CurrentPosition { get; }
             public float NavigationRadius { get; }
-            public ShipHullSpan HullSpan { get; }
+            // Where the hull is now (base height + offset).
+            public Func<ShipHullSpan> CurrentHullSpan { get; }
+            // The hull at base height: its slots.
+            public ShipHullSpan BaseHullSpan { get; }
             public FormationPoint? ActiveFinalPosition { get; set; }
             public FormationPoint? PendingFinalPosition { get; set; }
             public FormationPoint LastPosition { get; set; }
@@ -421,13 +446,15 @@ namespace EmpireAtWar.Battle.Navigation
 
             public Entry(
                 Func<FormationPoint> currentPosition,
-                ShipHullSpan hullSpan,
+                Func<ShipHullSpan> currentHullSpan,
+                ShipHullSpan baseHullSpan,
                 FormationPoint activeFinalPosition,
                 float navigationRadius)
             {
                 CurrentPosition = currentPosition;
                 NavigationRadius = navigationRadius;
-                HullSpan = hullSpan;
+                CurrentHullSpan = currentHullSpan;
+                BaseHullSpan = baseHullSpan;
                 ActiveFinalPosition = activeFinalPosition;
                 LastPosition = currentPosition();
             }
