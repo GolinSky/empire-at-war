@@ -1,0 +1,192 @@
+---
+category: Features
+status: todo
+created: 2026-12-15
+---
+# Ship Height Separation (trial)
+
+## Goal
+
+- Two hulls that would overlap pass over or under each other: the smaller ship shifts its height, holds, returns.
+- No turn, no speed change, no stop for it. Routes stay as planned.
+- A trial behind a cheat toggle. The speed planner of [[TODOs/Features/Ship_Speed_Planning_SIPP]] stays until this passes its gate.
+
+## Decision
+
+- **Chosen:** vertical separation. Height offset per ship, decided on the host every planning tick from who meets whom.
+- **Why:** it needs 1–3 s of lead, not 10–20 s; it survives re-orders; it works for flying and standing pairs. Measured on exact contact data (below).
+- **Avoid:** a second steering layer (bend, ORCA: failed 2026-12-11); height baked into routes; removing speed planning before the gate.
+- Replaces the cancelled H1–H4 of [[TODOs/Features/Ship_Height_Avoidance]] (rules 18–24 reused where they still fit).
+
+## Evidence (spectator battle `Loading_20261215_102259`, exact contact log)
+
+- Every ship type flies one fixed height: 80, 65, 38, −22, −68, −154, −241, −341, −520. That already removes 78 % of flat overlap.
+- Overlap left: 1,769 pair-seconds, 36.7 per 1,000 ship-seconds. 88 % is between ships at the same height.
+- By height pair: −154/−154 48 %, −68/−68 20 %, 38/38 9 %, 80/65 6 %, 65/38 6 %, 80/80 6 %.
+- Shift the yielding ship needs: median 24.6 units, p90 70, max 110. In piles of 3+ (22 % of pair-seconds): median 49, p90 87, max 133.
+- Pair-seconds cleared, climb starts one tick after first contact: 81.3 % at 31.75 units/s, 68.8 % at 15, 53.3 % at 8.
+- Climb starts at the planner's first naming of the pair: 97.1 % / 93.0 % / 81.8 %.
+- **The stack is dense.** Bands of neighbouring heights touch or overlap (gap −34 to +8 units). A shifted ship enters the next band → room is local only. 19 of 249 shifted ships would land in a hull of another height.
+- Blind spots of these numbers: no climb ramp, no return leg, no height limits, routes assumed unchanged.
+
+## Rules
+
+### Who shifts
+
+1. Standing, anchored, ion-disabled, pivoting or arriving (hyperspace) ships keep their height in the trial's first version (HS3). HS4 lets a standing ship keep an offset it already has.
+2. Flying against standing → the flying ship shifts.
+3. Two flying ships → the smaller `HullHalfLength` shifts; tie → the lower entity id. Never depends on planning order.
+4. Pile of 3+ (connected by contact or predicted contact): larger hulls keep their height; each smaller ship clears every larger one it meets. One assignment per pile, checked as a whole before any ship moves.
+
+### When
+
+5. Trigger: the two hull boxes overlap now, or will within the lead time, on overlapping height spans. Prediction = the positions the reservation table already holds (`ShipReservationTable`), not a new model.
+6. Lead time = shift ÷ climb rate + one planning tick. A pair seen later than that still shifts (late is better than never).
+7. Hold until the boxes are apart in plan and no new contact with that ship lies inside the lead time.
+8. Return to offset 0 only when the base-height box is free of every ship for the whole way back. Else hold. Count holds longer than 30 s.
+
+### Where
+
+9. Up shift = partner top − own bottom + margin; down shift = own top − partner bottom + margin (rule 19 of the old plan: plain "overlap" is wrong when one span contains the other).
+10. Take the smaller shift whose **whole climb and hold** is free: every ship in plan reach on its live and reserved spans, every map obstacle in the swept band, the map's height limits.
+11. Else the other side. Else no shift: the ship flies on as today, counted as unresolved.
+12. The side is kept per pair until rule 8 releases it. No side change mid-pass.
+
+### How it flies
+
+13. The offset lives in `ShipMoveModel`, never in a route. Every route is built at base height.
+14. Visible height = base height + offset. Level slide at the climb rate (no pitch) in the trial.
+15. Hull span for ship-vs-ship checks = live span now; base span for where a ship will park; swept span (base ∪ target) for a reservation's window.
+16. Host decides. Clients get Y and climb rate in keyframes as today. Nothing new is replicated.
+17. Speed planning: a pair with a height assignment is skipped by the speed search both ways (as lane mates are). Everything else in it is unchanged. Toggle off → today's behaviour exactly.
+
+## Important Values
+
+- Climb rate: one value on `ShipHeightTiersData` (user decision 1). Network limit `EntityKeyframeCodec.CLIMB_STEP` 0.25 × sbyte → 31.75 units/s; above it clients lag behind.
+- Margin: `SEPARATION_MARGIN` 2 units (the audits used 2). A data value if it needs tuning.
+- Map limits (`MapGenerationSettings`): asteroid fields −150…110, hazards −651…180, planet ceiling −701, station height −40.
+  - −241 ship climbing 130 → enters the field band. Executor (−576) or Mandator (−520) diving 130 → reaches the planet ceiling.
+- Planning tick at 4× speed: 0.21–0.27 s.
+
+## What Reads Ship Height (code survey 2026-12-15, spot-checked)
+
+### Must change
+
+- `ShipPursuitFollower.UpdateProgress` (line 277) writes `Position.y` = route y every step; end snap (233) drops any offset.
+- `ShipMovementTweenPlayer.TickRoute` (335) is the only per-frame Y writer, and only while a route exists → a standing ship cannot climb or return. `PlayPath` (273) seeds the follower from the transform (offset leaks in).
+- Routes take y from the live transform: `ShipTangentRouteBuilder` (53, `waypoints[0].y`), `ShipRoutePlanner` straight case, `ShipGroupLane` (49, 52), `ShipNavigationService.PlanUnrestricted`, `ShipMoveComponent.Plan` (697, `destination.y = transform.position.y`). Ships re-plan every 0.5 s in pursuit → an offset in the transform gets baked into the next route.
+- `ShipMoveComponent.NavigationHullSpan` reads the model (static). `ShipDestinationRegistry.Entry.HullSpan` is stored once at `Register`.
+- `ShipAvoidanceCoordinator.Read` refreshes the span per tick, but each reservation carries one span for its whole window (`ShipReservation`, `ShipPlanReservation`, `ShipSpeedPlanKernel` span test).
+- `ShipNavigationService.BuildNavigationContacts` / `IsAtHullHeight`: the only map-obstacle height filter, on the static span.
+- `CollectShipBlockers`, `IsOnAnotherHull`: compare spans as of now only.
+
+### Wrong under an offset unless handled
+
+- `ShipMoveComponent` `Stop` / `Arrive` / `FinishArrival` store `transform.position` as destination; `ShipMoveModel.PositionsEqual` compares Y within 0.05 → duplicate orders re-plan.
+- `PlayerOrderInputHandler.ReferencePosition`: projects the click on the plane at the ship's live Y → the order point shifts.
+- `ShipSaveFacade` saves `transform.position`; restore resets to base height → a save taken mid-pass restores inside the other hull.
+- `ShipMoveComponent.Tick` skips motion while ion-disabled → a stunned ship freezes mid-climb (rule 1 decides: it keeps its offset).
+- `ShipNavigationCache` keeps one graph per contact set for the whole battle → a swept span must not create new sets (check the climb against contacts directly, HS2).
+- Minor, 3-D distances: `HarmonicBombService` (207), `SquadronPilot.IsInAttackZone` (65–67), `AudioShipComponent` engine pitch (70).
+
+### Works unchanged
+
+- Weapons: planar range, no pitch or elevation limits; shots fly to live aim points; no physics hits.
+- Vision, radar, fog: planar. Enemy AI: planar. Abilities: planar range.
+- Squadrons: own height; hangar launch points are live transforms.
+- Selection: live raycasts. Overlays, rings, plumes, wrecks follow the transform.
+- Networking: `HostTickReplicator` samples the root transform; `EntityMotion.FromSamples` already derives `ClimbRate`; Y is a short × 0.25.
+
+## Implementation (one commit per step; compile per step; tests on request)
+
+1. **HS0 Telemetry and baseline** (contact log exists)
+   - Contact rows: add `yA,offsetA,yB,offsetB`. `_avoidance.csv`: add `flatContacts` (boxes overlap at any height) → shows transit conflicts.
+   - New `_avoidance_height.csv`: one row per assignment and release: time, `orderTime`, both entity ids, yielding ship, side, shift, lead at decision, outcome (`shifted | late | noSide | released | held`).
+   - `ship_hull_overlap.py`: weight contact rows by the real tick spacing (today rows × median tick, 6.3 % low); `height` block (assignments, late share, unresolved, time off base height, shifts per ship-minute).
+   - Baseline: one spectator battle and the nine scripted scenarios on a fixed seed with fixed spawn points (the cheat spawn scatters ships; add fixed positions to the scenario helper).
+2. **HS1 Live height, behaviour unchanged (offset stays 0)**
+   - `ShipMoveModel`: `HeightOffset`, `CurrentHeight`. `ShipMoveComponent`: ticks the offset toward a target at the climb rate, with or without a route; writes Y = base + offset.
+   - Follower and tween player work at base height; routes built at base height (5 sites above); stored destinations flattened to base; order point projected at base height.
+   - `NavigationHullSpan` live, plus a base span. Registry: live span for the hull's current place, base span for its slots.
+   - Verify: with offset 0 every route, plan row and contact count is unchanged in kind; `Navigation`, `Ships`, `BattleInput`, `GameFlow`, `Networking` (on request).
+3. **HS2 Height-aware checks**
+   - Reservations carry the swept span of their window. `CollectShipBlockers` / `IsOnAnotherHull`: base span for predicted and parked places.
+   - Climb check: the ship's box against `ObstacleContact` bottom/top in the swept band and the map limits. No new nav graphs.
+   - Verify: unit tests for span-inside-span, a field above a −241 ship, the planet ceiling under a Mandator.
+4. **HS3 Assignment (the behaviour), cheat toggle, default off**
+   - New plain class in `Battle/Navigation/Avoidance`, owned by `ShipAvoidanceCoordinator`: builds piles from contacts and predicted contacts, applies rules 1–12, sets offset targets through `IShipAvoidanceAgent`.
+   - Speed search skips assigned pairs (rule 17).
+   - Verify: scenario tests in `ShipAvoidanceScenarioTests` (head-on, crossing, overtaking, standing ship in the way, pile of three, already-overlapping pair separates, only one ship shifts, side kept, no shift into a field, return when clear).
+5. **HS4 Standing ships and saves**
+   - A ship that stops under or over another keeps its offset; a ship stopping on a taken spot stops at a free height (old rule 24); return when the base place is free.
+   - Save and restore the offset.
+6. **HS5 Trial battles**
+   - Same seed and fixed spawns, toggle off vs on: scripted scenarios ×3 each, spectator ×2 each (agent-run needs the user's go each time).
+   - User looks at it in game: the slide, the stack, the camera.
+7. **HS6 Decide**: keep, tune the climb rate, or drop. Only on keep: remove the speed search, its free-flight fallback and the rebuild-on-failure in a follow-up plan.
+
+## Gate (HS5, exact contact metric, same seed)
+
+| Value | Off (baseline) | On, required |
+|---|---|---|
+| Overlap pair-seconds per 1,000 ship-seconds, spectator | 36.7 (one battle) | < 15 |
+| Scripted scenarios, total pair-seconds | 39–136 (three runs, random spawns) | < 20 on fixed spawns |
+| Contacts between ships of different base heights | measure | not higher |
+| Plan cost p95 | 2.78 ms (2026-12-14) | ≤ 2 ms |
+| Unresolved pairs (rule 11) | — | < 10 % of assignments |
+| Ships off base height > 30 s | — | reported |
+| Avoidance stops, arrival time | 0, baseline | 0, not worse |
+
+## Edge Cases
+
+- One span contains the other → rule 9 gives both shifts; never use the overlap depth.
+- Yielding ship gets a new route mid-pass → offset and side stay (they live outside the route).
+- Larger ship of a pair is destroyed or leaves → rule 8 releases.
+- Ship reaches its destination while offset → stops at the offset (HS4); before HS4 it returns on arrival if free, else stays.
+- Ion-disabled or anchored mid-climb → keeps its current offset, no further climb.
+- Hyperspace arrival, spawn, restore → offset 0 (restore: saved offset from HS4 on).
+- Pile where no assignment clears everything → shift what can be shifted, count the rest.
+- Client: climb above 31.75 units/s clamps; dead reckoning resends at 2 units drift at the end of a climb.
+- Player clicks while ships are offset → order point at base height (HS1).
+
+## Risks To Check At Runtime
+
+- Dense stack: 48 % of overlap is on −154 (hulls 51–108 thick); its neighbours are −68 (15 ship types) and −241. Local room may be scarcer in a big melee than the 92 % measured.
+- Weapon arcs on tilted mounts with a target steeply above or below.
+- Speed planning when a span changes between ticks (repeat key, stagger, bands).
+- Look: capitals sliding 50–130 units; fog hole, dust and hazard visuals above 180; cinematic camera.
+
+## Open Decisions (user)
+
+1. Climb rate for the trial. Recommended: 31.75 units/s (network limit; 81 % cleared with zero warning, 53 % at 8).
+2. Level slide, or pitch the hull a few degrees while it climbs? Recommended: level slide for the trial.
+3. May a standing ship keep a shifted height until the place under it clears? Recommended: yes (HS4).
+4. A cap on the offset beyond the map limits? Recommended: none (measured need: max 133).
+
+## Files
+
+- Change: `Battle/Entities/Ships/Movement/{ShipMoveModel, ShipMoveComponent, ShipPursuitFollower, ShipMovementTweenPlayer}.cs`, `Battle/Entities/Ships/Facades/ShipSaveFacade.cs`
+- Change: `Battle/Navigation/{ShipNavigationService, ShipDestinationRegistry}.cs`, `Routes/{ShipTangentRouteBuilder, ShipRoutePlanner, ShipGroupLane}.cs`, `Avoidance/{ShipAvoidanceCoordinator, IShipAvoidanceAgent}.cs`, `SpeedPlanning/{ShipReservation, ShipReservationTable, ShipPlanReservation, ShipSpeedPlanBatch, ShipSpeedPlanKernel}.cs`
+- Change: `Battle/Orders/PlayerOrderInputHandler.cs`; data `ShipHeightTiersData` (climb rate); cheat toggle (`Services/Cheats`)
+- New: the assignment class in `Battle/Navigation/Avoidance/`
+- Read only: `Platform/Networking/{EntityKeyframeCodec, EntityMotion, HostTickReplicator}.cs`
+- Tools: `Tools/BattleAudit/ship_hull_overlap.py` (+ test, README)
+
+## Tests To Review Or Add
+
+- Fakes of `IShipNavigationAgent` / `IShipAvoidanceAgent`: `ShipAvoidanceScenarioTests`, `ShipBlockerRouteTests`, `ShipGroupLaneTests`, `ShipNavigationServiceTests`, `EnemyUnitCommanderTests`.
+- Span behaviour: `ShipDestinationRegistryTests`, `ShipNavigationServiceTests`, `ShipPlanningGridTests`, `ShipSpeedPlannerTests`, `ShipSpeedPlanJobTests`.
+- Route and Y: `ShipNavMeshTests`, `ShipPursuitFollowerTests`, `RealEntityCompositionTests`, `UnitSaveTests`.
+- Climb replication: `NetworkTickReplicationTests`. Order projection: `PlayerOrderInputHandlerTests`.
+- Data invariants that hold for base height only: `AsteroidFieldHeightTests`, `HazardHeightTests`, `ShipHeightTierTests`.
+
+## TODO
+
+- [ ] User decides 1–4 (`Open Decisions`) and gives the go for HS0
+- [ ] HS0 telemetry columns, height log, tool fixes, fixed-spawn baseline
+- [ ] HS1 live height with offset 0 (no behaviour change)
+- [ ] HS2 height-aware checks (swept spans, obstacle band, map limits)
+- [ ] HS3 assignment behind the cheat toggle
+- [ ] HS4 standing ships, stop at a free height, save/restore
+- [ ] HS5 trial battles against the gate; user looks at it in game
+- [ ] HS6 keep, tune or drop; follow-up plan for removing the speed search only on keep
