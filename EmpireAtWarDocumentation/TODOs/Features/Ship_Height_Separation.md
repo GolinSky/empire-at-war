@@ -118,7 +118,19 @@ created: 2026-12-15
    - Follower and tween player work at base height; routes built at base height (5 sites above); stored destinations flattened to base; order point projected at base height.
    - `NavigationHullSpan` live, plus a base span. Registry: live span for the hull's current place, base span for its slots.
    - Verify: with offset 0 every route, plan row and contact count is unchanged in kind; `Navigation`, `Ships`, `BattleInput`, `GameFlow`, `Networking` (on request).
+   - **Done 2026-12-15** (compiled 0 errors; Unity tests not run; no battle run on it yet):
+     - Data: `ShipHeightTiersData.climbRate` (default 31.75, assets not edited) → `ShipData.ClimbRate` → `IShipMoveData.ClimbRate`.
+     - `ShipMoveModel`: `HeightOffset`, `HeightOffsetTarget`, `CurrentHeight`, `SetHeightOffsetTarget`, `StepHeightOffset`. Nothing in the game sets a target yet (HS3 does); only tests call the setter.
+     - Writer: `ShipMoveComponent.ApplyHeight` after the motion tick. Steps the offset unless ion-disabled or anchored; skipped while arriving and after release; writes the transform only when Y differs → no write at offset 0. Follower and tween player untouched.
+     - Base height: route origin in `ShipRoutePlanner.Build`, `ShipNavigationService.PlanRoute` and `PlanUnrestricted` (covers the tangent builder, lanes, hull detours); `ShipMoveComponent.Plan` destination; every stored destination through `BasePosition` (6 sites).
+     - `NavigationHullSpan` = current height + hull bottom/top. `NavigationHeight` stays base.
+     - Orders: new `IOrderHeightFacade` (`ShipOrderFacade.OrderHeight` = base height); `PlayerOrderInputHandler.ReferencePosition` uses it. `IMoveFacade.WorldPosition` stays live: `ShipUiController.FocusEntityIfOffScreen` and `CinematicCamera` need the live Y.
+     - Telemetry: contact rows end with `offsetA,offsetB`.
+     - Tests added: `ShipMoveModelTests` (offset start, climb to target and back), `ShipNavigationServiceTests` (straight, path-graph and map-ignoring routes stay at base height with the hull 40 above), `ShipGroupLaneTests` (lane at base height), `ShipHeightTierTests` (climb rate > 0). Fakes of `IShipMoveData` updated (3).
+   - Moved to HS2: the registry's live span (matters only once offsets exist).
+   - **For HS3:** online clients also run `ShipMoveComponent.Tick`; their models keep offset 0 while the host's keyframes carry the real Y → the writer must be host-only before any offset is set, or it snaps clients to base height every frame. The component has no host/client flag today.
 3. **HS2 Height-aware checks**
+   - `ShipDestinationRegistry`: live span for the hull's current place, base span for its slots (span is stored once at `Register` today).
    - Reservations carry the swept span of their window. `CollectShipBlockers` / `IsOnAnotherHull`: base span for predicted and parked places.
    - Climb check: the ship's box against `ObstacleContact` bottom/top in the swept band and the map limits. No new nav graphs.
    - Verify: unit tests for span-inside-span, a field above a −241 ship, the planet ceiling under a Mandator.
@@ -194,7 +206,9 @@ created: 2026-12-15
 - [x] User decides 1–4 and gives the go for HS0 (2026-12-15: all four recommended defaults accepted)
 - [x] HS0 telemetry columns, tool fixes, scenario runner with fixed line-ups, baseline (2026-12-15; height log moved to HS3, offset columns to HS1)
 - [ ] Before HS5: own line-up for the crossing scenario
-- [ ] HS1 live height with offset 0 (no behaviour change)
+- [x] HS1 live height with offset 0 (2026-12-15: built, compiled, Unity tests not run; registry span moved to HS2)
+- [ ] After HS1: one scripted baseline run to confirm nothing changed (Play Mode: user's go); `Navigation`, `Ships`, `BattleInput`, `GameFlow` on request
+- [ ] HS3 precondition: height writer host-only (clients take Y from keyframes)
 - [ ] HS2 height-aware checks (swept spans, obstacle band, map limits)
 - [ ] HS3 assignment behind the cheat toggle
 - [ ] HS4 standing ships, stop at a free height, save/restore
