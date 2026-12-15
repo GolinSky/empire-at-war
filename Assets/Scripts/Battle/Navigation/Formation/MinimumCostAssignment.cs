@@ -5,7 +5,8 @@ namespace EmpireAtWar.Battle.Navigation
     /// <summary>
     /// Hungarian algorithm (Kuhn–Munkres, potentials form, O(n²·m)): assigns each of n rows to a distinct one of m ≥ n
     /// columns at minimum total cost. With straight-line distances as costs, no two assigned paths cross (any crossing
-    /// pair could be swapped for a shorter total). Plan Ship_Speed_Planning_SIPP, R1.
+    /// pair could be swapped for a shorter total); with squared distances no two rows swap their order
+    /// (<see cref="FormationLayout"/> uses these). Plan Ship_Speed_Planning_SIPP, R1.
     /// </summary>
     internal static class MinimumCostAssignment
     {

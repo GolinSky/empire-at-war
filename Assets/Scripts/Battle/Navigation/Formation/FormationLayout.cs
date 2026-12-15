@@ -197,8 +197,10 @@ namespace EmpireAtWar.Battle.Navigation
                     assigned[FindClosestPosition(positions, targetCenter, assigned, 0)] = true;
                 }
 
-                // The rest by minimum total distance (Hungarian): no two paths cross, and no ship's way to its slot runs
-                // through another ship's slot the way greedy nearest picks did (plan Ship_Speed_Planning_SIPP, R1).
+                // The rest by minimum total squared distance (Hungarian; CAPT, Turpin et al. 2014): ships keep their
+                // order, so none gets a slot ahead of the mate flying ahead of it. Plain distance cannot tell who goes
+                // in front when a group flies one way (every assignment adds up to the same length within a unit):
+                // the rear ship got the front slot and flew through its mate (battle 2026-12-15 10:41).
                 int remaining = positions.Count - assignedCount;
                 int[] ships = ArrayPool<int>.Shared.Rent(remaining);
                 int[] chosen = ArrayPool<int>.Shared.Rent(remaining);
@@ -210,7 +212,7 @@ namespace EmpireAtWar.Battle.Navigation
                         if (!assigned[i]) ships[count++] = i;
                     }
                     MinimumCostAssignment.Solve(count, slots.Count,
-                        (row, column) => Length(positions[ships[row]], slots[column]), chosen);
+                        (row, column) => SquaredLength(positions[ships[row]], slots[column]), chosen);
                     for (int row = 0; row < count; row++) destinations[ships[row]] = slots[chosen[row]];
                 }
                 finally
@@ -225,16 +227,13 @@ namespace EmpireAtWar.Battle.Navigation
             }
         }
 
-        /// <summary>
-        /// Swaps slot pairs while it shortens the two paths together, so no two ships fly across each other. Greedy
-        /// nearest-slot picks left crossing paths. Every slot is spaced for the largest hull, so any swap keeps the
-        /// clearance. The ship on the point keeps it. Deterministic: fixed index order, strict improvement only.
-        /// </summary>
-        private static float Length(FormationPoint from, FormationPoint to)
+        // Slot cost: with squared lengths the cheapest assignment never sends ship A to a slot that lies, seen from
+        // ship B's slot, opposite to where A lies seen from B (swapping the two would be cheaper).
+        private static float SquaredLength(FormationPoint from, FormationPoint to)
         {
             float x = to.X - from.X;
             float z = to.Z - from.Z;
-            return (float)Math.Sqrt(x * x + z * z);
+            return x * x + z * z;
         }
 
         /// <summary>

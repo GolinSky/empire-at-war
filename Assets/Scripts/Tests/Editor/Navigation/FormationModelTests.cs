@@ -407,13 +407,13 @@ namespace EmpireAtWar.Tests.Movement
             }
         }
 
-        // Group step 4a: greedy nearest-slot picks sent ships across each other's paths.
+        // Slots by least total squared distance: any pair that swapped its order could trade slots for a lower total.
         [TestCase(1)]
         [TestCase(2)]
         [TestCase(3)]
         [TestCase(4)]
         [TestCase(5)]
-        public void CalculateCompactDestinations_PathsNeverCross(int seed)
+        public void CalculateCompactDestinations_ShipsKeepTheirOrder(int seed)
         {
             var random = new System.Random(seed);
             var positions = new List<FormationPoint>();
@@ -429,22 +429,37 @@ namespace EmpireAtWar.Tests.Movement
             FormationLayout.CalculateCompactDestinations(positions, radii, new FormationPoint(600f, 300f),
                 destinations);
 
+            // Seen from one ship, its mate's slot never lies on the opposite side of where the mate is now.
             for (int first = 0; first < positions.Count; first++)
             for (int second = first + 1; second < positions.Count; second++)
             {
                 if (IsOnPoint(destinations[first]) || IsOnPoint(destinations[second])) continue;
-                Assert.That(Crosses(positions[first], destinations[first], positions[second], destinations[second]),
-                    Is.False, $"Ships {first} and {second} cross.");
+                float order = (positions[first].X - positions[second].X) * (destinations[first].X - destinations[second].X) +
+                    (positions[first].Z - positions[second].Z) * (destinations[first].Z - destinations[second].Z);
+                Assert.That(order, Is.GreaterThanOrEqualTo(-1f), $"Ships {first} and {second} swap their order.");
             }
 
             static bool IsOnPoint(FormationPoint point) => point.X == 600f && point.Z == 300f;
         }
 
-        private static bool Crosses(FormationPoint a, FormationPoint b, FormationPoint c, FormationPoint d)
+        // Battle 2026-12-15 10:41: a Star Destroyer behind a Gladiator got the slot ahead of the Gladiator's and flew
+        // through it. Plain distance rates both assignments the same within a unit.
+        [Test]
+        public void CalculateCompactDestinations_RearShipOfAColumnKeepsTheRearSlot()
         {
-            float Side(FormationPoint p, FormationPoint q, FormationPoint r) =>
-                (q.X - p.X) * (r.Z - p.Z) - (q.Z - p.Z) * (r.X - p.X);
-            return Side(a, b, c) * Side(a, b, d) < 0f && Side(c, d, a) * Side(c, d, b) < 0f;
+            const int FRONT = 1;
+            const int REAR = 2;
+            // The lead ship is closest to the target and takes the point; the other two follow in one column.
+            var positions = new[]
+            {
+                new FormationPoint(500f, 0f), new FormationPoint(0f, 0f), new FormationPoint(-200f, 30f)
+            };
+            var radii = new[] { 50f, 50f, 50f };
+            var destinations = new List<FormationPoint>();
+
+            FormationLayout.CalculateCompactDestinations(positions, radii, new FormationPoint(3000f, 0f), destinations);
+
+            Assert.That(destinations[REAR].X, Is.LessThan(destinations[FRONT].X));
         }
 
         private static float Distance(
