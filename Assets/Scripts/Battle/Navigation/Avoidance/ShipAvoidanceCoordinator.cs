@@ -513,7 +513,8 @@ namespace EmpireAtWar.Battle.Navigation
         }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        private const string HEADER = "time,planning,notPlanning,aroundTraffic,holding,planMs,orderTime,contacts";
+        private const string HEADER =
+            "time,planning,notPlanning,aroundTraffic,holding,planMs,orderTime,contacts,flatContacts";
         private static readonly TelemetryLog _log = new TelemetryLog("_avoidance.csv", HEADER);
         private const string HOLD_HEADER = "time,shipId,x,z,routeDistance,speed,reason,orderTime,entityId,repeat,rank";
         private static readonly TelemetryLog _holdLog = new TelemetryLog("_avoidance_holds.csv", HOLD_HEADER);
@@ -521,7 +522,7 @@ namespace EmpireAtWar.Battle.Navigation
         private const string SHIP_HEADER = "time,orderTime,shipId,entityId,halfLength,halfWidth";
         private static readonly TelemetryLog _shipLog = new TelemetryLog("_avoidance_ships.csv", SHIP_HEADER);
         private const string CONTACT_HEADER = "time,orderTime,shipA,shipB,entityA,entityB," +
-            "xA,zA,headingA,speedA,stateA,groupA,laneA,xB,zB,headingB,speedB,stateB,groupB,laneB";
+            "xA,zA,headingA,speedA,stateA,groupA,laneA,xB,zB,headingB,speedB,stateB,groupB,laneB,yA,yB";
         private static readonly TelemetryLog _contactLog = new TelemetryLog("_avoidance_contacts.csv", CONTACT_HEADER);
         // Entity id written for a navigation agent that is not an avoidance agent.
         private const long NO_ENTITY_ID = -1L;
@@ -558,10 +559,11 @@ namespace EmpireAtWar.Battle.Navigation
         private void Record()
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            int contacts = RecordContacts();
-            _log.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0:F2},{1},{2},{3},{4},{5:F2},{6:F2},{7}",
+            int contacts = RecordContacts(out int flatContacts);
+            _log.AppendLine(string.Format(CultureInfo.InvariantCulture,
+                "{0:F2},{1},{2},{3},{4},{5:F2},{6:F2},{7},{8}",
                 _planTime, _order.Count, _entries.Count - _order.Count, _traffic, _holds, _planMs, Time.time,
-                contacts));
+                contacts, flatContacts));
 #endif
         }
 
@@ -588,12 +590,13 @@ namespace EmpireAtWar.Battle.Navigation
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         // Telemetry only: one row per pair of placed ships whose hulls overlap now (spans and boxes read this tick).
-        private int RecordContacts()
+        private int RecordContacts(out int flatContacts)
         {
             _placed.Clear();
             foreach (Entry entry in _entries.Values)
                 if (entry.IsPlaced) _placed.Add(entry);
             int contacts = 0;
+            flatContacts = 0;
             float orderTime = Time.time;
             for (int i = 0; i < _placed.Count; i++)
             {
@@ -604,12 +607,16 @@ namespace EmpireAtWar.Battle.Navigation
                     Entry second = _placed[j];
                     float reach = firstRadius + second.Box.BoundingRadius;
                     if ((second.Box.Center - first.Box.Center).sqrMagnitude > reach * reach) continue;
-                    if (!first.Span.Overlaps(second.Span) || !ShipHullBox.Overlaps(first.Box, second.Box)) continue;
+                    if (!ShipHullBox.Overlaps(first.Box, second.Box)) continue;
+                    // Boxes overlap at any height: what a height shift can run into (plan Ship_Height_Separation).
+                    flatContacts++;
+                    if (!first.Span.Overlaps(second.Span)) continue;
                     Entry a = first.Id < second.Id ? first : second;
                     Entry b = a == first ? second : first;
-                    _contactLog.AppendLine(string.Format(CultureInfo.InvariantCulture, "{0:F2},{1:F2},{2},{3},{4},{5},{6},{7}",
+                    _contactLog.AppendLine(string.Format(CultureInfo.InvariantCulture,
+                        "{0:F2},{1:F2},{2},{3},{4},{5},{6},{7},{8:F1},{9:F1}",
                         _planTime, orderTime, a.Id, b.Id, EntityIdOf(a), EntityIdOf(b), ContactFields(a),
-                        ContactFields(b)));
+                        ContactFields(b), a.Agent.NavigationPosition.y, b.Agent.NavigationPosition.y));
                     contacts++;
                 }
             }

@@ -163,6 +163,35 @@ class ShipHullOverlapTests(unittest.TestCase):
                           block["warnings"]["neverNamed"]), (1, 1, 0))
         self.assertEqual(block["repeatShare"], 50.0)
 
+    def test_contact_row_lasts_until_the_next_planning_tick(self):
+        # Ticks 0.25 s apart (4x game speed), then a 1.0 s pause: a row counts the real gap, a pause at most 0.5 s.
+        ticks = [{"time": time, "planning": "2", "notPlanning": "0", "flatContacts": "3"}
+                 for time in ("0.00", "0.25", "0.50", "1.50")]
+        rows = [contact("0.00"), contact("0.50")]
+        block = ship_hull_overlap.analyse([], HULLS, contact_rows=rows, tick_rows=ticks)["contacts"]
+        self.assertEqual(block["pairSeconds"], 0.8)
+        self.assertEqual(block["shipSeconds"], 2.5)
+        self.assertEqual(block["flatPairSeconds"], 3.8)
+
+    def test_naming_on_the_first_contact_tick_is_no_warning(self):
+        rows = [contact(10.0), contact(10.2)]
+        block = ship_hull_overlap.analyse([], HULLS, [hold(10.0, 2, 0.0, 0.0, "exhausted 1m")],
+                                          contact_rows=rows)["contacts"]
+        self.assertEqual((block["warnings"]["namedBefore"], block["warnings"]["namedOnlyAfter"]), (0, 1))
+
+    def test_contact_heights_split_one_height_from_two(self):
+        rows = [contact(0.0, yA="-154.0", yB="-154.0"), contact(0.2, yA="-154.0", yB="-68.0")]
+        block = ship_hull_overlap.analyse([], HULLS, contact_rows=rows)["contacts"]
+        self.assertEqual({name: value["pairSeconds"] for name, value in block["heights"].items()},
+                         {"sameHeight": 0.2, "otherHeight": 0.2})
+        self.assertIsNone(ship_hull_overlap.analyse([], HULLS, contact_rows=[contact(0.0)])["contacts"]["heights"])
+
+    def test_ship_registered_before_the_first_tick_gives_no_clock_reading(self):
+        ships_file = [{"time": "0.00", "orderTime": "69.0", "shipId": "7", "entityId": "2"},
+                      {"time": "40.0", "orderTime": "60.0", "shipId": "9", "entityId": "1"}]
+        result = ship_hull_overlap.analyse(ship(1, 0.0) + ship(2, 500.0), HULLS, [], ships_file)
+        self.assertEqual(result["planner"]["clockOffset"], 20.0)
+
     def test_shipped_ship_data_has_hull_boxes(self):
         hulls = ship_hull_overlap.load_hulls()
         self.assertTrue(hulls)

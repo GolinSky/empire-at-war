@@ -10,7 +10,8 @@ and ship ids come from `<stem>_avoidance_ships.csv` and the holds' `orderTime,en
 position at that time (idSource "position").
 
 `<stem>_avoidance_contacts.csv` (exact hull contacts, one row per planning tick and pair) adds the `contacts` block;
-the key is absent for logs without that file. Its ship-seconds come from `<stem>_avoidance.csv` (one row per tick).
+the key is absent for logs without that file. `<stem>_avoidance.csv` (one row per tick) gives the tick lengths and
+the ship-seconds: a contact row lasts until the next planning tick.
 
 Cause of an episode, first match wins (state at its first second):
   sameDestination   the two destinations are closer than the hulls are wide, or one lies inside the standing hull
@@ -45,6 +46,8 @@ SAME_ORDER_SECONDS = 0.02
 HIT_WINDOW = 40
 REBUILD_WINDOW = 0.6
 PLAN_TICK = 0.2
+MAX_TICK = 0.5
+SAME_HEIGHT = 1.0
 SHORT_EPISODE = 5.0
 SAME_WAY = 45.0
 HEAD_ON = 135.0
@@ -238,14 +241,16 @@ def exact_names(hold_rows, ship_rows):
     """(named, ships resolved, clock offset, id source) from the planner's own ids and order-log clock, as
     named_by_planner; None when the log has neither the ships file nor the holds' entityId column."""
     entity_of = {int(row["shipId"]): str(int(row["entityId"])) for row in ship_rows}
-    offsets = [float(row["orderTime"]) - float(row["time"]) for row in ship_rows]
+    # A ship registered before the first planning tick logs time 0: no clock reading.
+    offsets = [float(row["orderTime"]) - float(row["time"]) for row in ship_rows
+               if float(row["time"]) > 0.0]
     for row in hold_rows:
         if row.get("entityId"):
             entity_of.setdefault(int(row["shipId"]), str(int(row["entityId"])))
             offsets.append(float(row["orderTime"]) - float(row["time"]))
     if not entity_of:
         return None
-    offset = round(statistics.median(offsets), 2)
+    offset = round(statistics.median(offsets), 2) if offsets else 0.0
     named = collections.defaultdict(list)
     for row, (time, ship, _, _, blockers) in zip(hold_rows, read_holds(hold_rows)):
         if ship not in entity_of:
@@ -258,15 +263,19 @@ def exact_names(hold_rows, ship_rows):
     return named, len(entity_of), offset, "ships" if ship_rows else "holds"
 
 
-def read_contacts(rows):
-    """[(planner time, (ship id, ship id), contact)] from _avoidance_contacts.csv rows."""
+def read_contacts(rows, lengths, tick):
+    """[(planner time, (ship id, ship id), contact)] from _avoidance_contacts.csv rows. A row stands for the seconds
+    until the next planning tick (lengths, see tick_lengths); <tick> when its time is not in lengths."""
     contacts = []
     for row in rows:
+        time = float(row["time"])
         turn = (float(row["headingA"]) - float(row["headingB"]) + 180.0) % 360.0 - 180.0
-        contacts.append((float(row["time"]), (int(row["shipA"]), int(row["shipB"])), {
+        contacts.append((time, (int(row["shipA"]), int(row["shipB"])), {
+            "seconds": lengths.get(time, tick),
             "flying": (row["stateA"] != STANDING, row["stateB"] != STANDING),
             "mates": row["groupA"] == row["groupB"] and row["groupA"] != "0",
-            "lanes": row["laneA"] == "1" and row["laneB"] == "1", "turn": abs(turn)}))
+            "lanes": row["laneA"] == "1" and row["laneB"] == "1", "turn": abs(turn),
+            "apart": abs(float(row["yA"]) - float(row["yB"])) if row.get("yA") else None}))
     return contacts
 
 
@@ -278,6 +287,16 @@ def tick_seconds(times):
     return round(statistics.median(b - a for a, b in zip(distinct, distinct[1:])), 3)
 
 
+def tick_lengths(times, tick):
+    """planner time -> seconds until the next planning tick, at most MAX_TICK (a longer gap is a pause, not
+    flight); the last tick lasts <tick>. Ticks are 0.2 s apart at 1x and 0.21-0.27 s at 4x."""
+    distinct = sorted(set(times))
+    lengths = {a: min(b - a, MAX_TICK) for a, b in zip(distinct, distinct[1:])}
+    if distinct:
+        lengths[distinct[-1]] = tick
+    return lengths
+
+
 def contact_episodes(contacts):
     """[((ship id, ship id), [(time, contact)])]: runs of one pair with gaps <= EPISODE_GAP seconds."""
     pairs = collections.defaultdict(list)
@@ -286,44 +305,59 @@ def contact_episodes(contacts):
     return episodes(pairs)
 
 
-def _split(contacts, tick, classify, names):
-    counts = collections.Counter(classify(contact) for _, _, contact in contacts)
-    counts.pop(None, None)
-    total = sum(counts.values())
-    return {name: {"pairSeconds": round(counts[name] * tick, 1), "share": _share(counts[name], total)}
-            for name in names}
+def _seconds(run):
+    return sum(contact["seconds"] for _, contact in run)
 
 
-def state_split(contacts, tick):
+def _split(contacts, classify, names):
+    seconds = collections.Counter()
+    for _, _, contact in contacts:
+        seconds[classify(contact)] += contact["seconds"]
+    seconds.pop(None, None)
+    total = sum(seconds.values())
+    return {name: {"pairSeconds": round(seconds[name], 1), "share": _share(seconds[name], total)} for name in names}
+
+
+def state_split(contacts):
     """Pair-seconds by movement state: Standing against any flying state."""
-    return _split(contacts, tick, lambda contact: ("bothStanding", "oneFlying", "bothFlying")[sum(contact["flying"])],
+    return _split(contacts, lambda contact: ("bothStanding", "oneFlying", "bothFlying")[sum(contact["flying"])],
                   ("bothFlying", "oneFlying", "bothStanding"))
 
 
-def relation_split(contacts, tick):
+def relation_split(contacts):
     """Pair-seconds of group mates on their lanes, group mates off them, and other pairs."""
-    return _split(contacts, tick, lambda contact: "other" if not contact["mates"] else
+    return _split(contacts, lambda contact: "other" if not contact["mates"] else
                   "matesOnLanes" if contact["lanes"] else "matesOffLanes", ("matesOnLanes", "matesOffLanes", "other"))
 
 
-def heading_split(contacts, tick):
+def heading_split(contacts):
     """Both-flying pair-seconds by heading difference: sameWay <= SAME_WAY, headOn >= HEAD_ON, else crossing."""
     def classify(contact):
         if not all(contact["flying"]):
             return None
         return "sameWay" if contact["turn"] <= SAME_WAY else "headOn" if contact["turn"] >= HEAD_ON else "crossing"
-    return _split(contacts, tick, classify, ("sameWay", "crossing", "headOn"))
+    return _split(contacts, classify, ("sameWay", "crossing", "headOn"))
 
 
-def short_episodes(runs, tick):
+def height_split(contacts):
+    """Pair-seconds of ships flying one height against ships of different heights (yA, yB; logs since 2026-12-15).
+    None when the log has no heights."""
+    if not any(contact["apart"] is not None for _, _, contact in contacts):
+        return None
+    return _split(contacts, lambda contact: None if contact["apart"] is None else
+                  "sameHeight" if contact["apart"] < SAME_HEIGHT else "otherHeight", ("sameHeight", "otherHeight"))
+
+
+def short_episodes(runs):
     """Share of episodes and of their pair-seconds in episodes <= SHORT_EPISODE seconds."""
-    short = [len(run) for _, run in runs if len(run) * tick <= SHORT_EPISODE]
+    short = [_seconds(run) for _, run in runs if _seconds(run) <= SHORT_EPISODE]
     return {"episodeShare": _share(len(short), len(runs)),
-            "pairSecondsShare": _share(sum(short), sum(len(run) for _, run in runs))}
+            "pairSecondsShare": _share(sum(short), sum(_seconds(run) for _, run in runs))}
 
 
-def warnings(runs, holds, tick):
-    """Per episode, the earliest hold row of either ship naming the other within NAMED_BEFORE s before its start."""
+def warnings(runs, holds):
+    """Per episode, the earliest hold row of either ship naming the other within NAMED_BEFORE s before its first
+    contact tick. A naming on that tick or later is no warning."""
     named = collections.defaultdict(list)
     for time, ship, _, _, blockers in holds:
         for blocker in blockers:
@@ -331,12 +365,12 @@ def warnings(runs, holds, tick):
     seconds = []
     counts = collections.Counter()
     for pair, run in runs:
-        start, end = run[0][0], run[-1][0] + tick
-        before = [time for time in named.get(pair, ()) if start - NAMED_BEFORE <= time <= start]
+        start, end = run[0][0], run[-1][0] + run[-1][1]["seconds"]
+        before = [time for time in named.get(pair, ()) if start - NAMED_BEFORE <= time < start]
         if before:
             seconds.append(start - min(before))
             counts["namedBefore"] += 1
-        elif any(start < time <= end for time in named.get(pair, ())):
+        elif any(start <= time <= end for time in named.get(pair, ())):
             counts["namedOnlyAfter"] += 1
         else:
             counts["neverNamed"] += 1
@@ -354,13 +388,18 @@ def _durations(values):
 
 def contacts_block(contact_rows, tick_rows, hold_rows, legacy):
     """The exact contact metric beside the interpolated one (legacy: analyse's result so far)."""
-    contacts = read_contacts(contact_rows)
-    tick = tick_seconds([float(row["time"]) for row in tick_rows] or [time for time, _, _ in contacts])
+    tick = tick_seconds([float(row["time"]) for row in tick_rows] or [float(row["time"]) for row in contact_rows])
+    # Without the tick file contact times alone cannot tell a pause from a tick with no contact: every row = <tick>.
+    lengths = tick_lengths([float(row["time"]) for row in tick_rows], tick)
+    contacts = read_contacts(contact_rows, lengths, tick)
     runs = contact_episodes(contacts)
-    pair_seconds = round(len(contacts) * tick, 1)
+    pair_seconds = round(sum(contact["seconds"] for _, _, contact in contacts), 1)
+    flat = None
     if tick_rows:
-        ship_total, source = round(sum(int(row["planning"]) + int(row["notPlanning"]) for row in tick_rows) * tick,
-                                   1), "avoidance"
+        ship_total, source = round(sum((int(row["planning"]) + int(row["notPlanning"])) * lengths[float(row["time"])]
+                                       for row in tick_rows), 1), "avoidance"
+        if tick_rows[0].get("flatContacts"):
+            flat = round(sum(int(row["flatContacts"]) * lengths[float(row["time"])] for row in tick_rows), 1)
     else:
         ship_total, source = legacy["shipSeconds"], "orderLog"
     repeats = [row["repeat"] for row in hold_rows if row.get("repeat")]
@@ -368,11 +407,11 @@ def contacts_block(contact_rows, tick_rows, hold_rows, legacy):
         "tickSeconds": tick, "shipSeconds": ship_total, "shipSecondsSource": source, "pairSeconds": pair_seconds,
         "pairs": len({pair for _, pair, _ in contacts}), "episodes": len(runs),
         "pairSecondsPer1000ShipSeconds": round(1000.0 * pair_seconds / ship_total, 1) if ship_total else None,
-        "episodeSeconds": _durations([len(run) * tick for _, run in runs]),
-        "shortEpisodes": short_episodes(runs, tick),
-        "states": state_split(contacts, tick), "relations": relation_split(contacts, tick),
-        "headings": heading_split(contacts, tick),
-        "warnings": warnings(runs, read_holds(hold_rows), tick) if hold_rows else None,
+        "episodeSeconds": _durations([_seconds(run) for _, run in runs]),
+        "shortEpisodes": short_episodes(runs),
+        "states": state_split(contacts), "relations": relation_split(contacts),
+        "headings": heading_split(contacts), "heights": height_split(contacts), "flatPairSeconds": flat,
+        "warnings": warnings(runs, read_holds(hold_rows)) if hold_rows else None,
         "repeatShare": _share(sum(1 for value in repeats if value == "1"), len(repeats)),
         "legacy": {"pairSeconds": legacy["pairSeconds"],
                    "pairSecondsPer1000ShipSeconds": legacy["pairSecondsPer1000ShipSeconds"]},
