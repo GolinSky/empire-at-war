@@ -125,6 +125,7 @@ created: 2026-12-11
 - 2026-12-14 night: contact telemetry built (two Opus subagents: game code, audit tool). Exact hull contacts every 0.2 s with entity ids and the order log's clock. No behaviour change. Compiled 0 errors, Unity tests not run, Python tests 14/14. Next: user battle ≥ 20 min, then the audit.
 - 2026-12-15: agent-run matches on the telemetry build (user request): one spectator battle + 9 scripted move scenarios. Exact overlap 36.7 per 1,000; the old 5 s method was within 2.6 %. Half of flying contact is between two ships the planner rated free. Largest scripted cause: a faster ship of one order catches a mate ahead on the same line. Height shift clears 81 % with zero warning at 31.75 units/s. See `Matches 2026-12-15`. Next: user decides.
 - 2026-12-15: same-order catch-up traced and fixed: slots by least total squared distance (CAPT) instead of distance, so a rear ship no longer gets the slot ahead of the mate in front of it. Compiled 0 errors; Unity tests not run. See `Same-Order Catch-Up`. Next: user battle check; then the height trial plan.
+- 2026-12-15: scripted scenarios rerun twice on the slot fix. Crossing scenario 53.8 → 5.0 / 6.0 pair-seconds, order swaps 39 → 5 / 7; scenario total 135.9 → 107.1 / 39.0 (spawn positions random, so noisy). New: the route planner moves ships off their assigned slot by up to 392 units. Next: user decides (height trial plan as agreed, or the slot-moving first).
 - Old next: T0. P4 approach below stays for reference. Old next: P4 side lanes. Approach: local lane change — route offset around the blocking hull with turn-radius arcs (route geometry pieces), map clearance via `ShipAvoidancePlanner.IsSegmentClear`, keep-right side, then the same speed planner. Not via the nav-mesh: dynamic ship contacts would build a new `ShipNavMesh` per change (`ShipNavigationCache` never evicts).
 
 ## Battle 2026-12-14 12:17: Overlap On Attack-Moves (report + proposed fixes)
@@ -525,6 +526,21 @@ Two Opus subagents: one drove the Editor (Play Mode authorized by the user for t
 - Tests (`FormationModelTests`, `Navigation`): `CalculateCompactDestinations_PathsNeverCross` → `…_ShipsKeepTheirOrder` (contract changed on purpose); new `…_RearShipOfAColumnKeepsTheRearSlot` (fails on the distance cost: 6,050.5 vs 6,051.4).
 - Covers: move orders and every caller of the compact layout (`UnitOrderService.Compact`, `EnemySpawnZoneExit`, one-row attack-moves).
 
+### Rerun on the fix (2026-12-15, agent-run, user-approved Play Mode)
+
+- Same recipe as `104111`, same map (seed 1618723564), run twice: `Loading_20261215_110952`, `Loading_20261215_111550`. Spawn positions are random (`ForceSpawnShipAtDefaultZone`): mean 190 and 305 units off the morning's → group orders start from other shapes; not like for like. Run 1's driver died after the obstacle scenario and was resumed in the same battle.
+- Contact pair-seconds, morning / run 1 / run 2 (recounted by the session, same script for all three):
+  - Crossing: 53.8 / 5.0 / 6.0. ISDI–Gladiator pair in it: 52.3 / 0 / 0; the ISDI's slot is now behind the Gladiator's.
+  - Destination on standing ships: 17.6 / 0 / 0. Head-on: 2.6 / 0 / 0. Prep move 2: 16.4 / 0 / 0.
+  - Obstacle: 50.7 / 55.3 / 6.1. Straight group: 0 / 44.7 / 11.8. Prep move 1: 45.9 / 59.8 / 18.7.
+  - Total of the nine scenarios: 135.9 / 107.1 / 39.0. → the target case is fixed; the total is inside run-to-run noise.
+- Order swaps in move orders (pairs within 100 sideways, > 30 apart along): 39 → 5 and 7. Path crossings per order went up (0–1 → 1–4).
+- What the remaining long episodes are:
+  - Straight group, run 1, 44.7 s: Tector and Gladiator were **spawned touching** (128 apart, hull half-lengths 84 + 45) and flew on side by side at pace 18. Spawn artefact, not slots.
+  - Prep move 1, run 1, 53.4 s: ISDI crosses the Tector's path at 16° and passes through it; ISDI 18–20, Tector 14.4 (= pace × `AHEAD_SLOWDOWN`). A shallow crossing plus the pace corrections: the trade-off of squared cost showing once.
+  - Obstacle, run 1, 41.6 s: ISDII on a lane at 20, Gladiator of the same order off its lane at 18, converging sideways. Same cause as the morning's obstacle case, not slots.
+- **New finding: the route planner moves ships off their assigned slot.** Order slot vs planned destination in run 2: head-on scenario ISDI moved 392 units, Gladiator 220, Tector (on the point) 203; obstacle scenario Gladiator 220, Tartan 162, VictoryI 142. Every pair that still breaks the squared rule involves such a moved ship or the ship on the point. Owner: `ShipNavigationService.TryPlanNear` (destination candidates). Not traced.
+
 ### Not covered
 
 - Attack-move rows (`CalculateRowDestinations`) put the largest hulls in front by design → a capital behind a smaller mate still has to pass it.
@@ -642,7 +658,10 @@ Target: planning inside the navigation budget (`PLAN_BUDGET_MILLISECONDS` = 2 ms
 - [ ] User decides: height trial (H1–H4) and/or the same-order catch-up fix (faster ship behind a mate on one line)
 - [x] Trace why a ship flies above its group's pace: lag correction uncaps a member > 150 behind the mean, and the slot picker had put it behind the mate it must pass → `Same-Order Catch-Up`
 - [x] Slots by least total squared distance (CAPT) so no pair of one order swaps its order — built 2026-12-15, compiled, Unity tests not run
+- [x] Rerun of the scripted scenarios on the fix (agent-run 2026-12-15, two battles): crossing scenario 53.8 → 5.0 / 6.0 pair-seconds, order swaps 39 → 5 / 7; total 135.9 → 107.1 / 39.0 (noisy: random spawn positions)
 - [ ] User: battle check of group moves (rear ships keep rear slots; watch for crossing paths inside a group)
+- [ ] Open: route planner moves ships off their assigned slot by up to 392 units in open space (`ShipNavigationService.TryPlanNear`)
+- [ ] Open: ships spawned touching stay overlapped while they fly side by side at one pace
 - [ ] Open: no catch-up through a mate ahead (`PaceCluster`, ceiling 7.6 % of spectator contact); attack-move rows force capitals past smaller mates; why the obstacle-scenario pair had no lanes
 - [ ] Telemetry/tool defects: ships-file `time` 0 before the first tick; `contacts_block` real tick spacing; `warnings()` first-tick naming; order-log `start` rows y = 0
 - [ ] G1 free-flying dreadnoughts take a free destination and stop spot
