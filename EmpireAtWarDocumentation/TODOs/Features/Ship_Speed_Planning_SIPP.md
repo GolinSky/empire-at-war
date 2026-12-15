@@ -123,6 +123,7 @@ created: 2026-12-11
 - 2026-12-14, user rejected G1–G4 and asked for a change of approach. Code and log review: speed planning cannot work here (waiting banned, routes live 5 s median, every ship plans alone). Proposed: separate in height, not in time. Not built; user decides. See `Approach Review 2026-12-14`.
 - 2026-12-14 night: four views rechecked on the 19:03 log (`Validation 2026-12-14 Night`). Other agents' numbers reproduce. Height: 99 % is room; reach with zero warning is 51–72 % of overlap time. Priority swap + follow speed ≤ 23 %. All views agree on contact telemetry first. Next: user decides.
 - 2026-12-14 night: contact telemetry built (two Opus subagents: game code, audit tool). Exact hull contacts every 0.2 s with entity ids and the order log's clock. No behaviour change. Compiled 0 errors, Unity tests not run, Python tests 14/14. Next: user battle ≥ 20 min, then the audit.
+- 2026-12-15: agent-run matches on the telemetry build (user request): one spectator battle + 9 scripted move scenarios. Exact overlap 36.7 per 1,000; the old 5 s method was within 2.6 %. Half of flying contact is between two ships the planner rated free. Largest scripted cause: a faster ship of one order catches a mate ahead on the same line. Height shift clears 81 % with zero warning at 31.75 units/s. See `Matches 2026-12-15`. Next: user decides.
 - Old next: T0. P4 approach below stays for reference. Old next: P4 side lanes. Approach: local lane change — route offset around the blocking hull with turn-radius arcs (route geometry pieces), map clearance via `ShipAvoidancePlanner.IsSegmentClear`, keep-right side, then the same speed planner. Not via the nav-mesh: dynamic ship contacts would build a new `ShipNavMesh` per change (`ShipNavigationCache` never evicts).
 
 ## Battle 2026-12-14 12:17: Overlap On Attack-Moves (report + proposed fixes)
@@ -452,6 +453,60 @@ Log `Loading_20261214_190313_*`, own script on the audit's boxes. Views: `- Revi
 1. **Contact telemetry first** (PB0): `ShipAvoidanceCoordinator` logs hull contacts per planning tick (0.2 s) with both ids, states and the hold-row fields. Behaviour-neutral. Replaces the 5 s interpolation every number above rests on.
 2. G1–G4 stay rejected.
 
+## Matches 2026-12-15: First Exact Contact Data (agent-run, user request)
+
+Two Opus subagents: one drove the Editor (Play Mode authorized by the user for this run), one audited. Key numbers rechecked by the session. No game code changed. Files: `%TEMP%/claude/s/899618464556/scratchpad/matches/` (`scenarios.json`, `*_audit.json`, `analysis/results.json`; scratch, not durable).
+
+### Runs
+
+- `Loading_20261215_102259`: spectator, Empire + Rebellion vs Republic + Separatist, all `AiUltraHard`, Medium map, 4×, 1,300 game seconds, no winner yet.
+- `Loading_20261215_104111`: 13 human-commanded Empire ships, Large map, enemy AI frozen at runtime (`EnemyAiScheduler.UpdateState(BattleState.Paused)`), 4×. Scenarios S1–S9 on the `orderTime` clock.
+- `Loading_20261215_102944`, `Loading_20261215_103507`: same scenarios with a live enemy; only S1–S3 usable (fleet destroyed).
+- How to repeat: Play Mode → `SkirmishModel` from `MainMenuScope.Container` (`SelectSlotOccupant` / `SelectSlotFaction` / `SelectSlotTeam` / `SelectMapSize`) → `IGameFlow.StartBattle(model.CreateBattle())`; speed `BattleOrchestrator.ToggleSpeedUp()`; ships `ICheatService.ForceSpawnShipAtDefaultZone`; group orders `IPlayerUnitOrders.IssueMove(receivers, point, MovePace.Formation)` / `IssueAttackMove` (the HUD right-click path).
+
+### Telemetry check
+
+- Works end to end: both new files in every battle, ids exist in the order log, `orderTime` matches its clock. 0.2 % of contact rows miss on recompute (≤ 0.55 units, rounding).
+- Exact vs the old 5 s method, spectator: 1,769 vs 1,816 pair-seconds (+2.6 %). The old method found every episode > 5 s, 65 % of episodes ≤ 2 s, and invented 21 (47 s). → yesterday's headline numbers stand.
+- At 4× planning ticks are 0.21–0.27 s apart (median 0.25); 97 gaps > 0.4 s, max 1.34 s.
+- Defects: `_avoidance_ships.csv` `time` = 0.00 for ships registered before the first tick (`orderTime` correct). `ship_hull_overlap.py` `contacts_block` / `short_episodes` use rows × median tick → 6.3 % low; `warnings()` counts a naming on the first-contact tick as "before" (2 episodes). Order log `start` rows write y = 0, heading 0 → `ship_seconds()` interpolates height from 0 for up to 6.5 s after spawn.
+
+### Spectator match (1,769 pair-seconds, 249 episodes, 36.7 per 1,000 ship-seconds)
+
+- State: both flying 59.5 %, one flying 27.0 %, both standing 13.6 %.
+- Relation: same player, other order 55.0 %; mates off lanes 31.7 %; other player 10.6 %; mates on lanes 1.4 %.
+- Both flying: same way 64.3 %, crossing 29.1 %, head-on 6.6 %.
+- Episodes: median 3.6 s, p90 16.8 s, max 80.8 s. Episodes > 10 s: 53, with 64.8 % of pair-seconds. Deeper than half the smaller hull's half-width: 76.1 %.
+- **Planner blind in half of flying contact:** Free/Free pairs = 48.7 % of both-flying contact; 7 % of those had a hold row within 1 s. The higher-priority ship is `Free` 82 % of the time.
+- Warning: 220 of 249 episodes named before contact; median 3.7 s, p25 1.9 s; 57 episodes < 2 s. Never named: 24 episodes, 13.3 % of pair-seconds. Named episodes still made 1,407 s of overlap → naming does not prevent contact.
+- Hold rows: 74.8 % are repeats without a new search; streak median 2.3 s, max 33.6 s.
+- Same way, one ship named the other: the naming ship was ahead 150 s, behind 52 s; it was the lower-priority ship for 200 of 201 s.
+
+### Height (spectator, exact data)
+
+- Height already separates ships: every ship type flies one fixed height (80, 65, 38, −22, −68, −154, −241, −341, −520). Flat overlap 8,182 pair-seconds; 1,816 overlap in height (78 % already removed). 88 % of contact is between ships at the same height.
+- Shift for the yielding ship (smaller hull, lower id): median 24.6 units, p90 70, max 110. Climb time at 31.75 units/s: median 0.8 s, p90 2.2 s.
+- Cleared pair-seconds, climb starts one tick after first contact (zero warning): 81.3 % at 31.75 units/s, 68.8 % at 15, 53.3 % at 8.
+- Climb starts at the planner's first naming: 97.1 % / 93.0 % / 81.8 %.
+- Chains: 22 % of pair-seconds involve a ship touching 2+ others; the per-pair rule conflicts in 283 of 593 groups. A consistent assignment exists (bigger keeps height, smaller clears all): shifts median 49, p90 87, max 133.
+- Blind spots: 19 of 249 shifted ships land in a hull at another height; no climb ramp, no return leg, no height limits; routes assumed unchanged.
+
+### Scripted scenarios (`104111`)
+
+- No contact: one ship alone, group straight, group past standing ships.
+- Round an obstacle: 50.7 s. Crossing: 53.8 s. Destination where ships stand: 17.6 s. Re-order every 5 s: 7.5 s. Attack-move: 3.8 s. Head-on: 2.6 s.
+- **Largest cause is inside one order, not crossing traffic:** ISDI 95 behind Gladiator 98, same order, no lanes, nearly one line (side offset 28–30 units, half-widths sum 76). ISDI `Free` at 20 units/s, Gladiator `Blocked` at 18 → the ISDI closes at 2 units/s and flies through (56 s in the obstacle scenario, 52.3 s of the 53.8 s in the crossing one; the crossing itself gave 1.5 s).
+  - The Gladiator named the ISDI 2.4 s and 8.2 s before contact; its rebuild returned `ships=1/-/0/clear`.
+  - Not traced in code: why the ISDI flies 20 inside an 18 pace (`ShipOrderPace` / `PaceCluster.TryGetSpeedCap` lag correction is the suspect).
+- Obstacle scenario: the group split round the asteroids (3 ships east, the rest west); detour lines of the pair 53 units apart.
+- Prep move: ISDI 103 flew through standing ISDI 95 at 93 units depth; its route note `ships=4/0/0/none` (no way round).
+
+### What this changes
+
+- Height trial: supported. 81 % with zero warning at the network's top climb rate; the rate matters (53 % at 8 units/s).
+- New, cheaper cause to fix first or alongside: a faster ship of one order catching a mate ahead on the same line. No avoidance layer needed: pace or slot order.
+- Speed planner: half of flying contact is between two ships it rated free. PB1/PB2 (priority swap, follow speed) cannot touch those.
+
 ## Trajectory Rework (T)
 
 Replaces `ShipRouteDetours`. Goal: a route leaves along the bow, has no corner tighter than the hull's arc, and goes round a ship only when the hull would really touch it.
@@ -559,7 +614,10 @@ Target: planning inside the navigation budget (`PLAN_BUDGET_MILLISECONDS` = 2 ms
   - `IShipAvoidanceAgent.EntityId` (new); contact scan runs after `Replan`, outside `planMs` and the plan profiler marker.
   - `ship_hull_overlap.py`: `contacts` block (exact pair-seconds, episodes, state / mates-on-lanes / heading splits, short episodes, warning seconds, repeat share, legacy metric beside it); `planner.idSource` = `ships` | `holds` | `position`. Old logs give the old numbers (19:03: 64.5 per 1,000 unchanged).
   - Not in this step (PB0 extras): blocker ahead/behind/side per hold row, speed flown after a failure, `turning` cause.
-- [ ] User: one Editor AI battle ≥ 20 min on the telemetry build → `ship_hull_overlap.py` → exact overlap, warning times, repeat share. Then decide height trial vs speed planning.
+- [x] One AI battle ≥ 20 min on the telemetry build + scripted move scenarios (agent-run 2026-12-15, user request) → `Matches 2026-12-15`. Spectator 36.7 per 1,000; height shift clears 81 % with zero warning at 31.75 units/s.
+- [ ] User decides: height trial (H1–H4) and/or the same-order catch-up fix (faster ship behind a mate on one line)
+- [ ] Trace why a ship flies above its group's pace (`ShipOrderPace`, `PaceCluster.TryGetSpeedCap`): ISDI 20 vs pace 18 in `104111`
+- [ ] Telemetry/tool defects: ships-file `time` 0 before the first tick; `contacts_block` real tick spacing; `warnings()` first-tick naming; order-log `start` rows y = 0
 - [ ] G1 free-flying dreadnoughts take a free destination and stop spot
 - [ ] G2 follow slower behind a ship flying the same way; rear ship of an overlapped pair slows
 - [ ] G3 rebuild goes round what the planner named (= F5b)
