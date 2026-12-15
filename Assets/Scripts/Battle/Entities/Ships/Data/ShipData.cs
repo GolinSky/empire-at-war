@@ -42,6 +42,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         [Tooltip("Baked by Tools/Ships/Bake Hull Heights. Farthest visible hull point to either side of the center.")]
         [field: SerializeField] public float HullHalfWidth { get; private set; }
         public float Height => heightTiers.GetHeight(HeightTier);
+        public float ClimbRate => heightTiers.ClimbRate;
         [field: SerializeField] public float RotationSpeed { get; private set; }
         [field: SerializeField] public float TurnAcceleration { get; private set; }
         [field: SerializeField] public float HyperSpaceDuration { get; private set; }

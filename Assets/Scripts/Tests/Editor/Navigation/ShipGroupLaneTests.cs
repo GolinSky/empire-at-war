@@ -104,6 +104,27 @@ namespace EmpireAtWar.Tests.Movement
                 $"lanes {gap:F1} apart");
         }
 
+        // Plan Ship_Height_Separation (HS1): a hull flying off its base height still gets its lane at base height.
+        [Test]
+        public void GroupLane_StaysAtBaseHeightWhenTheHullFliesOffset()
+        {
+            var obstacle = new ObstacleContact(Vector3.zero, 100f, false);
+            ShipNavigationService service = CreateService(obstacle);
+            var formation = new ShipGroupFormation(new Vector3(-500f, 0f, 0f), new Vector3(500f, 0f, 0f), 20f);
+            var agent = new LaneAgent(new Vector3(-500f, 40f, 20f), formation);
+
+            ShipNavigationPlan plan = Plan(service, agent, new Vector3(500f, 0f, 20f), obstacle);
+
+            Assert.That(plan.Route.IsGroupLane, Is.True, "The case must be a group lane.");
+            Assert.That(plan.Destination.y, Is.EqualTo(agent.NavigationHeight));
+            for (int i = 0; i <= 100; i++)
+            {
+                Vector3 point = plan.Route.EvaluateNormalizedDistance(i / 100f, out _);
+                Assert.That(point.y, Is.EqualTo(agent.NavigationHeight).Within(0.0001f),
+                    $"Lane sample {i} left base height.");
+            }
+        }
+
         private ShipNavigationService CreateService(ObstacleContact obstacle)
         {
             var service = new ShipNavigationService(new FixedContacts(obstacle), new TestHazards(),

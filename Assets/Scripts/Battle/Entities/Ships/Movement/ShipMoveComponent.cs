@@ -211,9 +211,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public Vector3[] Route => _motion.DisplayedRoute;
 
         public Vector3 NavigationPosition => transform.position;
+        // Base height: routes and destinations. The hull span is live (base + offset, plan Ship_Height_Separation).
         public float NavigationHeight => Model.Height;
         public ShipHullSpan NavigationHullSpan =>
-            new ShipHullSpan(Model.Height + Model.HullBottom, Model.Height + Model.HullTop);
+            new ShipHullSpan(Model.CurrentHeight + Model.HullBottom, Model.CurrentHeight + Model.HullTop);
         public float NavigationRadius => Mathf.Max(Model.NavigationRadius, MINIMUM_NAVIGATION_RADIUS);
         public float NavigationSpeed => Model.Speed;
         // Arriving, ion-disabled or anchored ships are not moving and must not stop the group.
@@ -228,6 +229,15 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public Transform HullTransform => bodyTransform;
         public bool IgnoresMapObstacles => Model.IgnoresMapObstacles;
         public Vector3 CurrentPosition => transform.position;
+        // Where the ship stands, at base height: stored destinations never carry the height offset.
+        private NumericsVector3 BasePosition
+        {
+            get
+            {
+                Vector3 position = transform.position;
+                return new NumericsVector3(position.x, Model.Height, position.z);
+            }
+        }
         public ShipSpeedSample SpeedSample => new ShipSpeedSample(Model.DataSpeed, Model.EngineCoefficient,
             _modifiers.SpeedMultiplier, Model.SpeedCap, _motion.CurrentSpeed,
             Model.Phase == MovementPhase.Moving, _motion.IsTurningToRoute, _modifiers.IsIonDisabled, _modifiers.IsAnchored);
@@ -317,13 +327,16 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         public void Tick()
         {
-            if (!_modifiers.IsIonDisabled) _motion.Tick(Time.deltaTime);
+            float deltaTime = Time.deltaTime;
+            if (!_modifiers.IsIonDisabled) _motion.Tick(deltaTime);
             // Online clients get here too: their roots follow host keyframes, which the bank measures.
             if (!_isReleased)
             {
                 // A stunned hull keeps its roll: it neither levels during the stun nor swings back after it.
                 if (_modifiers.IsIonDisabled) _hullBank.Hold();
-                else _hullBank.Tick(Time.deltaTime);
+                else _hullBank.Tick(deltaTime);
+                // The hyperspace jump flies at offset 0 and owns the hull's height until it lands.
+                if (Model.Phase != MovementPhase.Arriving) ApplyHeight(deltaTime);
             }
             if (_isAnchorBraking && !_motion.IsBraking)
             {
@@ -335,6 +348,18 @@ namespace EmpireAtWar.Battle.Entities.Ships
             if (isMoving == _wasMoving) return;
             _wasMoving = isMoving;
             MovingChanged?.Invoke(isMoving);
+        }
+
+        // Height = base + offset, with or without a route: the follower flies at route (base) height and this sets the
+        // live height after it. A stunned or anchored ship keeps its offset. Writes only when the height differs.
+        private void ApplyHeight(float deltaTime)
+        {
+            if (!_modifiers.IsIonDisabled && !_modifiers.IsAnchored) Model.StepHeightOffset(deltaTime);
+            Vector3 position = transform.position;
+            float height = Model.CurrentHeight;
+            if (position.y == height) return;
+            position.y = height;
+            transform.position = position;
         }
 
         public override void Release()
@@ -631,7 +656,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _hasArrivalCorrection = false;
             _isArrivalCorrectionPlan = false;
             bool ready = Model.Phase != MovementPhase.Arriving;
-            Model.StopAt(transform.position.ToNumerics());
+            Model.StopAt(BasePosition);
             if (ready)
             {
                 _motion.StopPath();
@@ -672,7 +697,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             HyperSpaceCompleted?.Invoke();
             NumericsVector3? queued = Model.FinishArrival();
             if (queued.HasValue && !_modifiers.IsAnchored) QueuePlan(queued.Value.ToUnity(), false);
-            else Model.Arrive(transform.position.ToNumerics());
+            else Model.Arrive(BasePosition);
         }
 
         private void Plan(Vector3 destination, bool preserveCourse = false)
@@ -694,7 +719,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                     .ToNumerics());
                 return;
             }
-            destination.y = transform.position.y;
+            destination.y = Model.Height;
             bool isReroute = _isReroutePlan;
             _isReroutePlan = false;
             ShipNavigationPlan plan = _shipNavigationService.Plan(this,
@@ -718,7 +743,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 _motion.StopPath();
                 _shipNavigationService.Stop(this);
                 Model.TakePending();
-                Model.Arrive(transform.position.ToNumerics());
+                Model.Arrive(BasePosition);
                 return;
             }
             if (plan.IsDeferred)
@@ -738,7 +763,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 _failedDestination = destination;
                 _motion.StopPath();
                 _shipNavigationService.Stop(this);
-                Model.Arrive(transform.position.ToNumerics());
+                Model.Arrive(BasePosition);
                 return;
             }
             Vector3 plannedDestination = plan.Destination;
@@ -750,7 +775,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                     if (_isReleased) return;
                     if (_hasQueuedPlan)
                     {
-                        Model.Arrive(transform.position.ToNumerics());
+                        Model.Arrive(BasePosition);
                         return;
                     }
                     NumericsVector3? deferred = Model.TakePending();
@@ -759,7 +784,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                         QueuePlan(deferred.Value.ToUnity(), false);
                         return;
                     }
-                    Model.Arrive(transform.position.ToNumerics());
+                    Model.Arrive(BasePosition);
                     if (!_shipNavigationService.IsPositionClear(this,
                             plannedDestination, NavigationRadius))
                     {

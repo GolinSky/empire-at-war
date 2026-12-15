@@ -524,6 +524,57 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(plan.Detour.HasValue, Is.True);
         }
 
+        // Plan Ship_Height_Separation (HS1): a ship's live height carries its height offset; routes stay at base height.
+        private const float LIVE_HEIGHT_ABOVE_BASE = 40f;
+
+        [Test]
+        public void Plan_StraightRoute_StaysAtBaseHeightWhenTheHullFliesOffset()
+        {
+            FakeAgent agent = new FakeAgent(new Vector3(-40f, LIVE_HEIGHT_ABOVE_BASE, 0f), 0f, 5f, 10f, 30f);
+
+            ShipNavigationPlan plan = Plan(CreateService(), agent, new Vector3(40f, 0f, 0f));
+
+            Assert.That(plan.Detour.HasValue, Is.False, "The case must be the straight line.");
+            AssertAtBaseHeight(plan, agent.NavigationHeight);
+        }
+
+        [Test]
+        public void Plan_PathGraphRoute_StaysAtBaseHeightWhenTheHullFliesOffset()
+        {
+            FakeAgent agent = new FakeAgent(new Vector3(0f, LIVE_HEIGHT_ABOVE_BASE, 0f), 0f, 5f, 10f, 30f);
+            ShipNavigationService service = CreateService(new[]
+            {
+                new ObstacleContact(new Vector3(20f, 0f, 0f), 10f, false)
+            });
+
+            ShipNavigationPlan plan = Plan(service, agent, new Vector3(50f, 0f, 0f));
+
+            Assert.That(plan.Detour.HasValue, Is.True, "The case must route round the obstacle.");
+            AssertAtBaseHeight(plan, agent.NavigationHeight);
+        }
+
+        [Test]
+        public void Plan_ObstacleIgnoringShip_StaysAtBaseHeightWhenTheHullFliesOffset()
+        {
+            var agent = new FakeAgent(new Vector3(-60f, LIVE_HEIGHT_ABOVE_BASE, 0f), 0f, 5f, 10f, 30f)
+                { IgnoresMapObstacles = true };
+
+            ShipNavigationPlan plan = Plan(CreateService(), agent, new Vector3(60f, 0f, 0f));
+
+            Assert.That(plan.IsStationary, Is.False);
+            AssertAtBaseHeight(plan, agent.NavigationHeight);
+        }
+
+        private static void AssertAtBaseHeight(ShipNavigationPlan plan, float baseHeight)
+        {
+            Assert.That(plan.Destination.y, Is.EqualTo(baseHeight));
+            for (int i = 0; i <= 100; i++)
+            {
+                Vector3 point = plan.Route.EvaluateNormalizedDistance(i / 100f, out _);
+                Assert.That(point.y, Is.EqualTo(baseHeight).Within(0.0001f), $"Route sample {i} left base height.");
+            }
+        }
+
         [Test]
         public void Plan_IgnoresShipContactsAheadAndAtOrigin()
         {
@@ -1552,6 +1603,7 @@ namespace EmpireAtWar.Tests.Movement
         {
             public float Speed => 10f;
             public float Height => 0f;
+            public float ClimbRate => 10f;
             public float HullBottom => -1f;
             public float HullTop => 1f;
             public float HullHalfLength => 5f;

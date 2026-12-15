@@ -28,7 +28,14 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public float EngineCoefficient => _speedCoefficient;
         /// <summary>Group pace limit; <see cref="float.PositiveInfinity"/> when uncapped.</summary>
         public float SpeedCap { get; private set; } = float.PositiveInfinity;
+        /// <summary>Base height: the ship type's flight level. Routes and destinations stay at this height.</summary>
         public float Height => _shipMoveData.Height;
+        /// <summary>Shift off <see cref="Height"/> now (plan Ship_Height_Separation); never part of a route.</summary>
+        public float HeightOffset { get; private set; }
+        public float HeightOffsetTarget { get; private set; }
+        /// <summary>Visible height: <see cref="Height"/> + <see cref="HeightOffset"/>.</summary>
+        public float CurrentHeight => Height + HeightOffset;
+        public float ClimbRate => _shipMoveData.ClimbRate;
         public float HullBottom => _shipMoveData.HullBottom;
         public float HullTop => _shipMoveData.HullTop;
         public float RotationSpeed => _shipMoveData.RotationSpeed;
@@ -67,6 +74,16 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public void ApplyMoveCoefficient(float coefficient) => _speedCoefficient = coefficient;
 
         public void SetSpeedCap(float cap) => SpeedCap = cap;
+
+        public void SetHeightOffsetTarget(float target) => HeightOffsetTarget = target;
+
+        /// <summary>Moves the offset toward its target by at most <see cref="ClimbRate"/> × <paramref name="deltaTime"/>.</summary>
+        public void StepHeightOffset(float deltaTime)
+        {
+            float gap = HeightOffsetTarget - HeightOffset;
+            float step = ClimbRate * deltaTime;
+            HeightOffset = Math.Abs(gap) <= step ? HeightOffsetTarget : HeightOffset + Math.Sign(gap) * step;
+        }
 
         public bool IsSameRequest(NumericsVector3 destination) =>
             LastRequest.HasValue && PositionsEqual(LastRequest.Value, destination);

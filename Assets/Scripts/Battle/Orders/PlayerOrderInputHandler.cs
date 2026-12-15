@@ -354,7 +354,13 @@ namespace EmpireAtWar.Battle.Orders
         private static Vector3 ReferencePosition(IReadOnlyList<IEntity> receivers)
         {
             foreach (IEntity receiver in receivers)
-                if (receiver.TryGetFacade(out IMoveFacade move)) return move.WorldPosition;
+            {
+                if (!receiver.TryGetFacade(out IMoveFacade move)) continue;
+                Vector3 position = move.WorldPosition;
+                // A ship's plane is its base height: a height offset must not shift the order point.
+                if (receiver.TryGetFacade(out IOrderHeightFacade height)) position.y = height.OrderHeight;
+                return position;
+            }
             return receivers[0].GetFacade<IEntityTransformFacade>().Transform.position;
         }
 

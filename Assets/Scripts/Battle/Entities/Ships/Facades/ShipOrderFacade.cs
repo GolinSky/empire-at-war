@@ -11,7 +11,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         IAttackMoveFacade, IStopFacade, IGuardFacade, IWaypointMoveFacade,
         IHuntFacade, IRetreatFacade, IUnitOrderObserverFacade, IAbilityFacingFacade,
         IAbilityCastFacade, INavigationFootprintFacade, IShipArrivalFacade, IUnitOrderReplicaFacade,
-        IShipEngagementFacade
+        IShipEngagementFacade, IOrderHeightFacade
     {
         private readonly IShipMovement _movement;
         private readonly ShipMoveModel _moveModel;
@@ -20,6 +20,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private readonly ShipOrderRunner _orders;
 
         public Vector3 WorldPosition => _movement.CurrentPosition;
+        public float OrderHeight => _moveModel.Height;
         public float NavigationRadius => _movement.NavigationRadius;
         public float PaceSpeed => _movement.PaceSpeed;
         public int HullTier => _data.ShipClass.HullTier();

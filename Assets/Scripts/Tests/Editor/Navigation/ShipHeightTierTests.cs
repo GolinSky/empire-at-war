@@ -61,5 +61,19 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(ship.HeightTier, Is.EqualTo(expectedTier));
             Assert.That(ship.Height, Is.EqualTo(expectedHeight));
         }
+
+        // Plan Ship_Height_Separation: a ship's height offset moves at this rate; 0 would freeze it.
+        [Test]
+        public void HeightTierAssets_HaveAPositiveClimbRate()
+        {
+            string[] guids = AssetDatabase.FindAssets("t:ShipHeightTiersData", new[] { "Assets/Settings/Data/Ship" });
+            Assert.That(guids, Is.Not.Empty);
+            foreach (string guid in guids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                ShipHeightTiersData data = AssetDatabase.LoadAssetAtPath<ShipHeightTiersData>(path);
+                Assert.That(data.ClimbRate, Is.GreaterThan(0f), path);
+            }
+        }
     }
 }

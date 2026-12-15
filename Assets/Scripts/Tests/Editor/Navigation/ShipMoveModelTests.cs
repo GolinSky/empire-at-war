@@ -150,10 +150,47 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(model.Speed, Is.EqualTo(model.BaseSpeed));
         }
 
+        [Test]
+        public void HeightOffset_StartsAtZero()
+        {
+            ShipMoveModel model = new ShipMoveModel(new ShipMoveDataStub(), new CombatModifiers());
+
+            Assert.That(model.HeightOffset, Is.EqualTo(0f));
+            Assert.That(model.HeightOffsetTarget, Is.EqualTo(0f));
+            Assert.That(model.CurrentHeight, Is.EqualTo(model.Height));
+        }
+
+        [TestCase(25f)]
+        [TestCase(-25f)]
+        public void StepHeightOffset_MovesAtClimbRateAndStopsOnTarget(float target)
+        {
+            ShipMoveModel model = new ShipMoveModel(new ShipMoveDataStub(), new CombatModifiers());
+            float step = model.ClimbRate * 0.5f;
+            model.SetHeightOffsetTarget(target);
+
+            model.StepHeightOffset(0.5f);
+            Assert.That(model.HeightOffset, Is.EqualTo(Math.Sign(target) * step).Within(0.0001f));
+            Assert.That(model.CurrentHeight, Is.EqualTo(model.Height + model.HeightOffset));
+
+            // Far more time than the climb needs: the offset lands exactly on the target, never past it.
+            model.StepHeightOffset(Math.Abs(target) / model.ClimbRate * 10f);
+            Assert.That(model.HeightOffset, Is.EqualTo(target));
+            Assert.That(model.CurrentHeight, Is.EqualTo(model.Height + target));
+
+            // Back to base height the same way.
+            model.SetHeightOffsetTarget(0f);
+            model.StepHeightOffset(0.5f);
+            Assert.That(model.HeightOffset, Is.EqualTo(target - Math.Sign(target) * step).Within(0.0001f));
+            model.StepHeightOffset(Math.Abs(target) / model.ClimbRate * 10f);
+            Assert.That(model.HeightOffset, Is.EqualTo(0f));
+            Assert.That(model.CurrentHeight, Is.EqualTo(model.Height));
+        }
+
         private sealed class ShipMoveDataStub : IShipMoveData
         {
             public float Speed => 10f;
             public float Height => 5f;
+            public float ClimbRate => 10f;
             public float HullBottom => -1f;
             public float HullTop => 1f;
             public float HullHalfLength => 1f;

@@ -16,6 +16,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
         [SerializeField] private float high = 15f;
         [SerializeField] private float highest = 30f;
         [SerializeField] private float deep = -391f;
+        [Tooltip("Units per second a ship's height offset changes. Network limit: EntityKeyframeCodec.CLIMB_STEP " +
+            "0.25 x sbyte = 31.75; faster climbs lag on online clients.")]
+        [SerializeField] private float climbRate = 31.75f;
+
+        public float ClimbRate => climbRate;
 
         public float GetHeight(ShipHeightTier tier)
         {

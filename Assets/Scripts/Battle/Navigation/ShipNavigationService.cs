@@ -278,7 +278,9 @@ namespace EmpireAtWar.Battle.Navigation
             Vector3 destination, float clearance, Vector2Range mapRange, bool reserveAsPending)
         {
             int registrationId = GetRegistrationId(agent);
+            // Routes fly at base height; the live height carries the ship's height offset (plan Ship_Height_Separation).
             Vector3 origin = agent.NavigationPosition;
+            origin.y = agent.NavigationHeight;
             destination.y = agent.NavigationHeight;
             destination = PullBackOffHulls(agent, origin, destination);
             var route = new ShipRoute(new[] { ShipRoutePiece.Line(origin, destination) });
@@ -351,6 +353,7 @@ namespace EmpireAtWar.Battle.Navigation
         {
             int registrationId = GetRegistrationId(agent);
             Vector3 origin = agent.NavigationPosition;
+            origin.y = agent.NavigationHeight;
             BuildNavigationContacts(obstacleContacts, agent.NavigationHullSpan);
             CollectShipBlockers(agent, requestedDestination);
 

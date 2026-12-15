@@ -4,6 +4,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
     {
         float Speed { get; }
         float Height { get; }
+        /// <summary>Units per second the height offset changes (<see cref="ShipMoveModel.HeightOffset"/>).</summary>
+        float ClimbRate { get; }
         float HullBottom { get; }
         float HullTop { get; }
         float HullHalfLength { get; }

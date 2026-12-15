@@ -24,7 +24,9 @@ namespace EmpireAtWar.Battle.Navigation
             IReadOnlyList<ShipRouteBlocker> shipBlockers = null,
             IReadOnlyList<Vector3> groupPath = null)
         {
+            // Routes fly at base height; the live height carries the ship's height offset (plan Ship_Height_Separation).
             Vector3 origin = agent.NavigationPosition;
+            origin.y = agent.NavigationHeight;
             if ((destination - origin).sqrMagnitude < 0.000001f)
                 return BuildStationaryPlan(origin, forward);
             bool allowEscape = !ShipAvoidancePlanner.IsPointClear(

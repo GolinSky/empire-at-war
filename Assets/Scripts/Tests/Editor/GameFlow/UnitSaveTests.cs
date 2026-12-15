@@ -134,6 +134,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             public float Speed => 10f;
             public float Height => -25f;
+            public float ClimbRate => 10f;
             public float HullBottom => -40f;
             public float HullTop => -10f;
             public float HullHalfLength => 10f;
