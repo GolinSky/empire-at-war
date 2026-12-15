@@ -16,6 +16,7 @@ Repeatable scripted battles for ship avoidance telemetry. Each ship starts every
 - `ScenarioRunner.cs` — entries for `unity command script run`: `Ready`, `Clock`, `StartBattle`, `Prepare`, `AssignGroups`, `Lineup`, `Scenario`, `Finish`.
 - `scenarios.json` — scripted battle: setup, groups, line-ups, steps S1..S9 + P1, P2.
 - `spectator.json` — 4 AiUltraHard spectator battle, Medium, seed `-1914649481`, ≥ 1300 game s.
+- `spectator_height.json` — the same battle with `battle.heightSeparation` true: `Prepare` sets `ShipNavigationService.IsHeightSeparationEnabled` (the cheat panel's height separation toggle; false when the field is absent). The manifest records it.
 - `lineup.py` — prints line-up slots for a new line-up.
 - `contact_seconds.py` — contact pair-seconds per step and battle totals from a manifest + telemetry.
 

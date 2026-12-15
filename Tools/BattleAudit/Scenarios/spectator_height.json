@@ -1,0 +1,36 @@
+{
+ "note": "Spectator with the height separation toggle on (plan Ship_Height_Separation): same setup and seed as spectator.json.",
+ "battle": {
+  "mapSize": "Medium",
+  "planet": "Coruscant",
+  "seed": -1914649481,
+  "freezeEnemyAi": false,
+  "minGameSeconds": 1300,
+  "players": [
+   {
+    "occupant": "Spectator"
+   },
+   {
+    "occupant": "AiUltraHard",
+    "faction": "Empire",
+    "team": 0
+   },
+   {
+    "occupant": "AiUltraHard",
+    "faction": "Rebellion",
+    "team": 0
+   },
+   {
+    "occupant": "AiUltraHard",
+    "faction": "Republic",
+    "team": 1
+   },
+   {
+    "occupant": "AiUltraHard",
+    "faction": "Separatist",
+    "team": 1
+   }
+  ],
+  "heightSeparation": true
+ }
+}

@@ -9,6 +9,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
+using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Composition;
@@ -87,9 +88,11 @@ public static class ScenarioRunner
         IObjectResolver battle = Battle();
         if (battle.Resolve<SkirmishStateModel>().Speed != GameSpeed.Fast) battle.Resolve<BattleOrchestrator>().ToggleSpeedUp();
         if (file.battle.freezeEnemyAi) FreezeEnemyAi();
+        // The cheat panel's height separation toggle (plan Ship_Height_Separation); off unless the scenario asks.
+        battle.Resolve<ShipNavigationService>().IsHeightSeparationEnabled = file.battle.heightSeparation;
         Directory.CreateDirectory(outDir);
-        Save(outDir, new Manifest { scenarioFile = Path.GetFullPath(scenarioFile), battleStartTime = Time.time - BattleClock.CurrentElapsed });
-        if (file.groups == null || file.groups.Length == 0) return "no groups " + Clock();
+        Save(outDir, new Manifest { scenarioFile = Path.GetFullPath(scenarioFile), battleStartTime = Time.time - BattleClock.CurrentElapsed, heightSeparation = file.battle.heightSeparation });
+        if (file.groups == null || file.groups.Length == 0) return "no groups heightSeparation=" + file.battle.heightSeparation + " " + Clock();
 
         IObjectResolver human = Human();
         ICheatService cheats = human.Resolve<ICheatService>();
@@ -104,7 +107,7 @@ public static class ScenarioRunner
                     throw new InvalidOperationException("Spawn refused: " + typeName);
                 spawned++;
             }
-        return "spawned=" + spawned + " " + Clock();
+        return "spawned=" + spawned + " heightSeparation=" + file.battle.heightSeparation + " " + Clock();
     }
 
     /// <summary>Gives each group member its entity id (lowest unused local ship id of that type, in group order)
@@ -360,7 +363,7 @@ public static class ScenarioRunner
     // ---- scenario file (scenarios.json) ----
 
     [Serializable] public class ScenarioFile { public BattleSetup battle; public GroupSetup[] groups; public LineupSetup[] lineups; public StepSetup[] steps; public Settle settle; public LineupSettle lineupSettle; }
-    [Serializable] public class BattleSetup { public string mapSize; public string planet; public int seed; public bool freezeEnemyAi; public float minGameSeconds; public PlayerSetup[] players; }
+    [Serializable] public class BattleSetup { public string mapSize; public string planet; public int seed; public bool freezeEnemyAi; public bool heightSeparation; public float minGameSeconds; public PlayerSetup[] players; }
     [Serializable] public class PlayerSetup { public string occupant; public string faction; public int team; }
     [Serializable] public class GroupSetup { public string name; public string[] types; }
     [Serializable] public class LineupSetup { public string name; public LineupSlot[] slots; }
@@ -372,7 +375,7 @@ public static class ScenarioRunner
 
     // ---- manifest (<outDir>/manifest.json) ----
 
-    [Serializable] public class Manifest { public string scenarioFile; public string telemetryStem; public string mapFile; public int mapSeed; public float battleStartTime; public float endTime; public float endBattleClock; public List<GroupIds> groups = new List<GroupIds>(); public List<StepRecord> steps = new List<StepRecord>(); }
+    [Serializable] public class Manifest { public string scenarioFile; public string telemetryStem; public string mapFile; public int mapSeed; public float battleStartTime; public bool heightSeparation; public float endTime; public float endBattleClock; public List<GroupIds> groups = new List<GroupIds>(); public List<StepRecord> steps = new List<StepRecord>(); }
     [Serializable] public class GroupIds { public string name; public string[] types; public long[] entityIds; }
     [Serializable] public class StepRecord { public string name; public string lineup; public string lineupApi; public float lineupOrderTime; public float lineupSettledTime; public bool lineupAllInPlace; public List<LineupRecord> lineupShips; public float startTime; public float endTime; public string endReason; public List<OrderRecord> orders; public List<ShipPosition> startPositions; public List<ShipPosition> finalPositions; }
     [Serializable] public class LineupRecord { public long entityId; public string type; public float[] slot; public float[] approach; public float[] actualAtStart; public float distanceAtStart; }
