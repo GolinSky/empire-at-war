@@ -156,6 +156,28 @@ created: 2026-12-15
 4. **HS3 Assignment (the behaviour), cheat toggle, default off**
    - New plain class in `Battle/Navigation/Avoidance`, owned by `ShipAvoidanceCoordinator`: builds piles from contacts and predicted contacts, applies rules 1–12, sets offset targets through `IShipAvoidanceAgent`.
    - Speed search skips assigned pairs (rule 17).
+   - **Done 2026-12-15** (compiled 0 errors, 0 warnings; Unity tests not run; no battle run on it). Toggle off = default: one bool check per planning tick, nothing else runs.
+     - **Toggle:** cheat panel "Ships pass over or under each other (height separation trial)" → `ICheatService.SetShipHeightSeparation` → `ShipNavigationService.IsHeightSeparationEnabled` → `ShipAvoidanceCoordinator.IsHeightSeparationEnabled`. Turned off → every shifted ship gets target 0 once.
+     - **Host-only writer:** `ShipMoveComponent.ApplyHeight` returns before touching the transform when the offset is 0 before and after the step. Only the host's coordinator sets a target → clients keep following keyframes. No session code.
+     - **`ShipHeightSeparation`** (`Battle/Navigation/Avoidance`, plain class, no allocations after warm-up; inputs `ShipHeightSeparationShip`, outputs `ShipHeightSeparationResult` + `ShipHeightOutcome`). Called at the end of `Replan()` (inside `planMs`), after every ship has this tick's profile.
+       - No per-pair state: a ship keeps only its own target (`Entry.HeightTarget`, the coordinator is the only writer).
+       - Prediction: each ship's hull along its speed profile, sampled every 0.4 s, stretched by half a sample of flight; a ship without a profile stands. `tc` = first time two hulls meet (0 = now).
+       - Order: ships that cannot yield (not planning) are fixed; flying ships from the longest hull down (tie → higher entity id first, so the lower id yields); each decides against all decided before it.
+       - Blocker of Y: a decided ship whose planned span (base ∪ live ∪ target) overlaps Y's column (base ∪ base at target) with `tc ≤ lead`; `lead = min(up, down) ÷ climb rate + 0.2 s`. While Y is shifted the limit is the horizon `H = (own thickness + thickest hull + margin) ÷ climb rate + 0.2 s` (hysteresis).
+       - New shift: up = highest blocker top − own base bottom + 2; down = own base top − lowest blocker bottom + 2. A side is free when the newly entered heights hold no other ship within `H`, `ShipClimbCheck` passes on the route stretch flown within `H`, and the hull stays above the floor. Smaller free side; equal → up; none → `noSide`, no shift.
+       - Shifted: side kept, target never shrinks, grows only into free heights. No blocker left → back to 0 when no ship is in the column within the way-back time, else `held`.
+     - **Rule 17:** a shifted ship's planning span is its base span at the target height (`Read`), so the existing span test skips the pair in the speed search both ways. No change in `ShipReservationTable`, `ShipPlanReservation` or the Burst kernel.
+     - **Floor:** `IMapObstacleContactProvider.FloorHeight` = `MapGenerationSettings.PlanetSurfaceCeiling` (provider registered only in `BattleScope`, settings registered there too). Obstacles: the raw provider contacts, copied once per tick. Ships with `IgnoresMapObstacles` check the floor only. Hazards do not block a climb (decision).
+     - **Telemetry:** `_avoidance_height.csv` `time,orderTime,shipId,entityId,partnerId,partnerEntityId,side,shift,lead,outcome,seconds`; outcomes `shifted | late | extended | noSide | held | released`, one row per transition. `ship_hull_overlap.py` → `height` block (assignments, late and unresolved share, shift, lead, time off base, open at end, per ship-minute); Python tests 23/23.
+     - **Tests added (not run):** `ShipHeightSeparationTests` (16 methods: head-on, equal hulls, flying vs standing, two standing, late, lead time, smaller side, side taken, no side, obstacle band, floor, pile of three, side kept and extended, return, held, span inside span, stopped while shifted); `ShipBlockerRouteTests.HeadOnPair_HeightSeparation_OnlyWhenOn_OnlyTheSmallerShifts` (coordinator, off and on). Fakes updated: 9 obstacle providers, 3 avoidance agents, 2 cheat fakes.
+     - **Changed from the brief:** a side's free check looks only at the heights the climb newly enters (a ship already at Y's own height meets it with or without the climb; checking the whole span made every pile `noSide`).
+   - **Known limits to watch in HS5:**
+     - A thicker ship of the same height within `H` that is not yet a blocker makes both sides "not free" → `noSide`. Lever if the unresolved share is high: clear it too instead of refusing.
+     - A shifted ship that meets a new larger ship at its shifted height climbs further on the same side; it does not go back to a free base height.
+     - The yielding ship's reservation sits at the target height from the first tick → the speed search ignores the pair while the hull still climbs (first 1–2 s of overlap accepted).
+     - Cost: one cheap pair reject per yielding ship against every ship, plus about `H ÷ 0.4 s` samples per near ship → check `planMs` p95 against the 2 ms gate.
+     - A stunned or anchored ship that still counts as flying can get a target it cannot fly to.
+     - `held` rows can repeat when a ship alternates between blocked and held.
    - Verify: scenario tests in `ShipAvoidanceScenarioTests` (head-on, crossing, overtaking, standing ship in the way, pile of three, already-overlapping pair separates, only one ship shifts, side kept, no shift into a field, return when clear).
 5. **HS4 Standing ships and saves**
    - A ship that stops under or over another keeps its offset; a ship stopping on a taken spot stops at a free height (old rule 24); return when the base place is free.
@@ -228,10 +250,12 @@ created: 2026-12-15
 - [x] HS1 live height with offset 0 (2026-12-15: built, compiled, Unity tests not run; registry span moved to HS2)
 - [x] After HS1: one scripted run, contact numbers inside the baseline range, offsets all 0 (2026-12-15)
 - [ ] HS1 Unity tests: `Navigation`, `Ships`, `BattleInput`, `GameFlow` on request
-- [ ] HS3 precondition: height writer host-only (clients take Y from keyframes)
+- [x] HS3 precondition: height writer host-only (2026-12-15: the writer does nothing unless the ship is shifted)
 - [x] HS2 height-aware checks (2026-12-15: built, compiled, Unity tests not run)
 - [ ] HS2 Unity tests: `Navigation` (and `EnemyAi`, fake only) on request
-- [ ] HS3 assignment behind the cheat toggle
+- [x] HS3 assignment behind the cheat toggle (2026-12-15: built, compiled, Unity tests not run, no battle run)
+- [ ] HS3 Unity tests on request: `-TestName ShipHeightSeparationTests`, `ShipBlockerRouteTests`, `CheatPresenterTests`; then `Navigation`, `EnemyAi`
+- [ ] After HS3: one scripted run with the toggle off (must match the baseline) and one with it on (first look; Play Mode: user's go). The scenario runner needs a switch for the toggle.
 - [ ] HS4 standing ships, stop at a free height, save/restore
 - [ ] HS5 trial battles against the gate; user looks at it in game
 - [ ] HS6 keep, tune or drop; follow-up plan for removing the speed search only on keep
