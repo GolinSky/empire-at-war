@@ -125,6 +125,19 @@ namespace EmpireAtWar.Battle.Combat
                 _preferredTarget, beamPrefab);
         }
 
+        /// <summary>A copy whose every hit deals <paramref name="multiplier"/> times the damage (ShipData.WeaponDamageMultiplier).</summary>
+        public WeaponProfile WithDamageMultiplier(float multiplier)
+        {
+            if (multiplier == 1f)
+            {
+                return this;
+            }
+
+            WeaponProfile copy = (WeaponProfile)MemberwiseClone();
+            copy.damage = damage * multiplier;
+            return copy;
+        }
+
         public WeaponProfile WithWarheadMultipliers(float damageMultiplier, float reloadMultiplier)
         {
             if (Family != WeaponFamily.FighterTorpedo && Family != WeaponFamily.FighterMissile)

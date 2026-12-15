@@ -52,6 +52,7 @@ namespace EmpireAtWar.Battle.Combat
         private WeaponsData _weaponsData;
         private float _warheadDamageMultiplier = 1f;
         private float _warheadReloadMultiplier = 1f;
+        private float _unitDamageMultiplier = 1f;
         private DamageMatrixData _damageMatrix;
         private IncomingMissileRegistry _missiles;
         private DebugRangeCircleFactory _rangeCircleFactory;
@@ -144,6 +145,8 @@ namespace EmpireAtWar.Battle.Combat
 
         public void ConfigureUnitFaction(FactionType faction) => _unitFaction = faction;
 
+        public void ConfigureDamageMultiplier(float multiplier) => _unitDamageMultiplier = multiplier;
+
         public void ConfigureArtillery(bool enabled) =>
             _artillery = enabled ? new ArtilleryCapability() : null;
 
@@ -168,7 +171,8 @@ namespace EmpireAtWar.Battle.Combat
                 WeaponHardPoint hardPoint = hardPoints[i];
                 WeaponProfile profile = _weaponsData.GetProfile(hardPoint.WeaponType, boltFaction)
                     .WithRangeMultiplier(rangeMultiplier)
-                    .WithWarheadMultipliers(_warheadDamageMultiplier, _warheadReloadMultiplier);
+                    .WithWarheadMultipliers(_warheadDamageMultiplier, _warheadReloadMultiplier)
+                    .WithDamageMultiplier(_unitDamageMultiplier);
                 profiles.Add(profile);
                 _reach.SetFacingWeight(i, profile.DamagePerSecond);
                 hardPoint.SetData(profile, profile.Range, _damageMatrix.MissSpread,

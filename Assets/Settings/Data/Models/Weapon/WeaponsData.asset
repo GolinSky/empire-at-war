@@ -882,6 +882,26 @@ MonoBehaviour:
     size: {x: 1, y: 1, z: 1}
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 204
+    displayName: Heavy Quad Mass Driver Cannon
+    family: 3
+    caliber: 2
+    mount: 4
+    scope: 0
+    faction: 0
+    unit: 
+    damageMultiplier: 1
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: 'Malevolence main battery (2026-12-15): heavy quad mass drivers instead
+      of heavy quad turbolasers.'
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 21
     displayName: Heavy Fighter Laser Cannon
     family: 20

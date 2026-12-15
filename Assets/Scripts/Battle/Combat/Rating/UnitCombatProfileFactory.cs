@@ -23,7 +23,8 @@ namespace EmpireAtWar.Battle.Combat
             float price = 0f,
             FactionType? faction = null,
             UnitRole roles = UnitRole.None,
-            IReadOnlyList<AbilityDamageRate> abilities = null)
+            IReadOnlyList<AbilityDamageRate> abilities = null,
+            float unitDamageMultiplier = 1f)
         {
             float[] hullDps = new float[ForceComposition.ClassSlots];
             float[] shieldDps = new float[ForceComposition.ClassSlots];
@@ -31,7 +32,8 @@ namespace EmpireAtWar.Battle.Combat
             foreach (WeaponLoadoutEntry entry in loadout)
             {
                 WeaponProfile weapon = weaponsData.GetProfile(entry.WeaponType)
-                    .WithWarheadMultipliers(warheadDamageMultiplier, warheadReloadMultiplier);
+                    .WithWarheadMultipliers(warheadDamageMultiplier, warheadReloadMultiplier)
+                    .WithDamageMultiplier(unitDamageMultiplier);
                 if (weapon.Reload <= 0f)
                     throw new InvalidOperationException($"{entry.WeaponType} needs a positive reload to rate its damage.");
 

@@ -112,6 +112,24 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
+        public void CombatRating_AppliesTheShipWeaponDamageMultiplier()
+        {
+            WeaponsData weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>(WEAPONS_DATA);
+            DamageMatrixData matrix = AssetDatabase.LoadAssetAtPath<DamageMatrixData>(DAMAGE_MATRIX);
+            var loadout = new[] { new WeaponLoadoutEntry(WeaponType.DualHeavyTurboLaser, 1),
+                new WeaponLoadoutEntry(WeaponType.HeavyQuadMassDriver, 1) };
+            UnitCombatProfile plain = UnitCombatProfileFactory.Create(ShipClass.Dreadnought, 1000f, 1000f, loadout,
+                weapons, matrix, Array.Empty<UnitCombatProfile>());
+            UnitCombatProfile doubled = UnitCombatProfileFactory.Create(ShipClass.Dreadnought, 1000f, 1000f, loadout,
+                weapons, matrix, Array.Empty<UnitCombatProfile>(), unitDamageMultiplier: 2f);
+
+            Assert.That(doubled.ShieldDps(ShipClass.Capital), Is.EqualTo(plain.ShieldDps(ShipClass.Capital) * 2f).Within(0.001f));
+            Assert.That(doubled.HullDps(ShipClass.Capital), Is.EqualTo(plain.HullDps(ShipClass.Capital) * 2f).Within(0.001f));
+            Assert.That(doubled.PiercingDps(ShipClass.Capital), Is.EqualTo(plain.PiercingDps(ShipClass.Capital) * 2f).Within(0.001f));
+            Assert.That(plain.PiercingDps(ShipClass.Capital), Is.GreaterThan(0f), "Mass drivers pierce shields.");
+        }
+
+        [Test]
         public void EveryArmedUnit_GetsACombatRating()
         {
             WeaponsData weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>(WEAPONS_DATA);

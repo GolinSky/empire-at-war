@@ -88,7 +88,7 @@ namespace EmpireAtWar.Battle.Combat
                 data.WeaponLoadout, _weaponsData, _damageMatrix, hangar,
                 shieldRegen: data.ShieldRegenerateValue / data.ShieldRegenerateDelay, speed: data.Speed,
                 price: GetShipPrice(shipType), faction: GetShipFaction(shipType), roles: data.Roles,
-                abilities: GetAbilityRates(data));
+                abilities: GetAbilityRates(data), unitDamageMultiplier: data.WeaponDamageMultiplier);
         }
 
         /// <summary>

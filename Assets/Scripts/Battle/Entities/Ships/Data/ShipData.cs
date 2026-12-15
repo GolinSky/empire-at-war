@@ -87,6 +87,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
         [field: SerializeField] public float HangarLaunchInterval { get; private set; } = 8f;
         public IReadOnlyList<HangarBay> HangarBays => hangarBays;
 
+        [Header("Weapons")]
+        [Tooltip("Scales every hit of this ship's weapons (1 = the weapon data). Dreadnoughts use it to outgun battlecruisers.")]
+        [field: SerializeField, Min(0f)] public float WeaponDamageMultiplier { get; private set; } = 1f;
+
         [Header("AI Combat Profile")]
         [Tooltip("Baked by Tools/AI/Bake Weapon Loadouts from the view prefab's WeaponComponent hardpoints.")]
         [SerializeField] private List<WeaponLoadoutEntry> weaponLoadout = new List<WeaponLoadoutEntry>();

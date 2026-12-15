@@ -55,6 +55,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             {
                 weapon.ConfigureArtillery(Data.UsesArtilleryStandoff);
                 weapon.ConfigureUnitFaction(_shipFaction);
+                weapon.ConfigureDamageMultiplier(Data.WeaponDamageMultiplier);
             }
             EntityFeatureBindings.RegisterFog(builder, Bindings, !LocalPlayer.IsFriendly(Owner));
             builder.Register<ShipHullObstacle>(Lifetime.Singleton).AsImplementedInterfaces();

@@ -147,5 +147,6 @@ namespace EmpireAtWar.Battle.Combat
         StationQuadIonCannon = 201,
         StationPointDefense = 202,
         StationLaser = 203,
+        HeavyQuadMassDriver = 204,
     }
 }
