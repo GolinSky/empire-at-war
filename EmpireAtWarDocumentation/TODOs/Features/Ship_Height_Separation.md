@@ -139,6 +139,20 @@ created: 2026-12-15
    - Reservations carry the swept span of their window. `CollectShipBlockers` / `IsOnAnotherHull`: base span for predicted and parked places.
    - Climb check: the ship's box against `ObstacleContact` bottom/top in the swept band and the map limits. No new nav graphs.
    - Verify: unit tests for span-inside-span, a field above a −241 ship, the planet ceiling under a Mandator.
+   - **Done 2026-12-15** (compiled 0 errors, 0 warnings; Unity tests not run; no battle run on it). With offset 0 all three spans are equal → behaviour unchanged.
+     - Three spans. Live: `IShipNavigationAgent.NavigationHullSpan`. Base: new `NavigationBaseHullSpan`. Swept: new `IShipAvoidanceAgent.SweptHullSpan` = min/max over base, current and target height + hull bottom/top (wider than the planned base ∪ target: also covers a shifted ship on its way back). `ShipHullSpan.Union` added.
+     - `ShipDestinationRegistry.Register(position, radius, Func<ShipHullSpan> currentHullSpan, baseHullSpan, slot)`. Other ship's current place → its live span; its active and pending slots → its base span (also in the spatial index: `SpatialPoint.HullSpan`). Asking ship: a slot (`HasClearance(id, …)`) → base span; stop where it flies (`HasStopClearance`) → base ∪ live.
+     - `ShipNavigationService`: `PlanRoute` filters map obstacles by the base span (an offset never makes a new contact set or nav graph); `CollectShipBlockers` and `IsOnAnotherHull` compare base spans on both sides.
+     - `ShipAvoidanceCoordinator`: `Entry.Span` = swept span → reservations, search request, planning band and grid, `NearbyKey`, `IsDue`. New `Entry.LiveSpan` → contact telemetry only. `ShipReservation`, `ShipPlanReservation` and the Burst kernel unchanged.
+     - New `ShipClimbCheck.IsClear` (`Battle/Navigation/Avoidance`): hull box at one place, or anywhere on a route stretch, over a swept span → false when the span reaches the floor or a non-ship `ObstacleContact` in the band touches the box (`ShipHullBox.OverlapsDisc`, new). No caller in the game until HS3; `floor` is a parameter.
+     - Tests added: `ShipClimbCheckTests` (6), `ShipDestinationRegistryTests` (lifted flying hull, slot at base height, span inside span; 25 `Register` calls updated), `ShipNavigationServiceTests` (obstacles by base span), `ShipBlockerRouteTests` (lifted parked hull still blocks). Fakes updated (5). Not added: swept-span crossing test in `ShipAvoidanceScenarioTests` (the fixture flies real ship data and cannot set an offset).
+   - **For HS3 (found while building):**
+     - Wire the climb check: `floor` = `MapGenerationSettings.PlanetSurfaceCeiling`; obstacles = the raw provider contacts (`_mapObstacleContacts` is already filtered to the base span). Ships with `IgnoresMapObstacles` skip the obstacle part.
+     - The climb check sees no hazards (`_hazards.Sources` are not contacts; band −651…180). Decide whether a hazard band blocks a climb.
+     - `ShipDestinationRegistry.Version` / `ReservationVersion` change with positions and slots only → a live-span change alone wakes no cached stationary plan and no failed spacing work.
+     - One swept span covers the whole window → a yielding ship still conflicts with its partner in the speed search until it is back at base height. Rule 17 (skip assigned pairs) is required, not optional.
+     - `HasStopClearance` checks every height between base and live (HS4 may want only the two spans).
+     - `ShipRerouteWatch` (T6) has no height filter at all (older than this plan).
 4. **HS3 Assignment (the behaviour), cheat toggle, default off**
    - New plain class in `Battle/Navigation/Avoidance`, owned by `ShipAvoidanceCoordinator`: builds piles from contacts and predicted contacts, applies rules 1–12, sets offset targets through `IShipAvoidanceAgent`.
    - Speed search skips assigned pairs (rule 17).
@@ -215,7 +229,8 @@ created: 2026-12-15
 - [x] After HS1: one scripted run, contact numbers inside the baseline range, offsets all 0 (2026-12-15)
 - [ ] HS1 Unity tests: `Navigation`, `Ships`, `BattleInput`, `GameFlow` on request
 - [ ] HS3 precondition: height writer host-only (clients take Y from keyframes)
-- [ ] HS2 height-aware checks (swept spans, obstacle band, map limits)
+- [x] HS2 height-aware checks (2026-12-15: built, compiled, Unity tests not run)
+- [ ] HS2 Unity tests: `Navigation` (and `EnemyAi`, fake only) on request
 - [ ] HS3 assignment behind the cheat toggle
 - [ ] HS4 standing ships, stop at a free height, save/restore
 - [ ] HS5 trial battles against the gate; user looks at it in game
