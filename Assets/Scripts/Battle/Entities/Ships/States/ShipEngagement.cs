@@ -223,8 +223,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
                        SiegeStandoffDistance(movement, target, targetPosition) + SIEGE_CLEARANCE_MARGIN;
             }
 
-            return weapon.HasEnoughRange(GunDistance(centerDistance, movement.CurrentPosition, target),
-                ContactDistance(movement, target), target.Status.ShipClass);
+            float distance = GunDistance(centerDistance, movement.CurrentPosition, target, out bool toHardPoint);
+            return weapon.HasEnoughRange(distance, ReachFloor(movement, target, toHardPoint),
+                target.Status.ShipClass);
         }
 
         /// <summary>
@@ -241,7 +242,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
                        SiegeStandoffDistance(movement, target, targetPosition) + SIEGE_CLEARANCE_MARGIN;
             }
 
-            float distance = GunDistance(centerDistance, movement.CurrentPosition, target) / reachFactor;
+            float distance = GunDistance(centerDistance, movement.CurrentPosition, target, out bool toHardPoint) /
+                             reachFactor;
             if (weapon is IArtilleryCapability artillery)
             {
                 float artilleryRange = artillery.GetArtilleryRange(target.Status.ShipClass);
@@ -251,19 +253,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 }
             }
 
-            return weapon.IsWithinReach(distance, ContactDistance(movement, target), target.Status.ShipClass);
+            return weapon.IsWithinReach(distance, ReachFloor(movement, target, toHardPoint), target.Status.ShipClass);
         }
-
-        /// <summary>
-        /// Hold-or-close-in test for a ship engaging <paramref name="enemy"/>: <see cref="CanEngage(IEntity, IShipMovement, IWeaponComponent, bool)"/>
-        /// and the forward main batteries reach it bow-on. Mains sit well aft of the hull center, so a center distance
-        /// inside reach can leave them short; the ship then held and swung broadside to use one side only.
-        /// A holding ship keeps holding while the mains in reach carry half of the bearing main weight, so one main
-        /// dropping out at the range edge does not flip it between hold and approach.
-        /// </summary>
-        public static bool CanHoldOn(IEntity enemy, IShipMovement movement, IWeaponComponent weapon, bool isHolding) =>
-            CanEngage(enemy, movement, weapon, isHolding) &&
-            weapon.MainBatteryReaches(enemy, ContactDistance(movement, enemy), 1f, isHolding);
 
         /// <summary>Whether the ship's guns would reach the target from <paramref name="origin"/>.</summary>
         public static bool IsInReachFrom(Vector3 origin, IShipMovement movement, IWeaponComponent weapon,
@@ -271,7 +262,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         {
             float centerDistance = PlanarGeometry.Distance(origin,
                 target.GetFacade<IEntityTransformFacade>().Transform.position);
-            float distance = GunDistance(centerDistance, origin, target);
+            float distance = GunDistance(centerDistance, origin, target, out bool toHardPoint);
             if (weapon is IArtilleryCapability artillery)
             {
                 float artilleryRange = artillery.GetArtilleryRange(target.Status.ShipClass);
@@ -281,7 +272,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 }
             }
 
-            return weapon.IsWithinReach(distance, ContactDistance(movement, target), target.Status.ShipClass);
+            return weapon.IsWithinReach(distance, ReachFloor(movement, target, toHardPoint), target.Status.ShipClass);
         }
 
         /// <summary>An enemy the ship's loadout is built for; AI target searches take these before the others.</summary>
@@ -356,22 +347,25 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
 
         /// <summary>
-        /// Planar distance the guns have to cover from <paramref name="origin"/>. A station's hardpoints sit up to a
-        /// few hundred units off its center, so its nearest standing hardpoint counts when that is closer than the
-        /// center; measured to the center, ships closed in far past gun range (user 2026-12-10). Every other target,
-        /// and a station with no standing hardpoint, is measured to its center.
+        /// The one range measure: planar distance from <paramref name="origin"/> to the target's nearest standing
+        /// hardpoint (hardpoints sit on the hull, so this is the gap to the hull the guns shoot at). Measured to the
+        /// center, every attacker stood at a different gap from each target, depending on the target's size and layout
+        /// (user 2026-12-10, 2026-12-17). A target with no standing hardpoint is measured to its center.
         /// </summary>
-        public static float GunDistance(float centerDistance, Vector3 origin, IEntity target)
+        public static float GunDistance(float centerDistance, Vector3 origin, IEntity target) =>
+            GunDistance(centerDistance, origin, target, out _);
+
+        // toHardPoint: false when the target has no standing hardpoint and the center distance is returned.
+        private static float GunDistance(float centerDistance, Vector3 origin, IEntity target, out bool toHardPoint)
         {
-            if (!target.TryGetFacade(out IStationHullFacade _) ||
-                !target.TryGetFacade(out IHardPointsFacade facade))
+            toHardPoint = false;
+            if (!target.TryGetFacade(out IHardPointsFacade facade))
             {
                 return centerDistance;
             }
 
             IReadOnlyList<IHardPointStatus> hardPoints = facade.HardPoints;
-            float nearestSquared = centerDistance * centerDistance;
-            bool isNearer = false;
+            float nearestSquared = float.PositiveInfinity;
             for (int i = 0; i < hardPoints.Count; i++)
             {
                 IHardPointStatus hardPoint = hardPoints[i];
@@ -380,16 +374,22 @@ namespace EmpireAtWar.Battle.Entities.Ships
                     continue;
                 }
 
-                float distanceSquared = PlanarGeometry.DistanceSquared(origin, hardPoint.Position);
-                if (distanceSquared < nearestSquared)
-                {
-                    nearestSquared = distanceSquared;
-                    isNearer = true;
-                }
+                nearestSquared = Mathf.Min(nearestSquared, PlanarGeometry.DistanceSquared(origin, hardPoint.Position));
             }
 
-            return isNearer ? Mathf.Sqrt(nearestSquared) : centerDistance;
+            if (float.IsPositiveInfinity(nearestSquared))
+            {
+                return centerDistance;
+            }
+
+            toHardPoint = true;
+            return Mathf.Sqrt(nearestSquared);
         }
+
+        // Closest stop the guns ask for: the own hull when measured to a hardpoint on the target's hull; both hulls
+        // when measured to the target's center.
+        private static float ReachFloor(IShipMovement movement, IEntity target, bool toHardPoint) =>
+            toHardPoint ? movement.NavigationRadius : ContactDistance(movement, target);
 
         /// <summary>
         /// Commits to one firing-range approach until arrival or a new target.

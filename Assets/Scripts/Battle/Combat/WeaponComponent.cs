@@ -435,10 +435,6 @@ namespace EmpireAtWar.Battle.Combat
         public bool IsWithinReach(float distance, float contactDistance, ShipClass targetClass) =>
             _reach.IsWithinReach(Model, _modifiers, distance, contactDistance, targetClass);
 
-        public bool MainBatteryReaches(IEntity target, float contactDistance, float reachFactor, bool isHolding) =>
-            _reach.MainBatteryReaches(target, contactDistance, reachFactor, isHolding, _viewTransform, hardPoints,
-                Model, _modifiers, _targets);
-
         public bool TryGetHardPointApproach(TargetGroup target, out Vector3 offset) =>
             _reach.TryGetHardPointApproach(target, hardPoints, out offset);
 

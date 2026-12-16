@@ -131,7 +131,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             {
                 // Any chase move replaces the follow course, so the next Follow must re-path.
                 _isFollowing = false;
-                if (ShipEngagement.CanHoldOn(_engagementTarget, _movement, _weapon, _isHolding))
+                if (ShipEngagement.CanEngage(_engagementTarget, _movement, _weapon, _isHolding))
                 {
                     _isHolding = true;
                     _movement.HoldPosition(_engagementTarget);

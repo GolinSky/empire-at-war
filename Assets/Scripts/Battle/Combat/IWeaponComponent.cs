@@ -29,17 +29,6 @@ namespace EmpireAtWar.Battle.Combat
         /// <summary>True while the guns reach the target at full engagement range, not just the pursuit stop distance.</summary>
         bool IsWithinReach(float distance, float contactDistance, ShipClass targetClass);
 
-        /// <summary>
-        /// False while a live main battery that bears on the target with the bow turned at it is still short of every
-        /// live target hardpoint. Mains that cannot bear bow-on, or would stay short even at
-        /// <paramref name="contactDistance"/> (hull to hull), are ignored; if none bears, any main in reach suffices.
-        /// Ranges scale by <paramref name="reachFactor"/>.
-        /// With <paramref name="isHolding"/>, the bearing mains in reach need only half of the bearing main weight.
-        /// A loadout without main batteries that can fire on it: of the gun weight that would reach from the ship's
-        /// stop point, half must reach bow-on (a third with <paramref name="isHolding"/>).
-        /// </summary>
-        bool MainBatteryReaches(IEntity target, float contactDistance, float reachFactor, bool isHolding);
-
         /// <summary>Offset to bring a target hardpoint into a live mount's range, or zero if already in reach.</summary>
         bool TryGetHardPointApproach(TargetGroup target, out Vector3 offset);
 
