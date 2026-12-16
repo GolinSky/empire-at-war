@@ -65,11 +65,11 @@ MonoBehaviour:
   <Wreck>k__BackingField: {fileID: 11400000, guid: 3afe97e2183a4154ba4ce239094c23e9,
     type: 2}
   <ShipClass>k__BackingField: 11
-  <Hull>k__BackingField: 165000
-  <Shields>k__BackingField: 115000
+  <Hull>k__BackingField: 135000
+  <Shields>k__BackingField: 95000
   shieldRegenTiers: {fileID: 11400000, guid: 042f0382f409007408ddee1e211ea53f, type: 2}
   <ShieldRegenTier>k__BackingField: 5
-  <ShieldRegenMultiplier>k__BackingField: 1
+  <ShieldRegenMultiplier>k__BackingField: 0.8
   <ShieldRegenerateDelay>k__BackingField: 1
   <Range>k__BackingField: 1195
   <Delay>k__BackingField: 0.25
@@ -78,7 +78,7 @@ MonoBehaviour:
   <HangarMaxActive>k__BackingField: -1
   <HangarInitialDelay>k__BackingField: 4
   <HangarLaunchInterval>k__BackingField: 8
-  <WeaponDamageMultiplier>k__BackingField: 2
+  <WeaponDamageMultiplier>k__BackingField: 2.94
   weaponLoadout:
   - weaponType: 2
     count: 20
