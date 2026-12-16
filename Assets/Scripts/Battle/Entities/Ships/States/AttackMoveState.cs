@@ -304,12 +304,13 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 _outOfReachAge = 0f;
                 return;
             }
-            bool facingInReach = ShipEngagement.CanEngage(_facingTarget, _movement, _weapon, isHolding: true);
             // In reach but with too few guns reaching bow-on, the gun facing would swing the hull broadside to pull
             // the aft mounts in (battle 2026-12-14, Mediator and Nebula): such a target is faced bow-on.
             _isFacingWithGuns = ShipEngagement.CanHoldOn(_facingTarget, _movement, _weapon,
                 isHolding: _isFacingWithGuns && _gunFacingTarget == _facingTarget);
             _gunFacingTarget = _facingTarget;
+            // In reach means the main batteries reach too: a target only the long-range guns touch is closed on.
+            bool facingInReach = _isFacingWithGuns;
             if (ShouldCloseIn(facingInReach, deltaTime, isSearchDue))
             {
                 CloseIn();
@@ -355,7 +356,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
         }
 
         // Flies to firing range of the facing target on the line from it to the ship; the next enemy in range on the
-        // way stops it (stop:enemyInRange) like any approach.
+        // way stops it (stop:enemyInRange) like any approach. Already inside firing range with the main batteries
+        // short, it heads for hull contact instead, and that same stop test halts it once the mains reach.
         private void CloseIn()
         {
             Vector3 target = _facingTarget.GetFacade<IEntityTransformFacade>().Transform.position;
@@ -363,6 +365,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             Vector3 offset = PlanarGeometry.Flatten(position - target);
             float distance = offset.magnitude;
             float range = _weapon.GetEngagementRange(_facingTarget.Status.ShipClass);
+            if (distance <= range) range = ShipEngagement.ContactDistance(_movement, _facingTarget);
             _outOfReachAge = 0f;
             if (distance <= range) return;
             // Battle 2026-12-01 18:04: a Gladiator re-sent the same refused close-in every 4 s without moving.
@@ -463,7 +466,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
             return false;
         }
 
-        // Reach with the leave margin: the ship keeps its stop while any enemy stays this close.
+        // Reach with the leave margin: the ship keeps its stop while any enemy stays this close and its main batteries
+        // still reach it, the same test that stopped it. Duel 2026-12-16 22:16: a Mandator held on its missiles while
+        // its aft main battery stayed out of range of a Malevolence that had turned broadside, and never closed in.
         private bool HasEnemyInHeldReach()
         {
             var enemies = _radar.Enemies;
@@ -471,7 +476,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             {
                 IEntity enemy = enemies[i];
                 if (!enemy.Status.ShipClass.IsStrikecraft() &&
-                    ShipEngagement.CanEngage(enemy, _movement, _weapon, isHolding: true)) return true;
+                    ShipEngagement.CanHoldOn(enemy, _movement, _weapon, isHolding: true)) return true;
             }
 
             return false;

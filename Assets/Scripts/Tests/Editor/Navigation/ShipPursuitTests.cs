@@ -1380,6 +1380,35 @@ namespace EmpireAtWar.Tests.Movement
             state.Exit();
         }
 
+        // Duel 2026-12-16 22:16: a Mandator held on its missiles while its aft main battery stayed out of range.
+        [Test]
+        public void AttackMove_ArrivedShipWhoseMainsDoNotReachAnEnemyInGunReachClosesIn()
+        {
+            const BindingFlags PRIVATE_INSTANCE = BindingFlags.Instance | BindingFlags.NonPublic;
+            _target.Transform.position = Vector3.right * 50f;
+            Assert.That(ShipEngagement.CanEngage(_target, _movement, _weapon), Is.True, "Setup: in plain reach.");
+            _weapon.AllMainsReach = false;
+            _weapon.HeldMainsReach = false;
+            Radar radar = new Radar();
+            radar.Enemies.Add(_target);
+            AttackMoveState state = new AttackMoveState(_movement, _weapon, radar, new FakeShipThreats(), _clock);
+            state.SetData(Vector3.zero, new AttackMoveEngagement());
+            state.Enter();
+            FieldInfo nextSearch = typeof(AttackMoveState).GetField("_nextSearchTime", PRIVATE_INSTANCE);
+            nextSearch.SetValue(state, float.NegativeInfinity);
+            state.Tick(0.1f);
+            int moves = _movement.MoveCount;
+
+            nextSearch.SetValue(state, float.NegativeInfinity);
+            state.Tick(4f);
+
+            Assert.That(_movement.MoveCount, Is.GreaterThan(moves), "Mains short of the target: it closes in.");
+            float contact = ShipEngagement.ContactDistance(_movement, _target);
+            Assert.That(_movement.Destination.x, Is.EqualTo(50f - contact).Within(0.01f),
+                "Inside gun reach it heads for hull contact; the stop test halts it once the mains reach.");
+            state.Exit();
+        }
+
         [Test]
         public void AttackMove_CloseInThePlannerRefusesIsNotResentWhileTheShipHasNotMoved()
         {
@@ -2353,8 +2382,10 @@ namespace EmpireAtWar.Tests.Movement
                 distance <= Mathf.Max(100f, contactDistance * 1.15f);
             /// <summary>False: one bearing main is out of range, but the mains in reach still carry half the weight.</summary>
             public bool AllMainsReach { get; set; } = true;
+            /// <summary>False: even a holding ship's mains carry under half the weight (the target swung away).</summary>
+            public bool HeldMainsReach { get; set; } = true;
             public bool MainBatteryReaches(IEntity target, float contactDistance, float reachFactor, bool isHolding) =>
-                AllMainsReach || isHolding;
+                AllMainsReach || isHolding && HeldMainsReach;
             public bool CanUseSiegeApproach(IEntity target) => UseSiegeApproach;
             public bool TryGetHardPointApproach(TargetGroup target, out Vector3 offset)
             {
