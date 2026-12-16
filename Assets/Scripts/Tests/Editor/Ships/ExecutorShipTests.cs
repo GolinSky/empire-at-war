@@ -23,7 +23,10 @@ namespace EmpireAtWar.Tests.Editor
         {
             ShipData data = AssetDatabase.LoadAssetAtPath<ShipData>(DATA);
             Assert.That(data.IgnoresMapObstacles, Is.True);
-            Assert.That(data.Abilities, Is.EquivalentTo(new[] { ShipAbilityId.ExecutorLaserBeam, ShipAbilityId.TractorBeam }));
+            Assert.That(data.Abilities, Is.EquivalentTo(new[]
+            {
+                ShipAbilityId.ExecutorLaserBeam, ShipAbilityId.TractorBeam, ShipAbilityId.BoostWeaponPower
+            }));
             GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
             HealthComponent health = view.GetComponentsInChildren<HealthComponent>(true).Single();
             WeaponHardPoint[] weapons = view.GetComponentsInChildren<WeaponHardPoint>(true);
