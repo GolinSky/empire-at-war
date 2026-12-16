@@ -674,11 +674,12 @@ MonoBehaviour:
     scope: 0
     faction: 0
     unit: 
-    damageMultiplier: 1.5
+    damageMultiplier: 1.75
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 'Shared Venator main battery: raised from 1.17 to 1.5 (2026-11-25) when
-      Venator I/II traded Boost Weapon Power for Power to Main Batteries.'
+      Venator I/II traded Boost Weapon Power for Power to Main Batteries. Raised
+      to 1.75 globally to strengthen DBY-827 batteries.'
     overrideVisual: 1
     shotPrefab: {fileID: 7321861820164456527, guid: 319c2b84ba285084286ce78e1b8932ad,
       type: 3}
