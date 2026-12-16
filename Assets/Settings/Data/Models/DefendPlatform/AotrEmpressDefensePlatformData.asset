@@ -21,9 +21,9 @@ MonoBehaviour:
     <ShieldRegenerateDelay>k__BackingField: 1
     useHullHardPointBudget: 1
     hardPointHealth: []
-    <Range>k__BackingField: 975
+    <Range>k__BackingField: 1462.5
     <Delay>k__BackingField: 0.25
-    <VisionRange>k__BackingField: 975
+    <VisionRange>k__BackingField: 1462.5
     <SpawnBlockRadius>k__BackingField: 500
   <Income>k__BackingField: 0
   weaponLoadout: []

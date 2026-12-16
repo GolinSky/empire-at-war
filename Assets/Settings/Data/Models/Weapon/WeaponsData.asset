@@ -20,7 +20,7 @@ MonoBehaviour:
     shotsPerSalvo: 1
     shotInterval: 0.1
     reload: 2
-    range: 300
+    range: 450
     strikecraftOnly: 0
     preferredTarget: 1
     interceptable: 0
@@ -46,7 +46,7 @@ MonoBehaviour:
     shotsPerSalvo: 1
     shotInterval: 0.2
     reload: 4
-    range: 450
+    range: 675
     strikecraftOnly: 0
     preferredTarget: 2
     interceptable: 0
@@ -72,7 +72,7 @@ MonoBehaviour:
     shotsPerSalvo: 1
     shotInterval: 0.2
     reload: 6
-    range: 500
+    range: 750
     strikecraftOnly: 0
     preferredTarget: 2
     interceptable: 0
@@ -98,7 +98,7 @@ MonoBehaviour:
     shotsPerSalvo: 1
     shotInterval: 0.5
     reload: 5
-    range: 521
+    range: 781.5
     strikecraftOnly: 0
     preferredTarget: 2
     interceptable: 0
@@ -121,7 +121,7 @@ MonoBehaviour:
     shotsPerSalvo: 1
     shotInterval: 0.25
     reload: 10
-    range: 550
+    range: 825
     strikecraftOnly: 0
     preferredTarget: 2
     interceptable: 1
@@ -144,7 +144,7 @@ MonoBehaviour:
     shotsPerSalvo: 1
     shotInterval: 0.4
     reload: 12
-    range: 420
+    range: 630
     strikecraftOnly: 0
     preferredTarget: 2
     interceptable: 1
@@ -167,7 +167,7 @@ MonoBehaviour:
     shotsPerSalvo: 1
     shotInterval: 0
     reload: 15
-    range: 350
+    range: 525
     strikecraftOnly: 0
     preferredTarget: 2
     interceptable: 1
@@ -190,7 +190,7 @@ MonoBehaviour:
     shotsPerSalvo: 2
     shotInterval: 0.16
     reload: 2
-    range: 200
+    range: 300
     strikecraftOnly: 1
     preferredTarget: 1
     interceptable: 0
@@ -216,7 +216,7 @@ MonoBehaviour:
     shotsPerSalvo: 1
     shotInterval: 0
     reload: 30
-    range: 460
+    range: 690
     strikecraftOnly: 0
     preferredTarget: 2
     interceptable: 0
@@ -239,7 +239,7 @@ MonoBehaviour:
     shotsPerSalvo: 1
     shotInterval: 0.08
     reload: 1.35
-    range: 70
+    range: 105
     strikecraftOnly: 0
     preferredTarget: 0
     interceptable: 0
@@ -265,7 +265,7 @@ MonoBehaviour:
     shotsPerSalvo: 1
     shotInterval: 0.08
     reload: 4.91
-    range: 70
+    range: 105
     strikecraftOnly: 0
     preferredTarget: 0
     interceptable: 0
@@ -291,7 +291,7 @@ MonoBehaviour:
     shotsPerSalvo: 1
     shotInterval: 0.5
     reload: 7.5
-    range: 80
+    range: 120
     strikecraftOnly: 0
     preferredTarget: 0
     interceptable: 1
@@ -314,7 +314,7 @@ MonoBehaviour:
     shotsPerSalvo: 1
     shotInterval: 0.4
     reload: 4
-    range: 60
+    range: 90
     strikecraftOnly: 0
     preferredTarget: 0
     interceptable: 1
@@ -337,7 +337,7 @@ MonoBehaviour:
     shotsPerSalvo: 1
     shotInterval: 0.08
     reload: 1.35
-    range: 70
+    range: 105
     strikecraftOnly: 0
     preferredTarget: 0
     interceptable: 0
@@ -363,7 +363,7 @@ MonoBehaviour:
     shotsPerSalvo: 1
     shotInterval: 0.08
     reload: 1.35
-    range: 70
+    range: 105
     strikecraftOnly: 0
     preferredTarget: 0
     interceptable: 0

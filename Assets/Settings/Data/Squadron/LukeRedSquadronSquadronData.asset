@@ -38,7 +38,7 @@ MonoBehaviour:
   <LeaderShields>k__BackingField: 5200
   <ProtectLeaderUntilEscortsLost>k__BackingField: 1
   <Abilities>k__BackingField: 38000000
-  <Range>k__BackingField: 350
+  <Range>k__BackingField: 525
   <Delay>k__BackingField: 0.25
   <VisionRange>k__BackingField: 350
   <MemberCount>k__BackingField: 6

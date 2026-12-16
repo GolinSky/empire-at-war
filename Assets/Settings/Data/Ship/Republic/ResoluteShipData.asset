@@ -64,7 +64,7 @@ MonoBehaviour:
   <ShieldRegenTier>k__BackingField: 3
   <ShieldRegenMultiplier>k__BackingField: 1
   <ShieldRegenerateDelay>k__BackingField: 0.9
-  <Range>k__BackingField: 750
+  <Range>k__BackingField: 1125
   <Delay>k__BackingField: 0.25
   abilities: 0100000007000000
   hangarBays:

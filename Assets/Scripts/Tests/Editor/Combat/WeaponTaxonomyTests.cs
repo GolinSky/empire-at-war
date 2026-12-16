@@ -352,13 +352,14 @@ namespace EmpireAtWar.Tests.Editor
         // so the baseline is held as sustained damage per second, not as shots and reload.
         // Executor range x1.5 -> x2.5 (2026-11-27): its navigation radius holds targets ~1150 from its center,
         // so x1.5 guns left about 1 in 4 mounts in reach.
-        [TestCase(WeaponType.HeavyArtilleryRocket, 75f, 1.2f, HEAVY_CALIBER_RAISE, 4, 10f, 1072.5f)]
-        [TestCase(WeaponType.ExecutorHeavyTurbolaser, 37.5f, 1.2f, HEAVY_CALIBER_RAISE, 3, 8f, 1462.5f)]
-        [TestCase(WeaponType.ExecutorHeavyDualTurbolaser, 75f, 1.2f, HEAVY_CALIBER_RAISE, 3, 8f, 1462.5f)]
-        [TestCase(WeaponType.ExecutorHeavyDualIonCannon, 140.625f, 1.2f, HEAVY_CALIBER_RAISE, 2, 12f, 1625f)]
-        [TestCase(WeaponType.ExecutorMediumDualTurbolaser, 60f, 1.2f, 1f, 3, 8f, 1293.75f)]
-        [TestCase(WeaponType.ExecutorHeavyLaser, 9.375f, 1f, HEAVY_CALIBER_RAISE, 3, 1.5f, 390f)]
-        [TestCase(WeaponType.ExecutorPointDefense, 5f, 1f, 1f, 8, 2f, 230f)]
+        // Every weapon family range x1.5 (user 2026-12-17).
+        [TestCase(WeaponType.HeavyArtilleryRocket, 75f, 1.2f, HEAVY_CALIBER_RAISE, 4, 10f, 1608.75f)]
+        [TestCase(WeaponType.ExecutorHeavyTurbolaser, 37.5f, 1.2f, HEAVY_CALIBER_RAISE, 3, 8f, 2193.75f)]
+        [TestCase(WeaponType.ExecutorHeavyDualTurbolaser, 75f, 1.2f, HEAVY_CALIBER_RAISE, 3, 8f, 2193.75f)]
+        [TestCase(WeaponType.ExecutorHeavyDualIonCannon, 140.625f, 1.2f, HEAVY_CALIBER_RAISE, 2, 12f, 2437.5f)]
+        [TestCase(WeaponType.ExecutorMediumDualTurbolaser, 60f, 1.2f, 1f, 3, 8f, 1940.625f)]
+        [TestCase(WeaponType.ExecutorHeavyLaser, 9.375f, 1f, HEAVY_CALIBER_RAISE, 3, 1.5f, 585f)]
+        [TestCase(WeaponType.ExecutorPointDefense, 5f, 1f, 1f, 8, 2f, 345f)]
         public void Executor_WeaponProfilesMatchBaseline(WeaponType type, float baselineDamage, float foldedAccuracy,
             float caliberRaise, int shots, float reload, float range)
         {
