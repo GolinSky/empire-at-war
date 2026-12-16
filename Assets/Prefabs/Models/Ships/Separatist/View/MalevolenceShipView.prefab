@@ -150,7 +150,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 204
+  <WeaponType>k__BackingField: 89
 --- !u!1 &277233101838390792
 GameObject:
   m_ObjectHideFlags: 0
@@ -419,7 +419,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 204
+  <WeaponType>k__BackingField: 89
 --- !u!1 &445828635172589516
 GameObject:
   m_ObjectHideFlags: 0
@@ -861,7 +861,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 204
+  <WeaponType>k__BackingField: 89
 --- !u!1 &777353093054887048
 GameObject:
   m_ObjectHideFlags: 0
@@ -3215,7 +3215,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 204
+  <WeaponType>k__BackingField: 89
 --- !u!1 &1914614400110421298
 GameObject:
   m_ObjectHideFlags: 0
@@ -3457,7 +3457,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 204
+  <WeaponType>k__BackingField: 89
 --- !u!1 &2040311431111896154
 GameObject:
   m_ObjectHideFlags: 0
@@ -4501,7 +4501,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 204
+  <WeaponType>k__BackingField: 89
 --- !u!1 &2902176729865231941
 GameObject:
   m_ObjectHideFlags: 0
@@ -4880,7 +4880,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 204
+  <WeaponType>k__BackingField: 89
 --- !u!1 &3342669437818428668
 GameObject:
   m_ObjectHideFlags: 0
@@ -5179,7 +5179,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 204
+  <WeaponType>k__BackingField: 89
 --- !u!1 &3510308019832007998
 GameObject:
   m_ObjectHideFlags: 0
@@ -5384,7 +5384,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 204
+  <WeaponType>k__BackingField: 89
 --- !u!1 &3750252988412114467
 GameObject:
   m_ObjectHideFlags: 0
@@ -6957,7 +6957,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 204
+  <WeaponType>k__BackingField: 89
 --- !u!1 &5471106152605021009
 GameObject:
   m_ObjectHideFlags: 0
@@ -8508,7 +8508,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 204
+  <WeaponType>k__BackingField: 89
 --- !u!1 &6688182020977484026
 GameObject:
   m_ObjectHideFlags: 0
@@ -8566,7 +8566,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 204
+  <WeaponType>k__BackingField: 89
 --- !u!1 &6726923780904798891
 GameObject:
   m_ObjectHideFlags: 0
@@ -10229,7 +10229,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 204
+  <WeaponType>k__BackingField: 89
 --- !u!1 &7096445419142952401
 GameObject:
   m_ObjectHideFlags: 0
@@ -10609,7 +10609,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 204
+  <WeaponType>k__BackingField: 89
 --- !u!1 &7348857523270180609
 GameObject:
   m_ObjectHideFlags: 0
@@ -11953,7 +11953,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 204
+  <WeaponType>k__BackingField: 89
 --- !u!1 &8215758849712705695
 GameObject:
   m_ObjectHideFlags: 0
@@ -12011,7 +12011,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
-  <WeaponType>k__BackingField: 204
+  <WeaponType>k__BackingField: 89
 --- !u!1 &8234633695065582079
 GameObject:
   m_ObjectHideFlags: 0
