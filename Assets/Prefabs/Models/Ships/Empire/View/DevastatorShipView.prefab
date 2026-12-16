@@ -2139,6 +2139,11 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: ff653001b92ea1847aade99f1ccec6d5, type: 2}
+    - target: {fileID: 168060020226805720, guid: f24f9301127af634ab504e1c96f3d728,
+        type: 3}
+      propertyPath: <WeaponType>k__BackingField
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 173530818617816141, guid: f24f9301127af634ab504e1c96f3d728,
         type: 3}
       propertyPath: <WeaponType>k__BackingField
@@ -2149,6 +2154,11 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: ff653001b92ea1847aade99f1ccec6d5, type: 2}
+    - target: {fileID: 639057850668387305, guid: f24f9301127af634ab504e1c96f3d728,
+        type: 3}
+      propertyPath: <WeaponType>k__BackingField
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 675661658933809400, guid: f24f9301127af634ab504e1c96f3d728,
         type: 3}
       propertyPath: <WeaponType>k__BackingField
@@ -2589,6 +2599,11 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 02a9e9a1186a667449e96c82c4acd27a, type: 2}
+    - target: {fileID: 4419529938494084223, guid: f24f9301127af634ab504e1c96f3d728,
+        type: 3}
+      propertyPath: <WeaponType>k__BackingField
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 4464647978886112971, guid: f24f9301127af634ab504e1c96f3d728,
         type: 3}
       propertyPath: <WeaponType>k__BackingField
@@ -2899,6 +2914,11 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: ff653001b92ea1847aade99f1ccec6d5, type: 2}
+    - target: {fileID: 6020303768087879017, guid: f24f9301127af634ab504e1c96f3d728,
+        type: 3}
+      propertyPath: <WeaponType>k__BackingField
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 6080725380895453497, guid: f24f9301127af634ab504e1c96f3d728,
         type: 3}
       propertyPath: m_Enabled
@@ -2913,6 +2933,11 @@ PrefabInstance:
         type: 3}
       propertyPath: <WeaponType>k__BackingField
       value: 37
+      objectReference: {fileID: 0}
+    - target: {fileID: 6175107180644986890, guid: f24f9301127af634ab504e1c96f3d728,
+        type: 3}
+      propertyPath: <WeaponType>k__BackingField
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 6381599157407810567, guid: f24f9301127af634ab504e1c96f3d728,
         type: 3}
@@ -2969,6 +2994,11 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: ff653001b92ea1847aade99f1ccec6d5, type: 2}
+    - target: {fileID: 7407627493041137325, guid: f24f9301127af634ab504e1c96f3d728,
+        type: 3}
+      propertyPath: <WeaponType>k__BackingField
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 7516383466518348933, guid: f24f9301127af634ab504e1c96f3d728,
         type: 3}
       propertyPath: <WeaponType>k__BackingField

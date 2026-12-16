@@ -5931,7 +5931,7 @@ MonoBehaviour:
     <Min>k__BackingField: -94
     <Max>k__BackingField: 95
   mainBattery: 0
-  <WeaponType>k__BackingField: 4
+  <WeaponType>k__BackingField: 90
 --- !u!135 &4430026403082078544
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -6349,7 +6349,7 @@ MonoBehaviour:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 162
   mainBattery: 0
-  <WeaponType>k__BackingField: 5
+  <WeaponType>k__BackingField: 89
 --- !u!135 &1764723948510519521
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -12312,7 +12312,7 @@ MonoBehaviour:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 161
   mainBattery: 0
-  <WeaponType>k__BackingField: 4
+  <WeaponType>k__BackingField: 90
 --- !u!135 &5038089535302505682
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -12494,7 +12494,6 @@ MonoBehaviour:
   hangarHardPoint: {fileID: 1653304661394761974}
   bayHardPoints: []
   bayLaunchPoints: []
-  isDestroyable: 1
 --- !u!1 &4491833434800477522
 GameObject:
   m_ObjectHideFlags: 0
@@ -12824,7 +12823,7 @@ MonoBehaviour:
     <Min>k__BackingField: -161
     <Max>k__BackingField: 16
   mainBattery: 0
-  <WeaponType>k__BackingField: 5
+  <WeaponType>k__BackingField: 89
 --- !u!135 &1273090831657497060
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -13265,7 +13264,7 @@ MonoBehaviour:
     <Min>k__BackingField: -160
     <Max>k__BackingField: 15
   mainBattery: 0
-  <WeaponType>k__BackingField: 4
+  <WeaponType>k__BackingField: 90
 --- !u!135 &4662556782194862188
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -13415,7 +13414,7 @@ MonoBehaviour:
     <Min>k__BackingField: -160
     <Max>k__BackingField: 39
   mainBattery: 0
-  <WeaponType>k__BackingField: 4
+  <WeaponType>k__BackingField: 90
 --- !u!135 &6574213494447165536
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -14973,7 +14972,7 @@ MonoBehaviour:
     <Min>k__BackingField: -142
     <Max>k__BackingField: 143
   mainBattery: 0
-  <WeaponType>k__BackingField: 4
+  <WeaponType>k__BackingField: 90
 --- !u!135 &7219352654641047579
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -20227,7 +20226,7 @@ MonoBehaviour:
     <Min>k__BackingField: -94
     <Max>k__BackingField: 95
   mainBattery: 0
-  <WeaponType>k__BackingField: 4
+  <WeaponType>k__BackingField: 90
 --- !u!135 &8566529117635452834
 SphereCollider:
   m_ObjectHideFlags: 0
