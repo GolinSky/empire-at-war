@@ -131,7 +131,8 @@ namespace EmpireAtWar.Battle.Navigation
         /// <summary>
         /// Packs the group around <paramref name="targetCenter"/>, largest hulls first, each unit at the free spot
         /// closest to the point with room for its own hull: one huge hull no longer spaces the whole group by its size.
-        /// The largest hull takes the point unless <paramref name="occupiedRadius"/> keeps a disc around it free.
+        /// A hull of the largest size band takes the point unless <paramref name="occupiedRadius"/> keeps a disc around
+        /// it free.
         /// </summary>
         public static void CalculateCompactDestinations(
             IReadOnlyList<FormationPoint> positions,

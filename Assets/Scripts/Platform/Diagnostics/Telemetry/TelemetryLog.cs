@@ -56,7 +56,8 @@ namespace EmpireAtWar.Platform.Diagnostics
 
         public void AppendLine(string line)
         {
-            if (!DiagnosticsSwitches.WriteBattleLogFiles) return;
+            // Never installed (EditMode tests run battle code without Play Mode): there is no file to write to.
+            if (!DiagnosticsSwitches.WriteBattleLogFiles || _path == null) return;
             _lines.AppendLine(line);
             if (Time.unscaledTime >= _nextFlush) Flush();
         }

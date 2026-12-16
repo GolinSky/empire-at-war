@@ -424,8 +424,9 @@ namespace EmpireAtWar.Tests.Movement
             for (int i = 0; i < 12; i++)
             {
                 positions.Add(new FormationPoint((float)random.NextDouble() * 400f, (float)random.NextDouble() * 400f));
-                // Two hulls share the largest size.
-                radii.Add(i < 2 ? 150f : 10f + (float)random.NextDouble() * 100f);
+                // Two hulls share the largest size; the rest stay below its size band (150 / 1.5 = 100), whose slots,
+                // the point included, any band member may take.
+                radii.Add(i < 2 ? 150f : 10f + (float)random.NextDouble() * 85f);
             }
             var target = new FormationPoint(-800f, 900f);
             var destinations = new List<FormationPoint>();
