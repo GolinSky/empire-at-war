@@ -26,7 +26,7 @@ MonoBehaviour:
         canCancel: 0
         isToggle: 0
         requiresEnemyTarget: 1
-        range: 1000
+        range: 1500
         autoPower: 3
         autoUseStartDelay: 0
         settings:
@@ -42,7 +42,7 @@ MonoBehaviour:
         canCancel: 0
         isToggle: 0
         requiresEnemyTarget: 1
-        range: 500
+        range: 750
         autoPower: 3
         autoUseStartDelay: 0
         settings:
@@ -58,7 +58,7 @@ MonoBehaviour:
         canCancel: 0
         isToggle: 0
         requiresEnemyTarget: 1
-        range: 1500
+        range: 2250
         autoPower: 3
         autoUseStartDelay: 0
         settings:
@@ -75,7 +75,7 @@ MonoBehaviour:
         canCancel: 0
         isToggle: 0
         requiresEnemyTarget: 1
-        range: 375
+        range: 562.5
         autoPower: 3
         autoUseStartDelay: 0
         settings:
@@ -91,7 +91,7 @@ MonoBehaviour:
         canCancel: 0
         isToggle: 0
         requiresEnemyTarget: 1
-        range: 500
+        range: 750
         autoPower: 3
         autoUseStartDelay: 0
         settings:
@@ -123,7 +123,7 @@ MonoBehaviour:
         canCancel: 1
         isToggle: 0
         requiresEnemyTarget: 0
-        range: 500
+        range: 750
         autoPower: 5
         autoUseStartDelay: 0
         settings:
@@ -222,7 +222,7 @@ MonoBehaviour:
         canCancel: 0
         isToggle: 0
         requiresEnemyTarget: 0
-        range: 500
+        range: 750
         autoPower: 7
         autoUseStartDelay: 0
         settings:
@@ -238,7 +238,7 @@ MonoBehaviour:
         canCancel: 0
         isToggle: 0
         requiresEnemyTarget: 1
-        range: 500
+        range: 750
         autoPower: 3
         autoUseStartDelay: 0
         settings:
@@ -255,7 +255,7 @@ MonoBehaviour:
         canCancel: 0
         isToggle: 0
         requiresEnemyTarget: 1
-        range: 750
+        range: 1125
         autoPower: 3
         autoUseStartDelay: 0
         settings:
@@ -271,7 +271,7 @@ MonoBehaviour:
         canCancel: 0
         isToggle: 0
         requiresEnemyTarget: 1
-        range: 100
+        range: 150
         autoPower: 3
         autoUseStartDelay: 0
         settings:
@@ -339,7 +339,7 @@ MonoBehaviour:
         canCancel: 1
         isToggle: 0
         requiresEnemyTarget: 1
-        range: 500
+        range: 750
         autoPower: 3
         autoUseStartDelay: 0
         settings:
@@ -442,7 +442,7 @@ MonoBehaviour:
         canCancel: 0
         isToggle: 0
         requiresEnemyTarget: 1
-        range: 350
+        range: 525
         autoPower: 0
         autoUseStartDelay: 0
         settings:
@@ -458,7 +458,7 @@ MonoBehaviour:
         canCancel: 1
         isToggle: 0
         requiresEnemyTarget: 0
-        range: 900
+        range: 1350
         autoPower: 0
         autoUseStartDelay: 5
         settings:
@@ -476,7 +476,7 @@ MonoBehaviour:
         canCancel: 0
         isToggle: 0
         requiresEnemyTarget: 1
-        range: 1000
+        range: 1500
         autoPower: 3
         autoUseStartDelay: 10
         settings:
@@ -512,7 +512,7 @@ MonoBehaviour:
           shotsPerSalvo: 1
           shotInterval: 0
           reload: 60
-          range: 350
+          range: 525
           strikecraftOnly: 0
           interceptable: 0
           shotPrefab: {fileID: 7024622963710226239, guid: 482c282e2e1cf0c4482a04dcbcf91f9f,
@@ -601,7 +601,7 @@ MonoBehaviour:
           shotsPerSalvo: 1
           shotInterval: 0
           reload: 15
-          range: 75
+          range: 112.5
           strikecraftOnly: 0
           interceptable: 0
           shotPrefab: {fileID: 0}
@@ -751,7 +751,7 @@ MonoBehaviour:
         shipDamage: 1200
         damageType: 18
         minimumTargets: 3
-        dropRange: 250
+        dropRange: 375
         maxFlightTime: 6
         fuse: 1.5
         bomberWeight: 2
