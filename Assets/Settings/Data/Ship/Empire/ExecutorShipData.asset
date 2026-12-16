@@ -52,7 +52,7 @@ MonoBehaviour:
   <RotationSpeed>k__BackingField: 3
   <TurnAcceleration>k__BackingField: 1.5
   <HyperSpaceDuration>k__BackingField: 0.6
-  <BodyRotationMaxAngle>k__BackingField: 23.4
+  <BodyRotationMaxAngle>k__BackingField: 18.72
   <NavigationRadius>k__BackingField: 1059.4355
   <IgnoresMapObstacles>k__BackingField: 1
   <DestroyDelay>k__BackingField: 0.35

@@ -10,7 +10,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
     /// </summary>
     internal sealed class ShipHullBank
     {
-        private const float BANK_SMOOTH_TIME = 0.6f;
+        // Seconds the roll takes to ease in or out: about twice this to reach ~90% of the target roll.
+        private const float BANK_SMOOTH_TIME = 1.5f;
 
         private readonly Transform _rootTransform;
         private readonly Transform _bodyTransform;
