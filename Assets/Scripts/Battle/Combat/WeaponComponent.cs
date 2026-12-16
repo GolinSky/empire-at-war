@@ -666,12 +666,14 @@ namespace EmpireAtWar.Battle.Combat
                 AttackSequenceDiagnostics.RecordTargetSelectionFallback(_candidates.Version != targetVersion
                     ? WeaponTargetSelectionJob.FALLBACK_TARGET_VERSION
                     : WeaponTargetSelectionJob.FALLBACK_INVALID_CANDIDATE);
+                RecordFireStep(weapon, WeaponFireStep.StaleRetarget);
                 CommitTargetSelectionSerial(weapon);
                 return;
             }
 
             if (result.CandidateIndex < 0)
             {
+                RecordFireStep(weapon, WeaponFireStep.NoTarget);
                 DelayRetry(weapon);
                 return;
             }
@@ -689,6 +691,7 @@ namespace EmpireAtWar.Battle.Combat
                 return;
             }
 
+            RecordFireStep(weapon, WeaponFireStep.TurnStarted, turnSeconds);
             _turningSalvos.Add(new PendingSalvo
             {
                 HardPoint = weapon,
@@ -711,7 +714,10 @@ namespace EmpireAtWar.Battle.Combat
                 if (weapon.IsDestroyed || _modifiers.IsCloaked || !CanAcquire(salvo.Group) ||
                     !CanEngage(weapon, salvo.Group.TargetClass) || salvo.Unit.Generation != salvo.TargetGeneration ||
                     !IsTargetValid(salvo.Group, salvo.Unit) || !HasFiringSolution(weapon, salvo.Unit.Position))
+                {
+                    RecordFireStep(weapon, WeaponFireStep.TurnDropped);
                     continue;
+                }
                 AttackOrDelay(weapon, salvo.Group, salvo.Unit);
             }
         }
@@ -724,9 +730,11 @@ namespace EmpireAtWar.Battle.Combat
             int index = hardPoints.IndexOf(weapon);
             if (weapon.IsBusy)
             {
+                RecordFireStep(weapon, WeaponFireStep.Started);
                 _engagedGroups[index] = group;
                 return;
             }
+            RecordFireStep(weapon, WeaponFireStep.Refused);
             _retryAt[index] =
                 Time.time + UnityEngine.Random.Range(MIN_RETRY_INTERVAL, MAX_RETRY_INTERVAL);
         }
@@ -743,8 +751,14 @@ namespace EmpireAtWar.Battle.Combat
         internal void CommitTargetSelectionSerial(WeaponHardPoint weapon)
         {
             if (_isReleased || weapon.IsDestroyed || weapon.IsBusy || _modifiers.IsCloaked) return;
-            if (!TryFireWeapon(weapon)) DelayRetry(weapon);
+            if (TryFireWeapon(weapon)) return;
+            RecordFireStep(weapon, WeaponFireStep.NoTarget);
+            DelayRetry(weapon);
         }
+
+        // Dev-only fire log (BattleTelemetry compiles the body out of release players).
+        private void RecordFireStep(WeaponHardPoint weapon, WeaponFireStep step, float seconds = 0f) =>
+            BattleTelemetry.RecordFireStep(_faction, _telemetryName, weapon.WeaponType, step, seconds);
 
         private void DelayRetry(WeaponHardPoint weapon)
         {
