@@ -78,15 +78,13 @@ MonoBehaviour:
   <HangarLaunchInterval>k__BackingField: 1
   <WeaponDamageMultiplier>k__BackingField: 2
   weaponLoadout:
-  - weaponType: 2
-    count: 4
-  - weaponType: 5
-    count: 8
+  - weaponType: 3
+    count: 12
   - weaponType: 14
     count: 15
-  - weaponType: 32
+  - weaponType: 89
     count: 8
-  - weaponType: 90
+  - weaponType: 91
     count: 8
   - weaponType: 121
     count: 4
