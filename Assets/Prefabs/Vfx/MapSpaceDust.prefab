@@ -200,7 +200,7 @@ MonoBehaviour:
   lowerVolumeRenderer: {fileID: 3202571662724197211}
   lowerVolumeDrop: 1400
   volumeOpacity: 0.3
-  lowerVolumeOpacity: 1
+  lowerVolumeOpacity: 0.4
   heightRange: {x: -650, y: 180}
 --- !u!1 &7637519803410614384
 GameObject:
