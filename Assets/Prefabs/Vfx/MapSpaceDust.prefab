@@ -198,8 +198,8 @@ MonoBehaviour:
   fieldRenderer: {fileID: 7917358535303337329}
   volumeRenderer: {fileID: 6175225745101108705}
   lowerVolumeRenderer: {fileID: 3202571662724197211}
-  lowerVolumeDrop: 830
-  volumeOpacity: 0.45
+  lowerVolumeDrop: 1400
+  volumeOpacity: 0.3
   lowerVolumeOpacity: 1
   heightRange: {x: -650, y: 180}
 --- !u!1 &7637519803410614384
