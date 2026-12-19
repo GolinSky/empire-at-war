@@ -14,6 +14,8 @@ namespace EmpireAtWar.Battle.Map
         private static readonly int _slabMaxId = Shader.PropertyToID("_SlabMax");
         private static readonly int _dustColorId = Shader.PropertyToID("_DustColor");
         private static readonly int _densityScaleId = Shader.PropertyToID("_DensityScale");
+        private static readonly int _opacityId = Shader.PropertyToID("_Opacity");
+        private static readonly int _compositeId = Shader.PropertyToID("_Composite");
         // Largest card is a 14 u pebble: the margin covers its diagonal.
         private const float BILLBOARD_MARGIN = 64f;
         // Lowest normalized card altitude: MapSpaceDustMeshBuilder.DEEP_MIN_HEIGHT (deep parallax motes).
@@ -26,6 +28,14 @@ namespace EmpireAtWar.Battle.Map
         [SerializeField] private MeshRenderer fieldRenderer;
         [SerializeField, Tooltip("Box over the battle slab that raymarches the dust clouds (MapDustVolumeFeature).")]
         private MeshRenderer volumeRenderer;
+        [SerializeField, Tooltip("Second dust cloud box under the first. It only raymarches; the upper box draws both.")]
+        private MeshRenderer lowerVolumeRenderer;
+        [SerializeField, Tooltip("How far the lower cloud box sits under the upper one (u).")]
+        private float lowerVolumeDrop = 830f;
+        [SerializeField, Range(0f, 1f), Tooltip("Opacity of the upper (original) dust clouds.")]
+        private float volumeOpacity = 0.45f;
+        [SerializeField, Range(0f, 1f), Tooltip("Opacity of the lower dust clouds.")]
+        private float lowerVolumeOpacity = 1f;
         [SerializeField, Tooltip("World-space altitude range, including the deepest ship tier and hull margins.")]
         private Vector2 heightRange = new Vector2(-650f, 180f);
 
@@ -66,30 +76,50 @@ namespace EmpireAtWar.Battle.Map
                 new Vector4(atmosphere.DustAccentDensity, atmosphere.DustAccentStretch, drift.x, drift.y));
             fieldRenderer.SetPropertyBlock(properties);
 
-            var volumeProperties = new MaterialPropertyBlock();
-            volumeRenderer.GetPropertyBlock(volumeProperties);
-            Color haze = atmosphere.DustHaze;
-            volumeProperties.SetColor(_dustColorId, new Color(haze.r, haze.g, haze.b, 1f));
-            volumeProperties.SetFloat(_densityScaleId, haze.a / REFERENCE_HAZE_ALPHA);
-            volumeRenderer.SetPropertyBlock(volumeProperties);
+            ApplyHaze(volumeRenderer, atmosphere.DustHaze);
+            ApplyHaze(lowerVolumeRenderer, atmosphere.DustHaze);
+        }
+
+        private static void ApplyHaze(MeshRenderer renderer, Color haze)
+        {
+            var properties = new MaterialPropertyBlock();
+            renderer.GetPropertyBlock(properties);
+            properties.SetColor(_dustColorId, new Color(haze.r, haze.g, haze.b, 1f));
+            properties.SetFloat(_densityScaleId, haze.a / REFERENCE_HAZE_ALPHA);
+            renderer.SetPropertyBlock(properties);
         }
 
         private void ConfigureVolume(Vector2 min, Vector2 max, float edgeMargin)
         {
             var slabMin = new Vector3(min.x - edgeMargin, heightRange.x, min.y - edgeMargin);
             var slabMax = new Vector3(max.x + edgeMargin, heightRange.y, max.y + edgeMargin);
+            Vector3 drop = Vector3.down * lowerVolumeDrop;
+            float edgeFade = Mathf.Max(edgeMargin, MIN_VOLUME_EDGE_FADE);
+            // Both boxes raymarch into one shared dust target; the upper box draws it on screen, so its back faces
+            // cover both slabs.
+            ConfigureVolumeBox(volumeRenderer, slabMin, slabMax, slabMin + drop, slabMax, edgeFade, volumeOpacity,
+                true);
+            ConfigureVolumeBox(lowerVolumeRenderer, slabMin + drop, slabMax + drop, slabMin + drop, slabMax + drop,
+                edgeFade, lowerVolumeOpacity, false);
+            CountVolume();
+        }
+
+        private static void ConfigureVolumeBox(MeshRenderer renderer, Vector3 slabMin, Vector3 slabMax, Vector3 boxMin,
+            Vector3 boxMax, float edgeFade, float opacity, bool composite)
+        {
             var properties = new MaterialPropertyBlock();
-            volumeRenderer.GetPropertyBlock(properties);
+            renderer.GetPropertyBlock(properties);
             properties.SetVector(_slabMinId, slabMin);
             properties.SetVector(_slabMaxId, slabMax);
-            properties.SetFloat(_edgeMarginId, Mathf.Max(edgeMargin, MIN_VOLUME_EDGE_FADE));
-            volumeRenderer.SetPropertyBlock(properties);
+            properties.SetFloat(_edgeMarginId, edgeFade);
+            properties.SetFloat(_opacityId, opacity);
+            properties.SetFloat(_compositeId, composite ? 1f : 0f);
+            renderer.SetPropertyBlock(properties);
 
             // The unit cube's back faces only have to cover the slab on screen; the shader clips rays to the slab.
-            volumeRenderer.transform.SetPositionAndRotation((slabMin + slabMax) * 0.5f, Quaternion.identity);
-            volumeRenderer.transform.localScale = slabMax - slabMin;
-            volumeRenderer.enabled = true;
-            CountVolume();
+            renderer.transform.SetPositionAndRotation((boxMin + boxMax) * 0.5f, Quaternion.identity);
+            renderer.transform.localScale = boxMax - boxMin;
+            renderer.enabled = true;
         }
 
         private void CountVolume()

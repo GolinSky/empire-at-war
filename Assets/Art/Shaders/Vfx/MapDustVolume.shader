@@ -29,6 +29,8 @@ Shader "EmpireAtWar/Vfx/Map Dust Volume"
         _MaxDistance ("Max Ray Distance (u)", Float) = 7000
         _FarThinning ("Far Thinning (start u, end u, density kept)", Vector) = (900, 2400, 0.4, 0)
         _FineFade ("Fine Octave Fade (start u, end u)", Vector) = (300, 800, 0, 0)
+        _Opacity ("Layer Opacity", Range(0, 1)) = 1
+        [Toggle] _Composite ("Composite To Screen (one box per camera)", Float) = 1
     }
     SubShader
     {
@@ -48,6 +50,9 @@ Shader "EmpireAtWar/Vfx/Map Dust Volume"
             float _EdgeMargin, _Absorption, _Ambient, _SunStrength, _MaxDistance;
             float4 _FarThinning;
             float4 _FineFade;
+            // Per box (MapSpaceDust): its share of the shared dust target, and whether it draws that target
+            // onto the screen. Stacked boxes all raymarch; only one composites, or the dust would show twice.
+            float _Opacity, _Composite;
         CBUFFER_END
 
         struct Attributes { float3 positionOS : POSITION; };
@@ -198,7 +203,7 @@ Shader "EmpireAtWar/Vfx/Map Dust Volume"
                 }
                 // Ships must stay readable through the densest bank: cap coverage, keep the color ratio.
                 float alpha = 1 - transmittance;
-                float scale = min(1, _MaxOpacity / max(alpha, 1e-4));
+                float scale = min(1, _MaxOpacity / max(alpha, 1e-4)) * _Opacity;
                 return half4(light * scale, alpha * scale);
             }
             ENDHLSL
@@ -228,7 +233,7 @@ Shader "EmpireAtWar/Vfx/Map Dust Volume"
             // depth matches, so dust behind a hull never bleeds onto it.
             half4 FragComposite(Varyings input) : SV_Target
             {
-                if (_MapDustVolumeWeight < 0.5) discard;
+                if (_MapDustVolumeWeight < 0.5 || _Composite < 0.5) discard;
                 float2 uv = input.screenPos.xy / input.screenPos.w;
                 float2 lowTexel = _MapDustVolumeTexelSize.xy;
                 float pixelDepth = EyeDepth(uv);

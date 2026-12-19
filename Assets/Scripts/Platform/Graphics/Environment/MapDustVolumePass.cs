@@ -64,8 +64,9 @@ namespace EmpireAtWar.Platform.Graphics
                        profilingSampler))
             {
                 var filteringSettings = new FilteringSettings(RenderQueueRange.transparent);
+                // Back to front: stacked dust boxes blend premultiplied "over", so the deeper box draws first.
                 DrawingSettings drawingSettings = RenderingUtils.CreateDrawingSettings(_volumePassTag, renderingData,
-                    cameraData, lightData, SortingCriteria.None);
+                    cameraData, lightData, SortingCriteria.CommonTransparent);
                 passData.Renderers = renderGraph.CreateRendererList(new RendererListParams(renderingData.cullResults,
                     drawingSettings, filteringSettings));
                 passData.Steps = _steps;

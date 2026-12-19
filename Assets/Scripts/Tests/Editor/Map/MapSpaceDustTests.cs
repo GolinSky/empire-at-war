@@ -263,6 +263,48 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+
+        [Test]
+        public void Configure_StacksTheLowerCloudsUnderTheOriginalAndCompositesOnce()
+        {
+            GameObject instance = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(PREFAB_PATH));
+            try
+            {
+                MapSpaceDust dust = instance.GetComponent<MapSpaceDust>();
+                var serialized = new SerializedObject(dust);
+                var upper = (MeshRenderer)serialized.FindProperty("volumeRenderer").objectReferenceValue;
+                var lower = (MeshRenderer)serialized.FindProperty("lowerVolumeRenderer").objectReferenceValue;
+                Assert.That(lower, Is.Not.Null.And.Not.SameAs(upper));
+                Assert.That(lower.sharedMaterial, Is.SameAs(upper.sharedMaterial));
+                Assert.That(lower.enabled, Is.False, "The lower clouds show only after Configure.");
+
+                dust.Configure(new Vector2(-3000f, -2500f), new Vector2(3200f, 2800f), 1500f);
+
+                var upperProperties = new MaterialPropertyBlock();
+                var lowerProperties = new MaterialPropertyBlock();
+                upper.GetPropertyBlock(upperProperties);
+                lower.GetPropertyBlock(lowerProperties);
+                Vector4 upperMin = upperProperties.GetVector("_SlabMin");
+                Vector4 lowerMin = lowerProperties.GetVector("_SlabMin");
+                Vector4 lowerMax = lowerProperties.GetVector("_SlabMax");
+                Assert.That(lower.enabled, Is.True);
+                Assert.That(lowerMin.y, Is.LessThan(upperMin.y), "The copy sits under the original clouds.");
+                Assert.That(new Vector2(lowerMin.x, lowerMin.z), Is.EqualTo(new Vector2(upperMin.x, upperMin.z)));
+                // One shared dust target: exactly one box draws it on screen, and it covers both slabs.
+                Assert.That(upperProperties.GetFloat("_Composite"), Is.EqualTo(1f));
+                Assert.That(lowerProperties.GetFloat("_Composite"), Is.EqualTo(0f));
+                Assert.That(upper.bounds.Contains((Vector3)lowerMin + Vector3.one), Is.True);
+                Assert.That(upper.bounds.Contains((Vector3)lowerMax - Vector3.one), Is.True);
+                // The original clouds are the faded layer.
+                Assert.That(upperProperties.GetFloat("_Opacity"), Is.InRange(0f, 1f));
+                Assert.That(upperProperties.GetFloat("_Opacity"), Is.LessThan(lowerProperties.GetFloat("_Opacity")));
+            }
+            finally
+            {
+                Object.DestroyImmediate(instance);
+            }
+        }
+
         [Test]
         public void BiomeDust_TintsAndScalesTheVolumeForEveryBiome()
         {
