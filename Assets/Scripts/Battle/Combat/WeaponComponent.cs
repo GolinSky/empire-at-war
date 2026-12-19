@@ -933,7 +933,7 @@ namespace EmpireAtWar.Battle.Combat
             IHealthModelObserver target = attackData.TargetHealth;
             float shields = target.Shields, hull = target.Hull;
 #endif
-            attackData.ApplyDamage(damage, damageType, targetId);
+            attackData.ApplyDamage(damage, damageType, targetId, _attackerClass.IsStrikecraft());
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             BattleTelemetry.RecordImpact(_faction, _telemetryName, damageType, _modifiers.HullMultiplier > 1f,
                 _playerRoster.Get(attackData.TargetEntity.Owner).Faction, GetTelemetryTarget(attackData),

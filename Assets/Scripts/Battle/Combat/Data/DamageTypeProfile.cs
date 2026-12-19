@@ -22,11 +22,15 @@ namespace EmpireAtWar.Battle.Combat
         [Tooltip("Ignores shields and always damages hardpoints and hull.")]
         [SerializeField] private bool shieldPiercing;
 
+        [Tooltip("Keeps full hull and hardpoint damage: the matrix's structure damage scale does not apply (superweapons).")]
+        [SerializeField] private bool ignoresStructureScale;
+
         public DamageType DamageType => damageType;
         public ShipClassValues Damage => damage;
         public ShipClassValues Accuracy => accuracy;
         public float VsShield => vsShield;
         public float ShipShieldMultiplier => shipShieldMultiplier;
         public bool ShieldPiercing => shieldPiercing;
+        public bool IgnoresStructureScale => ignoresStructureScale;
     }
 }

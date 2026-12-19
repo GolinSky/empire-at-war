@@ -38,6 +38,7 @@ namespace EmpireAtWar.Battle.Health
         public float ShieldRegenerateValue => _healthData.ShieldRegenerateValue;
         public float ShieldRegenerateDelay => _healthData.ShieldRegenerateDelay;
         public IReadOnlyList<HardPointHealth> HardPointHealth => _healthData.HardPointHealth;
+        public bool TakesFullStructureDamage => _healthData.TakesFullStructureDamage;
 
         public ResearchHealthData(IHealthData healthData,
             IReadOnlyList<IFactionResearchModelObserver> research)

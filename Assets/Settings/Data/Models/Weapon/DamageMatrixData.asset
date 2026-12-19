@@ -43,6 +43,7 @@ MonoBehaviour:
     vsShield: 0.5
     shipShieldMultiplier: 1
     shieldPiercing: 0
+    ignoresStructureScale: 0
   - damageType: 1
     damage:
       fighter: 4
@@ -73,6 +74,7 @@ MonoBehaviour:
     vsShield: 0.25
     shipShieldMultiplier: 1
     shieldPiercing: 0
+    ignoresStructureScale: 0
   - damageType: 11
     damage:
       fighter: 0.3
@@ -103,6 +105,7 @@ MonoBehaviour:
     vsShield: 0
     shipShieldMultiplier: 1
     shieldPiercing: 1
+    ignoresStructureScale: 0
   - damageType: 2
     damage:
       fighter: 0.3
@@ -133,6 +136,7 @@ MonoBehaviour:
     vsShield: 1
     shipShieldMultiplier: 1
     shieldPiercing: 0
+    ignoresStructureScale: 0
   - damageType: 4
     damage:
       fighter: 0
@@ -163,6 +167,7 @@ MonoBehaviour:
     vsShield: 1.65
     shipShieldMultiplier: 1
     shieldPiercing: 0
+    ignoresStructureScale: 0
   - damageType: 5
     damage:
       fighter: 0.5
@@ -193,6 +198,7 @@ MonoBehaviour:
     vsShield: 1
     shipShieldMultiplier: 1
     shieldPiercing: 1
+    ignoresStructureScale: 0
   - damageType: 6
     damage:
       fighter: 0.1
@@ -223,6 +229,7 @@ MonoBehaviour:
     vsShield: 1
     shipShieldMultiplier: 1
     shieldPiercing: 1
+    ignoresStructureScale: 0
   - damageType: 12
     damage:
       fighter: 1
@@ -253,6 +260,7 @@ MonoBehaviour:
     vsShield: 0.1
     shipShieldMultiplier: 1
     shieldPiercing: 0
+    ignoresStructureScale: 1
   - damageType: 7
     damage:
       fighter: 0.5
@@ -283,6 +291,7 @@ MonoBehaviour:
     vsShield: 1
     shipShieldMultiplier: 1
     shieldPiercing: 0
+    ignoresStructureScale: 1
   - damageType: 8
     damage:
       fighter: 0
@@ -313,6 +322,7 @@ MonoBehaviour:
     vsShield: 1
     shipShieldMultiplier: 1
     shieldPiercing: 0
+    ignoresStructureScale: 1
   - damageType: 9
     damage:
       fighter: 1
@@ -343,6 +353,7 @@ MonoBehaviour:
     vsShield: 2
     shipShieldMultiplier: 1
     shieldPiercing: 0
+    ignoresStructureScale: 1
   - damageType: 10
     damage:
       fighter: 0.25
@@ -373,6 +384,7 @@ MonoBehaviour:
     vsShield: 0
     shipShieldMultiplier: 1
     shieldPiercing: 1
+    ignoresStructureScale: 1
   - damageType: 13
     damage:
       fighter: 1.5
@@ -403,6 +415,7 @@ MonoBehaviour:
     vsShield: 0.5
     shipShieldMultiplier: 0.8
     shieldPiercing: 0
+    ignoresStructureScale: 0
   - damageType: 14
     damage:
       fighter: 1.5
@@ -433,6 +446,7 @@ MonoBehaviour:
     vsShield: 0.5
     shipShieldMultiplier: 0.19
     shieldPiercing: 0
+    ignoresStructureScale: 0
   - damageType: 15
     damage:
       fighter: 2
@@ -463,6 +477,7 @@ MonoBehaviour:
     vsShield: 0.5
     shipShieldMultiplier: 0.6
     shieldPiercing: 0
+    ignoresStructureScale: 0
   - damageType: 16
     damage:
       fighter: 0
@@ -493,6 +508,7 @@ MonoBehaviour:
     vsShield: 0
     shipShieldMultiplier: 1
     shieldPiercing: 1
+    ignoresStructureScale: 1
   - damageType: 17
     damage:
       fighter: 1
@@ -523,6 +539,7 @@ MonoBehaviour:
     vsShield: 1
     shipShieldMultiplier: 1
     shieldPiercing: 0
+    ignoresStructureScale: 1
   - damageType: 18
     damage:
       fighter: 1
@@ -553,7 +570,12 @@ MonoBehaviour:
     vsShield: 2
     shipShieldMultiplier: 1
     shieldPiercing: 0
+    ignoresStructureScale: 1
   missSpread: 6
+  structureDamageScale: 0.2
+  strikecraftStructureDamageScale: 0.5
+  buildingDamageScale: 0.5
+  strikecraftBuildingDamageScale: 1
   factionDamageScales:
   - faction: 2
     damageType: 4

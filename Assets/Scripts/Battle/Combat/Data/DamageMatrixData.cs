@@ -16,10 +16,33 @@ namespace EmpireAtWar.Battle.Combat
         [Tooltip("Radius around the target that missed shots fly to.")]
         [SerializeField] private float missSpread = 6f;
 
+        [Tooltip("Scale on hull and hardpoint damage ships take from ships; shields, squadrons and damage types that ignore it are unaffected.")]
+        [SerializeField, Min(0f)] private float structureDamageScale = 1f;
+
+        [Tooltip("Scale on hull and hardpoint damage ships take from squadrons (fighters, bombers, interceptors, heroes).")]
+        [SerializeField, Min(0f)] private float strikecraftStructureDamageScale = 1f;
+
+        [Tooltip("Scale on hull and hardpoint damage platforms, satellites and mining facilities take from ships; stations take full damage.")]
+        [SerializeField, Min(0f)] private float buildingDamageScale = 1f;
+
+        [Tooltip("Scale on hull and hardpoint damage platforms, satellites and mining facilities take from squadrons.")]
+        [SerializeField, Min(0f)] private float strikecraftBuildingDamageScale = 1f;
+
         [Tooltip("Per-faction scale on one damage type, applied to every hit that faction's units fire.")]
         [SerializeField] private List<FactionDamageScale> factionDamageScales = new List<FactionDamageScale>();
 
         public float MissSpread => missSpread;
+        /// <summary>
+        /// Scale on hull and hardpoint damage: 1 for damage types that ignore it (superweapons, abilities); the building
+        /// scales for structures (stations opt out in their data); the ship scales otherwise. Squadron hits use their own.
+        /// </summary>
+        public float GetStructureDamageScale(DamageType damageType, ShipClass shipClass, bool fromStrikecraft)
+        {
+            if (GetProfile(damageType).IgnoresStructureScale) return 1f;
+            if (shipClass == ShipClass.Structure)
+                return fromStrikecraft ? strikecraftBuildingDamageScale : buildingDamageScale;
+            return fromStrikecraft ? strikecraftStructureDamageScale : structureDamageScale;
+        }
 
         public IReadOnlyDictionary<(DamageType, ShipClass), float> CopyAccuracy()
         {

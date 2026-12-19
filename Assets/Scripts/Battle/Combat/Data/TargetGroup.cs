@@ -100,9 +100,10 @@ namespace EmpireAtWar.Battle.Combat
             return false;
         }
 
-        public void ApplyDamage(float damage, DamageType damageType, int id)
+        public void ApplyDamage(float damage, DamageType damageType, int id, bool fromStrikecraft)
         {
-            HealthFacade.ApplyDamage(damage, damageType, id);
+            if (fromStrikecraft) HealthFacade.ApplyStrikecraftDamage(damage, damageType, id);
+            else HealthFacade.ApplyDamage(damage, damageType, id);
         }
 
         public bool IsFrom(IDamageableFacade healthFacade) =>

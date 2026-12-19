@@ -12,5 +12,8 @@ namespace EmpireAtWar.Battle.Health
         float ShieldRegenerateValue { get; }
         float ShieldRegenerateDelay { get; }
         IReadOnlyList<HardPointHealth> HardPointHealth { get; }
+
+        /// <summary>Ignores every structure damage scale and takes full hull and hardpoint damage (space stations).</summary>
+        bool TakesFullStructureDamage => false;
     }
 }

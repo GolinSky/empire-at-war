@@ -236,7 +236,8 @@ namespace EmpireAtWar.Battle.Health
             Shields = IsLostShieldGenerator || IsShieldSuppressed ? 0f : MaxShields * shieldPercentage;
         }
 
-        public void ApplyDamage(float damage, DamageType damageType, int hardPointId)
+        /// <param name="fromStrikecraft">The hit was fired by a squadron: hull and hardpoints take the squadron damage scale.</param>
+        public void ApplyDamage(float damage, DamageType damageType, int hardPointId, bool fromStrikecraft = false)
         {
             if (IsDestroyed)
             {
@@ -245,9 +246,12 @@ namespace EmpireAtWar.Battle.Health
 
             damage *= _modifiers.DamageTakenMultiplier;
             float hullBefore = Hull;
+            float structureScale = _data.TakesFullStructureDamage
+                ? 1f
+                : _damageMatrix.GetStructureDamageScale(damageType, ShipClass, fromStrikecraft);
             if (damageType == DamageType.PrecisionStrike)
             {
-                DamageHull(damage);
+                DamageHull(damage * structureScale);
                 RaiseHitEvents(hullBefore, hardPointId, damageType);
                 return;
             }
@@ -267,7 +271,8 @@ namespace EmpireAtWar.Battle.Health
                 Shields = 0f;
             }
 
-            float hullDamage = damage * _damageMatrix.GetDamageMultiplier(damageType, ShipClass);
+            // Hull and hardpoints share one scale, so hardpoints never all fall while the hull stays nearly whole.
+            float hullDamage = damage * _damageMatrix.GetDamageMultiplier(damageType, ShipClass) * structureScale;
             if (HardPointModels.Length == 0)
             {
                 DamageHull(hullDamage);

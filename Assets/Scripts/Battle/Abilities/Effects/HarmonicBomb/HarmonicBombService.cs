@@ -32,6 +32,7 @@ namespace EmpireAtWar.Battle.Abilities
             public float Damage;
             public float FighterDamageMultiplier;
             public float ShipDamage;
+            public float EdgeDamageFraction;
             public DamageType DamageType;
             public HarmonicBombVfx Marker;
         }
@@ -68,6 +69,7 @@ namespace EmpireAtWar.Battle.Abilities
             bomb.Damage = settings.Damage;
             bomb.FighterDamageMultiplier = settings.FighterDamageMultiplier;
             bomb.ShipDamage = settings.ShipDamage;
+            bomb.EdgeDamageFraction = settings.EdgeDamageFraction;
             bomb.DamageType = settings.DamageType;
             bomb.Marker = _effects.Drop(position, fuse, bomb.Radius, settings.ViewPrefab);
             _bombs.Add(bomb);
@@ -194,11 +196,11 @@ namespace EmpireAtWar.Battle.Abilities
                 {
                     foreach (IHardPointTarget member in squadron.Members)
                     {
-                        if (member.IsDestroyed ||
-                            !IsInBand((member.Position - bomb.Position).magnitude, previous, front) ||
+                        float distance = (member.Position - bomb.Position).magnitude;
+                        if (member.IsDestroyed || !IsInBand(distance, previous, front) ||
                             !bomb.Hit.Add((entity.Id, member.Id, member.Generation))) continue;
                         _hits.Add((entity, health, member, member.Generation, member.Id,
-                            bomb.Damage * bomb.FighterDamageMultiplier));
+                            bomb.Damage * bomb.FighterDamageMultiplier * Falloff(bomb, distance)));
                     }
                 }
                 else
@@ -217,7 +219,7 @@ namespace EmpireAtWar.Battle.Abilities
                         id = i;
                         break;
                     }
-                    _hits.Add((entity, health, null, 0, id, bomb.ShipDamage));
+                    _hits.Add((entity, health, null, 0, id, bomb.ShipDamage * Falloff(bomb, hullDistance)));
                 }
             }
 
@@ -232,6 +234,10 @@ namespace EmpireAtWar.Battle.Abilities
             }
             _hits.Clear();
         }
+
+        // Full damage at the center, falling in a straight line to the edge fraction at the radius.
+        private static float Falloff(Bomb bomb, float distance) =>
+            Mathf.Lerp(1f, bomb.EdgeDamageFraction, distance / bomb.Radius);
 
         // The band (previous, front]; a negative previous front means the wave has just formed and includes distance 0.
         private static bool IsInBand(float distance, float previous, float front) =>

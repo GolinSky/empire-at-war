@@ -67,10 +67,10 @@ namespace EmpireAtWar.Editor.BattleSimulator
 
         public bool HasLiveHardPoints => Definition.IsSquadron ? _squadron.HasLiveHardPoints : _ship.HasLiveHardPoints;
 
-        public void ApplyDamage(float damage, DamageType type, int point)
+        public void ApplyDamage(float damage, DamageType type, int point, bool fromStrikecraft)
         {
             if (Definition.IsSquadron) _squadron.ApplyDamage(damage, type, point);
-            else _ship.ApplyDamage(damage, type, point);
+            else _ship.ApplyDamage(damage, type, point, fromStrikecraft);
         }
 
         public void Regenerate(double time, float step)

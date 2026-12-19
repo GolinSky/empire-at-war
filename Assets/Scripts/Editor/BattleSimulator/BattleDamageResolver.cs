@@ -20,7 +20,8 @@ namespace EmpireAtWar.Editor.BattleSimulator
             Span<float> pointHealth = stackalloc float[target.HardPoints.Length];
             for (int i = 0; i < pointHealth.Length; i++) pointHealth[i] = target.HardPoints[i].Health;
             bool lostGenerator = target.LostGenerator;
-            target.ApplyDamage(impact.Damage, impact.DamageType, impact.HardPointId);
+            target.ApplyDamage(impact.Damage, impact.DamageType, impact.HardPointId,
+                impact.Source.Definition.ShipClass.IsStrikecraft());
             double hullDamage = hull - target.Hull;
             double shieldDamage = shields - target.Shields;
             target.Stats.HullDamage += hullDamage;

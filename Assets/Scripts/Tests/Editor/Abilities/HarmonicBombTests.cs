@@ -113,8 +113,12 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(fighterDamage, Is.GreaterThan(0f));
             Assert.That(center.Hits, Is.EqualTo(new[] { (fighterDamage, DamageType.SeismicCharge, 0),
                 (fighterDamage, DamageType.SeismicCharge, 0) }));
-            Assert.That(edge.Hits, Is.EqualTo(new[] { (fighterDamage, DamageType.SeismicCharge, 1),
-                (fighterDamage, DamageType.SeismicCharge, 1) }));
+            // Damage falls from full at the center to the edge fraction at the radius.
+            Assert.That(settings.EdgeDamageFraction, Is.LessThan(1f));
+            Assert.That(edge.Hits.Select(hit => (hit.Item2, hit.Item3)), Is.EqualTo(new[] {
+                (DamageType.SeismicCharge, 1), (DamageType.SeismicCharge, 1) }));
+            Assert.That(edge.Hits.Select(hit => hit.Item1),
+                Is.All.EqualTo(fighterDamage * settings.EdgeDamageFraction).Within(0.01f));
             Assert.That(movedIn.Hits.Count, Is.EqualTo(2));
             Assert.That(hero.Hits.Count, Is.EqualTo(2));
             Assert.That(outside.Hits, Is.Empty);
@@ -199,7 +203,7 @@ namespace EmpireAtWar.Tests.Editor
             _bombs.Advance(settings.ViewPrefab.WaveDuration);
 
             Assert.That(settings.ShipDamage, Is.GreaterThan(0f));
-            Assert.That(touching.Hits, Is.EqualTo(new[] { (settings.ShipDamage, DamageType.SeismicCharge, 0) }));
+            AssertSingleHit(touching, settings.ShipDamage * Falloff(settings, settings.Radius - FOOTPRINT * 0.1f));
             Assert.That(clear.Hits, Is.Empty);
             Assert.That(ally.Hits, Is.Empty);
         }
@@ -273,7 +277,7 @@ namespace EmpireAtWar.Tests.Editor
             _bombs.Advance(hullArrival * 0.9f);
             Assert.That(hull.Hits, Is.Empty);
             _bombs.Advance(hullArrival * 0.2f);
-            Assert.That(hull.Hits, Is.EqualTo(new[] { (settings.ShipDamage, DamageType.SeismicCharge, 0) }));
+            AssertSingleHit(hull, settings.ShipDamage * Falloff(settings, hullDistance));
         }
 
         [Test]
@@ -533,6 +537,17 @@ namespace EmpireAtWar.Tests.Editor
             foreach (IEntity entity in new List<IEntity>(_entities.Entities)) _entities.RemoveEntity(entity);
             foreach (GameObject hull in _hullObjects) UnityEngine.Object.DestroyImmediate(hull);
             _hullObjects.Clear();
+        }
+
+        // Expected falloff at a hull or member distance from the center: full at 0, the edge fraction at the radius.
+        private static float Falloff(HarmonicBombSettings settings, float distance) =>
+            Mathf.Lerp(1f, settings.EdgeDamageFraction, distance / settings.Radius);
+
+        private static void AssertSingleHit(Hull hull, float expectedDamage)
+        {
+            Assert.That(hull.Hits.Count, Is.EqualTo(1));
+            Assert.That(hull.Hits[0].Item1, Is.EqualTo(expectedDamage).Within(0.01f));
+            Assert.That((hull.Hits[0].Item2, hull.Hits[0].Item3), Is.EqualTo((DamageType.SeismicCharge, 0)));
         }
 
         private Hull AddHull(PlayerId owner, float distance, float footprint)

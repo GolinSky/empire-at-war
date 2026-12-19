@@ -28,11 +28,8 @@ namespace EmpireAtWar.Battle.Combat
             // Squadrons aim by flying, so their weapons never turn.
             float turnRate = family.Platform == WeaponPlatform.Squadron ? 0f : family.TurnRate * caliberTurnRate;
 
+            // Every multi-barrel mount draws the two-bolt visual; more bolts only add noise.
             ShotEffect shotPrefab = barrels > 1 ? family.MultiBarrelShotPrefab : null;
-            if (definition.Mount == WeaponMount.Quad && family.QuadShotPrefab != null)
-                shotPrefab = family.QuadShotPrefab;
-            if (definition.Mount == WeaponMount.Octuple && family.OctupleShotPrefab != null)
-                shotPrefab = family.OctupleShotPrefab;
             BeamShot beamPrefab = shotPrefab == null ? family.BeamPrefab : null;
             if (shotPrefab == null) shotPrefab = family.ShotPrefab;
             float projectileSpeed = family.ProjectileSpeed;

@@ -407,8 +407,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(weapons.GetMount(mount).DamageMultiplier, Is.EqualTo(multiplier).Within(0.001f));
             Assert.That(mounted.Damage, Is.EqualTo(single.Damage * multiplier).Within(0.001f));
             Assert.That(mounted.ShotsPerSalvo, Is.EqualTo(single.ShotsPerSalvo));
-            var expectedPrefab = mount == WeaponMount.Quad ? family.QuadShotPrefab :
-                mount == WeaponMount.Octuple ? family.OctupleShotPrefab : family.MultiBarrelShotPrefab;
+            var expectedPrefab = family.MultiBarrelShotPrefab;
             Assert.That(expectedPrefab, Is.Not.Null);
             Assert.That(mounted.ShotPrefab, Is.EqualTo(expectedPrefab));
         }
@@ -426,8 +425,9 @@ namespace EmpireAtWar.Tests.Editor
 
         [TestCase(WeaponMount.Single, 1, "Projectile")]
         [TestCase(WeaponMount.Dual, 2, "DualProjectile")]
-        [TestCase(WeaponMount.Quad, 4, "QuadProjectile")]
-        [TestCase(WeaponMount.Octuple, 8, "OctupleProjectile")]
+        // Quad and larger mounts draw the two-bolt visual too: fewer bolts on screen, same damage.
+        [TestCase(WeaponMount.Quad, 2, "DualProjectile")]
+        [TestCase(WeaponMount.Octuple, 2, "DualProjectile")]
         public void MountProjectiles_EmitDistinctBoltsInCompactRows(WeaponMount mount, int count, string prefabName)
         {
             WeaponProfile profile = Build(Weapons, mount);

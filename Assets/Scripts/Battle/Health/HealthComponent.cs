@@ -161,6 +161,11 @@ namespace EmpireAtWar.Battle.Health
             Model.ApplyDamage(damage, damageType, shipUnitId);
         }
 
+        public void ApplyStrikecraftDamage(float damage, DamageType damageType, int shipUnitId)
+        {
+            Model.ApplyDamage(damage, damageType, shipUnitId, fromStrikecraft: true);
+        }
+
         public void Tick()
         {
             if (_isReleased || Model.IsDestroyed || Model.IsShieldSuppressed || IsShieldRecovering) return;

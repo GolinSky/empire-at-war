@@ -27,6 +27,7 @@ MonoBehaviour:
     - hardPointType: 0
       health: 72000
       hullDamageMultiplier: 1
+    takesFullStructureDamage: 1
     <Range>k__BackingField: 1350
     <Delay>k__BackingField: 0.25
     <VisionRange>k__BackingField: 1350

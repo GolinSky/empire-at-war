@@ -39,10 +39,8 @@ namespace EmpireAtWar.Battle.Combat
         [Header("Visual")]
         [SerializeField] private ShotEffect shotPrefab;
         [SerializeField] private BeamShot beamPrefab;
-        [Tooltip("Used by Dual and Triple mounts, and larger mounts without a dedicated prefab. Leave empty to use the normal shot.")]
+        [Tooltip("Used by every multi-barrel mount (Dual and up). Leave empty to use the normal shot.")]
         [SerializeField] private ShotEffect multiBarrelShotPrefab;
-        [SerializeField] private ShotEffect quadShotPrefab;
-        [SerializeField] private ShotEffect octupleShotPrefab;
         [Tooltip("Units per second. Ignored by beams.")]
         [SerializeField, Min(0f)] private float projectileSpeed;
         [Tooltip("Bolts take the owner's faction color instead of the family color.")]
@@ -66,8 +64,6 @@ namespace EmpireAtWar.Battle.Combat
         public ShotEffect ShotPrefab => beamPrefab != null ? beamPrefab : shotPrefab;
         public BeamShot BeamPrefab => beamPrefab;
         public ShotEffect MultiBarrelShotPrefab => multiBarrelShotPrefab;
-        public ShotEffect QuadShotPrefab => quadShotPrefab;
-        public ShotEffect OctupleShotPrefab => octupleShotPrefab;
         public float ProjectileSpeed => projectileSpeed;
         public bool FactionColored => factionColored;
         public Color Color => color;

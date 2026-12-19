@@ -24,8 +24,11 @@ namespace EmpireAtWar.Battle.Entities
                  "Off: hardpoints take the fixed per-type values below.")]
         [SerializeField] private bool useHullHardPointBudget;
         [SerializeField] private List<HardPointHealth> hardPointHealth = new List<HardPointHealth>();
+        [Tooltip("Ignores DamageMatrixData's building damage scales and takes full damage (space stations).")]
+        [SerializeField] private bool takesFullStructureDamage;
         public IReadOnlyList<HardPointHealth> HardPointHealth => hardPointHealth;
         public bool UsesHullHardPointBudget => useHullHardPointBudget;
+        public bool TakesFullStructureDamage => takesFullStructureDamage;
 
         [Header("Radar Settings")]
         [Tooltip("Radius in which the structure detects enemies. Matches VisionRange.")]

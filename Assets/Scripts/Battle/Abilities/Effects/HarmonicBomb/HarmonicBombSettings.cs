@@ -15,6 +15,8 @@ namespace EmpireAtWar.Battle.Abilities
         [SerializeField] private float fighterDamageMultiplier = 2f;
         [Tooltip("Damage to each ship or station whose hull is inside the radius.")]
         [SerializeField] private float shipDamage = 1200f;
+        [Tooltip("Share of the damage left at the edge of the radius; damage falls in a straight line from full at the center.")]
+        [SerializeField, Range(0f, 1f)] private float edgeDamageFraction = 0.25f;
         [SerializeField] private DamageType damageType = DamageType.SeismicCharge;
         [SerializeField] private int minimumTargets = 3;
         [Tooltip("Farthest Slave I flies to drop the charge on the densest fighter group.")]
@@ -36,6 +38,7 @@ namespace EmpireAtWar.Battle.Abilities
         public float Damage => damage;
         public float FighterDamageMultiplier => fighterDamageMultiplier;
         public float ShipDamage => shipDamage;
+        public float EdgeDamageFraction => edgeDamageFraction;
         public DamageType DamageType => damageType;
         public HarmonicBombVfx ViewPrefab => viewPrefab;
 

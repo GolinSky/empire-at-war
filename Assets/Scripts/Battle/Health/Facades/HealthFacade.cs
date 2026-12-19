@@ -20,12 +20,19 @@ namespace EmpireAtWar.Battle.Health
         }
 
         // Online clients replay abilities and super weapons for their effects; only the host deals damage.
-        public void ApplyDamage(float damage, DamageType damageType, int id)
+        public void ApplyDamage(float damage, DamageType damageType, int id) =>
+            Apply(damage, damageType, id, fromStrikecraft: false);
+
+        public void ApplyStrikecraftDamage(float damage, DamageType damageType, int id) =>
+            Apply(damage, damageType, id, fromStrikecraft: true);
+
+        private void Apply(float damage, DamageType damageType, int id, bool fromStrikecraft)
         {
             if (!_session.IsAuthority) return;
             float hull = _healthComponent.HealthModelObserver.Hull;
             float shields = _healthComponent.HealthModelObserver.Shields;
-            _healthComponent.ApplyDamage(damage, damageType, id);
+            if (fromStrikecraft) _healthComponent.ApplyStrikecraftDamage(damage, damageType, id);
+            else _healthComponent.ApplyDamage(damage, damageType, id);
             if (_healthComponent.HealthModelObserver.Hull < hull ||
                 _healthComponent.HealthModelObserver.Shields < shields)
                 Damaged?.Invoke();
