@@ -112,16 +112,18 @@ namespace EmpireAtWar.Battle.EnemyAi
                         continue;
                     }
 
-                    bool attackingBase = combat.IsAttacking(ownBase);
-                    if (!_vision.IsVisible(_owner.Id, hostile) && !(recentlyDamaged && attackingBase))
-                    {
-                        continue;
-                    }
-
+                    // Range first: the vision query walks every allied vision circle, and most sightings are out of reach
+                    // (spectator 2026-12-21: 3 ms a frame). All filters here are side-effect free, so order does not change the result.
                     Vector3 position = hostile.GetFacade<IEntityTransformFacade>().Transform.position;
                     float hostileRadius = hostile.TryGetFacade(out INavigationFootprintFacade body) ? body.NavigationRadius : 0f;
                     float distance = EnemyZoneGeometry.PlanarDistance(position, center);
                     if (!CanThreatenStation(distance, footprint, hostileRadius, combat.WeaponRange))
+                    {
+                        continue;
+                    }
+
+                    bool attackingBase = combat.IsAttacking(ownBase);
+                    if (!_vision.IsVisible(_owner.Id, hostile) && !(recentlyDamaged && attackingBase))
                     {
                         continue;
                     }
@@ -263,12 +265,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (!_playerRoster.IsHostile(_owner.Id, sighting.Owner) || _intel.GetConfidence(sighting, now) <= 0f ||
                     !_entityLocator.TryGetEntity(sighting.EntityId, out IEntity hostile) ||
                     hostile.Status.IsDestroyed || !hostile.Status.HasUnits || hostile.IsCloaked() ||
-                    !_vision.IsVisible(_owner.Id, hostile) ||
                     !hostile.TryGetFacade(out IUnitCombatObserverFacade combat))
                 {
                     continue;
                 }
 
+                // As in Build: range before the vision query and the attack check; side-effect free, same result.
                 Vector3 position = hostile.GetFacade<IEntityTransformFacade>().Transform.position;
                 float hostileRadius = hostile.TryGetFacade(out INavigationFootprintFacade body) ? body.NavigationRadius : 0f;
                 bool threatens = false;
@@ -280,9 +282,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                     float assetRadius = asset.Entity.TryGetFacade(out INavigationFootprintFacade footprint)
                         ? footprint.NavigationRadius : 0f;
                     float distance = EnemyZoneGeometry.PlanarDistance(position, asset.Position);
+                    if (!CanThreatenStation(distance, assetRadius, hostileRadius, combat.WeaponRange))
+                    {
+                        continue;
+                    }
+
                     bool attackingAsset = combat.IsAttacking(asset.Entity);
-                    if (!CanThreatenStation(distance, assetRadius, hostileRadius, combat.WeaponRange) ||
-                        !attackingAsset && distance > Mathf.Max(combat.WeaponRange, assetRadius + hostileRadius))
+                    if (!attackingAsset && distance > Mathf.Max(combat.WeaponRange, assetRadius + hostileRadius))
                     {
                         continue;
                     }
@@ -295,7 +301,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                         nearestAsset = asset.Entity;
                     }
                 }
-                if (!threatens)
+                if (!threatens || !_vision.IsVisible(_owner.Id, hostile))
                 {
                     continue;
                 }
