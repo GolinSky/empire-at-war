@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,6 +9,8 @@ namespace EmpireAtWar.Ui.Base.Tooltip
     {
         [SerializeField] private Image[] icons;
         [SerializeField] private TextMeshProUGUI label;
+
+        public void CollectFonts(ISet<TMP_FontAsset> fonts) => fonts.Add(label.font);
 
         public void Render(TooltipIcon content, TooltipIconData iconData)
         {

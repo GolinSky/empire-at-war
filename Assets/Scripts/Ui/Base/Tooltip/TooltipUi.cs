@@ -8,6 +8,9 @@ namespace EmpireAtWar.Ui.Base.Tooltip
 {
     public sealed class TooltipUi : BaseUi
     {
+        private const string WARM_CHARACTERS =
+            " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·•–—×…°→−±≥≤÷²";
+
         [SerializeField] private RectTransform panel;
         [SerializeField] private TooltipHeaderView header;
         [SerializeField] private TextMeshProUGUI description;
@@ -32,6 +35,59 @@ namespace EmpireAtWar.Ui.Base.Tooltip
 
         public void SetData(TooltipIconData icons, TooltipSettings settings)
         { _icons = icons; _settings = settings; }
+
+        /// <summary>
+        /// Adds the printable characters to the tooltip's dynamic fonts while the battle loads. A build clears their
+        /// glyphs, and each runtime glyph add re-reads the font's OpenType tables (40–170 ms on first hover).
+        /// </summary>
+        public void WarmGlyphs()
+        {
+            var fonts = new HashSet<TMP_FontAsset> { description.font, status.font };
+            header.CollectFonts(fonts);
+            statPrefab.CollectFonts(fonts);
+            matchupPrefab.CollectFonts(fonts);
+            requirementPrefab.CollectFonts(fonts);
+            foreach (TMP_FontAsset font in fonts) WarmGlyphs(font, WARM_CHARACTERS);
+        }
+
+        // Follows TMP's lookup: a character the font lacks goes to its fallbacks, then the global fallbacks. Each add
+        // reads the OpenType tables once, so the whole set goes in one call per font.
+        private static void WarmGlyphs(TMP_FontAsset font, string characters)
+        {
+            string missing;
+            if (font.atlasPopulationMode == AtlasPopulationMode.Static)
+            {
+                if (font.HasCharacters(characters, out List<char> absent)) return;
+                missing = new string(absent.ToArray());
+            }
+            else if (font.TryAddCharacters(characters, out missing,
+                         font.getFontFeatures && TMP_Settings.getFontFeaturesAtRuntime))
+            {
+                return;
+            }
+
+            List<TMP_FontAsset> fallbacks = font.fallbackFontAssetTable;
+            for (int i = 0; fallbacks != null && i < fallbacks.Count && missing.Length > 0; i++)
+            {
+                missing = WarmFallback(fallbacks[i], missing);
+            }
+            List<TMP_FontAsset> global = TMP_Settings.fallbackFontAssets;
+            for (int i = 0; global != null && i < global.Count && missing.Length > 0; i++)
+            {
+                missing = WarmFallback(global[i], missing);
+            }
+        }
+
+        private static string WarmFallback(TMP_FontAsset font, string characters)
+        {
+            if (font.atlasPopulationMode == AtlasPopulationMode.Static)
+            {
+                return font.HasCharacters(characters, out List<char> absent) ? string.Empty : new string(absent.ToArray());
+            }
+            font.TryAddCharacters(characters, out string missing,
+                font.getFontFeatures && TMP_Settings.getFontFeaturesAtRuntime);
+            return missing ?? string.Empty;
+        }
 
         public void Render(TooltipContent content)
         {
