@@ -19,6 +19,8 @@
 | `ProbeLiveShots.Main` / `Start` | Actual unfired clone per frame in a running battle; Start returns before completion for overlapping profiler capture |
 | `DecodeShotAwake.Run(first,last)` | Raw Awake/Copy/Produce attribution by prefab and creation source; select the exact new capture range |
 | `ProfileTeamAi.Launch(n)` / `Status` / `Start(warmup, seconds)` | Shared Team AI scaling: Full Large seed 1875278133, human + `n` UltraHard AIs (odd = enemy team, even = ally team); writes AI marker mean/p95/p99/max per frame, starvation and executed units to `Logs/TeamAiProfile/ai{n}.json` |
+| `ProfileEnemyAiUnits.Start(path, unitMs, frameMs)` / `Remote("Stop")` | Running battle: wraps every `EnemyAiScheduler` work unit with a stopwatch; writes units over `unitMs` and frames over `frameMs` with their `EnemyAI.*` marker breakdown to `path` (CSV) |
+| `TraceSyncAssetLoads.Start(path)` / `Remote("Stop")` | Every Addressables load (`InternalIdTransformFunc` hook) with frame, `sync`/`async` and game callers; start before `StartBattle`. Editor "Use Asset Database" mode still lazy-reads prefab dependencies on first render, which this does not see |
 | `ProfileCaptureGeometry.Main` | Paired same-frame registry scans with live versus refresh-scoped geometry; validates identical strength values |
 | `StripModelMuzzleFlashes.Inspect` / `ApplyPrefabs(paths)` / `VerifyReferences(paths)` | Audits model-embedded Flash objects and mesh subassets; removes authored prefab copies and stale fog bindings after model reimport; verifies affected prefab references |
 
