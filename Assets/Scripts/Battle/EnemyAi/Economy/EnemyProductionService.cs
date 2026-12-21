@@ -441,13 +441,18 @@ namespace EmpireAtWar.Battle.EnemyAi
             // first, so every ship that fits lands.
             bool strongestFirst = !landingOpeningFleet && !defendHome;
             _deployment.SetLandingOrder(strongestFirst);
-            _deployment.BeginDeploymentTick(CollectShipsReadyBy(deltaTime));
+            // A wave split over ticks by the spawn budget keeps one landing plan until its last ship lands.
+            if (!_builds.HasReleasedBuilds)
+            {
+                _deployment.BeginDeploymentTick(CollectShipsReadyBy(deltaTime));
+            }
             _builds.Advance(deltaTime, _executeBuild, minimumGroup,
                 EnemyDeploymentRules.GetGroupWaitSeconds(allowLoneUnit),
                 batchDeploymentRetries: defendHome,
                 deployWave: defendHome && holdReserve ? _deployDefenseWave : null,
                 maxBlockedHoldSeconds: EnemyDeploymentRules.MAX_DEPLOYMENT_HOLD_SECONDS,
-                shipDeployOrder: strongestFirst ? _strongestShipFirst : _smallestShipFirst);
+                shipDeployOrder: strongestFirst ? _strongestShipFirst : _smallestShipFirst,
+                maxCombatSpawns: EnemyDeploymentRules.MAX_COMBAT_SPAWNS_PER_TICK);
             Model.HeldShips = _builds.CountHeldShips();
             Model.HeldShipValue = _builds.SumHeldShipValue();
             Model.ReserveReadyCapacity = _builds.CountReadyCombatCapacity();

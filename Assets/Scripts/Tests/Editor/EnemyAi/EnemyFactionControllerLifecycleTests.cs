@@ -53,6 +53,31 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(queue.Builds, Is.Empty);
         }
 
+        // A released wave over the spawn budget lands over the next ticks, in order, without waiting for a group again.
+        [Test]
+        public void Advance_ReleasedWaveOverSpawnBudget_LandsRestOnNextTicksInOrder()
+        {
+            var queue = new EnemyBuildQueue();
+            var data = new FactionData();
+            var first = new ShipUnitRequest(data, ShipType.Tector);
+            var second = new ShipUnitRequest(data, ShipType.Venator);
+            var third = new SquadronUnitRequest(data, SquadronType.V19Torrent);
+            var arrived = new List<UnitRequest>();
+            queue.Add(first, 1f);
+            queue.Add(second, 1f);
+            queue.Add(third, 1f);
+
+            queue.Advance(1f, arrived.Add, minimumReadyCombatUnits: 3, maxCombatSpawns: 2);
+            Assert.That(arrived, Is.EqualTo(new UnitRequest[] { first, second }));
+            Assert.That(queue.HasReleasedBuilds, Is.True);
+            Assert.That(queue.Builds.Count, Is.EqualTo(1));
+
+            queue.Advance(0.1f, arrived.Add, minimumReadyCombatUnits: 3, maxCombatSpawns: 2);
+            Assert.That(arrived, Is.EqualTo(new UnitRequest[] { first, second, third }));
+            Assert.That(queue.HasReleasedBuilds, Is.False);
+            Assert.That(queue.Builds, Is.Empty);
+        }
+
         [Test]
         public void Reserve_AtPopulationLimitCanReleaseLoneReadyShipBeforeSlowBatchFinishes()
         {
