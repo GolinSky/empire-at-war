@@ -26,6 +26,7 @@ namespace EmpireAtWar.Composition
             builder.Register<FieldRepairService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<GravityWellEffects>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf()
                 .WithParameter(sceneCamera);
+            builder.Register<AbilityEffectPool>(Lifetime.Singleton);
             builder.Register<ShipAbilityDependencies>(Lifetime.Singleton);
             builder.Register<ShipAbilityAutoUse>(Lifetime.Singleton);
             builder.Register<ShipAbilityFactory>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();

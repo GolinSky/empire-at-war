@@ -28,6 +28,6 @@ namespace EmpireAtWar.Battle.Abilities
         }
 
         public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) =>
-            new IonShotAbility(this, dependencies.Vision, dependencies.Session);
+            new IonShotAbility(this, dependencies.Vision, dependencies.Session, dependencies.Effects);
     }
 }

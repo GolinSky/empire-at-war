@@ -29,6 +29,7 @@ namespace EmpireAtWar.Battle.Abilities
         private readonly SuperWeaponData _data;
         private readonly ImpactEffects _impactPresenter;
         private readonly BoltFlightBatch _boltFlights;
+        private readonly AbilityEffectPool _effects;
         private readonly IWorldSfxService _worldSfx;
         private readonly ShipSfxData _sfxData;
         private readonly List<SuperWeaponSalvo> _salvos = new List<SuperWeaponSalvo>();
@@ -81,8 +82,9 @@ namespace EmpireAtWar.Battle.Abilities
         public SuperWeaponFireService(IEntityLocator entities, ISuperWeaponOrigin origin,
             IPlayerRelations relations, IPlayerRegistry players, SuperWeaponData data,
             ImpactEffects impactPresenter, BoltFlightBatch boltFlights, IWorldSfxService worldSfx,
-            ShipSfxData sfxData)
+            ShipSfxData sfxData, AbilityEffectPool effects)
         {
+            _effects = effects;
             _boltFlights = boltFlights;
             _relations = relations;
             _players = players;
@@ -201,11 +203,11 @@ namespace EmpireAtWar.Battle.Abilities
             }
             else
             {
-                ShotEffect shot = Object.Instantiate(weapon.ShotPrefab);
+                ShotEffect shot = _effects.Get(weapon.ShotPrefab);
                 shot.PrepareImpact(_impactPresenter, salvo.Target.Health(), weapon.DamageType, damage,
                     profile.ImpactSize, true);
                 travelTime = shot.Fire(salvo.Origin, target, target, Vector3.zero, weapon);
-                shot.RetireAfterCompletion();
+                _effects.ReturnOnCompletion(shot);
             }
             salvo.ImpactTimes.Add(travelTime);
             salvo.ShotsFired++;

@@ -29,6 +29,6 @@ namespace EmpireAtWar.Battle.Abilities
 
         public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) =>
             new ProtonBeamAbility(this, dependencies.ImpactPresenter, dependencies.WeaponsData,
-                dependencies.Vision, dependencies.Session);
+                dependencies.Vision, dependencies.Session, dependencies.Effects);
     }
 }

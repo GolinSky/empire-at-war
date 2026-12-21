@@ -28,10 +28,11 @@ namespace EmpireAtWar.Battle.Abilities
             ionStunField.SetActive(true);
         }
 
+        /// <summary>Hides the wave's stun arcs; the ability effect pool keeps the view for the next pulse.</summary>
         public void Release()
         {
             // The scene may have removed this view before ability-service disposal.
-            if (this != null) Destroy(gameObject);
+            if (this != null) ionStunField.SetActive(false);
         }
     }
 }

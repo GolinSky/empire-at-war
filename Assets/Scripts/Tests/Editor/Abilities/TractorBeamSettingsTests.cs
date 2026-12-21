@@ -26,7 +26,7 @@ namespace EmpireAtWar.Tests.Editor
         public void AbilityStop_RemovesItsMovementPenalty_AndPreservesOtherModifiers()
         {
             var settings = new TractorBeamSettings();
-            var ability = new TractorBeamAbility(settings);
+            var ability = new TractorBeamAbility(settings, new AbilityEffectPool());
             var modifiers = new CombatModifiers();
             var other = new CombatStatModifier(1f, 1f, 2f, 1f, 1f);
             modifiers.Add(other);

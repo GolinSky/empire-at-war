@@ -147,7 +147,7 @@ namespace EmpireAtWar.Tests.Editor
             var settings = new SensorJammingSettings();
             GravityWellEffects rings = CreateJammingEffects(relations, settings, out GameObject ringPrefab);
             var dependencies = new ShipAbilityDependencies(entities, relations, null, null, null,
-                new VisionService(relations, false, () => 0f), new OfflineSession(TestPlayers.Human), null, rings, null);
+                new VisionService(relations, false, () => 0f), new OfflineSession(TestPlayers.Human), null, rings, null, new AbilityEffectPool());
             ShipAbilityService service = new ShipAbilityService(new ShipAbilityFactory(dependencies), relations,
                 new VisionService(relations, false, () => 0f));
             ShipAbilityDefinition definition = new ShipAbilityDefinition();
@@ -285,7 +285,7 @@ namespace EmpireAtWar.Tests.Editor
             GravityWellSettings wellSettings = new GravityWellSettings();
             GravityWellEffects effects = CreateWellEffects(relations, wellSettings, out GameObject wellPrefab);
             var dependencies = new ShipAbilityDependencies(new EntityLocator(), relations, null, null, null,
-                new VisionService(relations, false, () => 0f), new OfflineSession(TestPlayers.Human), areas, effects, null);
+                new VisionService(relations, false, () => 0f), new OfflineSession(TestPlayers.Human), areas, effects, null, new AbilityEffectPool());
             var service = new ShipAbilityService(new ShipAbilityFactory(dependencies), relations,
                 new VisionService(relations, false, () => 0f));
             ShipAbilityDefinition definition = new ShipAbilityDefinition();

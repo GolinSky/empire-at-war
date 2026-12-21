@@ -30,7 +30,7 @@ namespace EmpireAtWar.Tests.Editor
                 IStoppableShipAbility ability = (IStoppableShipAbility)new FighterCoordinationSettings().CreateAbility(
                     new ShipAbilityDependencies(entities, TestPlayers.CreateTeamGame(), null, null, null,
                         new VisionService(TestPlayers.CreateTeamGame(), false, () => 0f),
-                        new OfflineSession(TestPlayers.Human), null, null, null));
+                        new OfflineSession(TestPlayers.Human), null, null, null, new AbilityEffectPool()));
 
                 ability.Start(caster, new ShipAbilityDefinition(), null);
                 Assert.That(squadron.Modifiers.AccuracyMultiplier, Is.EqualTo(affected ? 1.2f : 1f));
@@ -56,7 +56,7 @@ namespace EmpireAtWar.Tests.Editor
                 entities.AddEntity(ally);
                 var dependencies = new ShipAbilityDependencies(entities, TestPlayers.CreateTeamGame(), null, null, null,
                     new VisionService(TestPlayers.CreateTeamGame(), false, () => 0f),
-                    new OfflineSession(TestPlayers.Human), null, null, null);
+                    new OfflineSession(TestPlayers.Human), null, null, null, new AbilityEffectPool());
                 var settings = new FighterCoordinationSettings();
                 IStoppableShipAbility first = (IStoppableShipAbility)settings.CreateAbility(dependencies);
                 IStoppableShipAbility second = (IStoppableShipAbility)settings.CreateAbility(dependencies);

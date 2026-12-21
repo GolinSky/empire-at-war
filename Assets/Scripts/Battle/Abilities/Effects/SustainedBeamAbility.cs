@@ -6,7 +6,6 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace EmpireAtWar.Battle.Abilities
 {
@@ -19,6 +18,7 @@ namespace EmpireAtWar.Battle.Abilities
         private readonly float _damage;
         private readonly IVisionService _vision;
         private readonly IMatchSession _session;
+        private readonly AbilityEffectPool _effects;
         private BeamShot _view;
         private IAbilityCasterFacade _caster;
         private IEntity _target;
@@ -29,8 +29,10 @@ namespace EmpireAtWar.Battle.Abilities
         private float _pendingTime;
 
         protected SustainedBeamAbility(ImpactEffects impactPresenter, WeaponProfile profile,
-            DamageType damageType, float damage, IVisionService vision, IMatchSession session)
+            DamageType damageType, float damage, IVisionService vision, IMatchSession session,
+            AbilityEffectPool effects)
         {
+            _effects = effects;
             _impactPresenter = impactPresenter;
             _profile = profile;
             _damageType = damageType;
@@ -55,7 +57,7 @@ namespace EmpireAtWar.Battle.Abilities
             _timeLeft = definition.Duration;
             _damagePerSecond = _damage * GetTargetDamageMultiplier(target) / definition.Duration;
             _pendingTime = 0f;
-            _view = Object.Instantiate(_profile.BeamPrefab);
+            _view = _effects.Get(_profile.BeamPrefab);
             _view.PrepareImpact(_impactPresenter, target.Health(), _damageType, _damage, 1.5f, true);
             _view.PlayBeam(GetMuzzle(caster), target.GetFacade<IEntityTransformFacade>().Transform,
                 definition.Duration, _profile);
@@ -89,7 +91,8 @@ namespace EmpireAtWar.Battle.Abilities
         {
             if (_view == null) return;
             _view.StopBeam();
-            Object.Destroy(_view.gameObject);
+            _effects.Return(_view);
+            _view = null;
         }
     }
 }

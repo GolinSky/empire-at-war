@@ -5,7 +5,6 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace EmpireAtWar.Battle.Abilities
 {
@@ -27,7 +26,8 @@ namespace EmpireAtWar.Battle.Abilities
         public IEntity Target => _target;
         private PlayerId _owner;
         private IonPulseWave _model;
-        private IIonPulseVfx _view;
+        private readonly AbilityEffectPool _effects;
+        private IonPulseVfx _view;
         private Vector3 _origin;
         private Vector3 _aimPoint;
         private Vector3 _direction;
@@ -44,9 +44,10 @@ namespace EmpireAtWar.Battle.Abilities
         public bool SurvivesHazardSuppression => _model.HasFired;
 
         public IonPulseAbility(IonPulseSettings settings, IEntityLocator entities, IPlayerRelations relations,
-            IMatchSession session)
+            IMatchSession session, AbilityEffectPool effects)
         {
             _settings = settings;
+            _effects = effects;
             _entities = entities;
             _relations = relations;
             _session = session;
@@ -135,21 +136,13 @@ namespace EmpireAtWar.Battle.Abilities
                 _hits.Add(entity);
                 Disable(combat.Modifiers);
             }
-            if (_model.WaveComplete)
-            {
-                _view.Release();
-                _view = null;
-            }
+            if (_model.WaveComplete) ReturnView();
         }
 
         public void Stop()
         {
             if (_session.IsAuthority) _facing.EndAbilityFacing();
-            if (_view != null)
-            {
-                _view.Release();
-                _view = null;
-            }
+            if (_view != null) ReturnView();
             foreach (var stun in _stuns)
             {
                 stun.Modifiers.Remove(stun.Applied);
@@ -164,7 +157,14 @@ namespace EmpireAtWar.Battle.Abilities
             _direction = fire.Direction;
             _rise = fire.Rise;
             _model.Fire(fire.Range);
-            _view = Object.Instantiate(_settings.ViewPrefab);
+            _view = _effects.Get(_settings.ViewPrefab);
+        }
+
+        private void ReturnView()
+        {
+            _view.Release();
+            _effects.Return(_view);
+            _view = null;
         }
 
         private void Disable(CombatModifiers modifiers)

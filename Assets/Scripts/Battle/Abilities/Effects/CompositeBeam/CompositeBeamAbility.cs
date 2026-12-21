@@ -9,9 +9,10 @@ namespace EmpireAtWar.Battle.Abilities
     public sealed class CompositeBeamAbility : SustainedBeamAbility
     {
         public CompositeBeamAbility(CompositeBeamSettings settings,
-            ImpactEffects impactPresenter, WeaponsData weaponsData, IVisionService vision, IMatchSession session)
+            ImpactEffects impactPresenter, WeaponsData weaponsData, IVisionService vision, IMatchSession session,
+            AbilityEffectPool effects)
             : base(impactPresenter, weaponsData.GetProfile(WeaponType.CompositeBeam), DamageType.CompositeBeam, settings.Damage,
-                vision, session)
+                vision, session, effects)
         {
         }
 

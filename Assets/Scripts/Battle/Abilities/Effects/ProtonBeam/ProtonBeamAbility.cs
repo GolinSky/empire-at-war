@@ -9,9 +9,10 @@ namespace EmpireAtWar.Battle.Abilities
     public sealed class ProtonBeamAbility : SustainedBeamAbility
     {
         public ProtonBeamAbility(ProtonBeamSettings settings,
-            ImpactEffects impactPresenter, WeaponsData weaponsData, IVisionService vision, IMatchSession session)
+            ImpactEffects impactPresenter, WeaponsData weaponsData, IVisionService vision, IMatchSession session,
+            AbilityEffectPool effects)
             : base(impactPresenter, weaponsData.GetProfile(WeaponType.LaserBeam).WithColor(settings.BeamColor),
-                settings.DamageType, settings.Damage, vision, session)
+                settings.DamageType, settings.Damage, vision, session, effects)
         {
         }
 

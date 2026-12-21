@@ -51,6 +51,7 @@ namespace EmpireAtWar.Battle.Abilities
         }
 
         public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) =>
-            new IonPulseAbility(this, dependencies.Entities, dependencies.Relations, dependencies.Session);
+            new IonPulseAbility(this, dependencies.Entities, dependencies.Relations, dependencies.Session,
+                dependencies.Effects);
     }
 }
