@@ -88,7 +88,8 @@ namespace EmpireAtWar.Tests.Editor
                 weapon.GetDamageBias(target);
 
             Assert.That(profile.HullDps(target), Is.EqualTo(expectedHitDps *
-                matrix.GetDamageMultiplier(weapon.DamageType, target)).Within(0.001f));
+                matrix.GetDamageMultiplier(weapon.DamageType, target) *
+                matrix.GetStructureDamageScale(weapon.DamageType, target, false)).Within(0.001f));
             Assert.That(profile.ShieldDps(target), Is.EqualTo(expectedHitDps *
                 matrix.GetShipShieldMultiplier(weapon.DamageType)).Within(0.001f));
         }
@@ -127,6 +128,64 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(doubled.HullDps(ShipClass.Capital), Is.EqualTo(plain.HullDps(ShipClass.Capital) * 2f).Within(0.001f));
             Assert.That(doubled.PiercingDps(ShipClass.Capital), Is.EqualTo(plain.PiercingDps(ShipClass.Capital) * 2f).Within(0.001f));
             Assert.That(plain.PiercingDps(ShipClass.Capital), Is.GreaterThan(0f), "Mass drivers pierce shields.");
+        }
+
+        [TestCase(ShipClass.Capital, ShipClass.Capital)]
+        [TestCase(ShipClass.Bomber, ShipClass.Capital)]
+        [TestCase(ShipClass.Capital, ShipClass.Structure)]
+        [TestCase(ShipClass.Bomber, ShipClass.Structure)]
+        public void CombatRating_HullDamageTakesTheStructureDamageScale(ShipClass attacker, ShipClass target)
+        {
+            WeaponsData weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>(WEAPONS_DATA);
+            DamageMatrixData matrix = AssetDatabase.LoadAssetAtPath<DamageMatrixData>(DAMAGE_MATRIX);
+            const WeaponType BLOCKED = WeaponType.Laser;
+            const WeaponType PIERCING = WeaponType.HeavyQuadMassDriver;
+            UnitCombatProfile profile = UnitCombatProfileFactory.Create(attacker, 1000f, 1000f,
+                new[] { new WeaponLoadoutEntry(BLOCKED, 1), new WeaponLoadoutEntry(PIERCING, 1) },
+                weapons, matrix, Array.Empty<UnitCombatProfile>());
+            float blockedScale = matrix.GetStructureDamageScale(weapons.GetProfile(BLOCKED).DamageType, target,
+                attacker.IsStrikecraft());
+            float piercingScale = matrix.GetStructureDamageScale(weapons.GetProfile(PIERCING).DamageType, target,
+                attacker.IsStrikecraft());
+
+            Assert.That(profile.FullHullDps(target), Is.Positive);
+            Assert.That(profile.FullPiercingDps(target), Is.Positive);
+            Assert.That(profile.HullDps(target), Is.EqualTo(profile.FullHullDps(target) * blockedScale).Within(0.001f));
+            Assert.That(profile.PiercingDps(target),
+                Is.EqualTo(profile.FullPiercingDps(target) * piercingScale).Within(0.001f));
+        }
+
+        [Test]
+        public void CombatRating_SquadronTargetsTakeFullDamage()
+        {
+            WeaponsData weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>(WEAPONS_DATA);
+            DamageMatrixData matrix = AssetDatabase.LoadAssetAtPath<DamageMatrixData>(DAMAGE_MATRIX);
+            UnitCombatProfile profile = UnitCombatProfileFactory.Create(ShipClass.Corvette, 1000f, 1000f,
+                new[] { new WeaponLoadoutEntry(WeaponType.Laser, 1) }, weapons, matrix, Array.Empty<UnitCombatProfile>());
+
+            Assert.That(profile.HullDps(ShipClass.Fighter), Is.Positive);
+            Assert.That(profile.HullDps(ShipClass.Fighter), Is.EqualTo(profile.FullHullDps(ShipClass.Fighter)));
+        }
+
+        [Test]
+        public void CombatRating_AbilityDamageTakesTheScaleOfItsDamageType()
+        {
+            DamageMatrixData matrix = AssetDatabase.LoadAssetAtPath<DamageMatrixData>(DAMAGE_MATRIX);
+            UnitCombatProfile Rate(DamageType damageType) => UnitCombatProfileFactory.Create(ShipClass.BattleCruiser,
+                1f, 1f, Array.Empty<WeaponLoadoutEntry>(), null, matrix, Array.Empty<UnitCombatProfile>(),
+                abilities: new[] { new AbilityDamageRate(damageType, 1000f, 10f, _ => 1f) });
+
+            foreach (DamageType damageType in new[] { DamageType.Superlaser, DamageType.Ion })
+            {
+                UnitCombatProfile profile = Rate(damageType);
+                float full = profile.FullHullDps(ShipClass.Capital) + profile.FullPiercingDps(ShipClass.Capital);
+                Assert.That(full, Is.Positive, damageType.ToString());
+                Assert.That(profile.HullDps(ShipClass.Capital) + profile.PiercingDps(ShipClass.Capital),
+                    Is.EqualTo(full * matrix.GetStructureDamageScale(damageType, ShipClass.Capital, false)).Within(0.001f),
+                    damageType.ToString());
+            }
+            Assert.That(matrix.GetStructureDamageScale(DamageType.Superlaser, ShipClass.Capital, false), Is.EqualTo(1f),
+                "Superweapons ignore the structure scale.");
         }
 
         [Test]

@@ -29,6 +29,8 @@ namespace EmpireAtWar.Battle.Combat
             float[] hullDps = new float[ForceComposition.ClassSlots];
             float[] shieldDps = new float[ForceComposition.ClassSlots];
             float[] piercingDps = new float[ForceComposition.ClassSlots];
+            float[] fullHullDps = new float[ForceComposition.ClassSlots];
+            float[] fullPiercingDps = new float[ForceComposition.ClassSlots];
             foreach (WeaponLoadoutEntry entry in loadout)
             {
                 WeaponProfile weapon = weaponsData.GetProfile(entry.WeaponType)
@@ -41,56 +43,48 @@ namespace EmpireAtWar.Battle.Combat
                 float factionScale = faction.HasValue
                     ? damageMatrix.GetFactionDamageMultiplier(faction.Value, weapon.DamageType) : 1f;
                 float dps = entry.Count * weapon.Damage * weapon.ShotsPerSalvo / weapon.Reload * factionScale;
-                bool piercing = damageMatrix.IsShieldPiercing(weapon.DamageType);
                 foreach (ShipClass target in ForceComposition.Classes)
                 {
                     if (weapon.StrikecraftOnly && !target.IsStrikecraft() || weapon.ShipsOnly && target.IsStrikecraft())
                         continue;
 
-                    int index = (int)target;
                     float accuracy = Math.Min(1f, damageMatrix.GetAccuracy(weapon.DamageType, target) *
                         weapon.GetAccuracyBias(target));
-                    float hitDps = dps * accuracy * weapon.GetDamageBias(target) *
-                        BomberTorpedoDamage.GetMultiplier(shipClass, weapon.Family, target);
-                    float hullHitDps = hitDps * damageMatrix.GetDamageMultiplier(weapon.DamageType, target);
-                    if (piercing)
-                    {
-                        piercingDps[index] += hullHitDps;
-                    }
-                    else
-                    {
-                        float shieldMultiplier = target.IsStrikecraft()
-                            ? damageMatrix.GetDamageMultiplier(weapon.DamageType, target)
-                            : damageMatrix.GetShipShieldMultiplier(weapon.DamageType);
-                        hullDps[index] += hullHitDps;
-                        shieldDps[index] += hitDps * shieldMultiplier;
-                    }
+                    AddHit(weapon.DamageType, target, dps * accuracy * weapon.GetDamageBias(target) *
+                        BomberTorpedoDamage.GetMultiplier(shipClass, weapon.Family, target));
                 }
             }
 
             // G8.2: damage abilities (the Xyston superlaser) fight too; a beam always hits.
             if (abilities != null)
                 foreach (AbilityDamageRate ability in abilities)
-                {
-                    bool piercing = damageMatrix.IsShieldPiercing(ability.DamageType);
                     foreach (ShipClass target in ForceComposition.Classes)
-                    {
-                        int index = (int)target;
-                        float hitDps = ability.DamagePerSecond * ability.ClassMultiplier(target);
-                        float hullHitDps = hitDps * damageMatrix.GetDamageMultiplier(ability.DamageType, target);
-                        if (piercing) piercingDps[index] += hullHitDps;
-                        else
-                        {
-                            hullDps[index] += hullHitDps;
-                            shieldDps[index] += hitDps * (target.IsStrikecraft()
-                                ? damageMatrix.GetDamageMultiplier(ability.DamageType, target)
-                                : damageMatrix.GetShipShieldMultiplier(ability.DamageType));
-                        }
-                    }
-                }
+                        AddHit(ability.DamageType, target, ability.DamagePerSecond * ability.ClassMultiplier(target));
 
             return new UnitCombatProfile(shipClass, hull, shields, hullDps, shieldDps, piercingDps, hangar, shieldRegen,
-                speed, price, roles);
+                speed, price, roles, fullHullDps, fullPiercingDps);
+
+            void AddHit(DamageType damageType, ShipClass target, float hitDps)
+            {
+                int index = (int)target;
+                float damageMultiplier = damageMatrix.GetDamageMultiplier(damageType, target);
+                float fullDps = hitDps * damageMultiplier;
+                // Like HealthModel.ApplyDamage: hull damage only. Squadrons take full damage (SquadronHealthModel).
+                float scaledDps = target.IsStrikecraft() ? fullDps
+                    : fullDps * damageMatrix.GetStructureDamageScale(damageType, target, shipClass.IsStrikecraft());
+                if (damageMatrix.IsShieldPiercing(damageType))
+                {
+                    piercingDps[index] += scaledDps;
+                    fullPiercingDps[index] += fullDps;
+                    return;
+                }
+
+                hullDps[index] += scaledDps;
+                fullHullDps[index] += fullDps;
+                shieldDps[index] += hitDps * (target.IsStrikecraft()
+                    ? damageMultiplier
+                    : damageMatrix.GetShipShieldMultiplier(damageType));
+            }
         }
     }
 }

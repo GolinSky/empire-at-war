@@ -38,29 +38,13 @@ namespace EmpireAtWar.Battle.Combat
             float totalDurability = 0f;
             foreach (ShipClass target in ForceComposition.Classes)
             {
-                float hull = defender.Hull(target);
-                if (hull <= 0f)
-                {
-                    continue;
-                }
-
-                float shields = defender.Shields(target);
-                totalDurability += hull + shields;
-                float time = TimeToDestroyClass(
-                    hull,
-                    shields,
-                    attacker.HullDps(target),
-                    attacker.ShieldDps(target),
-                    attacker.PiercingDps(target),
-                    defender.ShieldRegenPerUnit(target),
-                    defender.HullRepairPerUnit(target));
-                if (time >= MAX_TIME)
-                {
-                    continue;
-                }
-
-                killableTime += time;
-                killableDurability += hull + shields;
+                // Stations take full hull damage, the other structures of their class the building scale: two targets.
+                bool isStructure = target == ShipClass.Structure;
+                float stationHull = isStructure ? defender.StationHull : 0f;
+                float stationShields = isStructure ? defender.StationShields : 0f;
+                AddKillTime(target, defender.Hull(target) - stationHull, defender.Shields(target) - stationShields,
+                    attacker.HullDps(target), attacker.PiercingDps(target));
+                AddKillTime(target, stationHull, stationShields, attacker.StationHullDps, attacker.StationPiercingDps);
             }
 
             if (killableDurability <= 0f)
@@ -69,6 +53,31 @@ namespace EmpireAtWar.Battle.Combat
             }
 
             return Math.Min(MAX_TIME, killableTime * totalDurability / killableDurability);
+
+            void AddKillTime(ShipClass target, float hull, float shields, float hullDps, float piercingDps)
+            {
+                if (hull <= 0f)
+                {
+                    return;
+                }
+
+                totalDurability += hull + shields;
+                float time = TimeToDestroyClass(
+                    hull,
+                    shields,
+                    hullDps,
+                    attacker.ShieldDps(target),
+                    piercingDps,
+                    defender.ShieldRegenPerUnit(target),
+                    defender.HullRepairPerUnit(target));
+                if (time >= MAX_TIME)
+                {
+                    return;
+                }
+
+                killableTime += time;
+                killableDurability += hull + shields;
+            }
         }
 
         /// <summary>

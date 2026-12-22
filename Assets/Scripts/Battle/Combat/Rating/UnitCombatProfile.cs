@@ -6,7 +6,7 @@ namespace EmpireAtWar.Battle.Combat
 {
     /// <summary>
     /// Full-health durability and damage output of one unit type, per target <see cref="ShipClass"/>.
-    /// Damage rates already include the damage matrix multipliers and accuracy.
+    /// Damage rates already include the damage matrix multipliers, accuracy and structure damage scale.
     /// </summary>
     public sealed class UnitCombatProfile
     {
@@ -18,6 +18,8 @@ namespace EmpireAtWar.Battle.Combat
         private readonly float[] _hullDps;
         private readonly float[] _shieldDps;
         private readonly float[] _piercingDps;
+        private readonly float[] _fullHullDps;
+        private readonly float[] _fullPiercingDps;
 
         public ShipClass ShipClass { get; }
         public float Hull { get; }
@@ -44,6 +46,8 @@ namespace EmpireAtWar.Battle.Combat
         /// <param name="shieldRegen">Shield points restored per second.</param>
         /// <param name="speed">Cruise speed in units per second.</param>
         /// <param name="price">Purchase price in credits.</param>
+        /// <param name="fullHullDps"><paramref name="hullDps"/> before the structure damage scale; omitted when unscaled.</param>
+        /// <param name="fullPiercingDps"><paramref name="piercingDps"/> before the structure damage scale; omitted when unscaled.</param>
         public UnitCombatProfile(
             ShipClass shipClass,
             float hull,
@@ -55,7 +59,9 @@ namespace EmpireAtWar.Battle.Combat
             float shieldRegen = 0f,
             float speed = 0f,
             float price = 0f,
-            UnitRole roles = UnitRole.None)
+            UnitRole roles = UnitRole.None,
+            float[] fullHullDps = null,
+            float[] fullPiercingDps = null)
         {
             ShipClass = shipClass;
             Roles = roles;
@@ -67,6 +73,8 @@ namespace EmpireAtWar.Battle.Combat
             _hullDps = hullDps;
             _shieldDps = shieldDps;
             _piercingDps = piercingDps;
+            _fullHullDps = fullHullDps ?? hullDps;
+            _fullPiercingDps = fullPiercingDps ?? piercingDps;
             Hangar = hangar;
         }
 
@@ -82,13 +90,16 @@ namespace EmpireAtWar.Battle.Combat
             return (float)Math.Sqrt(durability * dps / _warshipClasses.Length);
         }
 
-        /// <summary>Its own weapons deal more average hull damage to strikecraft than to warships (hangar excluded).</summary>
+        /// <summary>
+        /// Its own weapons deal more average hull damage to strikecraft than to warships (hangar excluded). Compares the
+        /// weapons, so the structure damage scale, which slows hull damage to warships only, is left out.
+        /// </summary>
         public bool IsStrikecraftSpecialist()
         {
             float strikecraftDps = 0f;
             float warshipDps = 0f;
-            foreach (ShipClass target in _strikecraftClasses) strikecraftDps += HullDps(target) + PiercingDps(target);
-            foreach (ShipClass target in _warshipClasses) warshipDps += HullDps(target) + PiercingDps(target);
+            foreach (ShipClass target in _strikecraftClasses) strikecraftDps += FullHullDps(target) + FullPiercingDps(target);
+            foreach (ShipClass target in _warshipClasses) warshipDps += FullHullDps(target) + FullPiercingDps(target);
             return strikecraftDps / _strikecraftClasses.Length > warshipDps / _warshipClasses.Length;
         }
 
@@ -102,5 +113,11 @@ namespace EmpireAtWar.Battle.Combat
         public float HullDps(ShipClass target) => _hullDps[(int)target];
         public float ShieldDps(ShipClass target) => _shieldDps[(int)target];
         public float PiercingDps(ShipClass target) => _piercingDps[(int)target];
+
+        /// <summary><see cref="HullDps"/> without the structure damage scale: what a station's hull takes.</summary>
+        public float FullHullDps(ShipClass target) => _fullHullDps[(int)target];
+
+        /// <summary><see cref="PiercingDps"/> without the structure damage scale: what a station's hull takes.</summary>
+        public float FullPiercingDps(ShipClass target) => _fullPiercingDps[(int)target];
     }
 }

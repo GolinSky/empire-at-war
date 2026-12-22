@@ -103,7 +103,7 @@ namespace EmpireAtWar.Battle.Combat
         public void AddStation(ForceComposition force, GameEntity station)
         {
             IHealthModelObserver health = station.Health();
-            force.Add(GetStationProfile(station), health.Hull, health.Shields, 1f, 0f);
+            force.AddStation(GetStationProfile(station), health.Hull, health.Shields);
         }
 
         /// <summary>
@@ -115,7 +115,7 @@ namespace EmpireAtWar.Battle.Combat
             IHealthModelObserver health = station.Health();
             float durability = health.Hull + health.Shields;
             float scale = durability <= maxDurability ? 1f : Math.Max(0f, maxDurability) / durability;
-            force.Add(GetStationProfile(station), health.Hull * scale, health.Shields * scale, 1f, 0f);
+            force.AddStation(GetStationProfile(station), health.Hull * scale, health.Shields * scale);
         }
 
         /// <summary>
@@ -123,7 +123,7 @@ namespace EmpireAtWar.Battle.Combat
         /// attack target, whose durability the attack already rates as the target.
         /// </summary>
         public void AddStationWeapons(ForceComposition force, GameEntity station) =>
-            force.Add(GetStationProfile(station), 0f, 0f, 1f, 0f);
+            force.AddStation(GetStationProfile(station), 0f, 0f);
 
         // An entity without hardpoints fires no weapons: it adds only its hull and shields.
         private UnitCombatProfile GetStationProfile(GameEntity station)

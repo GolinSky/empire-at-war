@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Structures;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor
@@ -470,6 +471,65 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(CombatMatchup.Advantage(own, withPlatform), Is.LessThan(CombatMatchup.Advantage(own, Force(frigate))));
         }
+
+        // S5: a station's hull takes full damage, every other structure the building damage scale.
+        [TestCase(ShipClass.Cruiser)]
+        [TestCase(ShipClass.Bomber)]
+        public void StationTarget_IsRatedAtFullHullDamage(ShipClass attackerClass)
+        {
+            const float FULL = 40f;
+            const float SCALED = 10f;
+            const float HULL = 1000f;
+            ForceComposition attackers = Force(StructureAttacker(attackerClass, SCALED, FULL));
+
+            foreach (StructureKind kind in new[] { StructureKind.SpaceStation, StructureKind.SecondStation })
+                Assert.That(CombatMatchup.TimeToDestroyTarget(attackers, ShipClass.Structure, HULL, 0f, kind),
+                    Is.EqualTo(HULL / (FULL * SiegeDamage.GetMultiplier(attackerClass, kind))).Within(1e-3f), kind.ToString());
+            foreach (StructureKind kind in new[] { StructureKind.DefendPlatform, StructureKind.MiningFacility })
+                Assert.That(CombatMatchup.TimeToDestroyTarget(attackers, ShipClass.Structure, HULL, 0f, kind),
+                    Is.EqualTo(HULL / (SCALED * SiegeDamage.GetMultiplier(attackerClass, kind))).Within(1e-3f), kind.ToString());
+        }
+
+        [Test]
+        public void StationInAForce_DiesAtFullHullDamageAndAPlatformBesideItAtTheBuildingScale()
+        {
+            const float FULL = 40f;
+            const float SCALED = 10f;
+            const float HULL = 1000f;
+            UnitCombatProfile structure = Profile(ShipClass.Structure, HULL, 0f);
+            ForceComposition attackers = Force(StructureAttacker(ShipClass.Cruiser, SCALED, FULL));
+            ForceComposition platform = Force(structure);
+            var station = new ForceComposition();
+            station.AddStation(structure, HULL, 0f);
+            var both = new ForceComposition();
+            both.CopyFrom(station);
+            both.Add(platform);
+
+            Assert.That(CombatMatchup.TimeToDestroy(attackers, station), Is.EqualTo(HULL / FULL).Within(1e-3f));
+            Assert.That(CombatMatchup.TimeToDestroy(attackers, platform), Is.EqualTo(HULL / SCALED).Within(1e-3f));
+            Assert.That(CombatMatchup.TimeToDestroy(attackers, both),
+                Is.EqualTo(HULL / FULL + HULL / SCALED).Within(1e-3f));
+            both.Clear();
+            both.Add(platform);
+            Assert.That(CombatMatchup.TimeToDestroy(attackers, both), Is.EqualTo(HULL / SCALED).Within(1e-3f),
+                "A cleared force keeps no station.");
+        }
+
+        [Test]
+        public void StrikecraftSpecialist_ComparesDamageBeforeTheStructureScale()
+        {
+            var warshipGun = new UnitCombatProfile(ShipClass.Capital, 1000f, 0f,
+                Rates((ShipClass.Capital, 5f), (ShipClass.Fighter, 10f)), Rates(), Rates(),
+                Array.Empty<UnitCombatProfile>(),
+                fullHullDps: Rates((ShipClass.Capital, 50f), (ShipClass.Fighter, 10f)));
+
+            Assert.That(warshipGun.IsStrikecraftSpecialist(), Is.False);
+        }
+
+        private static UnitCombatProfile StructureAttacker(ShipClass shipClass, float scaled, float full) =>
+            new UnitCombatProfile(shipClass, 100f, 0f, Rates((ShipClass.Structure, scaled)),
+                Rates((ShipClass.Structure, full)), Rates(), Array.Empty<UnitCombatProfile>(),
+                fullHullDps: Rates((ShipClass.Structure, full)));
 
         // W67: Lanchester survivors decide the predicted losses.
         [TestCase(1.2f)]
