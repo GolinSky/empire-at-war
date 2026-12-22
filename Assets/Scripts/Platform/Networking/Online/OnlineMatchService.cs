@@ -22,8 +22,8 @@ namespace EmpireAtWar.Platform.Networking
         IOnlineLocalSlot
     {
         public const float RECONNECT_GRACE_SECONDS = ReconnectReservations.GRACE_SECONDS;
-        // 7: the battle setup no longer carries the center nebula flag; no hazard sits on the main relay.
-        internal const int LOBBY_PROTOCOL_VERSION = 7;
+        // 8: the lobby snapshot and the battle setup carry the skirmish ruleset.
+        internal const int LOBBY_PROTOCOL_VERSION = 8;
         private const float CONNECT_TIMEOUT_SECONDS = 30f;
         private const float KICK_DISCONNECT_DELAY = 0.5f;
 

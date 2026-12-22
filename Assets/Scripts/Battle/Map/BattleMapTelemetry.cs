@@ -47,6 +47,7 @@ namespace EmpireAtWar.Battle.Map
             AppendValue(text, "asteroid_fields", layout.Fields.Count.ToString(invariant));
             AppendValue(text, "decor_rocks", layout.DecorRocks.Count.ToString(invariant));
             AppendValue(text, "lanes", layout.Lanes.Count.ToString(invariant));
+            AppendValue(text, "ruleset", battle.Ruleset.ToString());
 
             text.AppendLine("section,id,owner,faction,team,controller,kind,x,z,detail");
             foreach (PlayerSlot player in players)

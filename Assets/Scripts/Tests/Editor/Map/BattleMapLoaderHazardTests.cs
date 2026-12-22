@@ -57,7 +57,8 @@ namespace EmpireAtWar.Tests.Editor
                     .Invoke(view, new object[] { System.Array.Empty<IMapBoundsListener>(), settings, scene.GetComponentInChildren<CameraService>(true),
                         AssetDatabase.LoadAssetAtPath<CaptureSiteData>("Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset") });
                 BattleDefinitionBuilder builder = SkirmishPreset.Create(TestPlayers.CreateTeamGame().Players,
-                    PlanetType.Kuat, MapSize.Medium, BattleVictoryCondition.DestroyEnemyFleet, 1000f, true, 7919);
+                    PlanetType.Kuat, MapSize.Medium, BattleVictoryCondition.DestroyEnemyFleet, 1000f, true,
+                    BattleRuleset.Standard, 7919);
                 builder.Features = BattleFeatures.None;
                 game.Battle = builder.Build();
                 BattleMapLoader loader = new BattleMapLoader(settings, view, game, new MapModel(), game.Battle,

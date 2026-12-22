@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Platform.Networking.Online.Messages;
@@ -79,6 +80,26 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(snapshot.slots[1].color, Is.EqualTo(15));
             Assert.That(snapshot.mapSize, Is.EqualTo((int)MapSize.Large));
             Assert.That(snapshot.slots.Skip(2).All(row => row.occupant == (int)SkirmishSlotOccupant.Closed), Is.True);
+        }
+
+        [Test]
+        public void SkirmishLobbySetup_SeatingAMember_KeepsTheClassicRuleset()
+        {
+            var setup = new SkirmishModel(TestStartingMoney.Default);
+            setup.BeginHostLobby(OnlineLobby.HOST_CONNECTION_ID, "Host");
+            setup.SelectRuleset(BattleRuleset.Classic);
+            var members = new[]
+            {
+                new SkirmishLobbySeat(OnlineLobby.HOST_CONNECTION_ID, "Host", true, 0UL),
+                new SkirmishLobbySeat(7, "Friend", false, 77UL)
+            };
+
+            string seated = new SkirmishLobbySetup(TestStartingMoney.Default).Seat(
+                JsonUtility.ToJson(setup.CaptureLobby()), OnlineLobby.HOST_CONNECTION_ID, "Host", members);
+
+            SkirmishLobbySnapshot snapshot = JsonUtility.FromJson<SkirmishLobbySnapshot>(seated);
+            Assert.That(snapshot.ruleset, Is.EqualTo((int)BattleRuleset.Classic));
+            Assert.That(snapshot.slots.Select(row => row.memberId), Does.Contain(7));
         }
 
         [Test]

@@ -68,7 +68,7 @@ namespace EmpireAtWar.Composition
             }
 
             _gameFlow.StartBattle(SkirmishPreset.Create(_lobby.CreatePlayers(), _lobby.Planet, _lobby.MapSize,
-                _lobby.VictoryCondition, _lobby.StartingMoney, _lobby.SuperWeapons, battle.seed).Build());
+                _lobby.VictoryCondition, _lobby.StartingMoney, _lobby.SuperWeapons, _lobby.Ruleset, battle.seed).Build());
             return $"started {battle.mapSize} {battle.planet} seed={battle.seed}";
         }
 

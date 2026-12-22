@@ -15,14 +15,29 @@ namespace EmpireAtWar.Tests.Editor
     {
         private const int MAP_SEED = 918273;
 
-        [TestCase(true)]
-        [TestCase(false)]
-        public void Skirmish_JsonRoundTrip_RebuildsEqualDefinition(bool superWeapons)
+        [TestCase(true, BattleRuleset.Standard)]
+        [TestCase(false, BattleRuleset.Standard)]
+        [TestCase(true, BattleRuleset.Classic)]
+        public void Skirmish_JsonRoundTrip_RebuildsEqualDefinition(bool superWeapons, BattleRuleset ruleset)
         {
-            BattleDefinition battle = SkirmishPreset.Create(TestPlayers.CreateTeamGame().Players, PlanetType.Coruscant,
-                MapSize.Large, BattleVictoryCondition.DestroyEnemyFleet, 2500f, superWeapons, MAP_SEED).Build();
+            BattleDefinition battle = CreateSkirmish(superWeapons, ruleset);
 
-            AssertSameDefinition(battle, RoundTrip(battle));
+            BattleDefinition rebuilt = RoundTrip(battle);
+
+            AssertSameDefinition(battle, rebuilt);
+            Assert.That(rebuilt.Ruleset, Is.EqualTo(ruleset));
+        }
+
+        [Test]
+        public void Skirmish_JsonWithoutRuleset_RebuildsAsStandard()
+        {
+            string json = JsonUtility.ToJson(BattleSetupSave.From(CreateSkirmish(true, BattleRuleset.Classic)));
+            string oldJson = json.Replace($"\"ruleset\":{(int)BattleRuleset.Classic},", string.Empty);
+            Assert.That(oldJson, Does.Not.Contain("ruleset"));
+
+            BattleDefinition rebuilt = JsonUtility.FromJson<BattleSetupSave>(oldJson).Rebuild();
+
+            Assert.That(rebuilt.Ruleset, Is.EqualTo(BattleRuleset.Standard));
         }
 
         [Test]
@@ -65,6 +80,10 @@ namespace EmpireAtWar.Tests.Editor
             Assert.Throws<InvalidOperationException>(() => BattleSetupSave.From(battle));
         }
 
+        private static BattleDefinition CreateSkirmish(bool superWeapons, BattleRuleset ruleset) =>
+            SkirmishPreset.Create(TestPlayers.CreateTeamGame().Players, PlanetType.Coruscant, MapSize.Large,
+                BattleVictoryCondition.DestroyEnemyFleet, 2500f, superWeapons, ruleset, MAP_SEED).Build();
+
         private static BattleDefinition RoundTrip(BattleDefinition battle)
         {
             string json = JsonUtility.ToJson(BattleSetupSave.From(battle));
@@ -79,6 +98,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(actual.Map.Size, Is.EqualTo(expected.Map.Size));
             Assert.That(actual.Map.Seed, Is.EqualTo(expected.Map.Seed));
             Assert.That(actual.Features, Is.EqualTo(expected.Features));
+            Assert.That(actual.Ruleset, Is.EqualTo(expected.Ruleset));
             Assert.That(actual.IsPlayerMatch, Is.EqualTo(expected.IsPlayerMatch));
             Assert.That(actual.VictoryCondition, Is.EqualTo(expected.VictoryCondition));
             Assert.That(actual.StartingMoney, Is.EqualTo(expected.StartingMoney));

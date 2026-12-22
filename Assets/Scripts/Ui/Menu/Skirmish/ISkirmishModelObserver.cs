@@ -21,6 +21,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         float StartingMoney { get; }
         bool CanStart { get; }
         bool SuperWeapons { get; }
+        BattleRuleset Ruleset { get; }
 
         bool IsOnline { get; }
         bool IsHost { get; }

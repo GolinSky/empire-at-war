@@ -42,6 +42,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         public float StartingMoney { get; private set; }
         public bool CanStart => ActiveTeamCount >= 2 && ActivePlayerCount <= MapSizeSettings.MaxPlayers(MapSize);
         public bool SuperWeapons { get; private set; } = true;
+        public BattleRuleset Ruleset { get; private set; }
 
         public bool IsOnline { get; private set; }
         public bool IsHost { get; private set; }
@@ -81,10 +82,16 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             Changed?.Invoke();
         }
 
+        public void SelectRuleset(BattleRuleset ruleset)
+        {
+            Ruleset = ruleset;
+            Changed?.Invoke();
+        }
+
         public BattleDefinition CreateBattle()
         {
             return SkirmishPreset.Create(CreatePlayers(), Planet, MapSize,
-                VictoryCondition, StartingMoney, SuperWeapons, SkirmishPreset.NewMapSeed()).Build();
+                VictoryCondition, StartingMoney, SuperWeapons, Ruleset, SkirmishPreset.NewMapSeed()).Build();
         }
 
         /// <param name="occupant">
@@ -156,7 +163,8 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             mapSize = (int)MapSize,
             victoryCondition = (int)VictoryCondition,
             startingMoney = StartingMoney,
-            superWeapons = SuperWeapons
+            superWeapons = SuperWeapons,
+            ruleset = (int)Ruleset
         };
 
         /// <summary>Client: shows the host's setup; <paramref name="localMemberId"/> marks this PC's row.</summary>
@@ -170,6 +178,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             VictoryCondition = (BattleVictoryCondition)snapshot.victoryCondition;
             StartingMoney = snapshot.startingMoney;
             SuperWeapons = snapshot.superWeapons;
+            Ruleset = (BattleRuleset)snapshot.ruleset;
             Changed?.Invoke();
         }
 

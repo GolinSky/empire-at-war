@@ -12,5 +12,6 @@ namespace EmpireAtWar.Platform.Networking
         public int victoryCondition;
         public float startingMoney;
         public bool superWeapons;
+        public int ruleset;
     }
 }

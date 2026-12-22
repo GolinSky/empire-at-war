@@ -45,6 +45,7 @@ namespace EmpireAtWar.Tests.Editor
                 BattleVictoryCondition.DestroyEnemyFleet,
                 2000f,
                 true,
+                BattleRuleset.Standard,
                 0).Build()));
             Assert.That(sceneService.LoadRequestCount, Is.Zero);
         }
@@ -69,6 +70,7 @@ namespace EmpireAtWar.Tests.Editor
                 BattleVictoryCondition.DestroyEnemyFleet,
                 2000f,
                 true,
+                BattleRuleset.Standard,
                 0).Build());
 
             Assert.That(_model.Players, Is.EqualTo(players));

@@ -245,7 +245,8 @@ namespace EmpireAtWar.Tests.Editor
                 Array.Empty<UnitSave>(), Array.Empty<StructureSave>());
 
         private static BattleDefinition Skirmish() => SkirmishPreset.Create(TestPlayers.CreateDuel().Players,
-            PlanetType.Coruscant, MapSize.Small, BattleVictoryCondition.DestroyEnemyFleet, 1000f, true, MAP_SEED).Build();
+            PlanetType.Coruscant, MapSize.Small, BattleVictoryCondition.DestroyEnemyFleet, 1000f, true,
+            BattleRuleset.Standard, MAP_SEED).Build();
 
         private static BattleDefinition Survival() => SurvivalPreset.Create(new SurvivalSettings(FactionType.Empire,
             null, FactionType.Rebellion, MapSize.Small, EnemyAiDifficulty.Medium, true)).Build();

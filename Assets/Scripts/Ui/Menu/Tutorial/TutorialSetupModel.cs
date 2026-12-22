@@ -47,6 +47,7 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
         public bool CanStart => true;
         // The tutorial player has every battle feature.
         public bool SuperWeapons => true;
+        public BattleRuleset Ruleset => BattleRuleset.Standard;
 
         public bool IsOnline => false;
         public bool IsHost => false;

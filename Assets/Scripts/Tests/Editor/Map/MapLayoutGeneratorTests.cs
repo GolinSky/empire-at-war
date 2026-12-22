@@ -967,7 +967,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             BattleDefinition battle = SkirmishPreset.Create(TestPlayers.CreateTeamGame().Players,
                 PlanetType.Coruscant, MapSize.Large,
-                BattleVictoryCondition.DestroyEnemyFleet, 1000f, true, SkirmishPreset.NewMapSeed()).Build();
+                BattleVictoryCondition.DestroyEnemyFleet, 1000f, true, BattleRuleset.Standard,
+                SkirmishPreset.NewMapSeed()).Build();
             BattleDefinition loaded = JsonUtility.FromJson<BattleSetupSave>(
                 JsonUtility.ToJson(BattleSetupSave.From(battle))).Rebuild();
 

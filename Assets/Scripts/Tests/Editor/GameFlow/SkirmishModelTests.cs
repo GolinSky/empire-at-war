@@ -150,6 +150,33 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
+        public void CaptureAndApplyLobby_KeepsTheRuleset()
+        {
+            SkirmishModel host = new SkirmishModel(TestStartingMoney.Default);
+            host.SelectRuleset(BattleRuleset.Classic);
+            SkirmishModel client = new SkirmishModel(TestStartingMoney.Default);
+            client.BeginClientLobby();
+
+            client.ApplyLobby(host.CaptureLobby(), SkirmishModel.NO_MEMBER);
+
+            Assert.That(client.Ruleset, Is.EqualTo(BattleRuleset.Classic));
+        }
+
+        [Test]
+        public void CreateBattle_CarriesTheSelectedRuleset()
+        {
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
+            Assert.That(model.CreateBattle().Ruleset, Is.EqualTo(BattleRuleset.Standard));
+            int changes = 0;
+            model.Changed += () => changes++;
+
+            model.SelectRuleset(BattleRuleset.Classic);
+
+            Assert.That(changes, Is.EqualTo(1));
+            Assert.That(model.CreateBattle().Ruleset, Is.EqualTo(BattleRuleset.Classic));
+        }
+
+        [Test]
         public void SaveSetup_EightPlayersRebuildWithStableIndexesTeamsAndColors()
         {
             SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
