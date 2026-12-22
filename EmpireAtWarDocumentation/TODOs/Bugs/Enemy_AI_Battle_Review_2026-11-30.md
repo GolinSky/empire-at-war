@@ -71,6 +71,7 @@ created: 2026-11-30
 - [x] G8.2 partial: `XystonSuperlaser` added to `ShipRoleRules.AntiCapitalAbilities`; `Xyston` roles 552 → 4648 (`+AntiCapital`). `Artillery` **not** set: the flag requires `usesArtilleryStandoff = true`, which changes the ship's combat behaviour → needs a user decision. Ability DPS in the profile not added.
 - [ ] G9: not built. G4 uses the existing `FleetAdvantage` / `LocalAdvantage` as the strength number; a separate mark would duplicate it with no consumer yet. Note: spec "mark × hull share × shield share × hardpoint share" zeroes a ship with stripped shields → proposal `mark × sqrt(durabilityShare × hardpointShare)`.
 - [ ] G3, G6, G5, G8.3: not started.
+  - 2026-12-22: G6 item 3 (waypoints around known hostile forces) partly done in [[TODOs/Bugs/Enemy_AI_Crosses_Hostile_Fleet_And_Overrates_Itself]] S3 (`13a1bc7e6`, `c5af74573`): `RouteVia` also rejects legs past a fleet the group cannot beat; hold and strike approach legs use it. Open from G6: transit fights back (N2), other marker types, defense points.
 
 ## Evidence
 - A: 2026-11-29 21:25, 3459 s, Player build, UltraHard. `Player0` human Rebellion + `Player2` AI Rebellion vs `Player1`, `Player3` AI Empire. `Loading_20261129_212554_ai.csv`, `Player-prev.log`.
