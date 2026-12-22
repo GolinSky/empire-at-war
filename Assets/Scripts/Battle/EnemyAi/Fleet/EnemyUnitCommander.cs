@@ -441,19 +441,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             // The primary group may have been evaluated frames ago; ships and targets gone since must not reach
             // telemetry or allied markers.
             _lastContext.ForgetGone(IsEntityGone);
-            EnemyStrategicSnapshot snapshot = _cyclePrimary.Context.Snapshot;
-            LastSnapshot = new EnemyStrategicSnapshot(snapshot.VictoryCondition, snapshot.Difficulty,
+            LastSnapshot = ToFleetSnapshot(_cyclePrimary.Context.Snapshot,
                 _ships.Count + (_cyclePatrolShip == null ? 0 : 1) + (_cyclePathfinderShip == null ? 0 : 1) +
-                (_cycleStealthScout == null ? 0 : 1),
-                snapshot.EnemyShipCount, snapshot.OwnedCapturableZoneCount,
-                snapshot.FleetAdvantage, snapshot.BaseThreatRatio, snapshot.HasCaptureTarget,
-                snapshot.HasEnemyBaseTarget, snapshot.HasOwnBase, snapshot.HasThreatenedSite,
-                snapshot.LocalAdvantage, snapshot.HasLocalThreat, snapshot.HasRaidTarget,
-                snapshot.IsRegrouped, snapshot.HasStationPressure, snapshot.HasSafeRetreat,
-                snapshot.HasEconomyRaidTarget, snapshot.LocalRaw, snapshot.FleetRaw,
-                snapshot.RecoveryMode, snapshot.IsStationCritical, snapshot.HasGuardSite, snapshot.IsCenterGuardGoal,
-                snapshot.CanAssaultBase, snapshot.CanHuntFleet, snapshot.HasSecuredCenter, snapshot.CanDisengage,
-                snapshot.RaidWhenBehind);
+                (_cycleStealthScout == null ? 0 : 1));
             _recoveryStartedAt = _cyclePrimary.RecoveryStartedAt;
             _actionReason = _cyclePrimary.Executor.ActionReason + _cycleGroupSummary;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -483,6 +473,25 @@ namespace EmpireAtWar.Battle.EnemyAi
             AddBackIfAlive(_cyclePathfinderShip);
             AddBackIfAlive(_cycleStealthScout);
         }
+
+        /// <summary>
+        /// The primary group's snapshot with the whole fleet's ship count, for telemetry and the economy. It leaves
+        /// <see cref="EnemyStrategicSnapshot.StrengthRatio"/> and <see cref="EnemyStrategicSnapshot.MustSpend"/> at their
+        /// defaults, which <see cref="IsFightingUnequal"/> reads: passing them changes production.
+        /// </summary>
+        internal static EnemyStrategicSnapshot ToFleetSnapshot(EnemyStrategicSnapshot snapshot, int ownShipCount) =>
+            new EnemyStrategicSnapshot(snapshot.VictoryCondition, snapshot.Difficulty,
+                ownShipCount,
+                snapshot.EnemyShipCount, snapshot.OwnedCapturableZoneCount,
+                snapshot.FleetAdvantage, snapshot.BaseThreatRatio, snapshot.HasCaptureTarget,
+                snapshot.HasEnemyBaseTarget, snapshot.HasOwnBase, snapshot.HasThreatenedSite,
+                snapshot.LocalAdvantage, snapshot.HasLocalThreat, snapshot.HasRaidTarget,
+                snapshot.IsRegrouped, snapshot.HasStationPressure, snapshot.HasSafeRetreat,
+                snapshot.HasEconomyRaidTarget, snapshot.LocalRaw, snapshot.FleetRaw,
+                snapshot.RecoveryMode, snapshot.IsStationCritical, snapshot.HasGuardSite, snapshot.IsCenterGuardGoal,
+                snapshot.CanAssaultBase, snapshot.CanHuntFleet, snapshot.HasSecuredCenter, snapshot.CanDisengage,
+                snapshot.RaidWhenBehind, snapshot.IsLateGame, snapshot.HasReachedRetreatPoint,
+                snapshot.TradeCorrection);
 
         /// <summary>The patrol, pathfinder and stealth scout ships count as own ships again once the groups are allocated.</summary>
         private void AddBackIfAlive(IShipEntity ship)

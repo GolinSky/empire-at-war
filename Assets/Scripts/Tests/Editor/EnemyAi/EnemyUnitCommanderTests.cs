@@ -86,6 +86,24 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // Battle 20261222_182615: every decision row logged the defaults (1.00, False, True) instead of the group's values.
+        [Test]
+        public void FleetSnapshot_KeepsTheGroupsTradeCorrectionLateGameAndRetreatPoint()
+        {
+            const float TRADE_CORRECTION = 0.6f;
+            var group = new EnemyStrategicSnapshot(BattleVictoryCondition.DestroyEnemyFleet, EnemyAiDifficulty.UltraHard,
+                ownShipCount: 3, enemyShipCount: 5, ownedCapturableZoneCount: 1, fleetAdvantage: 1f, baseThreatRatio: 0f,
+                hasCaptureTarget: false, hasEnemyBaseTarget: true, hasOwnBase: true, isLateGame: true,
+                hasReachedRetreatPoint: false, tradeCorrection: TRADE_CORRECTION);
+
+            EnemyStrategicSnapshot fleet = EnemyUnitCommander.ToFleetSnapshot(group, ownShipCount: 7);
+
+            Assert.That(fleet.OwnShipCount, Is.EqualTo(7), "The row counts the whole fleet.");
+            Assert.That(fleet.TradeCorrection, Is.EqualTo(TRADE_CORRECTION));
+            Assert.That(fleet.IsLateGame, Is.True);
+            Assert.That(fleet.HasReachedRetreatPoint, Is.False);
+        }
+
         [Test]
         public void PatrolShipSelectsCheapestCorvetteAndReleasesForDefense()
         {
