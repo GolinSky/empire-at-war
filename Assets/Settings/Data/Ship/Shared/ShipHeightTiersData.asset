@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: ShipHeightTiersData
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Entities.Ship.Data.ShipHeightTiersData
   offset: 50
-  lowest: -291
+  lowest: -315
   low: -204
-  lowMid: -118
-  mid: -72
-  highMid: -12
-  high: 15
-  highest: 30
-  deep: -391
+  lowMid: -123
+  mid: -69
+  highMid: -18
+  high: 18
+  highest: 59
+  deep: -445
+  climbRate: 31.75
