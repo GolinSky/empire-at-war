@@ -618,6 +618,48 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(ship.Abilities[1].TimeLeft, Is.Zero);
         }
 
+
+        // Saved while the Executor still had Laser Beam, before (false) and after (true) it gained Boost Weapon Power.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Validator_ExecutorSaveWithLaserBeam_DropsItAndKeepsTractorBeamCooldown(bool savedBoostWeaponPower)
+        {
+            using var assets = new CachedAssetService(new AddressableHandleLoader());
+            BattleDefinition defaults = SkirmishPreset.Default();
+            var human = new PlayerSlot(TestPlayers.Human, new TeamId(0), FactionType.Empire,
+                PlayerController.Human, EnemyAiDifficulty.Medium, 0);
+            BattleDefinition battle = SkirmishPreset.Create(new[] { human, defaults.Slots[1] }, defaults.Map.Planet,
+                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, 0).Build();
+            ShipData data = assets.Load<ShipData>(assets.Load<ShipsData>(nameof(ShipsData)).GetShipDataPath(ShipType.Executor));
+            int hardPointCount = assets.LoadComponent<ShipEntity>("ExecutorShipView").Bindings.Health[0].ShipUnits.Count;
+            AbilitySlotSave laserBeam = AbilitySlotSave.Ready(ShipAbilityId.ExecutorLaserBeam);
+            AbilitySlotSave tractorBeam = JsonUtility.FromJson<AbilitySlotSave>(
+                $"{{\"id\":{(int)ShipAbilityId.TractorBeam},\"state\":{(int)ShipAbilityState.Recovering},\"timeLeft\":12}}");
+            AbilitySlotSave[] savedAbilities = savedBoostWeaponPower
+                ? new[] { laserBeam, tractorBeam, AbilitySlotSave.Ready(ShipAbilityId.BoostWeaponPower) }
+                : new[] { laserBeam, tractorBeam };
+            UnitSave ship = UnitSave.Create(1, human.Id, UnitTypeId.Ship(ShipType.Executor), Vector3.zero,
+                    Quaternion.identity, UnitHealthSave.ForShip(0.5f, 0.25f, Enumerable.Repeat(1f, hardPointCount).ToArray()), null)
+                .WithAbilities(savedAbilities)
+                .WithHangar(HangarSave.Create(data.HangarBays.Select(bay => bay.Reserve).ToArray(), 0f,
+                    Array.Empty<LaunchedSquadronSave>()));
+            BattleSaveHeader header = BattleSaveHeader.Create(GameMode.Skirmish, BattleSaveSlot.Quicksave,
+                DateTime.UtcNow, 0f, GameSpeed.Normal);
+            BattleSave save = BattleSave.Create(header, BattleSetupSave.From(battle),
+                CameraPoseSave.Create(Vector3.zero, Quaternion.identity, 500f), new[] { ship },
+                Array.Empty<StructureSave>());
+            var validator = new BattleSaveValidator(assets);
+
+            validator.Validate(save, battle);
+
+            Assert.That(ship.Abilities.Select(slot => slot.Id), Is.EqualTo(data.Abilities));
+            Assert.That(ship.Abilities.Select(slot => slot.Id), Has.None.EqualTo(ShipAbilityId.ExecutorLaserBeam));
+            Assert.That(ship.Abilities[0], Is.SameAs(tractorBeam));
+            Assert.That(ship.Abilities[0].TimeLeft, Is.EqualTo(12f));
+            Assert.That(ship.Abilities[1].Id, Is.EqualTo(ShipAbilityId.BoostWeaponPower));
+            Assert.That(ship.Abilities[1].State, Is.EqualTo(ShipAbilityState.Ready));
+        }
+
         // Saved before the ship gained its sensor array hardpoint (last in ShipUnits) and Sensor Jamming.
         [TestCase(ShipType.HeavyDreadnought, FactionType.Republic, ShipAbilityId.Assault)]
         [TestCase(ShipType.Munificent, FactionType.Separatist, ShipAbilityId.BoostWeaponPower)]

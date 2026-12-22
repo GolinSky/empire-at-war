@@ -25,7 +25,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(data.IgnoresMapObstacles, Is.True);
             Assert.That(data.Abilities, Is.EquivalentTo(new[]
             {
-                ShipAbilityId.ExecutorLaserBeam, ShipAbilityId.TractorBeam, ShipAbilityId.BoostWeaponPower
+                ShipAbilityId.TractorBeam, ShipAbilityId.BoostWeaponPower
             }));
             GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
             HealthComponent health = view.GetComponentsInChildren<HealthComponent>(true).Single();

@@ -388,6 +388,12 @@ namespace EmpireAtWar.Platform.Saves
                 ShipType.Xyston when slots.Length == 3 && slots[0] is { Id: ShipAbilityId.XystonSuperlaser } &&
                     slots[1] is { Id: ShipAbilityId.TractorBeam } && slots[2] is { Id: ShipAbilityId.FullSalvo }
                     => new[] { slots[0], slots[2] },
+                ShipType.Executor when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.ExecutorLaserBeam } &&
+                    slots[1] is { Id: ShipAbilityId.TractorBeam }
+                    => new[] { slots[1], AbilitySlotSave.Ready(ShipAbilityId.BoostWeaponPower) },
+                ShipType.Executor when slots.Length == 3 && slots[0] is { Id: ShipAbilityId.ExecutorLaserBeam } &&
+                    slots[1] is { Id: ShipAbilityId.TractorBeam } && slots[2] is { Id: ShipAbilityId.BoostWeaponPower }
+                    => new[] { slots[1], slots[2] },
                 ShipType.ArquitensImperialCruiser when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.FullSalvo }
                     => new[] { slots[0].WithId(ShipAbilityId.BoostWeaponPower) },
                 ShipType.ImperialVenator when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.ImperialVenatorIntensifyFirepower }
