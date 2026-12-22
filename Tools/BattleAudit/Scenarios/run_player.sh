@@ -10,6 +10,7 @@ export PYTHONDONTWRITEBYTECODE=1
 # A development player streams a .raw Profiler log of ~40 GB per battle: keep it off the system drive.
 export EAW_CAPTURE_DIR=${EAW_CAPTURE_DIR:-D:\\EawCaptures}
 BATTLE_WALL_SECONDS=2400
+QUIT_GRACE_SECONDS=30
 [ $# -ge 1 ] && [ -f "$1" ] || { echo "usage: run_player.sh <player.exe> [runs] [runName] [scenario names...]"; exit 2; }
 EXE=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 RUNS=${2:-1}
@@ -41,9 +42,21 @@ d['battle']['heightSeparation'] = sys.argv[3] == 'on'
 json.dump(d, open(sys.argv[2], 'w', encoding='utf-8'), indent=1)" "$HERE/$1.json" "$out/scenario.json" "$2" || { log "FAIL $1.json"; return 1; }
   log "START $1 heightSeparation=$2 run=$3 -> $out"
   timeout --kill-after=10 "$BATTLE_WALL_SECONDS" "$EXE" -screen-fullscreen 0 -screen-width 1600 -screen-height 900 \
-    -logFile "$out/player.log" --eaw-scenario "$out/scenario.json" --eaw-out "$out"
-  code=$?
-  [ $code -eq 0 ] || { log "FAIL exit=$code, see $out/player.log"; return 1; }
+    -logFile "$out/player.log" --eaw-scenario "$out/scenario.json" --eaw-out "$out" &
+  local pid=$! waited=0
+  # The player can hang or crash in its own shutdown after the battle is written (seen 2026-12-22: exit 139, and a
+  # window "not responding" for 12 min). Once the log shows the shutdown, give it QUIT_GRACE_SECONDS, then end it.
+  while kill -0 $pid 2>/dev/null; do
+    sleep 5
+    if grep -q "Input System module state changed to: Shutdown\." "$out/player.log" 2>/dev/null; then
+      waited=$((waited + 5))
+      [ $waited -lt $QUIT_GRACE_SECONDS ] || { log "player still open ${waited}s after shutdown: ending it"; kill -9 $pid 2>/dev/null; EAW_TRIAL_EXE=$(cygpath -w "$EXE") powershell -NoProfile -Command 'Get-Process | Where-Object { $_.Path -eq $env:EAW_TRIAL_EXE } | Stop-Process -Force' >/dev/null 2>&1; }
+    fi
+  done
+  wait $pid; code=$?
+  grep -q "Input System module state changed to: Shutdown\." "$out/player.log" 2>/dev/null ||
+    { log "FAIL exit=$code before shutdown, see $out/player.log"; return 1; }
+  [ $code -eq 0 ] || log "note: exit=$code after shutdown (manifest decides)"
   # A player without the scenario code (release build) or closed by hand exits 0 without a finished manifest.
   [ -f "$out/manifest.json" ] && stem=$(field "$out/manifest.json" telemetryStem) && [ -n "$stem" ] ||
     { log "FAIL no finished manifest: is this a development build?"; return 1; }
