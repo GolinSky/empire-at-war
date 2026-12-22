@@ -70,11 +70,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
         }
 
         // The overlay already applies visibility, blockers, hazards and bulk reachability.
-        public void BlockObstructedCells(PlayerId owner, ShipType shipType, SpawnAreaGridModel grid,
+        public void BlockObstructedCells(ShipType shipType, Quaternion rotation, SpawnAreaGridModel grid,
             Bounds map)
         {
             // This snapshot is consumed synchronously by the cached predicate below.
-            _gridFootprint = GetFootprint(owner, shipType, Vector3.zero);
+            _gridFootprint = GetFootprint(shipType, Vector3.zero, rotation);
             Bounds hull = _gridFootprint.Bounds;
             grid.ClearCandidates();
             Bounds query = new Bounds(

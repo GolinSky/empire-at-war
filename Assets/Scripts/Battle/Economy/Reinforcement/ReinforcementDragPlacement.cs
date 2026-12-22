@@ -178,9 +178,8 @@ namespace EmpireAtWar.Battle.Economy
                 if (placingStructure)
                     _slotSpacing = Mathf.Max(_slotSpacing, _structureClearance.Radius * SLOT_SPACING_FACTOR);
                 _isPinned = false;
-                // Ship hull cells in the overlay keep the station heading; the preview tint checks the chosen one.
-                _spawnAreaOverlay.Show(_owner.Id, request,
-                    position => placement.IsPositionValid(position, _previewRotation));
+                _spawnAreaOverlay.Show(_owner.Id, request, _previews[0].Position.y,
+                    position => placement.IsPositionValid(position, _previewRotation), () => _previewRotation);
                 _slotSpacing = _spawnAreaOverlay.GetPlacementSpacing(_slotSpacing);
                 _cancelRouter.Focus(this);
             }

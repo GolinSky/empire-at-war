@@ -47,6 +47,7 @@ namespace EmpireAtWar.Battle.Economy
         private bool _placingStructure;
         private ShipUnitRequest _shipRequest;
         private Func<Vector3, bool> _isPositionValid;
+        private Func<Quaternion> _getHeading;
         private Func<float, float, bool> _isObstructed;
         private Vector3[] _cellCenters;
         private bool[] _reachable;
@@ -87,8 +88,8 @@ namespace EmpireAtWar.Battle.Economy
         {
             Vector2 min = battleMap.Layout.SizeRange.Min;
             Vector2 size = battleMap.Layout.SizeRange.Max - min;
-            transform.position = new Vector3(min.x + size.x * 0.5f, fogRenderer.transform.position.y,
-                min.y + size.y * 0.5f);
+            // Show sets the height: the plane lies where the previews fly.
+            transform.position = new Vector3(min.x + size.x * 0.5f, 0f, min.y + size.y * 0.5f);
             transform.localScale = new Vector3(size.x / PLANE_MESH_SIZE, 1f, size.y / PLANE_MESH_SIZE);
 
             _grid = new SpawnAreaGridModel(textureResolution, min.x, min.y, size.x, size.y);
@@ -119,9 +120,14 @@ namespace EmpireAtWar.Battle.Economy
             _material.SetFloat(GRID_THICKNESS_ID, fogMaterial.GetFloat(GRID_THICKNESS_ID));
         }
 
-        public void Show(PlayerId team, UnitRequest request, Func<Vector3, bool> isPositionValid)
+        public void Show(PlayerId team, UnitRequest request, float height, Func<Vector3, bool> isPositionValid,
+            Func<Quaternion> getHeading)
         {
+            // The fog plane lies far below the ships; drawn there, the tilted camera shows cells beside the spot they rate.
+            Vector3 position = transform.position;
+            transform.position = new Vector3(position.x, height, position.z);
             _team = team;
+            _getHeading = getHeading;
             _placingStructure = !PurchaseLimits.UsesCapacity(request);
             _shipRequest = request as ShipUnitRequest;
             _isPositionValid = isPositionValid;
@@ -142,6 +148,7 @@ namespace EmpireAtWar.Battle.Economy
             enabled = false;
             _shipRequest = null;
             _isPositionValid = null;
+            _getHeading = null;
         }
 
         public Vector3 GetPlacementPosition(Vector3 position)
@@ -207,7 +214,7 @@ namespace EmpireAtWar.Battle.Economy
                     _reachabilityTimer = 0f;
                 }
                 _grid.BlockUnreachable(_reachable);
-                _shipClearance.BlockObstructedCells(_team, _shipRequest.Key, _grid, _mapBounds);
+                _shipClearance.BlockObstructedCells(_shipRequest.Key, _getHeading(), _grid, _mapBounds);
             }
 
             // The built-in plane's UV origin sits at its +X/+Z corner, so both axes are mirrored.

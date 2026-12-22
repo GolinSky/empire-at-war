@@ -19,7 +19,6 @@ namespace EmpireAtWar.Tests.Editor
         private GameObject _hullObject;
         private GameObject _obstacleObject;
         private ShipSpawnClearance _clearance;
-        private FixedFacing _facing;
         private float _height;
         private readonly PlayerId _owner = new PlayerId(0);
 
@@ -35,8 +34,7 @@ namespace EmpireAtWar.Tests.Editor
                 "Assets/Settings/Data/Ship/Shared/ShipsData.asset");
             var assets = new TestAssets(hull);
             _height = assets.Load<ShipData>(ships.GetShipDataPath(SHIP_TYPE)).Height;
-            _facing = new FixedFacing();
-            _clearance = new ShipSpawnClearance(assets, _facing, ships);
+            _clearance = new ShipSpawnClearance(assets, new FixedFacing(), ships);
         }
 
         [TearDown]
@@ -46,10 +44,14 @@ namespace EmpireAtWar.Tests.Editor
             if (_obstacleObject != null) Object.DestroyImmediate(_obstacleObject);
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void BlockObstructedCells_MatchesExactClearanceForOffsetRotatedHull(bool reservation)
+        // Headings other than the station's: the overlay must rate the heading the preview is turned to.
+        [TestCase(false, 0f)]
+        [TestCase(false, 35f)]
+        [TestCase(true, 0f)]
+        [TestCase(true, 35f)]
+        public void BlockObstructedCells_MatchesExactClearanceForOffsetHullAtTheChosenHeading(bool reservation, float yaw)
         {
+            Quaternion rotation = Quaternion.Euler(0f, yaw, 0f);
             if (reservation)
                 _clearance.ReserveLanding(this, _owner, SHIP_TYPE, new Vector3(9f, 0f, 0f));
             else
@@ -64,17 +66,15 @@ namespace EmpireAtWar.Tests.Editor
 
             var grid = new SpawnAreaGridModel(20, -10f, -10f, 20f, 20f);
             grid.RevealAll();
-            _facing.Queries = 0;
-            _clearance.BlockObstructedCells(_owner, SHIP_TYPE, grid,
+            _clearance.BlockObstructedCells(SHIP_TYPE, rotation, grid,
                 new Bounds(Vector3.zero, new Vector3(20f, 0f, 20f)));
-            Assert.That(_facing.Queries, Is.EqualTo(1));
 
             int blocked = 0;
             for (int row = 0; row < 20; row++)
                 for (int column = 0; column < 20; column++)
                 {
-                    bool clear = _clearance.IsClear(_owner, SHIP_TYPE,
-                        new Vector3(-9.5f + column, 0f, -9.5f + row));
+                    bool clear = _clearance.IsClear(SHIP_TYPE,
+                        new Vector3(-9.5f + column, 0f, -9.5f + row), rotation);
                     Assert.That(grid.Get(column, row),
                         Is.EqualTo(clear ? SpawnAreaGridModel.OPEN : SpawnAreaGridModel.BLOCKED));
                     if (!clear) blocked++;
@@ -92,7 +92,7 @@ namespace EmpireAtWar.Tests.Editor
             Physics.SyncTransforms();
             var grid = new SpawnAreaGridModel(20, -10f, -10f, 20f, 20f);
             grid.RevealAll();
-            _clearance.BlockObstructedCells(_owner, SHIP_TYPE, grid,
+            _clearance.BlockObstructedCells(SHIP_TYPE, Quaternion.identity, grid,
                 new Bounds(Vector3.zero, new Vector3(20f, 0f, 20f)));
             for (int row = 0; row < 20; row++)
                 for (int column = 0; column < 20; column++)
@@ -106,15 +106,13 @@ namespace EmpireAtWar.Tests.Editor
             var map = new Bounds(Vector3.zero, new Vector3(20f, 0f, 20f));
             _clearance.ReserveLanding(this, _owner, SHIP_TYPE, Vector3.zero);
             grid.RevealAll();
-            _clearance.BlockObstructedCells(_owner, SHIP_TYPE, grid, map);
+            _clearance.BlockObstructedCells(SHIP_TYPE, Quaternion.identity, grid, map);
             Assert.That(grid.GetAt(0.5f, 0.5f), Is.EqualTo(SpawnAreaGridModel.BLOCKED));
 
             _clearance.ReleaseLanding(this);
             grid.RevealAll();
-            _facing.Queries = 0;
-            _clearance.BlockObstructedCells(_owner, SHIP_TYPE, grid, map);
+            _clearance.BlockObstructedCells(SHIP_TYPE, Quaternion.identity, grid, map);
 
-            Assert.That(_facing.Queries, Is.EqualTo(1));
             grid.BlockCandidates((x, z) => throw new InvalidOperationException("Stale landing candidate."));
             for (int row = 0; row < 20; row++)
                 for (int column = 0; column < 20; column++)
@@ -133,13 +131,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class FixedFacing : ISpawnFacing
         {
-            public int Queries { get; set; }
-
-            public Quaternion GetRotation(PlayerId owner)
-            {
-                Queries++;
-                return Quaternion.Euler(0f, 90f, 0f);
-            }
+            public Quaternion GetRotation(PlayerId owner) => Quaternion.Euler(0f, 90f, 0f);
 
             public Quaternion GetLandingFacing(PlayerId owner, Vector3 position) => throw new System.NotSupportedException();
 
