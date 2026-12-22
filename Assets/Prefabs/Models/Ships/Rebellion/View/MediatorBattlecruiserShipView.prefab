@@ -146,7 +146,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 170
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 3
 --- !u!1 &382083180298513280
 GameObject:
@@ -266,7 +266,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 89
 --- !u!1 &551118148683536662
 GameObject:
@@ -324,7 +324,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -168
     <Max>k__BackingField: 170
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 91
 --- !u!1 &556757602379047651
 GameObject:
@@ -591,7 +591,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -165
     <Max>k__BackingField: 170
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 91
 --- !u!1 &1047742735780156332
 GameObject:
@@ -1063,7 +1063,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 170
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 3
 --- !u!1 &2401068310441893185
 GameObject:
@@ -1121,7 +1121,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -170
     <Max>k__BackingField: 15
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 3
 --- !u!1 &2567790739166118082
 GameObject:
@@ -1179,7 +1179,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 89
 --- !u!1 &2684899079333095862
 GameObject:
@@ -1237,7 +1237,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 170
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 91
 --- !u!1 &2872434015570720665
 GameObject:
@@ -1357,7 +1357,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 170
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 3
 --- !u!1 &3104331264818793333
 GameObject:
@@ -1446,7 +1446,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 170
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 91
 --- !u!1 &3120446593140378204
 GameObject:
@@ -1608,7 +1608,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 89
 --- !u!1 &3400327987832354928
 GameObject:
@@ -1728,7 +1728,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -170
     <Max>k__BackingField: 15
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 3
 --- !u!1 &3566794319421453274
 GameObject:
@@ -1786,7 +1786,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -170
     <Max>k__BackingField: 15
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 91
 --- !u!1 &3623717812178450207
 GameObject:
@@ -3860,7 +3860,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 89
 --- !u!1 &4932315246184224436
 GameObject:
@@ -3918,7 +3918,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 89
 --- !u!1 &5044772279002938743
 GameObject:
@@ -4186,7 +4186,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 89
 --- !u!1 &5474066912895194984
 GameObject:
@@ -4333,7 +4333,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 170
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 3
 --- !u!1 &5690948249856127476
 GameObject:
@@ -4821,7 +4821,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -170
     <Max>k__BackingField: 15
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 91
 --- !u!1 &7222900627653341441
 GameObject:
@@ -4968,7 +4968,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -170
     <Max>k__BackingField: 15
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 3
 --- !u!1 &7426089644514487496
 GameObject:
@@ -5347,7 +5347,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -174
     <Max>k__BackingField: 180
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 3
 --- !u!1 &8267069430045842324
 GameObject:

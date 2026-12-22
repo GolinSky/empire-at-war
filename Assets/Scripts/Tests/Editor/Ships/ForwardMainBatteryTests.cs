@@ -1,5 +1,6 @@
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Editor.Balance;
 using NUnit.Framework;
 using UnityEditor;
@@ -174,6 +175,55 @@ namespace EmpireAtWar.Tests.Editor
                     Assert.That(WeaponTargetSelector.TryCalculateAim(mount.Position + aim, mount.Position,
                         mount.transform.parent.rotation, 2f, mount.MinYaw, mount.MaxYaw, out _, out _),
                         Is.True, $"{layout}/{mount.name} at {angle} degrees");
+                }
+            }
+        }
+
+        // A hull whose long-range guns are not main batteries is turned side-on near the edge of its range, where only
+        // a few mounts reach (Nebula, battles 2026-12-14 and 2026-12-22).
+        [TestCase("Rebellion/Nebula")]
+        [TestCase("Rebellion/MediatorBattlecruiser")]
+        [TestCase("Rebellion/BothanAssaultCruiser")]
+        [TestCase("Rebellion/Endurance")]
+        public void SavedShipKeepsItsBowOnATargetOutToItsLongestGunRange(string layout)
+        {
+            string[] parts = layout.Split('/');
+            string path = $"Assets/Prefabs/Models/Ships/{parts[0]}/View/{parts[1]}ShipView.prefab";
+            GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            WeaponsData weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>(
+                "Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
+            WeaponHardPoint[] mounts = BalancePrefabBindings.Components(view).OfType<WeaponComponent>()
+                .SelectMany(component => BalancePrefabBindings.References(component, "hardPoints"))
+                .Cast<WeaponHardPoint>()
+                .Where(mount => !weapons.GetProfile(mount.WeaponType).StrikecraftOnly).ToArray();
+            float longestRange = mounts.Max(mount => weapons.GetProfile(mount.WeaponType).Range);
+            // The target is a ship of the same type: its hardpoints sit where a real hull has them.
+            Vector3[] targetPoints = view.GetComponentsInChildren<HardPoint>(true)
+                .Select(point => point.transform.position - view.transform.position).ToArray();
+
+            for (float share = 0.5f; share <= 1f; share += 0.05f)
+            {
+                foreach (float targetHeading in new[] { 90f, 140f, 180f })
+                {
+                    using var solver = new WeaponFacingSolver();
+                    Quaternion targetRotation = Quaternion.Euler(0f, targetHeading, 0f);
+                    foreach (Vector3 point in targetPoints)
+                    {
+                        solver.AddTarget(Vector3.forward * (longestRange * share) + targetRotation * point);
+                    }
+                    foreach (WeaponHardPoint mount in mounts)
+                    {
+                        WeaponProfile profile = weapons.GetProfile(mount.WeaponType);
+                        solver.AddMount(mount.Position - view.transform.position, mount.transform.parent.rotation,
+                            profile.Range, mount.MinYaw, mount.MaxYaw, Mathf.CeilToInt(profile.DamagePerSecond),
+                            mount.IsMainBattery);
+                    }
+
+                    float turn = solver.FindTurn(out _, targetBearing: 0f);
+
+                    Assert.That(Mathf.Abs(turn),
+                        Is.LessThanOrEqualTo(WeaponFacingSolver.MAIN_BATTERY_SECTOR_DEGREES),
+                        $"{layout}: target at {share:P0} of the longest range, heading {targetHeading}");
                 }
             }
         }

@@ -995,7 +995,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -142
     <Max>k__BackingField: 16
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 89
 --- !u!135 &8040994803393065045
 SphereCollider:
@@ -1426,7 +1426,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -25
     <Max>k__BackingField: 180
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 3
 --- !u!135 &6280715404740133262
 SphereCollider:
@@ -2458,7 +2458,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 143
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 89
 --- !u!135 &1926110309006708247
 SphereCollider:
@@ -2538,7 +2538,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 96
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 3
 --- !u!135 &1511755864351184495
 SphereCollider:
@@ -2701,7 +2701,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 180
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 89
 --- !u!135 &178742315429090306
 SphereCollider:
@@ -4194,7 +4194,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 162
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 128
 --- !u!135 &5141108669066433826
 SphereCollider:
@@ -4336,7 +4336,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 26
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 3
 --- !u!135 &2377079582084391470
 SphereCollider:
@@ -4568,7 +4568,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -13
     <Max>k__BackingField: 180
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 89
 --- !u!135 &7969105132380604461
 SphereCollider:
@@ -5582,7 +5582,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -161
     <Max>k__BackingField: 15
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 89
 --- !u!135 &7382439444347949323
 SphereCollider:
@@ -6031,7 +6031,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 158
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 89
 --- !u!135 &3844458329590803502
 SphereCollider:
@@ -6286,7 +6286,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -161
     <Max>k__BackingField: 15
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 128
 --- !u!135 &3023422434197921971
 SphereCollider:
@@ -6608,7 +6608,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -95
     <Max>k__BackingField: 16
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 3
 --- !u!135 &3440677926023371186
 SphereCollider:
@@ -6809,7 +6809,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -16
     <Max>k__BackingField: 156
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 3
 --- !u!135 &9114078227296396421
 SphereCollider:
@@ -6889,7 +6889,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 15
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 3
 --- !u!135 &1970803837996552115
 SphereCollider:
@@ -7180,7 +7180,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -155
     <Max>k__BackingField: 17
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 3
 --- !u!135 &2111786476013573471
 SphereCollider:
@@ -7440,7 +7440,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -15
     <Max>k__BackingField: 162
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 89
 --- !u!135 &3319038912355841944
 SphereCollider:
@@ -7690,7 +7690,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -11
     <Max>k__BackingField: 180
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 3
 --- !u!135 &2256536961266729015
 SphereCollider:
@@ -8086,7 +8086,7 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -162
     <Max>k__BackingField: 14
-  mainBattery: 0
+  mainBattery: 1
   <WeaponType>k__BackingField: 89
 --- !u!135 &1040937921567549015
 SphereCollider:
@@ -8533,7 +8533,6 @@ MonoBehaviour:
   - {fileID: 3495810986797452200}
   - {fileID: 8109821647445913440}
   - {fileID: 3495810986797452200}
-  isDestroyable: 1
 --- !u!1 &9217542316170658766
 GameObject:
   m_ObjectHideFlags: 0
