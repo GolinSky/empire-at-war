@@ -207,7 +207,17 @@ namespace EmpireAtWar.Platform.Diagnostics
 
         public static bool IsCapturing => _instance != null && _instance._capturing;
         internal static bool IsSampling => _instance != null && (_instance._capturing || _instance._hitches != null);
-        public static string CaptureDirectory => Path.Combine(Application.persistentDataPath, "BattleCaptures");
+        private const string CAPTURE_DIRECTORY_VARIABLE = "EAW_CAPTURE_DIR";
+
+        public static string CaptureDirectory
+        {
+            get
+            {
+                // Captures reach tens of GB per battle (.raw Profiler stream): the variable moves them off the system drive.
+                string custom = Environment.GetEnvironmentVariable(CAPTURE_DIRECTORY_VARIABLE);
+                return string.IsNullOrEmpty(custom) ? Path.Combine(Application.persistentDataPath, "BattleCaptures") : custom;
+            }
+        }
 
         internal static void RecordCombatWorkload(CombatWorkload workload)
         {
@@ -230,6 +240,7 @@ namespace EmpireAtWar.Platform.Diagnostics
             BattleSystemAttribution.Enabled = true;
 #if DEVELOPMENT_BUILD && !UNITY_EDITOR
             // Stream the whole run to a .raw Profiler log instead of saving a buffer at hitch time; cut windows offline.
+            Directory.CreateDirectory(Path.Combine(CaptureDirectory, "Hitches"));
             UnityEngine.Profiling.Profiler.logFile = Path.Combine(CaptureDirectory, "Hitches", $"hitch_{matchId}.raw");
             UnityEngine.Profiling.Profiler.enableBinaryLog = true;
             UnityEngine.Profiling.Profiler.enabled = true;

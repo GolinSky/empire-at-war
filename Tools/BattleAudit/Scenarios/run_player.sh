@@ -7,6 +7,8 @@
 # Exit 0 = every battle done, 1 = a battle failed (the others still run), 2 = nothing started.
 set -u
 export PYTHONDONTWRITEBYTECODE=1
+# A development player streams a .raw Profiler log of ~40 GB per battle: keep it off the system drive.
+export EAW_CAPTURE_DIR=${EAW_CAPTURE_DIR:-D:\\EawCaptures}
 BATTLE_WALL_SECONDS=2400
 [ $# -ge 1 ] && [ -f "$1" ] || { echo "usage: run_player.sh <player.exe> [runs] [runName] [scenario names...]"; exit 2; }
 EXE=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
