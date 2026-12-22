@@ -122,7 +122,11 @@ namespace EmpireAtWar.Ui.Hud.Map
 
         public void Refresh()
         {
-            Vector2 position = _miniMapPositionConvector.GetPosition(new Vector3(_marker.X, 0f, _marker.Z));
+            var worldPosition = new Vector3(_marker.X, 0f, _marker.Z);
+            // Zones show a real area, so they keep their true center and the frame mask clips them.
+            Vector2 position = _marker.WorldDiameter > 0f
+                ? _miniMapPositionConvector.GetPosition(worldPosition)
+                : _miniMapPositionConvector.GetIconPosition(worldPosition, rectTransform.sizeDelta);
             bool moved = _position != position;
             bool visibilityChanged = _wasVisible != _marker.Visible;
             if (moved)

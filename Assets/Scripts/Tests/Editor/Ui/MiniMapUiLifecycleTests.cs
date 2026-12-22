@@ -23,6 +23,8 @@ namespace EmpireAtWar.Tests.Editor
                 var surface = root.transform.Find("Panel/MiniMap");
                 Assert.That(surface, Is.Not.Null);
                 Assert.That(PrefabUtility.IsPrefabAssetMissing(surface.gameObject), Is.False);
+                Assert.That(surface.GetComponent<UnityEngine.UI.RectMask2D>(), Is.Not.Null,
+                    "Hazards, asteroids and markers must be clipped to the minimap frame.");
                 var ui = new SerializedObject(root.GetComponent<MiniMapUi>());
                 foreach (string field in new[] { "miniMapRectTransform", "tooltipHover", "iconParent",
                              "mapImage", "cameraFootprintView", "obstacleView", "hazardView", "moveTargetView", "fogImage" })

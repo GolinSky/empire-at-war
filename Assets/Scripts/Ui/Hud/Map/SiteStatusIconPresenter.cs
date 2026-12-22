@@ -97,7 +97,8 @@ namespace EmpireAtWar.Ui.Hud.Map
                 if (_worldDisplayed[source]) _world[source].SetAppearance(_data.StructureStatusIcons, record.State);
                 if (_mapDisplayed[source]) _map[source].SetAppearance(_data.StructureStatusIcons, record.MinimapState);
                 _world[source].Display(_worldDisplayed[source], record.WorldAlpha, _projected[source], fadeSeconds);
-                _map[source].Display(_mapDisplayed[source], record.MinimapAlpha, view.GetPosition(anchor), fadeSeconds);
+                _map[source].Display(_mapDisplayed[source], record.MinimapAlpha,
+                    view.GetIconPosition(anchor, Vector2.one * MINIMAP_SIZE), fadeSeconds);
                 _previous[_previousCount++] = source;
             }
         }

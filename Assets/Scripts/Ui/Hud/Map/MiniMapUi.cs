@@ -358,6 +358,17 @@ namespace EmpireAtWar.Ui.Hud.Map
             return miniMapPos;
         }
 
+        // An icon near the map edge moves inward, so all of it stays inside the frame.
+        public Vector2 GetIconPosition(Vector3 worldPos, Vector2 iconSize)
+        {
+            Rect rect = MiniMapRect;
+            Vector2 half = iconSize * 0.5f;
+            Vector2 position = GetPosition(worldPos);
+            position.x = Mathf.Clamp(position.x, rect.xMin + half.x, rect.xMax - half.x);
+            position.y = Mathf.Clamp(position.y, rect.yMin + half.y, rect.yMax - half.y);
+            return position;
+        }
+
         public Vector2 WorldToScreenPoint(Vector3 worldPoint) => RectTransformUtility.WorldToScreenPoint(null,
             miniMapRectTransform.TransformPoint(GetPosition(worldPoint)));
 
