@@ -12,6 +12,7 @@ namespace EmpireAtWar.Battle.Abilities
         private readonly IonShotSettings _settings;
         private readonly IVisionService _vision;
         private readonly IMatchSession _session;
+        private readonly AbilityEffectPool _effects;
         private readonly CombatStatModifier _disable = new CombatStatModifier(1f, 1f, 0f, 1f, 1f);
         private IEntity _target;
         public IEntity Target => _target;
@@ -26,9 +27,11 @@ namespace EmpireAtWar.Battle.Abilities
         public bool SurvivesCasterDeath => true;
         public bool SurvivesHazardSuppression => true;
 
-        public IonShotAbility(IonShotSettings settings, IVisionService vision, IMatchSession session)
+        public IonShotAbility(IonShotSettings settings, IVisionService vision, IMatchSession session,
+            AbilityEffectPool effects)
         {
             _settings = settings;
+            _effects = effects;
             _vision = vision;
             _session = session;
         }
@@ -42,11 +45,11 @@ namespace EmpireAtWar.Battle.Abilities
             foreach (IHardPointTarget member in caster.Health.GetShipUnits(HardPointType.Any))
             {
                 if (member.IsDestroyed) continue;
-                ShotEffect shot = Object.Instantiate(_settings.Projectile.ShotPrefab);
+                ShotEffect shot = _effects.Get(_settings.Projectile.ShotPrefab);
                 float travelTime = shot.Fire(member.Transform, targetUnit.Transform, targetUnit.Pivot,
                     Vector3.zero, _settings.Projectile);
                 fired = true;
-                shot.RetireAfterCompletion();
+                _effects.ReturnOnCompletion(shot);
                 _remaining = Mathf.Max(_remaining, travelTime);
             }
             if (fired && _session.IsAuthority)

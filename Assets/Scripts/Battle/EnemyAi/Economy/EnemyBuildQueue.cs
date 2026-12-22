@@ -21,6 +21,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public int Count => _builds.Count;
         public IReadOnlyList<EnemyPendingBuild> Builds => _builds;
+        /// <summary>Released builds sit at the front of the queue.</summary>
+        public bool HasReleasedBuilds => _builds.Count > 0 && _builds[0].IsReleased;
 
         /// <summary>
         /// The human queue rule: at most <paramref name="maxCount"/> of the ID in production, on at most
@@ -85,6 +87,20 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public void RetrySquadronDeployment(SquadronUnitRequest request, float retryDelay) =>
             _builds.Add(new EnemyPendingBuild(request, 0f) { DeploymentRetryIn = retryDelay });
+
+        /// <summary>
+        /// A unit of a released wave over the tick's spawn budget: to the front, behind the ones already there, so it
+        /// lands next tick in landing order without waiting for a group again.
+        /// </summary>
+        public void ReleaseNextTick(UnitRequest request)
+        {
+            int index = 0;
+            while (index < _builds.Count && _builds[index].IsReleased)
+            {
+                index++;
+            }
+            _builds.Insert(index, new EnemyPendingBuild(request, 0f) { IsReleased = true });
+        }
 
         /// <summary>
         /// A paid structure (second station, platform, miner) with no placement point stays queued and tries again
@@ -177,8 +193,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Builds each ID in FIFO order; different IDs advance in parallel.</summary>
         public void Advance(float deltaTime, Action<UnitRequest> complete, int minimumReadyCombatUnits = 0,
             float deploymentWaitLimit = float.PositiveInfinity, bool batchDeploymentRetries = false,
-            Action<IReadOnlyList<UnitRequest>> deployWave = null,
-            float maxBlockedHoldSeconds = float.PositiveInfinity, Comparison<UnitRequest> shipDeployOrder = null)
+            Action<IReadOnlyList<UnitRequest>, int> deployWave = null,
+            float maxBlockedHoldSeconds = float.PositiveInfinity, Comparison<UnitRequest> shipDeployOrder = null,
+            int maxCombatSpawns = int.MaxValue)
         {
             if (deltaTime < 0f)
             {
@@ -198,6 +215,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             for (int i = 0; i < _builds.Count;)
             {
                 EnemyPendingBuild build = _builds[i];
+                if (build.IsReleased)
+                {
+                    _finished.Add(build.Request);
+                    _builds.RemoveAt(i);
+                    continue;
+                }
                 bool isCombatUnit = IsCombatUnit(build.Request);
                 float remaining = deltaTime;
                 // A completed reinforcement stays paid and reserved without occupying a production lane.
@@ -278,14 +301,29 @@ namespace EmpireAtWar.Battle.EnemyAi
                 OrderShips(_finished, shipDeployOrder);
                 OrderShips(_wave, shipDeployOrder);
             }
+            int combatSpawns = 0;
             for (int i = 0; i < _finished.Count; i++)
             {
-                complete(_finished[i]);
+                UnitRequest request = _finished[i];
+                if (!IsCombatUnit(request))
+                {
+                    complete(request);
+                    continue;
+                }
+                if (combatSpawns >= maxCombatSpawns)
+                {
+                    ReleaseNextTick(request);
+                    continue;
+                }
+                // A unit that could not land is queued again (Retry*, HoldForCapacity) and spawned nothing.
+                int queued = _builds.Count;
+                complete(request);
+                if (_builds.Count <= queued) combatSpawns++;
             }
 
             if (_wave.Count > 0)
             {
-                deployWave(_wave);
+                deployWave(_wave, maxCombatSpawns - combatSpawns);
             }
         }
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -6,6 +7,8 @@ namespace EmpireAtWar.Ui.Base.Tooltip
     public sealed class TooltipRequirementRowView : MonoBehaviour
     {
         [SerializeField] private TextMeshProUGUI text;
+
+        public void CollectFonts(ISet<TMP_FontAsset> fonts) => fonts.Add(text.font);
 
         public void Render(TooltipRequirement requirement)
         {

@@ -37,6 +37,7 @@ namespace EmpireAtWar.Battle.Combat
         public event Action<ShotEffect, int> EffectDestroyed;
 
         public int LeaseId => _leaseId;
+        public bool IsLeaseActive => _leaseActive;
         protected bool IsStrikecraftTarget { get; private set; }
         /// <summary>How long after its scheduled time this shot was fired; flying shots start that far ahead.</summary>
         protected float LateSeconds { get; private set; }
@@ -233,6 +234,17 @@ namespace EmpireAtWar.Battle.Combat
             ResetForPool();
             if (Application.isPlaying) Destroy(gameObject);
             else DestroyImmediate(gameObject);
+        }
+
+        /// <summary>Like <see cref="CancelAndDestroy"/> but keeps the object for an ability effect pool.</summary>
+        public void CancelForReuse()
+        {
+            _impactPending = false;
+            _impactTarget = null;
+            _leaseActive = false;
+            TargetPivot = null;
+            ReleaseMissile();
+            ResetForPool();
         }
 
         private void BeginLease(float duration)

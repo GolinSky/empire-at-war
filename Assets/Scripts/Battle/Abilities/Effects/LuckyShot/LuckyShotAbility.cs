@@ -16,6 +16,7 @@ namespace EmpireAtWar.Battle.Abilities
         private readonly ImpactEffects _impacts;
         private readonly IVisionService _vision;
         private readonly IMatchSession _session;
+        private readonly AbilityEffectPool _effects;
         private IAbilityCasterFacade _caster;
         private IEntity _target;
         private IHardPointTarget _leader;
@@ -42,9 +43,10 @@ namespace EmpireAtWar.Battle.Abilities
         }
 
         public LuckyShotAbility(LuckyShotSettings settings, IEntityLocator entities, ImpactEffects impacts,
-            IVisionService vision, IMatchSession session)
+            IVisionService vision, IMatchSession session, AbilityEffectPool effects)
         {
             _settings = settings;
+            _effects = effects;
             _entities = entities;
             _impacts = impacts;
             _vision = vision;
@@ -85,7 +87,7 @@ namespace EmpireAtWar.Battle.Abilities
             if (!_launched)
             {
                 Transform target = _target.GetFacade<IEntityTransformFacade>().Transform;
-                _shot = Object.Instantiate(_settings.Projectile.ShotPrefab);
+                _shot = _effects.Get(_settings.Projectile.ShotPrefab);
                 _shot.PrepareImpact(_impacts, _target.Health(), DamageType.PrecisionStrike,
                     _settings.Damage, _settings.Projectile.Size.x, true);
                 _remaining = _shot.Fire(_leader.Transform, target, target, Vector3.zero, _settings.Projectile);
@@ -105,8 +107,8 @@ namespace EmpireAtWar.Battle.Abilities
         {
             IsComplete = true;
             if (_shot == null) return;
-            if (_hit) _shot.RetireAfterCompletion();
-            else _shot.CancelAndDestroy();
+            if (_hit) _effects.ReturnOnCompletion(_shot);
+            else _effects.Cancel(_shot);
             _shot = null;
         }
     }

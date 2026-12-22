@@ -23,11 +23,13 @@ namespace EmpireAtWar.Tests.Editor
         public void SetUp()
         {
             // Turbolaser: 1x vs capital, 1x vs shields. Ion: 0.1x vs capital, 3x vs shields. Torpedo: 2x vs capital, pierces.
+            // Precision strike: pierces and ignores the structure scale, like the shipped row.
             _matrix = ScriptableObject.CreateInstance<DamageMatrixData>();
             JsonUtility.FromJsonOverwrite(@"{""damageTypes"":[
                 {""damageType"":2,""damage"":{""capital"":1.0},""accuracy"":{""capital"":1.0},""vsShield"":1.0,""shieldPiercing"":false},
                 {""damageType"":4,""damage"":{""capital"":0.1},""accuracy"":{""capital"":1.0},""vsShield"":3.0,""shieldPiercing"":false},
-                {""damageType"":6,""damage"":{""capital"":2.0},""accuracy"":{""capital"":1.0},""vsShield"":1.0,""shieldPiercing"":true}
+                {""damageType"":6,""damage"":{""capital"":2.0},""accuracy"":{""capital"":1.0},""vsShield"":1.0,""shieldPiercing"":true},
+                {""damageType"":16,""damage"":{""capital"":1.0},""accuracy"":{""capital"":1.0},""vsShield"":0.0,""shieldPiercing"":true,""ignoresStructureScale"":true}
             ]}", _matrix);
         }
 
@@ -791,7 +793,7 @@ namespace EmpireAtWar.Tests.Editor
                 health.ShipUnits = new List<HardPoint>();
                 health.Initialize();
                 Assert.That(model.Shields, Is.EqualTo(SHIELDS));
-                IonPulseAbility ability = new IonPulseAbility(new IonPulseSettings(), null, null, null);
+                IonPulseAbility ability = new IonPulseAbility(new IonPulseSettings(), null, null, null, new AbilityEffectPool());
 
                 typeof(IonPulseAbility).GetMethod("Disable", PRIVATE_INSTANCE)
                     .Invoke(ability, new object[] { modifiers });

@@ -53,6 +53,31 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(queue.Builds, Is.Empty);
         }
 
+        // A released wave over the spawn budget lands over the next ticks, in order, without waiting for a group again.
+        [Test]
+        public void Advance_ReleasedWaveOverSpawnBudget_LandsRestOnNextTicksInOrder()
+        {
+            var queue = new EnemyBuildQueue();
+            var data = new FactionData();
+            var first = new ShipUnitRequest(data, ShipType.Tector);
+            var second = new ShipUnitRequest(data, ShipType.Venator);
+            var third = new SquadronUnitRequest(data, SquadronType.V19Torrent);
+            var arrived = new List<UnitRequest>();
+            queue.Add(first, 1f);
+            queue.Add(second, 1f);
+            queue.Add(third, 1f);
+
+            queue.Advance(1f, arrived.Add, minimumReadyCombatUnits: 3, maxCombatSpawns: 2);
+            Assert.That(arrived, Is.EqualTo(new UnitRequest[] { first, second }));
+            Assert.That(queue.HasReleasedBuilds, Is.True);
+            Assert.That(queue.Builds.Count, Is.EqualTo(1));
+
+            queue.Advance(0.1f, arrived.Add, minimumReadyCombatUnits: 3, maxCombatSpawns: 2);
+            Assert.That(arrived, Is.EqualTo(new UnitRequest[] { first, second, third }));
+            Assert.That(queue.HasReleasedBuilds, Is.False);
+            Assert.That(queue.Builds, Is.Empty);
+        }
+
         [Test]
         public void Reserve_AtPopulationLimitCanReleaseLoneReadyShipBeforeSlowBatchFinishes()
         {
@@ -326,6 +351,57 @@ namespace EmpireAtWar.Tests.Editor
             finally
             {
                 UnityEngine.Object.DestroyImmediate(shipObject);
+                UnityEngine.Object.DestroyImmediate(data);
+            }
+        }
+
+        // A defense wave is judged once as a whole, but lands at most the spawn budget per tick.
+        [Test]
+        public void DefenseWave_OverSpawnBudget_LandsRestNextTickAtDefensePoints()
+        {
+            var data = ScriptableObject.CreateInstance<ReinforcementData>();
+            try
+            {
+                const int BUDGET = EnemyDeploymentRules.MAX_COMBAT_SPAWNS_PER_TICK;
+                ShipType[] types = { ShipType.Venator, ShipType.Recusant, ShipType.Tector };
+                Assert.That(types.Length, Is.GreaterThan(BUDGET).And.LessThanOrEqualTo(BUDGET * 2));
+                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 10);
+                var faction = new FactionData();
+                SetBackingField(faction, nameof(FactionData.MaxCount), 1);
+                SetBackingField(faction, nameof(FactionData.BuildTime), 1);
+                SetBackingField(faction, nameof(FactionData.UnitCapacity), 1);
+                Vector3 rally = new Vector3(40f, 0f, -900f);
+                var spawnPoints = new RallyShipSpawnPoints { IsAvailable = true };
+                var factory = new TrackingShipFactory();
+                var wallet = new TrackingWallet();
+                var controller = CreateProduction(aiState: new RallyAiState { Rally = rally },
+                    model: new EnemyFactionModel(null, null),
+                    shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null,
+                    research: null, economyProvider: new TrackingEconomyProvider(), wallet: wallet,
+                    shipSpawnPoints: spawnPoints, unitLimitModel: new EnemyUnitLimitModel(),
+                    reinforcementData: data, enemyStructurePlacementService: new UnavailableStructurePlacement(),
+                    productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
+                    squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
+                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
+                    secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
+                foreach (ShipType type in types)
+                {
+                    controller.Purchase(new ShipUnitRequest(faction, type));
+                }
+
+                controller.Advance(1f);
+                Assert.That(factory.Created, Has.Count.EqualTo(BUDGET));
+                Assert.That(controller.PendingBuilds, Has.Count.EqualTo(types.Length - BUDGET));
+
+                controller.Advance(0.1f);
+                Assert.That(factory.Created, Is.EquivalentTo(types));
+                Assert.That(factory.Positions, Is.All.EqualTo(rally + Vector3.right));
+                Assert.That(spawnPoints.Calls, Is.All.EqualTo("defense"));
+                Assert.That(controller.PendingBuilds, Is.Empty);
+                Assert.That(wallet.RefundCount, Is.Zero);
+            }
+            finally
+            {
                 UnityEngine.Object.DestroyImmediate(data);
             }
         }

@@ -30,7 +30,8 @@ namespace EmpireAtWar.Tests.Editor
                 AssetDatabase.LoadAssetAtPath<WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset"),
                 null, new VisionService(TestPlayers.CreateDuel(), false, () => 0f),
                 new OfflineSession(TestPlayers.Human), new BattleAreaService(TestPlayers.CreateDuel()),
-                new GravityWellEffects(TestPlayers.CreateDuel(), new OfflineSession(TestPlayers.Human), null), null);
+                new GravityWellEffects(TestPlayers.CreateDuel(), new OfflineSession(TestPlayers.Human), null), null,
+                new AbilityEffectPool());
             IShipAbilityFactory factory = new ShipAbilityFactory(dependencies);
 
             foreach (Type settingsType in TypeCache.GetTypesDerivedFrom<ShipAbilitySettings>())

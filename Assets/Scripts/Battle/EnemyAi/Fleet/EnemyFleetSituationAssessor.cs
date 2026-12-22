@@ -5,6 +5,7 @@ using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using System.Collections.Generic;
+using Unity.Profiling;
 using UnityEngine;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 
@@ -18,6 +19,14 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// </summary>
     internal sealed class EnemyFleetSituationAssessor
     {
+        private static readonly ProfilerMarker TEAM_PICTURE_MARKER = new ProfilerMarker("EnemyAI.Situation.TeamPicture");
+        private static readonly ProfilerMarker STATION_MARKER = new ProfilerMarker("EnemyAI.Situation.Station");
+        private static readonly ProfilerMarker HUMAN_ALLIES_MARKER = new ProfilerMarker("EnemyAI.Situation.HumanAllies");
+        private static readonly ProfilerMarker ARMADA_MARKER = new ProfilerMarker("EnemyAI.Situation.Armada");
+        private static readonly ProfilerMarker TEAM_FORCES_MARKER = new ProfilerMarker("EnemyAI.Situation.TeamForces");
+        private static readonly ProfilerMarker NEARBY_MARKER = new ProfilerMarker("EnemyAI.Situation.Nearby");
+        private static readonly ProfilerMarker RECOVERY_MARKER = new ProfilerMarker("EnemyAI.Situation.Recovery");
+
         private readonly PlayerSlot _owner;
         private readonly IPlayerRoster _playerRoster;
         private readonly IEntityLocator _entityLocator;
@@ -73,40 +82,62 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool AssessStation(IReadOnlyList<IShipEntity> ships)
         {
             float now = BattleClock.CurrentElapsed;
-            _teamPicture.EnsureRefreshed(now);
+            using (TEAM_PICTURE_MARKER.Auto())
+            {
+                _teamPicture.EnsureRefreshed(now);
+            }
             Vector3 origin = ToVector(EnemyStrategicContextBuilder.CalculateFleetCenter(ships));
-            IEntity ownBase = _homeFinder.FindOwnBase(origin);
-            _baseThreat.Build(ownBase);
-            // Allies are asked from the first station pressure on: stations fall too fast to wait until critical.
-            if (ownBase != null && _stationPressure.HasPressure)
+            IEntity ownBase;
+            using (STATION_MARKER.Auto())
             {
-                Vector3 station = ownBase.GetFacade<IEntityTransformFacade>().Transform.position;
-                _baseThreat.BuildThreatForce(now);
-                _nearby.BuildOwnNear(_stationDefenders, station, EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS);
-                _stationPressure.DefenseAdvantage = CombatMatchup.Advantage(_stationDefenders, _baseThreat.ThreatForce);
-                _teamPicture.Cooperation.RequestDefense(_owner.Id, station, now, _baseThreat.ThreatForce, _stationDefenders);
+                ownBase = _homeFinder.FindOwnBase(origin);
+                _baseThreat.Build(ownBase);
+                // Allies are asked from the first station pressure on: stations fall too fast to wait until critical.
+                if (ownBase != null && _stationPressure.HasPressure)
+                {
+                    Vector3 station = ownBase.GetFacade<IEntityTransformFacade>().Transform.position;
+                    _baseThreat.BuildThreatForce(now);
+                    _nearby.BuildOwnNear(_stationDefenders, station, EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS);
+                    _stationPressure.DefenseAdvantage = CombatMatchup.Advantage(_stationDefenders, _baseThreat.ThreatForce);
+                    _teamPicture.Cooperation.RequestDefense(_owner.Id, station, now, _baseThreat.ThreatForce, _stationDefenders);
+                }
+                else
+                {
+                    _stationPressure.DefenseAdvantage = float.PositiveInfinity;
+                    _teamPicture.Cooperation.ClearDefense(_owner.Id);
+                }
+                _stationPressure.NoteDefense(now);
+                if (_stationPressure.TryTakePressureRow(now))
+                {
+                    _recorder.StationPressure(_stationPressure, _baseThreat);
+                }
             }
-            else
+            using (HUMAN_ALLIES_MARKER.Auto())
             {
-                _stationPressure.DefenseAdvantage = float.PositiveInfinity;
-                _teamPicture.Cooperation.ClearDefense(_owner.Id);
+                _humanAllyWatch.AssessHumanAllyStations(now);
             }
-            _stationPressure.NoteDefense(now);
-            if (_stationPressure.TryTakePressureRow(now))
+            using (ARMADA_MARKER.Auto())
             {
-                _recorder.StationPressure(_stationPressure, _baseThreat);
+                UpdateArmadaSituation(ships, origin, now);
             }
-            _humanAllyWatch.AssessHumanAllyStations(now);
-            UpdateArmadaSituation(ships, origin, now);
             _group.GroupScoped = false;
             _group.OwnShips.Clear();
             _group.OwnShips.AddRange(ships);
-            _forceBuilder.Build(_group.OwnTeamForce, entity => _playerRoster.IsAllied(_owner.Id, entity.Owner));
-            _forceBuilder.BuildKnown(_group.FocusTeamForce, _intel, BattleClock.CurrentElapsed,
-                sighting => _playerRoster.IsHostile(_owner.Id, sighting.Owner));
-            _nearby.BuildOwnNear(_group.LocalOwnForce, origin, EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS);
-            _nearby.BuildHostilesNear(_group.LocalThreatForce, origin, EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS);
-            _recoveryAssessor.Update(origin, ownBase, now);
+            using (TEAM_FORCES_MARKER.Auto())
+            {
+                _forceBuilder.Build(_group.OwnTeamForce, entity => _playerRoster.IsAllied(_owner.Id, entity.Owner));
+                _forceBuilder.BuildKnown(_group.FocusTeamForce, _intel, BattleClock.CurrentElapsed,
+                    sighting => _playerRoster.IsHostile(_owner.Id, sighting.Owner));
+            }
+            using (NEARBY_MARKER.Auto())
+            {
+                _nearby.BuildOwnNear(_group.LocalOwnForce, origin, EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS);
+                _nearby.BuildHostilesNear(_group.LocalThreatForce, origin, EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS);
+            }
+            using (RECOVERY_MARKER.Auto())
+            {
+                _recoveryAssessor.Update(origin, ownBase, now);
+            }
             return _stationPressure.HasPressure;
         }
 

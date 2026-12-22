@@ -28,6 +28,6 @@ namespace EmpireAtWar.Battle.Abilities
             target.TryGetFacade(out ICombatModifiersFacade _);
 
         public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) =>
-            new TractorBeamAbility(this);
+            new TractorBeamAbility(this, dependencies.Effects);
     }
 }

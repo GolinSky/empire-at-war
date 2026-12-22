@@ -185,8 +185,8 @@ namespace EmpireAtWar.Tests.Editor
             var vision = new VisionService(TestPlayers.CreateDuel(), false, () => 0f);
             var session = new OfflineSession(TestPlayers.Human);
             SustainedBeamAbility beam = composite
-                ? new CompositeBeamAbility(new CompositeBeamSettings(), null, weapons, vision, session)
-                : new ProtonBeamAbility(new ProtonBeamSettings(), null, weapons, vision, session);
+                ? new CompositeBeamAbility(new CompositeBeamSettings(), null, weapons, vision, session, new AbilityEffectPool())
+                : new ProtonBeamAbility(new ProtonBeamSettings(), null, weapons, vision, session, new AbilityEffectPool());
             FakeCommand caster = CreateCaster();
             FakeCommand target = CreateCaster();
             caster.Modifiers.Add(new CombatStatModifier(2f, 1f, 1f, 1f, 1f));
@@ -221,8 +221,8 @@ namespace EmpireAtWar.Tests.Editor
             var vision = new VisionService(TestPlayers.CreateDuel(), true, () => now);
             var session = new OnlineSession(authority, TestPlayers.Human);
             SustainedBeamAbility beam = composite
-                ? new CompositeBeamAbility(new CompositeBeamSettings(), null, weapons, vision, session)
-                : new ProtonBeamAbility(new ProtonBeamSettings(), null, weapons, vision, session);
+                ? new CompositeBeamAbility(new CompositeBeamSettings(), null, weapons, vision, session, new AbilityEffectPool())
+                : new ProtonBeamAbility(new ProtonBeamSettings(), null, weapons, vision, session, new AbilityEffectPool());
             FakeCommand caster = CreateCaster();
             FakeCommand target = CreateCaster();
             var enemy = new FakeEntity(target, target.FakeHealth, TestPlayers.Enemy, 2);
@@ -255,7 +255,7 @@ namespace EmpireAtWar.Tests.Editor
             int revealCount = 0;
             vision.RevealChanged += (viewer, entity, active) => revealCount++;
             var ability = new IonShotAbility(new IonShotSettings(), vision,
-                new OfflineSession(TestPlayers.Human));
+                new OfflineSession(TestPlayers.Human), new AbilityEffectPool());
             FakeCommand caster = CreateCaster();
             FakeCommand target = CreateCaster();
             target.FakeHealth.Units = new IHardPointTarget[] { new IonCannonStub() };
@@ -337,7 +337,7 @@ namespace EmpireAtWar.Tests.Editor
                 "Assets/Settings/Data/Models/Weapon/DamageMatrixData.asset");
             var ability = new LuckyShotAbility(settings, entities,
                 new ImpactEffects(null, matrix, null), vision,
-                new OnlineSession(authority, TestPlayers.Human));
+                new OnlineSession(authority, TestPlayers.Human), new AbilityEffectPool());
             var service = new ShipAbilityService(new SingleAbilityFactory(ability), relations, vision);
             var muzzle = new GameObject("LukeMuzzle");
             _targetView = new GameObject("LuckyShotTarget");
@@ -399,7 +399,7 @@ namespace EmpireAtWar.Tests.Editor
             var entities = new EntityLocator();
             var ability = new LuckyShotAbility(new LuckyShotSettings(), entities, null,
                 new VisionService(TestPlayers.CreateDuel(), false, () => 0f),
-                new OfflineSession(TestPlayers.Human));
+                new OfflineSession(TestPlayers.Human), new AbilityEffectPool());
             FakeCommand caster = CreateCaster();
             caster.FakeHealth.Units = new IHardPointTarget[] { new IonCannonStub() };
             FakeCommand target = CreateCaster();
@@ -419,7 +419,7 @@ namespace EmpireAtWar.Tests.Editor
             var entities = new EntityLocator();
             var ability = new LuckyShotAbility(new LuckyShotSettings(), entities, null,
                 new VisionService(TestPlayers.CreateDuel(), false, () => 0f),
-                new OfflineSession(TestPlayers.Human));
+                new OfflineSession(TestPlayers.Human), new AbilityEffectPool());
             FakeCommand caster = CreateCaster();
             caster.FakeHealth.Units = new IHardPointTarget[] { new IonCannonStub() };
             FakeCommand target = CreateCaster();
@@ -438,7 +438,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var ability = new LuckyShotAbility(new LuckyShotSettings(), new EntityLocator(), null,
                 new VisionService(TestPlayers.CreateDuel(), false, () => 0f),
-                new OnlineSession(false, TestPlayers.Human));
+                new OnlineSession(false, TestPlayers.Human), new AbilityEffectPool());
             FakeCommand caster = CreateCaster();
             caster.FakeHealth.Units = new IHardPointTarget[] { new IonCannonStub { Id = 1 } };
             FakeCommand target = CreateCaster();
@@ -456,7 +456,7 @@ namespace EmpireAtWar.Tests.Editor
         [TearDown]
         public void TearDown()
         {
-            // A fired wave's view is a scene root; Release uses Destroy, which edit mode refuses.
+            // A fired wave's view is a scene root that the effect pool keeps.
             foreach (IonPulseVfx view in UnityEngine.Object.FindObjectsByType<IonPulseVfx>())
                 UnityEngine.Object.DestroyImmediate(view.gameObject);
             if (_targetView != null) UnityEngine.Object.DestroyImmediate(_targetView);
@@ -470,7 +470,8 @@ namespace EmpireAtWar.Tests.Editor
             // The service checks the slot's settings (required ion cannon) before it starts the ability.
             SetField(caster.Slots[0].Definition, "settings", settings);
             var relations = TestPlayers.CreateDuel();
-            var ability = new IonPulseAbility(settings, new EntityLocator(), relations, new OfflineSession(TestPlayers.Human));
+            var ability = new IonPulseAbility(settings, new EntityLocator(), relations, new OfflineSession(TestPlayers.Human),
+                new AbilityEffectPool());
             var service = new ShipAbilityService(new SingleAbilityFactory(ability), relations,
                 new VisionService(relations, false, () => 0f));
             var fires = new List<(IAbilityCasterFacade Caster, ShipAbilityId Id, ShipAbilityFire Fire)>();
@@ -499,7 +500,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             FakeCommand caster = CreateIonPulseCaster(out FakeCommand target);
             var ability = new IonPulseAbility(CreateIonPulseSettings(), new EntityLocator(), TestPlayers.CreateDuel(),
-                new OnlineSession(false, TestPlayers.Human));
+                new OnlineSession(false, TestPlayers.Human), new AbilityEffectPool());
             int fired = 0;
             ability.Fired += fire => fired++;
 
@@ -521,7 +522,7 @@ namespace EmpireAtWar.Tests.Editor
             IonPulseSettings settings = CreateIonPulseSettings();
             var relations = TestPlayers.CreateDuel();
             var ability = new IonPulseAbility(settings, new EntityLocator(), relations,
-                new OnlineSession(false, TestPlayers.Human));
+                new OnlineSession(false, TestPlayers.Human), new AbilityEffectPool());
             var service = new ShipAbilityService(new SingleAbilityFactory(ability), relations,
                 new VisionService(relations, false, () => 0f));
             int fired = 0;
@@ -670,7 +671,7 @@ namespace EmpireAtWar.Tests.Editor
             FakeCommand target = new FakeCommand(new ShipAbilityDefinition(), targetTransform);
             caster.FakeHealth.Units = new IHardPointTarget[] { new IonCannonStub() };
             IonPulseAbility ability = new IonPulseAbility(new IonPulseSettings(), new EntityLocator(), TestPlayers.CreateDuel(),
-                new OfflineSession(TestPlayers.Human));
+                new OfflineSession(TestPlayers.Human), new AbilityEffectPool());
             Assert.That(new IonPulseSettings().CanTarget(caster, target.Entity), Is.True);
             ability.Start(caster, caster.Slots[0].Definition, target.Entity);
             ability.Advance(0.1f);
@@ -823,7 +824,7 @@ namespace EmpireAtWar.Tests.Editor
             _targetView.transform.position = Vector3.right * distance;
             var targetHealth = new FakeHealth(_targetView.transform) { NavigationRadius = targetRadius };
             var target = new FakeEntity(command: null, owner: TestPlayers.Enemy, health: targetHealth);
-            var ability = new TractorBeamAbility(new TractorBeamSettings());
+            var ability = new TractorBeamAbility(new TractorBeamSettings(), new AbilityEffectPool());
             const BindingFlags FLAGS = BindingFlags.Instance | BindingFlags.NonPublic;
             typeof(TractorBeamAbility).GetField("_caster", FLAGS).SetValue(ability, caster);
             typeof(TractorBeamAbility).GetField("_target", FLAGS).SetValue(ability, target);

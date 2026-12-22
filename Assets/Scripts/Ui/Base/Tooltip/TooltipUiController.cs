@@ -22,6 +22,9 @@ namespace EmpireAtWar.Ui.Base.Tooltip
             _model.ContentChanged += Render;
             _model.AnchorChanged += Place;
             _model.Hidden += Hide;
+            // Built while the battle loads, not on the first hover: prefab load and font glyphs cost 50–270 ms.
+            CreateView();
+            _ui.Hide();
         }
 
         public void LateDispose()
@@ -35,14 +38,17 @@ namespace EmpireAtWar.Ui.Base.Tooltip
 
         private void Show()
         {
-            if (_ui == null)
-            {
-                _ui = CreateUi<TooltipUi>();
-                _ui.SetData(_icons, _settings);
-            }
+            if (_ui == null) CreateView();
             Render();
             Place();
             _ui.Show();
+        }
+
+        private void CreateView()
+        {
+            _ui = CreateUi<TooltipUi>();
+            _ui.SetData(_icons, _settings);
+            _ui.WarmGlyphs();
         }
 
         private void Render() => _ui.Render(_model.Content);

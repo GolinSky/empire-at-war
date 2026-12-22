@@ -25,6 +25,6 @@ namespace EmpireAtWar.Battle.Abilities
 
         public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) =>
             new CompositeBeamAbility(this, dependencies.ImpactPresenter, dependencies.WeaponsData,
-                dependencies.Vision, dependencies.Session);
+                dependencies.Vision, dependencies.Session, dependencies.Effects);
     }
 }

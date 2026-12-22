@@ -41,6 +41,6 @@ namespace EmpireAtWar.Battle.Abilities
 
         public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) =>
             new LuckyShotAbility(this, dependencies.Entities, dependencies.ImpactPresenter, dependencies.Vision,
-                dependencies.Session);
+                dependencies.Session, dependencies.Effects);
     }
 }

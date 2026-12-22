@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.Battle.Abilities
 {
-    public sealed class IonPulseVfx : MonoBehaviour, IIonPulseVfx
+    public sealed class IonPulseVfx : MonoBehaviour
     {
         private const int SEGMENTS = 64;
         [SerializeField] private LineRenderer wave;
@@ -28,10 +28,12 @@ namespace EmpireAtWar.Battle.Abilities
             ionStunField.SetActive(true);
         }
 
+        /// <summary>Hides the ring and arcs for the ability effect pool; the next <see cref="Show"/> draws both again.</summary>
         public void Release()
         {
-            // The scene may have removed this view before ability-service disposal.
-            if (this != null) Destroy(gameObject);
+            _radius = -1f;
+            wave.positionCount = 0;
+            ionStunField.Hide();
         }
     }
 }

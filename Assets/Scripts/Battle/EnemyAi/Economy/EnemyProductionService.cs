@@ -44,7 +44,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly Comparison<UnitRequest> _strongestShipFirst;
         // Cached: a method group passed every tick allocates a new delegate each time.
         private readonly Action<UnitRequest> _executeBuild;
-        private readonly Action<IReadOnlyList<UnitRequest>> _deployDefenseWave;
+        private readonly Action<IReadOnlyList<UnitRequest>, int> _deployDefenseWave;
         private readonly HashSet<string> _busyPipelines = new HashSet<string>();
         private readonly List<ShipUnitRequest> _refundOrder = new List<ShipUnitRequest>();
         private readonly List<ShipUnitRequest> _readyShips = new List<ShipUnitRequest>();
@@ -441,13 +441,18 @@ namespace EmpireAtWar.Battle.EnemyAi
             // first, so every ship that fits lands.
             bool strongestFirst = !landingOpeningFleet && !defendHome;
             _deployment.SetLandingOrder(strongestFirst);
-            _deployment.BeginDeploymentTick(CollectShipsReadyBy(deltaTime));
+            // A wave split over ticks by the spawn budget keeps one landing plan until its last ship lands.
+            if (!_builds.HasReleasedBuilds)
+            {
+                _deployment.BeginDeploymentTick(CollectShipsReadyBy(deltaTime));
+            }
             _builds.Advance(deltaTime, _executeBuild, minimumGroup,
                 EnemyDeploymentRules.GetGroupWaitSeconds(allowLoneUnit),
                 batchDeploymentRetries: defendHome,
                 deployWave: defendHome && holdReserve ? _deployDefenseWave : null,
                 maxBlockedHoldSeconds: EnemyDeploymentRules.MAX_DEPLOYMENT_HOLD_SECONDS,
-                shipDeployOrder: strongestFirst ? _strongestShipFirst : _smallestShipFirst);
+                shipDeployOrder: strongestFirst ? _strongestShipFirst : _smallestShipFirst,
+                maxCombatSpawns: EnemyDeploymentRules.MAX_COMBAT_SPAWNS_PER_TICK);
             Model.HeldShips = _builds.CountHeldShips();
             Model.HeldShipValue = _builds.SumHeldShipValue();
             Model.ReserveReadyCapacity = _builds.CountReadyCombatCapacity();

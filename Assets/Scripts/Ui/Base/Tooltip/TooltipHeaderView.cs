@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,6 +12,14 @@ namespace EmpireAtWar.Ui.Base.Tooltip
         [SerializeField] private TextMeshProUGUI subtitle;
         [SerializeField] private TextMeshProUGUI shortcut;
         [SerializeField] private TextMeshProUGUI population;
+
+        public void CollectFonts(ISet<TMP_FontAsset> fonts)
+        {
+            fonts.Add(title.font);
+            fonts.Add(subtitle.font);
+            fonts.Add(shortcut.font);
+            fonts.Add(population.font);
+        }
 
         public void Render(TooltipContent content, TooltipIconData icons)
         {

@@ -19,11 +19,15 @@ namespace EmpireAtWar.Battle.Abilities
         public GravityWellEffects GravityWells { get; }
         /// <summary>Relays, for auto-use rules that read who holds them (Interdict).</summary>
         public IReinforcementZoneSource Zones { get; }
+        /// <summary>Reused beam, shot and wave visuals.</summary>
+        public AbilityEffectPool Effects { get; }
 
         public ShipAbilityDependencies(IEntityLocator entities, IPlayerRelations relations,
             ImpactEffects impactPresenter, WeaponsData weaponsData, HarmonicBombService harmonicBombs, IVisionService vision, IMatchSession session,
-            IBattleAreaWriter battleAreas, GravityWellEffects gravityWells, IReinforcementZoneSource zones)
+            IBattleAreaWriter battleAreas, GravityWellEffects gravityWells, IReinforcementZoneSource zones,
+            AbilityEffectPool effects)
         {
+            Effects = effects;
             Entities = entities;
             Relations = relations;
             ImpactPresenter = impactPresenter;

@@ -10,6 +10,7 @@ namespace EmpireAtWar.Battle.Abilities
     {
         private readonly TractorBeamSettings _settings;
         private readonly CombatStatModifier _movementPenalty;
+        private readonly AbilityEffectPool _effects;
         private IAbilityCasterFacade _caster;
         private IEntity _target;
         public IEntity Target => _target;
@@ -24,9 +25,10 @@ namespace EmpireAtWar.Battle.Abilities
             _caster.Modifiers.AbilitiesSuppressed ||
             !ShipAbilityRange.IsInRange(_caster, _target, _range);
 
-        public TractorBeamAbility(TractorBeamSettings settings)
+        public TractorBeamAbility(TractorBeamSettings settings, AbilityEffectPool effects)
         {
             _settings = settings;
+            _effects = effects;
             _movementPenalty = new CombatStatModifier(1f, 1f, settings.SpeedMultiplier, 1f, 1f);
         }
 
@@ -40,7 +42,7 @@ namespace EmpireAtWar.Battle.Abilities
                 .First(point => point.HardPointType == subsystem && !point.IsDestroyed);
             _targetTransform = target.GetFacade<IEntityTransformFacade>().Transform;
             _targetModifiers = target.GetFacade<ICombatModifiersFacade>().Modifiers;
-            _view = Object.Instantiate(_settings.Beam.BeamPrefab);
+            _view = _effects.Get(_settings.Beam.BeamPrefab);
             _view.PlayBeam(_hardPoint.Transform, _targetTransform, definition.Duration, _settings.Beam);
             _applied = _targetModifiers.Add(_movementPenalty);
         }
@@ -51,7 +53,8 @@ namespace EmpireAtWar.Battle.Abilities
             if (_view != null)
             {
                 _view.StopBeam();
-                Object.Destroy(_view.gameObject, _view.FadeDuration);
+                _effects.Return(_view, _view.FadeDuration);
+                _view = null;
             }
         }
     }

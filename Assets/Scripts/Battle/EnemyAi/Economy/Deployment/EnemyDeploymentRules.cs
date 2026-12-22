@@ -35,6 +35,11 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         internal const float FLANK_HOLD_SECONDS = 20f;
         internal const float ASSAULT_WAVE_INTERVAL = 30f;
+        /// <summary>
+        /// Ships and squadrons spawned per production tick. A released wave over this lands over the next ticks under
+        /// the same landing plan: one ship spawn costs 10–20 ms, a whole wave in one frame 80–190 ms.
+        /// </summary>
+        internal const int MAX_COMBAT_SPAWNS_PER_TICK = 2;
         internal const float STATION_PLACEMENT_RETRY_SECONDS = 10f;
         internal const float STRUCTURE_PLACEMENT_RETRY_SECONDS = 5f;
         /// <summary>A refunded stationless capital is reported at most once per this many seconds (aggregated).</summary>

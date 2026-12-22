@@ -187,14 +187,19 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>This tick's landing order: strongest first after the opening, smallest first in the opening and a defense.</summary>
         internal void SetLandingOrder(bool strongestFirst) => _strongestFirst = strongestFirst;
 
-        internal void DeployDefenseWave(IReadOnlyList<UnitRequest> wave)
+        /// <summary>
+        /// Lands a defense wave as one decision; units over <paramref name="maxSpawns"/> land on the next ticks through
+        /// <see cref="Execute"/>, which searches the same defense landing points.
+        /// </summary>
+        internal void DeployDefenseWave(IReadOnlyList<UnitRequest> wave, int maxSpawns)
         {
+            int spawns = 0;
             if (!_productionAccess.CanProduce || !_aiState.TryGetReinforcementRally(out Vector3 rally, out bool defense) ||
                 !defense)
             {
                 foreach (UnitRequest request in wave)
                 {
-                    Execute(request);
+                    ExecuteWithinBudget(request, maxSpawns, ref spawns);
                 }
 
                 return;
@@ -267,7 +272,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     }
                     else
                     {
-                        Execute(request);
+                        ExecuteWithinBudget(request, maxSpawns, ref spawns);
                     }
                 }
             }
@@ -281,6 +286,19 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _defenseLandings.Clear();
                 _capacityHeld.Clear();
             }
+        }
+
+        private void ExecuteWithinBudget(UnitRequest request, int maxSpawns, ref int spawns)
+        {
+            if (spawns >= maxSpawns)
+            {
+                _builds.ReleaseNextTick(request);
+                return;
+            }
+            // As in EnemyBuildQueue.Advance: a unit that could not land is queued again and spawned nothing.
+            int queued = _builds.Count;
+            Execute(request);
+            if (_builds.Count <= queued) spawns++;
         }
 
         /// <summary>Counts a restored unit against the limits again and frees its slot when it is gone.</summary>
