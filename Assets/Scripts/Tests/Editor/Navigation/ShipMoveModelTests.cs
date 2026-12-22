@@ -162,28 +162,58 @@ namespace EmpireAtWar.Tests.Editor
 
         [TestCase(25f)]
         [TestCase(-25f)]
-        public void StepHeightOffset_MovesAtClimbRateAndStopsOnTarget(float target)
+        public void StepHeightOffset_AtFullSpeed_MovesAtDiveRateAndStopsOnTarget(float target)
         {
             ShipMoveModel model = new ShipMoveModel(new ShipMoveDataStub(), new CombatModifiers());
-            float step = model.ClimbRate * 0.5f;
+            float step = model.DiveRate * 0.5f;
             model.SetHeightOffsetTarget(target);
 
-            model.StepHeightOffset(0.5f);
+            model.StepHeightOffset(0.5f, model.Speed);
             Assert.That(model.HeightOffset, Is.EqualTo(Math.Sign(target) * step).Within(0.0001f));
             Assert.That(model.CurrentHeight, Is.EqualTo(model.Height + model.HeightOffset));
 
             // Far more time than the climb needs: the offset lands exactly on the target, never past it.
-            model.StepHeightOffset(Math.Abs(target) / model.ClimbRate * 10f);
+            model.StepHeightOffset(Math.Abs(target) / model.DiveRate * 10f, model.Speed);
             Assert.That(model.HeightOffset, Is.EqualTo(target));
             Assert.That(model.CurrentHeight, Is.EqualTo(model.Height + target));
 
             // Back to base height the same way.
             model.SetHeightOffsetTarget(0f);
-            model.StepHeightOffset(0.5f);
+            model.StepHeightOffset(0.5f, model.Speed);
             Assert.That(model.HeightOffset, Is.EqualTo(target - Math.Sign(target) * step).Within(0.0001f));
-            model.StepHeightOffset(Math.Abs(target) / model.ClimbRate * 10f);
+            model.StepHeightOffset(Math.Abs(target) / model.DiveRate * 10f, model.Speed);
             Assert.That(model.HeightOffset, Is.EqualTo(0f));
             Assert.That(model.CurrentHeight, Is.EqualTo(model.Height));
+        }
+
+        [Test]
+        public void StepHeightOffset_StandingShip_KeepsItsHeight()
+        {
+            ShipMoveModel model = new ShipMoveModel(new ShipMoveDataStub(), new CombatModifiers());
+            model.SetHeightOffsetTarget(25f);
+
+            model.StepHeightOffset(10f, 0f);
+
+            Assert.That(model.HeightOffset, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void StepHeightOffset_SlowerShip_ChangesHeightInProportion()
+        {
+            ShipMoveModel model = new ShipMoveModel(new ShipMoveDataStub(), new CombatModifiers());
+            model.SetHeightOffsetTarget(25f);
+
+            model.StepHeightOffset(0.5f, 0.5f * model.Speed);
+
+            Assert.That(model.HeightOffset, Is.EqualTo(0.5f * model.DiveRate * 0.5f).Within(0.0001f));
+        }
+
+        [Test]
+        public void DiveRate_IsNeverAboveClimbRate()
+        {
+            ShipMoveModel model = new ShipMoveModel(new ShipMoveDataStub(), new CombatModifiers());
+
+            Assert.That(model.DiveRate, Is.GreaterThan(0f).And.LessThanOrEqualTo(model.ClimbRate));
         }
 
         private sealed class ShipMoveDataStub : IShipMoveData

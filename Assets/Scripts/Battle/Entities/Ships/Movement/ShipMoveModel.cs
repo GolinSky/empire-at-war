@@ -11,6 +11,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
     {
         private const float OFFSET_HYPERSPACE_JUMP = 1000f;
         private const float POSITION_TOLERANCE = 0.05f;
+        // Height per unit flown while a ship dives or climbs clear of another hull (~14°).
+        private const float DIVE_SLOPE = 0.25f;
+        private const float MIN_DIVE_RATE_SHARE = 0.25f;
 
         private readonly IShipMoveData _shipMoveData;
 
@@ -36,6 +39,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
         /// <summary>Visible height: <see cref="Height"/> + <see cref="HeightOffset"/>.</summary>
         public float CurrentHeight => Height + HeightOffset;
         public float ClimbRate => _shipMoveData.ClimbRate;
+        /// <summary>Units per second the height changes at full speed: the dive slope times the ship's speed, so a
+        /// height change is a shallow dive along the flight path; never above <see cref="ClimbRate"/>, and slow hulls
+        /// keep a share of it so they still clear in time.</summary>
+        public float DiveRate => Math.Clamp(DIVE_SLOPE * Speed, MIN_DIVE_RATE_SHARE * ClimbRate, ClimbRate);
         public float HullBottom => _shipMoveData.HullBottom;
         public float HullTop => _shipMoveData.HullTop;
         public float RotationSpeed => _shipMoveData.RotationSpeed;
@@ -87,10 +94,14 @@ namespace EmpireAtWar.Battle.Entities.Ships
         }
 
         /// <summary>Moves the offset toward its target by at most <see cref="ClimbRate"/> × <paramref name="deltaTime"/>.</summary>
-        public void StepHeightOffset(float deltaTime)
+        /// <summary>Moves the offset toward its target along the dive path: <see cref="DiveRate"/> at full speed, less in
+        /// proportion while slower, nothing while the ship stands.</summary>
+        public void StepHeightOffset(float deltaTime, float currentSpeed)
         {
+            float speed = Speed;
+            if (speed <= 0f || currentSpeed <= 0f) return;
             float gap = HeightOffsetTarget - HeightOffset;
-            float step = ClimbRate * deltaTime;
+            float step = DiveRate * Math.Min(1f, currentSpeed / speed) * deltaTime;
             HeightOffset = Math.Abs(gap) <= step ? HeightOffsetTarget : HeightOffset + Math.Sign(gap) * step;
         }
 

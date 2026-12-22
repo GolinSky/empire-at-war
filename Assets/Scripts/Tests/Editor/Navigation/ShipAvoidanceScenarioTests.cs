@@ -166,17 +166,18 @@ namespace EmpireAtWar.Tests.Movement
 
         // Plan Ship_Height_Separation HS4: a save can hold two hulls inside each other; loaded ships skip landing clearance.
         [Test]
-        public void LoadedInsideEachOther_OneShiftsClearOfTheOther()
+        // Standing ships never change height: only a flying ship dives clear.
+        public void LoadedInsideEachOther_StandingShipsKeepTheirHeight()
         {
             ShipData isd = Load(EMPIRE + "ISDIIShipData.asset");
-            Stand("Yields", isd, Vector2.zero);
-            Stand("Stays", isd, new Vector2(0f, 0.5f * isd.HullHalfLength));
+            Stand("First", isd, Vector2.zero);
+            Stand("Second", isd, new Vector2(0f, 0.5f * isd.HullHalfLength));
 
             RunStanding(true, 20f);
 
-            Assert.That(_ships[0].HeightOffset, Is.Not.EqualTo(0f));
-            Assert.That(_ships[1].HeightOffset, Is.EqualTo(0f), "Only one of the two shifts.");
-            Assert.That(_ships[0].NavigationHullSpan.Overlaps(_ships[1].NavigationHullSpan), Is.False);
+            Assert.That(_ships[0].HeightOffsetTarget, Is.EqualTo(0f));
+            Assert.That(_ships[0].HeightOffset, Is.EqualTo(0f));
+            Assert.That(_ships[1].HeightOffset, Is.EqualTo(0f));
         }
 
         [Test]
@@ -193,35 +194,34 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(_ships[1].HeightOffset, Is.EqualTo(0f));
         }
 
-        // The base place is free, or height separation is off (it then releases every shifted ship once).
+        // A standing ship keeps the height it has, free base place or not, toggle on or off: it returns once it flies.
         [TestCase(true)]
         [TestCase(false)]
-        public void LoadedWhileShifted_Alone_ReturnsToBaseHeight(bool heightSeparation)
+        public void LoadedWhileShifted_Alone_StandingShipKeepsItsHeight(bool heightSeparation)
         {
             ShipData isd = Load(EMPIRE + "ISDIIShipData.asset");
-            Stand("Shifted", isd, Vector2.zero, isd.HullTop - isd.HullBottom);
+            float offset = isd.HullTop - isd.HullBottom;
+            Stand("Shifted", isd, Vector2.zero, offset);
 
             RunStanding(heightSeparation, 20f);
 
-            Assert.That(_ships[0].HeightOffset, Is.EqualTo(0f));
+            Assert.That(_ships[0].HeightOffset, Is.EqualTo(offset).Within(0.01f));
         }
 
         [Test]
-        public void StandingShipTurnsIntoItsNeighbour_TheNeighbourLeavesTheHeightBeforeTheHullsTouch()
+        public void StandingShipTurnsIntoItsNeighbour_NeitherChangesHeight()
         {
             ShipData isd = Load(EMPIRE + "ISDIIShipData.asset");
             Stand("Neighbour", isd, Vector2.zero);
             Stand("Turning", isd, new Vector2(2f * isd.HullHalfWidth + 10f, 0f));
             _ships[1].TurnToward(Vector3.right);
 
-            bool touchedUnshifted = false;
-            RunStanding(true, 60f, () => touchedUnshifted |= _ships[0].HeightOffsetTarget == 0f &&
-                ShipHullBox.Overlaps(_ships[0].Hull(1f), _ships[1].Hull(1f)));
+            bool isTargetSet = false;
+            RunStanding(true, 60f, () => isTargetSet |= _ships[0].HeightOffsetTarget != 0f ||
+                _ships[1].HeightOffsetTarget != 0f);
 
-            Assert.That(touchedUnshifted, Is.False);
-            Assert.That(ShipHullBox.Overlaps(_ships[0].Hull(1f), _ships[1].Hull(1f)), Is.True,
-                "The turn must end over the neighbour, or the test proves nothing.");
-            Assert.That(_ships[0].NavigationHullSpan.Overlaps(_ships[1].NavigationHullSpan), Is.False);
+            Assert.That(isTargetSet, Is.False);
+            Assert.That(_ships[0].HeightOffset, Is.EqualTo(0f));
             Assert.That(_ships[1].HeightOffset, Is.EqualTo(0f));
         }
 
@@ -551,7 +551,7 @@ namespace EmpireAtWar.Tests.Movement
             public int OrderGroup => 0;
             public long EntityId => 0L;
             public ShipGroupFormation OrderFormation => default;
-            public float ClimbRate => Data.ClimbRate;
+            public float ClimbRate => _model.DiveRate;
             public float HullHalfLength => Data.HullHalfLength;
             public float HullHalfWidth => Data.HullHalfWidth;
 
@@ -607,7 +607,7 @@ namespace EmpireAtWar.Tests.Movement
                 float yawBefore = _root.transform.eulerAngles.y;
                 bool wasMoving = _motion.HasRoute;
                 _motion.Tick(deltaTime);
-                _model.StepHeightOffset(deltaTime);
+                _model.StepHeightOffset(deltaTime, _motion.CurrentSpeed);
                 // Yaw only (the root never pitches or rolls). Quaternion.Angle reads a turn under ~0.08° per frame as 0:
                 // slow turns, slow spins too, went uncounted.
                 float signedTurn = Mathf.DeltaAngle(yawBefore, _root.transform.eulerAngles.y);

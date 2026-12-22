@@ -279,8 +279,8 @@ namespace EmpireAtWar.Battle.Navigation
                 HalfWidth = entry.HalfWidth,
                 BaseSpan = agent.NavigationBaseHullSpan,
                 LiveSpan = entry.LiveSpan,
-                // Standing ships yield too: a height slide is no move in the plane.
-                CanYield = climbRate > 0f,
+                // Only a flying ship yields: it dives along its path. A standing ship keeps the height it has.
+                CanYield = climbRate > 0f && entry.State.IsFlying,
                 IsTurning = isAvoidanceAgent && entry.State.IsTurningInPlace,
                 Profile = entry.Profile,
                 Age = _planTime - entry.PlannedAt,

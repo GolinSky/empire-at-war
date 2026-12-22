@@ -138,7 +138,7 @@ namespace EmpireAtWar.Tests.Editor
                 ShipMoveModel move = new ShipMoveModel(new MoveDataStub(), new CombatModifiers());
                 move.FinishArrival();
                 move.SetHeightOffsetTarget(offset);
-                move.StepHeightOffset(Mathf.Abs(offset) / move.ClimbRate + 1f);
+                move.StepHeightOffset(Mathf.Abs(offset) / move.DiveRate + 1f, move.Speed);
                 view.transform.position = new Vector3(150f, move.CurrentHeight, 300f);
                 HealthModel health = new HealthModel(new HealthDataStub(), null, new CombatModifiers(), new HardPointHealthBudget());
                 ShipSaveFacade facade = new ShipSaveFacade(42L, new PlayerId(0), ShipType.Venator,

@@ -191,7 +191,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public float HullHalfLength => Model.HullHalfLength;
         public float HullHalfWidth => Model.HullHalfWidth;
         public long EntityId => _entityId;
-        public float ClimbRate => CanClimb ? Model.ClimbRate : 0f;
+        public float ClimbRate => CanClimb ? Model.DiveRate : 0f;
         public float HeightOffsetTarget => Model.HeightOffsetTarget;
         // A stunned or anchored ship keeps its height.
         private bool CanClimb => !_modifiers.IsIonDisabled && !_modifiers.IsAnchored;
@@ -381,11 +381,12 @@ namespace EmpireAtWar.Battle.Entities.Ships
         }
 
         // Height = base + offset while the ship is shifted (only the host's coordinator sets a target), with or without a
-        // route; it also writes the last step back onto base height. A stunned or anchored ship keeps its offset.
+        // route; it also writes the last step back onto base height. A stunned or anchored ship keeps its offset, and so
+        // does a standing one: the height changes only with forward speed (a dive, never a lift on the spot).
         private void ApplyHeight(float deltaTime, bool isOnRoute)
         {
             float before = Model.HeightOffset;
-            if (CanClimb) Model.StepHeightOffset(deltaTime);
+            if (CanClimb) Model.StepHeightOffset(deltaTime, _motion.CurrentSpeed);
             // Not shifted: the route follower (host) or the keyframes (online client) own the height. A held offset is
             // written again only over a route step: an online client flies no routes, and a ship that joined shifted
             // must not hold the keyframes at the height it joined at.

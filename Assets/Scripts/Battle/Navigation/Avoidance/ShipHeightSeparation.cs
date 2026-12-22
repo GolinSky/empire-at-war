@@ -6,7 +6,7 @@ namespace EmpireAtWar.Battle.Navigation
 {
     /// <summary>
     /// Plan Ship_Height_Separation (HS3): which ship changes height when two hulls meet, to which side, and when it
-    /// returns. Ships that cannot yield keep their height; the others, flying or standing, decide from the largest hull to
+    /// returns. Ships that cannot yield (standing ones too) keep their height; the flying ones decide from the largest hull to
     /// the smallest, each against every ship decided before it, so a larger ship never yields to a smaller one that can.
     /// The order never depends on who flies: a ship that stops mid-pass keeps its rank, so its partner does not shift
     /// too. Host only, one call per planning tick; no allocations after warm-up.
