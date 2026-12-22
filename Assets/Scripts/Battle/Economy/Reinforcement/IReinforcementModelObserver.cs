@@ -9,6 +9,9 @@ namespace EmpireAtWar.Battle.Economy
     {
         event Action<int> OnCapacityChanged;
 
+        /// <summary>A drag placement began; the value tells whether the player may turn the unit.</summary>
+        event Action<bool> OnPlacementStarted;
+
         event Action OnPlacementEnded;
 
         event Action<UnitRequest, int> OnReserveCountChanged;

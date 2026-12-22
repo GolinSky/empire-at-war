@@ -540,6 +540,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [MiniMapUnitMarkerVisibilityTests.cs](../../Assets/Scripts/Tests/Editor/Ui/MiniMapUnitMarkerVisibilityTests.cs)
 - [OnlineRecoveryUiTests.cs](../../Assets/Scripts/Tests/Editor/Ui/OnlineRecoveryUiTests.cs)
 - [PlanetSelectionTests.cs](../../Assets/Scripts/Tests/Editor/Ui/PlanetSelectionTests.cs)
+- [PlacementControlsUiTests.cs](../../Assets/Scripts/Tests/Editor/Ui/PlacementControlsUiTests.cs)
 - [PopupServiceTests.cs](../../Assets/Scripts/Tests/Editor/Ui/PopupServiceTests.cs)
 - [ServerBrowserRecoveryTests.cs](../../Assets/Scripts/Tests/Editor/Ui/ServerBrowserRecoveryTests.cs)
 - [SettingsDataTests.cs](../../Assets/Scripts/Tests/Editor/Ui/SettingsDataTests.cs)

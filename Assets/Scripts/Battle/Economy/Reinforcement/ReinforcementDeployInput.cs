@@ -2,6 +2,7 @@ using UnityEngine.InputSystem;
 
 namespace EmpireAtWar.Battle.Economy
 {
+    // The PlacementControlsUi prefab names these keys; change them together.
     public sealed class ReinforcementDeployInput : IReinforcementDeployInput
     {
         // Gamepad-only players have no keyboard and simply never batch-deploy or turn the preview.

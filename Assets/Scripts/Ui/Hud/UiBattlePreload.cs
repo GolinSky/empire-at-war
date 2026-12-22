@@ -43,6 +43,7 @@ namespace EmpireAtWar.Ui.Hud
             assets.BeginPreloadComponent<EconomyUi>(nameof(EconomyUi));
             assets.BeginPreloadComponent<MiniMapUi>(nameof(MiniMapUi));
             assets.BeginPreloadComponent<ReinforcementUi>(nameof(ReinforcementUi));
+            assets.BeginPreloadComponent<PlacementControlsUi>(nameof(PlacementControlsUi));
             assets.BeginPreloadComponent<UnitOrderFeedbackUi>(nameof(UnitOrderFeedbackUi));
             assets.BeginPreloadComponent<FocusFireCounterUi>(nameof(FocusFireCounterUi));
             assets.BeginPreloadComponent<TooltipUi>(nameof(TooltipUi));

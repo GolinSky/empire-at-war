@@ -19,6 +19,8 @@ namespace EmpireAtWar.Battle.Economy
 
         public event Action<int> OnCapacityChanged;
 
+        public event Action<bool> OnPlacementStarted;
+
         public event Action OnPlacementEnded;
 
         public event Action<UnitRequest, int> OnReserveCountChanged;
@@ -57,6 +59,11 @@ namespace EmpireAtWar.Battle.Economy
         public ReinforcementModel(ReinforcementData data)
         {
             _data = data;
+        }
+
+        public void InvokePlacementStarted(bool isRotatable)
+        {
+            OnPlacementStarted?.Invoke(isRotatable);
         }
 
         public void InvokePlacementEnded()

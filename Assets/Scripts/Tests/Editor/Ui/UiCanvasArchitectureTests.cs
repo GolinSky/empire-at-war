@@ -190,6 +190,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase("ControlGroupUi", "dynamicCanvas")]
         [TestCase("UnitOrderFeedbackUi", "feedbackCanvas")]
         [TestCase("FocusFireCounterUi", "feedbackCanvas")]
+        [TestCase("PlacementControlsUi", "feedbackCanvas")]
         [TestCase("CaptureSiteBuildUi", "contextualSlot")]
         [TestCase("EndGameUi", "endGameSlot")]
         [TestCase("PauseMenuUi", "modalSlot")]

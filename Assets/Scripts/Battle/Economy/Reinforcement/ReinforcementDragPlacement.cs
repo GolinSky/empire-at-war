@@ -182,6 +182,7 @@ namespace EmpireAtWar.Battle.Economy
                     position => placement.IsPositionValid(position, _previewRotation), () => _previewRotation);
                 _slotSpacing = _spawnAreaOverlay.GetPlacementSpacing(_slotSpacing);
                 _cancelRouter.Focus(this);
+                _model.InvokePlacementStarted(placement.IsRotatable);
             }
             catch
             {

@@ -84,6 +84,7 @@ namespace EmpireAtWar.Composition
         private static void RegisterLocalPlayerServices(IContainerBuilder builder, BattleFeatures features)
         {
             builder.Register<ReinforcementUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<PlacementControlsUiController>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<HeroUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<OrbitalConstructionCancellation>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             if ((features & BattleFeatures.Economy) != 0)
