@@ -38,7 +38,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly SpaceStationFactory _stationFactory;
         private readonly FactionResearchModel _research;
         private readonly EnemyUnitLimitModel _unitLimitModel;
-        private readonly ReinforcementData _reinforcementData;
+        private readonly BattleRules _battleRules;
         private readonly PlayerSlot _owner;
         private readonly IEnemyAiStateProvider _aiState;
         private readonly UnitCombatProfileCatalog _profiles;
@@ -80,7 +80,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             SpaceStationFactory stationFactory,
             FactionResearchModel research,
             EnemyUnitLimitModel unitLimitModel,
-            ReinforcementData reinforcementData,
+            BattleRules battleRules,
             PlayerSlot owner,
             IEnemyAiStateProvider aiState,
             UnitCombatProfileCatalog profiles,
@@ -101,7 +101,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _stationFactory = stationFactory;
             _research = research;
             _unitLimitModel = unitLimitModel;
-            _reinforcementData = reinforcementData;
+            _battleRules = battleRules;
             _owner = owner;
             _aiState = aiState;
             _profiles = profiles;
@@ -628,7 +628,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         private bool CanDeployByCapacity(UnitRequest request, bool defendHome)
         {
-            int max = EnemyFieldCapacityRule.GetFieldCapacity(_reinforcementData.MaxUnitCapacity,
+            int max = EnemyFieldCapacityRule.GetFieldCapacity(_battleRules.MaxUnitCapacity,
                 request.FactionData.UnitCapacity, defendHome || _aiState.IsFightingUnequal);
             int live = _unitLimitModel.DeployedUnitCapacity;
             int capacity = request.FactionData.UnitCapacity;
@@ -663,7 +663,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // Run G: a flagship's hold is neither skipped by a fleet emergency nor expires; only defending the home
             // station (above; a critical station is always defended) lands past it.
             int waiterCapacity = _capacityWaiter.FactionData.UnitCapacity;
-            bool flagshipHold = EnemyDeploymentRules.IsFlagshipHold(waiterCapacity, _reinforcementData.MaxUnitCapacity);
+            bool flagshipHold = EnemyDeploymentRules.IsFlagshipHold(waiterCapacity, _battleRules.MaxUnitCapacity);
             if (!flagshipHold && _aiState.TryGetFleetEmergency(out _, out _))
             {
                 return true;
@@ -677,7 +677,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             if (!_holdReported)
             {
-                int waiterMax = EnemyFieldCapacityRule.GetFieldCapacity(_reinforcementData.MaxUnitCapacity,
+                int waiterMax = EnemyFieldCapacityRule.GetFieldCapacity(_battleRules.MaxUnitCapacity,
                     waiterCapacity, _aiState.IsFightingUnequal);
                 _recorder.LandingHeldForStronger(request, _capacityWaiter, max - live, now - _capacityWaiterSince,
                     flagshipHold, Math.Max(0, live + waiterCapacity - waiterMax));

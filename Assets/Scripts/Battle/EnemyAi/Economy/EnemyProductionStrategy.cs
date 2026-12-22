@@ -44,7 +44,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly PlayerSlot _owner;
         private readonly EnemyProductionDecisionModel _decisionModel;
         private readonly EnemyUnitLimitModel _unitLimitModel;
-        private readonly ReinforcementData _reinforcementData;
+        private readonly BattleRules _battleRules;
         private readonly UnitCombatProfileCatalog _profileCatalog;
         private readonly EnemyStationPressureTracker _stationPressure;
         private readonly EnemyAiScheduler _scheduler;
@@ -103,7 +103,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             IFactionResearchModelObserver research,
             EnemyProductionDecisionModel decisionModel,
             EnemyUnitLimitModel unitLimitModel,
-            ReinforcementData reinforcementData,
+            BattleRules battleRules,
             ForceCompositionBuilder forceBuilder,
             UnitCombatProfileCatalog profileCatalog,
             EnemyCounterProductionModel counterModel,
@@ -129,15 +129,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             _stateProvider = stateProvider;
             _decisionModel = decisionModel;
             _unitLimitModel = unitLimitModel;
-            _reinforcementData = reinforcementData;
+            _battleRules = battleRules;
             _enemyStructurePlacementService = enemyStructurePlacementService;
             _productionAccess = productionAccess;
             _rules = new EnemyPurchaseRules(purchaseProcessor, economyModel, productionAccess, factionModel, owner,
-                unitLimitModel, reinforcementData, profileCatalog);
+                unitLimitModel, battleRules, profileCatalog);
             _recorder = new EnemyPurchaseRecorder(purchaseProcessor, economyModel, stateProvider, stationPressure, owner);
             _ships = new EnemyShipPicker(_rules, purchaseProcessor, economyModel, stateProvider,
                 enemyStructurePlacementService, productionAccess, factionModel, owner, decisionModel, unitLimitModel,
-                reinforcementData, forceBuilder, profileCatalog, counterModel, intel, stationPressure, fleetPlan,
+                battleRules, forceBuilder, profileCatalog, counterModel, intel, stationPressure, fleetPlan,
                 incomeRate, _recorder);
             _wings = new EnemyWingPicker(_rules, stateProvider, factionModel, owner, unitLimitModel, forceBuilder,
                 profileCatalog, stationPressure, fleetPlan, _ships.LiveUnitCounts);
@@ -145,7 +145,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 enemyStructurePlacementService, productionAccess, factionModel, owner, unitLimitModel, secondStation);
             _researchPicker = new EnemyResearchPicker(_rules, purchaseProcessor, requestFactory, research);
             _plan = new EnemyFleetPlanPicker(_rules, _ships, economyModel, stateProvider, factionModel, owner,
-                decisionModel, unitLimitModel, reinforcementData, forceBuilder, profileCatalog, counterModel, intel,
+                decisionModel, unitLimitModel, battleRules, forceBuilder, profileCatalog, counterModel, intel,
                 stationPressure, fleetPlan, incomeRate, _recorder);
             _earlyPurchases = new IEnemyPurchaseStep[]
             {
@@ -410,7 +410,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                         requireAffordable: true)
                     ? bestFitShip.Key.ToString() : "none";
                 _recorder.RecordShipWait(combatChoice, _unitLimitModel.CurrentUnitCapacity, _rules.PurchaseCapacityLimit,
-                    _unitLimitModel.DeployedUnitCapacity, _reinforcementData.MaxUnitCapacity, shipChoice,
+                    _unitLimitModel.DeployedUnitCapacity, _battleRules.MaxUnitCapacity, shipChoice,
                     _ships.GetArrivalSeconds(combatChoice, shipChoice), savingForSeconds, choiceFits, bestFit, waitReason);
             }
             FactionData levelData = SelectLevelUpgrade();

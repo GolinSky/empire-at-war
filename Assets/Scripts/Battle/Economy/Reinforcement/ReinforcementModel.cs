@@ -2,13 +2,14 @@ using EmpireAtWar.Battle.Map;
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Core;
 
 namespace EmpireAtWar.Battle.Economy
 {
     public class ReinforcementModel : Model, IReinforcementModelObserver
     {
-        private readonly ReinforcementData _data;
+        private readonly BattleRules _rules;
         private readonly Dictionary<ShipType, FactionData> _shipFactionData = new();
         private readonly Dictionary<SquadronType, FactionData> _squadronFactionData = new();
         private readonly Dictionary<UnitLimitKey, int> _reserveCounts = new();
@@ -37,7 +38,7 @@ namespace EmpireAtWar.Battle.Economy
             }
         }
 
-        public int MaxUnitCapacity => _data.MaxUnitCapacity;
+        public int MaxUnitCapacity => _rules.MaxUnitCapacity;
         public int CapacityLeft => MaxUnitCapacity - CurrentUnitCapacity;
         public bool IsTrySpawning { get; set; }
         public bool CanDeployPreview { get; set; }
@@ -56,9 +57,9 @@ namespace EmpireAtWar.Battle.Economy
             }
         }
 
-        public ReinforcementModel(ReinforcementData data)
+        public ReinforcementModel(BattleRules rules)
         {
-            _data = data;
+            _rules = rules;
         }
 
         public void InvokePlacementStarted(bool isRotatable)

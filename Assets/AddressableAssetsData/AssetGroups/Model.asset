@@ -120,6 +120,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 79ca715b4832423418c7acf09fba919a
+    m_Address: BattleRulesCatalog
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7b05636c79a41334e9f7b5924ac9cb5d
     m_Address: AsajjVentressGinivexSquadronData
     m_ReadOnly: 0

@@ -38,7 +38,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly PlayerSlot _owner;
         private readonly EnemyProductionDecisionModel _decisionModel;
         private readonly EnemyUnitLimitModel _unitLimitModel;
-        private readonly ReinforcementData _reinforcementData;
+        private readonly BattleRules _battleRules;
         private readonly ForceCompositionBuilder _forceBuilder;
         private readonly UnitCombatProfileCatalog _profileCatalog;
         private readonly EnemyCounterProductionModel _counterModel;
@@ -62,7 +62,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             PlayerSlot owner,
             EnemyProductionDecisionModel decisionModel,
             EnemyUnitLimitModel unitLimitModel,
-            ReinforcementData reinforcementData,
+            BattleRules battleRules,
             ForceCompositionBuilder forceBuilder,
             UnitCombatProfileCatalog profileCatalog,
             EnemyCounterProductionModel counterModel,
@@ -80,7 +80,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _owner = owner;
             _decisionModel = decisionModel;
             _unitLimitModel = unitLimitModel;
-            _reinforcementData = reinforcementData;
+            _battleRules = battleRules;
             _forceBuilder = forceBuilder;
             _profileCatalog = profileCatalog;
             _counterModel = counterModel;
@@ -331,7 +331,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             _counterModel.ScoreAll(ownForce, hostileForce, candidates, _candidateScores, _economyModel.Money,
-                _reinforcementData.MaxUnitCapacity);
+                _battleRules.MaxUnitCapacity);
             double best = 0.0;
             foreach (double score in _candidateScores)
             {

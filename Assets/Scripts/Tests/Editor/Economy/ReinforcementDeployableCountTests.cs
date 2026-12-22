@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.Flow;
 using NUnit.Framework;
-using UnityEngine;
 
 namespace EmpireAtWar.Tests.Editor
 {
@@ -11,19 +11,10 @@ namespace EmpireAtWar.Tests.Editor
     {
         private const int MAX_CAPACITY = 20;
 
-        private ReinforcementData _data;
         private ReinforcementModel _model;
 
         [SetUp]
-        public void SetUp()
-        {
-            _data = ScriptableObject.CreateInstance<ReinforcementData>();
-            SetField(_data, "<MaxUnitCapacity>k__BackingField", MAX_CAPACITY);
-            _model = new ReinforcementModel(_data);
-        }
-
-        [TearDown]
-        public void TearDown() => Object.DestroyImmediate(_data);
+        public void SetUp() => _model = new ReinforcementModel(new BattleRules(MAX_CAPACITY));
 
         [TestCase(false, 4, 0, 4, 4)]
         [TestCase(false, 4, 11, 4, 2)]

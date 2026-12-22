@@ -275,7 +275,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(EnemyAiDifficulty.UltraHard)]
         public void Opening_BuysMinersAndEarlyResearchThenContinuesProductionDuringUpgrade(EnemyAiDifficulty difficulty)
         {
-            var reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            var battleRules = new BattleRules(MAX_UNIT_CAPACITY);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.PatrolFrigate, ShipType.C9979);
             var clock = new BattleClock(null);
             try
@@ -286,7 +286,6 @@ namespace EmpireAtWar.Tests.Editor
                 var entities = new EntityLocator();
                 var catalog = UniformValueCatalog(definition, ShipClass.Corvette);
                 var purchases = new RecordingPurchaseProcessor();
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
                 var scheduler = new EnemyAiScheduler(new ReplayNotifier<BattleState>(BattleState.Running));
                 scheduler.Initialize();
                 var strategy = new EnemyProductionStrategy(
@@ -298,7 +297,7 @@ namespace EmpireAtWar.Tests.Editor
                     stateProvider: new StateProviderStub(),
                     decisionModel: new EnemyProductionDecisionModel(),
                     unitLimitModel: unitLimits,
-                    reinforcementData: reinforcementData,
+                    battleRules: battleRules,
                     enemyStructurePlacementService: new StructurePlacementServiceStub(),
                     productionAccess: new OperationalProductionAccess(),
                     forceBuilder: new ForceCompositionBuilder(entities, catalog, new AiWorldSnapshot(entities)),
@@ -391,7 +390,6 @@ namespace EmpireAtWar.Tests.Editor
             finally
             {
                 clock.Restore(0f);
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -417,8 +415,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipType preferredShip,
             ShipType expectedShip)
         {
-            ReinforcementData reinforcementData =
-                ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(MAX_UNIT_CAPACITY);
             FactionDefinition definition =
                 CopyDefinition(FactionType.Republic, ShipType.Arquitens, ShipType.Venator);
             // Both ships sit inside the tier span (the station's level and one below).
@@ -429,10 +426,6 @@ namespace EmpireAtWar.Tests.Editor
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 factionModel.CurrentLevel = 5;
-                SetBackingField(
-                    reinforcementData,
-                    nameof(ReinforcementData.MaxUnitCapacity),
-                    MAX_UNIT_CAPACITY);
                 PlayerSlot owner = TestPlayers.CreateDuel(difficulty).Get(TestPlayers.Enemy);
 
                 EnemyUnitLimitModel unitLimitModel = new EnemyUnitLimitModel();
@@ -462,7 +455,7 @@ namespace EmpireAtWar.Tests.Editor
                     stateProvider: new StateProviderStub(),
                     decisionModel: new EnemyProductionDecisionModel(),
                     unitLimitModel: unitLimitModel,
-                    reinforcementData: reinforcementData,
+                    battleRules: battleRules,
                     enemyStructurePlacementService: new StructurePlacementServiceStub(),
                     productionAccess: new OperationalProductionAccess(),
                     // No hostile units exist, so the size-based selection runs; every ship rates the same per credit.
@@ -491,7 +484,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -506,8 +498,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipType? expectedShip,
             bool capacityBlocked)
         {
-            ReinforcementData reinforcementData =
-                ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(MAX_UNIT_CAPACITY);
             FactionDefinition definition =
                 CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             SetBackingField(definition.Ships[ShipType.Munificent], nameof(FactionData.BuildTime), 20);
@@ -520,10 +511,6 @@ namespace EmpireAtWar.Tests.Editor
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 factionModel.CurrentLevel = 5;
-                SetBackingField(
-                    reinforcementData,
-                    nameof(ReinforcementData.MaxUnitCapacity),
-                    MAX_UNIT_CAPACITY);
                 PlayerSlot owner = TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard).Get(TestPlayers.Enemy);
 
                 EnemyUnitLimitModel unitLimitModel = new EnemyUnitLimitModel();
@@ -555,7 +542,7 @@ namespace EmpireAtWar.Tests.Editor
                     stateProvider: new StateProviderStub(),
                     decisionModel: new EnemyProductionDecisionModel(),
                     unitLimitModel: unitLimitModel,
-                    reinforcementData: reinforcementData,
+                    battleRules: battleRules,
                     enemyStructurePlacementService: new StructurePlacementServiceStub(),
                     productionAccess: new OperationalProductionAccess(),
                     // No hostile units exist, so the size-based selection runs; every ship rates the same per credit.
@@ -622,7 +609,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -636,7 +622,8 @@ namespace EmpireAtWar.Tests.Editor
         public void UnaffordablePreferredShip_IsSavedForUnlessAHeldZoneIsAttacked(bool zoneUnderAttack,
             int cheapShipLevel, bool buysNow)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            // Room for the whole fleet, so only money decides.
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition =
                 CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             SetBackingField(definition.Ships[ShipType.Munificent], nameof(FactionData.BuildTime), 20);
@@ -649,8 +636,6 @@ namespace EmpireAtWar.Tests.Editor
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 factionModel.CurrentLevel = 5;
-                // Room for the whole fleet, so only money decides.
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
                 var limits = new EnemyUnitLimitModel();
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
@@ -673,7 +658,7 @@ namespace EmpireAtWar.Tests.Editor
                     stateProvider: new StateProviderStub { HoldsZoneUnderAttack = zoneUnderAttack },
                     decisionModel: new EnemyProductionDecisionModel(),
                     unitLimitModel: limits,
-                    reinforcementData: reinforcementData,
+                    battleRules: battleRules,
                     enemyStructurePlacementService: new StructurePlacementServiceStub(),
                     productionAccess: new OperationalProductionAccess(),
                     forceBuilder: new ForceCompositionBuilder(entities,
@@ -705,7 +690,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -716,7 +700,6 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(false)]
         public void ChoiceThatDoesNotFit_BuysTheFittingShipOnlyWhenMoneyCoversBoth(bool moneyForBoth)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
             FactionDefinition definition =
                 CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             FactionData small = definition.Ships[ShipType.Munificent];
@@ -746,13 +729,13 @@ namespace EmpireAtWar.Tests.Editor
                 }
                 // Room for the small ship only, in the fleet and in the held reserve beyond it.
                 int maxUnitCapacity = limits.CurrentUnitCapacity + small.UnitCapacity;
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), maxUnitCapacity);
+                BattleRules battleRules = new BattleRules(maxUnitCapacity);
                 limits.Adopt(GetUnitId<ShipUnitRequest>("reserve-holder"),
                     EnemyPurchaseMath.GetPurchaseCapacityLimit(maxUnitCapacity) - maxUnitCapacity);
                 float money = moneyForBoth ? big.Price + small.Price : big.Price + small.Price - 1f;
                 var purchases = new RecordingPurchaseProcessor();
 
-                RunOneEvaluation(definition, factionModel, limits, reinforcementData, money, purchases,
+                RunOneEvaluation(definition, factionModel, limits, battleRules, money, purchases,
                     new StructurePlacementServiceStub(), new OperationalProductionAccess(),
                     UniformValueCatalog(definition));
 
@@ -771,7 +754,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -781,7 +763,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void WipedStationlessFleet_FillsThePoorTemplateBelowTheTierFloor()
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition =
                 CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             FactionData cruiser = definition.Ships[ShipType.Munificent];
@@ -790,7 +772,6 @@ namespace EmpireAtWar.Tests.Editor
             SetBackingField(capital, nameof(FactionData.AvailableLevel), 5);
             SetBackingField(cruiser, nameof(FactionData.Price), 3000);
             SetBackingField(capital, nameof(FactionData.Price), 8000);
-            SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -806,7 +787,7 @@ namespace EmpireAtWar.Tests.Editor
                     .Count(FleetBudgetTier.Poor, FleetJob.Anchor, 1)
                     .Count(FleetBudgetTier.Poor, FleetJob.Line, 2);
 
-                RunOneEvaluation(definition, factionModel, limits, reinforcementData, 50000f, purchases,
+                RunOneEvaluation(definition, factionModel, limits, battleRules, 50000f, purchases,
                     new StructurePlacementServiceStub(), new OperationalProductionAccess { HasHostBaseOverride = false },
                     RoleCatalog(definition, UnitRole.None), new StateProviderStub { ActiveShipCount = 0 },
                     new EnemyFleetPlanModel(jobs));
@@ -818,7 +799,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -827,9 +807,8 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void FleetPlan_BuysBomberWingsWithoutAKnownHostileMine()
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent);
-            SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -856,7 +835,7 @@ namespace EmpireAtWar.Tests.Editor
                     .Count(FleetBudgetTier.Poor, FleetJob.BomberStrike, 5);
                 var purchases = new RecordingPurchaseProcessor();
 
-                RunOneEvaluation(definition, factionModel, limits, reinforcementData, 50000f, purchases,
+                RunOneEvaluation(definition, factionModel, limits, battleRules, 50000f, purchases,
                     new StructurePlacementServiceStub(), new OperationalProductionAccess(), catalog,
                     fleetPlan: new EnemyFleetPlanModel(jobs));
 
@@ -866,7 +845,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -879,17 +857,17 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(3, 0, ShipType.Recusant, TestName = "FallbackPick_JobAtItsLimit_BuysTheNextCandidate")]
         public void FallbackPick_RespectsTheFleetPlanJobLimit(int lineOwned, int anchorOwned, ShipType expected)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 var limits = new EnemyUnitLimitModel();
-                EnemyFleetPlanModel fleetPlan = JobLimitFleetPlan(definition, factionModel, limits, reinforcementData,
+                EnemyFleetPlanModel fleetPlan = JobLimitFleetPlan(definition, factionModel, limits,
                     lineOwned, anchorOwned);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
 
-                RunOneEvaluation(definition, factionModel, limits, reinforcementData, 50000f, purchases,
+                RunOneEvaluation(definition, factionModel, limits, battleRules, 50000f, purchases,
                     new StructurePlacementServiceStub(), new OperationalProductionAccess(), JobLimitCatalog(definition),
                     new StateProviderStub { FleetEmergency = true }, fleetPlan);
 
@@ -898,7 +876,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -908,17 +885,17 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void FallbackPick_EveryJobAtItsLimit_BuysNoShip_UntilAShipIsLost()
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 var limits = new EnemyUnitLimitModel();
-                EnemyFleetPlanModel fleetPlan = JobLimitFleetPlan(definition, factionModel, limits, reinforcementData,
+                EnemyFleetPlanModel fleetPlan = JobLimitFleetPlan(definition, factionModel, limits,
                     3, 2);
                 var held = new RecordingPurchaseProcessor { IsUpgradingStation = true };
 
-                RunOneEvaluation(definition, factionModel, limits, reinforcementData, 50000f, held,
+                RunOneEvaluation(definition, factionModel, limits, battleRules, 50000f, held,
                     new StructurePlacementServiceStub(), new OperationalProductionAccess(), JobLimitCatalog(definition),
                     new StateProviderStub { FleetEmergency = true }, fleetPlan);
 
@@ -928,7 +905,7 @@ namespace EmpireAtWar.Tests.Editor
                 limits.Release(UnitLimitKey.For<ShipUnitRequest>(ShipType.Munificent.ToString()), line.UnitCapacity);
                 var resumed = new RecordingPurchaseProcessor { IsUpgradingStation = true };
 
-                RunOneEvaluation(definition, factionModel, limits, reinforcementData, 50000f, resumed,
+                RunOneEvaluation(definition, factionModel, limits, battleRules, 50000f, resumed,
                     new StructurePlacementServiceStub(), new OperationalProductionAccess(), JobLimitCatalog(definition),
                     new StateProviderStub { FleetEmergency = true }, fleetPlan);
 
@@ -937,7 +914,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -950,17 +926,17 @@ namespace EmpireAtWar.Tests.Editor
         public void FallbackPick_SupportJobLimit(int lineOwned, FleetJob recusantJob, int munificentSupport,
             ShipType? expected)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 var limits = new EnemyUnitLimitModel();
-                EnemyFleetPlanModel fleetPlan = JobLimitFleetPlan(definition, factionModel, limits, reinforcementData,
+                EnemyFleetPlanModel fleetPlan = JobLimitFleetPlan(definition, factionModel, limits,
                     lineOwned, 0, recusantJob, munificentSupport);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
 
-                RunOneEvaluation(definition, factionModel, limits, reinforcementData, 50000f, purchases,
+                RunOneEvaluation(definition, factionModel, limits, battleRules, 50000f, purchases,
                     new StructurePlacementServiceStub(), new OperationalProductionAccess(), JobLimitCatalog(definition),
                     new StateProviderStub { FleetEmergency = true }, fleetPlan);
 
@@ -979,7 +955,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -988,13 +963,13 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void FallbackPick_CriticalStation_IgnoresTheJobLimit()
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 var limits = new EnemyUnitLimitModel();
-                EnemyFleetPlanModel fleetPlan = JobLimitFleetPlan(definition, factionModel, limits, reinforcementData,
+                EnemyFleetPlanModel fleetPlan = JobLimitFleetPlan(definition, factionModel, limits,
                     3, 0);
                 // No defender arrives before the loss (the station stays critical); the quicker Munificent goes as the
                 // late defender although Line is full.
@@ -1019,7 +994,7 @@ namespace EmpireAtWar.Tests.Editor
                     stateProvider: new StateProviderStub(),
                     decisionModel: new EnemyProductionDecisionModel(),
                     unitLimitModel: limits,
-                    reinforcementData: reinforcementData,
+                    battleRules: battleRules,
                     enemyStructurePlacementService: new StructurePlacementServiceStub(),
                     productionAccess: new OperationalProductionAccess(),
                     forceBuilder: new ForceCompositionBuilder(entities,
@@ -1045,7 +1020,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -1060,13 +1034,13 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(true, false, false, TestName = "PlanPick_StandardOutOfReach_StationPressure_BuysTheCheapShip")]
         public void PlanPick_CheapShipWaitsForAStandardShipInReach(bool stationPressure, bool urgent, bool inReach)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 var limits = new EnemyUnitLimitModel();
-                EnemyFleetPlanModel fleetPlan = GradeReachFleetPlan(definition, factionModel, limits, reinforcementData,
+                EnemyFleetPlanModel fleetPlan = GradeReachFleetPlan(definition, factionModel, limits,
                     out TestFleetJobs jobs);
                 FactionData cheap = definition.Ships[ShipType.Munificent];
                 FactionData standard = definition.Ships[ShipType.Recusant];
@@ -1082,7 +1056,7 @@ namespace EmpireAtWar.Tests.Editor
                 }
 
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, money,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, money,
                     purchases, new StructurePlacementServiceStub(), UniformValueCatalog(definition), out _,
                     new StateProviderStub
                     {
@@ -1107,7 +1081,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -1120,13 +1093,13 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(true, true, true, TestName = "FallbackPick_CriticalStation_BuysTheCheapShipAlthoughAStandardOneIsInReach")]
         public void FallbackPick_CheapShipWaitsForAStandardShipInReach(bool critical, bool inReach, bool expectCheap)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 var limits = new EnemyUnitLimitModel();
-                EnemyFleetPlanModel fleetPlan = GradeReachFleetPlan(definition, factionModel, limits, reinforcementData,
+                EnemyFleetPlanModel fleetPlan = GradeReachFleetPlan(definition, factionModel, limits,
                     out TestFleetJobs jobs);
                 FactionData cheap = definition.Ships[ShipType.Munificent];
                 FactionData standard = definition.Ships[ShipType.Recusant];
@@ -1145,7 +1118,7 @@ namespace EmpireAtWar.Tests.Editor
                 }
 
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, money,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, money,
                     purchases, new StructurePlacementServiceStub(), JobLimitCatalog(definition), out _,
                     new StateProviderStub { FleetEmergency = !critical },
                     fleetPlan: fleetPlan, incomeRate: income, stationPressure: pressure);
@@ -1169,7 +1142,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -1185,13 +1157,13 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase("queue", false, true, TestName = "FallbackPick_BetterShipBusy_FleetEmergency_BuysNoCheapShip")]
         public void BusyBetterShip_HoldsTheCheapShipOfItsJob(string busy, bool stationPressure, bool fleetEmergency)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 var limits = new EnemyUnitLimitModel();
-                EnemyFleetPlanModel fleetPlan = GradeReachFleetPlan(definition, factionModel, limits, reinforcementData,
+                EnemyFleetPlanModel fleetPlan = GradeReachFleetPlan(definition, factionModel, limits,
                     out _);
                 FactionData standard = definition.Ships[ShipType.Recusant];
                 float money = 2f * standard.Price;
@@ -1212,7 +1184,7 @@ namespace EmpireAtWar.Tests.Editor
                     purchases.RunningBuilds.Add(recusant);
                 }
 
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, money,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, money,
                     purchases, new StructurePlacementServiceStub(), UniformValueCatalog(definition), out _,
                     new StateProviderStub { FleetEmergency = fleetEmergency },
                     fleetPlan: fleetPlan, incomeRate: new IncomeRateStub(), stationPressure: pressure);
@@ -1235,7 +1207,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -1246,19 +1217,18 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void OrderUpgrade_CheapOrderBelowHalfBuilt_IsCancelledForTheBetterShip()
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 var limits = new EnemyUnitLimitModel();
-                EnemyFleetPlanModel fleetPlan = OrderUpgradeFleetPlan(definition, factionModel, limits,
-                    reinforcementData, 3);
+                EnemyFleetPlanModel fleetPlan = OrderUpgradeFleetPlan(definition, factionModel, limits, 3);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
                 ShipUnitRequest cheapOrder = QueueCheapOrder(purchases, definition, 0.4f);
                 QueueCheapOrder(purchases, definition, 0.45f);
                 new BattleClock(null).Restore(0f);
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules,
                     ORDER_UPGRADE_MONEY, purchases, new StructurePlacementServiceStub(),
                     UniformValueCatalog(definition), out _, fleetPlan: fleetPlan, incomeRate: new IncomeRateStub());
 
@@ -1270,7 +1240,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -1284,14 +1253,14 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase("unpaid", TestName = "OrderUpgrade_RefundDoesNotPayTheBetterShip_NoCancel")]
         public void OrderUpgrade_GuardHoldsTheCancel(string guard)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 var limits = new EnemyUnitLimitModel();
                 EnemyFleetPlanModel fleetPlan = OrderUpgradeFleetPlan(definition, factionModel, limits,
-                    reinforcementData, guard == "minFleet" ? 0 : 3);
+                    guard == "minFleet" ? 0 : 3);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
                 QueueCheapOrder(purchases, definition, guard == "progress" ? EnemyOrderUpgradePurchase.CANCEL_MAX_PROGRESS : 0.2f);
                 if (guard == "betterBusy")
@@ -1310,7 +1279,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 float money = guard == "unpaid" ? ORDER_UPGRADE_MONEY - 1000f : ORDER_UPGRADE_MONEY;
                 new BattleClock(null).Restore(0f);
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, money,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, money,
                     purchases, new StructurePlacementServiceStub(), UniformValueCatalog(definition), out _,
                     fleetPlan: fleetPlan, incomeRate: new IncomeRateStub(), stationPressure: pressure);
 
@@ -1320,7 +1289,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -1329,20 +1297,19 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void OrderUpgrade_SecondCancel_WaitsForTheHold()
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 var limits = new EnemyUnitLimitModel();
-                EnemyFleetPlanModel fleetPlan = OrderUpgradeFleetPlan(definition, factionModel, limits,
-                    reinforcementData, 3);
+                EnemyFleetPlanModel fleetPlan = OrderUpgradeFleetPlan(definition, factionModel, limits, 3);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
                 QueueCheapOrder(purchases, definition, 0.1f);
                 QueueCheapOrder(purchases, definition, 0.2f);
                 var clock = new BattleClock(null);
                 clock.Restore(0f);
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules,
                     ORDER_UPGRADE_MONEY, purchases, new StructurePlacementServiceStub(),
                     UniformValueCatalog(definition), out _, fleetPlan: fleetPlan, incomeRate: new IncomeRateStub());
 
@@ -1359,7 +1326,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -1369,21 +1335,20 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void OrderUpgrade_CancelledType_IsNotReboughtWithinTheRebuyTime()
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 var limits = new EnemyUnitLimitModel();
-                EnemyFleetPlanModel fleetPlan = OrderUpgradeFleetPlan(definition, factionModel, limits,
-                    reinforcementData, 3);
+                EnemyFleetPlanModel fleetPlan = OrderUpgradeFleetPlan(definition, factionModel, limits, 3);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
                 QueueCheapOrder(purchases, definition, 0.2f);
                 var pressure = new EnemyStationPressureTracker();
                 pressure.Update(1, 1000f, 1000f, 0f, visibleThreatId: 7);
                 var clock = new BattleClock(null);
                 clock.Restore(0f);
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules,
                     ORDER_UPGRADE_MONEY, purchases, new StructurePlacementServiceStub(),
                     UniformValueCatalog(definition), out _, fleetPlan: fleetPlan, incomeRate: new IncomeRateStub(),
                     stationPressure: pressure);
@@ -1406,7 +1371,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -1419,18 +1383,17 @@ namespace EmpireAtWar.Tests.Editor
         {
             const float BATTLE_SECONDS = 600f;
             const float AVAILABILITY_PERIOD = 60f;
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 var limits = new EnemyUnitLimitModel();
-                EnemyFleetPlanModel fleetPlan = OrderUpgradeFleetPlan(definition, factionModel, limits,
-                    reinforcementData, 3);
+                EnemyFleetPlanModel fleetPlan = OrderUpgradeFleetPlan(definition, factionModel, limits, 3);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
                 var clock = new BattleClock(null);
                 clock.Restore(0f);
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules,
                     ORDER_UPGRADE_MONEY, purchases, new StructurePlacementServiceStub(),
                     UniformValueCatalog(definition), out _, fleetPlan: fleetPlan, incomeRate: new IncomeRateStub());
                 string recusant = ShipType.Recusant.ToString();
@@ -1471,7 +1434,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -1481,20 +1443,19 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void OrderUpgrade_BetterShipIsTheKeptPick_IsBoughtThroughTheSwap()
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 var limits = new EnemyUnitLimitModel();
-                EnemyFleetPlanModel fleetPlan = OrderUpgradeFleetPlan(definition, factionModel, limits,
-                    reinforcementData, 3);
+                EnemyFleetPlanModel fleetPlan = OrderUpgradeFleetPlan(definition, factionModel, limits, 3);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
                 var economy = new EconomyModelStub(ORDER_UPGRADE_MONEY - 1500f);
                 // Income brings the Recusant into the grade reach: the plan keeps it and saves.
                 var income = new IncomeRateStub { IncomePerSecond = 100f };
                 new BattleClock(null).Restore(0f);
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 0f,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, 0f,
                     purchases, new StructurePlacementServiceStub(), UniformValueCatalog(definition), out _,
                     fleetPlan: fleetPlan, incomeRate: income, economyModel: economy);
 
@@ -1513,7 +1474,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -1539,7 +1499,7 @@ namespace EmpireAtWar.Tests.Editor
         /// <paramref name="ownShips"/> Munificents.
         /// </summary>
         private static EnemyFleetPlanModel OrderUpgradeFleetPlan(FactionDefinition definition,
-            EnemyFactionModel factionModel, EnemyUnitLimitModel limits, ReinforcementData reinforcementData,
+            EnemyFactionModel factionModel, EnemyUnitLimitModel limits,
             int ownShips)
         {
             FactionData cheap = definition.Ships[ShipType.Munificent];
@@ -1555,7 +1515,6 @@ namespace EmpireAtWar.Tests.Editor
             SetBackingField(cheap, nameof(FactionData.BuildTime), ORDER_BUILD_SECONDS);
             SetBackingField(cheap, nameof(FactionData.Price), 2000);
             SetBackingField(standard, nameof(FactionData.Price), 8000);
-            SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
             factionModel.CurrentLevel = 5;
             ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
             ReserveDefensePlatform(factionModel, limits);
@@ -1574,7 +1533,7 @@ namespace EmpireAtWar.Tests.Editor
         /// capture wings, no ship.
         /// </summary>
         private static EnemyFleetPlanModel GradeReachFleetPlan(FactionDefinition definition,
-            EnemyFactionModel factionModel, EnemyUnitLimitModel limits, ReinforcementData reinforcementData,
+            EnemyFactionModel factionModel, EnemyUnitLimitModel limits,
             out TestFleetJobs jobs)
         {
             FactionData cheap = definition.Ships[ShipType.Munificent];
@@ -1589,7 +1548,6 @@ namespace EmpireAtWar.Tests.Editor
 
             SetBackingField(cheap, nameof(FactionData.Price), 2000);
             SetBackingField(standard, nameof(FactionData.Price), 8000);
-            SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
             factionModel.CurrentLevel = 5;
             ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
             ReserveDefensePlatform(factionModel, limits);
@@ -1644,7 +1602,7 @@ namespace EmpireAtWar.Tests.Editor
         /// Support entry with that flat count.
         /// </summary>
         private static EnemyFleetPlanModel JobLimitFleetPlan(FactionDefinition definition, EnemyFactionModel factionModel,
-            EnemyUnitLimitModel limits, ReinforcementData reinforcementData, int lineOwned, int anchorOwned,
+            EnemyUnitLimitModel limits, int lineOwned, int anchorOwned,
             FleetJob recusantJob = FleetJob.Anchor, int munificentSupport = 0)
         {
             FactionData line = definition.Ships[ShipType.Munificent];
@@ -1658,7 +1616,6 @@ namespace EmpireAtWar.Tests.Editor
                 SetBackingField(ship, nameof(FactionData.MaxCount), 20);
             }
 
-            SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
             factionModel.CurrentLevel = 5;
             ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
             ReserveDefensePlatform(factionModel, limits);
@@ -1711,9 +1668,8 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(false)]
         public void HeroShip_IsBoughtOnceTheMinimumFleetStands(bool hasMinimumFleet)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Empire, ShipType.VictoryI, ShipType.Devastator);
-            SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
             try
             {
                 Assume.That(definition.Ships[ShipType.Devastator].IsHero, "Devastator is an Empire hero ship.");
@@ -1732,7 +1688,7 @@ namespace EmpireAtWar.Tests.Editor
                     .Count(FleetBudgetTier.Poor, FleetJob.Line, 3));
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
 
-                RunOneEvaluation(definition, factionModel, limits, reinforcementData, 1000000f, purchases,
+                RunOneEvaluation(definition, factionModel, limits, battleRules, 1000000f, purchases,
                     new StructurePlacementServiceStub(), new OperationalProductionAccess(),
                     UniformValueCatalog(definition), fleetPlan: fleetPlan);
 
@@ -1741,7 +1697,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -1751,12 +1706,11 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void StationlessAi_BuysNoAssaultCapitalEvenWithAnEscortBody()
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Recusant);
             FactionData capital = definition.Ships[ShipType.Recusant];
             SetBackingField(capital, nameof(FactionData.AvailableLevel), 5);
             SetBackingField(capital, nameof(FactionData.Price), 8000);
-            SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -1767,7 +1721,7 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveCaptureWings(factionModel, limits);
                 var purchases = new RecordingPurchaseProcessor();
 
-                RunOneEvaluation(definition, factionModel, limits, reinforcementData, 50000f, purchases,
+                RunOneEvaluation(definition, factionModel, limits, battleRules, 50000f, purchases,
                     new StructurePlacementServiceStub(), new OperationalProductionAccess { HasHostBaseOverride = false },
                     RoleCatalog(definition, UnitRole.None),
                     new StateProviderStub { ActiveShipCount = EnemyForwardSpawnAnchors.CAPITAL_ESCORT_SHIPS });
@@ -1777,7 +1731,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -1812,14 +1765,13 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(true)]
         public void PlatformInProgress_BlocksTheNextPlatform(bool inProgress)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition =
                 CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 factionModel.CurrentLevel = 5;
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
                 var limits = new EnemyUnitLimitModel();
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
@@ -1832,14 +1784,13 @@ namespace EmpireAtWar.Tests.Editor
 
                 var purchases = new RecordingPurchaseProcessor { HasPlatformInProgress = inProgress };
 
-                RunOneEvaluation(definition, factionModel, limits, reinforcementData, 1e7f, purchases,
+                RunOneEvaluation(definition, factionModel, limits, battleRules, 1e7f, purchases,
                     new OpenDefensePlacement(), new OperationalProductionAccess(), UniformValueCatalog(definition));
 
                 Assert.That(purchases.Purchases.OfType<DefendPlatformUnitRequest>().Any(), Is.EqualTo(!inProgress));
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -1849,7 +1800,6 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void PlatformInProgress_AtTheUnitCap_DoesNotBlockTheNextPlatform()
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
             FactionDefinition definition =
                 CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
@@ -1878,18 +1828,16 @@ namespace EmpireAtWar.Tests.Editor
                     limits.Adopt(UnitLimitKey.For<SquadronUnitRequest>(padding.Key.ToString()), padding.Value.UnitCapacity);
                 }
                 Assert.That(limits.CurrentUnitCapacity % FLEETS, Is.Zero);
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity),
-                    limits.CurrentUnitCapacity / FLEETS);
+                BattleRules battleRules = new BattleRules(limits.CurrentUnitCapacity / FLEETS);
                 var purchases = new RecordingPurchaseProcessor { HasPlatformInProgress = true };
 
-                RunOneEvaluation(definition, factionModel, limits, reinforcementData, 1e7f, purchases,
+                RunOneEvaluation(definition, factionModel, limits, battleRules, 1e7f, purchases,
                     new OpenDefensePlacement(), new OperationalProductionAccess(), UniformValueCatalog(definition));
 
                 Assert.That(purchases.Purchases.OfType<DefendPlatformUnitRequest>().Any(), Is.True);
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -1899,14 +1847,13 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(false)]
         public void PlatformsBeyondTheFirst_OnlyWhenMoneyPaysShipAndPlatform(bool rich)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition =
                 CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 factionModel.CurrentLevel = 5;
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
                 var limits = new EnemyUnitLimitModel();
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
@@ -1920,7 +1867,7 @@ namespace EmpireAtWar.Tests.Editor
                 float platformPrice = factionModel.DefendPlatforms.Values.Max(platform => platform.Price);
                 var placement = new OpenDefensePlacement();
 
-                RunOneEvaluation(definition, factionModel, limits, reinforcementData,
+                RunOneEvaluation(definition, factionModel, limits, battleRules,
                     rich ? 1e7f : platformPrice + 1f, new RecordingPurchaseProcessor(), placement,
                     new OperationalProductionAccess(), UniformValueCatalog(definition));
 
@@ -1929,7 +1876,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -1939,14 +1885,13 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(false)]
         public void AssaultCapital_IsBoughtOnlyWithAnOwnStationOrABodyToLandBeside(bool ownStation)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Recusant);
             SetBackingField(definition.Ships[ShipType.Recusant], nameof(FactionData.AvailableLevel), 4);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 factionModel.CurrentLevel = 5;
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
                 var limits = new EnemyUnitLimitModel();
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
@@ -1955,7 +1900,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(new StateProviderStub().ActiveShipCount,
                     Is.LessThan(EnemyForwardSpawnAnchors.CAPITAL_ESCORT_SHIPS), "Too few ships to escort a landing.");
 
-                RunOneEvaluation(definition, factionModel, limits, reinforcementData,
+                RunOneEvaluation(definition, factionModel, limits, battleRules,
                     definition.Ships[ShipType.Recusant].Price * 4f, purchases, new StructurePlacementServiceStub(),
                     // An allied base still produces when the own station is gone.
                     new OperationalProductionAccess { HasHostBaseOverride = ownStation },
@@ -1966,13 +1911,12 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
 
         private static void RunOneEvaluation(FactionDefinition definition, EnemyFactionModel factionModel,
-            EnemyUnitLimitModel limits, ReinforcementData reinforcementData, float money,
+            EnemyUnitLimitModel limits, BattleRules battleRules, float money,
             RecordingPurchaseProcessor purchases, IEnemyStructurePlacementService placement,
             OperationalProductionAccess access, UnitCombatProfileCatalog catalog,
             StateProviderStub stateProvider = null, EnemyFleetPlanModel fleetPlan = null)
@@ -1989,7 +1933,7 @@ namespace EmpireAtWar.Tests.Editor
                 stateProvider: stateProvider ?? new StateProviderStub(),
                 decisionModel: new EnemyProductionDecisionModel(),
                 unitLimitModel: limits,
-                reinforcementData: reinforcementData,
+                battleRules: battleRules,
                 enemyStructurePlacementService: placement,
                 productionAccess: access,
                 // No hostile is known, so the fleet wins its matchup.
@@ -2023,7 +1967,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(EnemyProductionStrategy.MAX_ACTIVE_COMBAT_RESEARCH, false)]
         public void CombatResearch_WaitsWhileTheActiveLimitIsReached(int running, bool expectsResearch)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(MAX_UNIT_CAPACITY);
             FactionDefinition definition = CopyDefinition(FactionType.Empire);
 
             try
@@ -2039,7 +1983,6 @@ namespace EmpireAtWar.Tests.Editor
                     }
                 }
 
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
                 EnemyUnitLimitModel unitLimitModel = new EnemyUnitLimitModel();
                 ReserveEconomicFloor(factionModel, unitLimitModel, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, unitLimitModel);
@@ -2072,7 +2015,7 @@ namespace EmpireAtWar.Tests.Editor
                     stateProvider: new StateProviderStub(),
                     decisionModel: new EnemyProductionDecisionModel(),
                     unitLimitModel: unitLimitModel,
-                    reinforcementData: reinforcementData,
+                    battleRules: battleRules,
                     enemyStructurePlacementService: new StructurePlacementServiceStub(),
                     productionAccess: new OperationalProductionAccess(),
                     forceBuilder: new ForceCompositionBuilder(entities,
@@ -2102,7 +2045,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -2110,7 +2052,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void StationIncomeResearch_WinsOverAvailableMiningResearch_AndQueuesOnce()
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(MAX_UNIT_CAPACITY);
             FactionDefinition definition = CopyDefinition(FactionType.Empire);
 
             try
@@ -2118,7 +2060,6 @@ namespace EmpireAtWar.Tests.Editor
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 factionModel.CurrentLevel = 5;
                 FactionResearchModel research = new FactionResearchModel(CreateRoster(definition));
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
                 PlayerSlot owner = TestPlayers.CreateDuel(EnemyAiDifficulty.Medium).Get(TestPlayers.Enemy);
                 EnemyUnitLimitModel unitLimitModel = new EnemyUnitLimitModel();
                 ReserveEconomicFloor(factionModel, unitLimitModel, factionModel.MiningFactions.First().Value.MaxCount);
@@ -2140,7 +2081,7 @@ namespace EmpireAtWar.Tests.Editor
                     stateProvider: new StateProviderStub(),
                     decisionModel: new EnemyProductionDecisionModel(),
                     unitLimitModel: unitLimitModel,
-                    reinforcementData: reinforcementData,
+                    battleRules: battleRules,
                     enemyStructurePlacementService: new StructurePlacementServiceStub(),
                     productionAccess: new OperationalProductionAccess(),
                     forceBuilder: new ForceCompositionBuilder(entities,
@@ -2175,7 +2116,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -2185,14 +2125,13 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(true, false)]
         public void CriticalStation_BuysTimelySquadronElseALateShip(bool hasUnlockedShip, bool timely)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(MAX_UNIT_CAPACITY);
             FactionDefinition definition = CopyDefinition(FactionType.Republic,
                 hasUnlockedShip ? new[] { ShipType.Arquitens } : Array.Empty<ShipType>());
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 factionModel.CurrentLevel = 5;
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
                 var catalog = new UnitCombatProfileCatalog(null, null, null, null);
                 var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                     .GetField("_profiles", PRIVATE_INSTANCE).GetValue(catalog);
@@ -2232,7 +2171,7 @@ namespace EmpireAtWar.Tests.Editor
                     stateProvider: new StateProviderStub(),
                     decisionModel: new EnemyProductionDecisionModel(),
                     unitLimitModel: limits,
-                    reinforcementData: reinforcementData,
+                    battleRules: battleRules,
                     enemyStructurePlacementService: new StructurePlacementServiceStub(),
                     productionAccess: new OperationalProductionAccess(),
                     forceBuilder: new ForceCompositionBuilder(entities, catalog, new AiWorldSnapshot(entities)),
@@ -2263,7 +2202,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -2271,7 +2209,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void StationlessRecovery_DoesNotOrderAReplacementStation()
         {
-            var reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            var battleRules = new BattleRules(0);
             FactionDefinition definition = CopyDefinition(FactionType.Republic, Array.Empty<ShipType>());
             try
             {
@@ -2283,7 +2221,7 @@ namespace EmpireAtWar.Tests.Editor
                     purchaseProcessor: purchases, requestFactory: new UnitRequestFactory(),
                     economyModel: new EconomyModelStub(10000f), stateProvider: new StateProviderStub(),
                     decisionModel: new EnemyProductionDecisionModel(), unitLimitModel: new EnemyUnitLimitModel(),
-                    reinforcementData: reinforcementData, enemyStructurePlacementService: new StructurePlacementServiceStub(),
+                    battleRules: battleRules, enemyStructurePlacementService: new StructurePlacementServiceStub(),
                     productionAccess: new OperationalProductionAccess { CanProduce = false },
                     forceBuilder: null, profileCatalog: null, counterModel: null, intelRegistry: new TeamIntelRegistry(),
                     owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy), stationPressure: new EnemyStationPressureTracker(),
@@ -2301,7 +2239,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -2313,7 +2250,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Level1Corvette_IsNeverBoughtFromLevelTwo(
             int level, int reservedCorvettes, bool stationCritical)
         {
-            var reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            var battleRules = new BattleRules(MAX_UNIT_CAPACITY);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.C9979, ShipType.Munificent);
             try
             {
@@ -2321,7 +2258,6 @@ namespace EmpireAtWar.Tests.Editor
                 SetBackingField(definition.Ships[ShipType.C9979], nameof(FactionData.Price), 1200);
                 SetBackingField(definition.Ships[ShipType.Munificent], nameof(FactionData.AvailableLevel), 2);
                 SetBackingField(definition.Ships[ShipType.Munificent], nameof(FactionData.Price), 3000);
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
 
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 factionModel.CurrentLevel = level;
@@ -2369,7 +2305,7 @@ namespace EmpireAtWar.Tests.Editor
                     stateProvider: new StateProviderStub(),
                     decisionModel: new EnemyProductionDecisionModel(),
                     unitLimitModel: limits,
-                    reinforcementData: reinforcementData,
+                    battleRules: battleRules,
                     enemyStructurePlacementService: new StructurePlacementServiceStub(),
                     productionAccess: new OperationalProductionAccess(),
                     forceBuilder: new ForceCompositionBuilder(entities, catalog, new AiWorldSnapshot(entities)),
@@ -2394,7 +2330,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -2463,7 +2398,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(false)]
         public void CaptureWings_AreTheCheapestFighter_PlusAnInterceptorOnlyWithSpareMoney(bool spareMoney)
         {
-            var reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            var battleRules = new BattleRules(MAX_UNIT_CAPACITY);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.PatrolFrigate, ShipType.C9979);
             try
             {
@@ -2494,7 +2429,6 @@ namespace EmpireAtWar.Tests.Editor
                     }
                 }
 
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
                 // The station upgrade is already building, so wings are the only purchase left.
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
                 float money = spareMoney ? 100f * wings[1].Value.Price : wings[1].Value.Price - 1f;
@@ -2510,7 +2444,7 @@ namespace EmpireAtWar.Tests.Editor
                     stateProvider: new StateProviderStub(),
                     decisionModel: new EnemyProductionDecisionModel(),
                     unitLimitModel: unitLimits,
-                    reinforcementData: reinforcementData,
+                    battleRules: battleRules,
                     enemyStructurePlacementService: new StructurePlacementServiceStub(),
                     productionAccess: new OperationalProductionAccess(),
                     forceBuilder: new ForceCompositionBuilder(entities, catalog, new AiWorldSnapshot(entities)),
@@ -2536,7 +2470,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -2547,7 +2480,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(false)]
         public void HeroWing_IsBoughtOnceTheMinimumFleetStands(bool hasMinimumFleet)
         {
-            var reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            var battleRules = new BattleRules(MAX_UNIT_CAPACITY);
             FactionDefinition definition = CopyDefinition(FactionType.Empire, ShipType.Tartan);
             try
             {
@@ -2572,7 +2505,6 @@ namespace EmpireAtWar.Tests.Editor
                     }
                 }
 
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
                 var entities = new EntityLocator();
                 var scheduler = new EnemyAiScheduler(new ReplayNotifier<BattleState>(BattleState.Running));
@@ -2586,7 +2518,7 @@ namespace EmpireAtWar.Tests.Editor
                     stateProvider: new StateProviderStub(),
                     decisionModel: new EnemyProductionDecisionModel(),
                     unitLimitModel: unitLimits,
-                    reinforcementData: reinforcementData,
+                    battleRules: battleRules,
                     enemyStructurePlacementService: new StructurePlacementServiceStub(),
                     productionAccess: new OperationalProductionAccess(),
                     forceBuilder: new ForceCompositionBuilder(entities, catalog, new AiWorldSnapshot(entities)),
@@ -2609,7 +2541,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -2619,7 +2550,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void HeroWings_DoNotCountAsCaptureWings()
         {
-            var reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            var battleRules = new BattleRules(MAX_UNIT_CAPACITY);
             FactionDefinition definition = CopyDefinition(FactionType.Empire, ShipType.Tartan);
             try
             {
@@ -2666,7 +2597,6 @@ namespace EmpireAtWar.Tests.Editor
                     }
                 }
 
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
                 var entities = new EntityLocator();
                 var scheduler = new EnemyAiScheduler(new ReplayNotifier<BattleState>(BattleState.Running));
@@ -2680,7 +2610,7 @@ namespace EmpireAtWar.Tests.Editor
                     stateProvider: new StateProviderStub(),
                     decisionModel: new EnemyProductionDecisionModel(),
                     unitLimitModel: unitLimits,
-                    reinforcementData: reinforcementData,
+                    battleRules: battleRules,
                     enemyStructurePlacementService: new StructurePlacementServiceStub(),
                     productionAccess: new OperationalProductionAccess(),
                     forceBuilder: new ForceCompositionBuilder(entities, catalog, new AiWorldSnapshot(entities)),
@@ -2703,7 +2633,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -2769,7 +2698,6 @@ namespace EmpireAtWar.Tests.Editor
         {
             public const ShipType SCOUT = ShipType.StealthCorvette;
 
-            private readonly ReinforcementData _reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
             private readonly FactionDefinition _definition;
             private readonly FleetJobsData _emptyJobs;
             private readonly EnemyAiScheduler _scheduler;
@@ -2797,7 +2725,6 @@ namespace EmpireAtWar.Tests.Editor
 
                 EnemyFactionModel factionModel = CreateFactionModel(_definition);
                 factionModel.CurrentLevel = 5;
-                SetBackingField(_reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
                 UnitCombatProfileCatalog catalog = UniformValueCatalog(_definition);
                 var entities = new EntityLocator();
                 _scheduler = new EnemyAiScheduler(new ReplayNotifier<BattleState>(BattleState.Running));
@@ -2811,7 +2738,7 @@ namespace EmpireAtWar.Tests.Editor
                     stateProvider: new StateProviderStub(),
                     decisionModel: new EnemyProductionDecisionModel(),
                     unitLimitModel: Limits,
-                    reinforcementData: _reinforcementData,
+                    battleRules: new BattleRules(MAX_UNIT_CAPACITY),
                     enemyStructurePlacementService: new StructurePlacementServiceStub(),
                     productionAccess: new OperationalProductionAccess(),
                     forceBuilder: new ForceCompositionBuilder(entities, catalog, new AiWorldSnapshot(entities)),
@@ -2859,7 +2786,6 @@ namespace EmpireAtWar.Tests.Editor
             public void Dispose()
             {
                 _scheduler.LateDispose();
-                UnityEngine.Object.DestroyImmediate(_reinforcementData);
                 UnityEngine.Object.DestroyImmediate(_definition);
                 if (_emptyJobs != null)
                 {
@@ -2873,7 +2799,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(3, false)]
         public void SecondStationBelowTheMainLevel_IsUpgraded(int secondLevel, bool expectUpgrade)
         {
-            var reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            var battleRules = new BattleRules(MAX_UNIT_CAPACITY);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.PatrolFrigate, ShipType.C9979);
             try
             {
@@ -2891,7 +2817,6 @@ namespace EmpireAtWar.Tests.Editor
                     }
                 }
 
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
                 UnitCombatProfileCatalog catalog = UniformValueCatalog(definition);
                 var entities = new EntityLocator();
@@ -2906,7 +2831,7 @@ namespace EmpireAtWar.Tests.Editor
                     stateProvider: new StateProviderStub(),
                     decisionModel: new EnemyProductionDecisionModel(),
                     unitLimitModel: unitLimits,
-                    reinforcementData: reinforcementData,
+                    battleRules: battleRules,
                     enemyStructurePlacementService: new StructurePlacementServiceStub(),
                     productionAccess: new OperationalProductionAccess(),
                     forceBuilder: new ForceCompositionBuilder(entities, catalog, new AiWorldSnapshot(entities)),
@@ -2934,7 +2859,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -2946,7 +2870,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void TickOrder_PatrolWingTakesTheTick_TheHeroWingFollowsOnTheNextTick()
         {
-            var reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            var battleRules = new BattleRules(MAX_UNIT_CAPACITY);
             FactionDefinition definition = CopyDefinition(FactionType.Empire, ShipType.Tartan);
             try
             {
@@ -2963,9 +2887,8 @@ namespace EmpireAtWar.Tests.Editor
                     new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
                 var limits = new EnemyUnitLimitModel();
                 AdoptShips(limits, ShipType.Tartan, definition.Ships[ShipType.Tartan], 3);
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules,
                     1000000f, purchases, new StructurePlacementServiceStub(), catalog, out _,
                     squadrons: new PatrolWingCommander { NeedsPatrolWing = true });
 
@@ -2981,7 +2904,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -2992,9 +2914,8 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(false)]
         public void HeroShip_IsNeverBoughtOutsideTheFleetPlan(bool fleetEmergency)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Empire, ShipType.VictoryI, ShipType.Devastator);
-            SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
             try
             {
                 Assume.That(definition.Ships[ShipType.Devastator].IsHero, "Devastator is an Empire hero ship.");
@@ -3015,7 +2936,7 @@ namespace EmpireAtWar.Tests.Editor
                     : null;
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
 
-                RunOneEvaluation(definition, factionModel, limits, reinforcementData, 1000000f, purchases,
+                RunOneEvaluation(definition, factionModel, limits, battleRules, 1000000f, purchases,
                     new StructurePlacementServiceStub(), new OperationalProductionAccess(),
                     UniformValueCatalog(definition), new StateProviderStub { FleetEmergency = fleetEmergency },
                     fleetPlan);
@@ -3025,7 +2946,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -3035,7 +2955,6 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void CapFlag_TheTickAfterTheUnitCapSelectsTheSamePlatformTierAgain()
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
             FactionDefinition definition =
                 CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
@@ -3046,9 +2965,9 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
                 ReserveCaptureWings(factionModel, limits);
-                FillToTheUnitCap(factionModel, limits, reinforcementData);
+                BattleRules battleRules = FillToTheUnitCap(factionModel, limits);
                 var purchases = new RecordingPurchaseProcessor();
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 1e7f,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, 1e7f,
                     purchases, new OpenDefensePlacement(), UniformValueCatalog(definition), out _);
 
                 scheduler.Step(TICK_SECONDS);
@@ -3063,7 +2982,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -3073,7 +2991,6 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void CapFlag_TheAllySiegeGateOpensOnTheTickAfterTheUnitCap()
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
             FactionDefinition definition =
                 CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
@@ -3084,10 +3001,10 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
                 ReserveCaptureWings(factionModel, limits);
-                FillToTheUnitCap(factionModel, limits, reinforcementData);
+                BattleRules battleRules = FillToTheUnitCap(factionModel, limits);
                 var purchases = new RecordingPurchaseProcessor { HasPlatformInProgress = true };
                 var placement = new CountingPlacement { HasAllySiegePosition = true };
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 1e7f,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, 1e7f,
                     purchases, placement, UniformValueCatalog(definition), out _);
 
                 scheduler.Step(TICK_SECONDS);
@@ -3103,7 +3020,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -3113,14 +3029,13 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void EarlyReturn_KeepsLastTicksFactionOutputsAndDefenseReserve()
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition =
                 CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 factionModel.CurrentLevel = 5;
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
                 var limits = new EnemyUnitLimitModel();
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
@@ -3128,7 +3043,7 @@ namespace EmpireAtWar.Tests.Editor
                 AdoptShips(limits, ShipType.Munificent, factionModel.ShipFactionData[ShipType.Munificent], 10);
                 var purchases = new RecordingPurchaseProcessor();
                 var squadrons = new PatrolWingCommander();
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 1e7f,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, 1e7f,
                     purchases, new OpenDefensePlacement(), UniformValueCatalog(definition),
                     out EnemyProductionStrategy strategy, squadrons: squadrons);
 
@@ -3162,7 +3077,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -3171,7 +3085,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SecondStation_IsBoughtBeforeAShipAndEndsTheTick()
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition =
                 CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
@@ -3179,7 +3093,6 @@ namespace EmpireAtWar.Tests.Editor
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 factionModel.CurrentLevel = 5;
                 Assume.That(factionModel.HasSecondStationLevel, "Level 5 unlocks the second station.");
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
                 var limits = new EnemyUnitLimitModel();
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
@@ -3187,7 +3100,7 @@ namespace EmpireAtWar.Tests.Editor
                 AdoptShips(limits, ShipType.Munificent, factionModel.ShipFactionData[ShipType.Munificent], 3);
                 var purchases = new RecordingPurchaseProcessor();
                 var placement = new CountingPlacement { HasDefensePosition = false, HasSecondStationPosition = true };
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 1e7f,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, 1e7f,
                     purchases, placement, UniformValueCatalog(definition), out _);
 
                 scheduler.Step(TICK_SECONDS);
@@ -3197,7 +3110,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -3206,7 +3118,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SecondStationLevel_IsBoughtBeforeAShipAndEndsTheTick()
         {
-            var reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            var battleRules = new BattleRules(MAX_UNIT_CAPACITY);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.PatrolFrigate, ShipType.C9979);
             try
             {
@@ -3223,9 +3135,8 @@ namespace EmpireAtWar.Tests.Editor
                     }
                 }
 
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, unitLimits, reinforcementData,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, unitLimits, battleRules,
                     1000000f, purchases, new StructurePlacementServiceStub(), UniformValueCatalog(definition), out _,
                     secondStation: new SecondStationLevelModel { IsBuilt = true, CurrentLevel = 1 });
 
@@ -3236,7 +3147,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -3245,7 +3155,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SecondStationReserve_IsHeldBeforeAPayableShip()
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent);
             try
             {
@@ -3257,14 +3167,13 @@ namespace EmpireAtWar.Tests.Editor
                 FactionData munificent = factionModel.ShipFactionData[ShipType.Munificent];
                 SetBackingField(munificent, nameof(FactionData.Price), stationPrice / 4);
                 SetBackingField(munificent, nameof(FactionData.AvailableLevel), 5);
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
                 var limits = new EnemyUnitLimitModel();
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
                 ReserveCaptureWings(factionModel, limits);
                 AdoptShips(limits, ShipType.Munificent, munificent, 3);
                 var purchases = new RecordingPurchaseProcessor();
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules,
                     stationPrice - 1f, purchases, new StructurePlacementServiceStub(), UniformValueCatalog(definition),
                     out EnemyProductionStrategy strategy);
 
@@ -3275,7 +3184,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -3285,14 +3193,13 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(true)]
         public void Throttle_ActiveProductionHoldsAPlatformWhileASatelliteWaits(bool activeProduction)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition =
                 CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 factionModel.CurrentLevel = 5;
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
                 var limits = new EnemyUnitLimitModel();
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
@@ -3303,7 +3210,7 @@ namespace EmpireAtWar.Tests.Editor
                     PriorityConstructionPending = true,
                     HasActiveProduction = activeProduction
                 };
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 1e7f,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, 1e7f,
                     purchases, new OpenDefensePlacement(), UniformValueCatalog(definition), out _);
 
                 scheduler.Step(TICK_SECONDS);
@@ -3313,7 +3220,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -3325,7 +3231,7 @@ namespace EmpireAtWar.Tests.Editor
         public void LevelFourCapitalOverride_OnlyWhileTheStatePrefersAssaultCapitals(EnemyStrategicState state,
             bool buysCapital)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition =
                 CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             FactionData cruiser = definition.Ships[ShipType.Munificent];
@@ -3334,7 +3240,6 @@ namespace EmpireAtWar.Tests.Editor
             SetBackingField(capital, nameof(FactionData.AvailableLevel), 5);
             SetBackingField(cruiser, nameof(FactionData.BuildTime), 20);
             SetBackingField(capital, nameof(FactionData.BuildTime), 30);
-            SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -3346,7 +3251,7 @@ namespace EmpireAtWar.Tests.Editor
                 // Three capitals already stand, so the balance choice is the cruiser.
                 AdoptShips(limits, ShipType.Recusant, capital, 3);
                 var purchases = new RecordingPurchaseProcessor();
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 1e6f,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, 1e6f,
                     purchases, new StructurePlacementServiceStub(), RoleCatalog(definition, UnitRole.None), out _,
                     stateProvider: new StateProviderStub { CurrentState = state });
 
@@ -3364,7 +3269,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -3375,7 +3279,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(1.5f, 1)]
         public void SurplusShips_StopWhenAPurchaseSpendsNothing(float pricesOfMoney, int expectedShips)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Recusant);
             SetBackingField(definition.Ships[ShipType.Recusant], nameof(FactionData.AvailableLevel), 4);
             try
@@ -3383,13 +3287,12 @@ namespace EmpireAtWar.Tests.Editor
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 factionModel.CurrentLevel = 5;
                 Assume.That(factionModel.HasSurplusShipLevel, "Level 5 buys surplus ships.");
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
                 var limits = new EnemyUnitLimitModel();
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
                 ReserveCaptureWings(factionModel, limits);
                 var purchases = new RecordingPurchaseProcessor();
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules,
                     definition.Ships[ShipType.Recusant].Price * pricesOfMoney, purchases,
                     new StructurePlacementServiceStub(), UniformValueCatalog(definition, ShipClass.Capital), out _);
 
@@ -3400,7 +3303,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -3410,7 +3312,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(false)]
         public void ParallelInterceptor_LeavesTheMissingMinersPrice(bool moneyForBoth)
         {
-            var reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            var battleRules = new BattleRules(MAX_UNIT_CAPACITY);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.PatrolFrigate, ShipType.C9979);
             try
             {
@@ -3447,11 +3349,10 @@ namespace EmpireAtWar.Tests.Editor
                     }
                 }
 
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
                 // The station upgrade is already building, so the miner is the tick's purchase.
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
                 float money = missing.Value.Price + wings[1].Value.Price - (moneyForBoth ? 0f : 1f);
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, unitLimits, reinforcementData,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, unitLimits, battleRules,
                     money, purchases, new StructurePlacementServiceStub(), catalog, out _);
 
                 scheduler.Step(TICK_SECONDS);
@@ -3462,7 +3363,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -3477,17 +3377,17 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(true)]
         public void SavedMoney_CaptureWingBesideTheKeptPick_WaitsBelowTheFloor(bool aboveFloor)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 var limits = new EnemyUnitLimitModel();
-                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits, reinforcementData,
+                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits,
                     3, SAVED_MONEY_KEPT_PRICE, out IncomeRateStub income);
                 var economy = new EconomyModelStub(SAVED_MONEY_BANK);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 0f,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, 0f,
                     purchases, new StructurePlacementServiceStub(), JobLimitCatalog(definition), out _,
                     fleetPlan: fleetPlan, incomeRate: income, economyModel: economy);
                 scheduler.Step(TICK_SECONDS);
@@ -3506,7 +3406,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -3518,18 +3417,18 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(false, TestName = "SavedMoney_FleetEmergency_UnreachableKeptPick_FallbackBuysAsBefore")]
         public void SavedMoney_FleetEmergency_KeepsAReachableKeptPick(bool reachable)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 var limits = new EnemyUnitLimitModel();
-                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits, reinforcementData,
+                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits,
                     3, SAVED_MONEY_KEPT_PRICE, out IncomeRateStub income);
                 var stateProvider = new StateProviderStub();
                 var economy = new EconomyModelStub(SAVED_MONEY_BANK);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 0f,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, 0f,
                     purchases, new StructurePlacementServiceStub(), JobLimitCatalog(definition), out _,
                     stateProvider, fleetPlan: fleetPlan, incomeRate: income, economyModel: economy);
                 scheduler.Step(TICK_SECONDS);
@@ -3558,7 +3457,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -3569,17 +3467,17 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(true, TestName = "SavedMoney_CriticalStation_BuysTheDefender")]
         public void SavedMoney_Exceptions_BuyBesideTheKeptPick(bool critical)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 var limits = new EnemyUnitLimitModel();
-                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits, reinforcementData,
+                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits,
                     critical ? 3 : 0, SAVED_MONEY_KEPT_PRICE, out IncomeRateStub income);
                 var pressure = new EnemyStationPressureTracker();
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules,
                     SAVED_MONEY_BANK, purchases, new StructurePlacementServiceStub(), JobLimitCatalog(definition), out _,
                     fleetPlan: fleetPlan, incomeRate: income, stationPressure: pressure);
                 scheduler.Step(TICK_SECONDS);
@@ -3615,7 +3513,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -3624,17 +3521,17 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SavedMoney_TheKeptPickIsBoughtOnceTheMoneyPaysIt()
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 var limits = new EnemyUnitLimitModel();
-                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits, reinforcementData,
+                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits,
                     3, SAVED_MONEY_KEPT_PRICE, out IncomeRateStub income);
                 var economy = new EconomyModelStub(SAVED_MONEY_BANK);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 0f,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, 0f,
                     purchases, new StructurePlacementServiceStub(), JobLimitCatalog(definition), out _,
                     fleetPlan: fleetPlan, incomeRate: income, economyModel: economy);
                 scheduler.Step(TICK_SECONDS);
@@ -3648,7 +3545,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -3659,7 +3555,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(true)]
         public void SavedMoney_SecondStationBesideTheKeptPick_WaitsBelowTheFloor(bool aboveFloor)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
@@ -3667,13 +3563,13 @@ namespace EmpireAtWar.Tests.Editor
                 int stationPrice = factionModel.SecondStationData.Price;
                 int keptPrice = 2 * stationPrice;
                 var limits = new EnemyUnitLimitModel();
-                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits, reinforcementData,
+                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits,
                     3, keptPrice, out IncomeRateStub income);
                 factionModel.AdditionalStationsBuilt = 0;
                 Assume.That(factionModel.HasSecondStationLevel, "Level 5 unlocks the second station.");
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
                 var placement = new CountingPlacement { HasDefensePosition = false, HasSecondStationPosition = true };
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules,
                     aboveFloor ? stationPrice + keptPrice : stationPrice + 1f, purchases, placement,
                     JobLimitCatalog(definition), out _, fleetPlan: fleetPlan, incomeRate: income);
 
@@ -3685,7 +3581,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -3697,7 +3592,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase("firstPlatform")]
         public void SavedMoney_KeptPickRenewedEveryTick_StillBuysMinersLevelsAndFirstPlatforms(string purchase)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
@@ -3711,7 +3606,7 @@ namespace EmpireAtWar.Tests.Editor
                 };
                 int keptPrice = 2 * (int)bank + SAVED_MONEY_KEPT_PRICE;
                 var limits = new EnemyUnitLimitModel();
-                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits, reinforcementData,
+                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits,
                     3, keptPrice, out IncomeRateStub income, missingMiners: purchase == "miner" ? 1 : 0,
                     ownsPlatform: purchase != "firstPlatform");
                 if (purchase == "level")
@@ -3725,7 +3620,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = purchase != "level" };
                 var placement = new OpenDefensePlacement();
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, bank,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, bank,
                     purchases, placement, JobLimitCatalog(definition), out _, fleetPlan: fleetPlan, incomeRate: income);
 
                 for (int tick = 0; tick < 3; tick++)
@@ -3745,7 +3640,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -3760,7 +3654,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase("allySiege")]
         public void SavedMoney_PayableKeptPick_IsBoughtBeforeAFlooredSpender_ThenTheFloorEnds(string spender)
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
@@ -3780,7 +3674,7 @@ namespace EmpireAtWar.Tests.Editor
                 }
 
                 var limits = new EnemyUnitLimitModel();
-                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits, reinforcementData,
+                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits,
                     3, keptPrice, out IncomeRateStub income);
                 var economy = new EconomyModelStub(0f);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
@@ -3788,7 +3682,7 @@ namespace EmpireAtWar.Tests.Editor
                 {
                     HasDefensePosition = false, HasAllySiegePosition = spender == "allySiege"
                 };
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 0f,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, 0f,
                     purchases, placement, catalog, out _, fleetPlan: fleetPlan, incomeRate: income,
                     economyModel: economy,
                     secondStation: spender == "secondStationLevel"
@@ -3822,7 +3716,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -3832,7 +3725,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void HeroWing_IsBoughtWhileAFleetPlanPickIsKept()
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
             try
             {
@@ -3849,11 +3742,11 @@ namespace EmpireAtWar.Tests.Editor
                     0f, new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
                     new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
                 var limits = new EnemyUnitLimitModel();
-                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits, reinforcementData,
+                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits,
                     3, SAVED_MONEY_KEPT_PRICE, out IncomeRateStub income);
                 var economy = new EconomyModelStub(0f);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
-                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, reinforcementData, 0f,
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, 0f,
                     purchases, new CountingPlacement { HasDefensePosition = false }, catalog, out _,
                     fleetPlan: fleetPlan, incomeRate: income, economyModel: economy);
                 scheduler.Step(TICK_SECONDS);
@@ -3870,7 +3763,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
                 UnityEngine.Object.DestroyImmediate(definition);
             }
         }
@@ -3889,7 +3781,7 @@ namespace EmpireAtWar.Tests.Editor
         /// miner and a platform.
         /// </summary>
         private static EnemyFleetPlanModel SavedMoneyFleetPlan(FactionDefinition definition,
-            EnemyFactionModel factionModel, EnemyUnitLimitModel limits, ReinforcementData reinforcementData,
+            EnemyFactionModel factionModel, EnemyUnitLimitModel limits,
             int ownShips, int keptPrice, out IncomeRateStub income, int missingMiners = 0, bool ownsPlatform = true)
         {
             FactionData fallback = definition.Ships[ShipType.Munificent];
@@ -3904,7 +3796,6 @@ namespace EmpireAtWar.Tests.Editor
 
             SetBackingField(fallback, nameof(FactionData.Price), 2000);
             SetBackingField(kept, nameof(FactionData.Price), keptPrice);
-            SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 1000);
             factionModel.CurrentLevel = 5;
             factionModel.AdditionalStationsBuilt = 1;
             ReserveEconomicFloor(factionModel, limits,
@@ -3934,7 +3825,7 @@ namespace EmpireAtWar.Tests.Editor
 
         /// <summary>Builds and starts a strategy; each <c>scheduler.Step(TICK_SECONDS)</c> runs one evaluation.</summary>
         private static EnemyAiScheduler StartStrategy(FactionDefinition definition, EnemyFactionModel factionModel,
-            EnemyUnitLimitModel limits, ReinforcementData reinforcementData, float money,
+            EnemyUnitLimitModel limits, BattleRules battleRules, float money,
             RecordingPurchaseProcessor purchases, IEnemyStructurePlacementService placement,
             UnitCombatProfileCatalog catalog, out EnemyProductionStrategy strategy,
             StateProviderStub stateProvider = null, IEnemySquadronCommander squadrons = null,
@@ -3954,7 +3845,7 @@ namespace EmpireAtWar.Tests.Editor
                 stateProvider: stateProvider ?? new StateProviderStub(),
                 decisionModel: new EnemyProductionDecisionModel(),
                 unitLimitModel: limits,
-                reinforcementData: reinforcementData,
+                battleRules: battleRules,
                 enemyStructurePlacementService: placement,
                 productionAccess: new OperationalProductionAccess(),
                 // No hostile is known, so the fleet wins its matchup.
@@ -3976,10 +3867,9 @@ namespace EmpireAtWar.Tests.Editor
 
         /// <summary>
         /// Ten Munificents, then a wing that closes the gap: the used capacity is exactly the purchase limit (the fleet
-        /// cap × the main and reserve fleets), so no ship or wing fits.
+        /// cap × the main and reserve fleets), so no ship or wing fits. Returns the rules with that fleet cap.
         /// </summary>
-        private static void FillToTheUnitCap(EnemyFactionModel factionModel, EnemyUnitLimitModel limits,
-            ReinforcementData reinforcementData)
+        private static BattleRules FillToTheUnitCap(EnemyFactionModel factionModel, EnemyUnitLimitModel limits)
         {
             AdoptShips(limits, ShipType.Munificent, factionModel.ShipFactionData[ShipType.Munificent], 10);
             const int FLEETS = 1 + EnemyPurchaseMath.RESERVE_FLEETS;
@@ -3993,8 +3883,7 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             Assert.That(limits.CurrentUnitCapacity % FLEETS, Is.Zero);
-            SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity),
-                limits.CurrentUnitCapacity / FLEETS);
+            return new BattleRules(limits.CurrentUnitCapacity / FLEETS);
         }
 
         private static void AdoptShips(EnemyUnitLimitModel limits, ShipType ship, FactionData data, int count)

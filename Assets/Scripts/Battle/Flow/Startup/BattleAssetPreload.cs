@@ -157,6 +157,7 @@ namespace EmpireAtWar.Battle.Flow
             assets.BeginPreload<DamageMatrixData>(nameof(DamageMatrixData));
             assets.BeginPreload<LayerData>(nameof(LayerData));
             assets.BeginPreload<ReinforcementData>(nameof(ReinforcementData));
+            assets.BeginPreload<BattleRulesCatalog>(nameof(BattleRulesCatalog));
             assets.BeginPreload<MatchupRules>(nameof(MatchupRules));
             // Same batch as before; MiniMapData now starts one slot earlier (loads in a batch run concurrently).
             ui.BeginShared(assets, battle.Mode);

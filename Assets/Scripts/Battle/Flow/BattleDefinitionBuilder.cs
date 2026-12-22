@@ -15,11 +15,12 @@ namespace EmpireAtWar.Battle.Flow
         public SurvivalSettings Survival { get; set; }
         public SimulationSetup Simulation { get; set; }
         public int InitialStationLevel { get; set; } = 1;
+        public BattleRuleset Ruleset { get; set; } = BattleRuleset.Standard;
 
         public BattleDefinition Build()
         {
             BattleDefinition definition = new BattleDefinition(Mode, Map, Players, Features,
-                VictoryCondition, StartingMoney, Survival, Simulation, InitialStationLevel);
+                VictoryCondition, StartingMoney, Survival, Simulation, InitialStationLevel, Ruleset);
             BattleDefinitionRules.Validate(definition);
             return definition;
         }

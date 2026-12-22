@@ -34,7 +34,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly IEnemySquadronCommander _squadronCommander;
         private readonly IPlayerRegistry _playerRegistry;
         private readonly EnemyUnitLimitModel _unitLimitModel;
-        private readonly ReinforcementData _reinforcementData;
+        private readonly BattleRules _battleRules;
         private readonly PlayerSlot _owner;
         private readonly EnemyBuildQueue _builds = new EnemyBuildQueue();
         private readonly FactionResearchModel _research;
@@ -72,7 +72,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             DefendPlatformFactory defendPlatformFactory,
             FactionResearchModel research,
             EnemyUnitLimitModel unitLimitModel,
-            ReinforcementData reinforcementData,
+            BattleRules battleRules,
             PlayerSlot owner,
             IEnemyAiStateProvider aiState,
             SpaceStationFactory stationFactory,
@@ -86,7 +86,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _deployment = new EnemyDeploymentService(model, _builds, wallet, shipSpawnPoints,
                 enemyStructurePlacementService, productionAccess, squadronLauncher, squadronCommander, shipFactory,
                 miningFacilityFactory, defendPlatformFactory, stationFactory, research, unitLimitModel,
-                reinforcementData, owner, aiState, profiles, secondStation, forwardAnchors);
+                battleRules, owner, aiState, profiles, secondStation, forwardAnchors);
             _smallestShipFirst = _deployment.CompareHullSize;
             _strongestShipFirst = _deployment.CompareStrength;
             _executeBuild = _deployment.Execute;
@@ -100,7 +100,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             StationIncomeSource = new StationIncomeSource(model, research, secondStation, economyProvider);
             _wallet = wallet;
             _unitLimitModel = unitLimitModel;
-            _reinforcementData = reinforcementData;
+            _battleRules = battleRules;
             _enemyStructurePlacementService = enemyStructurePlacementService;
             _productionAccess = productionAccess;
             _squadronCommander = squadronCommander;
@@ -356,7 +356,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 buildTime += ship.Value.BuildTime;
                 types++;
             }
-            int free = Math.Max(0, _reinforcementData.MaxUnitCapacity - _unitLimitModel.CurrentUnitCapacity);
+            int free = Math.Max(0, _battleRules.MaxUnitCapacity - _unitLimitModel.CurrentUnitCapacity);
             float capacityCredits = slots > 0f ? free * price / slots : 0f;
             float readySeconds = (types > 0 ? buildTime / types : 0f) + GetPipelineWaitSeconds();
             float now = BattleClock.CurrentElapsed;
@@ -367,7 +367,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             Model.MustSpend = EnemyMustSpendRule.MustSpend(
                 EnemyMustSpendRule.IsReserveFull(Model.IsAtUnitCap, now, _reserveFullAt), _economyModel.Money,
-                EnemyMustSpendRule.FleetReplacementCost(price, slots, _reinforcementData.MaxUnitCapacity),
+                EnemyMustSpendRule.FleetReplacementCost(price, slots, _battleRules.MaxUnitCapacity),
                 Model.MustSpend);
             return new EnemyReinforcementBudget(_economyModel.Money, capacityCredits, readySeconds);
         }
@@ -395,7 +395,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>True when an unlocked assault capital fits the free purchase capacity (fleet cap plus reserve).</summary>
         private bool AssaultCapitalFits()
         {
-            int free = EnemyPurchaseMath.GetPurchaseCapacityLimit(_reinforcementData.MaxUnitCapacity) -
+            int free = EnemyPurchaseMath.GetPurchaseCapacityLimit(_battleRules.MaxUnitCapacity) -
                        _unitLimitModel.CurrentUnitCapacity;
             foreach (KeyValuePair<ShipType, FactionData> ship in Model.ShipFactionData)
             {
@@ -436,7 +436,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 (_aiState.ActiveShipCount < EnemyDeploymentRules.MINIMUM_REINFORCEMENT_WAVE || !_aiState.HoldsOuterZone);
             int minimumGroup = EnemyDeploymentRules.GetMinimumGroup(holdReserve, landingOpeningFleet, defendHome);
             bool allowLoneUnit = assault || !defendHome &&
-                                 _unitLimitModel.CurrentUnitCapacity >= _reinforcementData.MaxUnitCapacity;
+                                 _unitLimitModel.CurrentUnitCapacity >= _battleRules.MaxUnitCapacity;
             // After the opening the strongest held ship lands first; the opening and a home defense land the smallest
             // first, so every ship that fits lands.
             bool strongestFirst = !landingOpeningFleet && !defendHome;
@@ -638,7 +638,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             FactionData factionData = unitRequest.FactionData;
             // The human purchase limits (D6): unique units (heroes, dreadnoughts) once, structures to MaxCount, other ships and squadrons by population only.
             if (!_unitLimitModel.TryReserve(unitRequest,
-                    EnemyPurchaseMath.GetPurchaseCapacityLimit(_reinforcementData.MaxUnitCapacity)))
+                    EnemyPurchaseMath.GetPurchaseCapacityLimit(_battleRules.MaxUnitCapacity)))
             {
                 _recorder.PurchaseOverCapacity(unitRequest, _unitLimitModel.CurrentUnitCapacity, factionData.UnitCapacity);
                 return false;

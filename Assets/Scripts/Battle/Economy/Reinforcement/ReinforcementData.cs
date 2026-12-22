@@ -22,8 +22,6 @@ namespace EmpireAtWar.Battle.Economy
         [SerializeField] private DictionaryWrapper<DefendPlatformType, AssetReferenceGameObject> defendPlatformWrapper;
         [SerializeField] private DictionaryWrapper<FactionType, AssetReferenceGameObject> secondStationWrapper;
 
-        [field: SerializeField] public int MaxUnitCapacity { get; private set; }
-
         public string GetSpawnPrefabKey(ShipType shipType)
         {
             return spawnShipWrapper.Dictionary[shipType].AssetGUID;

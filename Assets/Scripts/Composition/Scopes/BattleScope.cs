@@ -141,7 +141,7 @@ namespace EmpireAtWar.Composition
                 builder.Register<PerformanceAnalyticsSampler>(Lifetime.Singleton).AsImplementedInterfaces();
             }
             HudRegistrations.RegisterCoreGameAndControlGroups(builder);
-            BattleDataRegistrations.Register(builder, Assets);
+            BattleDataRegistrations.Register(builder, Assets, Battle.Ruleset);
             builder.Register<LayerService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             HealthRegistrations.RegisterEffectPools(builder, fighterExplosion, hardPointExplosion, hullScorchBlasts,
                 hullBlastLimits, muzzleBlast, firingHaze, cameraService.SceneCamera);

@@ -236,11 +236,10 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(false)]
         public void HomeDefense_DeploysCompletedWaveTogetherOrRetriesWithoutUsingDefaultZone(bool defenseAvailable)
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
             var shipObject = new GameObject("Withdrawal reinforcement");
             try
             {
-                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 10);
+                var battleRules = new BattleRules(10);
                 var faction = new FactionData();
                 SetBackingField(faction, nameof(FactionData.MaxCount), 1);
                 SetBackingField(faction, nameof(FactionData.BuildTime), 2);
@@ -255,7 +254,7 @@ namespace EmpireAtWar.Tests.Editor
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null,
                     research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: spawnPoints,
-                    unitLimitModel: limits, reinforcementData: data,
+                    unitLimitModel: limits, battleRules: battleRules,
                     enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
@@ -302,18 +301,16 @@ namespace EmpireAtWar.Tests.Editor
             finally
             {
                 UnityEngine.Object.DestroyImmediate(shipObject);
-                UnityEngine.Object.DestroyImmediate(data);
             }
         }
 
         [Test]
         public void SurroundedStation_CompletedShipDeploysWithinHoldCap()
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
             var shipObject = new GameObject("Emergency ship");
             try
             {
-                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 10);
+                var battleRules = new BattleRules(10);
                 var faction = new FactionData();
                 SetBackingField(faction, nameof(FactionData.MaxCount), 2);
                 SetBackingField(faction, nameof(FactionData.BuildTime), 1);
@@ -327,7 +324,7 @@ namespace EmpireAtWar.Tests.Editor
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null,
                     research: null, economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(),
                     shipSpawnPoints: spawnPoints, unitLimitModel: new EnemyUnitLimitModel(),
-                    reinforcementData: data, enemyStructurePlacementService: new UnavailableStructurePlacement(),
+                    battleRules: battleRules, enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
                     playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
@@ -351,7 +348,6 @@ namespace EmpireAtWar.Tests.Editor
             finally
             {
                 UnityEngine.Object.DestroyImmediate(shipObject);
-                UnityEngine.Object.DestroyImmediate(data);
             }
         }
 
@@ -359,61 +355,52 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void DefenseWave_OverSpawnBudget_LandsRestNextTickAtDefensePoints()
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
-            try
+            const int BUDGET = EnemyDeploymentRules.MAX_COMBAT_SPAWNS_PER_TICK;
+            ShipType[] types = { ShipType.Venator, ShipType.Recusant, ShipType.Tector };
+            Assert.That(types.Length, Is.GreaterThan(BUDGET).And.LessThanOrEqualTo(BUDGET * 2));
+            var battleRules = new BattleRules(10);
+            var faction = new FactionData();
+            SetBackingField(faction, nameof(FactionData.MaxCount), 1);
+            SetBackingField(faction, nameof(FactionData.BuildTime), 1);
+            SetBackingField(faction, nameof(FactionData.UnitCapacity), 1);
+            Vector3 rally = new Vector3(40f, 0f, -900f);
+            var spawnPoints = new RallyShipSpawnPoints { IsAvailable = true };
+            var factory = new TrackingShipFactory();
+            var wallet = new TrackingWallet();
+            var controller = CreateProduction(aiState: new RallyAiState { Rally = rally },
+                model: new EnemyFactionModel(null, null),
+                shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null,
+                research: null, economyProvider: new TrackingEconomyProvider(), wallet: wallet,
+                shipSpawnPoints: spawnPoints, unitLimitModel: new EnemyUnitLimitModel(),
+                battleRules: battleRules, enemyStructurePlacementService: new UnavailableStructurePlacement(),
+                productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
+                squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
+                playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
+                secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
+            foreach (ShipType type in types)
             {
-                const int BUDGET = EnemyDeploymentRules.MAX_COMBAT_SPAWNS_PER_TICK;
-                ShipType[] types = { ShipType.Venator, ShipType.Recusant, ShipType.Tector };
-                Assert.That(types.Length, Is.GreaterThan(BUDGET).And.LessThanOrEqualTo(BUDGET * 2));
-                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 10);
-                var faction = new FactionData();
-                SetBackingField(faction, nameof(FactionData.MaxCount), 1);
-                SetBackingField(faction, nameof(FactionData.BuildTime), 1);
-                SetBackingField(faction, nameof(FactionData.UnitCapacity), 1);
-                Vector3 rally = new Vector3(40f, 0f, -900f);
-                var spawnPoints = new RallyShipSpawnPoints { IsAvailable = true };
-                var factory = new TrackingShipFactory();
-                var wallet = new TrackingWallet();
-                var controller = CreateProduction(aiState: new RallyAiState { Rally = rally },
-                    model: new EnemyFactionModel(null, null),
-                    shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null,
-                    research: null, economyProvider: new TrackingEconomyProvider(), wallet: wallet,
-                    shipSpawnPoints: spawnPoints, unitLimitModel: new EnemyUnitLimitModel(),
-                    reinforcementData: data, enemyStructurePlacementService: new UnavailableStructurePlacement(),
-                    productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
-                    squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
-                    secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
-                foreach (ShipType type in types)
-                {
-                    controller.Purchase(new ShipUnitRequest(faction, type));
-                }
-
-                controller.Advance(1f);
-                Assert.That(factory.Created, Has.Count.EqualTo(BUDGET));
-                Assert.That(controller.PendingBuilds, Has.Count.EqualTo(types.Length - BUDGET));
-
-                controller.Advance(0.1f);
-                Assert.That(factory.Created, Is.EquivalentTo(types));
-                Assert.That(factory.Positions, Is.All.EqualTo(rally + Vector3.right));
-                Assert.That(spawnPoints.Calls, Is.All.EqualTo("defense"));
-                Assert.That(controller.PendingBuilds, Is.Empty);
-                Assert.That(wallet.RefundCount, Is.Zero);
+                controller.Purchase(new ShipUnitRequest(faction, type));
             }
-            finally
-            {
-                UnityEngine.Object.DestroyImmediate(data);
-            }
+
+            controller.Advance(1f);
+            Assert.That(factory.Created, Has.Count.EqualTo(BUDGET));
+            Assert.That(controller.PendingBuilds, Has.Count.EqualTo(types.Length - BUDGET));
+
+            controller.Advance(0.1f);
+            Assert.That(factory.Created, Is.EquivalentTo(types));
+            Assert.That(factory.Positions, Is.All.EqualTo(rally + Vector3.right));
+            Assert.That(spawnPoints.Calls, Is.All.EqualTo("defense"));
+            Assert.That(controller.PendingBuilds, Is.Empty);
+            Assert.That(wallet.RefundCount, Is.Zero);
         }
 
         [Test]
         public void DefenseWave_OneBlockedShip_DeploysOpenShipAfterHoldLimit()
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
             var shipObject = new GameObject("Partial wave ship");
             try
             {
-                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 10);
+                var battleRules = new BattleRules(10);
                 var faction = new FactionData();
                 SetBackingField(faction, nameof(FactionData.MaxCount), 2);
                 SetBackingField(faction, nameof(FactionData.BuildTime), 1);
@@ -425,7 +412,7 @@ namespace EmpireAtWar.Tests.Editor
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null,
                     research: null, economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(),
                     shipSpawnPoints: spawnPoints, unitLimitModel: new EnemyUnitLimitModel(),
-                    reinforcementData: data, enemyStructurePlacementService: new UnavailableStructurePlacement(),
+                    battleRules: battleRules, enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
                     playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
@@ -446,7 +433,6 @@ namespace EmpireAtWar.Tests.Editor
             finally
             {
                 UnityEngine.Object.DestroyImmediate(shipObject);
-                UnityEngine.Object.DestroyImmediate(data);
             }
         }
 
@@ -455,63 +441,50 @@ namespace EmpireAtWar.Tests.Editor
         {
             EnemyFactionModel model =
                 new EnemyFactionModel(null, null);
-            ReinforcementData reinforcementData =
-                ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionData factionData = new FactionData();
+            SetBackingField(factionData, nameof(FactionData.MaxCount), 1);
+            SetBackingField(factionData, nameof(FactionData.BuildTime), 10);
+            SetBackingField(factionData, nameof(FactionData.UnitCapacity), 1);
+            BattleRules battleRules = new BattleRules(10);
 
-            try
-            {
-                FactionData factionData = new FactionData();
-                SetBackingField(factionData, nameof(FactionData.MaxCount), 1);
-                SetBackingField(factionData, nameof(FactionData.BuildTime), 10);
-                SetBackingField(factionData, nameof(FactionData.UnitCapacity), 1);
-                SetBackingField(
-                    reinforcementData,
-                    nameof(ReinforcementData.MaxUnitCapacity),
-                    10);
+            EnemyUnitLimitModel unitLimitModel = new EnemyUnitLimitModel();
+            TrackingEconomyProvider economyProvider =
+                new TrackingEconomyProvider();
+            EnemyProductionService controller = CreateProduction(aiState: new IdleAiState(),
+                model: model,
+                shipFactory: null,
+                miningFacilityFactory: null,
+                defendPlatformFactory: null,
+                research: null,
+                economyProvider: economyProvider,
+                wallet: new TrackingWallet(),
+                shipSpawnPoints: null,
+                unitLimitModel: unitLimitModel,
+                battleRules: battleRules,
+                enemyStructurePlacementService: new UnavailableStructurePlacement(),
+                productionAccess: new OperationalProductionAccess(),
+                squadronLauncher: null,
+                squadronCommander: null,
+                owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
+                playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
+                secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
 
-                EnemyUnitLimitModel unitLimitModel = new EnemyUnitLimitModel();
-                TrackingEconomyProvider economyProvider =
-                    new TrackingEconomyProvider();
-                EnemyProductionService controller = CreateProduction(aiState: new IdleAiState(),
-                    model: model,
-                    shipFactory: null,
-                    miningFacilityFactory: null,
-                    defendPlatformFactory: null,
-                    research: null,
-                    economyProvider: economyProvider,
-                    wallet: new TrackingWallet(),
-                    shipSpawnPoints: null,
-                    unitLimitModel: unitLimitModel,
-                    reinforcementData: reinforcementData,
-                    enemyStructurePlacementService: new UnavailableStructurePlacement(),
-                    productionAccess: new OperationalProductionAccess(),
-                    squadronLauncher: null,
-                    squadronCommander: null,
-                    owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
-                    secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
+            controller.Initialize();
+            controller.Purchase(
+                new ShipUnitRequest(factionData, ShipType.Venator));
 
-                controller.Initialize();
-                controller.Purchase(
-                    new ShipUnitRequest(factionData, ShipType.Venator));
+            Assert.That(controller.PendingBuilds.Count, Is.EqualTo(1));
+            Assert.That(controller.PendingBuilds[0].TimeLeft, Is.EqualTo(10f));
+            Assert.That(unitLimitModel.CurrentUnitCapacity, Is.EqualTo(1));
+            Assert.That(unitLimitModel.ShipOrdersCount, Is.EqualTo(1));
 
-                Assert.That(controller.PendingBuilds.Count, Is.EqualTo(1));
-                Assert.That(controller.PendingBuilds[0].TimeLeft, Is.EqualTo(10f));
-                Assert.That(unitLimitModel.CurrentUnitCapacity, Is.EqualTo(1));
-                Assert.That(unitLimitModel.ShipOrdersCount, Is.EqualTo(1));
+            controller.LateDispose();
+            controller.LateDispose();
 
-                controller.LateDispose();
-                controller.LateDispose();
-
-                Assert.That(controller.PendingBuilds, Is.Empty);
-                Assert.That(unitLimitModel.CurrentUnitCapacity, Is.Zero);
-                Assert.That(unitLimitModel.ShipOrdersCount, Is.Zero);
-                Assert.That(economyProvider.RemoveCount, Is.EqualTo(1));
-            }
-            finally
-            {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
-            }
+            Assert.That(controller.PendingBuilds, Is.Empty);
+            Assert.That(unitLimitModel.CurrentUnitCapacity, Is.Zero);
+            Assert.That(unitLimitModel.ShipOrdersCount, Is.Zero);
+            Assert.That(economyProvider.RemoveCount, Is.EqualTo(1));
         }
 
         // W69/D6: a new type waits for a free pipeline; the same type joins its pipeline. A ship type has no
@@ -519,63 +492,55 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Purchase_FullPipelinesRejectANewTypeBeforeSpending_TheSameTypeStillQueues()
         {
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
-            try
+            BattleRules battleRules = new BattleRules(100);
+            FactionData data = new FactionData();
+            SetBackingField(data, nameof(FactionData.MaxCount), 2);
+            SetBackingField(data, nameof(FactionData.BuildTime), 10);
+            SetBackingField(data, nameof(FactionData.UnitCapacity), 1);
+            TrackingWallet wallet = new TrackingWallet();
+            EnemyUnitLimitModel limits = new EnemyUnitLimitModel();
+            EnemyProductionService controller = CreateProduction(aiState: new IdleAiState(),
+                model: new EnemyFactionModel(null, null),
+                shipFactory: null,
+                miningFacilityFactory: null,
+                defendPlatformFactory: null,
+                research: null,
+                economyProvider: new TrackingEconomyProvider(),
+                wallet: wallet,
+                shipSpawnPoints: null,
+                unitLimitModel: limits,
+                battleRules: battleRules,
+                enemyStructurePlacementService: new UnavailableStructurePlacement(),
+                productionAccess: new OperationalProductionAccess(),
+                squadronLauncher: null,
+                squadronCommander: null,
+                owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
+                playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
+                secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
+            ShipType[] types = (ShipType[])Enum.GetValues(typeof(ShipType));
+            for (int i = 0; i < PurchaseLimits.MAX_ACTIVE_PIPELINES; i++)
             {
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 100);
-                FactionData data = new FactionData();
-                SetBackingField(data, nameof(FactionData.MaxCount), 2);
-                SetBackingField(data, nameof(FactionData.BuildTime), 10);
-                SetBackingField(data, nameof(FactionData.UnitCapacity), 1);
-                TrackingWallet wallet = new TrackingWallet();
-                EnemyUnitLimitModel limits = new EnemyUnitLimitModel();
-                EnemyProductionService controller = CreateProduction(aiState: new IdleAiState(),
-                    model: new EnemyFactionModel(null, null),
-                    shipFactory: null,
-                    miningFacilityFactory: null,
-                    defendPlatformFactory: null,
-                    research: null,
-                    economyProvider: new TrackingEconomyProvider(),
-                    wallet: wallet,
-                    shipSpawnPoints: null,
-                    unitLimitModel: limits,
-                    reinforcementData: reinforcementData,
-                    enemyStructurePlacementService: new UnavailableStructurePlacement(),
-                    productionAccess: new OperationalProductionAccess(),
-                    squadronLauncher: null,
-                    squadronCommander: null,
-                    owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
-                    secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
-                ShipType[] types = (ShipType[])Enum.GetValues(typeof(ShipType));
-                for (int i = 0; i < PurchaseLimits.MAX_ACTIVE_PIPELINES; i++)
-                {
-                    controller.Purchase(new ShipUnitRequest(data, types[i]));
-                }
-
-                controller.Purchase(new ShipUnitRequest(data, types[PurchaseLimits.MAX_ACTIVE_PIPELINES]));
-                Assert.That(wallet.SpendCount, Is.EqualTo(7));
-                Assert.That(limits.CurrentUnitCapacity, Is.EqualTo(7));
-                Assert.That(limits.ShipOrdersCount, Is.EqualTo(7));
-
-                int sameType = data.MaxCount;
-                Assert.That(PurchaseLimits.GetQueueLimit(new ShipUnitRequest(data, types[0])),
-                    Is.GreaterThan(sameType), "MaxCount no longer limits a ship type.");
-                for (int i = 0; i < sameType; i++)
-                {
-                    controller.Purchase(new ShipUnitRequest(data, types[0]));
-                }
-
-                int bought = PurchaseLimits.MAX_ACTIVE_PIPELINES + sameType;
-                Assert.That(wallet.SpendCount, Is.EqualTo(bought));
-                Assert.That(limits.CurrentUnitCapacity, Is.EqualTo(bought * data.UnitCapacity));
-                Assert.That(limits.ShipOrdersCount, Is.EqualTo(bought));
-                Assert.That(controller.PendingBuilds.Count, Is.EqualTo(bought));
+                controller.Purchase(new ShipUnitRequest(data, types[i]));
             }
-            finally
+
+            controller.Purchase(new ShipUnitRequest(data, types[PurchaseLimits.MAX_ACTIVE_PIPELINES]));
+            Assert.That(wallet.SpendCount, Is.EqualTo(7));
+            Assert.That(limits.CurrentUnitCapacity, Is.EqualTo(7));
+            Assert.That(limits.ShipOrdersCount, Is.EqualTo(7));
+
+            int sameType = data.MaxCount;
+            Assert.That(PurchaseLimits.GetQueueLimit(new ShipUnitRequest(data, types[0])),
+                Is.GreaterThan(sameType), "MaxCount no longer limits a ship type.");
+            for (int i = 0; i < sameType; i++)
             {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
+                controller.Purchase(new ShipUnitRequest(data, types[0]));
             }
+
+            int bought = PurchaseLimits.MAX_ACTIVE_PIPELINES + sameType;
+            Assert.That(wallet.SpendCount, Is.EqualTo(bought));
+            Assert.That(limits.CurrentUnitCapacity, Is.EqualTo(bought * data.UnitCapacity));
+            Assert.That(limits.ShipOrdersCount, Is.EqualTo(bought));
+            Assert.That(controller.PendingBuilds.Count, Is.EqualTo(bought));
         }
 
         [Test]
@@ -583,68 +548,55 @@ namespace EmpireAtWar.Tests.Editor
         {
             EnemyFactionModel model =
                 new EnemyFactionModel(null, null);
-            ReinforcementData reinforcementData =
-                ScriptableObject.CreateInstance<ReinforcementData>();
+            FactionData factionData = new FactionData();
+            SetBackingField(factionData, nameof(FactionData.MaxCount), 1);
+            SetBackingField(factionData, nameof(FactionData.BuildTime), 10);
+            SetBackingField(factionData, nameof(FactionData.UnitCapacity), 1);
+            BattleRules battleRules = new BattleRules(10);
 
-            try
-            {
-                FactionData factionData = new FactionData();
-                SetBackingField(factionData, nameof(FactionData.MaxCount), 1);
-                SetBackingField(factionData, nameof(FactionData.BuildTime), 10);
-                SetBackingField(factionData, nameof(FactionData.UnitCapacity), 1);
-                SetBackingField(
-                    reinforcementData,
-                    nameof(ReinforcementData.MaxUnitCapacity),
-                    10);
+            EnemyUnitLimitModel unitLimitModel = new EnemyUnitLimitModel();
+            TrackingWallet wallet = new TrackingWallet();
+            EnemyProductionService controller = CreateProduction(aiState: new IdleAiState(),
+                model: model,
+                shipFactory: null,
+                miningFacilityFactory: null,
+                defendPlatformFactory: null,
+                research: null,
+                economyProvider: new TrackingEconomyProvider(),
+                wallet: wallet,
+                shipSpawnPoints: null,
+                unitLimitModel: unitLimitModel,
+                battleRules: battleRules,
+                enemyStructurePlacementService: new UnavailableStructurePlacement(),
+                productionAccess: new OperationalProductionAccess(),
+                squadronLauncher: null,
+                squadronCommander: null,
+                owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
+                playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
+                secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
+            ShipUnitRequest request =
+                new ShipUnitRequest(factionData, ShipType.Venator);
+            Regex failure = new Regex(
+                @"^\[EnemyAI:Production\] Build failed for " +
+                @"ShipUnitRequest \(Venator\)\. Purchase refunded\.");
 
-                EnemyUnitLimitModel unitLimitModel = new EnemyUnitLimitModel();
-                TrackingWallet wallet = new TrackingWallet();
-                EnemyProductionService controller = CreateProduction(aiState: new IdleAiState(),
-                    model: model,
-                    shipFactory: null,
-                    miningFacilityFactory: null,
-                    defendPlatformFactory: null,
-                    research: null,
-                    economyProvider: new TrackingEconomyProvider(),
-                    wallet: wallet,
-                    shipSpawnPoints: null,
-                    unitLimitModel: unitLimitModel,
-                    reinforcementData: reinforcementData,
-                    enemyStructurePlacementService: new UnavailableStructurePlacement(),
-                    productionAccess: new OperationalProductionAccess(),
-                    squadronLauncher: null,
-                    squadronCommander: null,
-                    owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
-                    secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
-                ShipUnitRequest request =
-                    new ShipUnitRequest(factionData, ShipType.Venator);
-                Regex failure = new Regex(
-                    @"^\[EnemyAI:Production\] Build failed for " +
-                    @"ShipUnitRequest \(Venator\)\. Purchase refunded\.");
+            controller.Purchase(request);
+            LogAssert.Expect(LogType.Error, failure);
+            controller.Advance(10f);
 
-                controller.Purchase(request);
-                LogAssert.Expect(LogType.Error, failure);
-                controller.Advance(10f);
+            Assert.That(wallet.RefundCount, Is.EqualTo(1));
+            Assert.That(unitLimitModel.ShipOrdersCount, Is.Zero);
+            Assert.That(wallet.LastRefunded, Is.SameAs(request));
+            Assert.That(unitLimitModel.CurrentUnitCapacity, Is.Zero);
+            Assert.That(controller.PendingBuilds, Is.Empty);
 
-                Assert.That(wallet.RefundCount, Is.EqualTo(1));
-                Assert.That(unitLimitModel.ShipOrdersCount, Is.Zero);
-                Assert.That(wallet.LastRefunded, Is.SameAs(request));
-                Assert.That(unitLimitModel.CurrentUnitCapacity, Is.Zero);
-                Assert.That(controller.PendingBuilds, Is.Empty);
+            controller.Purchase(request);
+            Assert.That(controller.PendingBuilds.Count, Is.EqualTo(1), "A failed build must not block the next purchase.");
+            LogAssert.Expect(LogType.Error, failure);
+            controller.Advance(10f);
 
-                controller.Purchase(request);
-                Assert.That(controller.PendingBuilds.Count, Is.EqualTo(1), "A failed build must not block the next purchase.");
-                LogAssert.Expect(LogType.Error, failure);
-                controller.Advance(10f);
-
-                Assert.That(wallet.RefundCount, Is.EqualTo(2));
-                Assert.That(controller.PendingBuilds, Is.Empty);
-            }
-            finally
-            {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
-            }
+            Assert.That(wallet.RefundCount, Is.EqualTo(2));
+            Assert.That(controller.PendingBuilds, Is.Empty);
         }
 
         // Round 5, E1a/E1d: no station pressure → forward beside own units first; none open → relay or station
@@ -655,11 +607,10 @@ namespace EmpireAtWar.Tests.Editor
         public void ShipDeployment_ChoosesForwardOrFallbackOrRearMode(bool forwardOpen, bool defendHome,
             string expected)
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
             var shipObject = new GameObject("Forward deployment ship");
             try
             {
-                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 10);
+                var battleRules = new BattleRules(10);
                 var faction = new FactionData();
                 SetBackingField(faction, nameof(FactionData.MaxCount), 1);
                 SetBackingField(faction, nameof(FactionData.BuildTime), 1);
@@ -674,7 +625,7 @@ namespace EmpireAtWar.Tests.Editor
                     model: new EnemyFactionModel(null, null),
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(),
-                    shipSpawnPoints: spawnPoints, unitLimitModel: new EnemyUnitLimitModel(), reinforcementData: data,
+                    shipSpawnPoints: spawnPoints, unitLimitModel: new EnemyUnitLimitModel(), battleRules: battleRules,
                     enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
@@ -708,7 +659,6 @@ namespace EmpireAtWar.Tests.Editor
             finally
             {
                 UnityEngine.Object.DestroyImmediate(shipObject);
-                UnityEngine.Object.DestroyImmediate(data);
             }
         }
 
@@ -717,47 +667,39 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void FlankLanding_FacesTheEnemyItFlanks()
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
-            try
-            {
-                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 10);
-                var faction = new FactionData();
-                SetBackingField(faction, nameof(FactionData.MaxCount), 2);
-                SetBackingField(faction, nameof(FactionData.BuildTime), 1);
-                SetBackingField(faction, nameof(FactionData.UnitCapacity), 1);
-                Vector3 enemy = new Vector3(1500f, 0f, 1500f);
-                var spawnPoints = new ForwardShipSpawnPoints { ForwardOpen = true, FlankOpen = true };
-                var factory = new TrackingShipFactory();
-                var controller = CreateProduction(
-                    aiState: new FlankAiState { Rally = new Vector3(0f, 0f, 1500f) },
-                    model: new EnemyFactionModel(null, null),
-                    shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
-                    economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(),
-                    shipSpawnPoints: spawnPoints, unitLimitModel: new EnemyUnitLimitModel(), reinforcementData: data,
-                    enemyStructurePlacementService: new UnavailableStructurePlacement(),
-                    productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
-                    squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
-                    secondStation: new SecondStationLevelModel(), forwardAnchors: new FlankAnchors(enemy),
-                    economyModel: null);
+            var battleRules = new BattleRules(10);
+            var faction = new FactionData();
+            SetBackingField(faction, nameof(FactionData.MaxCount), 2);
+            SetBackingField(faction, nameof(FactionData.BuildTime), 1);
+            SetBackingField(faction, nameof(FactionData.UnitCapacity), 1);
+            Vector3 enemy = new Vector3(1500f, 0f, 1500f);
+            var spawnPoints = new ForwardShipSpawnPoints { ForwardOpen = true, FlankOpen = true };
+            var factory = new TrackingShipFactory();
+            var controller = CreateProduction(
+                aiState: new FlankAiState { Rally = new Vector3(0f, 0f, 1500f) },
+                model: new EnemyFactionModel(null, null),
+                shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
+                economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(),
+                shipSpawnPoints: spawnPoints, unitLimitModel: new EnemyUnitLimitModel(), battleRules: battleRules,
+                enemyStructurePlacementService: new UnavailableStructurePlacement(),
+                productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
+                squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
+                playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
+                secondStation: new SecondStationLevelModel(), forwardAnchors: new FlankAnchors(enemy),
+                economyModel: null);
 
-                controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
-                controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
-                controller.Advance(1f);
+            controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
+            controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
+            controller.Advance(1f);
 
-                Assert.That(spawnPoints.Calls, Does.Contain("flank"), "Two ready ships make a flank wave.");
-                Assert.That(factory.Positions, Does.Contain(ForwardShipSpawnPoints.FLANK_POINT));
-                for (int i = 0; i < factory.Positions.Count; i++)
-                {
-                    Vector3 toEnemy = enemy - factory.Positions[i];
-                    toEnemy.y = 0f;
-                    Assert.That(Quaternion.Angle(factory.Rotations[i], Quaternion.LookRotation(toEnemy)),
-                        Is.LessThan(0.01f), $"Ship {i} at {factory.Positions[i]} faces the enemy it flanks.");
-                }
-            }
-            finally
+            Assert.That(spawnPoints.Calls, Does.Contain("flank"), "Two ready ships make a flank wave.");
+            Assert.That(factory.Positions, Does.Contain(ForwardShipSpawnPoints.FLANK_POINT));
+            for (int i = 0; i < factory.Positions.Count; i++)
             {
-                UnityEngine.Object.DestroyImmediate(data);
+                Vector3 toEnemy = enemy - factory.Positions[i];
+                toEnemy.y = 0f;
+                Assert.That(Quaternion.Angle(factory.Rotations[i], Quaternion.LookRotation(toEnemy)),
+                    Is.LessThan(0.01f), $"Ship {i} at {factory.Positions[i]} faces the enemy it flanks.");
             }
         }
 
@@ -767,12 +709,11 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void ReserveShips_LandIntoLiveCapacity_OldestWaitingShipFirst()
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
             var shipObject = new GameObject("Reserve test ship");
             try
             {
                 const int MAX_UNIT_CAPACITY = 10;
-                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
+                var battleRules = new BattleRules(MAX_UNIT_CAPACITY);
                 FactionData bigData = CreateShipData(unitCapacity: 6);
                 FactionData smallData = CreateShipData(unitCapacity: 2);
                 var limits = new EnemyUnitLimitModel();
@@ -781,7 +722,7 @@ namespace EmpireAtWar.Tests.Editor
                 var controller = CreateProduction(aiState: new IdleAiState(fightingUnequal: true), model: new EnemyFactionModel(null, null),
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(), shipSpawnPoints: spawnPoints,
-                    unitLimitModel: limits, reinforcementData: data,
+                    unitLimitModel: limits, battleRules: battleRules,
                     enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
@@ -816,7 +757,6 @@ namespace EmpireAtWar.Tests.Editor
             finally
             {
                 UnityEngine.Object.DestroyImmediate(shipObject);
-                UnityEngine.Object.DestroyImmediate(data);
             }
         }
 
@@ -828,12 +768,11 @@ namespace EmpireAtWar.Tests.Editor
         public void ReserveShips_FieldTheShareOfTheCapUntilAFightIsUnequal(bool fightingUnequal, bool flagship,
             bool expectLanded)
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
             var shipObject = new GameObject("Field share test ship");
             try
             {
                 const int MAX_UNIT_CAPACITY = 100;
-                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
+                var battleRules = new BattleRules(MAX_UNIT_CAPACITY);
                 int share = EnemyFieldCapacityRule.GetFieldCapacity(MAX_UNIT_CAPACITY, 1, false);
                 Assume.That(share, Is.LessThan(MAX_UNIT_CAPACITY - EnemyFieldCapacityRule.FLAGSHIP_CAPACITY));
                 FactionData fillData = CreateShipData(unitCapacity: share);
@@ -845,7 +784,7 @@ namespace EmpireAtWar.Tests.Editor
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(),
                     shipSpawnPoints: new BlockedShipSpawnPoints { IsBlocked = false },
-                    unitLimitModel: limits, reinforcementData: data,
+                    unitLimitModel: limits, battleRules: battleRules,
                     enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
@@ -864,7 +803,6 @@ namespace EmpireAtWar.Tests.Editor
             finally
             {
                 UnityEngine.Object.DestroyImmediate(shipObject);
-                UnityEngine.Object.DestroyImmediate(data);
             }
         }
 
@@ -872,45 +810,36 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void ReserveShips_AfterTheOpening_StrongestHeldShipLandsFirst()
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
-            try
-            {
-                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 10);
-                var limits = new EnemyUnitLimitModel();
-                var factory = new TrackingShipFactory();
-                EnemyProductionService controller = CreateLandingProduction(new LandingAiState(), data, limits, factory);
-                controller.Purchase(new ShipUnitRequest(CreatePricedShipData(4, 10), ShipType.Recusant));
-                controller.Advance(1f);
+            var battleRules = new BattleRules(10);
+            var limits = new EnemyUnitLimitModel();
+            var factory = new TrackingShipFactory();
+            EnemyProductionService controller = CreateLandingProduction(new LandingAiState(), battleRules, limits, factory);
+            controller.Purchase(new ShipUnitRequest(CreatePricedShipData(4, 10), ShipType.Recusant));
+            controller.Advance(1f);
 
-                var cheap = new ShipUnitRequest(CreatePricedShipData(4, 100), ShipType.Munificent);
-                var dear = new ShipUnitRequest(CreatePricedShipData(6, 1000), ShipType.Venator);
-                controller.Purchase(cheap);
-                controller.Purchase(dear);
-                controller.Advance(1f);
+            var cheap = new ShipUnitRequest(CreatePricedShipData(4, 100), ShipType.Munificent);
+            var dear = new ShipUnitRequest(CreatePricedShipData(6, 1000), ShipType.Venator);
+            controller.Purchase(cheap);
+            controller.Purchase(dear);
+            controller.Advance(1f);
 
-                Assert.That(factory.Created, Is.EqualTo(new[] { ShipType.Recusant, ShipType.Venator }),
-                    "The dearer ship takes the free capacity although the cheaper one was bought first.");
-                Assert.That(controller.PendingBuilds.Select(build => build.Request), Is.EquivalentTo(new[] { cheap }));
-            }
-            finally
-            {
-                UnityEngine.Object.DestroyImmediate(data);
-            }
+            Assert.That(factory.Created, Is.EqualTo(new[] { ShipType.Recusant, ShipType.Venator }),
+                "The dearer ship takes the free capacity although the cheaper one was bought first.");
+            Assert.That(controller.PendingBuilds.Select(build => build.Request), Is.EquivalentTo(new[] { cheap }));
         }
 
         [TestCase(false)]
         [TestCase(true)]
         public void ReserveShips_SmallerShipsWaitForTheStrongestDuringTheHold_AndLandAfterIt(bool fleetEmergency)
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
             new BattleClock(null);
             try
             {
-                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 10);
+                var battleRules = new BattleRules(10);
                 var limits = new EnemyUnitLimitModel();
                 var factory = new TrackingShipFactory();
                 EnemyProductionService controller = CreateLandingProduction(
-                    new LandingAiState { FleetEmergency = fleetEmergency }, data, limits, factory);
+                    new LandingAiState { FleetEmergency = fleetEmergency }, battleRules, limits, factory);
                 controller.Purchase(new ShipUnitRequest(CreatePricedShipData(8, 10), ShipType.Recusant));
                 controller.Advance(1f);
 
@@ -938,7 +867,6 @@ namespace EmpireAtWar.Tests.Editor
             finally
             {
                 new BattleClock(null);
-                UnityEngine.Object.DestroyImmediate(data);
             }
         }
 
@@ -951,20 +879,19 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(false, true)]
         public void ReserveShips_FlagshipHold_SurvivesEmergencyAndTime(bool flagship, bool fleetEmergency)
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
             new BattleClock(null);
             try
             {
                 const int MAX_UNIT_CAPACITY = 100;
                 const int FIELDED = 85;
-                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
+                var battleRules = new BattleRules(MAX_UNIT_CAPACITY);
                 int waiterCapacity = flagship
                     ? EnemyFieldCapacityRule.FLAGSHIP_CAPACITY : EnemyFieldCapacityRule.FLAGSHIP_CAPACITY - 1;
                 Assume.That(FIELDED + waiterCapacity, Is.GreaterThan(MAX_UNIT_CAPACITY), "The waiter does not fit.");
                 var limits = new EnemyUnitLimitModel();
                 var factory = new TrackingShipFactory();
                 EnemyProductionService controller = CreateLandingProduction(
-                    new LandingAiState { FleetEmergency = fleetEmergency }, data, limits, factory);
+                    new LandingAiState { FleetEmergency = fleetEmergency }, battleRules, limits, factory);
                 controller.Purchase(new ShipUnitRequest(CreatePricedShipData(FIELDED, 10), ShipType.Recusant));
                 controller.Advance(1f);
 
@@ -992,7 +919,6 @@ namespace EmpireAtWar.Tests.Editor
             finally
             {
                 new BattleClock(null);
-                UnityEngine.Object.DestroyImmediate(data);
             }
         }
 
@@ -1002,16 +928,15 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(true)]
         public void ReserveShips_FlagshipHold_HomeDefenseLandsTheSmallerShips(bool stationCritical)
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
             new BattleClock(null);
             try
             {
                 const int MAX_UNIT_CAPACITY = 100;
-                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), MAX_UNIT_CAPACITY);
+                var battleRules = new BattleRules(MAX_UNIT_CAPACITY);
                 var limits = new EnemyUnitLimitModel();
                 var factory = new TrackingShipFactory();
                 var state = new LandingAiState();
-                EnemyProductionService controller = CreateLandingProduction(state, data, limits, factory);
+                EnemyProductionService controller = CreateLandingProduction(state, battleRules, limits, factory);
                 controller.Purchase(new ShipUnitRequest(CreatePricedShipData(85, 10), ShipType.Recusant));
                 controller.Advance(1f);
 
@@ -1033,7 +958,6 @@ namespace EmpireAtWar.Tests.Editor
             finally
             {
                 new BattleClock(null);
-                UnityEngine.Object.DestroyImmediate(data);
             }
         }
 
@@ -1048,13 +972,13 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(EnemyDeploymentRules.IsFlagshipHold(waiterCapacity, maxUnitCapacity), Is.EqualTo(expected));
         }
 
-        private EnemyProductionService CreateLandingProduction(IEnemyAiStateProvider aiState, ReinforcementData data,
+        private EnemyProductionService CreateLandingProduction(IEnemyAiStateProvider aiState, BattleRules battleRules,
             EnemyUnitLimitModel limits, TrackingShipFactory factory) =>
             CreateProduction(aiState: aiState, model: new EnemyFactionModel(null, null),
                 shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                 economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(),
                 shipSpawnPoints: new BlockedShipSpawnPoints { IsBlocked = false },
-                unitLimitModel: limits, reinforcementData: data,
+                unitLimitModel: limits, battleRules: battleRules,
                 enemyStructurePlacementService: new UnavailableStructurePlacement(),
                 productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
                 squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
@@ -1109,11 +1033,10 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void BlockedShip_RetainsPurchaseAndRetriesWithoutDelayingOtherBuilds()
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
             var shipObject = new GameObject("Deployment test ship");
             try
             {
-                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 10);
+                var battleRules = new BattleRules(10);
                 var faction = new FactionData();
                 SetBackingField(faction, nameof(FactionData.MaxCount), 1);
                 SetBackingField(faction, nameof(FactionData.BuildTime), 10);
@@ -1125,7 +1048,7 @@ namespace EmpireAtWar.Tests.Editor
                 var controller = CreateProduction(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: spawnPoints,
-                    unitLimitModel: limits, reinforcementData: data,
+                    unitLimitModel: limits, battleRules: battleRules,
                     enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
@@ -1168,7 +1091,6 @@ namespace EmpireAtWar.Tests.Editor
             finally
             {
                 UnityEngine.Object.DestroyImmediate(shipObject);
-                UnityEngine.Object.DestroyImmediate(data);
             }
         }
 
@@ -1176,48 +1098,43 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(true)]
         public void BlockedShip_ProductionLostDuringRetry_ReleasesPendingReinforcement(bool hosted)
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
-            try
+            var battleRules = new BattleRules(10);
+            var faction = new FactionData();
+            SetBackingField(faction, nameof(FactionData.MaxCount), 1);
+            SetBackingField(faction, nameof(FactionData.BuildTime), 10);
+            SetBackingField(faction, nameof(FactionData.UnitCapacity), 1);
+            var wallet = new TrackingWallet();
+            var limits = new EnemyUnitLimitModel();
+            var access = new OperationalProductionAccess
             {
-                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 10);
-                var faction = new FactionData();
-                SetBackingField(faction, nameof(FactionData.MaxCount), 1);
-                SetBackingField(faction, nameof(FactionData.BuildTime), 10);
-                SetBackingField(faction, nameof(FactionData.UnitCapacity), 1);
-                var wallet = new TrackingWallet();
-                var limits = new EnemyUnitLimitModel();
-                var access = new OperationalProductionAccess
-                {
-                    ProductionHost = hosted ? TestPlayers.Human : TestPlayers.Enemy
-                };
-                var controller = CreateProduction(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
-                    shipFactory: null, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
-                    economyProvider: new TrackingEconomyProvider(), wallet: wallet,
-                    shipSpawnPoints: new BlockedShipSpawnPoints(), unitLimitModel: limits, reinforcementData: data,
-                    enemyStructurePlacementService: new UnavailableStructurePlacement(),
-                    productionAccess: access, squadronLauncher: null, squadronCommander: null,
-                    owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy), playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
-                    secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
-                controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
-                controller.Advance(10f);
-                Assert.That(controller.HasPendingReinforcement, Is.True);
+                ProductionHost = hosted ? TestPlayers.Human : TestPlayers.Enemy
+            };
+            var controller = CreateProduction(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
+                shipFactory: null, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
+                economyProvider: new TrackingEconomyProvider(), wallet: wallet,
+                shipSpawnPoints: new BlockedShipSpawnPoints(), unitLimitModel: limits, battleRules: battleRules,
+                enemyStructurePlacementService: new UnavailableStructurePlacement(),
+                productionAccess: access, squadronLauncher: null, squadronCommander: null,
+                owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy), playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
+                secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
+            controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
+            controller.Advance(10f);
+            Assert.That(controller.HasPendingReinforcement, Is.True);
 
-                access.CanProduce = false;
-                if (!hosted)
-                {
-                    LogAssert.Expect(LogType.Error, new Regex(@"^\[EnemyAI:Production\] Build failed for ShipUnitRequest"));
-                }
-
-                controller.Advance(1f);
-
-                Assert.That(controller.HasPendingReinforcement, Is.False);
-                Assert.That(wallet.RefundCount, Is.EqualTo(1));
-                Assert.That(limits.CurrentUnitCapacity, Is.Zero);
-                Assert.That(limits.ShipOrdersCount, Is.Zero);
-                controller.Advance(10f);
-                Assert.That(wallet.RefundCount, Is.EqualTo(1));
+            access.CanProduce = false;
+            if (!hosted)
+            {
+                LogAssert.Expect(LogType.Error, new Regex(@"^\[EnemyAI:Production\] Build failed for ShipUnitRequest"));
             }
-            finally { UnityEngine.Object.DestroyImmediate(data); }
+
+            controller.Advance(1f);
+
+            Assert.That(controller.HasPendingReinforcement, Is.False);
+            Assert.That(wallet.RefundCount, Is.EqualTo(1));
+            Assert.That(limits.CurrentUnitCapacity, Is.Zero);
+            Assert.That(limits.ShipOrdersCount, Is.Zero);
+            controller.Advance(10f);
+            Assert.That(wallet.RefundCount, Is.EqualTo(1));
         }
 
         // Run H: the queue cancel the order swap uses refunds the full price, releases the reservation and frees the line;
@@ -1225,30 +1142,25 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void CancelQueuedShip_RefundsReleasesAndFreesTheQueue()
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
-            try
-            {
-                var wallet = new TrackingWallet();
-                var limits = new EnemyUnitLimitModel();
-                EnemyProductionService controller = CreateQueueProduction(data, wallet, limits,
-                    new EnemyFactionModel(null, null), out FactionData faction);
-                var order = new ShipUnitRequest(faction, ShipType.Venator);
-                controller.Purchase(order);
-                controller.Advance(1f);
-                string id = ShipType.Venator.ToString();
-                Assume.That(controller.CanQueue(id, faction.MaxCount), Is.False, "The order fills its queue.");
-                Assert.That(controller.CanQueueInPlaceOf(order, id, faction.MaxCount), Is.True);
+            var wallet = new TrackingWallet();
+            var limits = new EnemyUnitLimitModel();
+            EnemyProductionService controller = CreateQueueProduction(wallet, limits,
+                new EnemyFactionModel(null, null), out FactionData faction);
+            var order = new ShipUnitRequest(faction, ShipType.Venator);
+            controller.Purchase(order);
+            controller.Advance(1f);
+            string id = ShipType.Venator.ToString();
+            Assume.That(controller.CanQueue(id, faction.MaxCount), Is.False, "The order fills its queue.");
+            Assert.That(controller.CanQueueInPlaceOf(order, id, faction.MaxCount), Is.True);
 
-                controller.CancelQueuedShip(order);
+            controller.CancelQueuedShip(order);
 
-                Assert.That(wallet.RefundCount, Is.EqualTo(1));
-                Assert.That(wallet.LastRefunded, Is.SameAs(order));
-                Assert.That(controller.HasPendingReinforcement, Is.False);
-                Assert.That(limits.CurrentUnitCapacity, Is.Zero);
-                Assert.That(limits.ShipOrdersCount, Is.Zero);
-                Assert.That(controller.CanQueue(id, faction.MaxCount), Is.True);
-            }
-            finally { UnityEngine.Object.DestroyImmediate(data); }
+            Assert.That(wallet.RefundCount, Is.EqualTo(1));
+            Assert.That(wallet.LastRefunded, Is.SameAs(order));
+            Assert.That(controller.HasPendingReinforcement, Is.False);
+            Assert.That(limits.CurrentUnitCapacity, Is.Zero);
+            Assert.That(limits.ShipOrdersCount, Is.Zero);
+            Assert.That(controller.CanQueue(id, faction.MaxCount), Is.True);
         }
 
         // The queue refund for a saved fleet plan ship (user 2026-12-07) still cancels a queued ship of at most half its
@@ -1256,36 +1168,31 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SavedPlanShip_QueueRefund_StillCancelsACheapQueuedShip()
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
-            try
-            {
-                var wallet = new TrackingWallet();
-                var limits = new EnemyUnitLimitModel();
-                var model = new EnemyFactionModel(null, null);
-                EnemyProductionService controller = CreateQueueProduction(data, wallet, limits, model,
-                    out FactionData faction);
-                var order = new ShipUnitRequest(faction, ShipType.Venator);
-                controller.Purchase(order);
-                controller.Advance(1f);
-                Assume.That(controller.HasPendingReinforcement, Is.True);
+            var wallet = new TrackingWallet();
+            var limits = new EnemyUnitLimitModel();
+            var model = new EnemyFactionModel(null, null);
+            EnemyProductionService controller = CreateQueueProduction(wallet, limits, model,
+                out FactionData faction);
+            var order = new ShipUnitRequest(faction, ShipType.Venator);
+            controller.Purchase(order);
+            controller.Advance(1f);
+            Assume.That(controller.HasPendingReinforcement, Is.True);
 
-                model.SavedShipPrice = 4f * faction.Price;
-                model.SavedShipMoneyNeeded = faction.Price;
-                controller.Advance(1f);
+            model.SavedShipPrice = 4f * faction.Price;
+            model.SavedShipMoneyNeeded = faction.Price;
+            controller.Advance(1f);
 
-                Assert.That(wallet.RefundCount, Is.EqualTo(1));
-                Assert.That(wallet.LastRefunded, Is.SameAs(order));
-                Assert.That(controller.HasPendingReinforcement, Is.False);
-                Assert.That(limits.CurrentUnitCapacity, Is.Zero);
-            }
-            finally { UnityEngine.Object.DestroyImmediate(data); }
+            Assert.That(wallet.RefundCount, Is.EqualTo(1));
+            Assert.That(wallet.LastRefunded, Is.SameAs(order));
+            Assert.That(controller.HasPendingReinforcement, Is.False);
+            Assert.That(limits.CurrentUnitCapacity, Is.Zero);
         }
 
         /// <summary>A ship of price 1,000, build 10 s, capacity 1 and queue limit 1, with room for 10.</summary>
-        private static EnemyProductionService CreateQueueProduction(ReinforcementData data, TrackingWallet wallet,
+        private static EnemyProductionService CreateQueueProduction(TrackingWallet wallet,
             EnemyUnitLimitModel limits, EnemyFactionModel model, out FactionData faction)
         {
-            SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 10);
+            var battleRules = new BattleRules(10);
             faction = new FactionData();
             SetBackingField(faction, nameof(FactionData.MaxCount), 1);
             SetBackingField(faction, nameof(FactionData.BuildTime), 10);
@@ -1294,7 +1201,7 @@ namespace EmpireAtWar.Tests.Editor
             return CreateProduction(aiState: new IdleAiState(), model: model,
                 shipFactory: null, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                 economyProvider: new TrackingEconomyProvider(), wallet: wallet,
-                shipSpawnPoints: new BlockedShipSpawnPoints(), unitLimitModel: limits, reinforcementData: data,
+                shipSpawnPoints: new BlockedShipSpawnPoints(), unitLimitModel: limits, battleRules: battleRules,
                 enemyStructurePlacementService: new UnavailableStructurePlacement(),
                 productionAccess: new OperationalProductionAccess { ProductionHost = TestPlayers.Enemy },
                 squadronLauncher: null, squadronCommander: null,
@@ -1323,48 +1230,39 @@ namespace EmpireAtWar.Tests.Editor
                 LoadSharedData<DefendPlatformCatalog>(),
                 LoadSharedData<SuperWeaponCatalog>()));
             Assert.That(research.TryGetNextTier(ResearchType.IncreasedProduction, out ResearchTierData tier), Is.True);
-            ReinforcementData reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
+            BattleRules battleRules = new BattleRules(10);
+            EnemyUnitLimitModel unitLimitModel = new EnemyUnitLimitModel();
+            EnemyProductionService controller = CreateProduction(aiState: new IdleAiState(),
+                model: new EnemyFactionModel(null, null),
+                shipFactory: null,
+                miningFacilityFactory: null,
+                defendPlatformFactory: null,
+                research: research,
+                economyProvider: new TrackingEconomyProvider(),
+                wallet: new TrackingWallet(),
+                shipSpawnPoints: null,
+                unitLimitModel: unitLimitModel,
+                battleRules: battleRules,
+                enemyStructurePlacementService: new UnavailableStructurePlacement(),
+                productionAccess: new OperationalProductionAccess(),
+                squadronLauncher: null,
+                squadronCommander: null,
+                owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
+                playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
+                secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
+            ResearchUnitRequest request =
+                new ResearchUnitRequest(tier.FactionData, ResearchType.IncreasedProduction, 1);
 
-            try
-            {
-                SetBackingField(reinforcementData, nameof(ReinforcementData.MaxUnitCapacity), 10);
-                EnemyUnitLimitModel unitLimitModel = new EnemyUnitLimitModel();
-                EnemyProductionService controller = CreateProduction(aiState: new IdleAiState(),
-                    model: new EnemyFactionModel(null, null),
-                    shipFactory: null,
-                    miningFacilityFactory: null,
-                    defendPlatformFactory: null,
-                    research: research,
-                    economyProvider: new TrackingEconomyProvider(),
-                    wallet: new TrackingWallet(),
-                    shipSpawnPoints: null,
-                    unitLimitModel: unitLimitModel,
-                    reinforcementData: reinforcementData,
-                    enemyStructurePlacementService: new UnavailableStructurePlacement(),
-                    productionAccess: new OperationalProductionAccess(),
-                    squadronLauncher: null,
-                    squadronCommander: null,
-                    owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
-                    secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
-                ResearchUnitRequest request =
-                    new ResearchUnitRequest(tier.FactionData, ResearchType.IncreasedProduction, 1);
+            controller.Purchase(request);
 
-                controller.Purchase(request);
+            Assert.That(unitLimitModel.GetReservedCount(UnitLimitKey.From(request)), Is.EqualTo(1));
+            Assert.That(research.GetCompletedTiers(ResearchType.IncreasedProduction), Is.Zero);
 
-                Assert.That(unitLimitModel.GetReservedCount(UnitLimitKey.From(request)), Is.EqualTo(1));
-                Assert.That(research.GetCompletedTiers(ResearchType.IncreasedProduction), Is.Zero);
+            controller.Advance(tier.FactionData.BuildTime);
 
-                controller.Advance(tier.FactionData.BuildTime);
-
-                Assert.That(research.GetCompletedTiers(ResearchType.IncreasedProduction), Is.EqualTo(1));
-                Assert.That(research.IncomeMultiplier, Is.GreaterThan(1f));
-                Assert.That(unitLimitModel.GetReservedCount(UnitLimitKey.From(request)), Is.Zero);
-            }
-            finally
-            {
-                UnityEngine.Object.DestroyImmediate(reinforcementData);
-            }
+            Assert.That(research.GetCompletedTiers(ResearchType.IncreasedProduction), Is.EqualTo(1));
+            Assert.That(research.IncomeMultiplier, Is.GreaterThan(1f));
+            Assert.That(unitLimitModel.GetReservedCount(UnitLimitKey.From(request)), Is.Zero);
         }
 
         [Test]
@@ -1385,7 +1283,7 @@ namespace EmpireAtWar.Tests.Editor
                 wallet: null,
                 shipSpawnPoints: null,
                 unitLimitModel: new EnemyUnitLimitModel(),
-                reinforcementData: null,
+                battleRules: null,
                 enemyStructurePlacementService: structurePlacement,
                 productionAccess: new OperationalProductionAccess(),
                 squadronLauncher: null,
@@ -1408,49 +1306,44 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(true)]
         public void StructurePurchase_WaitsItsBuildTime_ThenRetriesPlacementWhilePaid(bool platform)
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
-            try
-            {
-                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 10);
-                var faction = new FactionData();
-                SetBackingField(faction, nameof(FactionData.MaxCount), 1);
-                SetBackingField(faction, nameof(FactionData.BuildTime), 30);
-                SetBackingField(faction, nameof(FactionData.UnitCapacity), 1);
-                var wallet = new TrackingWallet();
-                var limits = new EnemyUnitLimitModel();
-                var placement = new UnavailableStructurePlacement();
-                var controller = CreateProduction(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
-                    shipFactory: null, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
-                    economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: null,
-                    unitLimitModel: limits, reinforcementData: data,
-                    enemyStructurePlacementService: placement,
-                    productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
-                    squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
-                    secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
-                UnitRequest request = platform
-                    ? new DefendPlatformUnitRequest(faction, DefendPlatformType.Xq6)
-                    : new MiningFacilityUnitRequest(faction, MiningFacilityType.CommonMiner);
+            var battleRules = new BattleRules(10);
+            var faction = new FactionData();
+            SetBackingField(faction, nameof(FactionData.MaxCount), 1);
+            SetBackingField(faction, nameof(FactionData.BuildTime), 30);
+            SetBackingField(faction, nameof(FactionData.UnitCapacity), 1);
+            var wallet = new TrackingWallet();
+            var limits = new EnemyUnitLimitModel();
+            var placement = new UnavailableStructurePlacement();
+            var controller = CreateProduction(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
+                shipFactory: null, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
+                economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: null,
+                unitLimitModel: limits, battleRules: battleRules,
+                enemyStructurePlacementService: placement,
+                productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
+                squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
+                playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
+                secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
+            UnitRequest request = platform
+                ? new DefendPlatformUnitRequest(faction, DefendPlatformType.Xq6)
+                : new MiningFacilityUnitRequest(faction, MiningFacilityType.CommonMiner);
 
-                controller.Purchase(request);
+            controller.Purchase(request);
 
-                Assert.That(wallet.SpendCount, Is.EqualTo(1));
-                Assert.That(controller.PendingBuilds, Has.Count.EqualTo(1));
-                Assert.That(controller.HasPlatformInProgress, Is.EqualTo(platform),
-                    "A queued platform counts as the platform in progress; a miner does not.");
-                controller.Advance(faction.BuildTime - 1f);
-                Assert.That(placement.DeferredCount, Is.Zero, "No placement before the queue build time.");
+            Assert.That(wallet.SpendCount, Is.EqualTo(1));
+            Assert.That(controller.PendingBuilds, Has.Count.EqualTo(1));
+            Assert.That(controller.HasPlatformInProgress, Is.EqualTo(platform),
+                "A queued platform counts as the platform in progress; a miner does not.");
+            controller.Advance(faction.BuildTime - 1f);
+            Assert.That(placement.DeferredCount, Is.Zero, "No placement before the queue build time.");
 
-                controller.Advance(1f);
-                Assert.That(placement.DeferredCount, Is.EqualTo(1), "Placement is tried once the build completes.");
-                Assert.That(wallet.RefundCount, Is.Zero);
-                Assert.That(controller.PendingBuilds, Has.Count.EqualTo(1), "The paid structure waits for a point.");
-                Assert.That(limits.GetReservedCount(UnitLimitKey.From(request)), Is.EqualTo(1),
-                    "The paid structure keeps its purchase slot.");
-                Assert.That(limits.CurrentUnitCapacity, Is.Zero, "Structures never use population, as for a human.");
-                Assert.That(controller.HasPlatformInProgress, Is.EqualTo(platform));
-            }
-            finally { UnityEngine.Object.DestroyImmediate(data); }
+            controller.Advance(1f);
+            Assert.That(placement.DeferredCount, Is.EqualTo(1), "Placement is tried once the build completes.");
+            Assert.That(wallet.RefundCount, Is.Zero);
+            Assert.That(controller.PendingBuilds, Has.Count.EqualTo(1), "The paid structure waits for a point.");
+            Assert.That(limits.GetReservedCount(UnitLimitKey.From(request)), Is.EqualTo(1),
+                "The paid structure keeps its purchase slot.");
+            Assert.That(limits.CurrentUnitCapacity, Is.Zero, "Structures never use population, as for a human.");
+            Assert.That(controller.HasPlatformInProgress, Is.EqualTo(platform));
         }
 
         // W69: with no team base left, a completed structure cannot be placed; it is refunded so it never keeps a
@@ -1458,73 +1351,63 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void StructureBuild_WithoutTeamBase_IsRefunded()
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
-            try
-            {
-                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 10);
-                var faction = new FactionData();
-                SetBackingField(faction, nameof(FactionData.MaxCount), 1);
-                SetBackingField(faction, nameof(FactionData.BuildTime), 30);
-                SetBackingField(faction, nameof(FactionData.UnitCapacity), 1);
-                var wallet = new TrackingWallet();
-                var limits = new EnemyUnitLimitModel();
-                var access = new OperationalProductionAccess();
-                var controller = CreateProduction(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
-                    shipFactory: null, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
-                    economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: null,
-                    unitLimitModel: limits, reinforcementData: data,
-                    enemyStructurePlacementService: new UnavailableStructurePlacement(),
-                    productionAccess: access, squadronLauncher: null,
-                    squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
-                    secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
-                var platform = new DefendPlatformUnitRequest(faction, DefendPlatformType.Xq6);
-                controller.Purchase(platform);
+            var battleRules = new BattleRules(10);
+            var faction = new FactionData();
+            SetBackingField(faction, nameof(FactionData.MaxCount), 1);
+            SetBackingField(faction, nameof(FactionData.BuildTime), 30);
+            SetBackingField(faction, nameof(FactionData.UnitCapacity), 1);
+            var wallet = new TrackingWallet();
+            var limits = new EnemyUnitLimitModel();
+            var access = new OperationalProductionAccess();
+            var controller = CreateProduction(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
+                shipFactory: null, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
+                economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: null,
+                unitLimitModel: limits, battleRules: battleRules,
+                enemyStructurePlacementService: new UnavailableStructurePlacement(),
+                productionAccess: access, squadronLauncher: null,
+                squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
+                playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
+                secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
+            var platform = new DefendPlatformUnitRequest(faction, DefendPlatformType.Xq6);
+            controller.Purchase(platform);
 
-                access.CanProduce = false;
-                controller.Advance(faction.BuildTime);
+            access.CanProduce = false;
+            controller.Advance(faction.BuildTime);
 
-                Assert.That(wallet.RefundCount, Is.EqualTo(1));
-                Assert.That(controller.HasPendingReinforcement, Is.False);
-                Assert.That(limits.GetReservedCount(UnitLimitKey.From(platform)), Is.Zero);
-            }
-            finally { UnityEngine.Object.DestroyImmediate(data); }
+            Assert.That(wallet.RefundCount, Is.EqualTo(1));
+            Assert.That(controller.HasPendingReinforcement, Is.False);
+            Assert.That(limits.GetReservedCount(UnitLimitKey.From(platform)), Is.Zero);
         }
 
         // W69: the per-type queue limit of ships is the human one, not the unit's MaxCount.
         [Test]
         public void Purchase_PerTypeQueueLimit_IsTheHumanLimit()
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
-            try
+            var battleRules = new BattleRules(1000);
+            var faction = new FactionData();
+            SetBackingField(faction, nameof(FactionData.BuildTime), 10);
+            SetBackingField(faction, nameof(FactionData.UnitCapacity), 1);
+            // MaxCount above the human queue limit: only the queue limit stops the purchases.
+            SetBackingField(faction, nameof(FactionData.MaxCount), 100);
+            int humanLimit = PurchaseLimits.GetQueueLimit(new ShipUnitRequest(faction, ShipType.Venator));
+            Assert.That(humanLimit, Is.LessThan(faction.MaxCount));
+            var controller = CreateProduction(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
+                shipFactory: null, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
+                economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(), shipSpawnPoints: null,
+                unitLimitModel: new EnemyUnitLimitModel(), battleRules: battleRules,
+                enemyStructurePlacementService: new UnavailableStructurePlacement(),
+                productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
+                squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
+                playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
+                secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
+
+            for (int i = 0; i < faction.MaxCount; i++)
             {
-                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 1000);
-                var faction = new FactionData();
-                SetBackingField(faction, nameof(FactionData.BuildTime), 10);
-                SetBackingField(faction, nameof(FactionData.UnitCapacity), 1);
-                // MaxCount above the human queue limit: only the queue limit stops the purchases.
-                SetBackingField(faction, nameof(FactionData.MaxCount), 100);
-                int humanLimit = PurchaseLimits.GetQueueLimit(new ShipUnitRequest(faction, ShipType.Venator));
-                Assert.That(humanLimit, Is.LessThan(faction.MaxCount));
-                var controller = CreateProduction(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
-                    shipFactory: null, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
-                    economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(), shipSpawnPoints: null,
-                    unitLimitModel: new EnemyUnitLimitModel(), reinforcementData: data,
-                    enemyStructurePlacementService: new UnavailableStructurePlacement(),
-                    productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
-                    squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
-                    secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
-
-                for (int i = 0; i < faction.MaxCount; i++)
-                {
-                    controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
-                }
-
-                Assert.That(controller.PendingBuilds, Has.Count.EqualTo(humanLimit));
-                controller.LateDispose();
+                controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
             }
-            finally { UnityEngine.Object.DestroyImmediate(data); }
+
+            Assert.That(controller.PendingBuilds, Has.Count.EqualTo(humanLimit));
+            controller.LateDispose();
         }
 
         // W56: with no living own station, an assault capital lands beside the escorted group body, never at a relay or
@@ -1533,11 +1416,10 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(false)]
         public void AssaultCapital_WithoutOwnStation_LandsOnlyBesideTheBody(bool bodyAnchor)
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
             var shipObject = new GameObject("Capital deployment ship");
             try
             {
-                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 1000);
+                var battleRules = new BattleRules(1000);
                 var roster = new FactionRoster(LoadSharedData<FactionCatalog>().Get(FactionType.Empire),
                     LoadSharedData<MiningFacilityCatalog>(), LoadSharedData<DefendPlatformCatalog>(),
                     LoadSharedData<SuperWeaponCatalog>());
@@ -1556,7 +1438,7 @@ namespace EmpireAtWar.Tests.Editor
                     model: new EnemyFactionModel(null, roster),
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: wallet,
-                    shipSpawnPoints: spawnPoints, unitLimitModel: limits, reinforcementData: data,
+                    shipSpawnPoints: spawnPoints, unitLimitModel: limits, battleRules: battleRules,
                     enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     // An allied base still produces; the own station is gone.
                     productionAccess: new OperationalProductionAccess { HasHostBaseOverride = false },
@@ -1591,7 +1473,6 @@ namespace EmpireAtWar.Tests.Editor
             finally
             {
                 UnityEngine.Object.DestroyImmediate(shipObject);
-                UnityEngine.Object.DestroyImmediate(data);
             }
         }
 
@@ -1601,11 +1482,10 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(false)]
         public void PlannedWave_LandsThroughThePlannedWaveAnchors(bool planned)
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
             var shipObject = new GameObject("Planned wave ship");
             try
             {
-                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 1000);
+                var battleRules = new BattleRules(1000);
                 var roster = new FactionRoster(LoadSharedData<FactionCatalog>().Get(FactionType.Empire),
                     LoadSharedData<MiningFacilityCatalog>(), LoadSharedData<DefendPlatformCatalog>(),
                     LoadSharedData<SuperWeaponCatalog>());
@@ -1621,7 +1501,7 @@ namespace EmpireAtWar.Tests.Editor
                     model: new EnemyFactionModel(null, roster),
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(),
-                    shipSpawnPoints: spawnPoints, unitLimitModel: new EnemyUnitLimitModel(), reinforcementData: data,
+                    shipSpawnPoints: spawnPoints, unitLimitModel: new EnemyUnitLimitModel(), battleRules: battleRules,
                     enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     productionAccess: new OperationalProductionAccess(),
                     squadronLauncher: null, squadronCommander: null,
@@ -1640,7 +1520,6 @@ namespace EmpireAtWar.Tests.Editor
             finally
             {
                 UnityEngine.Object.DestroyImmediate(shipObject);
-                UnityEngine.Object.DestroyImmediate(data);
             }
         }
 
@@ -1649,11 +1528,10 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void HeldAssaultCapital_IsReportedToTheAssaultGate()
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
             var shipObject = new GameObject("Held capital ship");
             try
             {
-                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 1000);
+                var battleRules = new BattleRules(1000);
                 var roster = new FactionRoster(LoadSharedData<FactionCatalog>().Get(FactionType.Empire),
                     LoadSharedData<MiningFacilityCatalog>(), LoadSharedData<DefendPlatformCatalog>(),
                     LoadSharedData<SuperWeaponCatalog>());
@@ -1668,7 +1546,7 @@ namespace EmpireAtWar.Tests.Editor
                     shipFactory: factory, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(),
                     shipSpawnPoints: new ForwardShipSpawnPoints { ForwardOpen = true },
-                    unitLimitModel: new EnemyUnitLimitModel(), reinforcementData: data,
+                    unitLimitModel: new EnemyUnitLimitModel(), battleRules: battleRules,
                     enemyStructurePlacementService: new UnavailableStructurePlacement(),
                     productionAccess: new OperationalProductionAccess { HasHostBaseOverride = false },
                     squadronLauncher: null, squadronCommander: null,
@@ -1688,7 +1566,6 @@ namespace EmpireAtWar.Tests.Editor
             finally
             {
                 UnityEngine.Object.DestroyImmediate(shipObject);
-                UnityEngine.Object.DestroyImmediate(data);
             }
         }
 
@@ -1748,44 +1625,39 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void HostedPurchase_RejectsUpgradesAndRefundsQueuedShipAfterHostLoss()
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
-            try
-            {
-                SetBackingField(data, nameof(ReinforcementData.MaxUnitCapacity), 10);
-                var faction = new FactionData();
-                SetBackingField(faction, nameof(FactionData.MaxCount), 1);
-                SetBackingField(faction, nameof(FactionData.BuildTime), 10);
-                SetBackingField(faction, nameof(FactionData.UnitCapacity), 1);
-                var access = new OperationalProductionAccess { ProductionHost = TestPlayers.Human };
-                var wallet = new TrackingWallet();
-                var limits = new EnemyUnitLimitModel(); var model = new EnemyFactionModel(null, null);
-                var controller = CreateProduction(aiState: new IdleAiState(), model: model, shipFactory: null,
-                    miningFacilityFactory: null, defendPlatformFactory: null, research: null,
-                    economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: null,
-                    unitLimitModel: limits, reinforcementData: data, enemyStructurePlacementService: new UnavailableStructurePlacement(),
-                    productionAccess: access, squadronLauncher: null, squadronCommander: null,
-                    owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy), playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
-                    secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
-                controller.Purchase(new LevelUnitRequest(faction, 1));
-                Assert.That(wallet.SpendCount, Is.Zero);
-                Assert.That(controller.ForceUpgradeStation(), Is.False);
-                controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
-                Assert.That(wallet.SpendCount, Is.EqualTo(1));
-                access.CanProduce = false;
-                controller.Advance(10f);
-                Assert.That(wallet.RefundCount, Is.EqualTo(1));
-                Assert.That(limits.CurrentUnitCapacity, Is.Zero);
-                Assert.That(limits.ShipOrdersCount, Is.Zero);
-                controller.LateDispose();
-            }
-            finally { UnityEngine.Object.DestroyImmediate(data); }
+            var battleRules = new BattleRules(10);
+            var faction = new FactionData();
+            SetBackingField(faction, nameof(FactionData.MaxCount), 1);
+            SetBackingField(faction, nameof(FactionData.BuildTime), 10);
+            SetBackingField(faction, nameof(FactionData.UnitCapacity), 1);
+            var access = new OperationalProductionAccess { ProductionHost = TestPlayers.Human };
+            var wallet = new TrackingWallet();
+            var limits = new EnemyUnitLimitModel(); var model = new EnemyFactionModel(null, null);
+            var controller = CreateProduction(aiState: new IdleAiState(), model: model, shipFactory: null,
+                miningFacilityFactory: null, defendPlatformFactory: null, research: null,
+                economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: null,
+                unitLimitModel: limits, battleRules: battleRules, enemyStructurePlacementService: new UnavailableStructurePlacement(),
+                productionAccess: access, squadronLauncher: null, squadronCommander: null,
+                owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy), playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
+                secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
+            controller.Purchase(new LevelUnitRequest(faction, 1));
+            Assert.That(wallet.SpendCount, Is.Zero);
+            Assert.That(controller.ForceUpgradeStation(), Is.False);
+            controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
+            Assert.That(wallet.SpendCount, Is.EqualTo(1));
+            access.CanProduce = false;
+            controller.Advance(10f);
+            Assert.That(wallet.RefundCount, Is.EqualTo(1));
+            Assert.That(limits.CurrentUnitCapacity, Is.Zero);
+            Assert.That(limits.ShipOrdersCount, Is.Zero);
+            controller.LateDispose();
         }
 
         [TestCase(true)]
         [TestCase(false)]
         public void SecondStation_RefundsAnUnsupportedUpgrade_AndKeepsAnUnplaceableStationQueued(bool upgrade)
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
+            var battleRules = new BattleRules(0);
             var levels = ScriptableObject.CreateInstance<StationLevelData>();
             try
             {
@@ -1802,7 +1674,7 @@ namespace EmpireAtWar.Tests.Editor
                     model: new EnemyFactionModel(levels, null), shipFactory: null,
                     miningFacilityFactory: null, defendPlatformFactory: null, research: null,
                     economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: null,
-                    unitLimitModel: limits, reinforcementData: data,
+                    unitLimitModel: limits, battleRules: battleRules,
                     enemyStructurePlacementService: new UnavailableStructurePlacement { IsRecovering = true },
                     productionAccess: new OperationalProductionAccess(),
                     squadronLauncher: null, squadronCommander: null,
@@ -1838,7 +1710,6 @@ namespace EmpireAtWar.Tests.Editor
             }
             finally
             {
-                UnityEngine.Object.DestroyImmediate(data);
                 UnityEngine.Object.DestroyImmediate(levels);
             }
         }
@@ -1849,86 +1720,78 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(true)]
         public void SecondStationUpgrade_BuildsBelowTheMainLevel_AndIsRefundedWhenTheStationFalls(bool stationFalls)
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
-            try
+            var battleRules = new BattleRules(0);
+            var upgrade = new FactionData();
+            SetBackingField(upgrade, nameof(FactionData.MaxCount), 1);
+            SetBackingField(upgrade, nameof(FactionData.BuildTime), 10);
+            var wallet = new TrackingWallet();
+            var model = new EnemyFactionModel(null, null) { CurrentLevel = 2 };
+            var secondStation = new SecondStationLevelModel { IsBuilt = true };
+            var controller = CreateProduction(aiState: new IdleAiState(), model: model, shipFactory: null,
+                miningFacilityFactory: null, defendPlatformFactory: null, research: null,
+                economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: null,
+                unitLimitModel: new EnemyUnitLimitModel(), battleRules: battleRules,
+                enemyStructurePlacementService: new UnavailableStructurePlacement(),
+                productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
+                squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
+                playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
+                secondStation: secondStation, forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
+            controller.Initialize();
+
+            controller.Purchase(new SecondStationLevelUnitRequest(upgrade, 1));
+            controller.Purchase(new SecondStationLevelUnitRequest(upgrade, 1));
+            Assert.That(wallet.SpendCount, Is.EqualTo(1), "One second-station upgrade at a time.");
+            Assert.That(controller.IsUpgradingSecondStation, Is.True);
+
+            if (stationFalls)
             {
-                var upgrade = new FactionData();
-                SetBackingField(upgrade, nameof(FactionData.MaxCount), 1);
-                SetBackingField(upgrade, nameof(FactionData.BuildTime), 10);
-                var wallet = new TrackingWallet();
-                var model = new EnemyFactionModel(null, null) { CurrentLevel = 2 };
-                var secondStation = new SecondStationLevelModel { IsBuilt = true };
-                var controller = CreateProduction(aiState: new IdleAiState(), model: model, shipFactory: null,
-                    miningFacilityFactory: null, defendPlatformFactory: null, research: null,
-                    economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: null,
-                    unitLimitModel: new EnemyUnitLimitModel(), reinforcementData: data,
-                    enemyStructurePlacementService: new UnavailableStructurePlacement(),
-                    productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
-                    squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
-                    secondStation: secondStation, forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
-                controller.Initialize();
-
-                controller.Purchase(new SecondStationLevelUnitRequest(upgrade, 1));
-                controller.Purchase(new SecondStationLevelUnitRequest(upgrade, 1));
-                Assert.That(wallet.SpendCount, Is.EqualTo(1), "One second-station upgrade at a time.");
-                Assert.That(controller.IsUpgradingSecondStation, Is.True);
-
-                if (stationFalls)
-                {
-                    secondStation.HandleLost();
-                    Assert.That(wallet.RefundCount, Is.EqualTo(1));
-                    Assert.That(controller.PendingBuilds, Is.Empty);
-                    controller.LateDispose();
-                    return;
-                }
-
-                controller.Advance(upgrade.BuildTime - 1f);
-                Assert.That(secondStation.CurrentLevel, Is.EqualTo(1), "The upgrade takes its build time.");
-                controller.Advance(1f);
-                Assert.That(secondStation.CurrentLevel, Is.EqualTo(2));
-                Assert.That(controller.IsUpgradingSecondStation, Is.False);
-
-                controller.Purchase(new SecondStationLevelUnitRequest(upgrade, 2));
-                Assert.That(wallet.SpendCount, Is.EqualTo(1), "Never past the main station's level.");
+                secondStation.HandleLost();
+                Assert.That(wallet.RefundCount, Is.EqualTo(1));
+                Assert.That(controller.PendingBuilds, Is.Empty);
                 controller.LateDispose();
+                return;
             }
-            finally { UnityEngine.Object.DestroyImmediate(data); }
+
+            controller.Advance(upgrade.BuildTime - 1f);
+            Assert.That(secondStation.CurrentLevel, Is.EqualTo(1), "The upgrade takes its build time.");
+            controller.Advance(1f);
+            Assert.That(secondStation.CurrentLevel, Is.EqualTo(2));
+            Assert.That(controller.IsUpgradingSecondStation, Is.False);
+
+            controller.Purchase(new SecondStationLevelUnitRequest(upgrade, 2));
+            Assert.That(wallet.SpendCount, Is.EqualTo(1), "Never past the main station's level.");
+            controller.LateDispose();
         }
 
         [Test]
         public void StationUpgrade_WaitsForBuildTimeAndBlocksASecondPurchase()
         {
-            var data = ScriptableObject.CreateInstance<ReinforcementData>();
-            try
-            {
-                var upgrade = new FactionData();
-                SetBackingField(upgrade, nameof(FactionData.MaxCount), 1);
-                SetBackingField(upgrade, nameof(FactionData.BuildTime), 10);
-                var wallet = new TrackingWallet();
-                var model = new EnemyFactionModel(null, null);
-                var controller = CreateProduction(aiState: new IdleAiState(), model: model, shipFactory: null,
-                    miningFacilityFactory: null, defendPlatformFactory: null, research: null,
-                    economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: null,
-                    unitLimitModel: new EnemyUnitLimitModel(), reinforcementData: data,
-                    enemyStructurePlacementService: new UnavailableStructurePlacement(),
-                    productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
-                    squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
-                    playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
-                    secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
+            var battleRules = new BattleRules(0);
+            var upgrade = new FactionData();
+            SetBackingField(upgrade, nameof(FactionData.MaxCount), 1);
+            SetBackingField(upgrade, nameof(FactionData.BuildTime), 10);
+            var wallet = new TrackingWallet();
+            var model = new EnemyFactionModel(null, null);
+            var controller = CreateProduction(aiState: new IdleAiState(), model: model, shipFactory: null,
+                miningFacilityFactory: null, defendPlatformFactory: null, research: null,
+                economyProvider: new TrackingEconomyProvider(), wallet: wallet, shipSpawnPoints: null,
+                unitLimitModel: new EnemyUnitLimitModel(), battleRules: battleRules,
+                enemyStructurePlacementService: new UnavailableStructurePlacement(),
+                productionAccess: new OperationalProductionAccess(), squadronLauncher: null,
+                squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
+                playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
+                secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
 
-                controller.Purchase(new LevelUnitRequest(upgrade, 1));
-                controller.Purchase(new LevelUnitRequest(upgrade, 1));
+            controller.Purchase(new LevelUnitRequest(upgrade, 1));
+            controller.Purchase(new LevelUnitRequest(upgrade, 1));
 
-                Assert.That(wallet.SpendCount, Is.EqualTo(1));
-                Assert.That(controller.IsUpgradingStation, Is.True);
-                controller.Advance(9f);
-                Assert.That(model.CurrentLevel, Is.EqualTo(1));
-                controller.Advance(1f);
-                Assert.That(model.CurrentLevel, Is.EqualTo(2));
-                Assert.That(controller.IsUpgradingStation, Is.False);
-            }
-            finally { UnityEngine.Object.DestroyImmediate(data); }
+            Assert.That(wallet.SpendCount, Is.EqualTo(1));
+            Assert.That(controller.IsUpgradingStation, Is.True);
+            controller.Advance(9f);
+            Assert.That(model.CurrentLevel, Is.EqualTo(1));
+            controller.Advance(1f);
+            Assert.That(model.CurrentLevel, Is.EqualTo(2));
+            Assert.That(controller.IsUpgradingStation, Is.False);
         }
 
         private static EnemyProductionService CreateProduction(
@@ -1946,7 +1809,7 @@ namespace EmpireAtWar.Tests.Editor
             DefendPlatformFactory defendPlatformFactory,
             FactionResearchModel research,
             EnemyUnitLimitModel unitLimitModel,
-            ReinforcementData reinforcementData,
+            BattleRules battleRules,
             PlayerSlot owner,
             IEnemyAiStateProvider aiState,
             SpaceStationFactory stationFactory,
@@ -1956,7 +1819,7 @@ namespace EmpireAtWar.Tests.Editor
             IEconomyModelObserver economyModel) =>
             new EnemyProductionService(economyProvider, wallet, shipSpawnPoints, enemyStructurePlacementService,
                 productionAccess, squadronLauncher, squadronCommander, playerRegistry, model, shipFactory,
-                miningFacilityFactory, defendPlatformFactory, research, unitLimitModel, reinforcementData, owner,
+                miningFacilityFactory, defendPlatformFactory, research, unitLimitModel, battleRules, owner,
                 aiState, stationFactory, profiles, secondStation, forwardAnchors, economyModel);
 
         private static void SetBackingField<T>(

@@ -36,7 +36,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly PlayerSlot _owner;
         private readonly EnemyProductionDecisionModel _decisionModel;
         private readonly EnemyUnitLimitModel _unitLimitModel;
-        private readonly ReinforcementData _reinforcementData;
+        private readonly BattleRules _battleRules;
         private readonly ForceCompositionBuilder _forceBuilder;
         private readonly UnitCombatProfileCatalog _profileCatalog;
         private readonly EnemyCounterProductionModel _counterModel;
@@ -69,7 +69,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             PlayerSlot owner,
             EnemyProductionDecisionModel decisionModel,
             EnemyUnitLimitModel unitLimitModel,
-            ReinforcementData reinforcementData,
+            BattleRules battleRules,
             ForceCompositionBuilder forceBuilder,
             UnitCombatProfileCatalog profileCatalog,
             EnemyCounterProductionModel counterModel,
@@ -92,7 +92,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _owner = owner;
             _decisionModel = decisionModel;
             _unitLimitModel = unitLimitModel;
-            _reinforcementData = reinforcementData;
+            _battleRules = battleRules;
             _forceBuilder = forceBuilder;
             _profileCatalog = profileCatalog;
             _counterModel = counterModel;
@@ -191,7 +191,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // 25-population flagship cost 25× a 1-slot unit and was never picked (Executor, Viscount, MC80, Xyston).
             if (!_counterModel.TrySelect(_ownForce, _hostileForce, _candidates, out int index,
                     _economyModel.Money,
-                    _reinforcementData.MaxUnitCapacity,
+                    _battleRules.MaxUnitCapacity,
                     emergency, timeToLoss))
             {
                 return false;
@@ -206,7 +206,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 (IsJobFull(selectedId) || IsCheapGradeSkipped(selectedId)))
             {
                 if (!RemoveJobFullCandidates() || !_counterModel.TrySelect(_ownForce, _hostileForce, _candidates,
-                        out int openIndex, _economyModel.Money, _reinforcementData.MaxUnitCapacity, emergency, timeToLoss))
+                        out int openIndex, _economyModel.Money, _battleRules.MaxUnitCapacity, emergency, timeToLoss))
                 {
                     selectedId = default;
                     selectedData = null;
@@ -220,7 +220,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 $"unit={selectedId};candidates={_candidates.Count};score={_counterModel.SelectedScore:F6};" +
                 $"strikecraftCovered={_counterModel.StrikecraftCovered};" +
                 $"capacity={_unitLimitModel.CurrentUnitCapacity}/{_rules.PurchaseCapacityLimit};" +
-                $"live={_unitLimitModel.DeployedUnitCapacity}/{_reinforcementData.MaxUnitCapacity};" +
+                $"live={_unitLimitModel.DeployedUnitCapacity}/{_battleRules.MaxUnitCapacity};" +
                 $"required={selectedData.UnitCapacity};cost={selectedData.Price};money={_economyModel.Money}");
             return true;
         }
@@ -260,7 +260,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             if (_stationPressure.IsStationCritical && (!_rules.IsAffordable(data) ||
                 // A defender for a falling station must land now: it needs live fleet room, not reserve room.
-                _unitLimitModel.DeployedUnitCapacity + data.UnitCapacity > _reinforcementData.MaxUnitCapacity))
+                _unitLimitModel.DeployedUnitCapacity + data.UnitCapacity > _battleRules.MaxUnitCapacity))
             {
                 return;
             }

@@ -54,10 +54,7 @@ namespace EmpireAtWar.Tests.Editor
             typeof(RandomFromArray<AudioClip>)
                 .GetField("array", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(attackPool, new[] { Clip("StationUnderAttack") });
             SetField(_clips, "stationUnderAttack", attackPool);
-            ReinforcementData data = ScriptableObject.CreateInstance<ReinforcementData>();
-            _created.Add(data);
-            SetField(data, "<MaxUnitCapacity>k__BackingField", 20);
-            _capacity = new ReinforcementModel(data);
+            _capacity = new ReinforcementModel(new BattleRules(20));
             _ships = AssetDatabase.LoadAssetAtPath<ShipSfxData>("Assets/Settings/Data/Models/Audio/ShipSfxData.asset");
             var local = TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel());
             _clock = new BattleClock(new SkirmishStateModel());

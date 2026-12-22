@@ -1,6 +1,7 @@
 using System.Linq;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Ui.Hud.Economy;
 using MPUIKIT;
 using NUnit.Framework;
@@ -31,7 +32,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 var view = root.GetComponent<ReinforcementUi>();
-                var model = new ReinforcementModel(data);
+                var model = new ReinforcementModel(new BattleRules(100));
                 view.SetData(data);
                 view.SetModel(model);
                 view.AssignPresenter(new ReinforcementPresenter());

@@ -5,6 +5,7 @@ using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.Cheats;
 using NUnit.Framework;
@@ -16,7 +17,6 @@ namespace EmpireAtWar.Tests.Editor
     public sealed class CheatServiceTests
     {
         private EconomyData _economyData;
-        private ReinforcementData _reinforcementData;
         private EconomyModel _economyModel;
         private ReinforcementModel _reinforcementModel;
         private SuperWeaponModel _superWeaponModel;
@@ -26,9 +26,8 @@ namespace EmpireAtWar.Tests.Editor
         public void SetUp()
         {
             _economyData = ScriptableObject.CreateInstance<EconomyData>();
-            _reinforcementData = ScriptableObject.CreateInstance<ReinforcementData>();
             _economyModel = new EconomyModel(_economyData, 100f);
-            _reinforcementModel = new ReinforcementModel(_reinforcementData);
+            _reinforcementModel = new ReinforcementModel(new BattleRules(0));
             _superWeaponModel = new SuperWeaponModel();
             _cheatService = new CheatService(
                 economyModel: _economyModel,
@@ -48,7 +47,6 @@ namespace EmpireAtWar.Tests.Editor
         public void TearDown()
         {
             UnityEngine.Object.DestroyImmediate(_economyData);
-            UnityEngine.Object.DestroyImmediate(_reinforcementData);
         }
 
         [Test]

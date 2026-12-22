@@ -5,6 +5,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Assets;
 using global::VContainer;
@@ -14,7 +15,7 @@ namespace EmpireAtWar.Composition
     /// <summary>Read-only battle catalogs shared by every player and entity scope.</summary>
     public static class BattleDataRegistrations
     {
-        public static void Register(IContainerBuilder builder, IAssetService assets)
+        public static void Register(IContainerBuilder builder, IAssetService assets, BattleRuleset ruleset)
         {
             AssetRegistrations.RegisterShared<StationLevelData>(builder, assets);
             AssetRegistrations.RegisterShared<MiningFacilityCatalog>(builder, assets);
@@ -25,6 +26,8 @@ namespace EmpireAtWar.Composition
             AssetRegistrations.RegisterShared<LayerData>(builder, assets);
             AssetRegistrations.RegisterShared<ShipsData>(builder, assets);
             AssetRegistrations.RegisterShared<ReinforcementData>(builder, assets);
+            AssetRegistrations.RegisterShared<BattleRulesCatalog>(builder, assets);
+            builder.RegisterInstance(assets.Load<BattleRulesCatalog>(nameof(BattleRulesCatalog)).Get(ruleset));
             AssetRegistrations.RegisterShared<MatchupRules>(builder, assets);
         }
     }

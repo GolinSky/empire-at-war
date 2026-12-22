@@ -34,7 +34,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyFactionModel _factionModel;
         private readonly PlayerSlot _owner;
         private readonly EnemyUnitLimitModel _unitLimitModel;
-        private readonly ReinforcementData _reinforcementData;
+        private readonly BattleRules _battleRules;
         private readonly UnitCombatProfileCatalog _profileCatalog;
 
         internal EnemyPurchaseRules(
@@ -44,7 +44,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyFactionModel factionModel,
             PlayerSlot owner,
             EnemyUnitLimitModel unitLimitModel,
-            ReinforcementData reinforcementData,
+            BattleRules battleRules,
             UnitCombatProfileCatalog profileCatalog)
         {
             _purchaseProcessor = purchaseProcessor;
@@ -53,13 +53,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             _factionModel = factionModel;
             _owner = owner;
             _unitLimitModel = unitLimitModel;
-            _reinforcementData = reinforcementData;
+            _battleRules = battleRules;
             _profileCatalog = profileCatalog;
         }
 
         /// <summary>Population the AI may pay for: the fleet cap plus the held reserve.</summary>
         internal int PurchaseCapacityLimit =>
-            EnemyPurchaseMath.GetPurchaseCapacityLimit(_reinforcementData.MaxUnitCapacity);
+            EnemyPurchaseMath.GetPurchaseCapacityLimit(_battleRules.MaxUnitCapacity);
 
         internal bool CanReserve<TRequest>(string requestId, FactionData data, bool ignoreUsedCapacity = false)
         {

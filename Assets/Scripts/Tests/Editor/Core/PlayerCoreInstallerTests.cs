@@ -3,6 +3,7 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Composition;
 using EmpireAtWar.Core;
@@ -36,6 +37,7 @@ namespace EmpireAtWar.Tests.Editor
             builder.RegisterInstance(AssetDatabase.LoadAssetAtPath<DefendPlatformCatalog>(SHARED_PATH + "DefendPlatformCatalog.asset"));
             builder.RegisterInstance(AssetDatabase.LoadAssetAtPath<SuperWeaponCatalog>(SHARED_PATH + "SuperWeaponCatalog.asset"));
             builder.RegisterInstance(assets.ReinforcementData);
+            builder.RegisterInstance(new BattleRules(100));
             builder.RegisterInstance(assets.EconomyData);
             using IObjectResolver parent = builder.Build();
             using IScopedObjectResolver container = parent.CreateScope(childBuilder =>

@@ -16,11 +16,13 @@ namespace EmpireAtWar.Battle.Flow
         public SurvivalSettings Survival { get; }
         public SimulationSetup Simulation { get; }
         public int InitialStationLevel { get; }
+        public BattleRuleset Ruleset { get; }
         public IReadOnlyList<BattlePlayer> Humans { get; }
 
         public BattleDefinition(GameMode mode, MapSpec map, IReadOnlyList<BattlePlayer> players,
             BattleFeatures features, BattleVictoryCondition victoryCondition, float startingMoney,
-            SurvivalSettings survival = null, SimulationSetup simulation = null, int initialStationLevel = 1)
+            SurvivalSettings survival = null, SimulationSetup simulation = null, int initialStationLevel = 1,
+            BattleRuleset ruleset = BattleRuleset.Standard)
         {
             Mode = mode;
             Map = map;
@@ -36,6 +38,7 @@ namespace EmpireAtWar.Battle.Flow
             Survival = survival;
             Simulation = simulation;
             InitialStationLevel = initialStationLevel;
+            Ruleset = ruleset;
         }
 
         /// <summary>Players fight (any mode but Battle Simulation, where two AI fleets are watched).</summary>
