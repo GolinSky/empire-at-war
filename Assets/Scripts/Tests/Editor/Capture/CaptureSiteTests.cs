@@ -92,6 +92,37 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(_view.IsVisible, Is.True);
         }
 
+        [Test]
+        public void MiningRocks_AreDrawnBeforeTheyAreSeen()
+        {
+            Assert.That(_view.IsModelVisible, Is.True);
+        }
+
+        [Test]
+        public void SatellitePad_StaysHiddenUntilSeen_ThenStaysDrawn()
+        {
+            CaptureSite pad = CreateSatellitePad(TestPlayers.Enemy);
+            Assert.That(_view.IsModelVisible, Is.False);
+            pad.SetVisibility(false);
+            Assert.That(_view.IsModelVisible, Is.False);
+
+            pad.SetVisibility(true);
+            Assert.That(_view.IsModelVisible, Is.True);
+            pad.SetVisibility(false);
+            Assert.That(_view.IsModelVisible, Is.True);
+        }
+
+        [Test]
+        public void SatellitePad_OwnedByTheLocalPlayer_IsDrawnWithoutVision()
+        {
+            CreateSatellitePad(TestPlayers.Human);
+            Assert.That(_view.IsModelVisible, Is.True);
+        }
+
+        private CaptureSite CreateSatellitePad(PlayerId owner) =>
+            new CaptureSite(_view, TestPlayers.CreateLocalPlayer(_roster),
+                new CaptureSiteModel(_roster, 10f, 1f, owner), _data, CaptureSiteKind.Satellite);
+
         [TestCase(1f, 0f)]
         [TestCase(0f, 1f)]
         [TestCase(1f, 1f)]
@@ -371,6 +402,10 @@ namespace EmpireAtWar.Tests.Editor
                 IsVisible = isVisible;
                 ShowStatus = isVisible && showStatus;
             }
+
+            public bool IsModelVisible { get; private set; }
+
+            public void SetModelVisible(bool isVisible) => IsModelVisible = isVisible;
         }
     }
 }

@@ -15,6 +15,8 @@ namespace EmpireAtWar.Battle.Map
         private readonly CaptureSiteData _data;
         private SiteFacilityType? _renderedFacilityType;
         private string _facilityName;
+        // Mining rocks are terrain. A satellite pad is a structure: undrawn until the local team first sees or owns it.
+        private bool _isDiscovered;
 
         public event Action<PlayerId, PlayerId, SiteFacilityType> Captured
         {
@@ -63,6 +65,7 @@ namespace EmpireAtWar.Battle.Map
             _model = model;
             _view = view;
             _data = data;
+            _isDiscovered = kind != CaptureSiteKind.Satellite;
             Render();
             SetVisibility(false);
         }
@@ -146,6 +149,8 @@ namespace EmpireAtWar.Battle.Map
         public void SetVisibility(bool isVisible)
         {
             IsRevealed = isVisible;
+            _isDiscovered |= isVisible || _localPlayer.IsFriendly(_model.Owner);
+            _view.SetModelVisible(_isDiscovered);
             bool isCapturing = _model.CapturingPlayer != PlayerId.None || _model.IsContested;
             _view.SetVisibility(true, isVisible && isCapturing);
         }

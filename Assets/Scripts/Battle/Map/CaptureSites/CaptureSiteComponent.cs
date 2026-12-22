@@ -20,6 +20,8 @@ namespace EmpireAtWar.Battle.Map
         private RectTransform _canvasTransform;
         private (OwnerRelation, CaptureSiteState, string, OwnerRelation, int, int, bool) _statusKey;
         private bool _hasStatus;
+        private bool _hasFacility;
+        private bool _isModelVisible = true;
 
         private CaptureSiteSettings _settings;
         [SerializeField, Range(0.05f, 0.6f), Tooltip("Panel height as a fraction of the screen height.")]
@@ -98,7 +100,8 @@ namespace EmpireAtWar.Battle.Map
             captureRing.Render(owner, isContested, blink, hidden, capturer, contestingFirst, contestingSecond);
 
             bool isConstructing = state == CaptureSiteState.Constructing;
-            asteroidRocks.gameObject.SetActive(!hidden);
+            _hasFacility = hidden;
+            ApplyModelVisibility();
 
             bool isCapturing = capturer != OwnerRelation.Neutral;
             float displayedProgress = isCapturing ? captureProgress
@@ -126,6 +129,19 @@ namespace EmpireAtWar.Battle.Map
             captureRing.SetVisibility(isVisible);
             statusCanvas.gameObject.SetActive(false);
         }
+
+        public void SetModelVisible(bool isVisible)
+        {
+            if (_isModelVisible == isVisible)
+            {
+                return;
+            }
+
+            _isModelVisible = isVisible;
+            ApplyModelVisibility();
+        }
+
+        private void ApplyModelVisibility() => asteroidRocks.gameObject.SetActive(_isModelVisible && !_hasFacility);
 
         private static string GetStatus(
             OwnerRelation owner,
