@@ -1228,7 +1228,8 @@ namespace EmpireAtWar.Tests.Editor
                 LoadSharedData<FactionCatalog>().Get(FactionType.Empire),
                 LoadSharedData<MiningFacilityCatalog>(),
                 LoadSharedData<DefendPlatformCatalog>(),
-                LoadSharedData<SuperWeaponCatalog>()));
+                LoadSharedData<SuperWeaponCatalog>(),
+                new BattleRules(100), null, null));
             Assert.That(research.TryGetNextTier(ResearchType.IncreasedProduction, out ResearchTierData tier), Is.True);
             BattleRules battleRules = new BattleRules(10);
             EnemyUnitLimitModel unitLimitModel = new EnemyUnitLimitModel();
@@ -1422,7 +1423,7 @@ namespace EmpireAtWar.Tests.Editor
                 var battleRules = new BattleRules(1000);
                 var roster = new FactionRoster(LoadSharedData<FactionCatalog>().Get(FactionType.Empire),
                     LoadSharedData<MiningFacilityCatalog>(), LoadSharedData<DefendPlatformCatalog>(),
-                    LoadSharedData<SuperWeaponCatalog>());
+                    LoadSharedData<SuperWeaponCatalog>(), battleRules, null, null);
                 KeyValuePair<ShipType, FactionData> capital =
                     roster.Ships.FirstOrDefault(ship => ship.Value.AvailableLevel >= 4);
                 Assert.That(capital.Value, Is.Not.Null, "The Empire roster unlocks a ship at level 4 or later.");
@@ -1488,7 +1489,7 @@ namespace EmpireAtWar.Tests.Editor
                 var battleRules = new BattleRules(1000);
                 var roster = new FactionRoster(LoadSharedData<FactionCatalog>().Get(FactionType.Empire),
                     LoadSharedData<MiningFacilityCatalog>(), LoadSharedData<DefendPlatformCatalog>(),
-                    LoadSharedData<SuperWeaponCatalog>());
+                    LoadSharedData<SuperWeaponCatalog>(), battleRules, null, null);
                 KeyValuePair<ShipType, FactionData> ship =
                     roster.Ships.FirstOrDefault(entry => entry.Value.AvailableLevel <= 1);
                 Assert.That(ship.Value, Is.Not.Null, "The Empire roster has a ship at level 1.");
@@ -1534,7 +1535,7 @@ namespace EmpireAtWar.Tests.Editor
                 var battleRules = new BattleRules(1000);
                 var roster = new FactionRoster(LoadSharedData<FactionCatalog>().Get(FactionType.Empire),
                     LoadSharedData<MiningFacilityCatalog>(), LoadSharedData<DefendPlatformCatalog>(),
-                    LoadSharedData<SuperWeaponCatalog>());
+                    LoadSharedData<SuperWeaponCatalog>(), battleRules, null, null);
                 KeyValuePair<ShipType, FactionData> capital =
                     roster.Ships.FirstOrDefault(ship => ship.Value.AvailableLevel >= 4);
                 Assert.That(capital.Value, Is.Not.Null, "The Empire roster unlocks a ship at level 4 or later.");

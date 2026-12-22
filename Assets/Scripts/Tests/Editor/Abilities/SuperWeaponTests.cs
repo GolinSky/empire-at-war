@@ -827,7 +827,8 @@ namespace EmpireAtWar.Tests.Editor
                     "Assets/Settings/Data/Factions/Republic/RepublicFaction.asset"),
                     AssetDatabase.LoadAssetAtPath<MiningFacilityCatalog>(SHARED + "MiningFacilityCatalog.asset"),
                     AssetDatabase.LoadAssetAtPath<DefendPlatformCatalog>(SHARED + "DefendPlatformCatalog.asset"),
-                    AssetDatabase.LoadAssetAtPath<SuperWeaponCatalog>(SHARED + "SuperWeaponCatalog.asset"));
+                    AssetDatabase.LoadAssetAtPath<SuperWeaponCatalog>(SHARED + "SuperWeaponCatalog.asset"),
+                    new BattleRules(100), null, null);
                 Faction = new ProductionModel(null, roster);
                 Economy = new EconomyModel(null, InitialMoney);
                 UnitRequestFactory factory = new UnitRequestFactory();

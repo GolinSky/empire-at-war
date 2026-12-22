@@ -3938,7 +3938,8 @@ namespace EmpireAtWar.Tests.Editor
                 definition,
                 LoadSharedData<MiningFacilityCatalog>(),
                 LoadSharedData<DefendPlatformCatalog>(),
-                LoadSharedData<SuperWeaponCatalog>());
+                LoadSharedData<SuperWeaponCatalog>(),
+                new BattleRules(100), null, null);
         }
 
         private static T LoadSharedData<T>() where T : ScriptableObject

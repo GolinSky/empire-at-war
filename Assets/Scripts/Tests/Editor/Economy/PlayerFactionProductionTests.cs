@@ -8,6 +8,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Flow;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -332,7 +333,7 @@ namespace EmpireAtWar.Tests.Editor
                     .SetValue(definition, System.Array.Empty<DefendPlatformType>());
                 typeof(FactionDefinition).GetField("superWeapons", PRIVATE_INSTANCE)
                     .SetValue(definition, System.Array.Empty<SuperWeaponType>());
-                var roster = new FactionRoster(definition, null, null, null);
+                var roster = new FactionRoster(definition, null, null, null, new BattleRules(100), null, null);
                 FactionData structureData = CreateFactionData(1, 1);
                 FactionData heroData = CreateFactionData(1, 1);
                 typeof(FactionData).GetField("isHero", PRIVATE_INSTANCE).SetValue(heroData, true);

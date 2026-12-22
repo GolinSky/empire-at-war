@@ -337,7 +337,8 @@ namespace EmpireAtWar.Tests.Editor
                 Load<FactionDefinition>($"Assets/Settings/Data/Factions/{faction}/{faction}Faction.asset"),
                 Load<MiningFacilityCatalog>(SHARED_PATH + "MiningFacilityCatalog.asset"),
                 Load<DefendPlatformCatalog>(SHARED_PATH + "DefendPlatformCatalog.asset"),
-                Load<SuperWeaponCatalog>(SHARED_PATH + "SuperWeaponCatalog.asset"));
+                Load<SuperWeaponCatalog>(SHARED_PATH + "SuperWeaponCatalog.asset"),
+                new BattleRules(100), null, null);
         }
 
         private static T Load<T>(string path) where T : Object

@@ -115,7 +115,8 @@ namespace EmpireAtWar.Tests.Editor
                 var roster = new FactionRoster(definition,
                     AssetDatabase.LoadAssetAtPath<MiningFacilityCatalog>(SHARED_DATA + "MiningFacilityCatalog.asset"),
                     AssetDatabase.LoadAssetAtPath<DefendPlatformCatalog>(SHARED_DATA + "DefendPlatformCatalog.asset"),
-                    AssetDatabase.LoadAssetAtPath<SuperWeaponCatalog>(SHARED_DATA + "SuperWeaponCatalog.asset"));
+                    AssetDatabase.LoadAssetAtPath<SuperWeaponCatalog>(SHARED_DATA + "SuperWeaponCatalog.asset"),
+                    new BattleRules(100), null, null);
                 var faction = new EnemyFactionModel(null, roster);
                 ShipType[] types = definition.Ships.Keys.Take(3).ToArray();
                 int[] prices = { 500, 100, 1 };

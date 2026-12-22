@@ -101,7 +101,8 @@ namespace EmpireAtWar.Tests.Editor
                     "Assets/Settings/Data/Factions/Separatist/SeparatistFaction.asset"),
                 AssetDatabase.LoadAssetAtPath<MiningFacilityCatalog>(shared + "MiningFacilityCatalog.asset"),
                 AssetDatabase.LoadAssetAtPath<DefendPlatformCatalog>(shared + "DefendPlatformCatalog.asset"),
-                AssetDatabase.LoadAssetAtPath<SuperWeaponCatalog>(shared + "SuperWeaponCatalog.asset"));
+                AssetDatabase.LoadAssetAtPath<SuperWeaponCatalog>(shared + "SuperWeaponCatalog.asset"),
+                new BattleRules(100), null, null);
         }
 
         [Test]

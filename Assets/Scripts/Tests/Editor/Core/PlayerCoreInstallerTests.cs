@@ -3,6 +3,7 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Composition;
@@ -36,6 +37,7 @@ namespace EmpireAtWar.Tests.Editor
             builder.RegisterInstance(AssetDatabase.LoadAssetAtPath<MiningFacilityCatalog>(SHARED_PATH + "MiningFacilityCatalog.asset"));
             builder.RegisterInstance(AssetDatabase.LoadAssetAtPath<DefendPlatformCatalog>(SHARED_PATH + "DefendPlatformCatalog.asset"));
             builder.RegisterInstance(AssetDatabase.LoadAssetAtPath<SuperWeaponCatalog>(SHARED_PATH + "SuperWeaponCatalog.asset"));
+            builder.RegisterInstance(AssetDatabase.LoadAssetAtPath<ShipsData>("Assets/Settings/Data/Ship/Shared/ShipsData.asset"));
             builder.RegisterInstance(assets.ReinforcementData);
             builder.RegisterInstance(new BattleRules(100));
             builder.RegisterInstance(assets.EconomyData);

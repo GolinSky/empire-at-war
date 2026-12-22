@@ -259,6 +259,71 @@ namespace EmpireAtWar.Tests.Editor
                 Does.Contain("Saved research"));
         }
 
+        [Test]
+        public void Validator_ClassicSaveWithABannedShip_IsRejected()
+        {
+            using var assets = new CachedAssetService(new AddressableHandleLoader());
+            BattleDefinition standard = CreateBattle(BattleRuleset.Standard, true);
+            BattleDefinition classic = CreateBattle(BattleRuleset.Classic, true);
+            PlayerSlot human = classic.Slots[0];
+            BattleRules rules = assets.Load<BattleRulesCatalog>(nameof(BattleRulesCatalog)).Get(BattleRuleset.Classic);
+            ShipsData shipsData = assets.Load<ShipsData>(nameof(ShipsData));
+            KeyValuePair<ShipType, FactionData> banned = assets.Load<FactionCatalog>(nameof(FactionCatalog))
+                .Get(human.Faction).Ships
+                .First(entry => !rules.Allows(assets.Load<ShipData>(shipsData.GetShipDataPath(entry.Key)).ShipClass));
+            var validator = new BattleSaveValidator(assets);
+            var order = new ShipUnitRequest(banned.Value, banned.Key);
+            UnitSave ship = UnitSave.Create(1, human.Id, UnitTypeId.Ship(banned.Key), Vector3.zero,
+                Quaternion.identity, UnitHealthSave.ForShip(1f, 1f, Array.Empty<float>()), null);
+
+            Assert.DoesNotThrow(() => validator.Validate(CreateOrderSave(standard, order), standard));
+            Assert.That(Assert.Throws<InvalidDataException>(
+                    () => validator.Validate(CreateOrderSave(classic, order), classic)).Message,
+                Does.Contain("Saved production request"));
+            Assert.That(Assert.Throws<InvalidDataException>(
+                    () => validator.Validate(CreateSave(classic, ship), classic)).Message,
+                Does.Contain($"Ship {banned.Key} cannot be restored"));
+        }
+
+        [Test]
+        public void Validator_SuperWeaponOrderWithSuperWeaponsOff_IsRejected()
+        {
+            using var assets = new CachedAssetService(new AddressableHandleLoader());
+            BattleDefinition enabled = CreateBattle(BattleRuleset.Standard, true);
+            BattleDefinition disabled = CreateBattle(BattleRuleset.Standard, false);
+            SuperWeaponType weapon = assets.Load<FactionCatalog>(nameof(FactionCatalog))
+                .Get(disabled.Slots[0].Faction).SuperWeapons[0];
+            var order = new SuperWeaponUnitRequest(
+                assets.Load<SuperWeaponCatalog>(nameof(SuperWeaponCatalog)).Get(weapon), weapon);
+            var validator = new BattleSaveValidator(assets);
+
+            Assert.DoesNotThrow(() => validator.Validate(CreateOrderSave(enabled, order), enabled));
+            Assert.That(Assert.Throws<InvalidDataException>(
+                    () => validator.Validate(CreateOrderSave(disabled, order), disabled)).Message,
+                Does.Contain("Saved production request"));
+        }
+
+        private static BattleDefinition CreateBattle(BattleRuleset ruleset, bool superWeapons)
+        {
+            BattleDefinition defaults = SkirmishPreset.Default();
+            return SkirmishPreset.Create(defaults.Slots, defaults.Map.Planet, defaults.Map.Size,
+                defaults.VictoryCondition, defaults.StartingMoney, superWeapons, ruleset, 0).Build();
+        }
+
+        private static BattleSave CreateOrderSave(BattleDefinition battle, UnitRequest order)
+        {
+            PlayerSave player = PlayerSave.Create(battle.Slots[0].Id);
+            player.Production = new[] { UnitRequestSave.From(order) };
+            BattleSave save = CreateSave(battle);
+            save.Players = new[] { player };
+            return save;
+        }
+
+        private static BattleSave CreateSave(BattleDefinition battle, params UnitSave[] units) => BattleSave.Create(
+            BattleSaveHeader.Create(GameMode.Skirmish, BattleSaveSlot.Quicksave, DateTime.UtcNow, 0f, GameSpeed.Normal),
+            BattleSetupSave.From(battle), CameraPoseSave.Create(Vector3.zero, Quaternion.identity, 500f), units,
+            Array.Empty<StructureSave>());
+
         [TestCase(ShipType.Gladiator, new[] { 2, 1, 2, 2, 2, 1 }, 5, 2, 1)]
         [TestCase(ShipType.ViscountPrototype, new[] { 10, 8 }, 1, 3, 1)]
         public void HangarMigration_Version5ResizesBaysAndKeepsActiveWings(

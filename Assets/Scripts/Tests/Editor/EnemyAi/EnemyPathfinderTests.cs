@@ -121,7 +121,8 @@ namespace EmpireAtWar.Tests.Editor
             var roster = new FactionRoster(catalog.Get(FactionType.Empire),
                 AssetDatabase.LoadAssetAtPath<MiningFacilityCatalog>(SHARED_DATA + "MiningFacilityCatalog.asset"),
                 AssetDatabase.LoadAssetAtPath<DefendPlatformCatalog>(SHARED_DATA + "DefendPlatformCatalog.asset"),
-                AssetDatabase.LoadAssetAtPath<SuperWeaponCatalog>(SHARED_DATA + "SuperWeaponCatalog.asset"));
+                AssetDatabase.LoadAssetAtPath<SuperWeaponCatalog>(SHARED_DATA + "SuperWeaponCatalog.asset"),
+                new BattleRules(100), null, null);
             var faction = new EnemyFactionModel(null, roster);
             cheap = default;
             dear = default;

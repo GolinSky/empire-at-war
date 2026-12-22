@@ -6,6 +6,7 @@ using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Platform.Saves;
 using NUnit.Framework;
@@ -455,7 +456,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private static FactionRoster CreateRoster(FactionType faction) => new FactionRoster(
             Load<FactionCatalog>().Get(faction), Load<MiningFacilityCatalog>(), Load<DefendPlatformCatalog>(),
-            Load<SuperWeaponCatalog>());
+            Load<SuperWeaponCatalog>(), new BattleRules(100), null, null);
 
         private static T Load<T>() where T : ScriptableObject
         {

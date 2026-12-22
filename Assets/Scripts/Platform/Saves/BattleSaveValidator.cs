@@ -58,6 +58,7 @@ namespace EmpireAtWar.Platform.Saves
             SuperWeaponCatalog superWeapons = _assets.Load<SuperWeaponCatalog>(nameof(SuperWeaponCatalog));
             StationLevelData levels = _assets.Load<StationLevelData>(nameof(StationLevelData));
             ShipsData shipsData = _assets.Load<ShipsData>(nameof(ShipsData));
+            BattleRules rules = _assets.Load<BattleRulesCatalog>(nameof(BattleRulesCatalog)).Get(definition.Ruleset);
 
             var rosters = new Dictionary<PlayerId, FactionRoster>();
             var players = new Dictionary<PlayerId, BattlePlayer>();
@@ -66,7 +67,8 @@ namespace EmpireAtWar.Platform.Saves
                 players.Add(player.Slot.Id, player);
                 if (player.Has(BattleFeatures.Economy))
                     rosters.Add(player.Slot.Id, new FactionRoster(
-                        factions.Get(player.Slot.Faction), mines, platforms, superWeapons, player.Features));
+                        factions.Get(player.Slot.Faction), mines, platforms, superWeapons, rules, _assets, shipsData,
+                        player.Features));
             }
 
             var entityIds = new HashSet<long>();

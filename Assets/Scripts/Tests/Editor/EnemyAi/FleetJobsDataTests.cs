@@ -4,9 +4,13 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Platform.Assets;
 using NUnit.Framework;
 using UnityEditor;
 
@@ -221,6 +225,63 @@ namespace EmpireAtWar.Tests.Editor
                 }
             }
             }
+        }
+
+        // The Classic rules ban whole classes: the plan must keep buying from what is left and want no super-heavy ship.
+        [Test]
+        public void ClassicRoster_KeepsThePlanBuyingAllowedShips_WithoutSuperHeavies()
+        {
+            const int PURCHASES = 60;
+            const float RICH_MONEY = 1000000f;
+            using var assets = new CachedAssetService(new AddressableHandleLoader());
+            BattleRules rules = assets.Load<BattleRulesCatalog>(nameof(BattleRulesCatalog)).Get(BattleRuleset.Classic);
+            StationLevelData levels = assets.Load<StationLevelData>(nameof(StationLevelData));
+            float[] weights = Enumerable.Repeat(1f, EnemyFleetPlanModel.JobCount).ToArray();
+            foreach (FactionDefinition faction in _factions)
+            {
+                var roster = new FactionRoster(faction,
+                    assets.Load<MiningFacilityCatalog>(nameof(MiningFacilityCatalog)),
+                    assets.Load<DefendPlatformCatalog>(nameof(DefendPlatformCatalog)),
+                    assets.Load<SuperWeaponCatalog>(nameof(SuperWeaponCatalog)), rules, assets, _shipsData);
+                for (int level = levels.AiFleetPlanLevel; level <= levels.MaxLevel; level++)
+                {
+                    var plan = new EnemyFleetPlanModel(faction.FleetJobs);
+                    TestFleetUnits units = CreateUnits(roster, level);
+                    for (int purchase = 0; purchase < PURCHASES; purchase++)
+                    {
+                        string label = $"{faction.FactionType} level {level}, purchase {purchase}";
+                        plan.Evaluate(RICH_MONEY, 0f, units);
+                        Assert.That(plan.GetTarget(FleetJob.SuperHeavy), Is.Zero, label);
+                        Assert.That(plan.TrySelect(units, float.PositiveInfinity, 0f, rules.MaxUnitCapacity, 0, weights,
+                            true, true, false, out FleetPlanPick pick), Is.True, label);
+                        Assert.That(pick.Unit.IsSquadron || rules.Allows(Ship(pick.Unit).ShipClass), Is.True,
+                            $"{label}: {pick.Unit}");
+                        units.Own(pick.Unit, units.GetOwned(pick.Unit) + 1);
+                    }
+                }
+            }
+        }
+
+        private static TestFleetUnits CreateUnits(FactionRoster roster, int level)
+        {
+            var units = new TestFleetUnits { Level = level };
+            foreach (KeyValuePair<ShipType, FactionData> ship in roster.Ships)
+            {
+                UnitTypeId unit = UnitTypeId.Ship(ship.Key);
+                units.Unit(unit, ship.Value.Price, ship.Value.UnitCapacity, ship.Value.AvailableLevel);
+                if (ship.Value.IsHero)
+                {
+                    units.Hero(unit);
+                }
+            }
+
+            foreach (KeyValuePair<SquadronType, FactionData> squadron in roster.Squadrons)
+            {
+                units.Unit(UnitTypeId.Squadron(squadron.Key), squadron.Value.Price, squadron.Value.UnitCapacity,
+                    squadron.Value.AvailableLevel);
+            }
+
+            return units;
         }
     }
 }

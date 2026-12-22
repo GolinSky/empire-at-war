@@ -3,8 +3,10 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Platform.Assets;
 
 namespace EmpireAtWar.Battle.Economy
 {
@@ -13,7 +15,8 @@ namespace EmpireAtWar.Battle.Economy
     {
         public FactionDefinition Definition { get; }
         public FactionType FactionType => Definition.FactionType;
-        public Dictionary<ShipType, FactionData> Ships => Definition.Ships;
+        /// <summary>The definition's ships without the classes the battle's rules ban.</summary>
+        public Dictionary<ShipType, FactionData> Ships { get; }
         public Dictionary<SquadronType, FactionData> Squadrons => Definition.Squadrons;
         public Dictionary<ResearchType, ResearchLineData> ResearchLines => Definition.ResearchLines;
         public Dictionary<MiningFacilityType, FactionData> MiningFacilities { get; } = new();
@@ -25,9 +28,13 @@ namespace EmpireAtWar.Battle.Economy
             MiningFacilityCatalog miningFacilities,
             DefendPlatformCatalog defendPlatforms,
             SuperWeaponCatalog superWeapons,
+            BattleRules rules,
+            IAssetService assets,
+            ShipsData shipsData,
             BattleFeatures features = BattleFeatures.All)
         {
             Definition = definition;
+            Ships = rules.BansShips ? GetAllowedShips(definition, rules, assets, shipsData) : definition.Ships;
             if ((features & BattleFeatures.MiningSites) != 0)
                 foreach (MiningFacilityType type in definition.MiningFacilities)
                     MiningFacilities.Add(type, miningFacilities.Get(type));
@@ -36,6 +43,22 @@ namespace EmpireAtWar.Battle.Economy
             if ((features & BattleFeatures.SuperWeapons) != 0)
                 foreach (SuperWeaponType type in definition.SuperWeapons)
                     SuperWeapons.Add(type, superWeapons.Get(type));
+        }
+
+        /// <summary>A new dictionary: the definition's own is shared asset data.</summary>
+        private static Dictionary<ShipType, FactionData> GetAllowedShips(FactionDefinition definition, BattleRules rules,
+            IAssetService assets, ShipsData shipsData)
+        {
+            var allowed = new Dictionary<ShipType, FactionData>();
+            foreach (KeyValuePair<ShipType, FactionData> ship in definition.Ships)
+            {
+                if (rules.Allows(assets.Load<ShipData>(shipsData.GetShipDataPath(ship.Key)).ShipClass))
+                {
+                    allowed.Add(ship.Key, ship.Value);
+                }
+            }
+
+            return allowed;
         }
     }
 }

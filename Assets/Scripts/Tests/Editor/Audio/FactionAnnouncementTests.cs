@@ -609,7 +609,7 @@ namespace EmpireAtWar.Tests.Editor
                 SetField(ship, "<AvailableLevel>k__BackingField", 2);
                 definition.Ships.Add(default, ship);
             }
-            return new FactionRoster(definition, null, null, null);
+            return new FactionRoster(definition, null, null, null, new BattleRules(100), null, null);
         }
 
         private AudioClip Clip(string name)
