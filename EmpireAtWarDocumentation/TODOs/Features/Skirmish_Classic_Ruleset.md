@@ -120,8 +120,9 @@ Read `UI_UX_GUIDELINES` and `UI_CODE_BUILD_GUIDE` first.
   - Setup screen: map preview frame 288 → 234 high to make room for the Rules row. `ISkirmishPresenter.SelectRuleset` takes the enum.
   - AI fleet-plan test drives `EnemyFleetPlanModel` with the `TestFleetUnits` fake; `EnemyFleetPlanPicker` and fallback pickers are not covered.
   - Serena was down (port 9122 refused) → edits by targeted text edits and text search; the compile is the reference check.
+- Test run 2026-12-22 (EditMode, quick, explicit off, at `22c1c63e6`), all passed: `Economy` 168/168, `GameFlow` 282/282, `Networking` 141/141, `Audio` 140/140, `Abilities` 335/335, `EnemyAi` 1333/1333, `Ui` 480/480, `Core` 199/199 (includes `DependencyDirectionTests`), `Composition` 52/52. Not run: `Map`, explicit and `EditorPlayMode` tests.
 - Remaining before `Review/`:
-  - Run once: `Economy`, `EnemyAi`, `GameFlow`, `Networking`, `Ui`, `Audio`, `Abilities`, `Core`, `Composition`, `-TestName DependencyDirectionTests`.
+  - Owner decisions (Open Questions) and Phase 6 after a playtest.
   - User in-game gates: Classic battle shows 60 capacity and no battlecruiser/dreadnought cards; AI builds and attacks; Rules tooltip and open dropdown; online lobby host switch reaches the client; Standard battle unchanged.
 - Found, not fixed: `Tools/BattleBuilder/PreviewMapArchetypeUi.cs` calls `new SkirmishModel()`, which no longer exists (stale tool); starting-money slider label says `$10,000` while `$12 000` is selectable.
 
