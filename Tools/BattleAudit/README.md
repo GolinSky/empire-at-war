@@ -29,7 +29,7 @@ python Tools/BattleAudit/battle_audit.py combat-facing BattleTelemetry/<scene>_<
     - `<stem>_avoidance_ships.csv` `time,orderTime,shipId,entityId,halfLength,halfWidth` → planner ship id → `entityId`; clock offset = median `orderTime - time`.
     - `<stem>_avoidance_holds.csv` extra columns `orderTime,entityId,repeat,rank` → hold time and reporter id taken as logged.
     - `<stem>_avoidance_contacts.csv` `time,orderTime,shipA,shipB,entityA,entityB,xA,zA,headingA,speedA,stateA,groupA,laneA,xB,zB,headingB,speedB,stateB,groupB,laneB,yA,yB` → `contacts` block (`yA,yB` = world heights, logs from 2026-12-15 on).
-    - `<stem>_avoidance.csv` (one row per planning tick; `flatContacts` = pairs whose boxes overlap at any height) → tick lengths; `contacts.shipSeconds` = Σ(`planning` + `notPlanning`) × tick length.
+    - `<stem>_avoidance.csv` (one row per planning tick; `flatContacts` = pairs whose boxes overlap at any height; from 2026-12-22 `searches` = speed-plan searches run, `searchesOwed` = due ships left waiting by `MAX_SEARCHES_PER_TICK`) → tick lengths; `contacts.shipSeconds` = Σ(`planning` + `notPlanning`) × tick length.
   - `planner.idSource`: `ships` (ships file), `holds` (hold columns only), `position` (old clock/position match).
   - `contacts` (key absent without the contacts file), one contact row = one tick of one overlapping pair:
     - `tickSeconds` (median spacing of `_avoidance.csv` times, else contact times, else 0.2). A contact row lasts until the next planning tick, at most 0.5 s (ticks are 0.2 s apart at 1x, 0.21–0.27 s at 4x); without the tick file every row = `tickSeconds`. `pairSeconds`, `pairs`, `episodes` (gap ≤ 2 s), `episodeSeconds` median/p90/max in seconds.
