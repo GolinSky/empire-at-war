@@ -1,0 +1,340 @@
+{
+ "note": "Attack-order overlap scenarios on the map of scenarios.json. P0 brings the fleet to the enemy side; everything else happens there. Line-ups keep the 1.5 hull length gap unless their note says deliberate. Most line-ups reuse where the step before ended.",
+ "battle": {
+  "mapSize": "Large",
+  "planet": "Coruscant",
+  "seed": 1618723564,
+  "freezeEnemyAi": true,
+  "heightSeparation": false,
+  "minGameSeconds": 0,
+  "players": [
+   {"occupant": "Human", "faction": "Empire", "team": 0},
+   {"occupant": "AiEasy", "faction": "Rebellion", "team": 1}
+  ]
+ },
+ "groups": [
+  {"name": "G1", "types": ["ISDI", "ISDII", "Chimaera", "Gladiator", "VictoryI", "ArquitensImperialCruiser", "RaiderCorvette", "Tartan"]},
+  {"name": "G2", "types": ["ISDI", "ISDII", "Devastator", "VictoryII", "VictoryII", "ArquitensImperialCruiser", "RaiderCorvette"]},
+  {"name": "G3", "types": ["HomeOne", "HomeOne", "HomeOne", "HomeOne", "HomeOne", "MC80Independence"], "owner": 1}
+ ],
+ "settle": {"stillSeconds": 3, "minSeconds": 5, "maxSeconds": 90},
+ "lineupSettle": {"slotTolerance": 5, "stillSeconds": 3, "maxSeconds": 150},
+ "lineups": [
+  {
+   "name": "transit",
+   "note": "Humans halfway out of home while the targets fly to their first places. G1 center (-1300, -1500), G2 center (-1850, -2350), both facing (-600, -700). G3:0 east, G3:1 its neighbour (deliberately close), G3:2 west, G3:3 south-east; G3:4 and G3:5 stay in their spawn zone",
+   "slots": [
+    {"ship": "G1:0", "type": "ISDI", "slot": [-1434.3, -1127.6], "approach": [-1533.1, -1240.5]},
+    {"ship": "G1:1", "type": "ISDII", "slot": [-1173.7, -1355.7], "approach": [-1272.5, -1468.5]},
+    {"ship": "G1:2", "type": "Chimaera", "slot": [-913.1, -1583.7], "approach": [-1011.9, -1696.6]},
+    {"ship": "G1:3", "type": "Gladiator", "slot": [-1614.3, -1479.9], "approach": [-1713.1, -1592.7]},
+    {"ship": "G1:4", "type": "VictoryI", "slot": [-1463.1, -1612.2], "approach": [-1561.8, -1725.1]},
+    {"ship": "G1:5", "type": "ArquitensImperialCruiser", "slot": [-1324.1, -1733.7], "approach": [-1422.9, -1846.6]},
+    {"ship": "G1:6", "type": "RaiderCorvette", "slot": [-1273.7, -1777.8], "approach": [-1372.5, -1890.7]},
+    {"ship": "G1:7", "type": "Tartan", "slot": [-1238.3, -1808.8], "approach": [-1337.1, -1921.7]},
+    {"ship": "G2:0", "type": "ISDI", "slot": [-2010.3, -1988.2], "approach": [-2100.9, -2107.7]},
+    {"ship": "G2:1", "type": "ISDII", "slot": [-1734.3, -2197.3], "approach": [-1824.9, -2316.8]},
+    {"ship": "G2:2", "type": "Devastator", "slot": [-1458.3, -2406.3], "approach": [-1548.9, -2525.9]},
+    {"ship": "G2:3", "type": "VictoryII", "slot": [-2144.0, -2367.7], "approach": [-2234.6, -2487.2]},
+    {"ship": "G2:4", "type": "VictoryII", "slot": [-1986.2, -2487.2], "approach": [-2076.8, -2606.8]},
+    {"ship": "G2:5", "type": "ArquitensImperialCruiser", "slot": [-1840.8, -2597.4], "approach": [-1931.4, -2717.0]},
+    {"ship": "G2:6", "type": "RaiderCorvette", "slot": [-1787.4, -2637.8], "approach": [-1878.0, -2757.4]},
+    {"ship": "G3:0", "type": "HomeOne", "slot": [1500, 2650], "approach": [1650.0, 2650.0]},
+    {"ship": "G3:1", "type": "HomeOne", "slot": [2000, 3000], "approach": [2150.0, 3000.0]},
+    {"ship": "G3:2", "type": "HomeOne", "slot": [-1100, 3050], "approach": [-1250.0, 3050.0]},
+    {"ship": "G3:3", "type": "HomeOne", "slot": [2300, 1700], "approach": [2450.0, 1700.0]}
+   ]
+  },
+  {
+   "name": "overtake",
+   "note": "G1 center (-50, 2700) facing G3:0, slow capitals in the front row, fast ships behind; G2 parked south, center (950, 1340), out of range",
+   "slots": [
+    {"ship": "G1:0", "type": "ISDI", "slot": [141.8, 3046.3], "approach": [-8.2, 3046.3]},
+    {"ship": "G1:1", "type": "ISDII", "slot": [141.8, 2700.0], "approach": [-8.2, 2700.0]},
+    {"ship": "G1:2", "type": "Chimaera", "slot": [141.8, 2353.7], "approach": [-8.2, 2353.7]},
+    {"ship": "G1:3", "type": "Gladiator", "slot": [-241.8, 2949.8], "approach": [-391.8, 2949.8]},
+    {"ship": "G1:4", "type": "VictoryI", "slot": [-241.8, 2748.8], "approach": [-391.8, 2748.8]},
+    {"ship": "G1:5", "type": "ArquitensImperialCruiser", "slot": [-241.8, 2564.2], "approach": [-391.8, 2564.2]},
+    {"ship": "G1:6", "type": "RaiderCorvette", "slot": [-241.8, 2497.3], "approach": [-391.8, 2497.3]},
+    {"ship": "G1:7", "type": "Tartan", "slot": [-241.8, 2450.2], "approach": [-391.8, 2450.2]},
+    {"ship": "G2:0", "type": "ISDI", "slot": [603.7, 1531.6], "approach": [603.7, 1381.6]},
+    {"ship": "G2:1", "type": "ISDII", "slot": [950.0, 1531.6], "approach": [950.0, 1381.6]},
+    {"ship": "G2:2", "type": "Devastator", "slot": [1296.3, 1531.6], "approach": [1296.3, 1381.6]},
+    {"ship": "G2:3", "type": "VictoryII", "slot": [726.3, 1148.4], "approach": [726.3, 998.4]},
+    {"ship": "G2:4", "type": "VictoryII", "slot": [924.3, 1148.4], "approach": [924.3, 998.4]},
+    {"ship": "G2:5", "type": "ArquitensImperialCruiser", "slot": [1106.7, 1148.4], "approach": [1106.7, 998.4]},
+    {"ship": "G2:6", "type": "RaiderCorvette", "slot": [1173.7, 1148.4], "approach": [1173.7, 998.4]}
+   ]
+  },
+  {
+   "name": "ownLine",
+   "note": "G1 center (-250, 2800) facing east; G2 capitals stand in one tight line (gap 0.5 hull lengths, deliberate) at x 400 across the way; G3:4 fresh target at (1450, 3000)",
+   "slots": [
+    {"ship": "G1:0", "type": "ISDI", "slot": [-58.2, 3146.3], "approach": [-208.2, 3146.3]},
+    {"ship": "G1:1", "type": "ISDII", "slot": [-58.2, 2800.0], "approach": [-208.2, 2800.0]},
+    {"ship": "G1:2", "type": "Chimaera", "slot": [-58.2, 2453.7], "approach": [-208.2, 2453.7]},
+    {"ship": "G1:3", "type": "Gladiator", "slot": [-441.8, 3049.8], "approach": [-591.8, 3049.8]},
+    {"ship": "G1:4", "type": "VictoryI", "slot": [-441.8, 2848.8], "approach": [-591.8, 2848.8]},
+    {"ship": "G1:5", "type": "ArquitensImperialCruiser", "slot": [-441.8, 2664.2], "approach": [-591.8, 2664.2]},
+    {"ship": "G1:6", "type": "RaiderCorvette", "slot": [-441.8, 2597.3], "approach": [-591.8, 2597.3]},
+    {"ship": "G1:7", "type": "Tartan", "slot": [-441.8, 2550.2], "approach": [-591.8, 2550.2]},
+    {"ship": "G2:0", "type": "ISDI", "slot": [400.0, 3168.5], "approach": [250.0, 3168.5]},
+    {"ship": "G2:3", "type": "VictoryII", "slot": [400.0, 3009.2], "approach": [250.0, 3009.2]},
+    {"ship": "G2:1", "type": "ISDII", "slot": [400.0, 2850.0], "approach": [250.0, 2850.0]},
+    {"ship": "G2:4", "type": "VictoryII", "slot": [400.0, 2690.8], "approach": [250.0, 2690.8]},
+    {"ship": "G2:2", "type": "Devastator", "slot": [400.0, 2531.5], "approach": [250.0, 2531.5]},
+    {"ship": "G3:4", "type": "HomeOne", "slot": [1450, 3000], "approach": [1600.0, 3000.0]}
+   ]
+  },
+  {
+   "name": "crossing",
+   "note": "G1 center (950, 3000) facing west to G3:2; G2 center (20, 2400) facing north; G3:3 already flies to (700, 1450) for blockedArc",
+   "slots": [
+    {"ship": "G1:0", "type": "ISDI", "slot": [758.2, 2653.7], "approach": [908.2, 2653.7]},
+    {"ship": "G1:1", "type": "ISDII", "slot": [758.2, 3000.0], "approach": [908.2, 3000.0]},
+    {"ship": "G1:2", "type": "Chimaera", "slot": [758.2, 3346.3], "approach": [908.2, 3346.3]},
+    {"ship": "G1:3", "type": "Gladiator", "slot": [1141.8, 2750.2], "approach": [1291.8, 2750.2]},
+    {"ship": "G1:4", "type": "VictoryI", "slot": [1141.8, 2951.2], "approach": [1291.8, 2951.2]},
+    {"ship": "G1:5", "type": "ArquitensImperialCruiser", "slot": [1141.8, 3135.8], "approach": [1291.8, 3135.8]},
+    {"ship": "G1:6", "type": "RaiderCorvette", "slot": [1141.8, 3202.7], "approach": [1291.8, 3202.7]},
+    {"ship": "G1:7", "type": "Tartan", "slot": [1141.8, 3249.8], "approach": [1291.8, 3249.8]},
+    {"ship": "G2:0", "type": "ISDI", "slot": [-326.3, 2591.6], "approach": [-326.3, 2441.6]},
+    {"ship": "G2:1", "type": "ISDII", "slot": [20.0, 2591.6], "approach": [20.0, 2441.6]},
+    {"ship": "G2:2", "type": "Devastator", "slot": [366.3, 2591.6], "approach": [366.3, 2441.6]},
+    {"ship": "G2:3", "type": "VictoryII", "slot": [-203.7, 2208.4], "approach": [-203.7, 2058.4]},
+    {"ship": "G2:4", "type": "VictoryII", "slot": [-5.7, 2208.4], "approach": [-5.7, 2058.4]},
+    {"ship": "G2:5", "type": "ArquitensImperialCruiser", "slot": [176.7, 2208.4], "approach": [176.7, 2058.4]},
+    {"ship": "G2:6", "type": "RaiderCorvette", "slot": [243.7, 2208.4], "approach": [243.7, 2058.4]},
+    {"ship": "G3:3", "type": "HomeOne", "slot": [700, 1450], "approach": [700.0, 1300.0]}
+   ]
+  },
+  {
+   "name": "column",
+   "note": "G1 one behind another facing east at z 2900, gap 0.5 hull lengths (deliberately tight), fast and slow ships mixed",
+   "slots": [
+    {"ship": "G1:0", "type": "ISDI", "slot": [300, 2900], "approach": [150.0, 2900.0]},
+    {"ship": "G1:5", "type": "ArquitensImperialCruiser", "slot": [114.9, 2900], "approach": [-35.1, 2900.0]},
+    {"ship": "G1:1", "type": "ISDII", "slot": [-70.1, 2900], "approach": [-220.1, 2900.0]},
+    {"ship": "G1:4", "type": "VictoryI", "slot": [-285.7, 2900], "approach": [-435.7, 2900.0]},
+    {"ship": "G1:2", "type": "Chimaera", "slot": [-501.3, 2900], "approach": [-651.3, 2900.0]},
+    {"ship": "G1:3", "type": "Gladiator", "slot": [-714.3, 2900], "approach": [-864.3, 2900.0]},
+    {"ship": "G1:6", "type": "RaiderCorvette", "slot": [-812.2, 2900], "approach": [-962.2, 2900.0]},
+    {"ship": "G1:7", "type": "Tartan", "slot": [-846.3, 2900], "approach": [-996.3, 2900.0]}
+   ]
+  },
+  {
+   "name": "blockedArc",
+   "note": "G1 center (500, 2850) facing G3:3 at (700, 1450) beside the asteroid field that fills the west half of the attack arc",
+   "slots": [
+    {"ship": "G1:0", "type": "ISDI", "slot": [869.9, 2709.1], "approach": [848.7, 2857.6]},
+    {"ship": "G1:1", "type": "ISDII", "slot": [527.1, 2660.1], "approach": [505.9, 2808.6]},
+    {"ship": "G1:2", "type": "Chimaera", "slot": [184.3, 2611.2], "approach": [163.1, 2759.7]},
+    {"ship": "G1:3", "type": "Gladiator", "slot": [720.2, 3075.2], "approach": [698.9, 3223.7]},
+    {"ship": "G1:4", "type": "VictoryI", "slot": [521.2, 3046.8], "approach": [500.0, 3195.3]},
+    {"ship": "G1:5", "type": "ArquitensImperialCruiser", "slot": [338.5, 3020.7], "approach": [317.3, 3169.2]},
+    {"ship": "G1:6", "type": "RaiderCorvette", "slot": [272.2, 3011.2], "approach": [251.0, 3159.7]},
+    {"ship": "G1:7", "type": "Tartan", "slot": [225.6, 3004.5], "approach": [204.4, 3153.0]}
+   ]
+  },
+  {
+   "name": "enemyLine",
+   "note": "G1 center (500, 2800) facing east; G3 stands across the way at x 2050, 350 apart (deliberately tight)",
+   "slots": [
+    {"ship": "G1:0", "type": "ISDI", "slot": [691.8, 3146.3], "approach": [541.8, 3146.3]},
+    {"ship": "G1:1", "type": "ISDII", "slot": [691.8, 2800.0], "approach": [541.8, 2800.0]},
+    {"ship": "G1:2", "type": "Chimaera", "slot": [691.8, 2453.7], "approach": [541.8, 2453.7]},
+    {"ship": "G1:3", "type": "Gladiator", "slot": [308.2, 3049.8], "approach": [158.2, 3049.8]},
+    {"ship": "G1:4", "type": "VictoryI", "slot": [308.2, 2848.8], "approach": [158.2, 2848.8]},
+    {"ship": "G1:5", "type": "ArquitensImperialCruiser", "slot": [308.2, 2664.2], "approach": [158.2, 2664.2]},
+    {"ship": "G1:6", "type": "RaiderCorvette", "slot": [308.2, 2597.3], "approach": [158.2, 2597.3]},
+    {"ship": "G1:7", "type": "Tartan", "slot": [308.2, 2550.2], "approach": [158.2, 2550.2]},
+    {"ship": "G3:1", "type": "HomeOne", "slot": [2050, 3250], "approach": [2200.0, 3250.0]},
+    {"ship": "G3:5", "type": "MC80Independence", "slot": [2050, 2900], "approach": [2200.0, 2900.0]},
+    {"ship": "G3:0", "type": "HomeOne", "slot": [2050, 2480], "approach": [2200.0, 2480.0]},
+    {"ship": "G3:4", "type": "HomeOne", "slot": [2050, 2130], "approach": [2200.0, 2130.0]}
+   ]
+  },
+  {
+   "name": "bigGroup",
+   "note": "G1 center (600, 2600) and G2 center (350, 3650), both facing G3:5 at (2050, 2900)",
+   "slots": [
+    {"ship": "G1:0", "type": "ISDI", "slot": [717.7, 2977.9], "approach": [570.8, 2947.5]},
+    {"ship": "G1:1", "type": "ISDII", "slot": [787.8, 2638.9], "approach": [640.9, 2608.5]},
+    {"ship": "G1:2", "type": "Chimaera", "slot": [858.0, 2299.8], "approach": [711.1, 2269.4]},
+    {"ship": "G1:3", "type": "Gladiator", "slot": [361.6, 2805.7], "approach": [214.7, 2775.4]},
+    {"ship": "G1:4", "type": "VictoryI", "slot": [402.3, 2609.0], "approach": [255.4, 2578.6]},
+    {"ship": "G1:5", "type": "ArquitensImperialCruiser", "slot": [439.7, 2428.2], "approach": [292.8, 2397.8]},
+    {"ship": "G1:6", "type": "RaiderCorvette", "slot": [453.3, 2362.6], "approach": [306.4, 2332.2]},
+    {"ship": "G1:7", "type": "Tartan", "slot": [462.8, 2316.5], "approach": [315.9, 2286.1]},
+    {"ship": "G2:0", "type": "ISDI", "slot": [665.1, 3889.5], "approach": [527.8, 3950.0]},
+    {"ship": "G2:1", "type": "ISDII", "slot": [525.3, 3572.7], "approach": [388.1, 3633.2]},
+    {"ship": "G2:2", "type": "Devastator", "slot": [385.6, 3255.9], "approach": [248.3, 3316.4]},
+    {"ship": "G2:3", "type": "VictoryII", "slot": [265.0, 3932.0], "approach": [127.7, 3992.6]},
+    {"ship": "G2:4", "type": "VictoryII", "slot": [185.1, 3750.9], "approach": [47.8, 3811.4]},
+    {"ship": "G2:5", "type": "ArquitensImperialCruiser", "slot": [111.4, 3583.9], "approach": [-25.8, 3644.5]},
+    {"ship": "G2:6", "type": "RaiderCorvette", "slot": [84.4, 3522.7], "approach": [-52.9, 3583.2]}
+   ]
+  },
+  {
+   "name": "stationOneSide",
+   "note": "G1 center (2250, 3050), G2 behind it center (1595, 2630), both facing the enemy station; G3 survivors make room to the south (packed deliberately)",
+   "slots": [
+    {"ship": "G1:0", "type": "ISDI", "slot": [2224.9, 3445.0], "approach": [2098.6, 3364.2]},
+    {"ship": "G1:1", "type": "ISDII", "slot": [2411.5, 3153.4], "approach": [2285.2, 3072.5]},
+    {"ship": "G1:2", "type": "Chimaera", "slot": [2598.2, 2861.7], "approach": [2471.8, 2780.9]},
+    {"ship": "G1:3", "type": "Gladiator", "slot": [1953.8, 3157.0], "approach": [1827.5, 3076.2]},
+    {"ship": "G1:4", "type": "VictoryI", "slot": [2062.1, 2987.8], "approach": [1935.8, 2906.9]},
+    {"ship": "G1:5", "type": "ArquitensImperialCruiser", "slot": [2161.6, 2832.3], "approach": [2035.3, 2751.4]},
+    {"ship": "G1:6", "type": "RaiderCorvette", "slot": [2197.7, 2775.9], "approach": [2071.4, 2695.0]},
+    {"ship": "G1:7", "type": "Tartan", "slot": [2223.1, 2736.2], "approach": [2096.7, 2655.4]},
+    {"ship": "G2:0", "type": "ISDI", "slot": [1569.6, 3024.9], "approach": [1443.3, 2944.0]},
+    {"ship": "G2:1", "type": "ISDII", "slot": [1756.4, 2733.3], "approach": [1630.1, 2652.4]},
+    {"ship": "G2:2", "type": "Devastator", "slot": [1943.1, 2441.7], "approach": [1816.8, 2360.9]},
+    {"ship": "G2:3", "type": "VictoryII", "slot": [1313.0, 2715.0], "approach": [1186.7, 2634.2]},
+    {"ship": "G2:4", "type": "VictoryII", "slot": [1419.7, 2548.3], "approach": [1293.4, 2467.4]},
+    {"ship": "G2:5", "type": "ArquitensImperialCruiser", "slot": [1518.2, 2394.7], "approach": [1391.8, 2313.8]},
+    {"ship": "G2:6", "type": "RaiderCorvette", "slot": [1554.3, 2338.3], "approach": [1428.0, 2257.4]},
+    {"ship": "G3:1", "type": "HomeOne", "slot": [1900, 2000], "approach": [2050.0, 2000.0]},
+    {"ship": "G3:5", "type": "MC80Independence", "slot": [2350, 2000], "approach": [2500.0, 2000.0]},
+    {"ship": "G3:0", "type": "HomeOne", "slot": [1900, 1700], "approach": [2050.0, 1700.0]},
+    {"ship": "G3:4", "type": "HomeOne", "slot": [2350, 1700], "approach": [2500.0, 1700.0]}
+   ]
+  },
+  {
+   "name": "stationTwoSides",
+   "note": "G1 west, center (2100, 3950); G2 south-west, center (2100, 2880); both facing the enemy station",
+   "slots": [
+    {"ship": "G1:0", "type": "ISDI", "slot": [2325.1, 4275.6], "approach": [2175.9, 4290.4]},
+    {"ship": "G1:1", "type": "ISDII", "slot": [2290.9, 3931.0], "approach": [2141.6, 3945.9]},
+    {"ship": "G1:2", "type": "Chimaera", "slot": [2256.6, 3586.5], "approach": [2107.3, 3601.3]},
+    {"ship": "G1:3", "type": "Gladiator", "slot": [1933.9, 4217.5], "approach": [1784.6, 4232.4]},
+    {"ship": "G1:4", "type": "VictoryI", "slot": [1914.0, 4017.6], "approach": [1764.7, 4032.4]},
+    {"ship": "G1:5", "type": "ArquitensImperialCruiser", "slot": [1895.7, 3833.9], "approach": [1746.4, 3848.7]},
+    {"ship": "G1:6", "type": "RaiderCorvette", "slot": [1889.1, 3767.3], "approach": [1739.8, 3782.1]},
+    {"ship": "G1:7", "type": "Tartan", "slot": [1884.4, 3720.4], "approach": [1735.2, 3735.3]},
+    {"ship": "G2:0", "type": "ISDI", "slot": [2059.8, 3273.7], "approach": [1936.6, 3188.1]},
+    {"ship": "G2:1", "type": "ISDII", "slot": [2257.4, 2989.3], "approach": [2134.2, 2903.8]},
+    {"ship": "G2:2", "type": "Devastator", "slot": [2455.0, 2705.0], "approach": [2331.8, 2619.4]},
+    {"ship": "G2:3", "type": "VictoryII", "slot": [1815.0, 2954.4], "approach": [1691.8, 2868.8]},
+    {"ship": "G2:4", "type": "VictoryII", "slot": [1928.0, 2791.8], "approach": [1804.8, 2706.2]},
+    {"ship": "G2:5", "type": "ArquitensImperialCruiser", "slot": [2032.1, 2641.9], "approach": [1908.9, 2556.3]},
+    {"ship": "G2:6", "type": "RaiderCorvette", "slot": [2070.3, 2586.9], "approach": [1947.1, 2501.3]}
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "name": "P0_transit",
+   "note": "Setup, not a scenario: both groups fly through the map center to the enemy side.",
+   "lineup": "transit",
+   "maxSeconds": 270,
+   "orders": [
+    {"kind": "move", "ships": "G1", "to": [200, 2350], "at": 0},
+    {"kind": "move", "ships": "G2", "to": [800, 1500], "at": 0}
+   ]
+  },
+  {
+   "name": "A1_fast_and_slow",
+   "note": "Fast small ships start behind slow capitals in one attack order.",
+   "lineup": "overtake",
+   "maxSeconds": 70,
+   "orders": [
+    {"kind": "attack", "ships": "G1", "target": "G3:0", "at": 0}
+   ]
+  },
+  {
+   "name": "A2_short_hop",
+   "note": "From firing range of G3:0 to its neighbour G3:1: short hops and turns in place.",
+   "maxSeconds": 45,
+   "orders": [
+    {"kind": "attack", "ships": "G1", "target": "G3:1", "at": 0}
+   ]
+  },
+  {
+   "name": "A3_churn",
+   "note": "Targets west and south, about 100 degrees apart; a new attack order every 5 s, the last one stands.",
+   "maxSeconds": 65,
+   "orders": [
+    {"kind": "attack", "ships": "G1", "target": "G3:2", "at": 0},
+    {"kind": "attack", "ships": "G1", "target": "G3:3", "at": 5},
+    {"kind": "attack", "ships": "G1", "target": "G3:2", "at": 10},
+    {"kind": "attack", "ships": "G1", "target": "G3:3", "at": 15},
+    {"kind": "attack", "ships": "G1", "target": "G3:2", "at": 20}
+   ]
+  },
+  {
+   "name": "A4_behind_own_line",
+   "note": "Target behind a line of standing friendly capitals: around, not through.",
+   "lineup": "ownLine",
+   "maxSeconds": 80,
+   "orders": [
+    {"kind": "attack", "ships": "G1", "target": "G3:4", "at": 0}
+   ]
+  },
+  {
+   "name": "A5_crossing_traffic",
+   "note": "G2 crosses the approach of G1 with a move order.",
+   "lineup": "crossing",
+   "maxSeconds": 80,
+   "orders": [
+    {"kind": "attack", "ships": "G1", "target": "G3:2", "at": 0},
+    {"kind": "move", "ships": "G2", "to": [350, 3650], "at": 0}
+   ]
+  },
+  {
+   "name": "A6_from_column",
+   "note": "Tight column fans out to its arc slots.",
+   "lineup": "column",
+   "maxSeconds": 75,
+   "orders": [
+    {"kind": "attack", "ships": "G1", "target": "G3:4", "at": 0}
+   ]
+  },
+  {
+   "name": "A7_blocked_arc",
+   "note": "Asteroid field on about half of the attack arc.",
+   "lineup": "blockedArc",
+   "maxSeconds": 65,
+   "orders": [
+    {"kind": "attack", "ships": "G1", "target": "G3:3", "at": 0}
+   ]
+  },
+  {
+   "name": "A8_attack_move_enemy_line",
+   "note": "Attack-move to a point behind a standing enemy line; ships stop when in range.",
+   "lineup": "enemyLine",
+   "maxSeconds": 60,
+   "orders": [
+    {"kind": "attackMove", "ships": "G1", "to": [2600, 3050], "at": 0}
+   ]
+  },
+  {
+   "name": "A9_big_group_one_target",
+   "note": "15 ships of all height tiers converge on one ship from two bearings; the focus fire cap gives 4 of them arc slots, the rest stop at engagement range on their own bearing.",
+   "lineup": "bigGroup",
+   "maxSeconds": 75,
+   "orders": [
+    {"kind": "attack", "ships": "G1,G2", "target": "G3:5", "at": 0}
+   ]
+  },
+  {
+   "name": "A10_station_one_side",
+   "note": "All ships attack the station from one side; no focus fire cap on stations, so all 15 share the 120 degree arc.",
+   "lineup": "stationOneSide",
+   "maxSeconds": 80,
+   "orders": [
+    {"kind": "attack", "ships": "G1,G2", "target": "enemyStation", "at": 0}
+   ]
+  },
+  {
+   "name": "A11_station_two_sides",
+   "note": "Two orders, two arcs that meet; an asteroid ridge cuts the south end.",
+   "lineup": "stationTwoSides",
+   "maxSeconds": 70,
+   "orders": [
+    {"kind": "attack", "ships": "G1", "target": "enemyStation", "at": 0},
+    {"kind": "attack", "ships": "G2", "target": "enemyStation", "at": 0}
+   ]
+  }
+ ]
+}

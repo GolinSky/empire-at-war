@@ -47,15 +47,47 @@ PYTHONDONTWRITEBYTECODE=1 python Tools/BattleAudit/Scenarios/contact_seconds.py 
 - `manifest.json`:
   - `telemetryStem` (`<stem>_avoidance*.csv` in `%USERPROFILE%/AppData/LocalLow/GolinSkyCompany/EmpireAtWar/BattleTelemetry/`), `mapFile`, `mapSeed`.
   - `groups` → entity ids in group order.
-  - per step: `lineup`, `lineupShips` (slot, approach, `actualAtStart`, `distanceAtStart`), `lineupAllInPlace`, `startTime`/`endTime` (`Time.time`, same clock as telemetry `orderTime`), `endReason`, `orders` (time, entity ids, destination after order snap, API), `startPositions`, `finalPositions`.
+  - per step: `lineup`, `lineupShips` (slot, approach, `actualAtStart`, `distanceAtStart`), `lineupApi`, `lineupAllInPlace`, `startTime`/`endTime` (`Time.time`, same clock as telemetry `orderTime`), `endReason`, `orders` (time, entity ids, destination after order snap, API), `startPositions`, `finalPositions`.
+  - attack order: `targetEntityId`; `destination` = where the target stood.
+  - `receiverDestinations` (move, attackMove, attack): end of the first route each ship got after the order. No entry → the ship got no new route (already in range, or replaced by a newer order first).
+  - order with empty `entityIds` → nothing was ordered; `api` says why (`skipped: the target is destroyed`).
+  - `invulnerableStations`; `groups[].owner`; `firstSpawnId` (ships with lower ids are not part of the scenario).
 
 ## Steps
 
 - Step = optional line-up, then orders, then settle.
 - Line-up: each ship gets its own `IPlayerUnitOrders.IssueWaypointMove([ship], [approach, slot])`; ends when every ship is within `lineupSettle.slotTolerance` (5) of its slot and still for 3 s, or at 150 game s.
-- Orders: `IssueMove` / `IssueAttackMove(receivers, point, MovePace.Formation)` (HUD right-click path: order snap, y = first receiver's height); `at` = game seconds after the step start.
-- Settle: every ordered ship moves < 2.5 u/s for 3 s, ≥ 5 s after the last order, max 90 game s.
-- `ships`: `"G1"` = group, `"G2:4"` = member 4 of `G2`.
+- Orders: HUD right-click path (`IPlayerUnitOrders`, `MovePace.Formation`); `at` = game seconds after the step start. See `Schema`.
+- Settle: every ordered ship moves < 2.5 u/s for 3 s, ≥ 5 s after the last order, max 90 game s. Ships that hold in range and fire count as still.
+
+### Schema
+
+```json
+"groups": [{"name": "G3", "owner": 1, "types": ["MC80Justice"]}],
+"steps": [{
+  "name": "A1", "lineup": "start", "minSeconds": 30, "maxSeconds": 240,
+  "orders": [
+    {"kind": "attack", "ships": "G1:0,G1:3,G2", "target": "enemyStation", "at": 0},
+    {"kind": "attack", "ships": "G1", "target": "G3:0", "at": 20},
+    {"kind": "stop", "ships": "G1:2", "at": 30}
+  ]
+}]
+```
+
+- `ships`: `"G1"` = group, `"G2:4"` = member 4 of `G2` (from 0), commas join several.
+- `groups[].owner`: index in `battle.players`, default 0 = the human. Types must be in that player's faction. Spawns at that player's home zone. Needs `freezeEnemyAi` true and no `Closed`/`Spectator` slot.
+- Line-up slots take ships of any owner. AI ships fly there with `IUnitOrderService.IssueWaypointMove` (the AI's own order path), never teleported.
+- Step orders are for the human's ships only; another owner → the run fails.
+- Order kinds:
+  - `move`, `attackMove`: `to` [x, z] (order snap, y = first receiver's height).
+  - `attack`: `target` = `"enemyStation"` or one enemy ship `"G3:0"`. `targetOwner` picks whose station; 0 or absent = first player on another team.
+  - `attack` with `to` and no `target` = older spelling of `attackMove` (`scenarios.json` S7).
+  - `stop`: HUD stop.
+- `minSeconds`, `maxSeconds` on a step replace the `settle` values of the same name. Both count from the step's last order.
+- Stations of all players take no damage in a battle with steps (`CombatModifiers`, damage taken × 0), so a lost station cannot end it. They still fire: ordered ships can die.
+- `run_battle.sh` allows 110 s wall per call → about 440 game s at 4x for one line-up, and for one step (last `at` + `maxSeconds`). Stay ≤ 400.
+- Enemy ships cross the map in their first line-up: raise `lineupSettle.maxSeconds` (it ends early once all stand in place).
+- `ScenarioFileTests` (`Core`) checks every `*.json` in this folder.
 
 | Step | Line-up | Orders |
 |---|---|---|

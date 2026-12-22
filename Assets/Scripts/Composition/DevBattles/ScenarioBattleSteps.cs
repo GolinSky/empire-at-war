@@ -5,17 +5,12 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Flow;
-using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Orders;
-using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Services.Cheats;
 using UnityEngine;
-using global::VContainer;
 
 namespace EmpireAtWar.Composition
 {
@@ -27,11 +22,6 @@ namespace EmpireAtWar.Composition
     /// </summary>
     public sealed class ScenarioBattleSteps
     {
-        private const string MOVE_ORDER = "move";
-        private const string ATTACK_ORDER = "attack";
-        private const string MOVE_API = "IPlayerUnitOrders.IssueMove(receivers, point, MovePace.Formation)";
-        private const string ATTACK_MOVE_API = "IPlayerUnitOrders.IssueAttackMove(receivers, point, MovePace.Formation)";
-        private const string LINEUP_API = "IPlayerUnitOrders.IssueWaypointMove([one ship], [approach, slot])";
         private const string END_SETTLED = "settled";
         private const string END_MAX_SECONDS = "maxSeconds";
         private const int POLL_MILLISECONDS = 100;
@@ -42,32 +32,28 @@ namespace EmpireAtWar.Composition
         private readonly EnemyAiScheduler _enemyAi;
         private readonly ShipNavigationService _navigation;
         private readonly IEntityLocator _locator;
-        private readonly IBattleAreaService _areas;
-        private readonly IPlayerUnitOrders _orders;
-        private readonly FactionCatalog _factions;
-        private readonly ILocalPlayer _localPlayer;
-        private readonly PlayerScopeBootstrap _playerScopes;
+        private readonly ScenarioSpawner _spawner;
+        private readonly ScenarioOrders _orders;
 
         public ScenarioBattleSteps(SkirmishStateModel state, BattleOrchestrator orchestrator, EnemyAiScheduler enemyAi,
-            ShipNavigationService navigation, IEntityLocator locator, IBattleAreaService areas, IPlayerUnitOrders orders,
-            FactionCatalog factions, ILocalPlayer localPlayer, PlayerScopeBootstrap playerScopes)
+            ShipNavigationService navigation, IEntityLocator locator, ScenarioSpawner spawner, ScenarioOrders orders)
         {
             _state = state;
             _orchestrator = orchestrator;
             _enemyAi = enemyAi;
             _navigation = navigation;
             _locator = locator;
-            _areas = areas;
+            _spawner = spawner;
             _orders = orders;
-            _factions = factions;
-            _localPlayer = localPlayer;
-            _playerScopes = playerScopes;
         }
 
         public string Clock() => $"{_state.State} {_state.Speed} time={Format(Time.time)} " +
             $"clock={Format(BattleClock.CurrentElapsed)} ts={Format(Time.timeScale)}";
 
-        /// <summary>Fast speed (4x, the HUD toggle), freezes the enemy AI and spawns the groups.</summary>
+        /// <summary>
+        /// Fast speed (4x, the HUD toggle), freezes the enemy AI, spawns the groups and makes the stations of a battle
+        /// with steps invulnerable.
+        /// </summary>
         public string Prepare(ScenarioFile file, ScenarioManifest manifest)
         {
             if (_state.Speed != GameSpeed.Fast)
@@ -79,35 +65,20 @@ namespace EmpireAtWar.Composition
             _navigation.IsHeightSeparationEnabled = file.battle.heightSeparation;
             manifest.battleStartTime = Time.time - BattleClock.CurrentElapsed;
             manifest.heightSeparation = file.battle.heightSeparation;
-            int spawned = file.groups.Length == 0 ? 0 : SpawnGroups(file);
+            int spawned = _spawner.SpawnGroups(file, manifest);
+            // A spectated battle plays to its own end.
+            if (file.steps.Length > 0)
+            {
+                _spawner.ProtectStations(manifest);
+            }
+
             return $"spawned={spawned} heightSeparation={file.battle.heightSeparation} {Clock()}";
         }
 
-        /// <summary>
-        /// Gives each group member its entity id: the lowest unused local ship id of that type, in group order.
-        /// </summary>
+        /// <summary>Gives each group member its entity id once the spawned ships are registered.</summary>
         public string AssignGroups(ScenarioFile file, ScenarioManifest manifest)
         {
-            manifest.groups.Clear();
-            List<IEntity> mine = _locator.Entities
-                .Where(entity => entity.IsShip() && _localPlayer.IsLocal(entity.Owner))
-                .OrderBy(entity => entity.Id).ToList();
-            foreach (ScenarioFile.GroupSetup group in file.groups)
-            {
-                var ids = new List<long>();
-                foreach (string typeName in group.types)
-                {
-                    ShipType type = ScenarioFile.ParseEnum<ShipType>(typeName);
-                    IEntity ship = mine.First(entity =>
-                        entity.GetFacade<IUnitTypeFacade>().UnitTypeId.ShipType == type);
-                    mine.Remove(ship);
-                    ids.Add(ship.Id);
-                }
-
-                manifest.groups.Add(new ScenarioManifest.GroupIds
-                    { name = group.name, types = group.types, entityIds = ids.ToArray() });
-            }
-
+            _spawner.AssignGroups(file, manifest);
             return "groups " + string.Join(" ",
                 manifest.groups.Select(group => group.name + "=" + string.Join(",", group.entityIds)));
         }
@@ -129,7 +100,6 @@ namespace EmpireAtWar.Composition
             FreezeEnemyAi(file);
             ScenarioFile.LineupSetup lineup = file.lineups.First(candidate => candidate.name == step.lineup);
             record.lineup = lineup.name;
-            record.lineupApi = LINEUP_API;
             record.lineupOrderTime = Time.time;
             Dictionary<long, Vector3> targets = OrderLineup(lineup, manifest, record);
 
@@ -161,17 +131,19 @@ namespace EmpireAtWar.Composition
             RecordLineupError(record);
 
             var ordered = new HashSet<long>();
+            var routeEnds = new ScenarioRouteEnds(_locator);
             foreach (ScenarioFile.OrderSetup order in step.orders.OrderBy(order => order.at))
             {
                 while (Time.time - record.startTime < order.at)
                 {
                     await PollAsync(ORDER_POLL_MILLISECONDS, cancellationToken);
+                    routeEnds.Poll();
                 }
 
-                GiveOrder(order, manifest, record, ordered);
+                GiveOrder(order, manifest, record, ordered, routeEnds);
             }
 
-            await SettleAsync(file.settle, record, ordered, cancellationToken);
+            await SettleAsync(file.SettleOf(step), record, ordered, routeEnds, cancellationToken);
             record.endTime = Time.time;
             record.finalPositions = Positions(everyShip);
             return $"{step.name}: {Format(record.startTime)}..{Format(record.endTime)} {record.endReason}";
@@ -186,29 +158,11 @@ namespace EmpireAtWar.Composition
             return $"stem={manifest.telemetryStem} seed={manifest.mapSeed} {Clock()}";
         }
 
-        private int SpawnGroups(ScenarioFile file)
-        {
-            ICheatService cheats = _playerScopes.ContainerOf(_localPlayer.Id).Resolve<ICheatService>();
-            FactionDefinition faction = _factions.Get(_localPlayer.Slot.Faction);
-            int spawned = 0;
-            foreach (string typeName in file.groups.SelectMany(group => group.types))
-            {
-                ShipType type = ScenarioFile.ParseEnum<ShipType>(typeName);
-                if (!cheats.ForceSpawnShipAtDefaultZone(new ShipUnitRequest(faction.Ships[type], type)))
-                {
-                    throw new InvalidOperationException("Spawn refused: " + typeName);
-                }
-
-                spawned++;
-            }
-
-            return spawned;
-        }
-
         private Dictionary<long, Vector3> OrderLineup(ScenarioFile.LineupSetup lineup, ScenarioManifest manifest,
             ScenarioManifest.StepRecord record)
         {
             var targets = new Dictionary<long, Vector3>();
+            var apis = new HashSet<string>();
             foreach (ScenarioFile.LineupSlot slot in lineup.slots)
             {
                 long id = manifest.Ids(slot.ship)[0];
@@ -221,11 +175,12 @@ namespace EmpireAtWar.Composition
 
                 float height = PositionOf(ship).y;
                 var target = new Vector3(slot.slot[0], height, slot.slot[1]);
-                _orders.IssueWaypointMove(new[] { ship },
-                    new[] { new Vector3(slot.approach[0], height, slot.approach[1]), target });
+                apis.Add(_orders.MoveAlone(ship,
+                    new[] { new Vector3(slot.approach[0], height, slot.approach[1]), target }));
                 targets[id] = target;
             }
 
+            record.lineupApi = string.Join("; ", apis);
             return targets;
         }
 
@@ -262,57 +217,16 @@ namespace EmpireAtWar.Composition
         }
 
         private void GiveOrder(ScenarioFile.OrderSetup order, ScenarioManifest manifest,
-            ScenarioManifest.StepRecord record, HashSet<long> ordered)
+            ScenarioManifest.StepRecord record, HashSet<long> ordered, ScenarioRouteEnds routeEnds)
         {
-            var receivers = new List<IEntity>();
-            foreach (long id in manifest.Ids(order.ships))
-            {
-                if (_locator.TryGetEntity(id, out IEntity ship))
-                {
-                    receivers.Add(ship);
-                }
-            }
-
-            if (receivers.Count == 0)
-            {
-                return;
-            }
-
-            // Mirrors PlayerOrderInputHandler.TryIssueMove: order snap, y = the first receiver's height.
-            var point = new Vector3(order.to[0], 0f, order.to[1]);
-            bool snapped = _areas.TryGetOrderSnap(point, out Vector3 center);
-            if (snapped)
-            {
-                point = center;
-            }
-
-            point.y = PositionOf(receivers[0]).y;
-            string api;
-            switch (order.kind)
-            {
-                case ATTACK_ORDER:
-                    _orders.IssueAttackMove(receivers, point, MovePace.Formation);
-                    api = ATTACK_MOVE_API;
-                    break;
-                case MOVE_ORDER:
-                    _orders.IssueMove(receivers, point, MovePace.Formation);
-                    api = MOVE_API;
-                    break;
-                default:
-                    throw new ArgumentException("Unknown order kind: " + order.kind);
-            }
-
-            long[] ids = receivers.Select(ship => ship.Id).ToArray();
-            ordered.UnionWith(ids);
-            record.orders.Add(new ScenarioManifest.OrderRecord
-            {
-                kind = order.kind, time = Time.time, entityIds = ids, destination = new[] { point.x, point.z },
-                snapped = snapped, api = api
-            });
+            ScenarioManifest.OrderRecord given = _orders.Give(order, manifest);
+            record.orders.Add(given);
+            ordered.UnionWith(given.entityIds);
+            routeEnds.Track(given);
         }
 
         private async Task SettleAsync(ScenarioFile.Settle rule, ScenarioManifest.StepRecord record,
-            HashSet<long> ordered, CancellationToken cancellationToken)
+            HashSet<long> ordered, ScenarioRouteEnds routeEnds, CancellationToken cancellationToken)
         {
             float lastOrder = Time.time;
             var still = new ScenarioStillTracker();
@@ -320,6 +234,7 @@ namespace EmpireAtWar.Composition
             while (Time.time - lastOrder < rule.maxSeconds)
             {
                 await PollAsync(POLL_MILLISECONDS, cancellationToken);
+                routeEnds.Poll();
                 bool allStill = true;
                 foreach (long id in ordered)
                 {

@@ -1,0 +1,265 @@
+{
+ "note": "Moving ships against standing ships, tight destinations and stops (T1..T14), on the map of scenarios.json. heightSeparation false: set it true for the second run. Line-ups are deliberately closer than the README spacing rule; every slot keeps the sum of both navigation radii to its same-tier neighbours. Tiers: G1 Low tier, G2 HighMid tier, G3 Highest tier, G4 Lowest tier. A repeated order is the second click that brings a ship refused next to a hull into the tight spot. Shared line-ups: T1..T5 share 'first', T6..T9 'line', T10..T12 'follow'.",
+ "battle": {
+  "mapSize": "Large",
+  "planet": "Coruscant",
+  "seed": 1618723564,
+  "freezeEnemyAi": true,
+  "minGameSeconds": 0,
+  "players": [
+   {
+    "occupant": "Human",
+    "faction": "Empire",
+    "team": 0
+   },
+   {
+    "occupant": "AiEasy",
+    "faction": "Rebellion",
+    "team": 1
+   }
+  ],
+  "heightSeparation": false
+ },
+ "groups": [
+  {"name": "G1", "types": ["ISDI", "ISDII", "Tector", "Gladiator", "InterdictorStarDestroyer", "Gladiator"]},
+  {"name": "G2", "types": ["VictoryI", "VictoryII", "VictoryI", "VictoryII"]},
+  {"name": "G3", "types": ["ArquitensImperialCruiser", "ArquitensImperialCruiser", "ArquitensImperialCruiser", "Tartan"]},
+  {"name": "G4", "types": ["Resurgent", "Xyston"]}
+ ],
+ "settle": {"stillSeconds": 3, "minSeconds": 5, "maxSeconds": 90},
+ "lineupSettle": {"slotTolerance": 5, "stillSeconds": 3, "maxSeconds": 150},
+ "lineups": [
+  {
+   "name": "first",
+   "note": "T1..T5: standing ISDI and VictoryI face east, movers around them; Xyston's bow points at the Resurgent's side, 288 apart (inside its turning circle)",
+   "slots": [
+    {"ship": "G1:0", "type": "ISDI", "slot": [-1700, -2400], "approach": [-1850, -2400]},
+    {"ship": "G1:1", "type": "ISDII", "slot": [-2200, -2250], "approach": [-2350, -2250]},
+    {"ship": "G1:2", "type": "Tector", "slot": [-1250, -2750], "approach": [-1400, -2750]},
+    {"ship": "G1:3", "type": "Gladiator", "slot": [-800, -2550], "approach": [-650, -2550]},
+    {"ship": "G1:4", "type": "InterdictorStarDestroyer", "slot": [-2150, -1950], "approach": [-2300, -1950]},
+    {"ship": "G1:5", "type": "Gladiator", "slot": [-1750, -1950], "approach": [-1750, -2100]},
+    {"ship": "G2:0", "type": "VictoryI", "slot": [-1500, -3150], "approach": [-1650, -3150]},
+    {"ship": "G2:1", "type": "VictoryII", "slot": [-1000, -3080], "approach": [-850, -3080]},
+    {"ship": "G2:2", "type": "VictoryI", "slot": [-1950, -2950], "approach": [-2100, -2950]},
+    {"ship": "G2:3", "type": "VictoryII", "slot": [-1550, -2950], "approach": [-1700, -2950]},
+    {"ship": "G3:0", "type": "ArquitensImperialCruiser", "slot": [-1300, -1800], "approach": [-1450, -1800]},
+    {"ship": "G3:1", "type": "ArquitensImperialCruiser", "slot": [-1000, -1800], "approach": [-1000, -1950]},
+    {"ship": "G3:2", "type": "ArquitensImperialCruiser", "slot": [-1300, -1700], "approach": [-1450, -1700]},
+    {"ship": "G3:3", "type": "Tartan", "slot": [-1200, -1800], "approach": [-1350, -1800]},
+    {"ship": "G4:0", "type": "Resurgent", "slot": [-2450, -3350], "approach": [-2600, -3350]},
+    {"ship": "G4:1", "type": "Xyston", "slot": [-2450, -3062], "approach": [-2450, -2912]}
+   ]
+  },
+  {
+   "name": "line",
+   "note": "T6..T9: ISDI, Gladiator, ISDII, Gladiator stand abreast at x -1500 facing east; gaps 78, 71 and 72 between hulls, the widest mover is 94",
+   "slots": [
+    {"ship": "G1:0", "type": "ISDI", "slot": [-1500, -2250], "approach": [-1650, -2250]},
+    {"ship": "G1:5", "type": "Gladiator", "slot": [-1500, -2404], "approach": [-1650, -2404]},
+    {"ship": "G1:1", "type": "ISDII", "slot": [-1500, -2552], "approach": [-1650, -2552]},
+    {"ship": "G1:3", "type": "Gladiator", "slot": [-1500, -2700], "approach": [-1650, -2700]},
+    {"ship": "G1:4", "type": "InterdictorStarDestroyer", "slot": [-1050, -2350], "approach": [-900, -2350]},
+    {"ship": "G1:2", "type": "Tector", "slot": [-1050, -2600], "approach": [-900, -2600]},
+    {"ship": "G3:0", "type": "ArquitensImperialCruiser", "slot": [-1050, -2450], "approach": [-900, -2450]},
+    {"ship": "G3:2", "type": "ArquitensImperialCruiser", "slot": [-1050, -2500], "approach": [-900, -2500]}
+   ]
+  },
+  {
+   "name": "follow",
+   "note": "T10..T12: follower behind leader (Interdictor and Gladiator west, Victories east); ISDI and ISDII face each other for T11",
+   "slots": [
+    {"ship": "G1:4", "type": "InterdictorStarDestroyer", "slot": [-1500, -2250], "approach": [-1350, -2250]},
+    {"ship": "G1:3", "type": "Gladiator", "slot": [-1180, -2250], "approach": [-1030, -2250]},
+    {"ship": "G1:0", "type": "ISDI", "slot": [-1250, -1850], "approach": [-1100, -1850]},
+    {"ship": "G1:1", "type": "ISDII", "slot": [-2200, -1850], "approach": [-2350, -1850]},
+    {"ship": "G1:2", "type": "Tector", "slot": [-1650, -2600], "approach": [-1500, -2600]},
+    {"ship": "G1:5", "type": "Gladiator", "slot": [-1000, -2050], "approach": [-850, -2050]},
+    {"ship": "G2:0", "type": "VictoryI", "slot": [-1650, -3100], "approach": [-1740, -3100]},
+    {"ship": "G2:1", "type": "VictoryII", "slot": [-1872, -3100], "approach": [-1962, -3100]}
+   ]
+  },
+  {
+   "name": "flyby",
+   "note": "T13: idle Tector faces east; two capitals and two Gladiators north of it face south, lanes on both sides",
+   "slots": [
+    {"ship": "G1:2", "type": "Tector", "slot": [-1500, -2500], "approach": [-1650, -2500]},
+    {"ship": "G1:4", "type": "InterdictorStarDestroyer", "slot": [-1650, -2050], "approach": [-1650, -1900]},
+    {"ship": "G1:1", "type": "ISDII", "slot": [-1350, -2050], "approach": [-1350, -1900]},
+    {"ship": "G1:3", "type": "Gladiator", "slot": [-1800, -1950], "approach": [-1800, -1800]},
+    {"ship": "G1:5", "type": "Gladiator", "slot": [-1200, -1950], "approach": [-1200, -1800]},
+    {"ship": "G1:0", "type": "ISDI", "slot": [-2100, -1850], "approach": [-1950, -1850]}
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "name": "T1_behind_standing",
+   "lineup": "first",
+   "minSeconds": 10,
+   "maxSeconds": 60,
+   "orders": [
+    {"kind": "move", "ships": "G1:1", "to": [-1895, -2400], "at": 0},
+    {"kind": "move", "ships": "G2:1", "to": [-1624, -3150], "at": 0}
+   ]
+  },
+  {
+   "name": "T2_behind_then_idle_crosses",
+   "lineup": "",
+   "minSeconds": 15,
+   "maxSeconds": 60,
+   "orders": [
+    {"kind": "move", "ships": "G1:3", "to": [-1412, -2750], "at": 0},
+    {"kind": "move", "ships": "G1:2", "to": [-1150, -2250], "at": 8}
+   ]
+  },
+  {
+   "name": "T3_beside_then_in_front",
+   "lineup": "",
+   "minSeconds": 15,
+   "maxSeconds": 50,
+   "orders": [
+    {"kind": "move", "ships": "G1:2", "to": [-1700, -2292], "at": 0},
+    {"kind": "move", "ships": "G1:2", "to": [-1695, -2292], "at": 50},
+    {"kind": "move", "ships": "G1:3", "to": [-1544, -2400], "at": 70}
+   ]
+  },
+  {
+   "name": "T4_pivot_with_close_neighbours",
+   "lineup": "",
+   "minSeconds": 45,
+   "maxSeconds": 60,
+   "orders": [
+    {"kind": "move", "ships": "G1:0", "to": [-1720, -2400], "at": 0},
+    {"kind": "move", "ships": "G4:0", "to": [-2550, -3350], "at": 0}
+   ]
+  },
+  {
+   "name": "T5_through_standing_ship",
+   "lineup": "",
+   "minSeconds": 15,
+   "maxSeconds": 75,
+   "orders": [
+    {"kind": "move", "ships": "G1:4", "to": [-1300, -1950], "at": 0},
+    {"kind": "move", "ships": "G1:3", "to": [-2200, -2400], "at": 0},
+    {"kind": "move", "ships": "G2:2", "to": [-1150, -2950], "at": 0},
+    {"kind": "move", "ships": "G3:3", "to": [-800, -1800], "at": 0}
+   ]
+  },
+  {
+   "name": "T6_group_through_line",
+   "lineup": "line",
+   "minSeconds": 15,
+   "maxSeconds": 90,
+   "orders": [
+    {"kind": "move", "ships": "G1:2,G1:4,G3:0,G3:2", "to": [-2000, -2250], "at": 0}
+   ]
+  },
+  {
+   "name": "T7_onto_standing_ship",
+   "lineup": "",
+   "minSeconds": 20,
+   "maxSeconds": 50,
+   "orders": [
+    {"kind": "move", "ships": "G1:2", "to": [-1500, -2250], "at": 0},
+    {"kind": "move", "ships": "G2:2", "to": [-1550, -2950], "at": 0},
+    {"kind": "move", "ships": "G1:2", "to": [-1500, -2250], "at": 45},
+    {"kind": "move", "ships": "G2:2", "to": [-1550, -2950], "at": 45}
+   ]
+  },
+  {
+   "name": "T8_two_to_one_point",
+   "lineup": "",
+   "minSeconds": 25,
+   "maxSeconds": 60,
+   "orders": [
+    {"kind": "move", "ships": "G1:2", "to": [-1800, -1950], "at": 0},
+    {"kind": "move", "ships": "G1:4", "to": [-1800, -1950], "at": 0},
+    {"kind": "move", "ships": "G2:0", "to": [-1200, -3150], "at": 0},
+    {"kind": "move", "ships": "G2:1", "to": [-1200, -3150], "at": 0}
+   ]
+  },
+  {
+   "name": "T9_five_to_one_point",
+   "lineup": "",
+   "minSeconds": 25,
+   "maxSeconds": 75,
+   "orders": [
+    {"kind": "move", "ships": "G1:0", "to": [-1300, -2000], "at": 0},
+    {"kind": "move", "ships": "G1:1", "to": [-1300, -2000], "at": 0},
+    {"kind": "move", "ships": "G1:3", "to": [-1300, -2000], "at": 0},
+    {"kind": "move", "ships": "G1:4", "to": [-1300, -2000], "at": 0},
+    {"kind": "move", "ships": "G1:5", "to": [-1300, -2000], "at": 0},
+    {"kind": "move", "ships": "G3:0", "to": [-1000, -2900], "at": 0},
+    {"kind": "move", "ships": "G3:1", "to": [-1000, -2900], "at": 0},
+    {"kind": "move", "ships": "G3:2", "to": [-1000, -2900], "at": 0},
+    {"kind": "move", "ships": "G3:3", "to": [-1000, -2900], "at": 0}
+   ]
+  },
+  {
+   "name": "T10_leader_stops",
+   "lineup": "follow",
+   "minSeconds": 15,
+   "maxSeconds": 50,
+   "orders": [
+    {"kind": "move", "ships": "G1:4", "to": [-2300, -2250], "at": 0},
+    {"kind": "move", "ships": "G1:3", "to": [-2140, -2250], "at": 0},
+    {"kind": "move", "ships": "G2:0", "to": [-900, -3100], "at": 0},
+    {"kind": "move", "ships": "G2:1", "to": [-1030, -3100], "at": 0},
+    {"kind": "stop", "ships": "G1:4", "at": 12},
+    {"kind": "stop", "ships": "G2:0", "at": 15}
+   ]
+  },
+  {
+   "name": "T11_slot_taken_on_arrival",
+   "lineup": "",
+   "minSeconds": 20,
+   "maxSeconds": 50,
+   "orders": [
+    {"kind": "move", "ships": "G1:0", "to": [-1950, -1780], "at": 0},
+    {"kind": "move", "ships": "G1:1", "to": [-1700, -1850], "at": 10},
+    {"kind": "stop", "ships": "G1:0", "at": 26}
+   ]
+  },
+  {
+   "name": "T12_columns_park_nose_to_tail",
+   "lineup": "",
+   "minSeconds": 20,
+   "maxSeconds": 50,
+   "orders": [
+    {"kind": "move", "ships": "G2:1", "to": [-900, -3100], "at": 0},
+    {"kind": "move", "ships": "G2:0", "to": [-1024, -3100], "at": 0},
+    {"kind": "move", "ships": "G2:2", "to": [-1148, -3100], "at": 0},
+    {"kind": "move", "ships": "G2:3", "to": [-1272, -3100], "at": 0},
+    {"kind": "move", "ships": "G3:0", "to": [-2144, -2950], "at": 0},
+    {"kind": "move", "ships": "G3:1", "to": [-2096, -2950], "at": 0},
+    {"kind": "move", "ships": "G3:2", "to": [-2048, -2950], "at": 0},
+    {"kind": "move", "ships": "G3:3", "to": [-2000, -2950], "at": 0}
+   ]
+  },
+  {
+   "name": "T13_idle_leaves_through_flyby",
+   "lineup": "flyby",
+   "minSeconds": 15,
+   "maxSeconds": 65,
+   "orders": [
+    {"kind": "move", "ships": "G1:4", "to": [-1650, -2950], "at": 0},
+    {"kind": "move", "ships": "G1:1", "to": [-1350, -2950], "at": 0},
+    {"kind": "move", "ships": "G1:3", "to": [-1810, -2950], "at": 0},
+    {"kind": "move", "ships": "G1:5", "to": [-1190, -2950], "at": 0},
+    {"kind": "move", "ships": "G1:2", "to": [-1000, -2500], "at": 18}
+   ]
+  },
+  {
+   "name": "T14_dreadnoughts_park_beside",
+   "lineup": "",
+   "minSeconds": 15,
+   "maxSeconds": 50,
+   "orders": [
+    {"kind": "move", "ships": "G4:1", "to": [-2100, -3050], "at": 0},
+    {"kind": "move", "ships": "G4:0", "to": [-2100, -3250], "at": 0},
+    {"kind": "move", "ships": "G4:0", "to": [-2105, -3250], "at": 55}
+   ]
+  }
+ ]
+}

@@ -29,6 +29,10 @@ namespace EmpireAtWar.Composition
         public bool heightSeparation;
         public float endTime;
         public float endBattleClock;
+        /// <summary>Ships with a lower entity id were in the battle before the groups spawned.</summary>
+        public long firstSpawnId;
+        /// <summary>Entity ids of the stations that take no damage.</summary>
+        public long[] invulnerableStations = Array.Empty<long>();
         public List<GroupIds> groups = new List<GroupIds>();
         public List<StepRecord> steps = new List<StepRecord>();
 
@@ -54,13 +58,9 @@ namespace EmpireAtWar.Composition
             mapSeed = int.Parse(seedLine.Substring(MAP_SEED_PREFIX.Length), CultureInfo.InvariantCulture);
         }
 
-        /// <summary>"G1" = the whole group, "G2:4" = member 4 of G2.</summary>
-        public long[] Ids(string ships)
-        {
-            string[] parts = ships.Split(':');
-            long[] group = groups.First(candidate => candidate.name == parts[0]).entityIds;
-            return parts.Length == 1 ? group : new[] { group[int.Parse(parts[1], CultureInfo.InvariantCulture)] };
-        }
+        /// <summary>"G1" = the whole group, "G2:4" = member 4 of G2; commas join several.</summary>
+        public long[] Ids(string ships) =>
+            ships.Split(',').SelectMany(reference => IdsOfOne(reference.Trim())).Distinct().ToArray();
 
         public StepRecord StepAt(int index, string name)
         {
@@ -73,6 +73,13 @@ namespace EmpireAtWar.Composition
             return steps[index];
         }
 
+        private long[] IdsOfOne(string reference)
+        {
+            string[] parts = reference.Split(':');
+            long[] group = groups.First(candidate => candidate.name == parts[0]).entityIds;
+            return parts.Length == 1 ? group : new[] { group[int.Parse(parts[1], CultureInfo.InvariantCulture)] };
+        }
+
         private static FileInfo Newest(DirectoryInfo folder, string pattern) =>
             folder.GetFiles(pattern).OrderByDescending(file => file.LastWriteTimeUtc).First();
 
@@ -80,6 +87,7 @@ namespace EmpireAtWar.Composition
         public sealed class GroupIds
         {
             public string name;
+            public int owner;
             public string[] types;
             public long[] entityIds;
         }
@@ -118,10 +126,21 @@ namespace EmpireAtWar.Composition
         {
             public string kind;
             public float time;
-            public long[] entityIds;
+            public long[] entityIds = Array.Empty<long>();
+            /// <summary>The ordered point; for an attack, where the target stood. Empty for a stop.</summary>
             public float[] destination;
+            /// <summary>Attack orders only; 0 = none.</summary>
+            public long targetEntityId;
+            public List<ShipDestination> receiverDestinations = new List<ShipDestination>();
             public bool snapped;
             public string api;
+        }
+
+        [Serializable]
+        public sealed class ShipDestination
+        {
+            public long entityId;
+            public float[] destination;
         }
 
         [Serializable]

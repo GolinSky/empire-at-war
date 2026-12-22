@@ -15,6 +15,8 @@ namespace EmpireAtWar.Composition
         public static void RegisterBattle(IContainerBuilder builder)
         {
             // Built only when a scripted battle asks for it.
+            builder.Register<ScenarioSpawner>(Lifetime.Singleton);
+            builder.Register<ScenarioOrders>(Lifetime.Singleton);
             builder.Register<ScenarioBattleSteps>(Lifetime.Singleton);
             if (ScenarioArguments.TryParse(Environment.GetCommandLineArgs(), out ScenarioArguments arguments))
             {

@@ -1,12 +1,15 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Composition;
 using EmpireAtWar.Ui.Menu.Skirmish;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace EmpireAtWar.Tests.Editor
@@ -20,8 +23,12 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase("scenarios.json")]
         [TestCase("scenarios_height.json")]
         [TestCase("dreadnoughts.json")]
-        [TestCase("spectator.json")]
-        [TestCase("spectator_height.json")]
+        public void ScriptedFile_HasSteps(string fileName)
+        {
+            Assert.That(Read(fileName).steps, Is.Not.Empty);
+        }
+
+        [TestCaseSource(nameof(FileNames))]
         public void BattleBlock_NamesExistingValues(string fileName)
         {
             ScenarioFile.BattleSetup battle = Read(fileName).battle;
@@ -40,24 +47,54 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        [TestCase("scenarios.json")]
-        [TestCase("scenarios_height.json")]
-        [TestCase("dreadnoughts.json")]
+        [TestCaseSource(nameof(FileNames))]
+        public void Groups_BelongToPlayersThatCanBuildTheirShips(string fileName)
+        {
+            ScenarioFile file = Read(fileName);
+            FactionCatalog factions = AssetDatabase.LoadAssetAtPath<FactionCatalog>(
+                AssetDatabase.GUIDToAssetPath(AssetDatabase.FindAssets("t:" + nameof(FactionCatalog)).Single()));
+
+            Assert.That(file.groups.Select(group => group.name), Is.Unique);
+            foreach (ScenarioFile.GroupSetup group in file.groups)
+            {
+                Assert.That(group.owner, Is.InRange(0, file.battle.players.Length - 1), group.name);
+                ScenarioFile.PlayerSetup owner = file.battle.players[group.owner];
+                Assert.That(owner.occupant == nameof(SkirmishSlotOccupant.Human), Is.EqualTo(group.owner == 0), group.name);
+                Assert.That(group.owner == 0 || file.battle.freezeEnemyAi, $"{group.name}: its AI would order it");
+                Assert.That(group.types, Is.Not.Empty, group.name);
+                FactionDefinition faction = factions.Get(ScenarioFile.ParseEnum<FactionType>(owner.faction));
+                foreach (string type in group.types)
+                {
+                    Assert.That(Enum.IsDefined(typeof(ShipType), type), type);
+                    Assert.That(faction.Ships.ContainsKey(ScenarioFile.ParseEnum<ShipType>(type)),
+                        $"{group.name}: {owner.faction} builds no {type}");
+                }
+            }
+
+            // A closed or spectator slot is no player: the slots after it would get other player ids.
+            if (file.groups.Length > 0)
+            {
+                Assert.That(file.battle.players.Select(player => player.occupant),
+                    Has.None.EqualTo(nameof(SkirmishSlotOccupant.Closed))
+                        .And.None.EqualTo(nameof(SkirmishSlotOccupant.Spectator)));
+            }
+        }
+
+        [TestCaseSource(nameof(FileNames))]
         public void Steps_UseExistingLineupsAndGroupMembers(string fileName)
         {
             ScenarioFile file = Read(fileName);
-
-            Assert.That(file.steps, Is.Not.Empty);
-            Assert.That(file.settle.maxSeconds, Is.GreaterThan(file.settle.minSeconds));
-            Assert.That(file.lineupSettle.maxSeconds, Is.GreaterThan(file.lineupSettle.stillSeconds));
-            ScenarioManifest manifest = ManifestOf(file);
-            foreach (string type in file.groups.SelectMany(group => group.types))
+            if (file.steps.Length == 0)
             {
-                Assert.That(Enum.IsDefined(typeof(ShipType), type), type);
+                Assert.That(file.battle.minGameSeconds, Is.Positive, "a file without steps only waits");
+                return;
             }
 
+            Assert.That(file.lineupSettle.maxSeconds, Is.GreaterThan(file.lineupSettle.stillSeconds));
+            ScenarioManifest manifest = ManifestOf(file);
             foreach (ScenarioFile.LineupSlot slot in file.lineups.SelectMany(lineup => lineup.slots))
             {
+                AssertReferences(file, slot.ship, slot.ship);
                 long member = manifest.Ids(slot.ship).Single();
                 Assert.That(file.groups.SelectMany(group => group.types).ElementAt((int)member), Is.EqualTo(slot.type));
                 Assert.That(slot.slot, Has.Length.EqualTo(2));
@@ -71,14 +108,52 @@ namespace EmpireAtWar.Tests.Editor
                     Assert.That(file.lineups.Select(lineup => lineup.name), Has.Member(step.lineup), step.name);
                 }
 
+                ScenarioFile.Settle settle = file.SettleOf(step);
+                Assert.That(settle.maxSeconds, Is.GreaterThan(settle.minSeconds), step.name);
                 Assert.That(step.orders, Is.Not.Empty, step.name);
                 foreach (ScenarioFile.OrderSetup order in step.orders)
                 {
-                    Assert.That(manifest.Ids(order.ships), Is.Not.Empty, step.name);
-                    Assert.That(order.to, Has.Length.EqualTo(2), step.name);
-                    Assert.That(order.kind, Is.EqualTo("move").Or.EqualTo("attack"), step.name);
+                    AssertOrder(file, order, step.name);
                 }
             }
+        }
+
+        [Test]
+        public void AttackWithAPointAndNoTarget_IsAnAttackMove()
+        {
+            ScenarioFile file = ScenarioFile.Parse(@"{""steps"": [{""orders"": [
+                {""kind"": ""attack"", ""ships"": ""G1"", ""to"": [1, 2]},
+                {""kind"": ""attack"", ""ships"": ""G1"", ""target"": ""enemyStation""},
+                {""kind"": ""attackMove"", ""ships"": ""G1"", ""to"": [1, 2]}]}]}");
+
+            Assert.That(file.steps[0].orders.Select(order => order.OrderKind), Is.EqualTo(new[]
+            {
+                ScenarioFile.OrderSetup.ATTACK_MOVE, ScenarioFile.OrderSetup.ATTACK, ScenarioFile.OrderSetup.ATTACK_MOVE
+            }));
+        }
+
+        [Test]
+        public void StepLimits_ReplaceTheFilesSettleLimits()
+        {
+            ScenarioFile file = ScenarioFile.Parse(@"{""settle"": {""stillSeconds"": 3, ""minSeconds"": 5, ""maxSeconds"": 90},
+                ""steps"": [{}, {""minSeconds"": 40, ""maxSeconds"": 240}]}");
+
+            ScenarioFile.Settle common = file.SettleOf(file.steps[0]);
+            ScenarioFile.Settle own = file.SettleOf(file.steps[1]);
+
+            Assert.That((common.minSeconds, common.maxSeconds), Is.EqualTo((5f, 90f)));
+            Assert.That((own.stillSeconds, own.minSeconds, own.maxSeconds), Is.EqualTo((3f, 40f, 240f)));
+        }
+
+        [Test]
+        public void ShipReferences_JoinWithCommasAndCountEachShipOnce()
+        {
+            var manifest = new ScenarioManifest();
+            manifest.groups.Add(new ScenarioManifest.GroupIds { name = "G1", entityIds = new[] { 10L, 11L, 12L } });
+            manifest.groups.Add(new ScenarioManifest.GroupIds { name = "G2", entityIds = new[] { 20L, 21L } });
+
+            Assert.That(manifest.Ids("G1:0, G1:2,G2"), Is.EqualTo(new[] { 10L, 12L, 20L, 21L }));
+            Assert.That(manifest.Ids("G2:1,G2"), Is.EqualTo(new[] { 21L, 20L }));
         }
 
         [Test]
@@ -114,6 +189,81 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(loaded.steps[1].startPositions.Single().entityId, Is.EqualTo(7L));
             Assert.That(loaded.steps[1].startPositions.Single().position, Is.EqualTo(new[] { 1f, 2f, 3f }));
         }
+
+        private static void AssertOrder(ScenarioFile file, ScenarioFile.OrderSetup order, string stepName)
+        {
+            foreach (ScenarioFile.GroupSetup group in AssertReferences(file, order.ships, stepName))
+            {
+                Assert.That(group.owner, Is.Zero, $"{stepName}: only the human's ships take orders, not {group.name}");
+            }
+
+            Assert.That(order.at, Is.Not.Negative, stepName);
+            switch (order.OrderKind)
+            {
+                case ScenarioFile.OrderSetup.MOVE:
+                case ScenarioFile.OrderSetup.ATTACK_MOVE:
+                    Assert.That(order.to, Has.Length.EqualTo(2), stepName);
+                    break;
+                case ScenarioFile.OrderSetup.ATTACK:
+                    AssertTarget(file, order, stepName);
+                    break;
+                case ScenarioFile.OrderSetup.STOP:
+                    break;
+                default:
+                    Assert.Fail($"{stepName}: unknown order kind {order.kind}");
+                    break;
+            }
+        }
+
+        private static void AssertTarget(ScenarioFile file, ScenarioFile.OrderSetup order, string stepName)
+        {
+            ScenarioFile.PlayerSetup[] players = file.battle.players;
+            Assert.That(order.target, Is.Not.Null.And.Not.Empty, stepName);
+            if (order.target != ScenarioFile.OrderSetup.ENEMY_STATION)
+            {
+                ScenarioFile.GroupSetup group = AssertReferences(file, order.target, stepName).Single();
+                Assert.That(ManifestOf(file).Ids(order.target), Has.Length.EqualTo(1), stepName);
+                Assert.That(players[group.owner].team, Is.Not.EqualTo(players[0].team), stepName);
+                return;
+            }
+
+            Assert.That(order.targetOwner, Is.InRange(0, players.Length - 1), stepName);
+            if (order.targetOwner == 0)
+            {
+                Assert.That(players.Select(player => player.team), Has.Some.Not.EqualTo(players[0].team), stepName);
+            }
+            else
+            {
+                Assert.That(players[order.targetOwner].team, Is.Not.EqualTo(players[0].team), stepName);
+            }
+        }
+
+        // Every "G1" or "G1:2" of a comma list names an existing group and member; returns the groups.
+        private static List<ScenarioFile.GroupSetup> AssertReferences(ScenarioFile file, string references, string context)
+        {
+            Assert.That(references, Is.Not.Null.And.Not.Empty, context);
+            var groups = new List<ScenarioFile.GroupSetup>();
+            foreach (string reference in references.Split(','))
+            {
+                string[] parts = reference.Trim().Split(':');
+                Assert.That(parts.Length, Is.LessThanOrEqualTo(2), $"{context}: {reference}");
+                ScenarioFile.GroupSetup group = file.groups.FirstOrDefault(candidate => candidate.name == parts[0]);
+                Assert.That(group, Is.Not.Null, $"{context}: no group {reference}");
+                if (parts.Length == 2)
+                {
+                    Assert.That(int.TryParse(parts[1], out int member), $"{context}: {reference}");
+                    Assert.That(member, Is.InRange(0, group.types.Length - 1), $"{context}: {reference}");
+                }
+
+                groups.Add(group);
+            }
+
+            return groups;
+        }
+
+        private static string[] FileNames() => Directory
+            .GetFiles(Path.Combine(Path.GetDirectoryName(Application.dataPath), SCENARIO_FOLDER), "*.json")
+            .Select(Path.GetFileName).ToArray();
 
         private static ScenarioFile Read(string fileName) => ScenarioFile.Read(
             Path.Combine(Path.GetDirectoryName(Application.dataPath), SCENARIO_FOLDER, fileName));

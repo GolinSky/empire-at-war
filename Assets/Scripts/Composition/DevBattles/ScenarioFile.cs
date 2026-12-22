@@ -26,6 +26,14 @@ namespace EmpireAtWar.Composition
         /// <summary>Files name enum values by their C# name.</summary>
         public static T ParseEnum<T>(string name) where T : struct => (T)Enum.Parse(typeof(T), name);
 
+        /// <summary>The file's settle rule with the step's own limits.</summary>
+        public Settle SettleOf(StepSetup step) => new Settle
+        {
+            stillSeconds = settle.stillSeconds,
+            minSeconds = step.minSeconds > 0f ? step.minSeconds : settle.minSeconds,
+            maxSeconds = step.maxSeconds > 0f ? step.maxSeconds : settle.maxSeconds
+        };
+
         [Serializable]
         public sealed class BattleSetup
         {
@@ -50,6 +58,8 @@ namespace EmpireAtWar.Composition
         public sealed class GroupSetup
         {
             public string name;
+            /// <summary>Index into <see cref="BattleSetup.players"/>; 0 = the human.</summary>
+            public int owner;
             public string[] types;
         }
 
@@ -75,15 +85,34 @@ namespace EmpireAtWar.Composition
             public string name;
             public string lineup;
             public OrderSetup[] orders;
+            /// <summary>Above 0: replaces <see cref="Settle.minSeconds"/> for this step.</summary>
+            public float minSeconds;
+            /// <summary>Above 0: replaces <see cref="Settle.maxSeconds"/> for this step.</summary>
+            public float maxSeconds;
         }
 
         [Serializable]
         public sealed class OrderSetup
         {
+            public const string MOVE = "move";
+            public const string ATTACK_MOVE = "attackMove";
+            public const string ATTACK = "attack";
+            public const string STOP = "stop";
+            /// <summary>Attack target: the main station of an enemy player.</summary>
+            public const string ENEMY_STATION = "enemyStation";
+
             public string kind;
             public string ships;
             public float[] to;
+            /// <summary><see cref="ENEMY_STATION"/> or one ship of an enemy group ("G3:0").</summary>
+            public string target;
+            /// <summary>Whose station; 0 = the first player on another team than the human.</summary>
+            public int targetOwner;
             public float at;
+
+            /// <summary>"attack" with a point and no target is the older spelling of an attack-move.</summary>
+            public string OrderKind =>
+                kind == ATTACK && string.IsNullOrEmpty(target) && to != null && to.Length > 0 ? ATTACK_MOVE : kind;
         }
 
         [Serializable]

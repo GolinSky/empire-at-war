@@ -26,6 +26,13 @@ HULLS = {
     "RaiderCorvette": (7.87, 3.16), "Tartan": (13.12, 4.54),
     "Lucrehulk": (167.09, 144.47), "Malevolence": (254.36, 70.93), "Invincible": (105.58, 19.67),
     "RecusantDreadnought": (88.55, 14.82), "Providence": (62.0, 10.64), "Munificent": (46.41, 21.87),
+    "AssaultFrigateMkII": (36.75, 25.58), "BothanAssaultCruiser": (44.62, 13.27), "CD273": (26.48, 4.83),
+    "CorellianBattlecruiser": (42.0, 13.07), "CorellianCorvette": (7.9, 3.34), "Dauntless": (66.67, 13.62),
+    "Endurance": (54.6, 28.35), "HomeOne": (199.49, 43.39), "Liberator": (31.5, 20.11), "MC30c": (31.51, 4.63),
+    "MC50": (34.33, 12.94), "MC75Profundity": (63.28, 14.5), "MC80Freedom": (63.58, 17.52),
+    "MC80Independence": (199.55, 48.81), "MC80Justice": (63.0, 18.63), "MC80bRemonda": (63.0, 26.48),
+    "MediatorBattlecruiser": (116.08, 30.32), "MonCalCruiser": (63.0, 34.07), "Nebula": (54.6, 28.35),
+    "NebulonB": (31.5, 6.4), "ViscountDreadnought": (893.22, 252.31), "ViscountPrototype": (157.5, 47.96),
 }
 
 
