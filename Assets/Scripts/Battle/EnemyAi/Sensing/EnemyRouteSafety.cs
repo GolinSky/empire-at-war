@@ -316,7 +316,9 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         /// <summary>
         /// G6.3: the destination when the straight route is safe or short; else the first waypoint beside the route
-        /// midpoint from which both legs are safe; else the destination (the transit order fights through).
+        /// midpoint from which both legs are safe; else the destination (the transit order fights through). A leg past
+        /// a known fleet the group cannot beat (<see cref="IsCutOff"/>) is not safe either: at the retreat advantage
+        /// alone groups flew past a fleet almost twice as strong (battle 20261222_182615).
         /// </summary>
         private Vector3 GetRouteVia(Vector3 origin, Vector3 destination)
         {
@@ -331,11 +333,15 @@ namespace EmpireAtWar.Battle.EnemyAi
             string reason = _objectiveSafetyReason;
             try
             {
-                if (IsRouteSafe(origin, destination, 0f, false))
+                bool isDirectSafe = IsRouteSafe(origin, destination, 0f, false);
+                if (isDirectSafe && !IsCutOff(origin, destination))
                 {
                     return destination;
                 }
 
+                // Without a waypoint clear of every fleet the group cannot beat, an unsafe line still takes the first one
+                // that is safe at the retreat advantage.
+                Vector3 fallback = destination;
                 Vector3 side = new Vector3(-segment.z, 0f, segment.x) / length;
                 Vector3 middle = origin + segment * 0.5f;
                 foreach (float offset in DETOUR_OFFSETS)
@@ -343,15 +349,25 @@ namespace EmpireAtWar.Battle.EnemyAi
                     for (int sign = -1; sign <= 1; sign += 2)
                     {
                         Vector3 via = middle + side * (sign * offset * LOCAL_ENGAGEMENT_RADIUS);
-                        if (_navigation.IsPositionClear(via, 0f, includeReservations: false) &&
-                            IsRouteSafe(origin, via, 0f, false) && IsRouteSafe(via, destination, 0f, false))
+                        if (!_navigation.IsPositionClear(via, 0f, includeReservations: false) ||
+                            !IsRouteSafe(origin, via, 0f, false) || !IsRouteSafe(via, destination, 0f, false))
+                        {
+                            continue;
+                        }
+
+                        if (!IsCutOff(origin, via) && !IsCutOff(via, destination))
                         {
                             return via;
+                        }
+
+                        if (!isDirectSafe && fallback == destination)
+                        {
+                            fallback = via;
                         }
                     }
                 }
 
-                return destination;
+                return fallback;
             }
             finally
             {
