@@ -47,7 +47,9 @@ namespace EmpireAtWar.Tests.Editor
             model.InitializeHardPoints(targets);
             Assert.That(targets.All(h => h.Health > 0), Is.True);
             var generator = targets.Single(h => h.HardPointType == HardPointType.ShieldGenerator);
-            float multiplier = matrix.GetDamageMultiplier(DamageType.ProtonTorpedo, data.ShipClass);
+            // Hard points take the type multiplier times the structure damage scale (balance data, read here).
+            float multiplier = matrix.GetDamageMultiplier(DamageType.ProtonTorpedo, data.ShipClass) *
+                matrix.GetStructureDamageScale(DamageType.ProtonTorpedo, data.ShipClass, false);
             // One point over the remaining health: Health / multiplier * multiplier can round just short of zero.
             model.ApplyDamage((generator.Health + 1f) / multiplier, DamageType.ProtonTorpedo, generator.Id);
             Assert.That(model.IsLostShieldGenerator, Is.True);
