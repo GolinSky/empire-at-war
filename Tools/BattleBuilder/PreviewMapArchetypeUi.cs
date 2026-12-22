@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Ui.Base.Popups;
@@ -135,6 +136,7 @@ public static class PreviewMapArchetypeUi
         public void SelectPlanet(int index) { }
         public void SelectMapSize(int index) { }
         public void SelectVictoryCondition(int index) { }
+        public void SelectRuleset(BattleRuleset ruleset) { }
         public void SelectStartingMoney(float amount) { }
         public void SelectSuperWeapons(bool enabled) { }
     }

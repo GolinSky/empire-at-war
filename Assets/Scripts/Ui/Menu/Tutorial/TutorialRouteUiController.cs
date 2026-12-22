@@ -96,6 +96,7 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
         public void SelectPlanet(int index) => throw Locked();
         public void SelectMapSize(int index) => throw Locked();
         public void SelectVictoryCondition(int index) => throw Locked();
+        public void SelectRuleset(BattleRuleset ruleset) => throw Locked();
         public void SelectStartingMoney(float amount) => throw Locked();
         public void SelectSuperWeapons(bool enabled) => throw Locked();
 
@@ -135,6 +136,7 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
                     "Planet" => $"Fixed for the tutorial: {_model.Planet}.",
                     "Map size" => $"Fixed for the tutorial: {_model.MapSize}.",
                     "Victory condition" => "Fixed for the tutorial: destroy the opponent's base.",
+                    "Rules" => $"Fixed for the tutorial: {_model.Ruleset}.",
                     "Starting credits" => $"Fixed for the tutorial: {_model.StartingMoney:0} credits.",
                     "Player" => "Choose your faction and colour. The tutorial sets your opponent and the teams.",
                     _ => throw new ArgumentOutOfRangeException(nameof(key))

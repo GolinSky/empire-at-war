@@ -6,6 +6,7 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Platform.Audio;
 using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Platform.Networking.Online.Messages;
@@ -32,6 +33,7 @@ namespace EmpireAtWar.Ui.Menu.Online
         private readonly ISteamPopupService _steamPopups;
         private readonly IConfirmPopupService _confirmPopups;
         private readonly ISettingsService _settings;
+        private readonly IAssetService _assets;
         private readonly SkirmishPlanetPicker _planetPicker;
         private TooltipHoverSubscription _tooltipHover;
         // The lobby keeps its own setup so the offline Skirmish screen is untouched.
@@ -46,11 +48,13 @@ namespace EmpireAtWar.Ui.Menu.Online
         public OnlineSkirmishLobbyUiController(IUiService uiService, IUiCancelRouter cancelRouter,
             OnlineMatchService online, TeamColorPalette palette, IMenuFactionSfxService factionAudio,
             ITooltipService tooltipService, ISteamPopupService steamPopups, IPopupService popups,
-            IConfirmPopupService confirmPopups, ISettingsService settings, IStartingMoneyData startingMoney)
+            IConfirmPopupService confirmPopups, ISettingsService settings, IStartingMoneyData startingMoney,
+            IAssetService assets)
             : base(uiService, cancelRouter)
         {
             _model = new SkirmishModel(startingMoney);
             _settings = settings;
+            _assets = assets;
             _confirmPopups = confirmPopups;
             _tooltips = new TooltipRequests(tooltipService);
             _online = online;
@@ -229,6 +233,8 @@ namespace EmpireAtWar.Ui.Menu.Online
 
         public void SelectVictoryCondition(int index) => _model.SelectVictoryCondition((BattleVictoryCondition)index);
 
+        public void SelectRuleset(BattleRuleset ruleset) => _model.SelectRuleset(ruleset);
+
         public void SelectStartingMoney(float amount) => _model.SelectStartingMoney(amount);
 
         public void SelectSuperWeapons(bool enabled) => _model.SelectSuperWeapons(enabled);
@@ -316,6 +322,8 @@ namespace EmpireAtWar.Ui.Menu.Online
                     "Planet" => $"The battlefield, picked by the host. Current: {_model.Planet}.",
                     "Map size" => $"The generated battlefield size, picked by the host. Current: {_model.MapSize}.",
                     "Victory condition" => $"The battle objective, picked by the host. Current: {_model.VictoryCondition}.",
+                    "Rules" => $"The battle rules, picked by the host. Current: {_model.Ruleset}. " + SkirmishScreenText.DescribeRules(
+                        _assets.Load<BattleRulesCatalog>(nameof(BattleRulesCatalog)).Get(_model.Ruleset)),
                     "Starting credits" => $"Credits per player at battle start: {_model.StartingMoney:0}.",
                     "Player" => IsHost
                         ? "Players pick their own faction, team and colour. You set AI rows, open seats and can kick a player."

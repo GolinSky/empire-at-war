@@ -19,7 +19,7 @@ namespace EmpireAtWar.Tests.Editor
         private const string ICON_DATA_PATH = "Assets/Settings/Data/Tooltip/TooltipIconData.asset";
         private const string MATCHUP_RULES_PATH = "Assets/Settings/Data/Units/MatchupRules.asset";
 
-        [TestCase("MainMenu/SkirmishUi", 14)]
+        [TestCase("MainMenu/SkirmishUi", 15)]
         [TestCase("MainMenu/SurvivalUi", 7)]
         [TestCase("MainMenu/SaveBrowserUi", 1)]
         [TestCase("Popups/SteamInvitePopupUi", 1)]

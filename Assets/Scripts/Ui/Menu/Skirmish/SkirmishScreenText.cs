@@ -1,4 +1,7 @@
+using System.Linq;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Ui.Base;
 using UnityEngine;
 
 namespace EmpireAtWar.Ui.Menu.Skirmish
@@ -55,6 +58,15 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
                 : model.CanStart
                     ? $"{model.ActivePlayerCount} players   /   {model.ActiveTeamCount} opposing teams   /   ${model.StartingMoney:N0} per player"
                     : "Enable at least two opposing teams to start.";
+        }
+
+        /// <summary>What a ruleset changes, for the "Rules" tooltip.</summary>
+        public static string DescribeRules(BattleRules rules)
+        {
+            string banned = string.Join(" or ",
+                rules.BannedShipClasses.Select(shipClass => UnitLabels.Of(shipClass).ToLowerInvariant() + "s"));
+            string ships = rules.BansShips ? $"No {banned}." : "All ship classes.";
+            return $"Fleet capacity {rules.MaxUnitCapacity}. {ships}";
         }
 
         // Offline and host: start (forced while a member is not ready). Lobby client: toggles its ready tick.

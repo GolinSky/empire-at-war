@@ -38,6 +38,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         [SerializeField] private DictionaryWrapper<PlanetType, Texture2D> planetPreviews;
         [SerializeField] private TMP_Dropdown mapSizeDropdown;
         [SerializeField] private TMP_Dropdown victoryConditionDropdown;
+        [SerializeField] private TMP_Dropdown rulesetDropdown;
         [SerializeField] private Slider startingMoneySlider;
         [SerializeField] private Toggle superWeaponsToggle;
         [SerializeField] private TMP_Text startingMoneyText;
@@ -99,6 +100,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             victoryConditionDropdown.options[(int)BattleVictoryCondition.DestroyEnemyFleet].text = "Destroy enemy fleet";
             victoryConditionDropdown.options[(int)BattleVictoryCondition.DestroyOpponentBase].text = "Destroy opponent base";
             victoryConditionDropdown.RefreshShownValue();
+            SetData<BattleRuleset>(rulesetDropdown);
             SetStartingMoneySliderData();
             _offlineStartLabel = startGameLabel.text;
             SetInviteAvailable(false);
@@ -111,6 +113,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             planetPreviewButton.onClick.AddListener(OpenPlanetPreviewSelection);
             mapSizeDropdown.onValueChanged.AddListener(_presenter.SelectMapSize);
             victoryConditionDropdown.onValueChanged.AddListener(_presenter.SelectVictoryCondition);
+            rulesetDropdown.onValueChanged.AddListener(OnRulesetChanged);
             startingMoneySlider.onValueChanged.AddListener(OnStartingMoneySliderChanged);
             superWeaponsToggle.onValueChanged.AddListener(_presenter.SelectSuperWeapons);
             _isInitialized = true;
@@ -142,6 +145,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             planetPreviewButton.onClick.RemoveListener(OpenPlanetPreviewSelection);
             mapSizeDropdown.onValueChanged.RemoveListener(_presenter.SelectMapSize);
             victoryConditionDropdown.onValueChanged.RemoveListener(_presenter.SelectVictoryCondition);
+            rulesetDropdown.onValueChanged.RemoveListener(OnRulesetChanged);
             startingMoneySlider.onValueChanged.RemoveListener(OnStartingMoneySliderChanged);
             superWeaponsToggle.onValueChanged.RemoveListener(_presenter.SelectSuperWeapons);
             _isInitialized = false;
@@ -212,6 +216,8 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             startingMoneySlider.maxValue = _model.MaxStartingMoney;
         }
 
+        private void OnRulesetChanged(int index) => _presenter.SelectRuleset((BattleRuleset)index);
+
         private void OnStartingMoneySliderChanged(float rawValue)
         {
             _presenter.SelectStartingMoney(rawValue);
@@ -239,6 +245,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             planetPreviewButton.interactable = canEditSettings;
             mapSizeDropdown.interactable = canEditSettings;
             victoryConditionDropdown.interactable = canEditSettings;
+            rulesetDropdown.interactable = canEditSettings;
             startingMoneySlider.interactable = canEditSettings;
             superWeaponsToggle.interactable = canEditSettings;
             planetLabel.text = PlanetDisplayNames.Get(_model.Planet);
@@ -248,6 +255,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             patternNameText.text = profile.Archetype.DisplayName;
             mapSizeDropdown.SetValueWithoutNotify((int)_model.MapSize);
             victoryConditionDropdown.SetValueWithoutNotify((int)_model.VictoryCondition);
+            rulesetDropdown.SetValueWithoutNotify((int)_model.Ruleset);
             startingMoneySlider.SetValueWithoutNotify(_model.StartingMoney);
             superWeaponsToggle.SetIsOnWithoutNotify(_model.SuperWeapons);
             startingMoneyText.text = $"${(int)_model.StartingMoney:N0}";

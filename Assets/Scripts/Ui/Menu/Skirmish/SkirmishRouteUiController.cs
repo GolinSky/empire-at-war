@@ -3,6 +3,7 @@ using System;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Platform.Audio;
 using EmpireAtWar.Platform.Settings;
 using EmpireAtWar.Ui.Base;
@@ -22,6 +23,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         private readonly TeamColorPalette _teamColorPalette;
         private readonly SkirmishModel _model;
         private readonly ISettingsService _settings;
+        private readonly IAssetService _assets;
         private readonly TooltipRequests _tooltips;
         private TooltipHoverSubscription _tooltipHover;
 
@@ -33,9 +35,11 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             IGameFlow gameCommand,
             ITooltipService tooltipService,
             SkirmishModel model, TeamColorPalette teamColorPalette,
-            IMenuFactionSfxService factionAudio, IPopupService popups, ISettingsService settings) : base(uiService, cancelRouter)
+            IMenuFactionSfxService factionAudio, IPopupService popups, ISettingsService settings,
+            IAssetService assets) : base(uiService, cancelRouter)
         {
             _settings = settings;
+            _assets = assets;
             _planetPicker = new SkirmishPlanetPicker(uiService, popups);
             _teamColorPalette = teamColorPalette;
             _factionAudio = factionAudio;
@@ -160,6 +164,8 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             _model.SelectVictoryCondition((BattleVictoryCondition)index);
         }
 
+        public void SelectRuleset(BattleRuleset ruleset) => _model.SelectRuleset(ruleset);
+
         public void SelectStartingMoney(float amount)
         {
             _model.SelectStartingMoney(amount);
@@ -183,6 +189,8 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
                     "Planet" => $"Choose the battlefield. Current: {_model.Planet}.",
                     "Map size" => $"Choose the generated battlefield size. Current: {_model.MapSize}.",
                     "Victory condition" => $"Choose the battle objective. Current: {_model.VictoryCondition}.",
+                    "Rules" => $"Choose the battle rules. Current: {_model.Ruleset}. " + SkirmishScreenText.DescribeRules(
+                        _assets.Load<BattleRulesCatalog>(nameof(BattleRulesCatalog)).Get(_model.Ruleset)),
                     "Starting credits" => $"Credits per player at battle start: {_model.StartingMoney:0}.",
                     "Player" => "Choose the occupant, AI difficulty, faction, team and colour. Players on the same team are allies.",
                     _ => throw new ArgumentOutOfRangeException(nameof(key))

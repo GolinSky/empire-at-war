@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
@@ -75,7 +76,7 @@ namespace EmpireAtWar.Tests.Editor
                              "closeButton", "startGameButton", "planetButton", "planetLabel",
                              "planetPreviewButton", "planetPreviewImage", "generationPatternImage", "patternNameText",
                              "mapSettings", "mapSizeDropdown",
-                             "victoryConditionDropdown", "startingMoneySlider", "startingMoneyText", "superWeaponsToggle"
+                             "victoryConditionDropdown", "rulesetDropdown", "startingMoneySlider", "startingMoneyText", "superWeaponsToggle"
                          })
                 {
                     Assert.That(serializedPopup.FindProperty(field).objectReferenceValue, Is.Not.Null,
@@ -91,6 +92,16 @@ namespace EmpireAtWar.Tests.Editor
             {
                 PrefabUtility.UnloadPrefabContents(root);
             }
+        }
+
+        [Test]
+        public void RulesTooltip_DescribesCapacityAndBannedClasses()
+        {
+            Assert.That(SkirmishScreenText.DescribeRules(new BattleRules(70)),
+                Is.EqualTo("Fleet capacity 70. All ship classes."));
+            Assert.That(SkirmishScreenText.DescribeRules(
+                    new BattleRules(30, ShipClass.BattleCruiser, ShipClass.Dreadnought)),
+                Is.EqualTo("Fleet capacity 30. No battlecruisers or dreadnoughts."));
         }
 
         [Test]
@@ -215,6 +226,12 @@ namespace EmpireAtWar.Tests.Editor
                 Toggle superWeapons = (Toggle)serializedPopup.FindProperty("superWeaponsToggle").objectReferenceValue;
                 superWeapons.isOn = false;
                 Assert.That(model.CreateBattle().HasFeature(BattleFeatures.SuperWeapons), Is.False);
+
+                var ruleset = (TMP_Dropdown)serializedPopup.FindProperty("rulesetDropdown").objectReferenceValue;
+                Assert.That(ruleset.options.Count, Is.EqualTo(Enum.GetValues(typeof(BattleRuleset)).Length));
+                Assert.That(ruleset.value, Is.EqualTo((int)BattleRuleset.Standard));
+                ruleset.value = (int)BattleRuleset.Classic;
+                Assert.That(model.CreateBattle().Ruleset, Is.EqualTo(BattleRuleset.Classic));
 
                 model.BeginHostLobby(0, "Host");
                 model.SelectSlotOccupant(2, SkirmishSlotOccupant.Vacant);
@@ -371,6 +388,8 @@ namespace EmpireAtWar.Tests.Editor
             public void SelectMapSize(int index) { }
 
             public void SelectVictoryCondition(int index) { }
+
+            public void SelectRuleset(BattleRuleset ruleset) => _model.SelectRuleset(ruleset);
 
             public void SelectStartingMoney(float amount) =>
                 _model.SelectStartingMoney(amount);

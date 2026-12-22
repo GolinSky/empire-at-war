@@ -1,3 +1,5 @@
+using EmpireAtWar.Battle.Flow;
+
 namespace EmpireAtWar.Ui.Menu.Skirmish
 {
     public interface ISkirmishPresenter
@@ -19,6 +21,8 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         void SelectMapSize(int index);
 
         void SelectVictoryCondition(int index);
+
+        void SelectRuleset(BattleRuleset ruleset);
 
         void SelectStartingMoney(float amount);
         void SelectSuperWeapons(bool enabled);
