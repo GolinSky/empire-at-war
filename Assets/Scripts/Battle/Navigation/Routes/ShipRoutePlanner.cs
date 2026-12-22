@@ -66,8 +66,22 @@ namespace EmpireAtWar.Battle.Navigation
                 context, pivotStart);
             // T2: round parked ships, other orders' slots and oncoming ships as arcs. A navigation agent outside speed
             // planning: a square of its navigation radius.
+            // Mates on lanes of the same path are no obstacles for a ship on its own lane: lanes never cross (T7).
+            IReadOnlyList<ShipRouteBlocker> blockers = isLane ? WithoutLaneMates(shipBlockers) : shipBlockers;
             ShipRoute route = ShipHullDetours.Build(pathGraph, waypoints, forward, minimumTurnRadius, allowEscape, context,
-                pivotStart, lane, shipBlockers, DetourHull(agent), out Vector3? shipDetour, out bool isShipBlocked);
+                pivotStart, lane, blockers, DetourHull(agent), out Vector3? shipDetour, out bool isShipBlocked);
+            if (isLane && !ReferenceEquals(route, lane))
+            {
+                // The way round a hull leaves the lane and may cross the mates' lanes: prefer one clear of them too.
+                ShipRoute clear = ShipHullDetours.Build(pathGraph, waypoints, forward, minimumTurnRadius, allowEscape,
+                    context, pivotStart, lane, shipBlockers, DetourHull(agent), out Vector3? clearDetour,
+                    out bool isStillBlocked);
+                if (!isStillBlocked)
+                {
+                    route = clear;
+                    shipDetour = clearDetour;
+                }
+            }
             // A lane left for a way round a hull is a route of its own: its ship is timed against its mates again.
             route.IsGroupLane = isLane && ReferenceEquals(route, lane);
             Vector3? detour = shipDetour ?? (waypoints.Count > 2 ? waypoints[1] : (Vector3?)null);
@@ -127,6 +141,23 @@ namespace EmpireAtWar.Battle.Navigation
                 return false;
             }
             return true;
+        }
+
+        private static List<ShipRouteBlocker> WithoutLaneMates(IReadOnlyList<ShipRouteBlocker> blockers)
+        {
+            var others = new List<ShipRouteBlocker>();
+            if (blockers == null)
+            {
+                return others;
+            }
+            foreach (ShipRouteBlocker blocker in blockers)
+            {
+                if (!blocker.IsLaneMate)
+                {
+                    others.Add(blocker);
+                }
+            }
+            return others;
         }
 
         private static ShipRoutePlan BuildStationaryPlan(Vector3 origin, Vector3 forward)

@@ -104,6 +104,40 @@ namespace EmpireAtWar.Tests.Movement
                 $"lanes {gap:F1} apart");
         }
 
+        // Lanes of one path never cross, so a mate on its lane is no obstacle, even a slower one close ahead: speed
+        // planning and the route leave each other's lanes alone.
+        [Test]
+        public void MateOnItsLane_IsNoObstacleForAShipOnItsOwnLane()
+        {
+            const float LEAD = 30f;
+            const float SLOW = 5f;
+            var obstacle = new ObstacleContact(Vector3.zero, 100f, false);
+            var formation = new ShipGroupFormation(new Vector3(-500f, 0f, 0f), new Vector3(500f, 0f, 0f), 20f);
+            var destination = new Vector3(500f, 0f, 20f);
+            var behind = new LaneAgent(new Vector3(-500f, 0f, 20f), formation);
+            ShipRoute lane = Plan(CreateService(obstacle), behind, destination, obstacle).Route;
+            Assert.That(lane.IsGroupLane, Is.True, "The case must be a group lane.");
+            int piece = 0;
+            Vector3 position = lane.EvaluateDistance(LEAD, ref piece, out Vector3 heading, out _);
+            var ahead = new LaneAgent(position, formation)
+            {
+                FlyingRoute = new ShipRoute(lane.Pieces) { IsGroupLane = true },
+                FlyingDistance = LEAD,
+                FlyingSpeed = SLOW
+            };
+            ShipNavigationService service = CreateService(obstacle);
+            service.Register(ahead, position);
+
+            ShipNavigationPlan plan = Plan(service, behind, destination, obstacle);
+
+            Assert.That(plan.Route.IsGroupLane, Is.True, "It keeps its lane.");
+            var hull = new ShipHullBox(new Vector2(position.x, position.z), new Vector2(heading.x, heading.z),
+                ahead.HullHalfLength, ahead.HullHalfWidth);
+            Assert.That(ShipRouteSweep.Hits(plan.Route,
+                ShipRouteBlocker.Mate(hull, ahead.FlyingRoute, LEAD, SLOW, false), behind.HullHalfLength,
+                behind.HullHalfWidth, behind.NavigationSpeed), Is.True, "Off its lane the mate is in the way.");
+        }
+
         // Plan Ship_Height_Separation (HS1): a hull flying off its base height still gets its lane at base height.
         [Test]
         public void GroupLane_StaysAtBaseHeightWhenTheHullFliesOffset()
@@ -219,6 +253,12 @@ namespace EmpireAtWar.Tests.Movement
             public long EntityId => 0L;
             public ShipGroupFormation OrderFormation { get; }
             public float ClimbRate => 31.75f;
+            public float HeightOffsetTarget => 0f;
+
+            // Set: the ship flies this route; unset: others ignore it.
+            public ShipRoute FlyingRoute { get; set; }
+            public float FlyingDistance { get; set; }
+            public float FlyingSpeed { get; set; }
 
             public LaneAgent(Vector3 position, ShipGroupFormation formation)
             {
@@ -228,8 +268,11 @@ namespace EmpireAtWar.Tests.Movement
 
             public bool TryGetAvoidanceState(out ShipAvoidanceState state)
             {
-                state = default;
-                return false;
+                state = FlyingRoute == null
+                    ? default
+                    : new ShipAvoidanceState(0, true, Vector3.right, FlyingSpeed, FlyingSpeed, 1f, FlyingRoute,
+                        FlyingDistance);
+                return FlyingRoute != null;
             }
 
             public void SetSpeedPlan(int revision, ShipSpeedProfile profile) { }

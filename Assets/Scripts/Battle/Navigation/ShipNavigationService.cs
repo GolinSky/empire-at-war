@@ -738,8 +738,8 @@ namespace EmpireAtWar.Battle.Navigation
         /// Route blockers (plan Ship_Speed_Planning_SIPP; with speed planning on): ships on the hull's layer a new route
         /// must not run through, as hull boxes (T1). Parked ships stay put; ships of other orders in flight are tested
         /// where they will be (T4: their speed plan, else their route at route speed) and then park on their slot;
-        /// oncoming ones are passed keeping right. Ships of the same order are left out: their slots are assigned so
-        /// their ways never cross (Hungarian, <c>FormationLayout</c>).
+        /// oncoming ones are passed keeping right. Ships of the same order count too; the route planner leaves them out
+        /// only when both fly lanes of one group path (T7).
         /// </summary>
         /// <summary>
         /// T7 (plan Ship_Speed_Planning_SIPP): the center path of the agent's group order, searched by the group's first
@@ -814,12 +814,13 @@ namespace EmpireAtWar.Battle.Navigation
                     continue;
                 }
                 if (!ship.TryGetAvoidanceState(out ShipAvoidanceState state)) continue;
-                // T0: a group mate on its way, or still waiting for its queued plan, is no obstacle. A mate that stands
-                // (stopped to fire, arrived) is a parked hull like any other: mates behind it flew into it
-                // (battle 2026-12-14 12:17, 15 % of the overlap time).
-                if (order != 0 && ship.OrderGroup == order && (state.Route != null || state.HasQueuedPlan)) continue;
+                // T0: a group mate still waiting for its queued plan is about to leave and is no obstacle; its own plan
+                // comes later and sees this ship's route. A mate that stands (stopped to fire, arrived) is a parked hull
+                // like any other: mates behind it flew into it (battle 2026-12-14 12:17, 15 % of the overlap time).
+                bool isMate = order != 0 && ship.OrderGroup == order;
+                if (isMate && state.HasQueuedPlan) continue;
                 var hull = new ShipHullBox(at, Direction(Planar(state.Forward)), ship.HullHalfLength, ship.HullHalfWidth);
-                if (!state.IsFlying || state.Route == null)
+                if (state.Route == null || !state.IsFlying && !isMate)
                 {
                     _shipBlockers.Add(new ShipRouteBlocker(hull, false));
                     continue;
@@ -829,6 +830,14 @@ namespace EmpireAtWar.Battle.Navigation
                 Vector2 course = Planar(route.Pieces[route.Pieces.Count - 1].End) - at;
                 bool oncoming = course.sqrMagnitude > Mathf.Epsilon &&
                     Vector2.Dot(heading, course.normalized) < -ONCOMING_COSINE;
+                // A mate with a route is on its way even while it turns onto it. Routes that ignored flying mates ran
+                // round the same map corners and merged for good (battle 2026-12-19 15:28, 3,148 pair-seconds).
+                if (isMate)
+                {
+                    _shipBlockers.Add(ShipRouteBlocker.Mate(hull, route, state.RouteDistance, state.RouteSpeed,
+                        oncoming));
+                    continue;
+                }
                 _shipBlockers.Add(_avoidance.TryGetPlan(registration.Value, route, out ShipSpeedProfile plan,
                         out float plannedAt)
                     ? ShipRouteBlocker.Planned(hull, plan, now - plannedAt, state.RouteSpeed, oncoming)

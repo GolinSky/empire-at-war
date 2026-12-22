@@ -77,6 +77,10 @@ namespace EmpireAtWar.Battle.Navigation
                     if (ShipHullBox.Overlaps(start, blockers[i].Box) ||
                         ShipHullBox.Overlaps(end, blockers[i].At(route.Length * secondsPerUnit)))
                         continue;
+                    // A mate flying along: only a real touch counts, not the stretched hulls of a column.
+                    if (blockers[i].IsMateInStep(time, forward, speed, out ShipHullBox mate) &&
+                        !ShipHullBox.Overlaps(At(center, forward, halfLength, halfWidth), mate))
+                        continue;
                     blocker = i;
                     distance = at;
                     heading = forward;

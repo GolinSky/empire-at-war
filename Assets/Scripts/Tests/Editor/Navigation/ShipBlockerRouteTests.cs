@@ -89,6 +89,66 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(plan.Detour.HasValue, Is.EqualTo(expectsDetour));
         }
 
+        // Battle 2026-12-19 15:28: routes ignored flying mates of the same order, ran round the same corners and merged.
+        // The mate is off the line now and parks on it before the later ship gets there.
+        [Test]
+        public void GroupMateOffLanesConvergingOnTheLine_LaterRouteGoesRoundItsPlannedPosition()
+        {
+            var mateRoute = new ShipRoute(new[]
+                { ShipRoutePiece.Line(new Vector3(-400f, HEIGHT, 600f), new Vector3(0f, HEIGHT, 1000f)) });
+            var mate = new Capital(new Vector3(-400f, HEIGHT, 600f), Heading(45f), 100f, 30f, 104f, 5, false)
+            {
+                FlyingRoute = mateRoute
+            };
+            ShipNavigationPlan plan = PlanBehind(mate);
+
+            Assert.That(plan.Detour.HasValue, Is.True, "A detour round the mate's slot was built.");
+            ShipRouteBlocker planned = ShipRouteBlocker.Flying(
+                new ShipHullBox(new Vector2(-400f, 600f), new Vector2(mate.Forward.x, mate.Forward.z), 100f, 30f),
+                mateRoute, 0f, mate.NavigationSpeed, false);
+            int piece = 0;
+            for (float distance = 0f; distance <= plan.Route.Length; distance += 4f)
+            {
+                Vector3 point = plan.Route.EvaluateDistance(distance, ref piece, out Vector3 tangent, out _);
+                var own = new ShipHullBox(new Vector2(point.x, point.z), new Vector2(tangent.x, tangent.z).normalized,
+                    100f, 30f);
+                Assert.That(ShipHullBox.Overlaps(own, planned.At(distance / mate.NavigationSpeed)), Is.False,
+                    $"At route distance {distance:F0}.");
+            }
+        }
+
+        // The case T0 was added for: a mate ahead in the same column at the same speed stays ahead.
+        [Test]
+        public void GroupMateAheadFlyingTheSameWay_RouteUnchanged()
+        {
+            var mate = new Capital(new Vector3(0f, HEIGHT, 260f), Vector3.forward, 100f, 30f, 104f, 5, false)
+            {
+                FlyingRoute = new ShipRoute(new[]
+                    { ShipRoutePiece.Line(new Vector3(0f, HEIGHT, 260f), new Vector3(0f, HEIGHT, 3500f)) })
+            };
+
+            ShipNavigationPlan plan = PlanBehind(mate);
+
+            Assert.That(plan.Detour.HasValue, Is.False);
+        }
+
+        // Side by side at one speed, closing in and crossing the own line on the way: flying the same way is no excuse.
+        [TestCase(0f, 260f, 0f, 4000f, false)]
+        [TestCase(200f, 50f, -200f, 2050f, true)]
+        public void GroupMateFlyingTheSameWay_BlocksOnlyWhenTheHullsWouldTouch(float fromX, float fromZ, float toX,
+            float toZ, bool expectsHit)
+        {
+            const float SPEED = 26f;
+            var own = new ShipRoute(new[] { ShipRoutePiece.Line(Vector3.zero, new Vector3(0f, 0f, 2000f)) });
+            var from = new Vector3(fromX, 0f, fromZ);
+            var mateRoute = new ShipRoute(new[] { ShipRoutePiece.Line(from, new Vector3(toX, 0f, toZ)) });
+            Vector2 heading = new Vector2(toX - fromX, toZ - fromZ).normalized;
+            var now = new ShipHullBox(new Vector2(fromX, fromZ), heading, 100f, 30f);
+
+            Assert.That(ShipRouteSweep.Hits(own, ShipRouteBlocker.Mate(now, mateRoute, 0f, SPEED, false), 100f, 30f,
+                SPEED), Is.EqualTo(expectsHit));
+        }
+
         // Plan Ship_Height_Separation HS2: routes run and ships park at base height; a parked hull lifted clear for a
         // moment is still a hull to go round, so routes do not flicker with height shifts.
         [Test]
@@ -150,6 +210,21 @@ namespace EmpireAtWar.Tests.Movement
             }
         }
 
+        // The route of a ship of the mate's order from the map center 2000 north, planned after the mate's.
+        private ShipNavigationPlan PlanBehind(Capital mate)
+        {
+            var service = new ShipNavigationService(new NoContacts(), new TestHazards(),
+                new OfflineSession(TestPlayers.Human), _clock);
+            _services.Add(service);
+            var own = new Capital(new Vector3(0f, HEIGHT, 0f), Vector3.forward, 100f, 30f, 104f, mate.OrderGroup, false);
+            service.Register(mate, mate.FlyingRoute.Pieces[0].End);
+            service.Register(own, own.NavigationPosition);
+            ShipNavigationPlan plan = service.Plan(own, own.Forward, new Vector3(0f, HEIGHT, 2000f),
+                Array.Empty<ObstacleContact>(), 0.5f, own.NavigationRadius, MapRange(4000f));
+            Assert.That(plan.IsStationary, Is.False);
+            return plan;
+        }
+
         private static Vector3 Heading(float degrees) =>
             new Vector3(Mathf.Sin(degrees * Mathf.Deg2Rad), 0f, Mathf.Cos(degrees * Mathf.Deg2Rad));
 
@@ -193,6 +268,7 @@ namespace EmpireAtWar.Tests.Movement
             public long EntityId { get; set; }
             public ShipGroupFormation OrderFormation => default;
             public float ClimbRate => 31.75f;
+            public float HeightOffsetTarget => 0f;
             // Set: the ship flies this route at 26 from its start (it plans); unset: it stands.
             public ShipRoute FlyingRoute { get; set; }
             // Every height offset target the coordinator set, in order.

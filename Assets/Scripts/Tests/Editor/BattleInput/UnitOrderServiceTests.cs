@@ -229,6 +229,84 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(first.Command.LastFormation.IsSet, Is.False);
         }
 
+        // T7 for Attack: the formation point is the center of the standoff points, not the target.
+        [Test]
+        public void GroupAttack_RecordsAFormationRoundItsStandoffPoints()
+        {
+            FakeEntity target = Entity(100, TestPlayers.Enemy);
+            target.Command.NavigationRadius = 100f;
+            FakeEntity first = Entity(1, TestPlayers.Human);
+            FakeEntity second = Entity(2, TestPlayers.Human);
+            first.Command.WorldPosition = new Vector3(-20f, 0f, 1000f);
+            second.Command.WorldPosition = new Vector3(20f, 0f, 1000f);
+            first.Command.Groups = _orderGroups;
+            second.Command.Groups = _orderGroups;
+
+            // No engagement range: the ships stand off at hull contact.
+            _unitOrderService.IssueAttack(new IEntity[] { first, second }, target);
+
+            float contact = target.Command.NavigationRadius + first.Command.NavigationRadius;
+            Vector3 firstStandoff = first.Command.LastPoint.normalized * contact;
+            Vector3 secondStandoff = second.Command.LastPoint.normalized * contact;
+            Vector3 center = (firstStandoff + secondStandoff) * 0.5f;
+            ShipGroupFormation formation = first.Command.LastFormation;
+            Assert.That(formation.IsSet, Is.True);
+            Assert.That(PlanarGeometry.Distance(formation.To, center), Is.LessThan(0.01f));
+            Assert.That(formation.Radius, Is.EqualTo(PlanarGeometry.Distance(firstStandoff, center)).Within(0.01f));
+            Assert.That(PlanarGeometry.Distance(formation.From, new Vector3(0f, 0f, 1000f)), Is.LessThan(0.01f));
+            Assert.That(second.Command.LastFormation.To, Is.EqualTo(formation.To));
+
+            first.Command.EngagementRange = second.Command.EngagementRange = 400f;
+            _unitOrderService.IssueAttack(new IEntity[] { first, second }, target);
+            Assert.That(first.Command.LastFormation.To.z, Is.InRange(contact, 400f),
+                "Longer guns stand off farther, inside their range.");
+        }
+
+        // Ships on lanes of one path do not avoid each other, so slots squeezed closer than the hulls get none.
+        [Test]
+        public void GroupAttack_SlotsSqueezedIntoTheArc_RecordsNoFormation()
+        {
+            const int SHIP_COUNT = 19;
+            FakeEntity target = Entity(100, TestPlayers.Enemy);
+            target.Command.NavigationRadius = 100f;
+            var ships = new IEntity[SHIP_COUNT];
+            for (int i = 0; i < SHIP_COUNT; i++)
+            {
+                FakeEntity ship = Entity(i + 1, TestPlayers.Human);
+                ship.Command.NavigationRadius = 40f;
+                ship.Command.WorldPosition = new Vector3((i - SHIP_COUNT / 2) * 90f, 0f, 1000f);
+                ship.Command.Groups = _orderGroups;
+                ships[i] = ship;
+            }
+
+            _unitOrderService.IssueAttack(ships, target);
+
+            Assert.That(((FakeEntity)ships[0]).Command.LastFormation.IsSet, Is.False);
+        }
+
+        [Test]
+        public void GroupAttack_OverflowDoesNotJoinTheAttackersFormation()
+        {
+            _unitOrderService = CreateService(new CappedSlots { FreeShips = 2 });
+            FakeEntity target = Entity(100, TestPlayers.Enemy);
+            FakeEntity first = Entity(1, TestPlayers.Human);
+            FakeEntity second = Entity(2, TestPlayers.Human);
+            FakeEntity overflow = Entity(3, TestPlayers.Human);
+            first.Command.WorldPosition = new Vector3(-20f, 0f, 500f);
+            second.Command.WorldPosition = new Vector3(20f, 0f, 500f);
+            overflow.Command.WorldPosition = new Vector3(0f, 0f, 900f);
+            first.Command.Groups = _orderGroups;
+            second.Command.Groups = _orderGroups;
+            overflow.Command.Groups = _orderGroups;
+
+            _unitOrderService.IssueAttack(new IEntity[] { first, second, overflow }, target);
+
+            Assert.That(first.Command.LastFormation.IsSet, Is.True);
+            Assert.That(overflow.Command.LastAction, Is.EqualTo(UnitOrderAction.AttackMove));
+            Assert.That(overflow.Command.LastGroup, Is.EqualTo(first.Command.LastGroup));
+            Assert.That(overflow.Command.LastFormation.IsSet, Is.False);
+        }
+
         // Group step 4a: slots depend on the group, not on the order the selection, AI or network listed it in.
         [TestCase(UnitOrderAction.Move)]
         [TestCase(UnitOrderAction.AttackMove)]

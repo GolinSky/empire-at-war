@@ -5,7 +5,8 @@ namespace EmpireAtWar.Battle.Navigation
 {
     /// <summary>
     /// T6 (plan Ship_Speed_Planning_SIPP): a flying ship rebuilds its route once when a hull parks on it or on its
-    /// destination, or a slot of another order lands on it, after the route was built. The rebuild goes round it (<see cref="ShipHullDetours"/>) or
+    /// destination, or another ship's slot lands on it (a group mate's only when the mate parks there first and they are
+    /// not both on group lanes), after the route was built. The rebuild goes round it (<see cref="ShipHullDetours"/>) or
     /// keeps the direct route for speed planning; either way that route is not rebuilt again. Replaces the P4 side
     /// lanes (0 taken, 1,816 holds in battle 2026-12-11 20:33). Routes are checked again only when a standing hull or a
     /// slot changed since a ship's last check.
@@ -81,11 +82,13 @@ namespace EmpireAtWar.Battle.Navigation
             watch.Version = _version;
             _candidates.Clear();
             _candidateHulls.Clear();
+            int piece = 0;
+            Vector3 position = route.EvaluateDistance(routeDistance, ref piece, out _, out _);
             for (int i = 0; i < _hulls.Count; i++)
             {
                 Hull hull = _hulls[i];
-                // Group mates are no obstacles (T0).
-                if (hull.Owner == owner || group != 0 && hull.Group == group) continue;
+                if (hull.Owner == owner) continue;
+                if (group != 0 && hull.Group == group && !IsMateInTheWay(hull, route, position)) continue;
                 _candidates.Add(hull.Box);
                 _candidateHulls.Add(i);
             }
@@ -108,6 +111,17 @@ namespace EmpireAtWar.Battle.Navigation
             if (isNewRoute || !appeared) return false;
             watch.Requested = true;
             return true;
+        }
+
+        // A group mate's slot counts when the mate parks there before this ship can be past it (its whole route is shorter
+        // than the straight way from here to the slot; mates fly one pace). Otherwise every slot of the order landing
+        // farther down the route rebuilt it; the mate's hull still counts once it stands there. Not at all when both fly
+        // lanes of one group path (T7), nor a standing mate about to leave (added with its group while its plan waits).
+        private static bool IsMateInTheWay(in Hull mate, ShipRoute route, Vector3 position)
+        {
+            if (mate.Route == null || route.IsGroupLane && mate.Route.IsGroupLane) return false;
+            Vector2 toSlot = mate.Box.Center - new Vector2(position.x, position.z);
+            return toSlot.sqrMagnitude > mate.Route.Length * mate.Route.Length;
         }
 
         // The same owner within the own half-width of a known spot is the same hull: a ship parking on the slot it flew

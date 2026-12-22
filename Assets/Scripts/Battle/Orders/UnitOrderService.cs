@@ -14,6 +14,10 @@ namespace EmpireAtWar.Battle.Orders
     public sealed class UnitOrderService : IUnitOrderService
     {
         private const float ATTACK_ARC_HALF_DEGREES = 60f;
+        // Same share of the engagement range as ShipEngagement.STANDOFF_RANGE_FACTOR (where an attacking ship flies to).
+        private const float ATTACK_STANDOFF_FACTOR = 0.65f;
+        // World units: attack slots at hull contact lie exactly their radii apart, up to rounding.
+        private const float SLOT_SPACING_TOLERANCE = 0.1f;
 
         private readonly IEntityLocator _entityLocator;
         private readonly IReinforcementZonesSystem _zones;
@@ -123,6 +127,8 @@ namespace EmpireAtWar.Battle.Orders
         private void IssueOverflow(IReadOnlyList<IEntity> overflow, IEntity target)
         {
             if (overflow.Count == 0) return;
+            // The attackers' formation is not theirs: their points are not laid out clear of the attackers' lanes.
+            _orderGroups.SetFormation(default);
             Vector3 point = target.GetFacade<IEntityTransformFacade>().Transform.position;
             List<Vector3> destinations = new List<Vector3>(overflow.Count);
             foreach (IEntity unit in overflow)
@@ -218,6 +224,7 @@ namespace EmpireAtWar.Battle.Orders
             PaceCluster[] clusters = pace == MovePace.Formation
                 ? _paceClusters.ForAttack(receivers, targetPosition)
                 : null;
+            NoteAttackFormation(receivers, target, targetPosition, offsets);
             int movingIndex = 0;
             int issued = 0;
             foreach (IEntity receiver in receivers)
@@ -487,6 +494,51 @@ namespace EmpireAtWar.Battle.Orders
                 origins.Add(position(command));
             }
             _orderGroups.SetFormation(ShipGroupFormation.Create(origins, slots, point));
+        }
+
+        // T7 for an attack: the lanes end on the ships' standoff points round their center. Round the target the farthest
+        // slot would be a whole gun range away, too wide for the group path. No lanes when the points lie closer than the
+        // hulls need (a big wave squeezed into the attack arc) or behind the target: ships on lanes of one path do not
+        // avoid each other.
+        private void NoteAttackFormation(IReadOnlyList<IEntity> receivers, IEntity target, Vector3 targetPosition,
+            IReadOnlyList<Vector3> offsets)
+        {
+            float targetRadius = target.TryGetFacade(out IStationHullFacade hull)
+                ? hull.GetHullRadius(targetPosition)
+                : target.TryGetFacade(out INavigationFootprintFacade footprint) ? footprint.NavigationRadius : 0f;
+            List<IAttackMoveFacade> ships = new List<IAttackMoveFacade>();
+            List<Vector3> standoffs = new List<Vector3>();
+            Vector3 center = Vector3.zero;
+            int movingIndex = 0;
+            foreach (IEntity receiver in receivers)
+            {
+                if (!OrderEntityStatus.IsAlive(receiver) || !receiver.TryGetFacade(out IAttackFacade _)) continue;
+                Vector3 offset = offsets[movingIndex++];
+                if (!receiver.TryGetFacade(out IHardPointAttackFacade _) ||
+                    !receiver.TryGetFacade(out IAttackMoveFacade ship)) continue;
+                float distance = Mathf.Max(ship.GetEngagementRange(target.Status.ShipClass) * ATTACK_STANDOFF_FACTOR,
+                    ship.NavigationRadius + targetRadius);
+                Vector3 standoff = targetPosition +
+                    PlanarGeometry.NormalizeDirection(offset, ship.WorldPosition - targetPosition) * distance;
+                ships.Add(ship);
+                standoffs.Add(standoff);
+                center += standoff;
+            }
+
+            if (ships.Count < 2) return;
+            center /= ships.Count;
+            Vector3 side = PlanarGeometry.Flatten(center - targetPosition);
+            for (int i = 0; i < ships.Count; i++)
+            {
+                if (Vector3.Dot(standoffs[i] - targetPosition, side) <= 0f) return;
+                for (int j = 0; j < i; j++)
+                {
+                    if (PlanarGeometry.Distance(standoffs[i], standoffs[j]) <
+                        ships[i].NavigationRadius + ships[j].NavigationRadius - SLOT_SPACING_TOLERANCE) return;
+                }
+            }
+
+            NoteFormation(ships, ship => ship.WorldPosition, standoffs, center);
         }
 
         private void Publish(UnitOrderAction action, IReadOnlyList<IEntity> receivers,

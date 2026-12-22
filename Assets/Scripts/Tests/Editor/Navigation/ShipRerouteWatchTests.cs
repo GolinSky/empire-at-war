@@ -10,6 +10,7 @@ namespace EmpireAtWar.Tests.Movement
     {
         private const int OWN = 1;
         private const int OTHER = 2;
+        private const int GROUP = 5;
         private const int REVISION = 7;
         private const float HALF_LENGTH = 40f;
         private const float HALF_WIDTH = 20f;
@@ -59,15 +60,78 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(Check(watch, 0), Is.False);
         }
 
+        // A standing hull carries its group only while its own plan waits in the queue.
         [Test]
-        public void GroupMateParksOnTheRoute_NoRebuild()
+        public void GroupMateAboutToLeaveOnTheRoute_NoRebuild()
         {
-            const int GROUP = 5;
             var watch = new ShipRerouteWatch();
             Tick(watch);
             Assert.That(Check(watch, GROUP), Is.False);
 
             Tick(watch, () => watch.AddParked(OTHER, GROUP, _onRoute));
+
+            Assert.That(Check(watch, GROUP), Is.False);
+        }
+
+        [Test]
+        public void GroupMateOffItsLane_ParksOnTheRouteBeforeThisShipIsPast_RebuildOnce()
+        {
+            var watch = new ShipRerouteWatch();
+            Tick(watch);
+            Assert.That(Check(watch, GROUP), Is.False);
+            ShipRoute toSlot = Line(new Vector3(200f, 0f, 500f), new Vector3(0f, 0f, 500f));
+
+            Tick(watch, () => watch.AddSlot(OTHER, GROUP, toSlot, 60f, 30f));
+
+            Assert.That(Check(watch, GROUP), Is.True);
+            Tick(watch, () => watch.AddSlot(OTHER, GROUP, toSlot, 60f, 30f));
+            Assert.That(Check(watch, GROUP), Is.False, "Once per route.");
+        }
+
+        // The slots of one order land one after the other: one this ship has passed before its mate gets there is no
+        // reason to rebuild. The mate standing there after all is.
+        [Test]
+        public void GroupMateArrivesAfterThisShipIsPast_RebuildOnlyWhenItStandsThere()
+        {
+            var watch = new ShipRerouteWatch();
+            Tick(watch);
+            Assert.That(Check(watch, GROUP), Is.False);
+            ShipRoute toSlot = Line(new Vector3(800f, 0f, 500f), new Vector3(0f, 0f, 500f));
+
+            Tick(watch, () => watch.AddSlot(OTHER, GROUP, toSlot, 60f, 30f));
+            Assert.That(Check(watch, GROUP), Is.False);
+
+            Tick(watch, () => watch.AddParked(OTHER, 0, _onRoute));
+            Assert.That(Check(watch, GROUP), Is.True);
+        }
+
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        public void GroupMateSlotOnTheRoute_IgnoredOnlyWhenBothFlyGroupLanes(bool ownIsOnLane, bool expectsRebuild)
+        {
+            ShipRoute own = Line(Vector3.zero, Vector3.forward * 1000f);
+            own.IsGroupLane = ownIsOnLane;
+            ShipRoute mate = Line(new Vector3(200f, 0f, 500f), new Vector3(0f, 0f, 500f));
+            mate.IsGroupLane = true;
+            var watch = new ShipRerouteWatch();
+            Tick(watch);
+            Assert.That(watch.ShouldReroute(OWN, GROUP, REVISION, own, 0f, HALF_LENGTH, HALF_WIDTH), Is.False);
+
+            Tick(watch, () => watch.AddSlot(OTHER, GROUP, mate, 60f, 30f));
+
+            Assert.That(watch.ShouldReroute(OWN, GROUP, REVISION, own, 0f, HALF_LENGTH, HALF_WIDTH),
+                Is.EqualTo(expectsRebuild));
+        }
+
+        [Test]
+        public void GroupMateAheadFlyingTheSameWay_NoRebuild()
+        {
+            var watch = new ShipRerouteWatch();
+            Tick(watch);
+            Assert.That(Check(watch, GROUP), Is.False);
+            ShipRoute ahead = Line(new Vector3(0f, 0f, 200f), new Vector3(0f, 0f, 1200f));
+
+            Tick(watch, () => watch.AddSlot(OTHER, GROUP, ahead, 60f, 30f));
 
             Assert.That(Check(watch, GROUP), Is.False);
         }
@@ -105,6 +169,9 @@ namespace EmpireAtWar.Tests.Movement
 
             Assert.That(Check(watch, 0), Is.False);
         }
+
+        private static ShipRoute Line(Vector3 from, Vector3 to) =>
+            new ShipRoute(new[] { ShipRoutePiece.Line(from, to) });
 
         private static void Tick(ShipRerouteWatch watch, System.Action add = null)
         {
