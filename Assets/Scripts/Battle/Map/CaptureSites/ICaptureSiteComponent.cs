@@ -25,9 +25,7 @@ namespace EmpireAtWar.Battle.Map
             OwnerRelation contestingFirst = OwnerRelation.Neutral,
             OwnerRelation contestingSecond = OwnerRelation.Neutral);
 
+        /// <summary>Draws the ring and the empty site's model (rocks or satellite base).</summary>
         void SetVisibility(bool isVisible, bool showStatus);
-
-        /// <summary>Draws the empty site's model (rocks or satellite base); a built facility always replaces it.</summary>
-        void SetModelVisible(bool isVisible);
     }
 }

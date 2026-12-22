@@ -14,7 +14,10 @@ namespace EmpireAtWar.Battle.Map
         float ConstructionProgress { get; }
         Vector3 Center { get; }
         Vector3 FacilityPosition { get; }
+        /// <summary>The local team sees the site right now.</summary>
         bool IsRevealed { get; }
+        /// <summary>The local team has seen or owned the site; until then nothing shows where it is.</summary>
+        bool IsDiscovered { get; }
         bool IsOperational { get; }
 
         float PointerHitDistance(Ray ray);

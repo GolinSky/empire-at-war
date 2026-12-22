@@ -1,4 +1,5 @@
 using EmpireAtWar.Ui.Menu.Skirmish;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using System.Collections.Generic;
@@ -86,42 +87,104 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void EmptySite_RingRemainsAvailableWithoutCaptureStatus()
         {
-            Assert.That(_view.IsVisible, Is.True);
             _presenter.TickCapture(1f, TestPlayers.DuelTally(_roster, 0f, 0f));
             _presenter.SetVisibility(true);
             Assert.That(_view.IsVisible, Is.True);
+            Assert.That(_view.ShowStatus, Is.False);
         }
 
         [Test]
-        public void MiningRocks_AreDrawnBeforeTheyAreSeen()
+        public void UnseenSite_StaysHiddenUntilSeen_ThenStaysDrawn(
+            [Values] CaptureSiteKind kind, [Values(true, false)] bool enemyOwned)
         {
-            Assert.That(_view.IsModelVisible, Is.True);
+            CaptureSite site = CreateSite(kind, enemyOwned ? TestPlayers.Enemy : PlayerId.None);
+            Assert.That(_view.IsVisible, Is.False);
+            site.SetVisibility(false);
+            Assert.That(_view.IsVisible, Is.False);
+            Assert.That(site.IsDiscovered, Is.False);
+
+            site.SetVisibility(true);
+            Assert.That(_view.IsVisible, Is.True);
+            site.SetVisibility(false);
+            Assert.That(_view.IsVisible, Is.True);
+            Assert.That(site.IsDiscovered, Is.True);
         }
 
         [Test]
-        public void SatellitePad_StaysHiddenUntilSeen_ThenStaysDrawn()
+        public void SiteOwnedByTheLocalPlayer_IsDrawnWithoutVision([Values] CaptureSiteKind kind)
         {
-            CaptureSite pad = CreateSatellitePad(TestPlayers.Enemy);
-            Assert.That(_view.IsModelVisible, Is.False);
-            pad.SetVisibility(false);
-            Assert.That(_view.IsModelVisible, Is.False);
-
-            pad.SetVisibility(true);
-            Assert.That(_view.IsModelVisible, Is.True);
-            pad.SetVisibility(false);
-            Assert.That(_view.IsModelVisible, Is.True);
+            CreateSite(kind, TestPlayers.Human);
+            Assert.That(_view.IsVisible, Is.True);
         }
 
-        [Test]
-        public void SatellitePad_OwnedByTheLocalPlayer_IsDrawnWithoutVision()
+        [TestCase(true)]
+        [TestCase(false)]
+        public void MiniMapMark_AppearsOnceTheSiteIsDiscovered(bool runningBeforeDiscovery)
         {
-            CreateSatellitePad(TestPlayers.Human);
-            Assert.That(_view.IsModelVisible, Is.True);
+            MiniMapData data = ScriptableObject.CreateInstance<MiniMapData>();
+            try
+            {
+                CaptureSite site = CreateSite(CaptureSiteKind.Satellite, TestPlayers.Enemy);
+                var marks = new CaptureSiteMiniMapMarks(new SiteDirectory(site), data, null,
+                    TestPlayers.CreateLocalPlayer(_roster));
+                if (!runningBeforeDiscovery) site.SetVisibility(true);
+                marks.UpdateState(BattleState.Running);
+                MiniMapMarker marker = data.Markers[0];
+                marks.LateTick();
+                Assert.That(marker.Visible, Is.EqualTo(!runningBeforeDiscovery));
+
+                site.SetVisibility(true);
+                marks.LateTick();
+                Assert.That(marker.Visible, Is.True);
+                site.SetVisibility(false);
+                marks.LateTick();
+                Assert.That(marker.Visible, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(data);
+            }
         }
 
-        private CaptureSite CreateSatellitePad(PlayerId owner) =>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Save_KeepsWhetherTheSiteWasDiscovered(bool discovered)
+        {
+            _presenter.SetVisibility(discovered);
+            _presenter.SetVisibility(false);
+            var source = new CaptureSitesSaveSource(CreateSystem());
+            var save = new BattleSave();
+            source.Capture(save);
+            BattleSave loaded = BattleSave.FromJson(save.ToJson());
+
+            _presenter.RestoreDiscovered(!discovered);
+            source.RestoreAfterUnits(new BattleRestoreContext(loaded));
+
+            Assert.That(_presenter.IsDiscovered, Is.EqualTo(discovered));
+            Assert.That(_view.IsVisible, Is.EqualTo(discovered));
+        }
+
+        [Test, Category("Networking")]
+        public void HostSnapshots_DoNotRevealSitesTheLocalPlayerHasNotSeen()
+        {
+            var replication = new CaptureSitesReplicatedState(null, null, CreateSystem());
+            replication.Apply(SiteSnapshot(TestPlayers.Enemy, CaptureSiteState.Owned));
+            _presenter.SetVisibility(false);
+            Assert.That(_presenter.Owner, Is.EqualTo(TestPlayers.Enemy));
+            Assert.That(_view.IsVisible, Is.False);
+        }
+
+        private CaptureSite CreateSite(CaptureSiteKind kind, PlayerId owner) =>
             new CaptureSite(_view, TestPlayers.CreateLocalPlayer(_roster),
-                new CaptureSiteModel(_roster, 10f, 1f, owner), _data, CaptureSiteKind.Satellite);
+                new CaptureSiteModel(_roster, 10f, 1f, owner), _data, kind);
+
+        private sealed class SiteDirectory : ICaptureSiteDirectory
+        {
+            public SiteDirectory(params ICaptureSite[] sites) => Sites = sites;
+
+            public event System.Action SitesChanged { add { } remove { } }
+            public IReadOnlyList<ICaptureSite> Sites { get; }
+        }
 
         [TestCase(1f, 0f)]
         [TestCase(0f, 1f)]
@@ -402,10 +465,6 @@ namespace EmpireAtWar.Tests.Editor
                 IsVisible = isVisible;
                 ShowStatus = isVisible && showStatus;
             }
-
-            public bool IsModelVisible { get; private set; }
-
-            public void SetModelVisible(bool isVisible) => IsModelVisible = isVisible;
         }
     }
 }

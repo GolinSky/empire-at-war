@@ -218,6 +218,7 @@ namespace EmpireAtWar.Tests.Editor
             public Vector3 Center { get; set; }
             public Vector3 FacilityPosition { get; set; }
             public bool IsRevealed => false;
+            public bool IsDiscovered => false;
             public bool IsOperational => State == CaptureSiteState.Operational;
             public float PointerHitDistance(Ray ray) => throw new NotSupportedException();
             public bool Contains(Vector3 position, float clearance = 0f) => throw new NotSupportedException();

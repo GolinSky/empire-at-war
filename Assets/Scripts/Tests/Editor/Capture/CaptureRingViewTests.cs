@@ -42,6 +42,42 @@ namespace EmpireAtWar.Tests.Editor
 
         [TestCase("CaptureSite", SiteFacilityType.Mining)]
         [TestCase("SatelliteCaptureSite", SiteFacilityType.QuadLaserSatellite)]
+        public void HiddenSite_DrawsNeitherRingNorModel_AndABuiltFacilityReplacesTheModel(string prefabName,
+            SiteFacilityType facilityType)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/View/CaptureSites/{prefabName}.prefab");
+            GameObject root = Object.Instantiate(prefab);
+            try
+            {
+                CaptureSiteComponent view = root.GetComponent<CaptureSiteComponent>();
+                var ring = (CaptureRing)new SerializedObject(view).FindProperty("captureRing").objectReferenceValue;
+                var renderer = (MeshRenderer)new SerializedObject(ring).FindProperty("ringRenderer").objectReferenceValue;
+                var model = (Transform)new SerializedObject(view).FindProperty("asteroidRocks").objectReferenceValue;
+
+                Render(view, CaptureSiteState.Neutral, facilityType);
+                view.SetVisibility(false, false);
+                Assert.That(renderer.enabled, Is.False);
+                Assert.That(model.gameObject.activeSelf, Is.False);
+
+                Render(view, CaptureSiteState.Neutral, facilityType);
+                Assert.That(model.gameObject.activeSelf, Is.False);
+
+                view.SetVisibility(true, false);
+                Assert.That(renderer.enabled, Is.True);
+                Assert.That(model.gameObject.activeSelf, Is.True);
+
+                Render(view, CaptureSiteState.Operational, facilityType);
+                view.SetVisibility(true, false);
+                Assert.That(model.gameObject.activeSelf, Is.False);
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        private static void Render(CaptureSiteComponent view, CaptureSiteState state, SiteFacilityType facilityType) =>
+            view.Render(OwnerRelation.Neutral, state, facilityType, "", OwnerRelation.Neutral, 0f, 0f, false);
+
+        [TestCase("CaptureSite", SiteFacilityType.Mining)]
+        [TestCase("SatelliteCaptureSite", SiteFacilityType.QuadLaserSatellite)]
         public void SiteCaptureColor_CyclesInTwoSeconds_AndRepeatedRenderDoesNotRestart(string prefabName,
             SiteFacilityType facilityType)
         {

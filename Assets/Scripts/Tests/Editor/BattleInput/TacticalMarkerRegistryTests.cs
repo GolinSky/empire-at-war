@@ -251,6 +251,7 @@ namespace EmpireAtWar.Tests.Editor
             public Vector3 Center { get; set; } = new Vector3(0, 10, 0);
             public Vector3 FacilityPosition => Center;
             public bool IsRevealed => true;
+            public bool IsDiscovered => true;
             public bool IsOperational => true;
             public float PointerHitDistance(Ray ray) => 0;
             public bool Contains(Vector3 position, float clearance = 0) => false;

@@ -7,7 +7,7 @@ using EmpireAtWar.Lifecycle;
 namespace EmpireAtWar.Ui.Hud.Map
 {
     /// <summary>
-    /// Marks every capture site with its last seen owner; a facility seen built shows its own unit marker instead.
+    /// Marks every discovered capture site with its last seen owner; a facility seen built shows its own unit marker instead.
     /// </summary>
     [LifecycleOrder(Initialize = LifecycleOrders.HUD_PRESENTERS_INITIALIZE)]
     public sealed class CaptureSiteMiniMapMarks : IInitializable, ILateTickable, ILateDisposable,
@@ -60,7 +60,7 @@ namespace EmpireAtWar.Ui.Hud.Map
                 MiniMapMarker marker = new MiniMapMarker(site.Kind == CaptureSiteKind.Satellite
                     ? MarkType.SatelliteSite : MarkType.CaptureSite, site.Owner);
                 marker.SetPosition(site.Center.x, site.Center.z);
-                marker.SetVisible(true);
+                marker.SetVisible(site.IsDiscovered);
                 _markers.Add(site, marker);
             }
         }
@@ -89,9 +89,9 @@ namespace EmpireAtWar.Ui.Hud.Map
             }
             else
             {
-                // Out of sight only a friendly facility keeps its own marker; any other site shows
+                // Out of sight only a friendly facility keeps its own marker; any other discovered site shows
                 // its last seen owner, so a lost or enemy-held site never drops off the minimap.
-                marker.SetVisible(!(site.IsOperational && _localPlayer.IsFriendly(site.Owner)));
+                marker.SetVisible(site.IsDiscovered && !(site.IsOperational && _localPlayer.IsFriendly(site.Owner)));
             }
         }
     }

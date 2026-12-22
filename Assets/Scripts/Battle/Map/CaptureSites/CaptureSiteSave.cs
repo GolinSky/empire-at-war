@@ -18,6 +18,7 @@ namespace EmpireAtWar.Battle.Map
         [SerializeField] private SiteFacilityType facilityType;
         [SerializeField] private float constructionProgress;
         [SerializeField] private long facilityId;
+        [SerializeField] private bool discovered;
 
         public PlayerId Owner => ToPlayer(owner);
         public CaptureSiteState State => state;
@@ -27,14 +28,20 @@ namespace EmpireAtWar.Battle.Map
         public float ConstructionProgress => constructionProgress;
         /// <summary>The facility's entity id during construction and operation.</summary>
         public long FacilityId => facilityId;
+        /// <summary>
+        /// The local team had seen or owned the site. False in older saves and in host snapshots: each online player
+        /// discovers sites alone.
+        /// </summary>
+        public bool Discovered => discovered;
 
         public static CaptureSiteSave Create(PlayerId owner, CaptureSiteState state, PlayerId capturingPlayer,
-            float captureProgress, SiteFacilityType facilityType, float constructionProgress, long facilityId) =>
+            float captureProgress, SiteFacilityType facilityType, float constructionProgress, long facilityId,
+            bool discovered = false) =>
             new CaptureSiteSave
             {
                 owner = FromPlayer(owner), state = state, capturingPlayer = FromPlayer(capturingPlayer),
                 captureProgress = captureProgress, facilityType = facilityType,
-                constructionProgress = constructionProgress, facilityId = facilityId
+                constructionProgress = constructionProgress, facilityId = facilityId, discovered = discovered
             };
 
         private static int FromPlayer(PlayerId player) => player.IsNone ? NO_PLAYER : player.Index;

@@ -15,8 +15,6 @@ namespace EmpireAtWar.Battle.Map
         private readonly CaptureSiteData _data;
         private SiteFacilityType? _renderedFacilityType;
         private string _facilityName;
-        // Mining rocks are terrain. A satellite pad is a structure: undrawn until the local team first sees or owns it.
-        private bool _isDiscovered;
 
         public event Action<PlayerId, PlayerId, SiteFacilityType> Captured
         {
@@ -47,6 +45,7 @@ namespace EmpireAtWar.Battle.Map
         /// <summary>Range in which units capture or contest; the visual ring keeps <see cref="Radius"/>.</summary>
         public float CaptureRadius => Kind == CaptureSiteKind.Mining ? Radius * MINING_CAPTURE_RANGE_MULTIPLIER : Radius;
         public bool IsRevealed { get; private set; }
+        public bool IsDiscovered { get; private set; }
         public bool IsOperational => _model.State == CaptureSiteState.Operational;
         public bool HasFacility => _model.State is CaptureSiteState.Constructing or CaptureSiteState.Operational;
         public PlayerId CapturingPlayer => _model.CapturingPlayer;
@@ -65,7 +64,6 @@ namespace EmpireAtWar.Battle.Map
             _model = model;
             _view = view;
             _data = data;
-            _isDiscovered = kind != CaptureSiteKind.Satellite;
             Render();
             SetVisibility(false);
         }
@@ -149,10 +147,16 @@ namespace EmpireAtWar.Battle.Map
         public void SetVisibility(bool isVisible)
         {
             IsRevealed = isVisible;
-            _isDiscovered |= isVisible || _localPlayer.IsFriendly(_model.Owner);
-            _view.SetModelVisible(_isDiscovered);
+            IsDiscovered |= isVisible || _localPlayer.IsFriendly(_model.Owner);
             bool isCapturing = _model.CapturingPlayer != PlayerId.None || _model.IsContested;
-            _view.SetVisibility(true, isVisible && isCapturing);
+            _view.SetVisibility(IsDiscovered, isVisible && isCapturing);
+        }
+
+        /// <summary>Loads what the local team had already found; a site it sees or owns now counts as found anyway.</summary>
+        public void RestoreDiscovered(bool isDiscovered)
+        {
+            IsDiscovered = isDiscovered;
+            SetVisibility(IsRevealed);
         }
     }
 }

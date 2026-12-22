@@ -85,6 +85,7 @@ namespace EmpireAtWar.Tests.Editor
             public Vector3 Center { get; }
             public Vector3 FacilityPosition => Center;
             public bool IsRevealed => true;
+            public bool IsDiscovered => true;
             public bool IsOperational => State == CaptureSiteState.Operational;
             public float PointerHitDistance(Ray ray) => float.PositiveInfinity;
             public bool Contains(Vector3 position, float clearance = 0f) => false;

@@ -21,7 +21,7 @@ namespace EmpireAtWar.Battle.Map
         private (OwnerRelation, CaptureSiteState, string, OwnerRelation, int, int, bool) _statusKey;
         private bool _hasStatus;
         private bool _hasFacility;
-        private bool _isModelVisible = true;
+        private bool _isVisible = true;
 
         private CaptureSiteSettings _settings;
         [SerializeField, Range(0.05f, 0.6f), Tooltip("Panel height as a fraction of the screen height.")]
@@ -128,20 +128,16 @@ namespace EmpireAtWar.Battle.Map
         {
             captureRing.SetVisibility(isVisible);
             statusCanvas.gameObject.SetActive(false);
-        }
-
-        public void SetModelVisible(bool isVisible)
-        {
-            if (_isModelVisible == isVisible)
+            if (_isVisible == isVisible)
             {
                 return;
             }
 
-            _isModelVisible = isVisible;
+            _isVisible = isVisible;
             ApplyModelVisibility();
         }
 
-        private void ApplyModelVisibility() => asteroidRocks.gameObject.SetActive(_isModelVisible && !_hasFacility);
+        private void ApplyModelVisibility() => asteroidRocks.gameObject.SetActive(_isVisible && !_hasFacility);
 
         private static string GetStatus(
             OwnerRelation owner,

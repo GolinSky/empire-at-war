@@ -269,7 +269,8 @@ Score(pad, type) = PadValue(pad) × TypeFit(type) × Affordability(type) × Dive
 - Operational satellite locks pad capture until destroyed (existing rule).
 - Blink uses unscaled time → keeps blinking while paused; confirm vs scaled time.
 - Hidden ring while Constructing: enemy capture of a constructing pad only visible in status bar.
-- Fog: enemy satellites hidden until seen; pad ring keeps last seen state. Empty pad model (`SatelliteBase`) hidden until the local team first sees or owns the pad, then stays drawn (`CaptureSite._isDiscovered`, 2026-12-22); mining rocks always drawn.
+- Fog: enemy satellites hidden until seen. Every capture site (satellite pad and mining asteroid) shows nothing until the local team first sees or owns it: no model, no ring, no minimap mark (`CaptureSite.IsDiscovered`, user 2026-12-22). After that all three stay and keep the last seen state.
+- Discovery is saved (`CaptureSiteSave.Discovered`; older saves load as undiscovered). Host snapshots never carry it: each online player discovers sites alone.
 - Ion satellites vs squadrons/structures follow existing ion rules.
 - AI economy: satellites have no income; reserve gate prevents production starvation.
 

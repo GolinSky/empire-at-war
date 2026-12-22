@@ -6279,6 +6279,7 @@ namespace EmpireAtWar.Tests.Editor
             public Vector3 Center { get; }
             public Vector3 FacilityPosition => Center;
             public bool IsRevealed => true;
+            public bool IsDiscovered => true;
             public float PointerHitDistance(Ray ray) => float.PositiveInfinity;
             public bool IsOperational => false;
 

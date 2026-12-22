@@ -19,6 +19,7 @@ verification: Inspected capture-site data and binding, construction dispatch,
 
 ### Capture ownership
 - Capture-site states: Neutral → Owned → Constructing → Operational.
+- A site is hidden (model, ring, minimap mark) until the local team first sees or owns it; then it stays drawn with its last seen state. Saves keep it.
 - Move eligible ships/squadrons inside the site's planar ring to contribute capture strength.
 - Each ship contributes 1; each living squadron contributes 0.5, regardless of its remaining individual fighter count.
 - Allied players' strength is combined by team.

@@ -22,7 +22,7 @@ namespace EmpireAtWar.Platform.Saves
 
         public void Capture(BattleSave save) => save.CaptureSites = _sites.SitePresenters.Select(site =>
             CaptureSiteSave.Create(site.Owner, site.State, site.CapturingPlayer, site.CaptureProgress,
-                site.FacilityType, site.ConstructionProgress, site.FacilityId)).ToArray();
+                site.FacilityType, site.ConstructionProgress, site.FacilityId, site.IsDiscovered)).ToArray();
 
         public void RestoreBeforeUnits(BattleSave save)
         {
@@ -43,6 +43,7 @@ namespace EmpireAtWar.Platform.Saves
                 CaptureSiteSave save = saves[i];
                 site.Restore(save.Owner, save.State, save.CapturingPlayer, save.CaptureProgress, save.FacilityType,
                     save.ConstructionProgress);
+                site.RestoreDiscovered(save.Discovered);
                 if (!site.HasFacility) continue;
                 site.SetFacility(save.FacilityId);
                 if (context.MiningFacilities.TryGetValue(save.FacilityId, out var facility))
