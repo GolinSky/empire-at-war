@@ -1,0 +1,38 @@
+# Pirate Interceptor Frigate
+
+- Source: vanilla Forces of Corruption `NV_PIRATE_FRIGATE.ALO` + base game weapon parts `NV_pirate_frigate_HP00_{F,B-L,B-R}.alo`. Archives, members and SHA-256: `Evidence/Provenance.json`.
+- `ShipType.InterceptorFrigate = 500`. The plan asked for 400; the Underworld import owns 400-404.
+- Not in any faction roster yet: prices, dock stock and AI jobs belong to vault `TODOs/Features/Merchant_Space_Dock` Phase 5.
+
+## Conversion
+- Hull 2,011 + girders 52 + window 2 + torpedo launcher 446 + turbolasers 140 / 120 = **2,771 visible triangles**. The three source damage decals (168) make the 2,939 of the research note.
+- Weapon parts sit at their source `Attachment_Bone`. Decals, shadow volume and collision stay in the FBX and `.blend`; prefabs drop them.
+- The ALAMO importer welds the shadow and collision helpers (594 of 2,342 and 617 of 618 triangles). Visible meshes are complete.
+- FBX round trip: position error 0.000068 source units, UV error 0 (`Evidence/Conversion.json`).
+- Size: 20.9 x 14.9 x **58.0**. Vanilla: 273 units against 209 for the Nebulon-B (63 here). Kept below that hull and above CD-273 (53), because it is a cheap frigate.
+
+## Hardpoints (all five are health units)
+| Id | Name | System | Source bones |
+|---|---|---|---|
+| 0 | TorpedoLauncher | `MediumProtonTorpedo`, -90..90 | `FP_F-L_00`, `FP_F-R_00` |
+| 1 | TurbolaserLeft | `DualHeavyTurboLaser`, -135..30 | `FP_B-L_00`, `FP_B-L_01` |
+| 2 | TurbolaserRight | `DualHeavyTurboLaser`, -30..135 | `FP_B-R_00`, `FP_B-R_01` |
+| 3 | Engines | engines | middle of the four `Pe_pirateglow` nozzles |
+| 4 | ShieldGenerator | shield generator | none; top of the dorsal block |
+
+## Choices
+- Donor of view, data, wreck and placement preview: CD-273. Radar 1,012.5 = longest weapon range x 1.15, as MC50 with the same gun.
+- Shield regeneration: Carrack's tiers (Republic asset, 65/s for a frigate; the Rebellion asset gives 80).
+- Sounds: Nebulon-B rows. The source unit uses the Nebulon-B engine loops; no frigate-class ship has its own voices.
+- Team color: source alpha is a painted mask (2.7 % of the atlas) → `_TeamMaskMap`, strength 1. No hue livery: the red in the albedo is rust.
+- Girders: URP Lit cutout, because Ship Lit has no alpha clipping. Window: `Ship Light Overlay`.
+- Addressables: view, wreck and placement in `View` (every faction buys it), data in `Data`, icon in `SharedIcons`.
+
+## Rebuild
+1. `python Tools/Blender/InterceptorFrigate/Prepare.py`
+2. `blender.exe -b --python Tools/Blender/InterceptorFrigate/Convert.py` (portable 3.6.23, own background process)
+3. `unity command script run --file Tools/Blender/InterceptorFrigate/<file> --entry <entry> --timeout 200 --json`: `Build.cs` `InterceptorFrigateBuilder.BuildArt` → `.Build` → `Render.cs` `RenderInterceptorFrigate.Main` → `Build.cs` `InterceptorFrigateBuilder.Register` → `Verify.cs` `InterceptorFrigateVerify.Run`
+- `.Build` recreates the view, data and preview with new GUIDs → always run `.Register` after it.
+
+## Not verified
+- No Unity tests and no Play Mode run: firing, ability, wreck and fog in battle are unchecked.

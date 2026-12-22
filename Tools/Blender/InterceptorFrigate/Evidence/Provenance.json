@@ -1,0 +1,75 @@
+{
+ "Hull": {
+  "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\corruption\\Data\\models.meg",
+  "member": "data/art/models/nv_pirate_frigate.alo",
+  "sha256": "31f05c3a62e092b5d7ce888555c02f86cf2577ae4d6eadb92eb3f665deebede2"
+ },
+ "Front": {
+  "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\GameData\\Data\\models.meg",
+  "member": "data/art/models/nv_pirate_frigate_hp00_f.alo",
+  "sha256": "7f2bb06f04d5bdee4ce182de3642c5aa68cee9a10a11a72c9be221a4970bce0a"
+ },
+ "Left": {
+  "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\GameData\\Data\\models.meg",
+  "member": "data/art/models/nv_pirate_frigate_hp00_b-l.alo",
+  "sha256": "d44a6a4fc32f61b252bdeb8620c1b3ea766de5b0c66aecccfe196eb106af3bdc"
+ },
+ "Right": {
+  "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\GameData\\Data\\models.meg",
+  "member": "data/art/models/nv_pirate_frigate_hp00_b-r.alo",
+  "sha256": "4b25a0c1fea3db5c13e72017ee9dd67c77ee77d58666b4069c2cf3ddd51e5fe9"
+ },
+ "InterceptorFrigate_Hull": {
+  "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\GameData\\Data\\textures.meg",
+  "member": "data/art/textures/nv_pirate_frigate2.dds",
+  "sha256": "5eed0335460595703d37189485339f4092b8a505859ce1cb29a966ba6bdad086",
+  "size": [
+   512,
+   512
+  ],
+  "alpha": [
+   0,
+   255
+  ]
+ },
+ "InterceptorFrigate_Hull_Normal": {
+  "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\GameData\\Data\\textures.meg",
+  "member": "data/art/textures/nv_pirate_frigate_bump.dds",
+  "sha256": "5a8ef3638c7b96803647ae73e1834df2b7ef5afe5eeca9501aa8d093e990dc4c",
+  "size": [
+   512,
+   512
+  ],
+  "alpha": [
+   0,
+   255
+  ]
+ },
+ "InterceptorFrigate_Girders": {
+  "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\GameData\\Data\\textures.meg",
+  "member": "data/art/textures/nv_girders00.dds",
+  "sha256": "5f9e782e6007ac01a5296e2f4768c1552198c6544789e1958d3b3d1b89c43021",
+  "size": [
+   256,
+   256
+  ],
+  "alpha": [
+   0,
+   255
+  ]
+ },
+ "InterceptorFrigate_Window": {
+  "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\GameData\\Data\\textures.meg",
+  "member": "data/art/textures/nv_sandcrawler_glow.dds",
+  "sha256": "ff9aa78feca76f54fdb3650ad4fe8e0236d69c836c30e8371871faab65493612",
+  "size": [
+   32,
+   32
+  ],
+  "alpha": [
+   255,
+   255
+  ]
+ },
+ "teamMaskCoverage": 0.026599884033203125
+}

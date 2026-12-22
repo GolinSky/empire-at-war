@@ -1,0 +1,348 @@
+{
+ "meshes": {
+  "Shadow": {
+   "source": "shadow",
+   "part": "Hull",
+   "hidden": true,
+   "triangles": 594,
+   "vertices": 319,
+   "sourceTriangles": 2342,
+   "material": "InterceptorFrigate_Helper",
+   "shader": "MeshShadowVolume.fx",
+   "uvLayers": 1,
+   "smooth": 594,
+   "customNormals": false,
+   "min": [
+    -122.89169311523438,
+    -296.9315490722656,
+    -15.735774040222168
+   ],
+   "max": [
+    122.89165496826172,
+    373.7171630859375,
+    159.52342224121094
+   ]
+  },
+  "Window": {
+   "source": "window",
+   "part": "Hull",
+   "hidden": false,
+   "triangles": 2,
+   "vertices": 4,
+   "sourceTriangles": 2,
+   "material": "InterceptorFrigate_Window",
+   "shader": "MeshAdditive.fx",
+   "uvLayers": 1,
+   "smooth": 2,
+   "customNormals": false,
+   "min": [
+    -13.59571361541748,
+    -173.94764709472656,
+    101.52554321289062
+   ],
+   "max": [
+    16.51227378845215,
+    -166.04257202148438,
+    107.17218017578125
+   ]
+  },
+  "BlastFront": {
+   "source": "HP_F_Blast",
+   "part": "Hull",
+   "hidden": true,
+   "triangles": 58,
+   "vertices": 70,
+   "sourceTriangles": 58,
+   "material": "InterceptorFrigate_Helper",
+   "shader": "MeshAlpha.fx",
+   "uvLayers": 1,
+   "smooth": 58,
+   "customNormals": false,
+   "min": [
+    -52.51393508911133,
+    -250.29759216308594,
+    14.627307891845703
+   ],
+   "max": [
+    52.514217376708984,
+    -120.75045776367188,
+    87.3314437866211
+   ]
+  },
+  "Grates": {
+   "source": "grates",
+   "part": "Hull",
+   "hidden": false,
+   "triangles": 52,
+   "vertices": 104,
+   "sourceTriangles": 52,
+   "material": "InterceptorFrigate_Girders",
+   "shader": "MeshAlpha.fx",
+   "uvLayers": 1,
+   "smooth": 52,
+   "customNormals": false,
+   "min": [
+    -77.10765838623047,
+    -279.73583984375,
+    0.07432174682617188
+   ],
+   "max": [
+    74.86616516113281,
+    116.78323364257812,
+    58.75415802001953
+   ]
+  },
+  "BlastLeft": {
+   "source": "HP_B-L_Blast",
+   "part": "Hull",
+   "hidden": true,
+   "triangles": 67,
+   "vertices": 75,
+   "sourceTriangles": 67,
+   "material": "InterceptorFrigate_Helper",
+   "shader": "MeshAlpha.fx",
+   "uvLayers": 1,
+   "smooth": 67,
+   "customNormals": false,
+   "min": [
+    -2.449377643642947e-05,
+    -56.96287155151367,
+    21.258167266845703
+   ],
+   "max": [
+    95.47024536132812,
+    203.8155975341797,
+    112.27339935302734
+   ]
+  },
+  "Collision": {
+   "source": "Collision",
+   "part": "Hull",
+   "hidden": true,
+   "triangles": 617,
+   "vertices": 319,
+   "sourceTriangles": 618,
+   "material": "InterceptorFrigate_Helper",
+   "shader": "MeshCollision.fx",
+   "uvLayers": 1,
+   "smooth": 617,
+   "customNormals": false,
+   "min": [
+    -122.89169311523438,
+    -296.9315185546875,
+    -1.2405929565429688
+   ],
+   "max": [
+    122.89166259765625,
+    361.76312255859375,
+    159.5364990234375
+   ]
+  },
+  "BlastRight": {
+   "source": "HP_B-R_Blast",
+   "part": "Hull",
+   "hidden": true,
+   "triangles": 43,
+   "vertices": 53,
+   "sourceTriangles": 43,
+   "material": "InterceptorFrigate_Helper",
+   "shader": "MeshAlpha.fx",
+   "uvLayers": 1,
+   "smooth": 43,
+   "customNormals": false,
+   "min": [
+    -95.47380065917969,
+    -79.65818786621094,
+    21.25845718383789
+   ],
+   "max": [
+    -3.031517189810984e-05,
+    203.81576538085938,
+    112.27369689941406
+   ]
+  },
+  "Hull": {
+   "source": "brokenship",
+   "part": "Hull",
+   "hidden": false,
+   "triangles": 2011,
+   "vertices": 3471,
+   "sourceTriangles": 2011,
+   "material": "InterceptorFrigate_Hull",
+   "shader": "MeshBumpColorize.fx",
+   "uvLayers": 1,
+   "smooth": 2011,
+   "customNormals": false,
+   "min": [
+    -122.8917007446289,
+    -268.35491943359375,
+    0.7734451293945312
+   ],
+   "max": [
+    122.89165496826172,
+    373.7171630859375,
+    159.5364990234375
+   ]
+  },
+  "TorpedoLauncher": {
+   "source": "HP00_F_Bone",
+   "part": "Front",
+   "hidden": false,
+   "triangles": 446,
+   "vertices": 676,
+   "sourceTriangles": 446,
+   "material": "InterceptorFrigate_Hull",
+   "shader": "MeshBumpColorize.fx",
+   "uvLayers": 1,
+   "smooth": 446,
+   "customNormals": false,
+   "min": [
+    -37.598602294921875,
+    -307.9927978515625,
+    -15.735774993896484
+   ],
+   "max": [
+    37.5986328125,
+    -133.36203002929688,
+    63.231327056884766
+   ]
+  },
+  "TurbolaserLeft": {
+   "source": "HP00_B-L_Bone",
+   "part": "Left",
+   "hidden": false,
+   "triangles": 140,
+   "vertices": 199,
+   "sourceTriangles": 140,
+   "material": "InterceptorFrigate_Hull",
+   "shader": "MeshBumpColorize.fx",
+   "uvLayers": 1,
+   "smooth": 140,
+   "customNormals": false,
+   "min": [
+    10.676639556884766,
+    13.997871398925781,
+    18.46102523803711
+   ],
+   "max": [
+    102.7623519897461,
+    123.18394470214844,
+    89.10494995117188
+   ]
+  },
+  "TurbolaserRight": {
+   "source": "HP00_B-R_Bone",
+   "part": "Right",
+   "hidden": false,
+   "triangles": 120,
+   "vertices": 172,
+   "sourceTriangles": 120,
+   "material": "InterceptorFrigate_Hull",
+   "shader": "MeshBumpColorize.fx",
+   "uvLayers": 1,
+   "smooth": 120,
+   "customNormals": false,
+   "min": [
+    -102.76235961914062,
+    13.997867584228516,
+    18.46102523803711
+   ],
+   "max": [
+    -22.493362426757812,
+    123.18394470214844,
+    64.3699951171875
+   ]
+  }
+ },
+ "mounts": {
+  "Mount_FP_F-R_00": [
+   -12.2516450881958,
+   -311.7541198730469,
+   3.2588109970092773
+  ],
+  "Mount_FP_F-L_00": [
+   11.788180351257324,
+   -311.8129577636719,
+   3.256618022918701
+  ],
+  "Mount_FP_B-L_00": [
+   80.30593872070312,
+   19.613494873046875,
+   35.14826965332031
+  ],
+  "Mount_FP_B-L_01": [
+   90.59571075439453,
+   24.944595336914062,
+   33.36174011230469
+  ],
+  "Mount_FP_B-R_00": [
+   -80.6494369506836,
+   19.435256958007812,
+   35.15050506591797
+  ],
+  "Mount_FP_B-R_01": [
+   -91.16426086425781,
+   25.30394744873047,
+   33.36397171020508
+  ],
+  "Mount_HP00_F_Bone": [
+   7.415910658892244e-06,
+   -220.6774139404297,
+   23.747779846191406
+  ],
+  "Mount_HP00_B-L_Bone": [
+   56.71949005126953,
+   68.59090423583984,
+   53.78298568725586
+  ],
+  "Mount_HP00_B-R_Bone": [
+   -62.62785339355469,
+   68.59090423583984,
+   41.41550827026367
+  ],
+  "Mount_Nozzle_01": [
+   22.291934967041016,
+   365.4821472167969,
+   66.32439422607422
+  ],
+  "Mount_Nozzle_02": [
+   22.291934967041016,
+   365.4821472167969,
+   102.63678741455078
+  ],
+  "Mount_Nozzle_03": [
+   -20.59667205810547,
+   365.4821472167969,
+   102.63678741455078
+  ],
+  "Mount_Nozzle_04": [
+   -20.59667205810547,
+   365.4821472167969,
+   66.32439422607422
+  ]
+ },
+ "normals": {},
+ "visible": {
+  "triangles": 2771,
+  "size": [
+   245.78335571289062,
+   681.7099609375,
+   175.27227401733398
+  ],
+  "min": [
+   -122.8917007446289,
+   -307.9927978515625,
+   -15.735774993896484
+  ],
+  "max": [
+   122.89165496826172,
+   373.7171630859375,
+   159.5364990234375
+  ]
+ },
+ "roundTrip": {
+  "position": 6.823937919616058e-05,
+  "uv": 0,
+  "mount": 3.053247564999031e-05
+ }
+}

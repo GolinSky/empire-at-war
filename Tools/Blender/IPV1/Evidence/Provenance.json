@@ -1,0 +1,22 @@
+{
+ "model": {
+  "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\corruption\\Data\\models.meg",
+  "member": "data/art/models/nv_ipv1.alo",
+  "sha256": "4fa41a0fc1686d72312ebcf2262118f80d9c9873705760482cc40b3a7f7303e7"
+ },
+ "textures": {
+  "nv_ipv1": {
+   "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\GameData\\Data\\textures.meg",
+   "member": "data/art/textures/nv_ipv1.dds",
+   "sha256": "51fe2d1331276b74282adae5244c7b0f5036fb0c3b99cbf273406683a299892e",
+   "size": [
+    256,
+    256
+   ],
+   "alphaExtrema": [
+    0,
+    130
+   ]
+  }
+ }
+}
