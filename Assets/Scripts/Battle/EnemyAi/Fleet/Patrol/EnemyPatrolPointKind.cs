@@ -9,6 +9,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         Mine,
         Satellite,
         HostileStructure,
-        Intel
+        Intel,
+        Dock
     }
 }

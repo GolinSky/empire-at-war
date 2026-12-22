@@ -6,5 +6,6 @@ namespace EmpireAtWar.Battle.Map
         CapturableZone = 1,
         MiningSite = 2,
         SatelliteSite = 4,
+        DockSite = 5,
     }
 }

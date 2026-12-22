@@ -168,7 +168,7 @@ namespace EmpireAtWar.Platform.Saves
                     expectedSites = definition.Slots.Count * (1 + _mapSettings.HomeSatelliteCount) +
                         _mapSettings.MainZoneMiningCount + _mapSettings.MainZoneSatelliteCount +
                         2 * size.AdditionalZonePairCount * (1 + _mapSettings.AdditionalZoneSatelliteCount) +
-                        size.FreeSatelliteCount;
+                        size.FreeSatelliteCount + (definition.Map.HasDock ? 1 : 0);
             }
             if (save.CaptureSites.Length != expectedSites)
                 throw new InvalidDataException($"Saved {save.CaptureSites.Length} capture sites; the map has {expectedSites}.");

@@ -18,6 +18,7 @@ namespace EmpireAtWar.Battle.Map
         [SerializeField] private ReinforcementZoneComponent mainZonePrefab;
         [SerializeField] private CaptureSiteComponent miningSitePrefab;
         [SerializeField] private CaptureSiteComponent satelliteSitePrefab;
+        [SerializeField] private CaptureSiteComponent dockSitePrefab;
         [SerializeField, Tooltip("Invisible impassable cylinder: unit-diameter, two-unit-tall convex collider.")]
         private MapObstacle fieldVolumePrefab;
         [SerializeField] private GameObject[] largeRockPrefabs;
@@ -42,7 +43,8 @@ namespace EmpireAtWar.Battle.Map
 
         public MapFeatureRadii FeatureRadii =>
             new MapFeatureRadii(zonePrefab.Radius,
-                _siteData.GetSettings(CaptureSiteKind.Mining).Radius * Mathf.Max(Mathf.Abs(miningSitePrefab.transform.lossyScale.x), Mathf.Abs(miningSitePrefab.transform.lossyScale.z)), mainZonePrefab.Radius);
+                _siteData.GetSettings(CaptureSiteKind.Mining).Radius * Mathf.Max(Mathf.Abs(miningSitePrefab.transform.lossyScale.x), Mathf.Abs(miningSitePrefab.transform.lossyScale.z)), mainZonePrefab.Radius,
+                dockSitePrefab.HullRadius);
 
         public IReadOnlyList<ReinforcementZoneComponent> ZoneViews => _zoneViews;
         public CaptureSiteComponent[] SiteViews { get; private set; }
@@ -100,6 +102,7 @@ namespace EmpireAtWar.Battle.Map
                 {
                     CaptureSiteKind.Mining => miningSitePrefab,
                     CaptureSiteKind.Satellite => satelliteSitePrefab,
+                    CaptureSiteKind.Dock => dockSitePrefab,
                     _ => throw new System.ArgumentOutOfRangeException(nameof(site.Kind), site.Kind, "Unknown capture site kind.")
                 };
                 SiteViews[i] = Instantiate(prefab, site.Center, Quaternion.identity, siteRoot);

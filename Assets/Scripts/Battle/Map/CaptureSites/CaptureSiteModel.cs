@@ -8,6 +8,7 @@ namespace EmpireAtWar.Battle.Map
     /// Neutral → Owned → Constructing → Operational; the owner picks the facility when construction starts
     /// and losing the facility returns the site to Neutral.
     /// A facility locks the site from the start of construction until it is destroyed.
+    /// A site with <see cref="SiteFacilityType.None"/> builds nothing, so it stays capturable forever.
     /// </summary>
     public sealed class CaptureSiteModel : Model
     {
@@ -26,7 +27,7 @@ namespace EmpireAtWar.Battle.Map
         public float ConstructionProgress { get; private set; }
         public bool IsContested => IsCapturable && _capture.IsContested;
         public bool IsCapturable => State is CaptureSiteState.Neutral or CaptureSiteState.Owned;
-        public bool CanStartConstruction => State == CaptureSiteState.Owned;
+        public bool CanStartConstruction => State == CaptureSiteState.Owned && FacilityType != SiteFacilityType.None;
 
         public CaptureSiteModel(IPlayerRelations relations, float captureDuration, float captureSpeedPerNetShip,
             PlayerId startingOwner = default, SiteFacilityType facilityType = SiteFacilityType.Mining)

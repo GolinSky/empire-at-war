@@ -40,7 +40,9 @@ namespace EmpireAtWar.Editor
                 siteData.GetSettings(CaptureSiteKind.Mining).Radius *
                     Mathf.Max(Mathf.Abs(site.transform.lossyScale.x), Mathf.Abs(site.transform.lossyScale.z)),
                 AssetDatabase.LoadAssetAtPath<ReinforcementZoneComponent>(
-                    "Assets/Prefabs/View/ReinforcementZones/MainReinforcementZone.prefab").Radius);
+                    "Assets/Prefabs/View/ReinforcementZones/MainReinforcementZone.prefab").Radius,
+                AssetDatabase.LoadAssetAtPath<CaptureSiteComponent>(
+                    "Assets/Prefabs/View/CaptureSites/MerchantDockCaptureSite.prefab").HullRadius);
             PlayerSlot[] players =
             {
                 new PlayerSlot(new PlayerId(0), new TeamId(0), FactionType.Republic,
@@ -49,7 +51,7 @@ namespace EmpireAtWar.Editor
                     PlayerController.Ai, EnemyAiDifficulty.Medium, 1)
             };
             MapLayout layout = new MapLayoutGenerator(settings, radii).Generate(
-                MapSize.Medium, players, new Random(PREVIEW_SEED), PREVIEW_SEED, planet);
+                MapSize.Medium, players, new Random(PREVIEW_SEED), PREVIEW_SEED, planet, hasDock: true);
             Texture2D texture = new MapPreviewRaster(layout).Render(players, settings, radii);
             string path = OUTPUT_PATH + "/" + planet + ".png";
             try

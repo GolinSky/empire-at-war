@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
@@ -57,13 +58,20 @@ namespace EmpireAtWar.Ui.Hud.Map
             _markers.Clear();
             foreach (ICaptureSite site in _captureSitesSystem.Sites)
             {
-                MiniMapMarker marker = new MiniMapMarker(site.Kind == CaptureSiteKind.Satellite
-                    ? MarkType.SatelliteSite : MarkType.CaptureSite, site.Owner);
+                MiniMapMarker marker = new MiniMapMarker(ToMarkType(site.Kind), site.Owner);
                 marker.SetPosition(site.Center.x, site.Center.z);
                 marker.SetVisible(site.IsDiscovered);
                 _markers.Add(site, marker);
             }
         }
+
+        private static MarkType ToMarkType(CaptureSiteKind kind) => kind switch
+        {
+            CaptureSiteKind.Mining => MarkType.CaptureSite,
+            CaptureSiteKind.Satellite => MarkType.SatelliteSite,
+            CaptureSiteKind.Dock => MarkType.MerchantDock,
+            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
+        };
 
         public void LateDispose()
         {

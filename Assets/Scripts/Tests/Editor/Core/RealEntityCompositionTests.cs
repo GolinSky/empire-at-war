@@ -121,6 +121,36 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(exclusion.Contains(clear, facilityRadius), Is.False);
         }
 
+        [Test, Category("Capture")]
+        public void DockSite_TakesNoFacility_AndReservesOnlyItsHull()
+        {
+            BuildSaveProject();
+            MapLayout layout = BuildSaveBattle();
+            var sites = _battle.Container.Resolve<CaptureSitesSystem>();
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Prefabs/View/CaptureSites/MerchantDockCaptureSite.prefab");
+            var view = Object.Instantiate(prefab, _root.transform).GetComponent<CaptureSiteComponent>();
+            view.Configure(CaptureSiteKind.Dock, TestPlayers.Human);
+            view.ConfigureSettings(_battle.Container.Resolve<CaptureSiteData>().GetSettings(view.Kind));
+            sites.UpdateState(new BattleMap(layout, null, new[] { view }, null, null));
+
+            CaptureSite dock = sites.SitePresenters.Single();
+            Assert.That(dock.FacilityType, Is.EqualTo(SiteFacilityType.None));
+            foreach (SiteFacilityType type in System.Enum.GetValues(typeof(SiteFacilityType)))
+                Assert.That(sites.TryStartConstruction(0, TestPlayers.Human, type), Is.False, type.ToString());
+
+            var areas = _battle.Container.Resolve<IBattleAreaService>();
+            foreach (BattleAreaLayer layer in new[] { BattleAreaLayer.StructureExclusion, BattleAreaLayer.OrderSnap })
+            {
+                var area = areas.Get(layer).Single(circle => circle.Transform == view.transform);
+                Vector3 hullEdge = view.Center + Vector3.right * view.HullRadius;
+                Assert.That(area.Contains(hullEdge - Vector3.right, 0f), Is.True, layer.ToString());
+                Assert.That(area.Contains(hullEdge + Vector3.right, 0f), Is.False, layer.ToString());
+            }
+            Assert.That(dock.Contains(view.Center + Vector3.right * (view.HullRadius + 1f)), Is.True,
+                "Ships capture from outside the hull.");
+        }
+
         [Test]
         public void SurvivalComposition_BuildsHostAllyAndWaveScopes()
         {
@@ -1221,7 +1251,7 @@ namespace EmpireAtWar.Tests.Editor
                 _project.Build();
             _project.Session.Battle = SkirmishPreset.Create(TestPlayers.CreateDuel().Players,
                 _project.Session.PlanetType, MapSize.Small, _project.Session.VictoryCondition, 1000f, true,
-                BattleRuleset.Standard, 0).Build();
+                BattleRuleset.Standard, 0, hasDock: false).Build();
             bool superWeapons = (features & BattleFeatures.SuperWeapons) != 0;
             if (features != BattleFeatures.All)
             {
@@ -1648,7 +1678,7 @@ namespace EmpireAtWar.Tests.Editor
             })) _project.Build();
             _project.Session.Battle = battle ?? SkirmishPreset.Create(TestPlayers.CreateDuel().Players,
                 _project.Session.PlanetType, MapSize.Small, _project.Session.VictoryCondition, 1000f, true,
-                BattleRuleset.Standard, 0).Build();
+                BattleRuleset.Standard, 0, hasDock: false).Build();
         }
 
         /// <summary>Builds a battle scope for the project's battle; called again, it stands in for the scene a load rebuilds.</summary>

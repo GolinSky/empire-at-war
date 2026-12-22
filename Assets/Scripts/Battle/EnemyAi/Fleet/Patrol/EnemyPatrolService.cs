@@ -87,9 +87,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                 foreach (ICaptureSite site in directory.Sites)
                 {
                     bool alliedMine = site.Kind == CaptureSiteKind.Mining && _players.IsAllied(_owner.Id, site.Owner);
-                    Memory.Register($"site:{siteIndex++}", ToPoint(site.Center), alliedMine ? EnemyPatrolPointKind.AlliedMine :
-                        site.Kind == CaptureSiteKind.Mining ? EnemyPatrolPointKind.Mine : EnemyPatrolPointKind.Satellite,
-                        alliedMine ? 5f : 3f);
+                    EnemyPatrolPointKind kind = site.Kind switch
+                    {
+                        CaptureSiteKind.Mining => alliedMine ? EnemyPatrolPointKind.AlliedMine : EnemyPatrolPointKind.Mine,
+                        CaptureSiteKind.Dock => EnemyPatrolPointKind.Dock,
+                        _ => EnemyPatrolPointKind.Satellite
+                    };
+                    Memory.Register($"site:{siteIndex++}", ToPoint(site.Center), kind, alliedMine ? 5f : 3f);
                 }
             }
             _liveIntel.Clear();

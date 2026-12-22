@@ -41,6 +41,29 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
+        public void Skirmish_JsonWithoutDockField_RebuildsItsMapWithoutADock()
+        {
+            string json = JsonUtility.ToJson(BattleSetupSave.From(CreateSkirmish(true, BattleRuleset.Standard)));
+            string oldJson = json.Replace(",\"hasDock\":true", string.Empty);
+            Assert.That(oldJson, Does.Not.Contain("hasDock"));
+
+            BattleDefinition rebuilt = JsonUtility.FromJson<BattleSetupSave>(oldJson).Rebuild();
+
+            Assert.That(rebuilt.Map.HasDock, Is.False);
+            Assert.That(RoundTrip(rebuilt).Map.HasDock, Is.False, "Saving the old battle again keeps its map.");
+        }
+
+        [Test]
+        public void OnlySkirmishMaps_HaveADock()
+        {
+            Assert.That(new SkirmishModel(TestStartingMoney.Default).CreateBattle().Map.HasDock, Is.True);
+            Assert.That(SkirmishPreset.Default().Map.HasDock, Is.True);
+            Assert.That(TutorialPreset.Create(FactionType.Republic, 0, 1).Map.HasDock, Is.False);
+            Assert.That(SurvivalPreset.Create(new SurvivalSettings(FactionType.Empire, null, FactionType.Rebellion,
+                MapSize.Medium, EnemyAiDifficulty.Hard, true)).Build().Map.HasDock, Is.False);
+        }
+
+        [Test]
         public void Skirmish_SetupScreenBattle_RoundTripsWithItsSeed()
         {
             BattleDefinition battle = new SkirmishModel(TestStartingMoney.Default).CreateBattle();
@@ -82,7 +105,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private static BattleDefinition CreateSkirmish(bool superWeapons, BattleRuleset ruleset) =>
             SkirmishPreset.Create(TestPlayers.CreateTeamGame().Players, PlanetType.Coruscant, MapSize.Large,
-                BattleVictoryCondition.DestroyEnemyFleet, 2500f, superWeapons, ruleset, MAP_SEED).Build();
+                BattleVictoryCondition.DestroyEnemyFleet, 2500f, superWeapons, ruleset, MAP_SEED, hasDock: true).Build();
 
         private static BattleDefinition RoundTrip(BattleDefinition battle)
         {
@@ -97,6 +120,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(actual.Map.Planet, Is.EqualTo(expected.Map.Planet));
             Assert.That(actual.Map.Size, Is.EqualTo(expected.Map.Size));
             Assert.That(actual.Map.Seed, Is.EqualTo(expected.Map.Seed));
+            Assert.That(actual.Map.HasDock, Is.EqualTo(expected.Map.HasDock));
             Assert.That(actual.Features, Is.EqualTo(expected.Features));
             Assert.That(actual.Ruleset, Is.EqualTo(expected.Ruleset));
             Assert.That(actual.IsPlayerMatch, Is.EqualTo(expected.IsPlayerMatch));

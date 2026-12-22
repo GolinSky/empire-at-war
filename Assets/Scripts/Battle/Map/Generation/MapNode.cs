@@ -3,7 +3,8 @@ using EmpireAtWar.Battle.Players;
 
 namespace EmpireAtWar.Battle.Map
 {
-    /// <summary>A point of interest that lanes connect; every node except default zones gets an asteroid pocket.</summary>
+    /// <summary>A point of interest; lanes connect all but free pads and the dock. Neutral relays and mines away from
+    /// a home station get an asteroid pocket.</summary>
     public sealed class MapNode
     {
         public MapNodeKind Kind { get; }
@@ -13,7 +14,8 @@ namespace EmpireAtWar.Battle.Map
         public int PointId { get; }
         public bool IsMain { get; set; }
         public bool IsHomeSite { get; set; }
-        public bool HasPocket => !IsHomeSite && Kind != MapNodeKind.DefaultZone && Kind != MapNodeKind.SatelliteSite;
+        public bool HasPocket => !IsHomeSite && Kind != MapNodeKind.DefaultZone && Kind != MapNodeKind.SatelliteSite &&
+            Kind != MapNodeKind.DockSite;
         /// <summary>Index of the paired node; the central relay and unpaired homes use their own index.</summary>
         public int Mirror { get; set; }
 

@@ -70,6 +70,24 @@ namespace EmpireAtWar.Core
             return closest;
         }
 
+        /// <summary>The point of the polyline nearest to <paramref name="point"/>, at zero height.</summary>
+        public static Vector3 GetClosestPoint(Vector3 point, IReadOnlyList<Vector3> polyline)
+        {
+            Vector3 closest = Flatten(polyline[0]);
+            for (int i = 1; i < polyline.Count; i++)
+            {
+                Vector3 start = Flatten(polyline[i - 1]);
+                Vector3 segment = Flatten(polyline[i]) - start;
+                float lengthSquared = segment.sqrMagnitude;
+                if (lengthSquared <= Mathf.Epsilon) continue;
+                Vector3 candidate = start +
+                    segment * Mathf.Clamp01(Vector3.Dot(Flatten(point) - start, segment) / lengthSquared);
+                if (DistanceSquared(point, candidate) < DistanceSquared(point, closest)) closest = candidate;
+            }
+
+            return closest;
+        }
+
         public static float DistanceToSegmentSquared(Vector2 point, Vector2 start, Vector2 end)
         {
             Vector2 segment = end - start;

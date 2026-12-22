@@ -14,6 +14,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyPatrolPointKind.Satellite => "satellite",
             EnemyPatrolPointKind.HostileStructure => "hostileStructure",
             EnemyPatrolPointKind.Intel => "intel",
+            EnemyPatrolPointKind.Dock => "dock",
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
         };
     }

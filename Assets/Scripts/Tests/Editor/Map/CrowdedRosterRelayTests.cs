@@ -36,7 +36,9 @@ namespace EmpireAtWar.Tests.Editor
                 AssetDatabase.LoadAssetAtPath<ReinforcementZoneComponent>(
                     "Assets/Prefabs/View/ReinforcementZones/ReinforcementZone.prefab").Radius, radius,
                 AssetDatabase.LoadAssetAtPath<ReinforcementZoneComponent>(
-                    "Assets/Prefabs/View/ReinforcementZones/MainReinforcementZone.prefab").Radius));
+                    "Assets/Prefabs/View/ReinforcementZones/MainReinforcementZone.prefab").Radius,
+                AssetDatabase.LoadAssetAtPath<CaptureSiteComponent>(
+                    "Assets/Prefabs/View/CaptureSites/MerchantDockCaptureSite.prefab").HullRadius));
         }
 
         [Test]
@@ -50,7 +52,7 @@ namespace EmpireAtWar.Tests.Editor
             MapSizeSettings size = _settings.GetSize(MapSize.Small).ForArchetype(profile, players.Length);
             string context = $"{planet}/seed={seed}/ffa={freeForAll}";
 
-            MapLayout layout = _generator.Generate(MapSize.Small, players, new Random(seed), seed, planet);
+            MapLayout layout = _generator.Generate(MapSize.Small, players, new Random(seed), seed, planet, hasDock: true);
 
             Vector3 main = layout.Zones.Single(zone => zone.IsMain).Center;
             ZoneSpot[] outer = layout.Zones.Where(zone => zone.IsCapturable && !zone.IsMain).ToArray();

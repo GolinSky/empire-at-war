@@ -21,5 +21,6 @@
         TacticalRally = 16,
         TacticalRetreat = 17,
         Squadron = 18,
+        MerchantDock = 19,
     }
 }

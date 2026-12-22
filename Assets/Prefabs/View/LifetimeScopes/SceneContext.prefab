@@ -453,6 +453,8 @@ MonoBehaviour:
     type: 3}
   satelliteSitePrefab: {fileID: 6961083398161393621, guid: a5c4fff5efaea9845ae7522d3e22f6dc,
     type: 3}
+  dockSitePrefab: {fileID: 8316066137399287455, guid: 59ed2eae5c6c4ed4197ee2d51a4c749a,
+    type: 3}
   fieldVolumePrefab: {fileID: 5619553855839390232, guid: 5af77b7930af4364d87f6f5f18dfc96d,
     type: 3}
   largeRockPrefabs:

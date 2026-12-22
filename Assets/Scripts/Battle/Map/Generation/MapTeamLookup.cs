@@ -25,7 +25,7 @@ namespace EmpireAtWar.Battle.Map
             return GetTeam(owner, players);
         }
 
-        private static TeamId GetTeam(PlayerId owner, IReadOnlyList<PlayerSlot> players)
+        internal static TeamId GetTeam(PlayerId owner, IReadOnlyList<PlayerSlot> players)
         {
             foreach (PlayerSlot player in players)
                 if (player.Id == owner)

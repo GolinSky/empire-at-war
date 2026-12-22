@@ -37,7 +37,9 @@ namespace EmpireAtWar.Tests.Editor
                     "Assets/Prefabs/View/ReinforcementZones/ReinforcementZone.prefab").Radius,
                 miningRadius,
                 AssetDatabase.LoadAssetAtPath<ReinforcementZoneComponent>(
-                    "Assets/Prefabs/View/ReinforcementZones/MainReinforcementZone.prefab").Radius));
+                    "Assets/Prefabs/View/ReinforcementZones/MainReinforcementZone.prefab").Radius,
+                AssetDatabase.LoadAssetAtPath<CaptureSiteComponent>(
+                    "Assets/Prefabs/View/CaptureSites/MerchantDockCaptureSite.prefab").HullRadius));
         }
 
         [TestCaseSource(nameof(Planets))]
@@ -48,7 +50,7 @@ namespace EmpireAtWar.Tests.Editor
                 players[i] = new PlayerSlot(new PlayerId(i), new TeamId(i % 2),
                     i % 2 == 0 ? FactionType.Republic : FactionType.Separatist,
                     i == 0 ? PlayerController.Human : PlayerController.Ai, EnemyAiDifficulty.Medium, i);
-            MapLayout layout = _generator.Generate(MapSize.Large, players, new Random(RUN_SEED), RUN_SEED, planet);
+            MapLayout layout = _generator.Generate(MapSize.Large, players, new Random(RUN_SEED), RUN_SEED, planet, hasDock: true);
             MapSizeSettings size = _settings.GetSize(MapSize.Large).ForArchetype(_settings.Profiles.Get(planet), players.Length);
             Assert.That(layout.SizeRange.Min.x, Is.GreaterThanOrEqualTo(NETWORK_POSITION_MIN));
             Assert.That(layout.SizeRange.Min.y, Is.GreaterThanOrEqualTo(NETWORK_POSITION_MIN));

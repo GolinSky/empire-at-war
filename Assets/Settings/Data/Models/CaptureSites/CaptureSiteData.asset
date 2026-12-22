@@ -84,6 +84,8 @@ MonoBehaviour:
       value: 0000000001000000
     - key: 2
       value: 020000000300000004000000050000000600000007000000
+    - key: 3
+      value: 
   siteSettings:
     keyValue:
     - key: 0
@@ -95,6 +97,11 @@ MonoBehaviour:
       value:
         <Radius>k__BackingField: 500
         <CaptureDuration>k__BackingField: 6
+        <FacilityHeightOffset>k__BackingField: 0
+    - key: 3
+      value:
+        <Radius>k__BackingField: 600
+        <CaptureDuration>k__BackingField: 10
         <FacilityHeightOffset>k__BackingField: 0
   <CaptureSpeedPerNetShip>k__BackingField: 1
   <SquadronCaptureWeight>k__BackingField: 0.5

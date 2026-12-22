@@ -193,5 +193,29 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(model.TickCapture(CAPTURE_DURATION / 2f, TestPlayers.DuelTally(ROSTER, 1, 0)), Is.True);
             Assert.That(model.Owner, Is.EqualTo(TestPlayers.Human));
         }
+
+        [Test]
+        public void SiteWithoutFacilities_NeverOffersConstruction_AndChangesOwnerAgainAndAgain()
+        {
+            var model = new CaptureSiteModel(ROSTER, CAPTURE_DURATION, 1f, facilityType: SiteFacilityType.None);
+            int lostCount = 0;
+            model.Lost += (owner, type) => lostCount++;
+
+            for (int round = 0; round < 3; round++)
+                foreach (PlayerId captor in new[] { TestPlayers.Human, TestPlayers.Enemy })
+                {
+                    CaptureStrength tally = captor == TestPlayers.Human
+                        ? TestPlayers.DuelTally(ROSTER, 1, 0) : TestPlayers.DuelTally(ROSTER, 0, 1);
+                    // An owned site turns neutral first, then changes hands.
+                    if (!model.Owner.IsNone) model.TickCapture(CAPTURE_DURATION * 2f, tally);
+                    model.TickCapture(CAPTURE_DURATION, tally);
+
+                    Assert.That(model.Owner, Is.EqualTo(captor));
+                    Assert.That(model.State, Is.EqualTo(CaptureSiteState.Owned));
+                    Assert.That(model.CanStartConstruction, Is.False);
+                    Assert.That(model.IsCapturable, Is.True);
+                }
+            Assert.That(lostCount, Is.Zero);
+        }
     }
 }

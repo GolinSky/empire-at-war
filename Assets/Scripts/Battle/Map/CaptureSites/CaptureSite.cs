@@ -135,7 +135,8 @@ namespace EmpireAtWar.Battle.Map
             if (_renderedFacilityType != _model.FacilityType)
             {
                 _renderedFacilityType = _model.FacilityType;
-                _facilityName = _data.GetCost(_model.FacilityType).Name.ToUpperInvariant();
+                _facilityName = _model.FacilityType == SiteFacilityType.None
+                    ? string.Empty : _data.GetCost(_model.FacilityType).Name.ToUpperInvariant();
             }
             _view.Render(_localPlayer.GetRelation(_model.Owner), _model.State, _model.FacilityType, _facilityName,
                 _localPlayer.GetRelation(_model.CapturingPlayer),

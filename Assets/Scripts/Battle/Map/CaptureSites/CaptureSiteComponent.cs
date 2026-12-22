@@ -13,6 +13,8 @@ namespace EmpireAtWar.Battle.Map
         [SerializeField] private Transform asteroidRocks;
         [SerializeField] private MeshCollider[] pointerColliders;
         [SerializeField] private MapObstacle[] rockObstacles = Array.Empty<MapObstacle>();
+        [SerializeField, Min(0f), Tooltip("Radius of a hull that blocks ships (Merchant Space Dock); 0 = the site has none.")]
+        private float hullRadius;
         [SerializeField] private Canvas statusCanvas;
         [SerializeField] private Image progressFill;
         [SerializeField] private TMP_Text statusText;
@@ -45,6 +47,7 @@ namespace EmpireAtWar.Battle.Map
         public float CaptureDuration => _settings.CaptureDuration;
         public Vector3 FacilityPosition => Center + Vector3.up * _settings.FacilityHeightOffset;
         public IReadOnlyList<MapObstacle> RockObstacles => rockObstacles;
+        public float HullRadius => hullRadius;
 
         public float PointerHitDistance(Ray ray)
         {
@@ -95,8 +98,9 @@ namespace EmpireAtWar.Battle.Map
             OwnerRelation contestingSecond = OwnerRelation.Neutral)
         {
             bool hidden = state is CaptureSiteState.Constructing or CaptureSiteState.Operational;
+            // The own empty site blinks as a reminder to build; a site without facilities has nothing to remind of.
             bool blink = state == CaptureSiteState.Owned && owner == OwnerRelation.Own &&
-                capturer == OwnerRelation.Neutral && !isContested;
+                facilityType != SiteFacilityType.None && capturer == OwnerRelation.Neutral && !isContested;
             captureRing.Render(owner, isContested, blink, hidden, capturer, contestingFirst, contestingSecond);
 
             bool isConstructing = state == CaptureSiteState.Constructing;
@@ -176,7 +180,7 @@ namespace EmpireAtWar.Battle.Map
                     $"{(owner == OwnerRelation.Own ? "BUILDING" : ownerLabel)} {facilityName} " +
                     $"{Mathf.RoundToInt(Mathf.Clamp01(constructionProgress) * 100f)}%",
                 CaptureSiteState.Operational => $"{ownerLabel} {facilityName}",
-                CaptureSiteState.Owned => owner == OwnerRelation.Own || owner == OwnerRelation.Ally
+                CaptureSiteState.Owned => facilityName.Length > 0 && (owner == OwnerRelation.Own || owner == OwnerRelation.Ally)
                     ? $"{ownerLabel} SITE - SELECT TO BUILD" : $"{ownerLabel} SITE",
                 _ => "NEUTRAL SITE"
             };

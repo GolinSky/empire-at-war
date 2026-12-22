@@ -1,11 +1,11 @@
 # Construction Pod
 
 - Source: base game `GameData/Data/models.meg` → `DATA/ART/MODELS/EB_CONSTRUCTION_POD.ALO`.
-- Model-only import. No gameplay, animation, roster or Addressables registration.
+- Used by the Merchant Space Dock capture site: `Assets/Prefabs/View/CaptureSites/MerchantDockCaptureSite.prefab`, built and wired by `BuildDockSite.cs` (scale 0.635 → hull radius 150). No animation, roster or Addressables registration.
 - FBX: `Assets/Art/Models/SpaceStations/ConstructionPod/ConstructionPod.fbx`.
 - Visual prefab: `Assets/Prefabs/Models/SpaceStations/ConstructionPod.prefab`.
 - Materials/textures: corresponding `Assets/Art/{Materials,Textures}/Models/SpaceStations/ConstructionPod/` folders.
-- Native source scale retained; no gameplay size chosen. Unity visible bounds: `411.1422 × 431.9194 × 472.7024` units.
+- The model prefab keeps the native source scale. Unity visible bounds: `411.1422 × 431.9194 × 472.7024` units.
 
 ## Source fidelity
 

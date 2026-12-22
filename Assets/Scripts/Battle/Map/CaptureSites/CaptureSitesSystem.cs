@@ -103,9 +103,10 @@ namespace EmpireAtWar.Battle.Map
             MapVersion++;
             foreach (CaptureSiteComponent view in battleMap.SiteViews)
             {
+                IReadOnlyList<SiteFacilityType> facilities = _data.GetAllowedFacilities(view.Kind);
                 CaptureSiteModel model = new CaptureSiteModel(
                     captureDuration: view.CaptureDuration, captureSpeedPerNetShip: _data.CaptureSpeedPerNetShip, relations: _playerRoster, startingOwner: view.StartingOwner,
-                    facilityType: _data.GetAllowedFacilities(view.Kind)[0]);
+                    facilityType: facilities.Count > 0 ? facilities[0] : SiteFacilityType.None);
                 CaptureSite site = new CaptureSite(model: model, view: view, data: _data, localPlayer: _localPlayer,
                     kind: view.Kind, pointId: view.PointId);
                 _sites.Add(site);
@@ -114,9 +115,15 @@ namespace EmpireAtWar.Battle.Map
                 site.StatusChanged += HandleStatusChanged;
                 Transform source = view.transform;
                 _areaSources.Add(source);
-                float footprintRadius = view.Kind == CaptureSiteKind.Satellite ? _mapSettings.SatelliteFootprintRadius : site.Radius;
+                // The dock's capture range is far wider than its hull; only the hull blocks building and snaps orders.
+                float footprintRadius = view.Kind switch
+                {
+                    CaptureSiteKind.Satellite => _mapSettings.SatelliteFootprintRadius,
+                    CaptureSiteKind.Dock => view.HullRadius,
+                    _ => site.Radius
+                };
                 _areaWriter.Register(BattleAreaLayer.StructureExclusion, PlayerId.None, source, footprintRadius);
-                float orderRadius = view.Kind == CaptureSiteKind.Satellite ? SATELLITE_ORDER_RADIUS : site.Radius;
+                float orderRadius = view.Kind == CaptureSiteKind.Satellite ? SATELLITE_ORDER_RADIUS : footprintRadius;
                 _areaWriter.Register(BattleAreaLayer.OrderSnap, PlayerId.None, source, orderRadius);
                 site.ConstructionCompleted += HandleConstructionCompleted;
                 Vector3 center = default;
@@ -171,7 +178,8 @@ namespace EmpireAtWar.Battle.Map
         public void ReplayHostChange(CaptureSite site, PlayerId previousOwner, CaptureSiteState previousState,
             SiteFacilityType previousType)
         {
-            if (previousOwner != PlayerId.None && site.Owner == PlayerId.None)
+            // A site without facilities is only ever neutralized, never destroyed.
+            if (previousOwner != PlayerId.None && site.Owner == PlayerId.None && previousType != SiteFacilityType.None)
                 SiteLost?.Invoke(previousOwner, previousType);
             if (site.Owner != PlayerId.None && site.Owner != previousOwner)
                 SiteCaptured?.Invoke(previousOwner, site.Owner, site.FacilityType);

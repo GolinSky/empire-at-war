@@ -22,7 +22,7 @@ public static class SetupCrowdedBattle
                 PlayerController.Ai, EnemyAiDifficulty.UltraHard, 1)
         };
         var builder = SkirmishPreset.Create(players, PlanetType.Coruscant, MapSize.Small,
-            BattleVictoryCondition.DestroyOpponentBase, 1000f, true, BattleRuleset.Standard, 1875278133);
+            BattleVictoryCondition.DestroyOpponentBase, 1000f, true, BattleRuleset.Standard, 1875278133, hasDock: true);
         Object.FindAnyObjectByType<ProjectScope>().Container.Resolve<IGameFlow>().StartBattle(builder.Build());
         return new { seed = 1875278133, mode = "Full", size = "Small", enemy = "UltraHard" };
     }

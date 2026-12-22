@@ -144,9 +144,10 @@ namespace EmpireAtWar.Editor.CaptureSites
             SetCost(entries.GetArrayElementAtIndex(0), SiteFacilityType.Mining, "Asteroid Mine", 600f, 25f);
             SetCost(entries.GetArrayElementAtIndex(1), SiteFacilityType.BattleAsteroid, "Battle Asteroid", 1600f, 30f);
             SerializedProperty settings = serializedData.FindProperty("siteSettings").FindPropertyRelative("keyValue");
-            settings.arraySize = 2;
+            settings.arraySize = 3;
             SetSettings(settings.GetArrayElementAtIndex(0), CaptureSiteKind.Mining, 60f, 10f, -60f);
             SetSettings(settings.GetArrayElementAtIndex(1), CaptureSiteKind.Satellite, 500f, 6f, 0f);
+            SetSettings(settings.GetArrayElementAtIndex(2), CaptureSiteKind.Dock, 600f, 10f, 0f);
             serializedData.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(data);
             AsteroidMiningFacilityAssetBuilder.AddAddressable(DATA_PATH, "Model");

@@ -23,6 +23,7 @@ namespace EmpireAtWar.Tests.Editor
         private const string SETTINGS_PATH = "Assets/Settings/Data/Models/Map/MapGenerationSettings.asset";
         private const string ZONE_PREFAB_PATH = "Assets/Prefabs/View/ReinforcementZones/ReinforcementZone.prefab";
         private const string MAIN_ZONE_PREFAB_PATH = "Assets/Prefabs/View/ReinforcementZones/MainReinforcementZone.prefab";
+        private const string DOCK_PREFAB_PATH = "Assets/Prefabs/View/CaptureSites/MerchantDockCaptureSite.prefab";
         private const string MINING_PREFAB_PATH = "Assets/Prefabs/View/CaptureSites/CaptureSite.prefab";
 
         private const int SEED_COUNT = 20;
@@ -601,7 +602,8 @@ namespace EmpireAtWar.Tests.Editor
             _radii = new MapFeatureRadii(
                 AssetDatabase.LoadAssetAtPath<ReinforcementZoneComponent>(ZONE_PREFAB_PATH).Radius,
                 siteData.GetSettings(CaptureSiteKind.Mining).Radius * Mathf.Max(Mathf.Abs(miningSite.transform.lossyScale.x), Mathf.Abs(miningSite.transform.lossyScale.z)),
-                AssetDatabase.LoadAssetAtPath<ReinforcementZoneComponent>(MAIN_ZONE_PREFAB_PATH).Radius);
+                AssetDatabase.LoadAssetAtPath<ReinforcementZoneComponent>(MAIN_ZONE_PREFAB_PATH).Radius,
+                AssetDatabase.LoadAssetAtPath<CaptureSiteComponent>(DOCK_PREFAB_PATH).HullRadius);
             _generator = new MapLayoutGenerator(_settings, _radii);
         }
 
@@ -968,7 +970,7 @@ namespace EmpireAtWar.Tests.Editor
             BattleDefinition battle = SkirmishPreset.Create(TestPlayers.CreateTeamGame().Players,
                 PlanetType.Coruscant, MapSize.Large,
                 BattleVictoryCondition.DestroyEnemyFleet, 1000f, true, BattleRuleset.Standard,
-                SkirmishPreset.NewMapSeed()).Build();
+                SkirmishPreset.NewMapSeed(), hasDock: true).Build();
             BattleDefinition loaded = JsonUtility.FromJson<BattleSetupSave>(
                 JsonUtility.ToJson(BattleSetupSave.From(battle))).Rebuild();
 
@@ -977,7 +979,8 @@ namespace EmpireAtWar.Tests.Editor
 
         private MapLayout GenerateFor(BattleDefinition battle)
         {
-            return _generator.Generate(battle.Map.Size, battle.Slots, new Random(battle.Map.Seed), battle.Map.Seed);
+            return _generator.Generate(battle.Map.Size, battle.Slots, new Random(battle.Map.Seed), battle.Map.Seed,
+                battle.Map.Planet, battle.Map.HasDock);
         }
 
         // The baseline includes the visual rocks retained by RockScatter's 50% density reduction.
@@ -985,6 +988,7 @@ namespace EmpireAtWar.Tests.Editor
         // Baselines include 4 home pads per station, 8 main pads, 4 pads per outer relay and free lane pads.
         // Baselines include the reduced outer relay pairs and their spacing from each other and the main relay.
         // Baselines include round hazards: nebulas on outer relays (no center nebula flag), ion storms on lanes.
+        // Without a dock: saves older than the Merchant Space Dock rebuild exactly these maps.
         [TestCase(MapSize.Small, 0, "FAAC24C84FCACE676AD769564F1431D531FC03E700FFB0187C900D3E0B9F8973")]
         [TestCase(MapSize.Small, 7, "3A45325213E28F047E6A2016AEACA3919986919D83B2B80C8F3A2CB6315B366D")]
         [TestCase(MapSize.Small, 19, "84654A3684E46F669F63CF43AA051A7F451BBFAE515B1EE52E3399F319577689")]
@@ -997,7 +1001,7 @@ namespace EmpireAtWar.Tests.Editor
         public void OpenField_MatchesGeometryBaseline(MapSize mapSize, int seed, string expected)
         {
             MapLayout layout = _generator.Generate(mapSize, TestPlayers.CreateTeamGame().Players,
-                new Random(seed), seed, PlanetType.Coruscant);
+                new Random(seed), seed, PlanetType.Coruscant, hasDock: false);
             using (var hash = System.Security.Cryptography.SHA256.Create())
                 Assert.That(BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(Fingerprint(layout))))
                     .Replace("-", ""), Is.EqualTo(expected));

@@ -113,8 +113,11 @@ namespace EmpireAtWar.Ui.Hud.Map
                 _model.AddHazard(new MiniMapHazard(hazard));
             // Obstacles are spawned and scaled this frame; auto sync is off, so collider bounds are stale until synced.
             Physics.SyncTransforms();
+            // A site's own hull stays off the minimap: it would show the dock before anyone scouted it.
+            var siteHulls = new HashSet<MapObstacle>(battleMap.SiteViews.SelectMany(site => site.RockObstacles));
             foreach (MapObstacle obstacleSource in battleMap.Obstacles)
             {
+                if (siteHulls.Contains(obstacleSource)) continue;
                 Bounds bounds = obstacleSource.WorldBounds;
                 _model.AddObstacle(new MiniMapObstacle(
                     bounds.center.x,
@@ -192,8 +195,9 @@ namespace EmpireAtWar.Ui.Hud.Map
                             MarkType.DefendPlatform => "Defense platform",
                             MarkType.MiningFacility => "Mining facility",
                             MarkType.ReinforcementZone => marker.IsContested ? "Contested reinforcement zone" : "Reinforcement zone",
-                            MarkType.CaptureSite => "Capture site",
-                            MarkType.SatelliteSite => "Satellite site",
+                            MarkType.CaptureSite => CaptureSiteLabels.GetTitle(CaptureSiteKind.Mining),
+                            MarkType.SatelliteSite => CaptureSiteLabels.GetTitle(CaptureSiteKind.Satellite),
+                            MarkType.MerchantDock => CaptureSiteLabels.GetTitle(CaptureSiteKind.Dock),
                             MarkType.TibannaGasStation => "Tibanna Gas Station",
                             _ => TacticalMarkTypes.IsTactical(marker.MarkType)
                                 ? $"{marker.MarkType.ToString().Replace("Tactical", "")} marker"
@@ -202,7 +206,7 @@ namespace EmpireAtWar.Ui.Hud.Map
                         description: marker.MarkType switch
                         {
                             MarkType.ReinforcementZone => "Check ownership, visibility, and clearance before deploying.",
-                            MarkType.CaptureSite or MarkType.SatelliteSite => "Bring ships or squadrons within capture range.",
+                            MarkType.CaptureSite or MarkType.SatelliteSite or MarkType.MerchantDock => "Bring ships or squadrons within capture range.",
                             _ => "Click to move the camera here."
                         },
                         status: $"Owner: {(marker.Owner.IsNone ? "Neutral" : _playerNames.Get(marker.Owner))}"));

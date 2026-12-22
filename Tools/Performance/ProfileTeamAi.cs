@@ -40,7 +40,7 @@ public static class ProfileTeamAi
                 PlayerController.Ai, EnemyAiDifficulty.UltraHard, i));
         }
         var builder = SkirmishPreset.Create(players, PlanetType.Coruscant, MapSize.Large,
-            BattleVictoryCondition.DestroyOpponentBase, 20000f, false, BattleRuleset.Standard, SEED);
+            BattleVictoryCondition.DestroyOpponentBase, 20000f, false, BattleRuleset.Standard, SEED, hasDock: true);
         Object.FindAnyObjectByType<ProjectScope>().Container.Resolve<IGameFlow>().StartBattle(builder.Build());
         return new { seed = SEED, size = "Large", aiCount };
     }

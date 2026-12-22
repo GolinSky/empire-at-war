@@ -66,9 +66,12 @@ namespace EmpireAtWar.Ui.Hud.Map
         {
             int index = _indices[site];
             Model.Clear(index);
-            if (_localPlayer.IsLocal(site.Owner) && site.State == CaptureSiteState.Owned)
+            if (_localPlayer.IsLocal(site.Owner) && site.State == CaptureSiteState.Owned && TakesFacility(site))
                 Model.RestoreBuildAvailable(index);
         }
+
+        // The dock builds nothing: its capture shows, a build reminder never does.
+        private static bool TakesFacility(ICaptureSite site) => site.Kind != CaptureSiteKind.Dock;
 
         private void OnSiteChanged(CaptureSiteStatusChange change)
         {
@@ -82,7 +85,8 @@ namespace EmpireAtWar.Ui.Hud.Map
                     break;
                 case CaptureSiteStatusTransition.Captured:
                     if (_localPlayer.IsLocal(change.Owner) && change.Site.State == CaptureSiteState.Owned)
-                        Model.Show(index, SiteStatusIconState.Captured, showBuildReminder: true);
+                        Model.Show(index, SiteStatusIconState.Captured,
+                            showBuildReminder: TakesFacility(change.Site));
                     else Model.Dismiss(index);
                     break;
                 case CaptureSiteStatusTransition.Built:

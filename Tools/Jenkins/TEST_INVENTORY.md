@@ -40,7 +40,7 @@ Counts are fixture source files carrying a category on the class or on one of it
 | `EnemyAi` | 47 |
 | `GameFlow` | 19 |
 | `Health` | 15 |
-| `Map` | 19 |
+| `Map` | 20 |
 | `MapExhaustive` | 2 |
 | `MapGeneration` | 4 |
 | `MapSpaceDust` | 1 |
@@ -51,7 +51,7 @@ Counts are fixture source files carrying a category on the class or on one of it
 | `Ships` | 45 |
 | `Simulation` | 6 |
 | `Squadrons` | 24 |
-| `Ui` | 45 |
+| `Ui` | 46 |
 | `Vision` | 7 |
 
 ## Explicit suites
@@ -382,6 +382,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [MapArchetypeGenerationTests.cs](../../Assets/Scripts/Tests/Editor/Map/MapArchetypeGenerationTests.cs)
 - [MapArchetypeRuleTests.cs](../../Assets/Scripts/Tests/Editor/Map/MapArchetypeRuleTests.cs)
 - [MapDecorationTests.cs](../../Assets/Scripts/Tests/Editor/Map/MapDecorationTests.cs)
+- [DockPlacerTests.cs](../../Assets/Scripts/Tests/Editor/Map/DockPlacerTests.cs)
 - [MapLayoutGeneratorTests.cs](../../Assets/Scripts/Tests/Editor/Map/MapLayoutGeneratorTests.cs)
 - [MapPlanetRosterTests.cs](../../Assets/Scripts/Tests/Editor/Map/MapPlanetRosterTests.cs)
 - [MapSpaceDustTests.cs](../../Assets/Scripts/Tests/Editor/Map/MapSpaceDustTests.cs)
@@ -529,6 +530,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [FadeUiControllerTests.cs](../../Assets/Scripts/Tests/Editor/Ui/FadeUiControllerTests.cs)
 - [FocusFireCounterUiTests.cs](../../Assets/Scripts/Tests/Editor/Ui/FocusFireCounterUiTests.cs)
 - [GravityWellOrderNotifierTests.cs](../../Assets/Scripts/Tests/Editor/Ui/GravityWellOrderNotifierTests.cs)
+- [CaptureSiteNotifierTests.cs](../../Assets/Scripts/Tests/Editor/Ui/CaptureSiteNotifierTests.cs)
 - [HeroUiControllerLifecycleTests.cs](../../Assets/Scripts/Tests/Editor/Ui/HeroUiControllerLifecycleTests.cs)
 - [LoadingUiIsolationTests.cs](../../Assets/Scripts/Tests/Editor/Ui/LoadingUiIsolationTests.cs)
 - [LobbySettingsDataTests.cs](../../Assets/Scripts/Tests/Editor/Ui/LobbySettingsDataTests.cs)

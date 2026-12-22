@@ -15,6 +15,7 @@ namespace EmpireAtWar.Tests.Editor
         private const string SETTINGS_PATH = "Assets/Settings/Data/Models/Map/MapGenerationSettings.asset";
         private const string ZONE_PREFAB_PATH = "Assets/Prefabs/View/ReinforcementZones/ReinforcementZone.prefab";
         private const string MAIN_ZONE_PREFAB_PATH = "Assets/Prefabs/View/ReinforcementZones/MainReinforcementZone.prefab";
+        private const string DOCK_PREFAB_PATH = "Assets/Prefabs/View/CaptureSites/MerchantDockCaptureSite.prefab";
         private const string MINING_PREFAB_PATH = "Assets/Prefabs/View/CaptureSites/CaptureSite.prefab";
         private const float TOLERANCE = 0.01f;
 
@@ -32,7 +33,8 @@ namespace EmpireAtWar.Tests.Editor
                 AssetDatabase.LoadAssetAtPath<ReinforcementZoneComponent>(ZONE_PREFAB_PATH).Radius,
                 siteData.GetSettings(CaptureSiteKind.Mining).Radius *
                 Mathf.Max(Mathf.Abs(miningSite.transform.lossyScale.x), Mathf.Abs(miningSite.transform.lossyScale.z)),
-                AssetDatabase.LoadAssetAtPath<ReinforcementZoneComponent>(MAIN_ZONE_PREFAB_PATH).Radius);
+                AssetDatabase.LoadAssetAtPath<ReinforcementZoneComponent>(MAIN_ZONE_PREFAB_PATH).Radius,
+                AssetDatabase.LoadAssetAtPath<CaptureSiteComponent>(DOCK_PREFAB_PATH).HullRadius);
         }
 
         private static BattleDefinition Coop(MapSize size, FactionType? ally, params FactionType[] coopHumans) =>

@@ -307,7 +307,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             BattleDefinition defaults = SkirmishPreset.Default();
             return SkirmishPreset.Create(defaults.Slots, defaults.Map.Planet, defaults.Map.Size,
-                defaults.VictoryCondition, defaults.StartingMoney, superWeapons, ruleset, 0).Build();
+                defaults.VictoryCondition, defaults.StartingMoney, superWeapons, ruleset, 0, hasDock: true).Build();
         }
 
         private static BattleSave CreateOrderSave(BattleDefinition battle, UnitRequest order)
@@ -357,7 +357,7 @@ namespace EmpireAtWar.Tests.Editor
             var rebel = new PlayerSlot(TestPlayers.Human, new TeamId(0), FactionType.Rebellion,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { rebel, defaults.Slots[1] }, defaults.Map.Planet,
-                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0).Build();
+                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, hasDock: true).Build();
 
             ShipData shipData = assets.Load<ShipData>("QuasarFireShipData");
             SquadronData squadronData = assets.Load<SquadronData>("XWingSquadronData");
@@ -425,7 +425,7 @@ namespace EmpireAtWar.Tests.Editor
             var human = new PlayerSlot(TestPlayers.Human, new TeamId(0), faction,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { human, defaults.Slots[1] }, defaults.Map.Planet,
-                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0).Build();
+                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, hasDock: true).Build();
             ShipData shipData = assets.Load<ShipData>(assets.Load<ShipsData>(nameof(ShipsData)).GetShipDataPath(shipType));
             ShipAbilityCatalog abilities = assets.Load<ShipAbilityCatalog>(nameof(ShipAbilityCatalog));
             int currentCount = assets.LoadComponent<ShipEntity>(ShipAssets.GetViewKey(shipType))
@@ -471,7 +471,7 @@ namespace EmpireAtWar.Tests.Editor
             var rebel = new PlayerSlot(TestPlayers.Human, new TeamId(0), FactionType.Rebellion,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { rebel, defaults.Slots[1] }, defaults.Map.Planet,
-                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0).Build();
+                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, hasDock: true).Build();
             ShipData shipData = assets.Load<ShipData>("QuasarFireShipData");
             Assume.That(shipData.HangarBays.Count, Is.GreaterThan(0), "The test needs a carrier.");
             ShipAbilityCatalog abilities = assets.Load<ShipAbilityCatalog>(nameof(ShipAbilityCatalog));
@@ -584,7 +584,7 @@ namespace EmpireAtWar.Tests.Editor
             var human = new PlayerSlot(TestPlayers.Human, new TeamId(0), faction,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { human, defaults.Slots[1] }, defaults.Map.Planet,
-                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0).Build();
+                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, hasDock: true).Build();
             ShipData data = assets.Load<ShipData>(assets.Load<ShipsData>(nameof(ShipsData)).GetShipDataPath(shipType));
             var hardPoints = assets.LoadComponent<ShipEntity>(shipType + "ShipView").Bindings.Health[0].ShipUnits;
             bool interdictor = shipType == ShipType.InterdictorStarDestroyer;
@@ -653,7 +653,7 @@ namespace EmpireAtWar.Tests.Editor
             var human = new PlayerSlot(TestPlayers.Human, new TeamId(0), FactionType.Empire,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { human, defaults.Slots[1] }, defaults.Map.Planet,
-                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0).Build();
+                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, hasDock: true).Build();
             ShipData data = assets.Load<ShipData>(assets.Load<ShipsData>(nameof(ShipsData)).GetShipDataPath(ShipType.InterdictorStarDestroyer));
             int hardPointCount = assets.LoadComponent<ShipEntity>("InterdictorStarDestroyerShipView").Bindings.Health[0].ShipUnits.Count;
             AbilitySlotSave legacyBoost = JsonUtility.FromJson<AbilitySlotSave>(
@@ -694,7 +694,7 @@ namespace EmpireAtWar.Tests.Editor
             var human = new PlayerSlot(TestPlayers.Human, new TeamId(0), FactionType.Empire,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { human, defaults.Slots[1] }, defaults.Map.Planet,
-                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0).Build();
+                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, hasDock: true).Build();
             ShipData data = assets.Load<ShipData>(assets.Load<ShipsData>(nameof(ShipsData)).GetShipDataPath(ShipType.Executor));
             int hardPointCount = assets.LoadComponent<ShipEntity>("ExecutorShipView").Bindings.Health[0].ShipUnits.Count;
             AbilitySlotSave laserBeam = AbilitySlotSave.Ready(ShipAbilityId.ExecutorLaserBeam);
@@ -736,7 +736,7 @@ namespace EmpireAtWar.Tests.Editor
             var human = new PlayerSlot(TestPlayers.Human, new TeamId(0), faction,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { human, defaults.Slots[1] }, defaults.Map.Planet,
-                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0).Build();
+                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, hasDock: true).Build();
             ShipData data = assets.Load<ShipData>(assets.Load<ShipsData>(nameof(ShipsData)).GetShipDataPath(shipType));
             Assert.That(data.Abilities, Is.EqualTo(new[] { keptAbility, ShipAbilityId.DauntlessSensorJamming }));
             var hardPoints = assets.LoadComponent<ShipEntity>(ShipAssets.GetViewKey(shipType)).Bindings.Health[0].ShipUnits;
@@ -778,7 +778,7 @@ namespace EmpireAtWar.Tests.Editor
             var human = new PlayerSlot(TestPlayers.Human, new TeamId(0), FactionType.Republic,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { human, defaults.Slots[1] }, defaults.Map.Planet,
-                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0).Build();
+                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, hasDock: true).Build();
             int hardPointCount = assets.LoadComponent<ShipEntity>("SecutorShipView").Bindings.Health[0].ShipUnits.Count;
             ShipData secutor = assets.Load<ShipData>(
                 assets.Load<ShipsData>(nameof(ShipsData)).GetShipDataPath(ShipType.Secutor));
@@ -813,7 +813,7 @@ namespace EmpireAtWar.Tests.Editor
             var empire = new PlayerSlot(TestPlayers.Human, new TeamId(0), FactionType.Empire,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { empire, defaults.Slots[1] }, defaults.Map.Planet,
-                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0).Build();
+                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, hasDock: true).Build();
             int members = assets.LoadComponent<Squadron>("TIEAvengerSquadronView").Bindings.SquadronHealth.FighterCount;
             UnitSave avenger = UnitSave.Create(1, empire.Id, UnitTypeId.Squadron(SquadronType.TIEAvenger),
                 Vector3.zero, Quaternion.identity, UnitHealthSave.ForSquadron(new float[members], new float[members]), null)
@@ -840,7 +840,7 @@ namespace EmpireAtWar.Tests.Editor
             var rebel = new PlayerSlot(TestPlayers.Human, new TeamId(0), FactionType.Rebellion,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { rebel, defaults.Slots[1] }, defaults.Map.Planet,
-                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0).Build();
+                defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, hasDock: true).Build();
             UnitSave falcon = UnitSave.Create(1, rebel.Id, UnitTypeId.Squadron(SquadronType.HanSoloMillenniumFalcon),
                 Vector3.zero, Quaternion.identity, UnitHealthSave.ForSquadron(new[] { 1f }, new[] { 1f }), null);
             ShipAbilityDefinition definition = assets.Load<ShipAbilityCatalog>(nameof(ShipAbilityCatalog)).Get(ShipAbilityId.Invulnerability);
@@ -875,7 +875,7 @@ namespace EmpireAtWar.Tests.Editor
                 setup.SelectSlotOccupant(i, SkirmishSlotOccupant.AiMedium);
             IReadOnlyList<PlayerSlot> players = setup.CreatePlayers();
             BattleDefinition definition = SkirmishPreset.Create(players, defaults.Map.Planet, size,
-                defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0).Build();
+                defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, hasDock: true).Build();
             BattleSaveHeader header = BattleSaveHeader.Create(GameMode.Skirmish, BattleSaveSlot.Quicksave,
                 DateTime.UtcNow, 10f, GameSpeed.Normal);
             BattleSave save = BattleSave.Create(header, BattleSetupSave.From(definition),
@@ -939,6 +939,38 @@ namespace EmpireAtWar.Tests.Editor
                 Does.Contain("pending wave unit"));
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Validator_ExpectsTheDockSiteOnlyOnMapsThatHaveOne(bool hasDock)
+        {
+            using var assets = new CachedAssetService(new AddressableHandleLoader());
+            MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(
+                "Assets/Settings/Data/Models/Map/MapGenerationSettings.asset");
+            BattleDefinition defaults = SkirmishPreset.Default();
+            BattleDefinition definition = SkirmishPreset.Create(defaults.Slots, defaults.Map.Planet, defaults.Map.Size,
+                defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, hasDock).Build();
+            BattleSaveHeader header = BattleSaveHeader.Create(GameMode.Skirmish, BattleSaveSlot.Quicksave,
+                DateTime.UtcNow, 10f, GameSpeed.Normal);
+            BattleSave save = BattleSave.Create(header, BattleSetupSave.From(definition),
+                CameraPoseSave.Create(Vector3.zero, Quaternion.identity, 500f),
+                Array.Empty<UnitSave>(), Array.Empty<StructureSave>());
+            save.ReinforcementZones = CreateDefaultReinforcementZones(settings, definition);
+            CaptureSiteSave[] sites = CreateDefaultCaptureSites(settings, definition);
+            if (hasDock)
+                sites[sites.Length - 1] = CaptureSiteSave.Create(TestPlayers.Human, CaptureSiteState.Owned, PlayerId.None,
+                    0f, SiteFacilityType.None, 0f, 0L);
+            save.CaptureSites = sites;
+            BattleSaveValidator validator = new BattleSaveValidator(assets, settings);
+
+            Assert.DoesNotThrow(() => validator.Validate(save, definition));
+
+            int wrongCount = hasDock ? sites.Length - 1 : sites.Length + 1;
+            save.CaptureSites = Enumerable.Range(0, wrongCount).Select(_ => CaptureSiteSave.Create(
+                PlayerId.None, CaptureSiteState.Neutral, PlayerId.None, 0f, SiteFacilityType.Mining, 0f, 0L)).ToArray();
+            Assert.That(Assert.Throws<InvalidDataException>(() => validator.Validate(save, definition)).Message,
+                Does.Contain("capture sites; the map has"));
+        }
+
         private static CaptureSiteSave[] CreateDefaultCaptureSites(MapGenerationSettings mapSettings, BattleDefinition definition)
         {
             MapSizeSettings size = mapSettings.GetSize(definition.Map.Size)
@@ -946,7 +978,7 @@ namespace EmpireAtWar.Tests.Editor
             int count = definition.Slots.Count * (1 + mapSettings.HomeSatelliteCount) +
                 mapSettings.MainZoneMiningCount + mapSettings.MainZoneSatelliteCount +
                 2 * size.AdditionalZonePairCount * (1 + mapSettings.AdditionalZoneSatelliteCount) +
-                size.FreeSatelliteCount;
+                size.FreeSatelliteCount + (definition.Map.HasDock ? 1 : 0);
             var sites = new CaptureSiteSave[count];
             for (int i = 0; i < count; i++)
                 sites[i] = CaptureSiteSave.Create(PlayerId.None, CaptureSiteState.Neutral, PlayerId.None, 0f, SiteFacilityType.Mining, 0f, 0L);

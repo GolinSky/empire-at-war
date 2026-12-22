@@ -7,13 +7,14 @@ namespace EmpireAtWar.Battle.Flow
 {
     public static class SkirmishPreset
     {
+        /// <param name="hasDock">True for every new battle; false only for saves older than the Merchant Space Dock.</param>
         public static BattleDefinitionBuilder Create(IReadOnlyList<PlayerSlot> players, PlanetType planet,
             MapSize size, BattleVictoryCondition victoryCondition, float startingMoney, bool superWeapons,
-            BattleRuleset ruleset, int mapSeed)
+            BattleRuleset ruleset, int mapSeed, bool hasDock)
         {
             BattleDefinitionBuilder builder = new BattleDefinitionBuilder
             {
-                Map = new MapSpec(MapType.Full, planet, size, mapSeed),
+                Map = new MapSpec(MapType.Full, planet, size, mapSeed, hasDock),
                 VictoryCondition = victoryCondition,
                 StartingMoney = startingMoney,
                 Features = superWeapons ? BattleFeatures.All : BattleFeatures.All & ~BattleFeatures.SuperWeapons,
@@ -35,6 +36,6 @@ namespace EmpireAtWar.Battle.Flow
             new PlayerSlot(new PlayerId(1), new TeamId(1), FactionType.Separatist,
                 PlayerController.Ai, EnemyAiDifficulty.Medium, 1)
         }, PlanetType.Coruscant, MapSize.Small, BattleVictoryCondition.DestroyEnemyFleet, 1000f, true,
-            BattleRuleset.Standard, NewMapSeed()).Build();
+            BattleRuleset.Standard, NewMapSeed(), hasDock: true).Build();
     }
 }

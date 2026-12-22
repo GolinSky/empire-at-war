@@ -40,7 +40,9 @@ namespace EmpireAtWar.Tests.Editor
                 AssetDatabase.LoadAssetAtPath<ReinforcementZoneComponent>(
                     "Assets/Prefabs/View/ReinforcementZones/ReinforcementZone.prefab").Radius, radius,
                 AssetDatabase.LoadAssetAtPath<ReinforcementZoneComponent>(
-                    "Assets/Prefabs/View/ReinforcementZones/MainReinforcementZone.prefab").Radius));
+                    "Assets/Prefabs/View/ReinforcementZones/MainReinforcementZone.prefab").Radius,
+                AssetDatabase.LoadAssetAtPath<CaptureSiteComponent>(
+                    "Assets/Prefabs/View/CaptureSites/MerchantDockCaptureSite.prefab").HullRadius));
         }
 
         [Test]
@@ -55,7 +57,7 @@ namespace EmpireAtWar.Tests.Editor
                 PlayerSlot[] players = Enumerable.Range(0, count).Select(index => new PlayerSlot(
                     new PlayerId(index), new TeamId(index), index % 2 == 0 ? FactionType.Republic : FactionType.Separatist,
                     index == 0 ? PlayerController.Human : PlayerController.Ai, EnemyAiDifficulty.Medium, index)).ToArray();
-                MapLayout layout = _generator.Generate(MapSize.Large, players, new Random(seed), seed, profile.Planet);
+                MapLayout layout = _generator.Generate(MapSize.Large, players, new Random(seed), seed, profile.Planet, hasDock: true);
                 var obstacles = new List<ObstacleContact>();
                 foreach (AsteroidField field in layout.Fields)
                 foreach (FieldVolume volume in field.Volumes)
@@ -63,6 +65,9 @@ namespace EmpireAtWar.Tests.Editor
                 foreach (PlayerSlot player in players)
                     obstacles.Add(new ObstacleContact(layout.GetStationPosition(player.Id),
                         _settings.GetStationRadius(player.Faction), false));
+                foreach (SiteSpot dock in layout.Sites.Where(site => site.Kind == CaptureSiteKind.Dock))
+                    obstacles.Add(new ObstacleContact(dock.Center, AssetDatabase.LoadAssetAtPath<CaptureSiteComponent>(
+                        "Assets/Prefabs/View/CaptureSites/MerchantDockCaptureSite.prefab").HullRadius, false));
                 if (layout.PlanetObstacleRadius > 0f)
                     obstacles.Add(new ObstacleContact(layout.PlanetPosition, layout.PlanetObstacleRadius, false));
                 foreach (float clearance in new[] { 4f, 22.75f, 70f })

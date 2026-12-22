@@ -1,6 +1,7 @@
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Ui.Hud.Map;
 
 namespace EmpireAtWar.Ui.Hud.Notifications
 {
@@ -59,6 +60,8 @@ namespace EmpireAtWar.Ui.Hud.Notifications
                     "site.built", "{0} facilities completed");
         }
 
-        private string Name(SiteFacilityType type) => _data.GetCost(type).Name;
+        // Only the dock has no facility to be named after.
+        private string Name(SiteFacilityType type) => type == SiteFacilityType.None
+            ? CaptureSiteLabels.GetTitle(CaptureSiteKind.Dock) : _data.GetCost(type).Name;
     }
 }

@@ -44,9 +44,14 @@ namespace EmpireAtWar.Editor
             }
             foreach (SiteSpot site in _layout.Sites)
             {
-                Color32 color = site.Kind == CaptureSiteKind.Mining
-                    ? new Color32(248, 186, 92, 255) : new Color32(165, 213, 206, 255);
-                Circle(ToPixel(site.Center), site.Kind == CaptureSiteKind.Mining ? 3f : 2f, color);
+                (Color32 color, float radius) = site.Kind switch
+                {
+                    CaptureSiteKind.Mining => (new Color32(248, 186, 92, 255), 3f),
+                    CaptureSiteKind.Satellite => (new Color32(165, 213, 206, 255), 2f),
+                    CaptureSiteKind.Dock => (new Color32(208, 122, 255, 255), Mathf.Max(3f, radii.Dock * _scale)),
+                    _ => throw new System.ArgumentOutOfRangeException(nameof(site.Kind), site.Kind, null)
+                };
+                Circle(ToPixel(site.Center), radius, color);
             }
             foreach (PlayerSlot player in players)
             {

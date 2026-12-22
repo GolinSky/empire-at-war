@@ -179,6 +179,22 @@ namespace EmpireAtWar.Tests.Editor
             sources.LateDispose();
         }
 
+        [Test]
+        public void CapturedDock_ShowsTheCaptureButNeverABuildReminder()
+        {
+            var dock = new Site { Owner = TestPlayers.Human, Kind = CaptureSiteKind.Dock };
+            var events = new SiteEvents(dock);
+            SiteStatusIconSources sources = Create(new RelayEvents(), events);
+            sources.Initialize();
+            Assert.That(sources.Model.ActiveCount, Is.Zero, "A loaded own dock has nothing to build.");
+
+            events.Emit(dock, PlayerId.None, CaptureSiteStatusTransition.Captured, Vector3.zero);
+            Assert.That(sources.Model.Get(0).State, Is.EqualTo(SiteStatusIconState.Captured));
+            sources.Model.Advance(0, SiteStatusIconModel.MINIMAP_TOTAL_SECONDS, true, true);
+            Assert.That(sources.Model.ActiveCount, Is.Zero);
+            sources.LateDispose();
+        }
+
         private static SiteStatusIconSources Create(RelayEvents relays, params SiteEvents[] sites) =>
             new SiteStatusIconSources(sites, relays, TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()));
 

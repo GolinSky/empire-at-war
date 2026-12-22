@@ -353,6 +353,93 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(changes[0].Site, Is.SameAs(_presenter));
         }
 
+        [Test]
+        public void Dock_IsNamedInTheTooltip_AndOffersNoConstruction()
+        {
+            _presenter = CreateDock(TestPlayers.Human);
+            _presenter.SetVisibility(true);
+
+            TooltipContent tooltip = CaptureSiteTooltipSource.BuildContent(_presenter, _data, _playerNames);
+
+            Assert.That(_presenter.CanPlayerBuild, Is.False);
+            Assert.That(tooltip.Title, Is.EqualTo("Merchant Space Dock"));
+            Assert.That(tooltip.Status, Is.EqualTo("Owner: Player 1"));
+            Assert.That(tooltip.Description, Does.Not.Contain("choose a facility"));
+        }
+
+        [TestCase(CaptureSiteKind.Mining, MarkType.CaptureSite)]
+        [TestCase(CaptureSiteKind.Satellite, MarkType.SatelliteSite)]
+        [TestCase(CaptureSiteKind.Dock, MarkType.MerchantDock)]
+        public void MiniMapMark_ShowsTheSiteKind_WithAShippedIcon(CaptureSiteKind kind, MarkType expected)
+        {
+            MiniMapData data = ScriptableObject.CreateInstance<MiniMapData>();
+            try
+            {
+                var marks = new CaptureSiteMiniMapMarks(new SiteDirectory(CreateSite(kind, PlayerId.None)), data, null,
+                    TestPlayers.CreateLocalPlayer(_roster));
+                marks.UpdateState(BattleState.Running);
+                Assert.That(data.Markers[0].MarkType, Is.EqualTo(expected));
+                Assert.That(AssetDatabase.LoadAssetAtPath<MiniMapData>(
+                    "Assets/Settings/Data/Models/MiniMap/MiniMapData.asset").GetIcon(expected), Is.Not.Null);
+            }
+            finally
+            {
+                Object.DestroyImmediate(data);
+            }
+        }
+
+        [Test, Category("Networking")]
+        public void HostSnapshots_NeutralizedDock_ReportsNoDestruction()
+        {
+            _presenter = CreateDock(PlayerId.None);
+            CaptureSitesSystem system = CreateSystem();
+            var replication = new CaptureSitesReplicatedState(null, null, system);
+            var changes = new List<CaptureSiteStatusChange>();
+            int lost = 0;
+            system.SiteLost += (owner, type) => lost++;
+            system.StatusChanged += changes.Add;
+            replication.Apply(DockSnapshot(TestPlayers.Human, CaptureSiteState.Owned));
+
+            replication.Apply(DockSnapshot(PlayerId.None, CaptureSiteState.Neutral));
+
+            Assert.That(lost, Is.Zero);
+            Assert.That(changes.Count, Is.EqualTo(1));
+            Assert.That(changes[0].Transition, Is.EqualTo(CaptureSiteStatusTransition.OwnershipLost));
+        }
+
+        [Test]
+        public void DockPrefab_HullAlwaysBlocksShips_AndFitsInsideTheCaptureRange()
+        {
+            Assert.That(_data.GetAllowedFacilities(CaptureSiteKind.Dock), Is.Empty);
+            GameObject root = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Prefabs/View/CaptureSites/MerchantDockCaptureSite.prefab"));
+            try
+            {
+                CaptureSiteComponent view = root.GetComponent<CaptureSiteComponent>();
+                view.Configure(CaptureSiteKind.Dock, PlayerId.None);
+                view.ConfigureSettings(_data.GetSettings(CaptureSiteKind.Dock));
+                view.SetVisibility(false, false);
+                Physics.SyncTransforms();
+
+                Assert.That(view.RockObstacles.Count, Is.EqualTo(1));
+                Assert.That(view.RockObstacles[0].gameObject.activeInHierarchy, Is.True,
+                    "An unscouted dock still blocks ships.");
+                Assert.That(view.RockObstacles[0].Contact.Radius, Is.EqualTo(view.HullRadius).Within(0.5f));
+                Assert.That(view.Radius, Is.GreaterThan(view.HullRadius));
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        private CaptureSite CreateDock(PlayerId owner) => new CaptureSite(_view, TestPlayers.CreateLocalPlayer(_roster),
+            new CaptureSiteModel(_roster, 10f, 1f, owner, SiteFacilityType.None), _data, CaptureSiteKind.Dock);
+
+        private static string DockSnapshot(PlayerId owner, CaptureSiteState state) =>
+            "{\"Sites\":[" + JsonUtility.ToJson(CaptureSiteSave.Create(owner, state, PlayerId.None,
+                0f, SiteFacilityType.None, 0f, 0)) + "]}";
+
         private CaptureSitesSystem CreateSystem()
         {
             var system = _tooltipObject.AddComponent<CaptureSitesSystem>();

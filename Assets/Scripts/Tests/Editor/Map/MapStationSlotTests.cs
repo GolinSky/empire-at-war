@@ -27,7 +27,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(SETTINGS_PATH);
             MapSizeSettings size = settings.GetSize(mapSize);
-            StationPlacer placer = new StationPlacer(settings, new MapFeatureRadii(270f, 120f, 540f));
+            StationPlacer placer = new StationPlacer(settings, new MapFeatureRadii(270f, 120f, 540f, 150f));
             PlayerSlot[] players = CreatePlayers(count);
             Vector3 center = PlanarGeometry.GetCenter(size.Bounds);
             for (int seed = 0; seed < 20; seed++)
@@ -64,7 +64,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(SETTINGS_PATH);
             MapSizeSettings size = settings.GetSize(mapSize).ForArchetype(settings.Profiles.Get(PlanetType.Endor), count);
-            MapFeatureRadii radii = new MapFeatureRadii(270f, 120f, 540f);
+            MapFeatureRadii radii = new MapFeatureRadii(270f, 120f, 540f, 150f);
             StationPlacer placer = new StationPlacer(settings, radii);
             PlayerSlot[] players = CreatePlayers(count);
             Vector3 center = PlanarGeometry.GetCenter(size.Bounds);
@@ -94,7 +94,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(SETTINGS_PATH);
             MapSizeSettings size = settings.GetSize(mapSize).ForArchetype(settings.Profiles.Get(PlanetType.Mandalore), count);
-            StationPlacer placer = new StationPlacer(settings, new MapFeatureRadii(270f, 120f, 540f));
+            StationPlacer placer = new StationPlacer(settings, new MapFeatureRadii(270f, 120f, 540f, 150f));
             PlayerSlot[] players = CreatePlayers(count);
             Vector3 center = PlanarGeometry.GetCenter(size.Bounds);
             Quaternion inverse = Quaternion.Euler(0f, -size.SkeletonAngle, 0f);
@@ -131,7 +131,7 @@ namespace EmpireAtWar.Tests.Editor
         public void GroupedRingSlots_KeepEnemiesFartherThanAllies(MapSize mapSize, int teamSize, int teamCount)
         {
             MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(SETTINGS_PATH);
-            StationPlacer placer = new StationPlacer(settings, new MapFeatureRadii(270f, 120f, 540f));
+            StationPlacer placer = new StationPlacer(settings, new MapFeatureRadii(270f, 120f, 540f, 150f));
             int[] teamSizes = new int[teamCount];
             for (int i = 0; i < teamCount; i++) teamSizes[i] = teamSize;
             PlayerSlot[] players = CreateTeams(teamSizes);
@@ -171,7 +171,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(SETTINGS_PATH);
             MapSizeSettings size = settings.GetSize(mapSize);
-            StationPlacer placer = new StationPlacer(settings, new MapFeatureRadii(270f, 120f, 540f));
+            StationPlacer placer = new StationPlacer(settings, new MapFeatureRadii(270f, 120f, 540f, 150f));
             PlayerSlot[] players = CreateTeams(firstTeam, secondTeam);
             Vector3 center = PlanarGeometry.GetCenter(size.Bounds);
             for (int seed = 0; seed < 20; seed++)
@@ -200,7 +200,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Grouping_LeavesRostersWithoutAlliesUnchanged(MapSize mapSize)
         {
             MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(SETTINGS_PATH);
-            StationPlacer placer = new StationPlacer(settings, new MapFeatureRadii(270f, 120f, 540f));
+            StationPlacer placer = new StationPlacer(settings, new MapFeatureRadii(270f, 120f, 540f, 150f));
             for (int count = 2; count <= 4; count++)
             {
                 int[] teamSizes = new int[count];

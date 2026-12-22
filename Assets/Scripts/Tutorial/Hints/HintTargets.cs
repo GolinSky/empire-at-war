@@ -130,14 +130,7 @@ namespace EmpireAtWar.Tutorial.Hints
         private void ReadLayout()
         {
             if (_hasLayout) return;
-            Vector3 sum = Vector3.zero;
-            int count = 0;
-            foreach (ICaptureSite site in _sites.Sites)
-            {
-                sum += site.Center;
-                count++;
-            }
-            _middle = count > 0 ? sum / count : Vector3.zero;
+            _middle = GetMiddleOfSites();
             float nearest = float.MaxValue;
             foreach (ICaptureSite site in _sites.Sites)
                 if (site.Kind == CaptureSiteKind.Mining)
@@ -145,6 +138,20 @@ namespace EmpireAtWar.Tutorial.Hints
             float limit = nearest * CENTRAL_ZONE_FACTOR;
             _centralDistanceSqr = limit * limit;
             _hasLayout = true;
+        }
+
+        // The single dock has no mirror partner; counting it would pull the middle of the symmetric sites toward it.
+        private Vector3 GetMiddleOfSites()
+        {
+            Vector3 sum = Vector3.zero;
+            int count = 0;
+            foreach (ICaptureSite site in _sites.Sites)
+            {
+                if (site.Kind == CaptureSiteKind.Dock) continue;
+                sum += site.Center;
+                count++;
+            }
+            return count > 0 ? sum / count : Vector3.zero;
         }
 
         private bool TryGetNearStation(out Vector3 position)
@@ -223,18 +230,11 @@ namespace EmpireAtWar.Tutorial.Hints
         // the nearest to the station wins. The contested center is never picked.
         private ICaptureSite FindEdgeSite()
         {
-            Vector3 middle = Vector3.zero;
-            int count = 0;
-            foreach (ICaptureSite site in _sites.Sites)
-            {
-                middle += site.Center;
-                count++;
-            }
-            if (count == 0) return null;
-            middle /= count;
+            Vector3 middle = GetMiddleOfSites();
             float farthest = 0f;
             foreach (ICaptureSite site in _sites.Sites)
-                farthest = Mathf.Max(farthest, (site.Center - middle).sqrMagnitude);
+                if (site.Kind != CaptureSiteKind.Dock)
+                    farthest = Mathf.Max(farthest, (site.Center - middle).sqrMagnitude);
             float edge = farthest * EDGE_FRACTION * EDGE_FRACTION;
             bool hasStation = TryGetStation(out Vector3 station);
             ICaptureSite best = null;
