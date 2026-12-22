@@ -114,6 +114,11 @@ created: 2026-12-22
   - 24 pairs left: Viscount Dreadnought (11), Diamond (7), Wavecrest (5), Executor × Mandator. Allow-list in `ShipHeightTierTests`, only shrinks.
   - Side effects: stations sit at −40, not on a tier → NebulonB and Endurance fly over Separatist stations; Resurgent, MC80 Independence, Secutor pass under Rebellion ones; Heavy Dreadnought and Lupus go around Empire ones. Gap under Victory II for squadrons 6.3 → 0.3.
 - **H2 rule change.** The smaller hull always yields, flying or standing (was: flying yields to standing). Equal hulls → lower entity id. Anchored and ion-disabled ships keep their height. Turning in place (≥ 1°/s) = circle of the half-diagonal.
+- **H2 reversed 2026-12-22 (`9e546e595`), user in-game check failed.** Seen: idle ships slide up and down; a shift looks like a lift. Rule now: only flying ships yield (`CanYield = climbRate > 0 && State.IsFlying`); a standing ship keeps the height it has and returns once it flies.
+  - Dive path: `ShipMoveModel.DiveRate` = clamp(`DIVE_SLOPE` 0.25 × speed, 0.25 × `ClimbRate`, `ClimbRate`); step × (current speed ÷ speed) → 0 while standing. Separation plans with `DiveRate`, so the look-ahead is longer.
+  - Visual: `ShipHullBank` pitches the hull body along the measured flight path (max 20°, smooth 1 s); clients too.
+  - Not measured: contact totals with the slower dive; saved standing overlaps stay overlapped; a ship that stops shifted stays shifted.
+  - Tests passed: `ShipMoveModelTests` 15, `ShipAvoidanceScenarioTests` 11, `ShipBlockerRouteTests` 11, `UnitSaveTests` 11, `ShipHeightSeparationTests` 31.
 - **M3.** `HasStopClearance`: own hull box + `STOP_HULL_MARGIN` 10 against boxes where ships stand and at active slots; pending slots and unknown headings = half-diagonal circle. `fliesOn` rule kept. Move-order slots (`HasClearance`) still use circles.
 - **M1.** `MAX_STOP_SPOT_REACH` 800; ring step = min(radius, 800 ÷ 6); spots stay inside the map.
 - **M6.** `MAX_SEARCHES_PER_TICK` 10, longest owed first; a waiting ship keeps its plan or flies free; CSV columns `searches`, `searchesOwed`. Estimate ~3.5 ms per tick at 80 ships in the Editor (was ~10): above the 2 ms target.
@@ -200,7 +205,13 @@ created: 2026-12-22
 - [x] M1 stop gate for map-ignoring ships, capped reach (`553e5fb8b`)
 - [x] M2 destination test with the own hull box (`553e5fb8b`)
 - [x] H1 height pass cost: built (`85203bfac`); in-game p95 not measured
-- [x] H2 standing ships: new shifts, turning hull, save/restore (`5d77d778d`)
+- [x] H2 standing ships: new shifts, turning hull, save/restore (`5d77d778d`); standing shifts removed again in `9e546e595`
+- [x] User in-game look at the dive: passed 2026-12-22 ("i don't see an issues"), Editor match `Loading_20261222_210521`
+  - Contact: 11.5 pair-s per 1,000 ship-s (831 pair-s, 80 pairs, 107 episodes); 59.1 % both standing, 21.6 % both flying
+  - Height: 226 assignments, 8.8 % late, 8.1 % no side; shift median 46, max 160.8; standing ships with a height change between samples: 0
+  - Plan time: p50 0.96 ms, p99 3.2 ms, max 129 ms (one tick)
+  - `Editor.log`: no exception from game code
+- [ ] Editor scenario rerun (standing, crossing, attack) with the dive: contact totals not measured
 - [x] H3 runner for development builds (`9ea835ffb`)
 - [x] H3 trial battles on the player build, off vs on (2026-12-22: gate passed with the toggle on; one run each)
 - [x] Scripted scenario sets (attack, crossing, standing; 40 steps) written and run in the Editor, off and on (2026-12-22)
