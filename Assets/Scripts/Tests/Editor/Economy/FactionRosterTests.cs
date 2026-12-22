@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Economy;
@@ -63,6 +65,78 @@ namespace EmpireAtWar.Tests.Editor
                     definition.name);
             }
         }
+
+        [Test]
+        public void ClassicRoster_OffersNoLastTierThatImprovesOnlyBannedClasses_AndKeepsTheDefinition()
+        {
+            BattleRules rules = GetRules(BattleRuleset.Classic);
+            foreach (FactionDefinition definition in _factions.Factions)
+            {
+                Dictionary<ResearchType, ResearchTierData[]> original =
+                    definition.ResearchLines.ToDictionary(line => line.Key, line => line.Value.Tiers.ToArray());
+
+                FactionRoster roster = CreateRoster(definition, rules);
+
+                Assert.That(roster.ResearchLines.Keys, Is.EquivalentTo(original.Keys), definition.name);
+                foreach (ResearchType type in original.Keys)
+                {
+                    string label = $"{definition.name}: {type}";
+                    ResearchTierData[] tiers = roster.ResearchLines[type].Tiers;
+                    Assert.That(tiers, Is.Not.Empty, label);
+                    Assert.That(tiers, Is.EqualTo(original[type].Take(tiers.Length)), label);
+                    Assert.That(definition.ResearchLines[type].Tiers, Is.EqualTo(original[type]), label);
+                    if (tiers.Length > 1)
+                    {
+                        AssertNotOnlyForBannedClasses(tiers[tiers.Length - 1], tiers[tiers.Length - 2], rules, label);
+                    }
+
+                    if (tiers.Length < original[type].Length)
+                    {
+                        ShipClass[] changed = GetChangedClasses(original[type][tiers.Length], tiers[tiers.Length - 1]);
+                        Assert.That(changed, Is.Not.Empty.And.SubsetOf(rules.BannedShipClasses), $"{label} lost a useful tier");
+                    }
+                }
+
+                Assert.That(roster.ResearchLines.Any(line => line.Value.Tiers.Length < original[line.Key].Length), Is.True,
+                    $"{definition.name}: no shipped line was trimmed");
+            }
+        }
+
+        [Test]
+        public void ClassicRoster_KeepsEveryOrbitalWeaponsTier()
+        {
+            // The tiers have no effects: the superweapons read the number of completed tiers.
+            BattleRules rules = GetRules(BattleRuleset.Classic);
+            foreach (FactionDefinition definition in _factions.Factions)
+            {
+                Assert.That(CreateRoster(definition, rules).ResearchLines[ResearchType.OrbitalWeapons].Tiers,
+                    Is.EqualTo(definition.ResearchLines[ResearchType.OrbitalWeapons].Tiers), definition.name);
+            }
+        }
+
+        [Test]
+        public void StandardRoster_SharesTheResearchLinesOfTheDefinition()
+        {
+            BattleRules rules = GetRules(BattleRuleset.Standard);
+            foreach (FactionDefinition definition in _factions.Factions)
+            {
+                Assert.That(CreateRoster(definition, rules).ResearchLines, Is.SameAs(definition.ResearchLines),
+                    definition.name);
+            }
+        }
+
+        private static void AssertNotOnlyForBannedClasses(ResearchTierData tier, ResearchTierData previous,
+            BattleRules rules, string label)
+        {
+            ShipClass[] changed = GetChangedClasses(tier, previous);
+            Assert.That(changed.Length == 0 || changed.Any(rules.Allows), Is.True, $"{label} ends in a useless tier");
+        }
+
+        private static ShipClass[] GetChangedClasses(ResearchTierData tier, ResearchTierData previous) =>
+            Enum.GetValues(typeof(ShipClass)).Cast<ShipClass>()
+                .Where(shipClass => Enum.GetValues(typeof(ResearchStat)).Cast<ResearchStat>().Any(stat =>
+                    tier.GetMultiplier(stat, shipClass) != previous.GetMultiplier(stat, shipClass)))
+                .ToArray();
 
         private BattleRules GetRules(BattleRuleset ruleset) =>
             _assets.Load<BattleRulesCatalog>(nameof(BattleRulesCatalog)).Get(ruleset);

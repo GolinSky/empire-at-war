@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
@@ -18,7 +19,8 @@ namespace EmpireAtWar.Battle.Economy
         /// <summary>The definition's ships without the classes the battle's rules ban.</summary>
         public Dictionary<ShipType, FactionData> Ships { get; }
         public Dictionary<SquadronType, FactionData> Squadrons => Definition.Squadrons;
-        public Dictionary<ResearchType, ResearchLineData> ResearchLines => Definition.ResearchLines;
+        /// <summary>The definition's lines without the last tiers that improve only banned classes.</summary>
+        public Dictionary<ResearchType, ResearchLineData> ResearchLines { get; }
         public Dictionary<MiningFacilityType, FactionData> MiningFacilities { get; } = new();
         public Dictionary<DefendPlatformType, FactionData> DefendPlatforms { get; } = new();
         public Dictionary<SuperWeaponType, FactionData> SuperWeapons { get; } = new();
@@ -35,6 +37,9 @@ namespace EmpireAtWar.Battle.Economy
         {
             Definition = definition;
             Ships = rules.BansShips ? GetAllowedShips(definition, rules, assets, shipsData) : definition.Ships;
+            ResearchLines = rules.BansShips
+                ? definition.ResearchLines.ToDictionary(line => line.Key, line => line.Value.TrimFor(rules))
+                : definition.ResearchLines;
             if ((features & BattleFeatures.MiningSites) != 0)
                 foreach (MiningFacilityType type in definition.MiningFacilities)
                     MiningFacilities.Add(type, miningFacilities.Get(type));
