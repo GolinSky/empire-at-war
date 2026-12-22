@@ -6,12 +6,13 @@ namespace EmpireAtWar.Battle.EnemyAi
     internal readonly struct EnemyRetreatPlan
     {
         public EnemyRetreatPlan(Vector3? withdrawPoint, Vector3? retreatAnchor, bool reachedRetreatPoint,
-            EnemyWithdrawBlock withdrawBlock)
+            EnemyWithdrawBlock withdrawBlock, EnemyRouteCheck routeCheck)
         {
             WithdrawPoint = withdrawPoint;
             RetreatAnchor = retreatAnchor;
             ReachedRetreatPoint = reachedRetreatPoint;
             WithdrawBlock = withdrawBlock;
+            RouteCheck = routeCheck;
         }
 
         /// <summary>The gathering point an outmatched group away from held ground withdraws to; null when it holds.</summary>
@@ -22,5 +23,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool ReachedRetreatPoint { get; }
         /// <summary>Why this tick's withdraw point search found none; None when it found one (telemetry).</summary>
         public EnemyWithdrawBlock WithdrawBlock { get; }
+        /// <summary>The route checked last for this plan (telemetry).</summary>
+        public EnemyRouteCheck RouteCheck { get; }
     }
 }

@@ -850,8 +850,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             // W49: a group already retreating keeps the point it retreats to until it gets there.
             bool retreating = _group.GroupScoped && !_stationPressure.HasPressure && IsRetreating(ownShips);
             // A kept point whose route now crosses hostile ground is dropped for a new one (2026-11-28: retreats kept
-            // heading through the center the enemy had taken).
-            if (retreating && _retreatPoint.HasValue && !_routeSafety.CrossesHostileGround(origin, _retreatPoint.Value))
+            // heading through the center the enemy had taken), and so is one a hostile fleet now cuts off (battle
+            // 20261222_182615: a retreat ran 4,200 past the hostile body).
+            if (retreating && _retreatPoint.HasValue &&
+                _routeSafety.KeepsRetreatPoint(origin, _retreatPoint.Value, now))
             {
                 withdrawPoint = _retreatPoint;
             }
@@ -860,10 +862,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _retreatPoint = withdrawPoint;
             }
 
+            // The kept point's route when it was checked, else the search's last one.
+            EnemyRouteCheck routeCheck = _routeSafety.LastRouteCheck;
             bool reachedRetreatPoint = !retreating || !_retreatPoint.HasValue ||
                 EnemyZoneGeometry.PlanarDistance(origin, _retreatPoint.Value) <= FleetCohesion.RADIUS;
             Vector3? retreatAnchor = withdrawPoint ?? _routeSafety.FindRetreatAnchor(origin, focus.OwnBase);
-            return new EnemyRetreatPlan(withdrawPoint, retreatAnchor, reachedRetreatPoint, withdrawBlock);
+            return new EnemyRetreatPlan(withdrawPoint, retreatAnchor, reachedRetreatPoint, withdrawBlock, routeCheck);
         }
 
         /// <summary>
@@ -1209,6 +1213,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 RouteVia = _routeSafety.RouteVia,
                 IsZoneForce = AssignedZoneId != null,
                 WithdrawBlock = retreat.WithdrawBlock,
+                RouteCheck = retreat.RouteCheck,
                 LocalFocusQueue = _targets.LocalFocusQueue.Count == 0
                     ? Array.Empty<IEntity>() : new List<IEntity>(_targets.LocalFocusQueue),
                 ZoneStrikecraftTarget = AssignedZoneId != null && captureObjective != null

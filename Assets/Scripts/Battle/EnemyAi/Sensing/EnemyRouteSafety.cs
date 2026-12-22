@@ -299,6 +299,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <inheritdoc cref="EnemyWithdrawRoute.IsCutOff"/>
         internal bool IsCutOff(Vector3 origin, Vector3 destination) => _withdraw.IsCutOff(origin, destination);
 
+        /// <inheritdoc cref="EnemyWithdrawRoute.KeepsRetreatPoint"/>
+        internal bool KeepsRetreatPoint(Vector3 origin, Vector3 point, float now) =>
+            _withdraw.KeepsRetreatPoint(origin, point, now);
+
+        /// <inheritdoc cref="EnemyWithdrawRoute.LastRouteCheck"/>
+        internal EnemyRouteCheck LastRouteCheck => _withdraw.LastRouteCheck;
+
         private bool IncludeDefender(HostileSighting sighting)
         {
             Vector3 offset = ToVector(sighting.Position) - _defenderCenter;

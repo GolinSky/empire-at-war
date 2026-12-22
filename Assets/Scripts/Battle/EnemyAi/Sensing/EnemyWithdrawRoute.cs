@@ -7,6 +7,7 @@ using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Players;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.EnemyAi
@@ -18,8 +19,19 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// </summary>
     internal sealed class EnemyWithdrawRoute
     {
-        /// <summary>A hostile this far ahead on the way back, and this close to it, blocks a pull-back: weapon range (500).</summary>
-        private const float WITHDRAW_BLOCK_REACH = 500f;
+        /// <summary>
+        /// A blocker stands at least this far ahead on the way back (nearer ones are the current fight). Also the least
+        /// reach that blocks a route; longer known weapon ranges on the route widen it (<see cref="GetBlockReach"/>).
+        /// </summary>
+        internal const float MIN_BLOCK_REACH = 500f;
+        /// <summary>
+        /// A route is cut off when the group rates this or less against the known hostiles on it. Battle 20261222_182615:
+        /// at the retreat line (0.5) only twice as strong a force counted, and about 20% of the 129 lost ships died
+        /// retreating past a hostile fleet.
+        /// </summary>
+        internal const float CUT_OFF_ADVANTAGE = 1f;
+        /// <summary>How long a retreat point dropped for a cut-off stays dropped (<see cref="KeepsRetreatPoint"/>).</summary>
+        internal const float CUT_OFF_HOLD_SECONDS = EnemyTargetCommitment.MIN_TARGET_SECONDS;
         private const float LOCAL_ENGAGEMENT_RADIUS = EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS;
 
         private readonly PlayerSlot _owner;
@@ -38,6 +50,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly Predicate<HostileSighting> _includeWithdrawBlocker;
         private Vector3 _routeOrigin;
         private Vector3 _routeSegment;
+        private float _blockReach;
+        private int _blockerShips;
+        // Home is always the first entry of a search.
+        private readonly List<(Vector3 Point, float Cost)> _candidates = new List<(Vector3 Point, float Cost)>();
+        private readonly EnemyAnswerHold _cutOffHold = new EnemyAnswerHold();
+        private Vector3 _droppedPoint;
 
         internal EnemyWithdrawRoute(PlayerSlot owner, IPlayerRoster playerRoster, AiWorldSnapshot worldSnapshot,
             IReinforcementZoneSource zones, TeamAiPicture teamPicture, EnemyZoneObjectiveCollector zoneObjectives,
@@ -62,14 +80,21 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal EnemyWithdrawBlock LastBlock { get; private set; }
 
         /// <summary>
-        /// Where an outmatched group pulls back to: the nearest uncontested team-held zone with no known hostile near
-        /// it, otherwise home. Null (fight in place) while defending the station or a held zone, with no local fight,
-        /// when already at the point, or when a force the group cannot beat stands ahead on the way back (cut off).
+        /// What the last <see cref="IsCutOff"/> found on its route; default when the last <see cref="FindWithdrawPoint"/>
+        /// ended before it checked one (telemetry).
+        /// </summary>
+        internal EnemyRouteCheck LastRouteCheck { get; private set; }
+
+        /// <summary>
+        /// Where an outmatched group pulls back to: the cheapest of home and the uncontested team-held zones with no known
+        /// hostile near them whose way is open. Null (fight in place) while defending the station or a held zone, with no
+        /// local fight, when already at the point, or when a force the group cannot beat cuts off every way.
         /// </summary>
         /// <param name="losingFight">The fight turned against the group (<see cref="EnemyStrategicDecisionModel.IsLosingFight(float, float)"/>):
         /// it pulls back even under fire.</param>
         internal Vector3? FindWithdrawPoint(Vector3 origin, Vector3 home, bool losingFight = false)
         {
+            LastRouteCheck = default;
             if (_group.OwnShips.Count == 0)
             {
                 LastBlock = EnemyWithdrawBlock.NoOwnShips;
@@ -103,13 +128,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                     return null;
                 }
             }
-            // 2026-11-28: the nearest held zone in a straight line was often across the map, through the center and
-            // the zones the enemy held; ~37 of ~130 Rebel losses died on the way. A point behind hostile ground is
-            // skipped; with none left the group does not withdraw. P4: among the rest the cheapest wins, distance
-            // weighted by the threat map's hostile value around the point (GetWithdrawCost).
-            Vector3? best = CrossesHostileGround(origin, home) ? (Vector3?)null : home;
-            float bestDistance = best.HasValue ? EnemyZoneGeometry.PlanarDistance(origin, home) : float.PositiveInfinity;
-            float bestCost = best.HasValue ? GetWithdrawCost(home, bestDistance) : float.PositiveInfinity;
+
+            _candidates.Clear();
+            _candidates.Add((home, GetWithdrawCost(home, EnemyZoneGeometry.PlanarDistance(origin, home))));
             foreach (ReinforcementZone zone in _zones.Zones)
             {
                 if (zone.IsContested || zone.Owner.IsNone || !_playerRoster.IsAllied(_owner.Id, zone.Owner))
@@ -133,41 +154,61 @@ namespace EmpireAtWar.Battle.EnemyAi
                     continue;
                 }
 
-                float distance = EnemyZoneGeometry.PlanarDistance(origin, zone.Center);
                 Vector3 point = ToVector(ToPoint(zone.Center));
-                float cost = GetWithdrawCost(point, distance);
-                if (cost >= bestCost)
+                _candidates.Add((point, GetWithdrawCost(point, EnemyZoneGeometry.PlanarDistance(origin, zone.Center))));
+            }
+
+            return PickOpenCandidate(origin);
+        }
+
+        /// <summary>
+        /// The cheapest of <see cref="_candidates"/> (home first in the list) whose way is open. Once one is cut off,
+        /// the held zones follow by cost and home comes last (battle 20261222_182615).
+        /// </summary>
+        private Vector3? PickOpenCandidate(Vector3 origin)
+        {
+            // 2026-11-28: the nearest held zone in a straight line was often across the map, through the center and
+            // the zones the enemy held; ~37 of ~130 Rebel losses died on the way. A point behind hostile ground is
+            // skipped; with none left the group does not withdraw. P4: among the rest the cheapest wins, distance
+            // weighted by the threat map's hostile value around the point (GetWithdrawCost).
+            bool cutOff = false;
+            bool isHomeListed = true;
+            while (_candidates.Count > 0)
+            {
+                int best = isHomeListed && cutOff && _candidates.Count > 1 ? 1 : 0;
+                for (int i = best + 1; i < _candidates.Count; i++)
                 {
-                    continue;
+                    if (_candidates[i].Cost < _candidates[best].Cost)
+                    {
+                        best = i;
+                    }
                 }
 
+                Vector3 point = _candidates[best].Point;
+                _candidates.RemoveAt(best);
+                isHomeListed &= best != 0;
                 if (CrossesHostileGround(origin, point))
                 {
                     continue;
                 }
+                if (EnemyZoneGeometry.PlanarDistance(origin, point) <= FleetCohesion.RADIUS)
+                {
+                    LastBlock = EnemyWithdrawBlock.AtPoint;
+                    return null;
+                }
+                if (_cutOffHold.IsHeld(BattleClock.CurrentElapsed, CUT_OFF_HOLD_SECONDS) && point == _droppedPoint ||
+                    IsCutOff(origin, point))
+                {
+                    cutOff = true;
+                    continue;
+                }
 
-                best = point;
-                bestDistance = distance;
-                bestCost = cost;
-            }
-            if (!best.HasValue)
-            {
-                LastBlock = EnemyWithdrawBlock.NoCandidate;
-                return null;
-            }
-            if (bestDistance <= FleetCohesion.RADIUS)
-            {
-                LastBlock = EnemyWithdrawBlock.AtPoint;
-                return null;
-            }
-            if (IsCutOff(origin, best.Value))
-            {
-                LastBlock = EnemyWithdrawBlock.CutOff;
-                return null;
+                LastBlock = EnemyWithdrawBlock.None;
+                return point;
             }
 
-            LastBlock = EnemyWithdrawBlock.None;
-            return best;
+            LastBlock = cutOff ? EnemyWithdrawBlock.CutOff : EnemyWithdrawBlock.NoCandidate;
+            return null;
         }
 
         /// <summary>
@@ -234,13 +275,90 @@ namespace EmpireAtWar.Battle.EnemyAi
             _routeOrigin = origin;
             _routeSegment = destination - origin;
             _routeSegment.y = 0f;
+            _blockReach = GetBlockReach();
+            _blockerShips = 0;
             _teamPicture.BuildKnownFromConfident(_blockers, _includeWithdrawBlocker);
-            return !_blockers.IsEmpty && CombatMatchup.Advantage(_group.OwnForce, _blockers) <=
-                EnemyAiDifficultyProfile.Get(_owner.Difficulty).RetreatAdvantage;
+            float advantage = CombatMatchup.Advantage(_group.OwnForce, _blockers);
+            LastRouteCheck = new EnemyRouteCheck(_blockerShips, advantage, _blockReach);
+            return !_blockers.IsEmpty && advantage <= CUT_OFF_ADVANTAGE;
+        }
+
+        /// <summary>
+        /// A retreating group keeps the point it retreats to unless the route now crosses hostile ground or a force cuts
+        /// it off. A point dropped for a cut-off starts a hold of <see cref="CUT_OFF_HOLD_SECONDS"/>: until it ends
+        /// <see cref="FindWithdrawPoint"/> does not offer that point again and its replacement is not dropped for a
+        /// cut-off, so the choice cannot flip each cycle.
+        /// </summary>
+        internal bool KeepsRetreatPoint(Vector3 origin, Vector3 point, float now)
+        {
+            if (CrossesHostileGround(origin, point))
+            {
+                return false;
+            }
+            // Arrived: there is no way left to cut off.
+            if (EnemyZoneGeometry.PlanarDistance(origin, point) <= FleetCohesion.RADIUS)
+            {
+                return true;
+            }
+            if (!IsCutOff(origin, point) || _cutOffHold.IsHeld(now, CUT_OFF_HOLD_SECONDS))
+            {
+                return true;
+            }
+
+            _droppedPoint = point;
+            _cutOffHold.Start(now);
+            return false;
         }
 
         private bool IncludeWithdrawBlocker(HostileSighting sighting)
         {
+            if (!TryGetRouteDistance(sighting, out float distance) || distance > _blockReach)
+            {
+                return false;
+            }
+
+            if (sighting.UnitTypeId.IsShip)
+            {
+                _blockerShips++;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// The longest weapon range among the known hostiles whose own guns reach the route, at least
+        /// <see cref="MIN_BLOCK_REACH"/>.
+        /// </summary>
+        private float GetBlockReach()
+        {
+            float reach = MIN_BLOCK_REACH;
+            IReadOnlyList<HostileSighting> sightings = _teamPicture.ConfidentSightings;
+            for (int i = 0; i < sightings.Count; i++)
+            {
+                if (!TryGetRouteDistance(sightings[i], out float distance) ||
+                    !_entityLocator.TryGetEntity(sightings[i].EntityId, out IEntity hostile) ||
+                    hostile.Status.IsDestroyed)
+                {
+                    continue;
+                }
+
+                float range = EnemyTeamAssaultStaging.GetWeaponRange(hostile);
+                if (range > reach && distance <= range)
+                {
+                    reach = range;
+                }
+            }
+
+            return reach;
+        }
+
+        /// <summary>
+        /// Distance of a hostile sighting to the checked route; false for one that is not hostile or not at least
+        /// <see cref="MIN_BLOCK_REACH"/> ahead of the group (beside it, behind it or in the current fight).
+        /// </summary>
+        private bool TryGetRouteDistance(HostileSighting sighting, out float distance)
+        {
+            distance = float.PositiveInfinity;
             if (!_playerRoster.IsHostile(_owner.Id, sighting.Owner))
             {
                 return false;
@@ -251,13 +369,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             offset.y = 0f;
             float length = _routeSegment.magnitude;
             float along = Vector3.Dot(offset, _routeSegment) / length;
-            if (along < WITHDRAW_BLOCK_REACH)
+            if (along < MIN_BLOCK_REACH)
             {
                 return false;
             }
 
-            return EnemyZoneGeometry.PlanarDistance(position, _routeOrigin + _routeSegment * Mathf.Clamp01(along / length)) <=
-                WITHDRAW_BLOCK_REACH;
+            distance = EnemyZoneGeometry.PlanarDistance(position,
+                _routeOrigin + _routeSegment * Mathf.Clamp01(along / length));
+            return true;
         }
 
         /// <summary>

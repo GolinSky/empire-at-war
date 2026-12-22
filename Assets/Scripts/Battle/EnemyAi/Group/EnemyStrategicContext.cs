@@ -54,6 +54,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool IsZoneForce { get; set; }
         /// <summary>Why this build's withdraw point search found none; None when it found one (<c>withdraw=</c> telemetry).</summary>
         public EnemyWithdrawBlock WithdrawBlock { get; set; }
+        /// <summary>The retreat route this build checked last (<c>routeBlockers=</c>, <c>routeAdvantage=</c>, <c>routeReach=</c> telemetry).</summary>
+        public EnemyRouteCheck RouteCheck { get; set; }
         /// <summary>
         /// Zone macro for ships (user 2026-12-07): the known hostile squadron near a zone force's capture objective
         /// its anti-strikecraft escorts attack, one attacking team strikecraft first, else the nearest; null when none.

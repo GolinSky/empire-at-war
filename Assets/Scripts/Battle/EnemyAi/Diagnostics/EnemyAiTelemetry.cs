@@ -141,6 +141,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 details += "; withdraw=" + EnemyWithdrawBlockLabels.ToLabel(context.WithdrawBlock);
                 // A new raid was refused for the hostiles near the group.
                 details += "; raidRefused=" + (raidRefused ? "localThreat" : "none");
+                // What stood on the retreat route checked last; routeReach=0 = no route was checked (last fields).
+                details += string.Format(CultureInfo.InvariantCulture,
+                    "; routeBlockers={0}; routeAdvantage={1:F2}; routeReach={2:F0}",
+                    context.RouteCheck.BlockerShips, context.RouteCheck.Advantage, context.RouteCheck.Reach);
             }
             details = details.Replace("\"", "\"\"");
             AiTelemetryLog.AppendLine(string.Format(CultureInfo.InvariantCulture,
