@@ -67,7 +67,11 @@ Rules for every step: [[Rules/ENEMY_AI_CHANGE_RULES]]. Evidence and numbers: [[T
 - 2026-12-22: user: "execute full plan". S0–S5 started with Opus subagents on separate file sets; one compile and one commit per step by the main session. Tests written, not run (user rule).
 - Decisions taken as recommended: S2 falls back to the own station; S4 fixes the ledger itself, so the interim `MAX_CORRECTION` cap is dropped unless the fault cannot be reproduced; S6 waits for the check battle; F6 stays with the Decision Churn plan.
 - 2026-12-22 evening: **S0–S5 implemented and committed on `main`** (7 commits, see Steps). `unity recompile` twice: 0 errors, 0 warnings. 6 Opus subagents wrote the code; the main session reviewed every diff.
-- **Tests: 22 new, none run** (user rule). Run before the check battle: `-Category EnemyAi`, `-Category Combat`, plus `EnemyDefenseStrategyTests` (reads the real damage matrix).
+- **Tests run 2026-12-22 (user: "run the tests")**, `Tools/Tests/Run-EditModeTests.ps1`, EditMode, explicit off:
+  - `-Category Combat`: 452 / 452 passed.
+  - `-Category EnemyAi`: 1,331 / 1,332; 1 failed: `NewRaid_UnderALocalThreatNeedsTheCaptureMargin_ARunningRaidContinues` expected `RaidStructures`, got `HuntFleet` in its must-spend case.
+  - Cause: test fault. With an even fleet the must-spend hunt (0.88) outranks the must-spend raid (0.86), as before S1. Test now sets the fleet below `MUST_SPEND_HUNT_ADVANTAGE` for that case. Production code unchanged.
+  - Rerun `-TestName EnemyStrategicDecisionModelTests`: 148 / 148 passed. The whole `EnemyAi` category was not run again after the test fix.
 - **Left:** S6 (decision after the battle), S7 (user battle), `battle_gates.py` before/after (rule 9) on the new log.
 
 ## Steps
