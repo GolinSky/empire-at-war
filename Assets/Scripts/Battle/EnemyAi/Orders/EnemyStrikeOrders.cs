@@ -192,6 +192,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool sameBattleTarget = _memory.StateSlots.Target == target;
             _strikeShips.Clear();
             _memory.SupportShips.Clear();
+            // The approach goes round a hostile fleet; a target of the local fight is struck at once.
+            if (targeted && target != context.LocalThreatTarget &&
+                _cohesion.TryIssueStrikeDetour(context, _memory.Body, target))
+            {
+                _strikeShips.AddRange(_memory.Body);
+                return;
+            }
+
             if (targeted)
             {
                 _memory.AttackForce.AssignScreens(context, _memory.Body, anchor);

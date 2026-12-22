@@ -3570,6 +3570,146 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(orders.Calls, Is.Empty, "Arrived or on the way: nothing is sent again.");
         }
 
+        // Battle 20261222_182615: hold orders flew straight past a hostile fleet; only a transfer went round it.
+        [Test]
+        public void Hold_FliesTheDetourWaypointFirst_KeepsIt_AndEachShipGoesOnWithoutWaiting()
+        {
+            var first = new FakeShip(Vector3.zero, 1);
+            var second = new FakeShip(Vector3.left * 100f, 2);
+            Vector3 gather = Vector3.right * (FleetCohesion.RADIUS * 6f);
+            Vector3 via = gather * 0.5f + Vector3.forward * (FleetCohesion.RADIUS * 3f);
+            var orders = new FakeOrderService();
+            var executor = new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance);
+            var hold = new EnemyStrategicDecision("test", EnemyStrategicState.Hold, 0);
+            EnemyStrategicContext context = Context(new IShipEntity[] { first, second }, guardPosition: gather);
+            int picks = 0;
+            context.RouteVia = (from, to) => { picks++; return via; };
+
+            executor.Execute(hold, context);
+            OrderCall detour = orders.Calls.Single();
+            Assert.That(detour.Action, Is.EqualTo(UnitOrderAction.AttackMove));
+            Assert.That(detour.Point, Is.EqualTo(via));
+            Assert.That(detour.Receivers.Count, Is.EqualTo(2));
+
+            first.CurrentOrder = UnitOrderType.AttackMove;
+            second.CurrentOrder = UnitOrderType.AttackMove;
+            context.RouteVia = (from, to) => { picks++; return -via; };
+            executor.Execute(hold, context);
+            Assert.That(orders.Calls.Count, Is.EqualTo(1), "The waypoint is kept while the ships fly to it.");
+
+            first.WorldPosition = via;
+            executor.Execute(hold, context);
+            Assert.That(orders.Calls.Count, Is.EqualTo(2));
+            Assert.That(orders.Calls[1].Point, Is.EqualTo(gather));
+            Assert.That(orders.Calls[1].Receivers.Single().Id, Is.EqualTo(first.EntityId),
+                "The ship at the waypoint goes on; the other one still flies to it.");
+
+            first.WorldPosition = Vector3.Lerp(via, gather, 0.5f);
+            executor.Execute(hold, context);
+            Assert.That(orders.Calls.Count, Is.EqualTo(2), "A passed waypoint is not flown again.");
+            Assert.That(picks, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Strike_GoesRoundAHostileFleetFirst_ThenAttacksFromTheWaypoint()
+        {
+            var ship = new FakeShip(Vector3.zero, 1);
+            GameObject view = new GameObject("Target");
+            try
+            {
+                view.transform.position = Vector3.right * (FleetCohesion.RADIUS * 6f);
+                Vector3 via = view.transform.position * 0.5f + Vector3.forward * (FleetCohesion.RADIUS * 3f);
+                var target = new FakeEntity(new FakeHealthModel(view.transform) { Hull = 100f, Shields = 0f },
+                    TestPlayers.Human, 3);
+                var orders = new FakeOrderService();
+                var executor = new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance);
+                var hunt = new EnemyStrategicDecision("test", EnemyStrategicState.HuntFleet, 1);
+                EnemyStrategicContext context = Context(new IShipEntity[] { ship }, target);
+                context.RouteVia = (from, to) => via;
+
+                executor.Execute(hunt, context);
+                OrderCall detour = orders.Calls.Single();
+                Assert.That(detour.Action, Is.EqualTo(UnitOrderAction.AttackMove));
+                Assert.That(detour.Point, Is.EqualTo(via));
+
+                var receiver = (FakeEntity)context.Receivers[ship];
+                ship.CurrentOrder = receiver.CurrentOrder = UnitOrderType.AttackMove;
+                context.RouteVia = (from, to) => -via;
+                executor.Execute(hunt, context);
+                Assert.That(orders.Calls.Count, Is.EqualTo(1), "The waypoint is kept while the group flies to it.");
+
+                ship.WorldPosition = via;
+                ship.CurrentOrder = receiver.CurrentOrder = UnitOrderType.None;
+                context.RouteVia = (from, to) => to;
+                executor.Execute(hunt, context);
+                Assert.That(orders.Calls.Count, Is.EqualTo(2));
+                Assert.That(orders.Calls[1].Action, Is.EqualTo(UnitOrderAction.Attack));
+                Assert.That(orders.Calls[1].Target, Is.SameAs(target));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(view); }
+        }
+
+        [Test]
+        public void Strike_OnTheLocalFightsTarget_TakesNoDetour()
+        {
+            var ship = new FakeShip(Vector3.zero, 1);
+            GameObject view = new GameObject("Target");
+            try
+            {
+                var target = new FakeEntity(new FakeHealthModel(view.transform) { Hull = 100f, Shields = 0f },
+                    TestPlayers.Human, 3);
+                var orders = new FakeOrderService();
+                EnemyStrategicContext context = Context(new IShipEntity[] { ship }, target, localThreatTarget: target);
+                context.RouteVia = (from, to) => Vector3.forward * (FleetCohesion.RADIUS * 3f);
+
+                new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance).Execute(
+                    new EnemyStrategicDecision("test", EnemyStrategicState.HuntFleet, 1), context);
+
+                Assert.That(orders.Calls.Single().Action, Is.EqualTo(UnitOrderAction.Attack));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(view); }
+        }
+
+        // An even fleet on the line is not above the retreat advantage's danger mark, but the group cannot beat it.
+        [Test]
+        public void RouteVia_GoesRoundAnEvenFleet_AndStraightWhenShortOrOpen()
+        {
+            PlayerRoster roster = TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard);
+            PlayerSlot owner = roster.Get(TestPlayers.Enemy);
+            var intel = new TeamIntelRegistry();
+            var hazards = new TestHazards();
+            var navigation = new ShipNavigationService(new RetreatObstacleProvider(), hazards,
+                new OfflineSession(PlayerId.None), new BattleClock(null));
+            try
+            {
+                UnitCombatProfileCatalog catalog = VenatorCatalog();
+                UnitTypeId type = UnitTypeId.Ship(ShipType.Venator);
+                UnitCombatProfile profile = catalog.Get(type);
+                EnemyStrategicContextBuilder builder = CreateContextBuilder(null, null,
+                    Array.Empty<IEnemyCaptureObjectiveSource>(), new EntityLocator(), null, roster, catalog, intel,
+                    new VisionService(roster, false, () => 0f), owner, null, hazards, null, navigation,
+                    new EnemyStationPressureTracker(), null);
+                builder.Group.GroupScoped = true;
+                builder.Group.OwnForce.AddNew(profile, false);
+                Vector3 far = Vector3.right * (EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS * 6f);
+                Vector3 near = Vector3.right * EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS;
+                RefreshTeamPicture(builder, 0f);
+                Assert.That(builder.RouteSafety.RouteVia(Vector3.zero, far), Is.EqualTo(far), "An open line.");
+
+                Vector3 middle = far * 0.5f;
+                intel.Get(owner.Team).Report(new HostileSighting(10, type, TestPlayers.Human,
+                    new FormationPoint(middle.x, middle.z), profile.Hull, profile.Shields, 1f, 0f));
+                RefreshTeamPicture(builder, 0f);
+                Vector3 via = builder.RouteSafety.RouteVia(Vector3.zero, far);
+
+                Assert.That(via, Is.Not.EqualTo(far));
+                Assert.That(Vector3.Distance(via, middle),
+                    Is.GreaterThan(EnemyStrategicContextBuilder.LOCAL_ENGAGEMENT_RADIUS));
+                Assert.That(builder.RouteSafety.RouteVia(Vector3.zero, near), Is.EqualTo(near), "A short leg.");
+            }
+            finally { navigation.Dispose(); }
+        }
+
         // W55: a main force that rallies heads for its gather point around its anchor instead of stopping in place.
         [Test]
         public void Rally_AnchorHeadsForTheGatherPointInsteadOfStopping()

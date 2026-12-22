@@ -1,5 +1,7 @@
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Navigation;
@@ -22,8 +24,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly List<float> _cohesionRadii = new List<float>();
         private readonly List<IShipEntity> _anchorHold = new List<IShipEntity>(1);
         private readonly List<IShipEntity> _guardShips = new List<IShipEntity>();
-        private Vector3? _transitVia;
-        private Vector3 _transitDestination;
+        private readonly List<IShipEntity> _holdOrders = new List<IShipEntity>();
+        private readonly List<IShipEntity> _newHolds = new List<IShipEntity>();
 
         internal EnemyBodyCohesion(EnemyTaskForceMemory memory, IUnitOrderService unitOrderService,
             AiOrderDeduplicator orderFilter)
@@ -223,38 +225,97 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// Ships from <paramref name="start"/> on attack-move to <paramref name="point"/>; one that holds there already
         /// (on its way there, or arrived and idle or fighting) is left alone (W31, W55). A point moved less than
         /// <see cref="EnemyTaskForceExecutor.ORDER_POINT_KEEP_DISTANCE"/> counts as the same, so a ship keeps its order
-        /// and arrives (W49).
+        /// and arrives (W49). A long way past a known hostile fleet goes through a waypoint beside it first
+        /// (<see cref="PickHoldVia"/>); each ship keeps that waypoint until it has passed it.
         /// </summary>
         internal void HoldAtPoint(EnemyStrategicContext context, IReadOnlyList<IShipEntity> ships, int start, Vector3 point,
             string path = "path=hold")
         {
-            List<IEntity> receivers = null;
+            _holdOrders.Clear();
+            _newHolds.Clear();
             for (int i = start; i < ships.Count; i++)
             {
                 IShipEntity ship = ships[i];
                 _memory.RallyAnchors.Remove(ship);
-                bool holding = _memory.HoldPoints.TryGetValue(ship, out Vector3 previous) &&
-                    EnemyZoneGeometry.PlanarDistance(previous, point) <= EnemyTaskForceExecutor.ORDER_POINT_KEEP_DISTANCE &&
+                bool sameHold = _memory.HoldPoints.TryGetValue(ship, out (Vector3 Point, Vector3? Via) hold) &&
+                    EnemyZoneGeometry.PlanarDistance(hold.Point, point) <= EnemyTaskForceExecutor.ORDER_POINT_KEEP_DISTANCE;
+                bool passedVia = sameHold && hold.Via.HasValue && HasPassedVia(context, ship, hold.Via.Value);
+                bool holding = sameHold && !passedVia &&
                     (ship.CurrentOrder == UnitOrderType.AttackMove && _orderFilter.WasLastSent(context.Receivers[ship],
-                         UnitOrderType.AttackMove, previous, AiOrderDeduplicator.SAME_POINT_DISTANCE) ||
-                     ship.CurrentOrder is UnitOrderType.None or UnitOrderType.Attack &&
-                     EnemyZoneGeometry.PlanarDistance(ship.WorldPosition, point) <= FleetCohesion.RADIUS + ship.NavigationRadius);
+                         UnitOrderType.AttackMove, hold.Via ?? hold.Point, AiOrderDeduplicator.SAME_POINT_DISTANCE) ||
+                     ship.CurrentOrder is UnitOrderType.None or UnitOrderType.Attack && IsAtPoint(ship, point));
                 if (holding)
                 {
                     continue;
                 }
                 // The point a ship was last sent to stays its hold point until it is sent again.
-                _memory.HoldPoints[ship] = point;
-                (receivers ??= new List<IEntity>()).Add(context.Receivers[ship]);
-            }
-            if (receivers != null)
-            {
-                using (ShipOrderTelemetry.Detail(path))
+                _memory.HoldPoints[ship] = (point, sameHold && !passedVia ? hold.Via : null);
+                _holdOrders.Add(ship);
+                if (!sameHold && !IsFighting(context.Receivers[ship]))
                 {
-                    _unitOrderService.IssueAttackMove(receivers, point, MovePace.Transit);
+                    _newHolds.Add(ship);
+                }
+            }
+
+            if (_holdOrders.Count == 0)
+            {
+                return;
+            }
+
+            if (_newHolds.Count > 0)
+            {
+                PickHoldVia(context, point);
+            }
+
+            foreach (IGrouping<Vector3?, IShipEntity> leg in _holdOrders.GroupBy(ship => _memory.HoldPoints[ship].Via))
+            {
+                using (ShipOrderTelemetry.Detail(path + ViaDetail(leg.Key)))
+                {
+                    _unitOrderService.IssueAttackMove(leg.Select(ship => context.Receivers[ship]).ToList(),
+                        leg.Key ?? point, MovePace.Transit);
                 }
             }
         }
+
+        /// <summary>
+        /// Ships newly sent to the hold point share one detour from their center. A ship already past the middle of
+        /// that way, where the waypoint stands, flies straight.
+        /// </summary>
+        private void PickHoldVia(EnemyStrategicContext context, Vector3 point)
+        {
+            Vector3 center = Vector3.zero;
+            foreach (IShipEntity ship in _newHolds)
+            {
+                center += ship.WorldPosition;
+            }
+
+            center /= _newHolds.Count;
+            Vector3? via = PickVia(context, center, point);
+            if (!via.HasValue)
+            {
+                return;
+            }
+
+            float middle = EnemyZoneGeometry.PlanarDistance(center, point) * 0.5f;
+            foreach (IShipEntity ship in _newHolds)
+            {
+                if (EnemyZoneGeometry.PlanarDistance(ship.WorldPosition, point) > middle)
+                {
+                    _memory.HoldPoints[ship] = (point, via);
+                }
+            }
+        }
+
+        /// <summary>
+        /// The ship flies through the waypoint: within reach of it, it goes on by itself and never waits for the others.
+        /// One whose formation slot lies farther out has passed once its order there ended.
+        /// </summary>
+        private bool HasPassedVia(EnemyStrategicContext context, IShipEntity ship, Vector3 via) =>
+            IsAtPoint(ship, via) || ship.CurrentOrder == UnitOrderType.None && _orderFilter.WasLastSent(
+                context.Receivers[ship], UnitOrderType.AttackMove, via, AiOrderDeduplicator.SAME_POINT_DISTANCE);
+
+        private static bool IsAtPoint(IShipEntity ship, Vector3 point) =>
+            EnemyZoneGeometry.PlanarDistance(ship.WorldPosition, point) <= FleetCohesion.RADIUS + ship.NavigationRadius;
 
         /// <summary>
         /// Ships from <paramref name="start"/> on with no task attack-move to the group's gather point and hold there:
@@ -312,20 +373,90 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _unitOrderService.IssueAttackMove(receivers, destination, MovePace.Transit);
                 return;
             }
-            center /= located;
-            // A detour keeps its waypoint until the group reaches it: a new one each cycle would re-send the order.
-            bool sameLeg = _transitVia.HasValue &&
-                EnemyZoneGeometry.PlanarDistance(_transitDestination, destination) <= EnemyTaskForceExecutor.ORDER_POINT_KEEP_DISTANCE &&
-                EnemyZoneGeometry.PlanarDistance(center, _transitVia.Value) > FleetCohesion.RADIUS;
+            Vector3? via = KeepTransitVia(context, center / located, destination);
+            _unitOrderService.IssueAttackMove(receivers, via ?? destination, MovePace.Transit);
+        }
+
+        /// <summary>
+        /// The ships fly round a known hostile fleet before they strike <paramref name="target"/>. False when they
+        /// strike now: the way is open or short, the waypoint is behind them, or all of them fight already. A fighting
+        /// ship keeps its order.
+        /// </summary>
+        internal bool TryIssueStrikeDetour(EnemyStrategicContext context, IReadOnlyList<IShipEntity> ships, IEntity target)
+        {
+            Vector3 center = Vector3.zero;
+            List<IEntity> receivers = new List<IEntity>(ships.Count);
+            foreach (IShipEntity ship in ships)
+            {
+                IEntity receiver = context.Receivers[ship];
+                if (IsFighting(receiver))
+                {
+                    continue;
+                }
+
+                center += ship.WorldPosition;
+                receivers.Add(receiver);
+            }
+            if (receivers.Count == 0)
+            {
+                return false;
+            }
+
+            Vector3? via = KeepTransitVia(context, center / receivers.Count,
+                target.GetFacade<IEntityTransformFacade>().Transform.position, target);
+            if (!via.HasValue)
+            {
+                return false;
+            }
+
+            // An attack-move to the waypoint is not one to the target: the strike after it orders every ship afresh.
+            _memory.StateSlots.Clear();
+            foreach (IShipEntity ship in ships)
+            {
+                _memory.OverflowTargets.Remove(ship);
+            }
+
+            using (ShipOrderTelemetry.Detail("path=strikeApproach" + ViaDetail(via)))
+            {
+                _unitOrderService.IssueAttackMove(receivers, via.Value, MovePace.Transit);
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// The waypoint of the running leg to the target (or the destination), else a new one; null to fly straight. A
+        /// detour keeps its waypoint until the group reaches it: a new one each cycle would re-send the order.
+        /// </summary>
+        private Vector3? KeepTransitVia(EnemyStrategicContext context, Vector3 center, Vector3 destination,
+            IEntity target = null)
+        {
+            bool sameLeg = _memory.TransitLeg is { } leg && leg.Target == target &&
+                (target != null || EnemyZoneGeometry.PlanarDistance(leg.Destination, destination) <=
+                    EnemyTaskForceExecutor.ORDER_POINT_KEEP_DISTANCE) &&
+                EnemyZoneGeometry.PlanarDistance(center, leg.Via) > FleetCohesion.RADIUS;
             if (!sameLeg)
             {
-                Vector3 via = context.RouteVia(center, destination);
-                _transitVia = EnemyZoneGeometry.PlanarDistance(via, destination) > EnemyTaskForceExecutor.ORDER_POINT_KEEP_DISTANCE
-                    ? via : (Vector3?)null;
-                _transitDestination = destination;
+                Vector3? via = PickVia(context, center, destination);
+                _memory.TransitLeg = via.HasValue ? (via.Value, destination, target) : null;
             }
-            _unitOrderService.IssueAttackMove(receivers, _transitVia ?? destination, MovePace.Transit);
+
+            return _memory.TransitLeg?.Via;
         }
+
+        private static Vector3? PickVia(EnemyStrategicContext context, Vector3 center, Vector3 destination)
+        {
+            Vector3 via = context.RouteVia(center, destination);
+            return EnemyZoneGeometry.PlanarDistance(via, destination) > EnemyTaskForceExecutor.ORDER_POINT_KEEP_DISTANCE
+                ? via : (Vector3?)null;
+        }
+
+        private static bool IsFighting(IEntity receiver) =>
+            receiver.TryGetFacade(out IShipEngagementFacade fight) && fight.TryGetNearestEnemyInHeldReach(out _);
+
+        /// <summary>End of an order's telemetry detail; no comma, the detail is an unquoted CSV field.</summary>
+        private static string ViaDetail(Vector3? via) => via.HasValue
+            ? string.Format(CultureInfo.InvariantCulture, "; via=({0:F0} {1:F0})", via.Value.x, via.Value.z) : "";
 
     }
 }

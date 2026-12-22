@@ -146,6 +146,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _memory.ReadyTarget = null;
                 _memory.HeldAnchor = null;
                 _memory.StateSlots.Clear();
+                _memory.TransitLeg = null;
             }
             _memory.LastState = decision.State;
             _memory.EnteredStates |= 1 << (int)decision.State;

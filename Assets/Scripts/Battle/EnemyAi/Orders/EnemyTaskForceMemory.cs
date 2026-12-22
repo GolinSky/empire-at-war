@@ -18,8 +18,17 @@ namespace EmpireAtWar.Battle.EnemyAi
     {
         internal HashSet<IShipEntity> AssignedShips { get; } = new HashSet<IShipEntity>();
         internal Dictionary<IShipEntity, IShipEntity> RallyAnchors { get; } = new Dictionary<IShipEntity, IShipEntity>();
-        /// <summary>Gather point each uncommitted main-force ship was last sent to (W31).</summary>
-        internal Dictionary<IShipEntity, Vector3> HoldPoints { get; } = new Dictionary<IShipEntity, Vector3>();
+        /// <summary>
+        /// Gather point each uncommitted main-force ship was last sent to (W31), and the detour waypoint it still flies
+        /// through on the way there; null once it passed it or when it flies straight.
+        /// </summary>
+        internal Dictionary<IShipEntity, (Vector3 Point, Vector3? Via)> HoldPoints { get; } =
+            new Dictionary<IShipEntity, (Vector3, Vector3?)>();
+        /// <summary>
+        /// Detour waypoint of the group's running transfer or strike approach; null when it flies straight. The leg
+        /// belongs to its target, or to its destination without one.
+        /// </summary>
+        internal (Vector3 Via, Vector3 Destination, IEntity Target)? TransitLeg { get; set; }
         internal Dictionary<IShipEntity, (float Distance, float ImprovedAt)> CaptureApproaches { get; } =
             new Dictionary<IShipEntity, (float, float)>();
         /// <summary>Ships that have been inside the capture circle since the current capture target was set.</summary>
