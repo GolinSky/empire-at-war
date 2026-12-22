@@ -456,7 +456,7 @@ namespace EmpireAtWar.Tests.Editor
         [TearDown]
         public void TearDown()
         {
-            // A fired wave's view is a scene root; Release uses Destroy, which edit mode refuses.
+            // A fired wave's view is a scene root that the effect pool keeps.
             foreach (IonPulseVfx view in UnityEngine.Object.FindObjectsByType<IonPulseVfx>())
                 UnityEngine.Object.DestroyImmediate(view.gameObject);
             if (_targetView != null) UnityEngine.Object.DestroyImmediate(_targetView);

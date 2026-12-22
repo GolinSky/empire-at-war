@@ -49,6 +49,15 @@ namespace EmpireAtWar.Battle.Abilities
             enabled = true;
         }
 
+        /// <summary>Hides the field at once, without the fade, so its next use fades in from nothing.</summary>
+        public void Hide()
+        {
+            _active = false;
+            _intensity = 0f;
+            SetVisible(false);
+            enabled = false;
+        }
+
         private void Update()
         {
             _intensity = Mathf.MoveTowards(_intensity, _active ? 1f : 0f,
