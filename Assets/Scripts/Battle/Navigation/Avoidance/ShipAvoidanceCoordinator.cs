@@ -87,9 +87,10 @@ namespace EmpireAtWar.Battle.Navigation
 
         // On by default (user, 2026-12-11 after battle 22:15); the cheat can turn it off for A/B battles.
         public bool IsEnabled { get; set; } = true;
-        /// <summary>Height separation trial (plan Ship_Height_Separation), off by default. Off: shifted ships get target
-        /// 0 once, then nothing of it runs.</summary>
-        public bool IsHeightSeparationEnabled { get; set; }
+        /// <summary>Height separation (plan Ship_Height_Separation), on by default (user, 2026-12-22 after the scripted
+        /// scenario runs); the cheat can turn it off for A/B battles. Off: shifted ships get target 0 once, then
+        /// nothing of it runs.</summary>
+        public bool IsHeightSeparationEnabled { get; set; } = true;
         /// <summary>Debug cheat: when set, every tick draws every registered ship's hull box (live pose).</summary>
         public IShipAvoidanceDebugView DebugView { get; set; }
         /// <summary>Running counts: plans made, and searches without a safe timing (the ship flew on; the log file keeps

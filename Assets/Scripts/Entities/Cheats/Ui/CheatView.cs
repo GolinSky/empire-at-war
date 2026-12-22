@@ -69,8 +69,9 @@ namespace EmpireAtWar.Views.Cheats
         private bool _showRanges;
         // Speed planning is on by default (ShipAvoidanceCoordinator.IsEnabled); the toggle turns it off for A/B runs.
         private bool _shipAvoidance = true;
-        // Height separation trial: off by default (ShipAvoidanceCoordinator.IsHeightSeparationEnabled).
-        private bool _shipHeightSeparation;
+        // Height separation is on by default (ShipAvoidanceCoordinator.IsHeightSeparationEnabled); the toggle turns it
+        // off for A/B runs.
+        private bool _shipHeightSeparation = true;
         private bool _avoidanceDebug;
         private bool _superWeaponCooldownDisabled;
         private bool _networkStatusAvailable;
