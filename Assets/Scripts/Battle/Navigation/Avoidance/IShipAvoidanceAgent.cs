@@ -16,8 +16,12 @@ namespace EmpireAtWar.Battle.Navigation
         /// <summary>Every height the hull can occupy while it climbs or returns: base, current and target height.</summary>
         ShipHullSpan SweptHullSpan { get; }
 
-        /// <summary>Units per second the hull changes height while it climbs to or returns from a height offset.</summary>
+        /// <summary>Units per second the hull changes height while it climbs to or returns from a height offset; 0 while it
+        /// cannot change height (ion-disabled, anchored).</summary>
         float ClimbRate { get; }
+
+        /// <summary>The height offset the hull slides to or holds; not 0 at registration when a save restored it.</summary>
+        float HeightOffsetTarget { get; }
 
         /// <summary>Plan Ship_Height_Separation: the height offset (from base height) the hull slides to; 0 returns it to
         /// base height. Only the host's avoidance coordinator sets it.</summary>

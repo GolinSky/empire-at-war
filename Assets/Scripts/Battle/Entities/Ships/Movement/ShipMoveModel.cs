@@ -77,6 +77,15 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         public void SetHeightOffsetTarget(float target) => HeightOffsetTarget = target;
 
+        /// <summary>A loaded ship: the height it was saved at gives back its offset, held until something sets a new
+        /// target. Saves carry the live position, never the offset itself.</summary>
+        public void RestoreHeight(float savedHeight)
+        {
+            float offset = savedHeight - Height;
+            HeightOffset = Math.Abs(offset) < POSITION_TOLERANCE ? 0f : offset;
+            HeightOffsetTarget = HeightOffset;
+        }
+
         /// <summary>Moves the offset toward its target by at most <see cref="ClimbRate"/> × <paramref name="deltaTime"/>.</summary>
         public void StepHeightOffset(float deltaTime)
         {

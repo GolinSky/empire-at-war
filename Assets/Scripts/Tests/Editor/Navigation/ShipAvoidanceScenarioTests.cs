@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using DG.Tweening;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Navigation;
@@ -162,6 +163,94 @@ namespace EmpireAtWar.Tests.Movement
 
             Assert.That(on.FinalPositions, Is.EqualTo(off.FinalPositions));
         }
+
+        // Plan Ship_Height_Separation HS4: a save can hold two hulls inside each other; loaded ships skip landing clearance.
+        [Test]
+        public void LoadedInsideEachOther_OneShiftsClearOfTheOther()
+        {
+            ShipData isd = Load(EMPIRE + "ISDIIShipData.asset");
+            Stand("Yields", isd, Vector2.zero);
+            Stand("Stays", isd, new Vector2(0f, 0.5f * isd.HullHalfLength));
+
+            RunStanding(true, 20f);
+
+            Assert.That(_ships[0].HeightOffset, Is.Not.EqualTo(0f));
+            Assert.That(_ships[1].HeightOffset, Is.EqualTo(0f), "Only one of the two shifts.");
+            Assert.That(_ships[0].NavigationHullSpan.Overlaps(_ships[1].NavigationHullSpan), Is.False);
+        }
+
+        [Test]
+        public void LoadedWhileShifted_KeepsItsHeightWhileTheOtherHullStaysUnderIt()
+        {
+            ShipData isd = Load(EMPIRE + "ISDIIShipData.asset");
+            float offset = isd.HullTop - isd.HullBottom + ShipHeightSeparation.SEPARATION_MARGIN;
+            Stand("Shifted", isd, Vector2.zero, offset);
+            Stand("Under it", isd, new Vector2(0f, 0.5f * isd.HullHalfLength));
+
+            RunStanding(true, 5f);
+
+            Assert.That(_ships[0].HeightOffset, Is.EqualTo(offset).Within(0.01f));
+            Assert.That(_ships[1].HeightOffset, Is.EqualTo(0f));
+        }
+
+        // The base place is free, or height separation is off (it then releases every shifted ship once).
+        [TestCase(true)]
+        [TestCase(false)]
+        public void LoadedWhileShifted_Alone_ReturnsToBaseHeight(bool heightSeparation)
+        {
+            ShipData isd = Load(EMPIRE + "ISDIIShipData.asset");
+            Stand("Shifted", isd, Vector2.zero, isd.HullTop - isd.HullBottom);
+
+            RunStanding(heightSeparation, 20f);
+
+            Assert.That(_ships[0].HeightOffset, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void StandingShipTurnsIntoItsNeighbour_TheNeighbourLeavesTheHeightBeforeTheHullsTouch()
+        {
+            ShipData isd = Load(EMPIRE + "ISDIIShipData.asset");
+            Stand("Neighbour", isd, Vector2.zero);
+            Stand("Turning", isd, new Vector2(2f * isd.HullHalfWidth + 10f, 0f));
+            _ships[1].TurnToward(Vector3.right);
+
+            bool touchedUnshifted = false;
+            RunStanding(true, 60f, () => touchedUnshifted |= _ships[0].HeightOffsetTarget == 0f &&
+                ShipHullBox.Overlaps(_ships[0].Hull(1f), _ships[1].Hull(1f)));
+
+            Assert.That(touchedUnshifted, Is.False);
+            Assert.That(ShipHullBox.Overlaps(_ships[0].Hull(1f), _ships[1].Hull(1f)), Is.True,
+                "The turn must end over the neighbour, or the test proves nothing.");
+            Assert.That(_ships[0].NavigationHullSpan.Overlaps(_ships[1].NavigationHullSpan), Is.False);
+            Assert.That(_ships[1].HeightOffset, Is.EqualTo(0f));
+        }
+
+        // Steps standing ships only: no routes, no orders.
+        private void RunStanding(bool heightSeparation, float seconds, Action stepped = null)
+        {
+            var clock = new BattleClock(new SkirmishStateModel());
+            var service = new ShipNavigationService(new NoMapObstacles(), new TestHazards(),
+                new OfflineSession(TestPlayers.Human), clock) { IsHeightSeparationEnabled = heightSeparation };
+            try
+            {
+                foreach (SimShip ship in _ships) service.Register(ship, ship.NavigationPosition);
+                for (float time = 0f; time < seconds; time += FRAME)
+                {
+                    clock.Restore(time);
+                    service.TickAvoidance();
+                    foreach (SimShip ship in _ships) ship.Step(FRAME);
+                    stepped?.Invoke();
+                }
+            }
+            finally
+            {
+                service.Dispose();
+            }
+        }
+
+        // A ship standing at a place, facing north, loaded with a height offset. Equal hulls: the first one added yields.
+        private void Stand(string name, ShipData data, Vector2 position, float savedOffset = 0f) =>
+            _ships.Add(new SimShip(name, data, position, position, savedOffset));
 
         private void AssertClean(Result result)
         {
@@ -364,6 +453,8 @@ namespace EmpireAtWar.Tests.Movement
             public readonly ShipData Data;
             private readonly GameObject _root;
             private readonly ShipMovementTweenPlayer _motion;
+            // Height offset only; the root stays at base height.
+            private readonly ShipMoveModel _model;
             private readonly Vector3 _destination;
             private int _turnSide;
             private float _turnThisSide;
@@ -378,10 +469,12 @@ namespace EmpireAtWar.Tests.Movement
             public float InPlaceTurn { get; private set; }
             public int Reversals { get; private set; }
 
-            public SimShip(string name, ShipData data, Vector2 start, Vector2 destination)
+            public SimShip(string name, ShipData data, Vector2 start, Vector2 destination, float savedOffset = 0f)
             {
                 Name = name;
                 Data = data;
+                _model = new ShipMoveModel(data, new CombatModifiers());
+                _model.RestoreHeight(data.Height + savedOffset);
                 var position = new Vector3(start.x, data.Height, start.y);
                 var end = new Vector3(destination.x, data.Height, destination.y);
                 _destination = end;
@@ -446,11 +539,13 @@ namespace EmpireAtWar.Tests.Movement
             /// <summary>Planar distance from the ordered destination.</summary>
             public float MissedOrderBy => PlanarGeometry.Distance(NavigationPosition, _destination);
             public float NavigationHeight => Data.Height;
-            public ShipHullSpan NavigationHullSpan =>
+            public ShipHullSpan NavigationHullSpan => NavigationBaseHullSpan.Shifted(_model.HeightOffset);
+            public ShipHullSpan NavigationBaseHullSpan =>
                 new ShipHullSpan(Data.Height + Data.HullBottom, Data.Height + Data.HullTop);
-            // Scenario ships never shift height: base and swept spans are the live span.
-            public ShipHullSpan NavigationBaseHullSpan => NavigationHullSpan;
-            public ShipHullSpan SweptHullSpan => NavigationHullSpan;
+            public ShipHullSpan SweptHullSpan => NavigationBaseHullSpan.Union(NavigationHullSpan)
+                .Union(NavigationBaseHullSpan.Shifted(_model.HeightOffsetTarget));
+            public float HeightOffset => _model.HeightOffset;
+            public float HeightOffsetTarget => _model.HeightOffsetTarget;
             public float NavigationRadius => Mathf.Max(Data.NavigationRadius, ShipMoveComponent.MINIMUM_NAVIGATION_RADIUS);
             // Each scenario ship has its own order: they plan around each other.
             public int OrderGroup => 0;
@@ -479,14 +574,18 @@ namespace EmpireAtWar.Tests.Movement
                 bool isFlying = hasRoute && !_motion.IsBraking && !_motion.IsTurningToRoute;
                 state = new ShipAvoidanceState(_motion.AvoidanceRevision, isFlying, _root.transform.forward,
                     _motion.CurrentSpeed, _motion.RouteSpeed, _motion.RouteAcceleration, _motion.ActiveRoute,
-                    hasRoute ? _motion.RouteDistance : 0f);
+                    hasRoute ? _motion.RouteDistance : 0f, isTurningInPlace: _motion.IsTurningToRoute ||
+                        !hasRoute && Mathf.Abs(_motion.AngularVelocity) >= 1f);
                 return true;
             }
 
             public void SetSpeedPlan(int revision, ShipSpeedProfile profile) => _motion.SetSpeedPlan(revision, profile);
 
-            // Scenario ships run with height separation off: no target is ever set.
-            public void SetHeightOffsetTarget(float target) => throw new NotSupportedException();
+            public void SetHeightOffsetTarget(float target) => _model.SetHeightOffsetTarget(target);
+
+            /// <summary>Turns on the spot, as a standing ship does toward its target.</summary>
+            public void TurnToward(Vector3 direction) =>
+                _motion.PlayLookAt(direction, Data.RotationSpeed, Data.TurnAcceleration);
 
             // Trace: why a ship does not plan (pivoting, braking, no route).
             public string Flags => $" yaw={_root.transform.eulerAngles.y:F0}" + (_motion.IsTurningToRoute ? " pivot" : "") + (_motion.IsBraking ? " brake" : "") +
@@ -508,6 +607,7 @@ namespace EmpireAtWar.Tests.Movement
                 float yawBefore = _root.transform.eulerAngles.y;
                 bool wasMoving = _motion.HasRoute;
                 _motion.Tick(deltaTime);
+                _model.StepHeightOffset(deltaTime);
                 // Yaw only (the root never pitches or rolls). Quaternion.Angle reads a turn under ~0.08° per frame as 0:
                 // slow turns, slow spins too, went uncounted.
                 float signedTurn = Mathf.DeltaAngle(yawBefore, _root.transform.eulerAngles.y);

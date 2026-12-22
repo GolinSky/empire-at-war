@@ -126,6 +126,38 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // Plan Ship_Height_Separation HS4: the save has no offset field; the saved height gives it back.
+        [TestCase(0f)]
+        [TestCase(42f)]
+        [TestCase(-37.5f)]
+        public void ShiftedShip_SaveAndRestore_KeepsTheHeightOffset(float offset)
+        {
+            GameObject view = new GameObject(nameof(ShipSaveFacade));
+            try
+            {
+                ShipMoveModel move = new ShipMoveModel(new MoveDataStub(), new CombatModifiers());
+                move.FinishArrival();
+                move.SetHeightOffsetTarget(offset);
+                move.StepHeightOffset(Mathf.Abs(offset) / move.ClimbRate + 1f);
+                view.transform.position = new Vector3(150f, move.CurrentHeight, 300f);
+                HealthModel health = new HealthModel(new HealthDataStub(), null, new CombatModifiers(), new HardPointHealthBudget());
+                ShipSaveFacade facade = new ShipSaveFacade(42L, new PlayerId(0), ShipType.Venator,
+                    new EntityTransformFacade(view.transform), move, health, new UnitOrderModel());
+
+                UnitSave loaded = JsonUtility.FromJson<UnitSave>(JsonUtility.ToJson(facade.Capture()));
+                ShipMoveModel restored = new ShipMoveModel(new MoveDataStub(), new CombatModifiers());
+                restored.RestoreHeight(loaded.Position.y);
+
+                Assert.That(restored.HeightOffset, Is.EqualTo(offset).Within(0.001f));
+                Assert.That(restored.HeightOffsetTarget, Is.EqualTo(restored.HeightOffset), "It holds, it does not climb.");
+                Assert.That(restored.CurrentHeight, Is.EqualTo(move.CurrentHeight).Within(0.001f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(view);
+            }
+        }
+
         private static UnitOrderSave RoundTrip(UnitOrderSave save) =>
             JsonUtility.FromJson<UnitOrderSave>(JsonUtility.FromJson<UnitOrderSave>(JsonUtility.ToJson(save)) != null
                 ? JsonUtility.ToJson(save) : "");

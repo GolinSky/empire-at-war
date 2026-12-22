@@ -53,6 +53,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
         // A stop spot counts as taken when another hull, or a slot another ship flies to, overlaps this hull by more
         // than this share of its radius.
         private const float STOP_OVERLAP_TOLERANCE = 0.1f;
+        // Degrees per second from which a standing hull counts as turning in place (neighbours clear the circle it
+        // sweeps). Slower is a gun platform following its target: the hull barely moves within a climb.
+        private const float TURN_IN_PLACE_RATE = 1f;
 
         private IMapModelObserver _mapModel;
         private ISpawnFacing _stationFacingService;
@@ -167,9 +170,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 !_modifiers.IsAnchored;
             // About to leave: a plan waits in the queue, or a deferred one waits for the hull to brake and turn.
             bool hasQueuedPlan = _hasQueuedPlan || _isInPlanQueue || Model.PendingDestination.HasValue;
+            bool isTurningInPlace = !isStill && (_motion.IsTurningToRoute ||
+                !hasRoute && Mathf.Abs(_motion.AngularVelocity) >= TURN_IN_PLACE_RATE);
             state = new ShipAvoidanceState(_motion.AvoidanceRevision, isFlying, transform.forward, speed,
                 _motion.RouteSpeed, _motion.RouteAcceleration, _motion.ActiveRoute, hasRoute ? _motion.RouteDistance : 0f,
-                hasQueuedPlan);
+                hasQueuedPlan, isTurningInPlace);
             return true;
         }
 
@@ -186,7 +191,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public float HullHalfLength => Model.HullHalfLength;
         public float HullHalfWidth => Model.HullHalfWidth;
         public long EntityId => _entityId;
-        public float ClimbRate => Model.ClimbRate;
+        public float ClimbRate => CanClimb ? Model.ClimbRate : 0f;
+        public float HeightOffsetTarget => Model.HeightOffsetTarget;
+        // A stunned or anchored ship keeps its height.
+        private bool CanClimb => !_modifiers.IsIonDisabled && !_modifiers.IsAnchored;
 
         public void SetHeightOffsetTarget(float target) => Model.SetHeightOffsetTarget(target);
 
@@ -279,6 +287,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _refreshFacing = RefreshFacing;
             SetModel(model);
             _modifiers = modifiers;
+            if (spawnPose.IsRestored) Model.RestoreHeight(startPosition.y);
             startPosition.y = Model.Height;
             _startPosition = startPosition;
             _owner = owner;
@@ -318,8 +327,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
             Model.ConfigureSpawnPose(_startPosition.ToNumerics(), rotation.ToNumerics());
             if (_spawnPose.IsRestored)
             {
-                // A loaded ship is already in place: no jump, no landing reservation, no arrival sound.
-                transform.SetPositionAndRotation(Model.HyperSpacePosition.ToUnity(), Model.StartRotation.ToUnity());
+                // A loaded ship is already in place, at the height it was saved at: no jump, no landing reservation, no
+                // arrival sound.
+                Vector3 position = Model.HyperSpacePosition.ToUnity();
+                position.y = Model.CurrentHeight;
+                transform.SetPositionAndRotation(position, Model.StartRotation.ToUnity());
                 _shipNavigationService.Register(this, Model.HyperSpacePosition.ToUnity());
                 _isNavigationRegistered = true;
                 Model.Arrive(Model.HyperSpacePosition);
@@ -344,6 +356,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public void Tick()
         {
             float deltaTime = Time.deltaTime;
+            // Read before the step: the route's last step writes base height too, then drops the route.
+            bool isOnRoute = _motion.HasRoute;
             if (!_modifiers.IsIonDisabled) _motion.Tick(deltaTime);
             // Online clients get here too: their roots follow host keyframes, which the bank measures.
             if (!_isReleased)
@@ -352,7 +366,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 if (_modifiers.IsIonDisabled) _hullBank.Hold();
                 else _hullBank.Tick(deltaTime);
                 // The hyperspace jump flies at offset 0 and owns the hull's height until it lands.
-                if (Model.Phase != MovementPhase.Arriving) ApplyHeight(deltaTime);
+                if (Model.Phase != MovementPhase.Arriving) ApplyHeight(deltaTime, isOnRoute);
             }
             if (_isAnchorBraking && !_motion.IsBraking)
             {
@@ -368,12 +382,14 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         // Height = base + offset while the ship is shifted (only the host's coordinator sets a target), with or without a
         // route; it also writes the last step back onto base height. A stunned or anchored ship keeps its offset.
-        private void ApplyHeight(float deltaTime)
+        private void ApplyHeight(float deltaTime, bool isOnRoute)
         {
             float before = Model.HeightOffset;
-            if (!_modifiers.IsIonDisabled && !_modifiers.IsAnchored) Model.StepHeightOffset(deltaTime);
-            // Not shifted: the route follower (host) or the keyframes (online client) own the height.
-            if (before == 0f && Model.HeightOffset == 0f) return;
+            if (CanClimb) Model.StepHeightOffset(deltaTime);
+            // Not shifted: the route follower (host) or the keyframes (online client) own the height. A held offset is
+            // written again only over a route step: an online client flies no routes, and a ship that joined shifted
+            // must not hold the keyframes at the height it joined at.
+            if (before == Model.HeightOffset && (before == 0f || !isOnRoute)) return;
             Vector3 position = transform.position;
             float height = Model.CurrentHeight;
             if (position.y == height) return;

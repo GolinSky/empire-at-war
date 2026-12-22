@@ -1700,6 +1700,7 @@ namespace EmpireAtWar.Tests.Movement
             public float HullHalfLength { get; }
             public float HullHalfWidth { get; }
             public float ClimbRate => 10f;
+            public float HeightOffsetTarget => 0f;
             public int OrderGroup => 0;
             public long EntityId => 0L;
             public ShipGroupFormation OrderFormation => default;

@@ -61,12 +61,12 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         [Test]
-        public void FlyingMeetsStanding_TheFlyingShipShifts_EvenWhenLarger()
+        public void FlyingMeetsAnchored_TheFlyingShipShifts_EvenWhenLarger()
         {
             var ships = new List<ShipHeightSeparationShip>
             {
                 Flying(1, 0f, 0f, _north, 100f, 20f),
-                Standing(2, 0f, 140f, 30f, 10f, -HALF_THICKNESS, HALF_THICKNESS)
+                Anchored(2, 0f, 140f, 30f, 10f, -HALF_THICKNESS, HALF_THICKNESS)
             };
 
             IReadOnlyList<ShipHeightSeparationResult> results = Assign(ships);
@@ -77,20 +77,103 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         [Test]
-        public void TwoStandingHullsInContact_NobodyShifts()
+        public void TwoStandingHullsInContact_OnlyTheSmallerShifts()
         {
             var ships = new List<ShipHeightSeparationShip>
             {
-                Standing(1, 0f, 0f, 100f, 20f, -HALF_THICKNESS, HALF_THICKNESS),
-                Standing(2, 0f, 120f, 50f, 10f, -HALF_THICKNESS, HALF_THICKNESS)
+                Idle(1, 0f, 0f, 100f, 20f),
+                Idle(2, 0f, 120f, 50f, 10f)
             };
+
+            IReadOnlyList<ShipHeightSeparationResult> results = Assign(ships);
+
+            Assert.That(results[0].Target, Is.EqualTo(0f));
+            Assert.That(results[0].Outcome, Is.EqualTo(ShipHeightOutcome.None));
+            Assert.That(Mathf.Abs(results[1].Target), Is.EqualTo(EQUAL_SHIFT).Within(0.001f));
+            Assert.That(results[1].Outcome, Is.EqualTo(ShipHeightOutcome.Late));
+        }
+
+        [Test]
+        public void TwoStandingHullsApart_NobodyShifts()
+        {
+            var ships = new List<ShipHeightSeparationShip> { Idle(1, 0f, 0f, 100f, 20f), Idle(2, 35f, 0f, 50f, 10f) };
 
             IReadOnlyList<ShipHeightSeparationResult> results = Assign(ships);
 
             Assert.That(results[0].Outcome, Is.EqualTo(ShipHeightOutcome.None));
             Assert.That(results[1].Outcome, Is.EqualTo(ShipHeightOutcome.None));
+        }
+
+        [Test]
+        public void LargerFlyingShipOverAStandingOne_TheStandingShipShifts()
+        {
+            var ships = new List<ShipHeightSeparationShip>
+            {
+                Flying(1, 0f, 0f, _north, 100f, 20f),
+                Idle(2, 0f, 160f, 50f, 10f)
+            };
+
+            IReadOnlyList<ShipHeightSeparationResult> results = Assign(ships);
+
             Assert.That(results[0].Target, Is.EqualTo(0f));
-            Assert.That(results[1].Target, Is.EqualTo(0f));
+            Assert.That(results[1].Target, Is.Not.EqualTo(0f));
+            Assert.That(results[1].Outcome, Is.EqualTo(ShipHeightOutcome.Shifted), "Before the hulls touch.");
+        }
+
+        // Who yields must not depend on who still flies: the partner of a ship that stops mid-pass must not shift too.
+        [Test]
+        public void SmallerShipStopsWhileShifted_ItKeepsItsHeight_TheLargerStaysDown()
+        {
+            var ships = new List<ShipHeightSeparationShip>
+            {
+                Flying(1, 0f, 0f, _north, 100f, 20f),
+                Shifted(Idle(2, 0f, 60f, 50f, 10f), EQUAL_SHIFT)
+            };
+
+            IReadOnlyList<ShipHeightSeparationResult> results = Assign(ships);
+
+            Assert.That(results[0].Target, Is.EqualTo(0f));
+            Assert.That(results[1].Target, Is.EqualTo(EQUAL_SHIFT));
+        }
+
+        // Side by side, clear of the long hull's box but inside the circle its corners sweep.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void NeighbourInsideTheSweptCircle_ShiftsOnlyWhileTheLongHullTurns(bool isTurning)
+        {
+            ShipHeightSeparationShip longHull = Idle(1, 0f, 0f, 200f, 20f);
+            longHull.IsTurning = isTurning;
+            var ships = new List<ShipHeightSeparationShip> { longHull, Idle(2, 100f, 0f, 50f, 10f) };
+
+            IReadOnlyList<ShipHeightSeparationResult> results = Assign(ships);
+
+            Assert.That(results[0].Target, Is.EqualTo(0f));
+            Assert.That(results[1].Target != 0f, Is.EqualTo(isTurning));
+        }
+
+        [Test]
+        public void NeighbourOutsideTheSweptCircle_Stays()
+        {
+            ShipHeightSeparationShip longHull = Idle(1, 0f, 0f, 200f, 20f);
+            longHull.IsTurning = true;
+            var ships = new List<ShipHeightSeparationShip> { longHull, Idle(2, 215f, 0f, 50f, 10f) };
+
+            Assert.That(Assign(ships)[1].Outcome, Is.EqualTo(ShipHeightOutcome.None));
+        }
+
+        [Test]
+        public void TwoTurningHulls_CirclesOverlap_OnlyTheSmallerShifts()
+        {
+            ShipHeightSeparationShip large = Idle(1, 0f, 0f, 100f, 20f);
+            large.IsTurning = true;
+            ShipHeightSeparationShip small = Idle(2, 130f, 0f, 50f, 10f);
+            small.IsTurning = true;
+
+            IReadOnlyList<ShipHeightSeparationResult> results =
+                Assign(new List<ShipHeightSeparationShip> { large, small });
+
+            Assert.That(results[0].Target, Is.EqualTo(0f));
+            Assert.That(results[1].Target, Is.Not.EqualTo(0f));
         }
 
         [Test]
@@ -132,7 +215,7 @@ namespace EmpireAtWar.Tests.Movement
         {
             var ships = new List<ShipHeightSeparationShip>
             {
-                Standing(1, 0f, 0f, 100f, 20f, bottom, top),
+                Anchored(1, 0f, 0f, 100f, 20f, bottom, top),
                 Flying(2, 0f, 160f, _south, 50f, 10f)
             };
 
@@ -148,7 +231,7 @@ namespace EmpireAtWar.Tests.Movement
             {
                 Flying(1, 0f, 0f, _north, 100f, 20f),
                 Flying(2, 0f, 170f, _south, 50f, 10f),
-                Standing(3, 0f, 170f, 20f, 10f, 30f, 70f)
+                Anchored(3, 0f, 170f, 20f, 10f, 30f, 70f)
             };
 
             IReadOnlyList<ShipHeightSeparationResult> results = Assign(ships);
@@ -163,8 +246,8 @@ namespace EmpireAtWar.Tests.Movement
             {
                 Flying(1, 0f, 0f, _north, 100f, 20f),
                 Flying(2, 0f, 170f, _south, 50f, 10f),
-                Standing(3, 0f, 170f, 20f, 10f, 30f, 70f),
-                Standing(4, 0f, 170f, 20f, 10f, -70f, -30f)
+                Anchored(3, 0f, 170f, 20f, 10f, 30f, 70f),
+                Anchored(4, 0f, 170f, 20f, 10f, -70f, -30f)
             };
 
             IReadOnlyList<ShipHeightSeparationResult> results = Assign(ships);
@@ -179,7 +262,7 @@ namespace EmpireAtWar.Tests.Movement
         {
             var ships = new List<ShipHeightSeparationShip>
             {
-                Standing(1, 0f, 0f, 100f, 20f, -50f, 10f),
+                Anchored(1, 0f, 0f, 100f, 20f, -50f, 10f),
                 Flying(2, 0f, 160f, _south, 50f, 10f)
             };
             var field = new ObstacleContact(new Vector3(0f, 0f, 160f), 30f, false, 25f, 100f);
@@ -196,7 +279,7 @@ namespace EmpireAtWar.Tests.Movement
         {
             var ships = new List<ShipHeightSeparationShip>
             {
-                Standing(1, 0f, 0f, 100f, 20f, -10f, 50f),
+                Anchored(1, 0f, 0f, 100f, 20f, -10f, 50f),
                 Flying(2, 0f, 160f, _south, 50f, 10f)
             };
 
@@ -242,7 +325,7 @@ namespace EmpireAtWar.Tests.Movement
             ShipHeightOutcome outcome = extends ? ShipHeightOutcome.Extended : ShipHeightOutcome.None;
             var ships = new List<ShipHeightSeparationShip>
             {
-                Standing(1, 0f, 0f, 100f, 20f, bottom, top),
+                Anchored(1, 0f, 0f, 100f, 20f, bottom, top),
                 Shifted(Flying(2, 0f, 160f, _south, 50f, 10f), EQUAL_SHIFT)
             };
 
@@ -257,7 +340,7 @@ namespace EmpireAtWar.Tests.Movement
         {
             var ships = new List<ShipHeightSeparationShip>
             {
-                Standing(1, 0f, -2000f, 100f, 20f, -HALF_THICKNESS, HALF_THICKNESS),
+                Anchored(1, 0f, -2000f, 100f, 20f, -HALF_THICKNESS, HALF_THICKNESS),
                 Shifted(Flying(2, 0f, 160f, _south, 50f, 10f), EQUAL_SHIFT)
             };
 
@@ -290,7 +373,7 @@ namespace EmpireAtWar.Tests.Movement
         {
             var ships = new List<ShipHeightSeparationShip>
             {
-                Standing(1, 0f, 0f, 100f, 20f, bottom, top),
+                Anchored(1, 0f, 0f, 100f, 20f, bottom, top),
                 Flying(2, 0f, 160f, _south, 50f, 10f)
             };
 
@@ -300,16 +383,42 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         [Test]
-        public void StoppedWhileShifted_ReturnsWhenFree()
+        public void StandingWhileShifted_ReturnsWhenFree()
         {
-            ShipHeightSeparationShip stopped = Standing(1, 0f, 0f, 50f, 10f, -HALF_THICKNESS, HALF_THICKNESS);
-            stopped.ClimbRate = CLIMB_RATE;
-            var ships = new List<ShipHeightSeparationShip> { Shifted(stopped, EQUAL_SHIFT) };
+            var ships = new List<ShipHeightSeparationShip> { Shifted(Idle(1, 0f, 0f, 50f, 10f), EQUAL_SHIFT) };
 
             IReadOnlyList<ShipHeightSeparationResult> results = Assign(ships);
 
             Assert.That(results[0].Target, Is.EqualTo(0f));
             Assert.That(results[0].Outcome, Is.EqualTo(ShipHeightOutcome.Released));
+        }
+
+        [Test]
+        public void AnchoredWhileShifted_KeepsItsHeight()
+        {
+            ShipHeightSeparationShip anchored = Anchored(1, 0f, 0f, 50f, 10f, -HALF_THICKNESS, HALF_THICKNESS);
+            var ships = new List<ShipHeightSeparationShip> { Shifted(anchored, EQUAL_SHIFT) };
+
+            IReadOnlyList<ShipHeightSeparationResult> results = Assign(ships);
+
+            Assert.That(results[0].Target, Is.EqualTo(EQUAL_SHIFT));
+            Assert.That(results[0].Outcome, Is.EqualTo(ShipHeightOutcome.None));
+        }
+
+        // A save taken mid-climb restores a part of the shift: the climb goes on.
+        [Test]
+        public void StandingPartWayUp_StillOverlapped_ClimbsOn()
+        {
+            var ships = new List<ShipHeightSeparationShip>
+            {
+                Idle(1, 0f, 0f, 100f, 20f),
+                Shifted(Idle(2, 0f, 60f, 50f, 10f), 0.25f * EQUAL_SHIFT)
+            };
+
+            IReadOnlyList<ShipHeightSeparationResult> results = Assign(ships);
+
+            Assert.That(results[1].Target, Is.EqualTo(EQUAL_SHIFT).Within(0.001f));
+            Assert.That(results[1].Outcome, Is.EqualTo(ShipHeightOutcome.Extended));
         }
 
         // H1: pairs whose heights do not matter are skipped and samples stop at the limit asked for; every decision must
@@ -380,8 +489,17 @@ namespace EmpireAtWar.Tests.Movement
             };
         }
 
-        // A ship that cannot yield (standing), facing north, over the given span.
-        private static ShipHeightSeparationShip Standing(int id, float x, float z, float halfLength, float halfWidth,
+        // A standing ship that can change height, facing north, base height 0.
+        private static ShipHeightSeparationShip Idle(int id, float x, float z, float halfLength, float halfWidth)
+        {
+            ShipHeightSeparationShip ship = Anchored(id, x, z, halfLength, halfWidth, -HALF_THICKNESS, HALF_THICKNESS);
+            ship.CanYield = true;
+            ship.ClimbRate = CLIMB_RATE;
+            return ship;
+        }
+
+        // A standing ship that cannot change height, facing north, over the given span.
+        private static ShipHeightSeparationShip Anchored(int id, float x, float z, float halfLength, float halfWidth,
             float bottom, float top)
         {
             var span = new ShipHullSpan(bottom, top);
@@ -405,8 +523,8 @@ namespace EmpireAtWar.Tests.Movement
             return ship;
         }
 
-        // Ships of mixed sizes on neighbouring, partly overlapping heights in a tight square, a quarter of them standing,
-        // the rest on a line and an arc with a speed change.
+        // Ships of mixed sizes on neighbouring, partly overlapping heights in a tight square, a quarter of them standing
+        // (some anchored, some turning), the rest on a line and an arc with a speed change.
         private static List<ShipHeightSeparationShip> Melee(System.Random random)
         {
             var ships = new List<ShipHeightSeparationShip>();
@@ -423,8 +541,10 @@ namespace EmpireAtWar.Tests.Movement
                 ShipHeightSeparationShip ship;
                 if (random.Next(4) == 0)
                 {
-                    ship = Standing(i + 1, x, z, halfLength, halfWidth, middle - thickness, middle + thickness);
+                    ship = Anchored(i + 1, x, z, halfLength, halfWidth, middle - thickness, middle + thickness);
                     ship.ClimbRate = CLIMB_RATE;
+                    ship.CanYield = random.Next(4) != 0;
+                    ship.IsTurning = random.Next(3) == 0;
                 }
                 else
                 {
@@ -478,7 +598,8 @@ namespace EmpireAtWar.Tests.Movement
                     ship.Box = new ShipHullBox(planned.Center + drift, planned.Forward, ship.HalfLength, ship.HalfWidth);
                     if (random.Next(10) == 0)
                     {
-                        ship.CanYield = false;
+                        ship.CanYield = random.Next(4) != 0;
+                        ship.IsTurning = random.Next(3) == 0;
                         ship.Profile = null;
                         ship.Route = null;
                     }

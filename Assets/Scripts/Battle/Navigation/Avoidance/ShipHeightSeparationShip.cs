@@ -14,9 +14,11 @@ namespace EmpireAtWar.Battle.Navigation
         public ShipHullSpan BaseSpan;
         /// <summary>Hull span where the hull is now.</summary>
         public ShipHullSpan LiveSpan;
-        /// <summary>False for standing, pivoting, anchored, ion-disabled ships and agents outside planning: they never
-        /// get a new or larger target.</summary>
+        /// <summary>False when it cannot change height now (anchored, ion-disabled, agents outside planning): it keeps the
+        /// target it has.</summary>
         public bool CanYield;
+        /// <summary>Turning in place: it counts with the circle around its hull box.</summary>
+        public bool IsTurning;
         /// <summary>Its speed plan along its route; null: it stays where it is.</summary>
         public ShipSpeedProfile Profile;
         /// <summary>Seconds since the profile was planned.</summary>

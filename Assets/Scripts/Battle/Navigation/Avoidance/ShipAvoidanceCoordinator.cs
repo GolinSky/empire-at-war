@@ -94,6 +94,13 @@ namespace EmpireAtWar.Battle.Navigation
         {
             var entry = new Entry(id, agent);
             _entries.Add(id, entry);
+            // Loaded while shifted: the saved offset is its target until the next assignment (or the toggle-off release).
+            if (entry.Avoidance != null && entry.Avoidance.HeightOffsetTarget != 0f)
+            {
+                entry.HeightTarget = entry.Avoidance.HeightOffsetTarget;
+                entry.HeightShiftStart = _planTime;
+                _hasHeightTargets = true;
+            }
             RecordShip(entry);
         }
 
@@ -240,6 +247,7 @@ namespace EmpireAtWar.Battle.Navigation
         {
             IShipNavigationAgent agent = entry.Agent;
             bool isAvoidanceAgent = entry.Avoidance != null;
+            float climbRate = isAvoidanceAgent ? entry.Avoidance.ClimbRate : 0f;
             return new ShipHeightSeparationShip
             {
                 Id = entry.Id,
@@ -249,10 +257,12 @@ namespace EmpireAtWar.Battle.Navigation
                 HalfWidth = entry.HalfWidth,
                 BaseSpan = agent.NavigationBaseHullSpan,
                 LiveSpan = entry.LiveSpan,
-                CanYield = entry.Plans,
+                // Standing ships yield too: a height slide is no move in the plane.
+                CanYield = climbRate > 0f,
+                IsTurning = isAvoidanceAgent && entry.State.IsTurningInPlace,
                 Profile = entry.Profile,
                 Age = _planTime - entry.PlannedAt,
-                ClimbRate = isAvoidanceAgent ? entry.Avoidance.ClimbRate : 0f,
+                ClimbRate = climbRate,
                 Target = entry.HeightTarget,
                 IgnoresMapObstacles = agent.IgnoresMapObstacles,
                 Route = isAvoidanceAgent ? entry.State.Route : null,

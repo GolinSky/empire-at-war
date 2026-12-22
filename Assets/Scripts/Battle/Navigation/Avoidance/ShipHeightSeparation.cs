@@ -6,9 +6,10 @@ namespace EmpireAtWar.Battle.Navigation
 {
     /// <summary>
     /// Plan Ship_Height_Separation (HS3): which ship changes height when two hulls meet, to which side, and when it
-    /// returns. Ships that cannot yield keep their height; flying ships decide from the largest hull to the smallest, each
-    /// against every ship decided before it, so a larger ship never yields to a smaller one. Host only, one call per
-    /// planning tick; no allocations after warm-up.
+    /// returns. Ships that cannot yield keep their height; the others, flying or standing, decide from the largest hull to
+    /// the smallest, each against every ship decided before it, so a larger ship never yields to a smaller one that can.
+    /// The order never depends on who flies: a ship that stops mid-pass keeps its rank, so its partner does not shift
+    /// too. Host only, one call per planning tick; no allocations after warm-up.
     /// </summary>
     internal sealed class ShipHeightSeparation
     {
@@ -25,8 +26,9 @@ namespace EmpireAtWar.Battle.Navigation
         private readonly YieldOrder _yieldOrder;
         // Per ship of the call, by index: hull box now and the radius around it, center of its first sample, its plan's
         // top speed, how far it can fly in the tested window (NOT_MEASURED until asked), planned heights as decided so
-        // far, decided, blocker of the ship being decided.
+        // far, decided, blocker of the ship being decided, turning in place (it counts with the circle it sweeps).
         private ShipHullBox[] _boxes = new ShipHullBox[0];
+        private bool[] _isTurning = new bool[0];
         private float[] _radii = new float[0];
         private Vector2[] _starts = new Vector2[0];
         private float[] _maxSpeeds = new float[0];
@@ -75,6 +77,7 @@ namespace EmpireAtWar.Battle.Navigation
                 ShipHeightSeparationShip ship = ships[i];
                 _maxThickness = Mathf.Max(_maxThickness, Thickness(ship));
                 _boxes[i] = ship.Box;
+                _isTurning[i] = ship.IsTurning;
                 _planned[i] = Planned(ship, ship.Target);
                 _reach[i] = NOT_MEASURED;
                 _radii[i] = ship.Box.BoundingRadius;
@@ -88,7 +91,7 @@ namespace EmpireAtWar.Battle.Navigation
             for (int i = 0; i < count; i++)
             {
                 ShipHeightSeparationShip ship = ships[i];
-                if (ship.CanYield || ship.Target != 0f) window = Mathf.Max(window, Mathf.Max(Horizon(i), Back(ship)));
+                if (ship.CanYield) window = Mathf.Max(window, Mathf.Max(Horizon(i), Back(ship)));
             }
             _sampleCount = Mathf.CeilToInt(window / SAMPLE_SECONDS) + 1;
             int samples = count * _sampleCount;
@@ -105,13 +108,6 @@ namespace EmpireAtWar.Battle.Navigation
             {
                 Decide(index);
                 _isDecided[index] = true;
-            }
-            // Stopped while shifted: only the way back is checked.
-            for (int i = 0; i < count; i++)
-            {
-                if (ships[i].CanYield || ships[i].Target == 0f) continue;
-                BeginConflicts();
-                ReturnOrHold(i);
             }
             _ships = null;
             _obstacles = null;
@@ -261,7 +257,7 @@ namespace EmpireAtWar.Battle.Navigation
             {
                 float radii = _radii[deciding] + _radii[other];
                 bool touches = (_boxes[other].Center - _boxes[deciding].Center).sqrMagnitude <= radii * radii &&
-                    ShipHullBox.Overlaps(_boxes[deciding], _boxes[other]);
+                    Meets(deciding, _boxes[deciding], other, _boxes[other]);
                 _conflicts[other] = touches ? 0f : NO_CONFLICT;
                 _compared[other] = touches ? _sampleCount : FirstPossibleSample(deciding, other);
             }
@@ -275,7 +271,7 @@ namespace EmpireAtWar.Battle.Navigation
             for (int k = next; k < _sampleCount && k * SAMPLE_SECONDS <= limit; k++)
             {
                 _compared[other] = k + 1;
-                if (!ShipHullBox.Overlaps(Sample(deciding, k), Sample(other, k))) continue;
+                if (!Meets(deciding, Sample(deciding, k), other, Sample(other, k))) continue;
                 _conflicts[other] = k * SAMPLE_SECONDS;
                 _compared[other] = _sampleCount;
                 break;
@@ -283,10 +279,25 @@ namespace EmpireAtWar.Battle.Navigation
             return _conflicts[other];
         }
 
+        // Whether two hulls touch; one turning in place counts with the circle its corners sweep, so its neighbours clear
+        // the heights before it swings into them.
+        private bool Meets(int a, in ShipHullBox boxA, int b, in ShipHullBox boxB)
+        {
+            if (_isTurning[a])
+            {
+                if (!_isTurning[b]) return boxB.OverlapsDisc(boxA.Center, _radii[a]);
+                float radii = _radii[a] + _radii[b];
+                return (boxB.Center - boxA.Center).sqrMagnitude <= radii * radii;
+            }
+            return _isTurning[b] ? boxA.OverlapsDisc(boxB.Center, _radii[b]) : ShipHullBox.Overlaps(boxA, boxB);
+        }
+
         // No sample before this one can overlap: the circles around the two stretched hulls close at most at the sum of
-        // the ships' top speeds. The sample count when they never can.
+        // the ships' top speeds. The sample count when they never can: two ships that stay where they are and do not
+        // touch now never will.
         private int FirstPossibleSample(int a, int b)
         {
+            if (_ships[a].Profile == null && _ships[b].Profile == null) return _sampleCount;
             float closing = SAMPLE_SECONDS * (_maxSpeeds[a] + _maxSpeeds[b]);
             float gap = (_starts[b] - _starts[a]).magnitude - _radii[a] - _radii[b] - 0.5f * closing - GAP_SLACK;
             if (gap <= 0f) return 0;
@@ -376,6 +387,7 @@ namespace EmpireAtWar.Battle.Navigation
             if (_boxes.Length >= count) return;
             int size = Math.Max(count, 2 * _boxes.Length);
             _boxes = new ShipHullBox[size];
+            _isTurning = new bool[size];
             _radii = new float[size];
             _starts = new Vector2[size];
             _maxSpeeds = new float[size];

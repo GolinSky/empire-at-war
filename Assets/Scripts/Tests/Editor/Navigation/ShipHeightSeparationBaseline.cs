@@ -75,7 +75,7 @@ namespace EmpireAtWar.Tests.Movement
             for (int i = 0; i < count; i++)
             {
                 ShipHeightSeparationShip ship = ships[i];
-                if (ship.CanYield || ship.Target != 0f) window = Mathf.Max(window, Mathf.Max(Horizon(i), Back(ship)));
+                if (ship.CanYield) window = Mathf.Max(window, Mathf.Max(Horizon(i), Back(ship)));
             }
             _sampleCount = Mathf.CeilToInt(window / SAMPLE_SECONDS) + 1;
             if (_samples.Length < count * _sampleCount) _samples = new ShipHullBox[count * _sampleCount];
@@ -86,13 +86,6 @@ namespace EmpireAtWar.Tests.Movement
             {
                 Decide(index);
                 _isDecided[index] = true;
-            }
-            // Stopped while shifted: only the way back is checked.
-            for (int i = 0; i < count; i++)
-            {
-                if (ships[i].CanYield || ships[i].Target == 0f) continue;
-                MeasureConflicts(i);
-                ReturnOrHold(i);
             }
             _ships = null;
             _obstacles = null;
@@ -232,7 +225,7 @@ namespace EmpireAtWar.Tests.Movement
         {
             ShipHullBox boxA = _ships[a].Box;
             ShipHullBox boxB = _ships[b].Box;
-            if (ShipHullBox.Overlaps(boxA, boxB)) return 0f;
+            if (Meets(a, boxA, b, boxB)) return 0f;
             float reach = boxA.BoundingRadius + boxB.BoundingRadius + _reach[a] + _reach[b];
             if ((boxB.Center - boxA.Center).sqrMagnitude > reach * reach) return NO_CONFLICT;
             Sample(a);
@@ -241,9 +234,23 @@ namespace EmpireAtWar.Tests.Movement
             int offsetB = b * _sampleCount;
             for (int k = 0; k < _sampleCount; k++)
             {
-                if (ShipHullBox.Overlaps(_samples[offsetA + k], _samples[offsetB + k])) return k * SAMPLE_SECONDS;
+                if (Meets(a, _samples[offsetA + k], b, _samples[offsetB + k])) return k * SAMPLE_SECONDS;
             }
             return NO_CONFLICT;
+        }
+
+        // A ship turning in place counts with the circle around its hull.
+        private bool Meets(int a, in ShipHullBox boxA, int b, in ShipHullBox boxB)
+        {
+            bool isTurningA = _ships[a].IsTurning;
+            bool isTurningB = _ships[b].IsTurning;
+            float radiusA = _ships[a].Box.BoundingRadius;
+            float radiusB = _ships[b].Box.BoundingRadius;
+            if (isTurningA && isTurningB)
+                return (boxB.Center - boxA.Center).sqrMagnitude <= (radiusA + radiusB) * (radiusA + radiusB);
+            if (isTurningA) return boxB.OverlapsDisc(boxA.Center, radiusA);
+            if (isTurningB) return boxA.OverlapsDisc(boxB.Center, radiusB);
+            return ShipHullBox.Overlaps(boxA, boxB);
         }
 
         // Sample boxes stretched by the distance flown in half a sample, so the samples cover the sweep
