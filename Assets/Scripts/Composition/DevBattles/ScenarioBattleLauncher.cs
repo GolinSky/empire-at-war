@@ -1,0 +1,123 @@
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+using System;
+using System.Threading.Tasks;
+using EmpireAtWar.Battle.Flow;
+using EmpireAtWar.Battle.Map;
+using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Diagnostics;
+using EmpireAtWar.Platform.Graphics;
+using EmpireAtWar.Platform.Settings;
+using EmpireAtWar.Ui.Menu.Skirmish;
+using UnityEngine;
+
+namespace EmpireAtWar.Composition
+{
+    /// <summary>
+    /// Starts the scripted battle of a scenario file from the main menu. A player started with
+    /// <see cref="ScenarioArguments"/> does it by itself; without them only the Editor's ScenarioRunner calls
+    /// <see cref="StartBattle"/>.
+    /// </summary>
+    public sealed class ScenarioBattleLauncher : IInitializable
+    {
+        public const int EXIT_DONE = 0;
+        public const int EXIT_FAILED = 1;
+
+        private const int WINDOW_WIDTH = 1600;
+        private const int WINDOW_HEIGHT = 900;
+
+        // Lives as long as the player: the menu loads again when the battle could not start or was left.
+        private static bool _isStarted;
+
+        private readonly SkirmishModel _lobby;
+        private readonly IGameFlow _gameFlow;
+        private readonly SettingsService _settings;
+        private readonly DisplaySettingsApplier _display;
+
+        public ScenarioBattleLauncher(SkirmishModel lobby, IGameFlow gameFlow, SettingsService settings,
+            DisplaySettingsApplier display)
+        {
+            _lobby = lobby;
+            _gameFlow = gameFlow;
+            _settings = settings;
+            _display = display;
+        }
+
+        public void Initialize()
+        {
+            if (ScenarioArguments.TryParse(Environment.GetCommandLineArgs(), out ScenarioArguments arguments))
+            {
+                _ = LaunchAsync(arguments);
+            }
+        }
+
+        /// <summary>Sets up the skirmish lobby from the file's "battle" block and starts it on its fixed map seed.</summary>
+        public string StartBattle(ScenarioFile file)
+        {
+            ScenarioFile.BattleSetup battle = file.battle;
+            for (int slot = 0; slot < _lobby.Slots.Count; slot++)
+            {
+                SetUpSlot(slot, battle);
+            }
+
+            _lobby.SelectMapSize(ScenarioFile.ParseEnum<MapSize>(battle.mapSize));
+            _lobby.SelectPlanet(ScenarioFile.ParseEnum<PlanetType>(battle.planet));
+            if (!_lobby.CanStart)
+            {
+                throw new InvalidOperationException("Skirmish lobby cannot start with this setup.");
+            }
+
+            _gameFlow.StartBattle(SkirmishPreset.Create(_lobby.CreatePlayers(), _lobby.Planet, _lobby.MapSize,
+                _lobby.VictoryCondition, _lobby.StartingMoney, _lobby.SuperWeapons, battle.seed).Build());
+            return $"started {battle.mapSize} {battle.planet} seed={battle.seed}";
+        }
+
+        private async Task LaunchAsync(ScenarioArguments arguments)
+        {
+            try
+            {
+                if (_isStarted)
+                {
+                    throw new InvalidOperationException("The scripted battle returned to the main menu.");
+                }
+
+                _isStarted = true;
+                // The saved settings finish applying first; the two overrides below hold for this run and are not saved.
+                await Awaitable.NextFrameAsync();
+                await _settings.Initialization;
+                DiagnosticsSwitches.Apply(writeBattleLogFiles: true, DiagnosticsSwitches.DetailedConsoleLogs);
+                var window = new DisplaySettingsData { WindowMode = DisplayWindowMode.Windowed };
+                window.SetResolution(WINDOW_WIDTH, WINDOW_HEIGHT);
+                await _display.ApplyDisplayAsync(window);
+                Debug.Log(StartBattle(ScenarioFile.Read(arguments.ScenarioPath)));
+            }
+            catch (Exception exception)
+            {
+                // Nobody awaits the launch: the log and the exit code report the failure to run_player.sh.
+                Debug.LogException(exception);
+                Application.Quit(EXIT_FAILED);
+            }
+        }
+
+        private void SetUpSlot(int slot, ScenarioFile.BattleSetup battle)
+        {
+            if (slot >= battle.players.Length)
+            {
+                _lobby.SelectSlotOccupant(slot, SkirmishSlotOccupant.Closed);
+                return;
+            }
+
+            ScenarioFile.PlayerSetup player = battle.players[slot];
+            SkirmishSlotOccupant occupant = ScenarioFile.ParseEnum<SkirmishSlotOccupant>(player.occupant);
+            _lobby.SelectSlotOccupant(slot, occupant);
+            if (occupant == SkirmishSlotOccupant.Spectator)
+            {
+                return;
+            }
+
+            _lobby.SelectSlotFaction(slot, ScenarioFile.ParseEnum<FactionType>(player.faction));
+            _lobby.SelectSlotTeam(slot, player.team);
+        }
+    }
+}
+#endif

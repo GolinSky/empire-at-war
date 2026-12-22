@@ -1,0 +1,248 @@
+{
+ "note": "Scripted avoidance scenarios (2026-12-15 morning set S1..S9, P1, P2: same groups and destinations). Coordinates are world x,z. See README.md.",
+ "battle": {
+  "mapSize": "Large",
+  "planet": "Coruscant",
+  "seed": 1618723564,
+  "freezeEnemyAi": true,
+  "heightSeparation": true,
+  "minGameSeconds": 0,
+  "players": [
+   {
+    "occupant": "Human",
+    "faction": "Empire",
+    "team": 0
+   },
+   {
+    "occupant": "AiEasy",
+    "faction": "Rebellion",
+    "team": 1
+   }
+  ]
+ },
+ "groups": [
+  {
+   "name": "G1",
+   "types": ["ISDI", "ISDII", "Tector", "Gladiator", "VictoryI", "ArquitensImperialCruiser", "RaiderCorvette", "Tartan"]
+  },
+  {
+   "name": "G2",
+   "types": ["ISDI", "VictoryII", "ArquitensImperialCruiser", "Tartan", "RaiderCorvette"]
+  }
+ ],
+ "settle": {
+  "note": "scenario ends when every ordered ship moved < 2.5 u/s for stillSeconds, at least minSeconds after the last order, or at maxSeconds (game seconds)",
+  "stillSeconds": 3,
+  "minSeconds": 5,
+  "maxSeconds": 90
+ },
+ "lineupSettle": {
+  "note": "line-up ends when every ship is within slotTolerance of its slot and still for stillSeconds, or at maxSeconds",
+  "slotTolerance": 5,
+  "stillSeconds": 3,
+  "maxSeconds": 150
+ },
+ "lineups": [
+  {
+   "name": "start",
+   "note": "spawn area; G1 faces S2's destination, G2 faces east; G1 center (-2470, -3460) facing (-1000, -2000); G2 center (-2780, -4120) facing (-900, -4120)",
+   "slots": [
+    {"ship": "G1:0", "type": "ISDI", "slot": [-2693.5, -2962.8], "approach": [-2799.9, -3068.5]},
+    {"ship": "G1:1", "type": "ISDII", "slot": [-2449.5, -3208.5], "approach": [-2555.9, -3314.2]},
+    {"ship": "G1:2", "type": "Tector", "slot": [-2205.5, -3454.1], "approach": [-2311.9, -3559.8]},
+    {"ship": "G1:3", "type": "Gladiator", "slot": [-1974.3, -3686.9], "approach": [-2080.7, -3792.6]},
+    {"ship": "G1:4", "type": "VictoryI", "slot": [-2711.3, -3489.2], "approach": [-2817.7, -3594.9]},
+    {"ship": "G1:5", "type": "ArquitensImperialCruiser", "slot": [-2581.2, -3620.2], "approach": [-2687.6, -3725.9]},
+    {"ship": "G1:6", "type": "RaiderCorvette", "slot": [-2534.0, -3667.7], "approach": [-2640.5, -3773.4]},
+    {"ship": "G1:7", "type": "Tartan", "slot": [-2500.9, -3701.1], "approach": [-2607.3, -3806.8]},
+    {"ship": "G2:0", "type": "ISDI", "slot": [-2603.5, -3956.4], "approach": [-2753.5, -3956.4]},
+    {"ship": "G2:1", "type": "VictoryII", "slot": [-2603.5, -4283.6], "approach": [-2753.5, -4283.6]},
+    {"ship": "G2:2", "type": "ArquitensImperialCruiser", "slot": [-2956.5, -4062.3], "approach": [-3106.5, -4062.3]},
+    {"ship": "G2:3", "type": "Tartan", "slot": [-2956.5, -4130.6], "approach": [-3106.5, -4130.6]},
+    {"ship": "G2:4", "type": "RaiderCorvette", "slot": [-2956.5, -4177.7], "approach": [-3106.5, -4177.7]}
+   ]
+  },
+  {
+   "name": "S3",
+   "note": "near S2's destination, facing S3's destination; G1 center (-1300, -2300) facing (-1300, -4150)",
+   "slots": [
+    {"ship": "G1:0", "type": "ISDI", "slot": [-789.7, -2491.8], "approach": [-789.7, -2341.8]},
+    {"ship": "G1:1", "type": "ISDII", "slot": [-1136.0, -2491.8], "approach": [-1136.0, -2341.8]},
+    {"ship": "G1:2", "type": "Tector", "slot": [-1482.2, -2491.8], "approach": [-1482.2, -2341.8]},
+    {"ship": "G1:3", "type": "Gladiator", "slot": [-1810.3, -2491.8], "approach": [-1810.3, -2341.8]},
+    {"ship": "G1:4", "type": "VictoryI", "slot": [-1150.7, -2108.2], "approach": [-1150.7, -1958.2]},
+    {"ship": "G1:5", "type": "ArquitensImperialCruiser", "slot": [-1335.3, -2108.2], "approach": [-1335.3, -1958.2]},
+    {"ship": "G1:6", "type": "RaiderCorvette", "slot": [-1402.3, -2108.2], "approach": [-1402.3, -1958.2]},
+    {"ship": "G1:7", "type": "Tartan", "slot": [-1449.3, -2108.2], "approach": [-1449.3, -1958.2]}
+   ]
+  },
+  {
+   "name": "S5",
+   "note": "each group at its S4 destination, facing the other; G1 center (-900, -1900) facing (-2000, -1900); G2 center (-2000, -2000) facing (-900, -2000)",
+   "slots": [
+    {"ship": "G1:0", "type": "ISDI", "slot": [-1091.8, -2410.3], "approach": [-941.8, -2410.3]},
+    {"ship": "G1:1", "type": "ISDII", "slot": [-1091.8, -2064.0], "approach": [-941.8, -2064.0]},
+    {"ship": "G1:2", "type": "Tector", "slot": [-1091.8, -1717.8], "approach": [-941.8, -1717.8]},
+    {"ship": "G1:3", "type": "Gladiator", "slot": [-1091.8, -1389.7], "approach": [-941.8, -1389.7]},
+    {"ship": "G1:4", "type": "VictoryI", "slot": [-708.2, -2049.3], "approach": [-558.2, -2049.3]},
+    {"ship": "G1:5", "type": "ArquitensImperialCruiser", "slot": [-708.2, -1864.7], "approach": [-558.2, -1864.7]},
+    {"ship": "G1:6", "type": "RaiderCorvette", "slot": [-708.2, -1797.7], "approach": [-558.2, -1797.7]},
+    {"ship": "G1:7", "type": "Tartan", "slot": [-708.2, -1750.7], "approach": [-558.2, -1750.7]},
+    {"ship": "G2:0", "type": "ISDI", "slot": [-1823.5, -1836.4], "approach": [-1973.5, -1836.4]},
+    {"ship": "G2:1", "type": "VictoryII", "slot": [-1823.5, -2163.6], "approach": [-1973.5, -2163.6]},
+    {"ship": "G2:2", "type": "ArquitensImperialCruiser", "slot": [-2176.5, -1942.3], "approach": [-2326.5, -1942.3]},
+    {"ship": "G2:3", "type": "Tartan", "slot": [-2176.5, -2010.6], "approach": [-2326.5, -2010.6]},
+    {"ship": "G2:4", "type": "RaiderCorvette", "slot": [-2176.5, -2057.7], "approach": [-2326.5, -2057.7]}
+   ]
+  },
+  {
+   "name": "S6",
+   "note": "west of the standing G2 line (x=-1450), facing S6's destination; G1 center (-2100, -2050) facing (-900, -2050)",
+   "slots": [
+    {"ship": "G1:0", "type": "ISDI", "slot": [-1908.2, -1539.7], "approach": [-2058.2, -1539.7]},
+    {"ship": "G1:1", "type": "ISDII", "slot": [-1908.2, -1886.0], "approach": [-2058.2, -1886.0]},
+    {"ship": "G1:2", "type": "Tector", "slot": [-1908.2, -2232.2], "approach": [-2058.2, -2232.2]},
+    {"ship": "G1:3", "type": "Gladiator", "slot": [-1908.2, -2560.3], "approach": [-2058.2, -2560.3]},
+    {"ship": "G1:4", "type": "VictoryI", "slot": [-2291.8, -1900.7], "approach": [-2441.8, -1900.7]},
+    {"ship": "G1:5", "type": "ArquitensImperialCruiser", "slot": [-2291.8, -2085.3], "approach": [-2441.8, -2085.3]},
+    {"ship": "G1:6", "type": "RaiderCorvette", "slot": [-2291.8, -2152.3], "approach": [-2441.8, -2152.3]},
+    {"ship": "G1:7", "type": "Tartan", "slot": [-2291.8, -2199.3], "approach": [-2441.8, -2199.3]}
+   ]
+  },
+  {
+   "name": "S7",
+   "note": "east of the G2 line, facing S7's destination; G1 center (-600, -2150) facing (-1400, -2800)",
+   "slots": [
+    {"ship": "G1:0", "type": "ISDI", "slot": [-427.1, -2667.0], "approach": [-310.6, -2572.4]},
+    {"ship": "G1:1", "type": "ISDII", "slot": [-645.4, -2398.3], "approach": [-529.0, -2303.7]},
+    {"ship": "G1:2", "type": "Tector", "slot": [-863.8, -2129.5], "approach": [-747.3, -2034.9]},
+    {"ship": "G1:3", "type": "Gladiator", "slot": [-1070.6, -1874.9], "approach": [-954.2, -1780.3]},
+    {"ship": "G1:4", "type": "VictoryI", "slot": [-357.0, -2144.9], "approach": [-240.6, -2050.4]},
+    {"ship": "G1:5", "type": "ArquitensImperialCruiser", "slot": [-473.4, -2001.7], "approach": [-357.0, -1907.1]},
+    {"ship": "G1:6", "type": "RaiderCorvette", "slot": [-515.6, -1949.7], "approach": [-399.2, -1855.1]},
+    {"ship": "G1:7", "type": "Tartan", "slot": [-545.3, -1913.2], "approach": [-428.9, -1818.6]}
+   ]
+  },
+  {
+   "name": "S8",
+   "note": "east of S7's destination, facing the first churn point; G1 center (-700, -2700) facing (-1800, -2700)",
+   "slots": [
+    {"ship": "G1:0", "type": "ISDI", "slot": [-891.8, -3210.3], "approach": [-741.8, -3210.3]},
+    {"ship": "G1:1", "type": "ISDII", "slot": [-891.8, -2864.0], "approach": [-741.8, -2864.0]},
+    {"ship": "G1:2", "type": "Tector", "slot": [-891.8, -2517.8], "approach": [-741.8, -2517.8]},
+    {"ship": "G1:3", "type": "Gladiator", "slot": [-891.8, -2189.7], "approach": [-741.8, -2189.7]},
+    {"ship": "G1:4", "type": "VictoryI", "slot": [-508.2, -2849.3], "approach": [-358.2, -2849.3]},
+    {"ship": "G1:5", "type": "ArquitensImperialCruiser", "slot": [-508.2, -2664.7], "approach": [-358.2, -2664.7]},
+    {"ship": "G1:6", "type": "RaiderCorvette", "slot": [-508.2, -2597.7], "approach": [-358.2, -2597.7]},
+    {"ship": "G1:7", "type": "Tartan", "slot": [-508.2, -2550.7], "approach": [-358.2, -2550.7]}
+   ]
+  },
+  {
+   "name": "S9",
+   "note": "south of the G2 line, facing S9's destination; G1 center (-1450, -2850) facing (-1450, -1900)",
+   "slots": [
+    {"ship": "G1:0", "type": "ISDI", "slot": [-1960.3, -2658.2], "approach": [-1960.3, -2808.2]},
+    {"ship": "G1:1", "type": "ISDII", "slot": [-1614.0, -2658.2], "approach": [-1614.0, -2808.2]},
+    {"ship": "G1:2", "type": "Tector", "slot": [-1267.8, -2658.2], "approach": [-1267.8, -2808.2]},
+    {"ship": "G1:3", "type": "Gladiator", "slot": [-939.7, -2658.2], "approach": [-939.7, -2808.2]},
+    {"ship": "G1:4", "type": "VictoryI", "slot": [-1599.3, -3041.8], "approach": [-1599.3, -3191.8]},
+    {"ship": "G1:5", "type": "ArquitensImperialCruiser", "slot": [-1414.7, -3041.8], "approach": [-1414.7, -3191.8]},
+    {"ship": "G1:6", "type": "RaiderCorvette", "slot": [-1347.7, -3041.8], "approach": [-1347.7, -3191.8]},
+    {"ship": "G1:7", "type": "Tartan", "slot": [-1300.7, -3041.8], "approach": [-1300.7, -3191.8]}
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "name": "S1_single_ship",
+   "lineup": "start",
+   "orders": [
+    {"kind": "move", "ships": "G2:4", "to": [-2100, -2300], "at": 0}
+   ]
+  },
+  {
+   "name": "S2_group_straight_long",
+   "lineup": "",
+   "orders": [
+    {"kind": "move", "ships": "G1", "to": [-1000, -2000], "at": 0}
+   ]
+  },
+  {
+   "name": "S3_group_behind_asteroids",
+   "lineup": "S3",
+   "orders": [
+    {"kind": "move", "ships": "G1", "to": [-1300, -4150], "at": 0}
+   ]
+  },
+  {
+   "name": "P1_prep",
+   "lineup": "start",
+   "orders": [
+    {"kind": "move", "ships": "G1", "to": [-2000, -3000], "at": 0},
+    {"kind": "move", "ships": "G2", "to": [-900, -3000], "at": 0}
+   ]
+  },
+  {
+   "name": "S4_crossing_90deg",
+   "lineup": "",
+   "orders": [
+    {"kind": "move", "ships": "G1", "to": [-900, -1900], "at": 0},
+    {"kind": "move", "ships": "G2", "to": [-2000, -1900], "at": 0}
+   ]
+  },
+  {
+   "name": "S5_head_on",
+   "lineup": "S5",
+   "orders": [
+    {"kind": "move", "ships": "G1", "to": [-2000, -1900], "at": 0},
+    {"kind": "move", "ships": "G2", "to": [-900, -1900], "at": 0}
+   ]
+  },
+  {
+   "name": "P2_prep_line_singles",
+   "lineup": "",
+   "orders": [
+    {"kind": "move", "ships": "G2:0", "to": [-1450, -1500], "at": 0},
+    {"kind": "move", "ships": "G2:1", "to": [-1450, -1700], "at": 0},
+    {"kind": "move", "ships": "G2:2", "to": [-1450, -1900], "at": 0},
+    {"kind": "move", "ships": "G2:3", "to": [-1450, -2100], "at": 0},
+    {"kind": "move", "ships": "G2:4", "to": [-1450, -2300], "at": 0}
+   ]
+  },
+  {
+   "name": "S6_through_standing_line",
+   "lineup": "S6",
+   "orders": [
+    {"kind": "move", "ships": "G1", "to": [-900, -1950], "at": 0}
+   ]
+  },
+  {
+   "name": "S7_attack_move",
+   "lineup": "S7",
+   "orders": [
+    {"kind": "attack", "ships": "G1", "to": [-1400, -2800], "at": 0}
+   ]
+  },
+  {
+   "name": "S8_churn",
+   "lineup": "S8",
+   "orders": [
+    {"kind": "move", "ships": "G1", "to": [-1800, -2700], "at": 0},
+    {"kind": "move", "ships": "G1", "to": [-1000, -2800], "at": 5},
+    {"kind": "move", "ships": "G1", "to": [-1900, -2400], "at": 10},
+    {"kind": "move", "ships": "G1", "to": [-1100, -2500], "at": 15},
+    {"kind": "move", "ships": "G1", "to": [-1800, -2700], "at": 20},
+    {"kind": "move", "ships": "G1", "to": [-1000, -2800], "at": 25},
+    {"kind": "move", "ships": "G1", "to": [-1900, -2400], "at": 30},
+    {"kind": "move", "ships": "G1", "to": [-1100, -2500], "at": 35}
+   ]
+  },
+  {
+   "name": "S9_tight_destination_on_line",
+   "lineup": "S9",
+   "orders": [
+    {"kind": "move", "ships": "G1", "to": [-1450, -1900], "at": 0}
+   ]
+  }
+ ]
+}

@@ -1,0 +1,125 @@
+{
+ "note": "Dreadnought-heavy avoidance scenarios (Separatist) on the map of scenarios.json. Line-ups use a gap of 0.5 hull lengths. run_player.sh sets heightSeparation.",
+ "battle": {
+  "mapSize": "Large",
+  "planet": "Coruscant",
+  "seed": 1618723564,
+  "freezeEnemyAi": true,
+  "heightSeparation": false,
+  "minGameSeconds": 0,
+  "players": [
+   {"occupant": "Human", "faction": "Separatist", "team": 0},
+   {"occupant": "AiEasy", "faction": "Rebellion", "team": 1}
+  ]
+ },
+ "groups": [
+  {"name": "G1", "types": ["Lucrehulk", "Malevolence", "Invincible"]},
+  {"name": "G2", "types": ["RecusantDreadnought", "Providence", "Munificent"]}
+ ],
+ "settle": {"stillSeconds": 3, "minSeconds": 5, "maxSeconds": 180},
+ "lineupSettle": {"slotTolerance": 5, "stillSeconds": 3, "maxSeconds": 300},
+ "lineups": [
+  {
+   "name": "start",
+   "note": "G1 center (-2300, -3100) facing (-1100, -2000); G2 center (-2780, -4120) facing (-900, -4120)",
+   "slots": [
+    {"ship": "G1:0", "type": "Lucrehulk", "slot": [-2232.3, -2719.3], "approach": [-2342.9, -2820.7]},
+    {"ship": "G1:1", "type": "Malevolence", "slot": [-1914.9, -3065.6], "approach": [-2025.4, -3167.0]},
+    {"ship": "G1:2", "type": "Invincible", "slot": [-2526.4, -3307.5], "approach": [-2637.0, -3408.9]},
+    {"ship": "G2:0", "type": "RecusantDreadnought", "slot": [-2780.0, -4015.7], "approach": [-2930.0, -4015.7]},
+    {"ship": "G2:1", "type": "Providence", "slot": [-2780.0, -4129.8], "approach": [-2930.0, -4129.8]},
+    {"ship": "G2:2", "type": "Munificent", "slot": [-2780.0, -4224.3], "approach": [-2930.0, -4224.3]}
+   ]
+  },
+  {
+   "name": "crossing",
+   "note": "S4 corners of scenarios.json; G1 center (-2000, -3000) facing (-900, -1900); G2 center (-900, -3000) facing (-2000, -1900)",
+   "slots": [
+    {"ship": "G1:0", "type": "Lucrehulk", "slot": [-1948.9, -2616.7], "approach": [-2055.0, -2722.8]},
+    {"ship": "G1:1", "type": "Malevolence", "slot": [-1616.7, -2948.9], "approach": [-1722.8, -3055.0]},
+    {"ship": "G1:2", "type": "Invincible", "slot": [-2217.2, -3217.2], "approach": [-2323.3, -3323.3]},
+    {"ship": "G2:0", "type": "RecusantDreadnought", "slot": [-973.7, -3073.7], "approach": [-867.7, -3179.8]},
+    {"ship": "G2:1", "type": "Providence", "slot": [-893.1, -2993.1], "approach": [-787.0, -3099.2]},
+    {"ship": "G2:2", "type": "Munificent", "slot": [-826.3, -2926.3], "approach": [-720.2, -3032.3]}
+   ]
+  },
+  {
+   "name": "headOn",
+   "note": "G1 center (-700, -1900) facing (-2000, -1900); G2 center (-2000, -2000) facing (-700, -2000)",
+   "slots": [
+    {"ship": "G1:0", "type": "Lucrehulk", "slot": [-1007.1, -2134.9], "approach": [-857.1, -2134.9]},
+    {"ship": "G1:1", "type": "Malevolence", "slot": [-1007.1, -1665.1], "approach": [-857.1, -1665.1]},
+    {"ship": "G1:2", "type": "Invincible", "slot": [-392.9, -1900.0], "approach": [-242.9, -1900.0]},
+    {"ship": "G2:0", "type": "RecusantDreadnought", "slot": [-2000.0, -1895.7], "approach": [-2150.0, -1895.7]},
+    {"ship": "G2:1", "type": "Providence", "slot": [-2000.0, -2009.8], "approach": [-2150.0, -2009.8]},
+    {"ship": "G2:2", "type": "Munificent", "slot": [-2000.0, -2104.3], "approach": [-2150.0, -2104.3]}
+   ]
+  },
+  {
+   "name": "standing",
+   "note": "G2 stands across the way at x -1450, facing east; G1 center (-2400, -1900) facing (-700, -1900)",
+   "slots": [
+    {"ship": "G1:0", "type": "Lucrehulk", "slot": [-2092.8, -1665.1], "approach": [-2242.8, -1665.1]},
+    {"ship": "G1:1", "type": "Malevolence", "slot": [-2092.8, -2134.9], "approach": [-2242.8, -2134.9]},
+    {"ship": "G1:2", "type": "Invincible", "slot": [-2707.2, -1900.0], "approach": [-2857.2, -1900.0]},
+    {"ship": "G2:0", "type": "RecusantDreadnought", "slot": [-1450.0, -1795.7], "approach": [-1600.0, -1795.7]},
+    {"ship": "G2:1", "type": "Providence", "slot": [-1450.0, -1909.8], "approach": [-1600.0, -1909.8]},
+    {"ship": "G2:2", "type": "Munificent", "slot": [-1450.0, -2004.3], "approach": [-1600.0, -2004.3]}
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "name": "S1_dread_straight_long",
+   "lineup": "start",
+   "orders": [
+    {"kind": "move", "ships": "G1", "to": [-1100, -2000], "at": 0}
+   ]
+  },
+  {
+   "name": "S2_dread_crossing_90deg",
+   "lineup": "crossing",
+   "orders": [
+    {"kind": "move", "ships": "G1", "to": [-900, -1900], "at": 0},
+    {"kind": "move", "ships": "G2", "to": [-2000, -1900], "at": 0}
+   ]
+  },
+  {
+   "name": "S3_dread_head_on",
+   "lineup": "headOn",
+   "orders": [
+    {"kind": "move", "ships": "G1", "to": [-2000, -1900], "at": 0},
+    {"kind": "move", "ships": "G2", "to": [-700, -1900], "at": 0}
+   ]
+  },
+  {
+   "name": "S4_dread_through_standing",
+   "lineup": "standing",
+   "orders": [
+    {"kind": "move", "ships": "G1", "to": [-700, -1900], "at": 0}
+   ]
+  },
+  {
+   "name": "S5_dread_same_destination",
+   "lineup": "headOn",
+   "orders": [
+    {"kind": "move", "ships": "G1", "to": [-1450, -1900], "at": 0},
+    {"kind": "move", "ships": "G2", "to": [-1450, -1900], "at": 0}
+   ]
+  },
+  {
+   "name": "S6_dread_churn",
+   "lineup": "start",
+   "orders": [
+    {"kind": "move", "ships": "G1", "to": [-1800, -2700], "at": 0},
+    {"kind": "move", "ships": "G1", "to": [-1000, -2800], "at": 10},
+    {"kind": "move", "ships": "G1", "to": [-1900, -2400], "at": 20},
+    {"kind": "move", "ships": "G1", "to": [-1100, -2500], "at": 30},
+    {"kind": "move", "ships": "G1", "to": [-1800, -2700], "at": 40},
+    {"kind": "move", "ships": "G1", "to": [-1000, -2800], "at": 50},
+    {"kind": "move", "ships": "G1", "to": [-1900, -2400], "at": 60},
+    {"kind": "move", "ships": "G1", "to": [-1100, -2500], "at": 70}
+   ]
+  }
+ ]
+}

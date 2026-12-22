@@ -56,6 +56,34 @@ python Tools/BattleAudit/battle_audit.py combat-facing BattleTelemetry/<scene>_<
 
 ## Procedure
 
+### Player-build trial
+
+Scripted and spectator battles in a development player, for numbers the Editor distorts. Results: `Logs/BattleScenarios/<runName>_<scenario>_<off|on><run>/` (`scenario.json`, `manifest.json`, `player.log`, copies of the telemetry CSVs).
+
+1. Build through the open Editor (git-ignored output; Play Mode stopped, no test run):
+
+```bash
+unity command build run --target StandaloneWindows64 --output-path Builds/DevTrial/EmpireAtWar.exe --options '["Development","DetailedBuildReport"]' --confirm true
+unity command build status --json   # poll until "completed"; add --dry-run true to the first command to validate only
+```
+
+2. Run `<player.exe> [runs] [runName] [scenarios...]`; scenarios default to `scenarios dreadnoughts spectator`, each with height separation off and on, on the seeds of the scenario files:
+
+```bash
+Tools/BattleAudit/Scenarios/run_player.sh Builds/DevTrial/EmpireAtWar.exe 2 h3
+```
+
+3. Read:
+
+```bash
+python Tools/BattleAudit/ship_hull_overlap.py Logs/BattleScenarios/h3_scenarios_on1/Loading_<time>_ai_orders.csv
+python Tools/BattleAudit/Scenarios/contact_seconds.py Logs/BattleScenarios/h3_scenarios_off1,Logs/BattleScenarios/h3_scenarios_on1
+```
+
+- The player reads `--eaw-scenario <json> --eaw-out <folder>`, forces battle log files on and a 1600×900 window for that run (neither is saved), and quits with `0` done or `1` failed. Without the arguments it is a normal player.
+- One battle at a time: the player and the Editor write to the same `BattleTelemetry` folder. No Play Mode battle during a run.
+- `contact_seconds.py` reads the original CSVs in `BattleTelemetry`, not the copies.
+
 ### Full-match FPS history
 
 - Normal Editor and Development Player battles automatically append one row per 60 sampled seconds and a final partial window on end/teardown. Loading, in-game pauses and the transition into running are excluded. Balance simulations are excluded. An unclean exit loses the unfinished window.

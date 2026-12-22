@@ -153,6 +153,9 @@ namespace EmpireAtWar.Composition
                 shipSfxSourcesPrefab, cameraService, battleMarkerIconMaterial, battleMarkerFrameMaterial);
             MapRegistrations.Register(builder, settings, mapLayoutView, reinforcementZonesSystem, atmosphereView);
             builder.RegisterComponent(hazardEffectsView).AsImplementedInterfaces();
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+            ScenarioRegistrations.RegisterBattle(builder);
+#endif
         }
 
         protected override void OnDestroy()

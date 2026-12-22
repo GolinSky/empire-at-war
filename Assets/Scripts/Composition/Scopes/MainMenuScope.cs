@@ -75,6 +75,9 @@ namespace EmpireAtWar.Composition
             builder.Register<OnlineSurvivalLobbyUiController>(Lifetime.Singleton)
                 .As<IOnlineSurvivalLobbyScreen, ILifecycleInitializable, ILifecycleLateDisposable>();
             builder.Register<SettingsRouteUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+            ScenarioRegistrations.RegisterMenu(builder);
+#endif
         }
     }
 }

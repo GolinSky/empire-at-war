@@ -5,16 +5,18 @@ Repeatable scripted battles for ship avoidance telemetry. Each ship starts every
 ## Rules
 
 - Agents need the user's go for every Play Mode run.
-- Tooling only: the files live outside `Assets/`, Unity never compiles them into the game.
-- Never edit a file here while `run_battle.sh` runs.
+- The battle steps live in `Assets/Scripts/Composition/DevBattles` (Editor and development players only; compiled out of release builds). The files here drive them.
+- Never edit a file here while `run_battle.sh` or `run_player.sh` runs.
 - The runner freezes the enemy AI at runtime: `EnemyAiScheduler.UpdateState(BattleState.Paused)` after spawn and before every line-up and scenario (`battle.freezeEnemyAi`).
 - Game speed: 4x through `BattleOrchestrator.ToggleSpeedUp()` (HUD toggle); never `Time.timeScale`.
 
 ## Files
 
 - `run_battle.sh` — driver: preconditions → Play Mode → battle → line-ups and scenarios → `Finish` → leaves Play Mode.
-- `ScenarioRunner.cs` — entries for `unity command script run`: `Ready`, `Clock`, `StartBattle`, `Prepare`, `AssignGroups`, `Lineup`, `Scenario`, `Finish`.
+- `run_player.sh` — the same battles in a built development player, height separation off and on; see `../README.md` → `Player-build trial`.
+- `ScenarioRunner.cs` — Editor entries for `unity command script run`: `Ready`, `Clock`, `StartBattle`, `Prepare`, `AssignGroups`, `Lineup`, `Scenario`, `Finish`.
 - `scenarios.json` — scripted battle: setup, groups, line-ups, steps S1..S9 + P1, P2.
+- `dreadnoughts.json` — Separatist: G1 Lucrehulk, Malevolence, Invincible; G2 Recusant Dreadnought, Providence, Munificent. Map of `scenarios.json`; line-up gap 0.5 hull lengths, longer settle limits (18–30 u/s hulls).
 - `spectator.json` — 4 AiUltraHard spectator battle, Medium, seed `-1914649481`, ≥ 1300 game s.
 - `spectator_height.json` — the same battle with `battle.heightSeparation` true: `Prepare` sets `ShipNavigationService.IsHeightSeparationEnabled` (the cheat panel's height separation toggle; false when the field is absent). The manifest records it.
 - `lineup.py` — prints line-up slots for a new line-up.
@@ -69,6 +71,17 @@ PYTHONDONTWRITEBYTECODE=1 python Tools/BattleAudit/Scenarios/contact_seconds.py 
 | S8_churn | S8 (G1) | G1 → 8 moves every 5 s: (-1800,-2700), (-1000,-2800), (-1900,-2400), (-1100,-2500), repeat |
 | S9_tight_destination_on_line | S9 (G1) | G1 → (-1450,-1900) |
 
+`dreadnoughts.json`:
+
+| Step | Line-up | Orders |
+|---|---|---|
+| S1_dread_straight_long | start | G1 → (-1100,-2000) |
+| S2_dread_crossing_90deg | crossing | G1 → (-900,-1900); G2 → (-2000,-1900) |
+| S3_dread_head_on | headOn | G1 → (-2000,-1900); G2 → (-700,-1900) |
+| S4_dread_through_standing | standing (G2 across the way) | G1 → (-700,-1900) |
+| S5_dread_same_destination | headOn | G1 and G2 → (-1450,-1900) |
+| S6_dread_churn | start | G1 → 8 moves every 10 s |
+
 ## Line-Up Spacing
 
 - Free space between hulls ≥ 1.5 × the longer hull length (`2 × HullHalfLength`), side by side and front to back.
@@ -79,6 +92,6 @@ PYTHONDONTWRITEBYTECODE=1 python Tools/BattleAudit/Scenarios/contact_seconds.py 
 ## Add a Scenario
 
 1. Pick destinations and groups; add the step to `steps` in `scenarios.json`.
-2. Needs a fixed start → add a line-up: `python lineup.py <cx> <cz> <facingX> <facingZ> "<front types>|<back types>"`, paste the slots into `lineups` with `"ship": "G1:<i>"`, set the step's `lineup`.
+2. Needs a fixed start → add a line-up: `python lineup.py <cx> <cz> <facingX> <facingZ> "<front types>|<back types>" [gapInHullLengths]`, paste the slots into `lineups` with `"ship": "G1:<i>"`, set the step's `lineup`.
 3. Check slots against obstacles: in Play Mode, `MapObstacle.WorldBounds` of every `MapObstacle`.
 4. New ship type → add its hull to `HULLS` in `lineup.py` and to a group's `types`.
