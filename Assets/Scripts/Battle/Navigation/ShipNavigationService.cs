@@ -98,7 +98,7 @@ namespace EmpireAtWar.Battle.Navigation
             float navigationRadius);
 
         /// <summary>The nearest spot ahead of the ship, within 45° of <paramref name="forward"/>, where it may stop
-        /// (<see cref="CanStopAt"/>). False: none within reach, or the ship stops anywhere.</summary>
+        /// (<see cref="CanStopAt"/>). False: none within reach on the map.</summary>
         bool TryFindStopSpot(IShipNavigationAgent agent, Vector3 forward, float navigationRadius, out Vector3 spot);
 
         /// <summary>Whether a ship of this clearance and hull span can fly from one point to the other
@@ -174,6 +174,8 @@ namespace EmpireAtWar.Battle.Navigation
         private const int STOP_SPOT_RINGS = 6;
         private const int STOP_SPOT_BEARINGS = 5;
         private const float STOP_SPOT_HALF_ARC = 45f;
+        // About the longest capital gun range: a stop farther ahead flies the largest hulls past the enemy they stop for.
+        private const float MAX_STOP_SPOT_REACH = 800f;
         // T7: a group's center path keeps the formation's radius clear on top of the ship's own clearance, rounded up to
         // this step: few extra graphs per clearance (the cache keeps every graph for the battle).
         private const float GROUP_CLEARANCE_STEP = 200f;
@@ -182,6 +184,8 @@ namespace EmpireAtWar.Battle.Navigation
         private readonly ShipGroupPaths _groupPaths = new ShipGroupPaths();
         private readonly List<Vector3> _groupWaypoints = new List<Vector3>();
         private Vector3[] _groupPath;
+        // Set while the map loads, before any ship flies.
+        private Vector2Range _mapRange;
 
         /// <summary>Dev toggle: off, flying ships keep their route steering (avoidance A/B battles).</summary>
         public bool IsAvoidanceEnabled
@@ -230,8 +234,11 @@ namespace EmpireAtWar.Battle.Navigation
             _destinationRegistry.NoteQueuedOrder(GetRegistrationId(agent));
 
         // Samples the hazard cost raster while the map loads instead of on the battle's first plan.
-        internal void PrepareMap(Vector2Range mapRange, IReadOnlyList<IHazardSource> hazards) =>
+        internal void PrepareMap(Vector2Range mapRange, IReadOnlyList<IHazardSource> hazards)
+        {
+            _mapRange = mapRange;
             _cache.GetRaster(mapRange, hazards);
+        }
 
         public void Dispose()
         {
@@ -569,7 +576,7 @@ namespace EmpireAtWar.Battle.Navigation
 
                 // Over a slot's circle, never onto the hull itself: two ships sent to one blocked point got the same
                 // destination and stood stacked for minutes (battle 2026-12-14 12:17, 12 % of the overlap time).
-                if (pass == CandidatePass.TowardOverSlots && IsOnAnotherHull(agent, destination)) continue;
+                if (pass == CandidatePass.TowardOverSlots && IsOnAnotherHull(agent, origin, destination)) continue;
 
                 ShipRoutePlan candidatePlan;
                 using (BattleProfilerMarkers.NavigationRouteBuild.Auto())
@@ -694,7 +701,6 @@ namespace EmpireAtWar.Battle.Navigation
             Vector3 position,
             float navigationRadius)
         {
-            if (agent.IgnoresMapObstacles) return true;
             return _destinationRegistry.HasStopClearance(
                 GetRegistrationId(agent),
                 ToPoint(position),
@@ -705,11 +711,10 @@ namespace EmpireAtWar.Battle.Navigation
             out Vector3 spot)
         {
             spot = default;
-            if (agent.IgnoresMapObstacles) return false;
             int registrationId = GetRegistrationId(agent);
             Vector3 origin = agent.NavigationPosition;
             Vector3 bow = PlanarGeometry.NormalizeDirection(forward, Vector3.forward);
-            float step = agent.NavigationRadius;
+            float step = Mathf.Min(agent.NavigationRadius, MAX_STOP_SPOT_REACH / STOP_SPOT_RINGS);
             for (int ring = 1; ring <= STOP_SPOT_RINGS; ring++)
             {
                 // Straight ahead first, then half the arc and the full arc to either side.
@@ -717,8 +722,11 @@ namespace EmpireAtWar.Battle.Navigation
                 {
                     float angle = STOP_SPOT_HALF_ARC * 0.5f * ((bearing + 1) / 2) * (bearing % 2 == 1 ? 1f : -1f);
                     Vector3 candidate = origin + Quaternion.AngleAxis(angle, Vector3.up) * bow * (ring * step);
-                    if (!_destinationRegistry.HasStopClearance(registrationId, ToPoint(candidate), navigationRadius))
+                    if (!_mapRange.IsInRange(Planar(candidate)) ||
+                        !_destinationRegistry.HasStopClearance(registrationId, ToPoint(candidate), navigationRadius))
+                    {
                         continue;
+                    }
                     spot = candidate;
                     return true;
                 }
@@ -829,16 +837,21 @@ namespace EmpireAtWar.Battle.Navigation
         }
 
         /// <summary>
-        /// Whether <paramref name="destination"/> lies on another ship's hull: where that ship stands, or where it parks
-        /// at the end of its route, widened by the own half-width. A ship about to leave its spot (its plan waits in
-        /// the queue) does not count. Only with speed planning on. Base spans on both sides: ships park at base height.
+        /// Whether the own hull parked on <paramref name="destination"/> touches another ship's hull: where that ship
+        /// stands, or where it parks at the end of its route. The own heading is the line from
+        /// <paramref name="origin"/>; a route that bends arrives on another one. A ship about to leave its spot (its
+        /// plan waits in the queue) does not count. Only with speed planning on. Base spans on both sides: ships park at
+        /// base height.
         /// </summary>
-        private bool IsOnAnotherHull(IShipNavigationAgent agent, Vector3 destination)
+        private bool IsOnAnotherHull(IShipNavigationAgent agent, Vector3 origin, Vector3 destination)
         {
             if (!_avoidance.IsEnabled) return false;
             ShipHullSpan span = agent.NavigationBaseHullSpan;
-            float pad = agent is IShipAvoidanceAgent self ? self.HullHalfWidth : agent.NavigationRadius;
             Vector2 point = Planar(destination);
+            Vector2 heading = Direction(point - Planar(origin));
+            ShipHullBox own = agent is IShipAvoidanceAgent self
+                ? new ShipHullBox(point, heading, self.HullHalfLength, self.HullHalfWidth)
+                : new ShipHullBox(point, heading, agent.NavigationRadius, agent.NavigationRadius);
             foreach (KeyValuePair<IShipNavigationAgent, int> registration in _registrationIds)
             {
                 IShipNavigationAgent other = registration.Key;
@@ -857,10 +870,8 @@ namespace EmpireAtWar.Battle.Navigation
                 {
                     continue;
                 }
-                Vector2 offset = point - center;
-                float along = Mathf.Abs(Vector2.Dot(offset, forward));
-                float across = Mathf.Abs(forward.x * offset.y - forward.y * offset.x);
-                if (along <= ship.HullHalfLength + pad && across <= ship.HullHalfWidth + pad) return true;
+                var parked = new ShipHullBox(center, forward, ship.HullHalfLength, ship.HullHalfWidth);
+                if (ShipHullBox.Overlaps(own, parked)) return true;
             }
             return false;
         }
@@ -872,7 +883,7 @@ namespace EmpireAtWar.Battle.Navigation
         /// </summary>
         private Vector3 PullBackOffHulls(IShipNavigationAgent agent, Vector3 origin, Vector3 destination)
         {
-            if (!IsOnAnotherHull(agent, destination)) return destination;
+            if (!IsOnAnotherHull(agent, origin, destination)) return destination;
             Vector3 back = origin - destination;
             float length = back.magnitude;
             float step = Mathf.Max(agent is IShipAvoidanceAgent ship ? ship.HullHalfWidth : agent.NavigationRadius,
@@ -880,7 +891,7 @@ namespace EmpireAtWar.Battle.Navigation
             for (float distance = step; distance < length; distance += step)
             {
                 Vector3 candidate = destination + back * (distance / length);
-                if (!IsOnAnotherHull(agent, candidate)) return candidate;
+                if (!IsOnAnotherHull(agent, origin, candidate)) return candidate;
             }
             return origin;
         }

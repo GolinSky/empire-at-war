@@ -324,6 +324,100 @@ namespace EmpireAtWar.Tests.Movement
                 "Pursuit must brake and replan a turn instead of deferring until the old route finishes.");
         }
 
+        // Plan Ship_Overlap_Fix_Plan M1: ships that ignore the map stopped anywhere, also inside other hulls.
+        [Test]
+        public void StopSpot_ObstacleIgnoringShip_IsRefusedOnAHullAndFindsOneAhead_ObstaclesStillIgnored()
+        {
+            ShipNavigationService service = CreateService(new[] { new ObstacleContact(Vector3.zero, 90f, false) });
+            service.PrepareMap(_mapRange, System.Array.Empty<IHazardSource>());
+            var parked = new FakeAgent(new Vector3(-55f, 0f, 0f), 0f, 10f, 10f, 30f);
+            service.Register(parked, parked.NavigationPosition);
+            var ship = new FakeAgent(new Vector3(-60f, 0f, 0f), 0f, 10f, 10f, 30f) { IgnoresMapObstacles = true };
+            service.Register(ship, ship.NavigationPosition);
+
+            Assert.That(service.CanStopAt(ship, ship.NavigationPosition, ship.NavigationRadius), Is.False,
+                "Inside the parked ship.");
+            Assert.That(service.CanStopAt(ship, Vector3.zero, ship.NavigationRadius), Is.True,
+                "A map obstacle never refuses the stop.");
+            Assert.That(service.TryFindStopSpot(ship, Vector3.right, ship.NavigationRadius, out Vector3 spot), Is.True);
+            Assert.That(service.CanStopAt(ship, spot, ship.NavigationRadius), Is.True);
+            Assert.That(Vector3.Angle(Vector3.right, spot - ship.NavigationPosition), Is.LessThan(45.1f));
+        }
+
+        [Test]
+        public void TryFindStopSpot_HugeHull_SearchesCloserThanItsOwnRadiusSteps()
+        {
+            SetRangeValue("<Min>k__BackingField", new Vector2(-5000f, -5000f));
+            SetRangeValue("<Max>k__BackingField", new Vector2(5000f, 5000f));
+            ShipNavigationService service = CreateService();
+            service.PrepareMap(_mapRange, System.Array.Empty<IHazardSource>());
+            var parked = new FakeAgent(Vector3.zero, 0f, 50f, 10f, 30f);
+            service.Register(parked, Vector3.zero);
+            var ship = new FakeAgent(Vector3.zero, 0f, 600f, 10f, 30f) { IgnoresMapObstacles = true };
+            service.Register(ship, Vector3.zero);
+
+            Assert.That(service.TryFindStopSpot(ship, Vector3.right, ship.NavigationRadius, out Vector3 spot), Is.True);
+            Assert.That(spot.magnitude, Is.LessThan(2f * ship.NavigationRadius),
+                "Rings one radius apart would first clear the parked ship two radii ahead.");
+        }
+
+        [Test]
+        public void TryFindStopSpot_NeverLeavesTheMap()
+        {
+            ShipNavigationService service = CreateService();
+            service.PrepareMap(_mapRange, System.Array.Empty<IHazardSource>());
+            var parked = new FakeAgent(new Vector3(85f, 0f, 0f), 0f, 10f, 10f, 30f);
+            service.Register(parked, parked.NavigationPosition);
+            var ship = new FakeAgent(new Vector3(90f, 0f, 0f), 0f, 10f, 10f, 30f) { IgnoresMapObstacles = true };
+            service.Register(ship, ship.NavigationPosition);
+
+            Assert.That(service.TryFindStopSpot(ship, Vector3.right, ship.NavigationRadius, out _), Is.False,
+                "Every free spot ahead lies past the map edge.");
+            Assert.That(service.TryFindStopSpot(ship, Vector3.left, ship.NavigationRadius, out _), Is.True);
+        }
+
+        // Plan Ship_Overlap_Fix_Plan M2: only the own half-width was tested, so a long hull parked its bow in the other.
+        [Test]
+        public void Plan_LongHullSentBesideAParkedHull_EndsClearOfIt()
+        {
+            ShipNavigationPlan plan = PlanTowardParkedHull(254f, 71f, 287f, new Vector3(-200f, 0f, 0f),
+                out ShipHullBox parked);
+
+            Assert.That(plan.IsStationary, Is.False);
+            Assert.That(plan.Destination.x, Is.LessThan(-200f), "Pulled back toward the ship.");
+            var own = new ShipHullBox(new Vector2(plan.Destination.x, plan.Destination.z), Vector2.right, 254f, 71f);
+            Assert.That(ShipHullBox.Overlaps(own, parked), Is.False);
+        }
+
+        [TestCase(-80f, true)]
+        [TestCase(-60f, false)]
+        public void Plan_ShortHullSentBesideAParkedHull_MovesOnlyWhenItTouches(float x, bool keepsDestination)
+        {
+            var destination = new Vector3(x, 0f, 0f);
+
+            ShipNavigationPlan plan = PlanTowardParkedHull(30f, 30f, 40f, destination, out ShipHullBox parked);
+
+            Assert.That(plan.Destination == destination, Is.EqualTo(keepsDestination));
+            var own = new ShipHullBox(new Vector2(plan.Destination.x, plan.Destination.z), Vector2.right, 30f, 30f);
+            Assert.That(ShipHullBox.Overlaps(own, parked), Is.False);
+        }
+
+        // A map-ignoring ship 1,500 to the left of a hull parked across its way at the center.
+        private ShipNavigationPlan PlanTowardParkedHull(float halfLength, float halfWidth, float radius,
+            Vector3 destination, out ShipHullBox parkedBox)
+        {
+            SetRangeValue("<Min>k__BackingField", new Vector2(-5000f, -5000f));
+            SetRangeValue("<Max>k__BackingField", new Vector2(5000f, 5000f));
+            ShipNavigationService service = CreateService();
+            var parked = new HullAgent(Vector3.zero, Vector3.forward, 200f, 40f, 200f);
+            var ship = new HullAgent(new Vector3(-1500f, 0f, 0f), Vector3.right, halfLength, halfWidth, radius);
+            service.Register(parked, parked.NavigationPosition);
+            service.Register(ship, ship.NavigationPosition);
+            parkedBox = new ShipHullBox(Vector2.zero, Vector2.up, parked.HullHalfLength, parked.HullHalfWidth);
+            return service.Plan(ship, Vector3.right, destination, System.Array.Empty<ObstacleContact>(), 0.5f,
+                ship.NavigationRadius, _mapRange);
+        }
+
         [TestCase(false, 95f)]
         [TestCase(true, 300f)]
         public void MoveToPosition_OnlyObstacleIgnoringShipKeepsDestinationOutsideMap(bool ignoresMapObstacles,
@@ -1586,6 +1680,50 @@ namespace EmpireAtWar.Tests.Movement
                 NavigationHullSpan = hullSpan ?? ShipHullSpan.Unbounded;
                 NavigationBaseHullSpan = NavigationHullSpan;
             }
+        }
+
+        // A standing map-ignoring ship with a hull box.
+        private sealed class HullAgent : IShipAvoidanceAgent
+        {
+            private readonly Vector3 _forward;
+
+            public Vector3 NavigationPosition { get; }
+            public float NavigationHeight => 0f;
+            public ShipHullSpan NavigationHullSpan => ShipHullSpan.Unbounded;
+            public ShipHullSpan NavigationBaseHullSpan => ShipHullSpan.Unbounded;
+            public ShipHullSpan SweptHullSpan => ShipHullSpan.Unbounded;
+            public float NavigationRadius { get; }
+            public float NavigationSpeed => 26f;
+            public float NavigationCurrentSpeed => 0f;
+            public float NavigationRotationSpeed => 7f;
+            public bool IgnoresMapObstacles => true;
+            public float HullHalfLength { get; }
+            public float HullHalfWidth { get; }
+            public float ClimbRate => 10f;
+            public int OrderGroup => 0;
+            public long EntityId => 0L;
+            public ShipGroupFormation OrderFormation => default;
+
+            public HullAgent(Vector3 position, Vector3 forward, float halfLength, float halfWidth, float radius)
+            {
+                NavigationPosition = position;
+                _forward = forward;
+                HullHalfLength = halfLength;
+                HullHalfWidth = halfWidth;
+                NavigationRadius = radius;
+            }
+
+            public bool TryGetAvoidanceState(out ShipAvoidanceState state)
+            {
+                state = new ShipAvoidanceState(0, false, _forward, 0f, NavigationSpeed, 2f, null, 0f);
+                return true;
+            }
+
+            public void SetSpeedPlan(int revision, ShipSpeedProfile profile) { }
+
+            public void SetHeightOffsetTarget(float target) { }
+
+            public void Reroute(int revision) { }
         }
 
         private sealed class FakeMapObstacleContactProvider :
