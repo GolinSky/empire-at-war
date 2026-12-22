@@ -82,6 +82,11 @@
 
 ### Bugs
 
+- [ ] **Ship overlap after SIPP-IP: combined fix plan M1–M8 + height H1–H4 (9 battles 2026-12-16…19, 67.3 per 1,000; user target: no overlap)** → [[TODOs/Bugs/Ship_Overlap_Fix_Plan]]
+  - 2026-12-22: merged from two parallel audits, verified against source and telemetry. User: target 0, M1 approved, height trial resumed (measured on a player build). Order: M1, M2 → H1–H4 → M3–M8.
+  - 2026-12-22: all steps built (`553e5fb8b` … `7b38cef01`), tests green. Player-build trial, spectator same seed: toggle off 39.8 → 27.4 per 1,000, toggle on 3.9 → 0.7; plan cost p95 0.73 ms. Scripted line-ups with the toggle off got worse (224.8 vs 33.8 / 49.7, cause not split).
+  - 2026-12-22: 40 new scripted steps (attack, crossing, standing) run in the Editor: steps total off 1,219 → on 2.1 pair-seconds. Height separation on by default (user). Open: user look in game; `ProcursatorShipTests` failure not traced.
+  - Superseded, kept as evidence: [[TODOs/Bugs/Ship_Overlap_Fix_Plan_545483ad]] (Q1–Q7, height trial record), [[TODOs/Bugs/Ship_Overlap_Fix_Plan_d8cb86ea]] (X1–X6).
 - [ ] **Group Move sends ships far from the point (slots in rings spaced by the largest hull; squadrons took hull-sized slots)** → [[TODOs/Bugs/Group_Move_Slots_Spread]]
   - 2026-12-15: user battle `185123`: 15 ships + 18 squadrons with a Mandator → slots up to 2,897 units out; with the Executor 8,489. Fixed: each unit packed by its own size around the point (replay: 663 and 1,325). Compiled, Unity tests not run. Open: user check in game.
 - [ ] **Enemy AI: Support job for special-ability ships, grade follows money + income, saved money protected, assault reset (user 2026-12-09)** → [[TODOs/Bugs/Enemy_AI_Support_Job_Cheap_Grade_Saving_And_Assault_Reset|Enemy AI Support Job, Cheap Grade, Saved Money, Assault Reset]] — 2026-12-10: Steps 1–6 and the accepted follow-ups implemented (runs A–D, F–H): busy build line no longer opens Cheap, outdated queued orders are cancelled with guards, saved money held until bought, flagship landing room, emergency needs a weaker fleet, ability checks at 4×. `EnemyAi` 1,247/1,247. Left: three open decisions in the note (retreat with no safe withdraw point, hold on assault/hunt gate inputs, release of a stale kept pick).
