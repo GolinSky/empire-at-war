@@ -89,6 +89,20 @@ namespace EmpireAtWar.Battle.EnemyAi
             _builds.Add(new EnemyPendingBuild(request, 0f) { DeploymentRetryIn = retryDelay });
 
         /// <summary>
+        /// A unit of a released wave over the tick's spawn budget: to the front, behind the ones already there, so it
+        /// lands next tick in landing order without waiting for a group again.
+        /// </summary>
+        public void ReleaseNextTick(UnitRequest request)
+        {
+            int index = 0;
+            while (index < _builds.Count && _builds[index].IsReleased)
+            {
+                index++;
+            }
+            _builds.Insert(index, new EnemyPendingBuild(request, 0f) { IsReleased = true });
+        }
+
+        /// <summary>
         /// A paid structure (second station, platform, miner) with no placement point stays queued and tries again
         /// later, as a human's built structure waits in the reinforcement pool.
         /// </summary>
@@ -179,7 +193,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Builds each ID in FIFO order; different IDs advance in parallel.</summary>
         public void Advance(float deltaTime, Action<UnitRequest> complete, int minimumReadyCombatUnits = 0,
             float deploymentWaitLimit = float.PositiveInfinity, bool batchDeploymentRetries = false,
-            Action<IReadOnlyList<UnitRequest>> deployWave = null,
+            Action<IReadOnlyList<UnitRequest>, int> deployWave = null,
             float maxBlockedHoldSeconds = float.PositiveInfinity, Comparison<UnitRequest> shipDeployOrder = null,
             int maxCombatSpawns = int.MaxValue)
         {
@@ -288,7 +302,6 @@ namespace EmpireAtWar.Battle.EnemyAi
                 OrderShips(_wave, shipDeployOrder);
             }
             int combatSpawns = 0;
-            int released = 0;
             for (int i = 0; i < _finished.Count; i++)
             {
                 UnitRequest request = _finished[i];
@@ -299,8 +312,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
                 if (combatSpawns >= maxCombatSpawns)
                 {
-                    // Over the spawn budget: back to the front, in landing order, to land next tick.
-                    _builds.Insert(released++, new EnemyPendingBuild(request, 0f) { IsReleased = true });
+                    ReleaseNextTick(request);
                     continue;
                 }
                 // A unit that could not land is queued again (Retry*, HoldForCapacity) and spawned nothing.
@@ -311,7 +323,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             if (_wave.Count > 0)
             {
-                deployWave(_wave);
+                deployWave(_wave, maxCombatSpawns - combatSpawns);
             }
         }
 

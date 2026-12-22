@@ -44,7 +44,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly Comparison<UnitRequest> _strongestShipFirst;
         // Cached: a method group passed every tick allocates a new delegate each time.
         private readonly Action<UnitRequest> _executeBuild;
-        private readonly Action<IReadOnlyList<UnitRequest>> _deployDefenseWave;
+        private readonly Action<IReadOnlyList<UnitRequest>, int> _deployDefenseWave;
         private readonly HashSet<string> _busyPipelines = new HashSet<string>();
         private readonly List<ShipUnitRequest> _refundOrder = new List<ShipUnitRequest>();
         private readonly List<ShipUnitRequest> _readyShips = new List<ShipUnitRequest>();
