@@ -18,6 +18,8 @@ namespace EmpireAtWar.Battle.Health
         bool IsLostShieldGenerator { get; }
         bool HasLiveHardPoints { get; }
         bool HasShields { get; }
+        /// <summary>Stations: hull and hardpoints take full damage, without the matrix's structure damage scale.</summary>
+        bool TakesFullStructureDamage => false;
         PlayerId Owner { get; }
 
         IHardPointTarget[] GetShipUnits(HardPointType hardPointType);

@@ -906,7 +906,7 @@ namespace EmpireAtWar.Battle.Combat
                 damage *= SiegeDamage.GetMultiplier(_attackerClass, structure.Kind);
             int ticks = Mathf.Max(1, Mathf.CeilToInt(damageDuration / DAMAGE_TICK_INTERVAL));
             float expectedLoss = HealthLossEstimate.EstimateLoss(attackData, hardPointModel, damage, profile.DamageType,
-                _damageMatrix) / ticks;
+                _damageMatrix, _attackerClass.IsStrikecraft()) / ticks;
             for (int i = 0; i < ticks; i++)
             {
                 _attackCoordinator.ScheduleImpact(this, attackData, hardPointModel, damage / ticks, profile.DamageType,

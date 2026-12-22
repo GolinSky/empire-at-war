@@ -83,6 +83,7 @@ namespace EmpireAtWar.Battle.Health
         public bool HasUnits => Model.HasUnits;
         public bool HasLiveHardPoints => Model.HasLiveHardPoints;
         public bool HasShields => Model.HasShields;
+        public bool TakesFullStructureDamage => Model.TakesFullStructureDamage;
         public PlayerId Owner => _owner;
         public IReadOnlyList<IHardPointStatus> HardPoints => _hardPointAdapters;
 

@@ -16,6 +16,7 @@ namespace EmpireAtWar.Tests.Editor
     {
         private const float HULL = 1000f;
         private const float SHIELDS = 500f;
+        private const float ESTIMATE_DAMAGE = 600f;
 
         private DamageMatrixData _matrix;
 
@@ -850,9 +851,102 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        [TestCase(ShipClass.Capital, 0f, false)]
+        [TestCase(ShipClass.Capital, 0f, true)]
+        [TestCase(ShipClass.Capital, SHIELDS, false)]
+        [TestCase(ShipClass.Structure, 0f, false)]
+        [TestCase(ShipClass.Structure, 0f, true)]
+        public void EstimateLoss_MatchesTheLossApplyDamageTakesAtTheMatrixStructureScale(ShipClass targetClass,
+            float shields, bool fromStrikecraft)
+        {
+            UseStructureScales();
+            var data = new HealthDataStub(shields) { ShipClass = targetClass };
+            float scale = _matrix.GetStructureDamageScale(DamageType.Turbolaser, targetClass, fromStrikecraft);
+            Assert.That(scale, Is.GreaterThan(0f).And.LessThan(1f), "The test matrix must scale this hit.");
+
+            (float estimated, float applied, float hullLoss) = EstimateAndApply(data, DamageType.Turbolaser,
+                fromStrikecraft, out HardPointModel weapon);
+
+            Assert.That(estimated, Is.EqualTo(applied).Within(0.001f));
+            // Turbolaser is 1x against shields and hull here, so the hull takes what the shields did not hold.
+            Assert.That(hullLoss,
+                Is.EqualTo((ESTIMATE_DAMAGE - shields) * scale * weapon.HullDamageMultiplier).Within(0.001f));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void EstimateLoss_StationTakingFullStructureDamage_IsNotScaled(bool fromStrikecraft)
+        {
+            UseStructureScales();
+            var data = new HealthDataStub(0f) { ShipClass = ShipClass.Structure, TakesFullStructureDamage = true };
+            Assert.That(_matrix.GetStructureDamageScale(DamageType.Turbolaser, ShipClass.Structure, fromStrikecraft),
+                Is.LessThan(1f), "Without the station flag the building scale would apply.");
+
+            (float estimated, float applied, float hullLoss) = EstimateAndApply(data, DamageType.Turbolaser,
+                fromStrikecraft, out HardPointModel weapon);
+
+            Assert.That(estimated, Is.EqualTo(applied).Within(0.001f));
+            Assert.That(hullLoss, Is.EqualTo(ESTIMATE_DAMAGE * weapon.HullDamageMultiplier).Within(0.001f));
+        }
+
+        [Test]
+        public void EstimateLoss_DamageTypeIgnoringTheStructureScale_IsNotScaled()
+        {
+            UseStructureScales();
+
+            (float estimated, float applied, float hullLoss) = EstimateAndApply(new HealthDataStub(0f),
+                DamageType.Superlaser, false, out HardPointModel weapon);
+
+            Assert.That(estimated, Is.EqualTo(applied).Within(0.001f));
+            Assert.That(hullLoss, Is.EqualTo(ESTIMATE_DAMAGE * weapon.HullDamageMultiplier).Within(0.001f));
+        }
+
+        // Every structure scale differs from 1 and from the others; Superlaser ignores the scale, like the shipped row.
+        private void UseStructureScales() => JsonUtility.FromJsonOverwrite(@"{
+            ""structureDamageScale"":0.25,""strikecraftStructureDamageScale"":0.5,
+            ""buildingDamageScale"":0.4,""strikecraftBuildingDamageScale"":0.8,""damageTypes"":[
+            {""damageType"":2,""damage"":{""capital"":1.0,""structure"":1.0},""vsShield"":1.0,""shieldPiercing"":false},
+            {""damageType"":17,""damage"":{""capital"":1.0},""vsShield"":1.0,""shieldPiercing"":false,""ignoresStructureScale"":true}
+        ]}", _matrix);
+
+        // Estimates one hit on the unit's weapon hardpoint as weapons do, then applies the same hit to the model.
+        private (float Estimated, float Applied, float HullLoss) EstimateAndApply(HealthDataStub data,
+            DamageType damageType, bool fromStrikecraft, out HardPointModel weapon)
+        {
+            var modifiers = new CombatModifiers();
+            var model = new HealthModel(data, _matrix, modifiers, new HardPointHealthBudget());
+            weapon = new HardPointModel(id: 0, hardPointType: HardPointType.Weapon);
+            model.InitializeHardPoints(new[] { weapon });
+            GameObject owner = new GameObject("EstimateTarget");
+            try
+            {
+                HealthComponent health = owner.AddComponent<HealthComponent>();
+                typeof(HealthComponent).GetMethod("Construct", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(health, new object[] { model, modifiers, owner.transform, TestPlayers.Human });
+                var aimPoint = new HardPointTargetStub();
+                var target = new Entity(health, null, new List<IEntityFacade> { new CombatModifiersFacade(modifiers) },
+                    PlayerId.None, 1, null);
+                var group = new TargetGroup(health, null, aimPoint, target);
+
+                float estimated = HealthLossEstimate.EstimateLoss(group, aimPoint, ESTIMATE_DAMAGE, damageType, _matrix,
+                    fromStrikecraft);
+                float shields = model.Shields;
+                float hull = model.Hull;
+                model.ApplyDamage(ESTIMATE_DAMAGE, damageType, weapon.Id, fromStrikecraft);
+
+                float hullLoss = hull - model.Hull;
+                return (estimated, shields - model.Shields + hullLoss, hullLoss);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(owner);
+            }
+        }
+
         private sealed class HealthDataStub : IHealthData
         {
-            public ShipClass ShipClass => ShipClass.Capital;
+            public ShipClass ShipClass { get; set; } = ShipClass.Capital;
+            public bool TakesFullStructureDamage { get; set; }
             public float Hull => HULL * HullScale;
             public float HullScale { get; set; } = 1f;
             public float Shields { get; }
@@ -876,6 +970,20 @@ namespace EmpireAtWar.Tests.Editor
             private static HardPointHealth CreateHealth(HardPointType type, float health, float hullMultiplier) =>
                 JsonUtility.FromJson<HardPointHealth>(FormattableString.Invariant(
                     $"{{\"hardPointType\":{(int)type},\"health\":{health},\"hullDamageMultiplier\":{hullMultiplier}}}"));
+        }
+
+        private sealed class HardPointTargetStub : IHardPointTarget
+        {
+            public event Action OnHardPointHealthChanged { add { } remove { } }
+            public event Action OnDestroyed { add { } remove { } }
+            public HardPointType HardPointType => HardPointType.Weapon;
+            public float HealthPercentage => 1f;
+            public int Id => 0;
+            public int Generation => 1;
+            public bool IsDestroyed => false;
+            public Vector3 Position => Vector3.zero;
+            public Transform Transform => null;
+            public Transform Pivot => null;
         }
     }
 }

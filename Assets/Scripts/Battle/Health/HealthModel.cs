@@ -47,6 +47,7 @@ namespace EmpireAtWar.Battle.Health
         public event Action<int, DamageType> HullDamaged;
 
         public ShipClass ShipClass => _data.ShipClass;
+        public bool TakesFullStructureDamage => _data.TakesFullStructureDamage;
         public float Hull { get; private set; }
         public float MaxHull => _data.Hull * _hullMultiplier * _levelHullScale * _constructionScale;
         public float HullPercentage => MaxHull <= 0f ? 0f : Hull / MaxHull;
