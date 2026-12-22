@@ -196,6 +196,99 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(recorder.IsActive, Is.False, "The fight ends after a quiet pause.");
         }
 
+        // Battle 20261222_182615: Player3 lost 64 ships and still read a correction of 2.00 for minutes. Its fights kept
+        // the prediction of the first contact while losses went on, and every group counted the same hostile deaths.
+        [Test]
+        public void FightRecorder_LongLosingFightDoesNotEndWithACorrectionAboveOne()
+        {
+            Assert.That(CorrectionAfterLongFight(0.8f, ownLossPerMinute: 12000f, hostileLossPerMinute: 4000f),
+                Is.LessThanOrEqualTo(1f));
+        }
+
+        [Test]
+        public void FightRecorder_LongWinningFightStillRaisesTheCorrection()
+        {
+            Assert.That(CorrectionAfterLongFight(1f, ownLossPerMinute: 4000f, hostileLossPerMinute: 12000f),
+                Is.GreaterThan(1f));
+        }
+
+        [Test]
+        public void FightRecorder_PredictsAgainOnceTheFightStartIsRetaken()
+        {
+            const float MAX_AGE = EnemyLocalFightBuilder.FIGHT_START_MAX_AGE_SECONDS;
+            var team = new TeamId(0);
+            var ledger = new EnemyTradeLedger();
+            var expected = new EnemyTradeLedger();
+            var recorder = new EnemyFightRecorder(_ => ledger);
+
+            recorder.Update(0f, true, team, 0.8f, 20000f, 2000f, _ => false);
+            recorder.Update(MAX_AGE * 0.5f, true, team, 0.8f, 20000f, 60000f, _ => false);
+            expected.RecordPrediction(0.8f, 20000f, 2000f, 0f);
+            Assert.That(ledger.GetRecords(MAX_AGE * 0.5f).PredictedHostile,
+                Is.EqualTo(expected.GetRecords(MAX_AGE * 0.5f).PredictedHostile).Within(0.1f), "Same fight start.");
+
+            recorder.Update(MAX_AGE, true, team, 0.8f, 20000f, 60000f, _ => false);
+            expected.RecordPrediction(0.8f, 20000f, 60000f, MAX_AGE);
+            Assert.That(ledger.GetRecords(MAX_AGE).PredictedHostile,
+                Is.EqualTo(expected.GetRecords(MAX_AGE).PredictedHostile).Within(0.1f));
+            Assert.That(ledger.GetRecords(MAX_AGE).PredictedOwn,
+                Is.EqualTo(expected.GetRecords(MAX_AGE).PredictedOwn).Within(0.1f));
+        }
+
+        // The same battle: 27 of 119 fight starts and restarts saw no hostile value near, so they expected own losses
+        // for nothing and every kill after them read as a good trade.
+        [Test]
+        public void FightRecorder_PredictionWaitsForHostileValue()
+        {
+            var team = new TeamId(0);
+            var ledger = new EnemyTradeLedger();
+            var recorder = new EnemyFightRecorder(_ => ledger);
+
+            recorder.Update(0f, true, team, 0.8f, 20000f, 0f, _ => false);
+            Assert.That(recorder.IsActive, Is.True);
+            Assert.That(ledger.GetRecords(0f).PredictedOwn, Is.Zero);
+
+            recorder.Update(1f, true, team, 0.8f, 20000f, 20000f, _ => false);
+            Assert.That(ledger.GetRecords(1f).PredictedOwn, Is.GreaterThan(0f));
+            Assert.That(ledger.GetRecords(1f).PredictedHostile, Is.GreaterThan(0f));
+        }
+
+        /// <summary>
+        /// The correction after 15 minutes in which three groups of one player fight the same hostile fleet without a
+        /// pause, first met by its van. Each group loses its share of the own losses; all of them see each hostile die.
+        /// </summary>
+        private static float CorrectionAfterLongFight(float advantage, float ownLossPerMinute, float hostileLossPerMinute)
+        {
+            const int GROUPS = 3;
+            const int MINUTES = 15;
+            const float OWN_VALUE = 20000f;
+            const float VAN_VALUE = 2000f;
+            const float HOSTILE_VALUE = 60000f;
+            var team = new TeamId(0);
+            var ledger = new EnemyTradeLedger();
+            var destroyed = new HashSet<long>();
+            var recorders = new EnemyFightRecorder[GROUPS];
+            for (int i = 0; i < GROUPS; i++)
+            {
+                recorders[i] = new EnemyFightRecorder(_ => ledger);
+            }
+
+            for (int minute = 0; minute <= MINUTES; minute++)
+            {
+                float now = minute * 60f;
+                destroyed.Add(minute);
+                foreach (EnemyFightRecorder recorder in recorders)
+                {
+                    recorder.RecordOwnLoss(ownLossPerMinute / GROUPS, now);
+                    recorder.Update(now, true, team, advantage, OWN_VALUE, minute == 0 ? VAN_VALUE : HOSTILE_VALUE,
+                        destroyed.Contains);
+                    recorder.TrackHostile(minute + 1, team, hostileLossPerMinute);
+                }
+            }
+
+            return ledger.GetCorrection(MINUTES * 60f);
+        }
+
         // W48, W49
         [Test]
         public void LateGame_FleetBelowTheRetreatLineNeitherCapturesNorRaids()

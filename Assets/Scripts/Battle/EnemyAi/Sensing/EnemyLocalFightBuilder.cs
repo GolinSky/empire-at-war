@@ -220,7 +220,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// W67: feeds this group's fight into the trade ledgers. A fight starts when hostiles stand within
         /// <see cref="LOCAL_ENGAGEMENT_RADIUS"/> of <paramref name="origin"/>: the losses predicted at
         /// <paramref name="advantage"/> for the group's ships there and the hostile ships there go to the ledger of the
-        /// local threat's team (else the first hostile team there). Hostile ships seen in the fight count once destroyed.
+        /// local threat's team (else the first hostile team there), again every
+        /// <see cref="FIGHT_START_MAX_AGE_SECONDS"/> while it lasts. Hostile ships seen in the fight count once destroyed.
         /// </summary>
         internal void RecordFight(IReadOnlyList<IShipEntity> ownShips, Vector3 origin, float advantage, float now)
         {
@@ -395,8 +396,16 @@ namespace EmpireAtWar.Battle.EnemyAi
                     uncounted = distance;
                 }
             }
+            string ledgerFields = string.Empty;
+            if (kind is "start" or "restart" && _fight.IsActive)
+            {
+                EnemyTradeLedger ledger = _fight.Ledger;
+                (float predictedOwn, float predictedHostile, float actualOwn, float actualHostile) = ledger.GetRecords(now);
+                ledgerFields = FormattableString.Invariant(
+                    $"; tradeCorrection={ledger.GetCorrection(now):F2}; predictedOwn={predictedOwn:F0}; predictedHostile={predictedHostile:F0}; actualOwn={actualOwn:F0}; actualHostile={actualHostile:F0}");
+            }
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "localRating", FormattableString.Invariant(
-                $"group={_group.GroupId}; event={kind}; raw={raw:F3}; startRaw={FightStartRaw:F3}; own={_group.LocalOwnForce.UnitCount}/{_lastOwnValue:F0}; hostile={_group.LocalThreatForce.UnitCount}/{_lastHostileValue:F0}; origin={LocalOriginSource}; bodyCount={(_group.CommittedBody == null ? 0 : _group.CommittedBody.Count)}; at=({origin.x:F0} {origin.z:F0}); uncountedNearest={uncounted:F0}; oldestSightingAge={oldest:F1}; fightSeconds={(float.IsNaN(_fightStartedAt) ? 0f : now - _fightStartedAt):F1}"));
+                $"group={_group.GroupId}; event={kind}; raw={raw:F3}; startRaw={FightStartRaw:F3}; own={_group.LocalOwnForce.UnitCount}/{_lastOwnValue:F0}; hostile={_group.LocalThreatForce.UnitCount}/{_lastHostileValue:F0}; origin={LocalOriginSource}; bodyCount={(_group.CommittedBody == null ? 0 : _group.CommittedBody.Count)}; at=({origin.x:F0} {origin.z:F0}); uncountedNearest={uncounted:F0}; oldestSightingAge={oldest:F1}; fightSeconds={(float.IsNaN(_fightStartedAt) ? 0f : now - _fightStartedAt):F1}{ledgerFields}"));
 #endif
         }
 

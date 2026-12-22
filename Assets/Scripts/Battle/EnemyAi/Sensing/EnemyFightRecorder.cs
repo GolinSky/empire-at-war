@@ -6,9 +6,10 @@ namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
     /// Feeds one group's fights into its player's <see cref="EnemyTradeLedger"/>s (W67). A fight starts when hostiles
-    /// first stand near the group: the predicted losses go to the ledger of that hostile team. While it lasts, the
-    /// group's lost ships count against that team and destroyed hostile ships seen in it count for it. It ends after
-    /// <see cref="FIGHT_END_SECONDS"/> without hostiles near.
+    /// first stand near the group: the predicted losses go to the ledger of that hostile team, and again every
+    /// <see cref="EnemyLocalFightBuilder.FIGHT_START_MAX_AGE_SECONDS"/> while it lasts, so predicted and actual losses
+    /// cover the same time. The group's lost ships count against that team and destroyed hostile ships seen in the
+    /// fight count for it. It ends after <see cref="FIGHT_END_SECONDS"/> without hostiles near.
     /// </summary>
     public sealed class EnemyFightRecorder
     {
@@ -21,8 +22,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly List<long> _resolved = new List<long>();
         private TeamId _team;
         private float _lastContact = float.NegativeInfinity;
+        private float _predictedAt = float.NegativeInfinity;
 
         public bool IsActive { get; private set; }
+
+        /// <summary>The ledger the running fight feeds; read only while <see cref="IsActive"/>.</summary>
+        public EnemyTradeLedger Ledger => _ledgers(_team);
 
         public EnemyFightRecorder(Func<TeamId, EnemyTradeLedger> ledgers)
         {
@@ -48,9 +53,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>
-        /// Advances the fight. <paramref name="inFight"/>: hostiles stand near the group now. A new fight records the
-        /// losses predicted at <paramref name="advantage"/> for <paramref name="ownValue"/> against
-        /// <paramref name="hostileValue"/> in the ledger of <paramref name="hostileTeam"/>.
+        /// Advances the fight. <paramref name="inFight"/>: hostiles stand near the group now. A due prediction records
+        /// the losses expected at <paramref name="advantage"/> for <paramref name="ownValue"/> against
+        /// <paramref name="hostileValue"/> in the ledger of <paramref name="hostileTeam"/>. It waits while no hostile
+        /// value stands near: expecting own losses for nothing would make any later kill read as a good trade.
         /// </summary>
         /// <param name="isDestroyed">True once a tracked hostile is destroyed or gone.</param>
         public void Update(float now, bool inFight, TeamId hostileTeam, float advantage, float ownValue,
@@ -63,6 +69,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     IsActive = true;
                     _team = hostileTeam;
+                    _predictedAt = float.NegativeInfinity;
+                }
+                if (hostileValue > 0f && now - _predictedAt >= EnemyLocalFightBuilder.FIGHT_START_MAX_AGE_SECONDS)
+                {
+                    _team = hostileTeam;
+                    _predictedAt = now;
                     _ledgers(hostileTeam).RecordPrediction(advantage, ownValue, hostileValue, now);
                 }
                 _lastContact = now;

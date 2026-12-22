@@ -4,10 +4,11 @@ using EmpireAtWar.Battle.Combat;
 namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
-    /// Plan-vs-actual loss exchange of one AI player against one hostile team (W67). At each fight start the AI records
-    /// the value it expects each side to lose (<see cref="CombatMatchup.PredictLossShares"/>); during the fight it
-    /// records the value each side really lost (unit prices). <see cref="GetCorrection"/> is the actual exchange over the
-    /// predicted one: above 1 after better trades than rated (braver), below 1 after worse ones (more careful).
+    /// Plan-vs-actual loss exchange of one AI player against one hostile team (W67). At each fight start, and
+    /// again while a fight goes on (<see cref="EnemyFightRecorder"/>), the AI records the value it expects each side to
+    /// lose (<see cref="CombatMatchup.PredictLossShares"/>); during the fight it records the value each side really lost
+    /// (unit prices). <see cref="GetCorrection"/> is the actual exchange over the predicted one: above 1
+    /// after better trades than rated (braver), below 1 after worse ones (more careful).
     /// Bounded to [<see cref="MIN_CORRECTION"/>, <see cref="MAX_CORRECTION"/>]; every record fades with
     /// <see cref="MEMORY_SECONDS"/>, so the correction drifts back to 1 without new fights.
     /// </summary>
@@ -71,6 +72,13 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// </summary>
         public float ExpectedGain(float advantage, float ownValue, float hostileValue, float objectiveValue, float now) =>
             CombatMatchup.ExpectedGain(advantage * GetCorrection(now), ownValue, hostileValue, objectiveValue);
+
+        /// <summary>The values behind <see cref="GetCorrection"/> at <paramref name="now"/>, faded (telemetry).</summary>
+        public (float PredictedOwn, float PredictedHostile, float ActualOwn, float ActualHostile) GetRecords(float now)
+        {
+            float keep = GetKeep(now);
+            return (keep * _predictedOwn, keep * _predictedHostile, keep * _actualOwn, keep * _actualHostile);
+        }
 
         private void Fade(float now)
         {
