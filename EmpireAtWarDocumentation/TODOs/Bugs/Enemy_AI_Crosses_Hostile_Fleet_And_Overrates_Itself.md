@@ -142,6 +142,7 @@ One behaviour change per commit. Each step: telemetry row, one rule test, `battl
 
 ## Found, not fixed (outside this plan)
 - `Battle/Health/HealthLossEstimate.cs` says it mirrors `HealthModel.ApplyDamage` but lacks the structure damage scale → overkill protection overestimates hull loss, guns may leave a target too early. Affects every player's ships; needs its own fix.
+  - Fixed 2026-12-22 in its own session, commit `1d06b8be6`: `HealthLossEstimate.EstimateLoss` takes `fromStrikecraft` and applies `GetStructureDamageScale` (stations full damage through `IHealthModelObserver.TakesFullStructureDamage`). Compile clean. 8 new cases in `HealthModelTests` (`Health`), not run.
 - S7 pass mark "correction below 1 for an AI that loses more value than it kills" is not guaranteed by the ledger's contract (see S4); read `predictedOwn/actualOwn` in the new rows instead.
 
 ## Decisions (user)
