@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Entities.Ship.ShipData
   <MinMoveCoefficient>k__BackingField: 0.4
   usesArtilleryStandoff: 0
-  <ShowBattleMarker>k__BackingField: 0
+  <ShowBattleMarker>k__BackingField: 1
   visionHull:
   - {x: -43.388813, y: -6.9107695}
   - {x: -38.658096, y: -78.71809}

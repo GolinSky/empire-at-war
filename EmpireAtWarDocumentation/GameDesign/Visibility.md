@@ -41,7 +41,7 @@ verification: Review fixes source/fixtures reviewed; Unity compilation clean and
 - All four faction station view prefabs set `staysRevealedOnceSeen = true`: once revealed, those station renderers stay drawn.
 - Ships use `ShipData.VisionHull` through `IVisionFootprintFacade`; their legacy reveal radius no longer controls hull detection. Ships do not stay permanently revealed.
 - Station discovery uses its footprint radius; vision need not reach the station's center.
-- Small-ship battle markers use the hull fog facade and visibility event. Friendly markers stay visible in cloak.
+- Small-ship and hero-ship battle markers (`ShipData.ShowBattleMarker`; every hero ship has it, whatever its size) use the hull fog facade and visibility event. Friendly markers stay visible in cloak.
 - Squadron battle markers sample allied point vision or an entity-ID firing reveal at 10 Hz. Enemy cloak and hull concealment immediately remove the marker from selection and group layout. Hidden members never contribute to the displayed group center.
 - Ship minimap markers use the same hull/firing query; matching firing-reveal transitions refresh immediately. Friendly markers remain visible.
 

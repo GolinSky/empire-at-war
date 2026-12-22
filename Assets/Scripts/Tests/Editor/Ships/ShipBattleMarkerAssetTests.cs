@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
@@ -69,6 +71,30 @@ namespace EmpireAtWar.Tests.Editor
             var icons = AssetDatabase.LoadAssetAtPath<ShipUiData>(SHIP_UI_DATA);
             Assert.That(AssetDatabase.GetAssetPath(icons.GetShipIcon(shipType)),
                 Does.EndWith($"/{shipType}Icon.png"));
+        }
+
+        [Test]
+        public void EveryHeroShip_ShowsItsIconWhateverItsSize()
+        {
+            var icons = AssetDatabase.LoadAssetAtPath<ShipUiData>(SHIP_UI_DATA);
+            int heroes = 0;
+            foreach (string guid in AssetDatabase.FindAssets("t:FactionDefinition"))
+            {
+                var faction = AssetDatabase.LoadAssetAtPath<FactionDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                foreach (KeyValuePair<ShipType, FactionData> ship in faction.Ships)
+                {
+                    if (!ship.Value.IsHero)
+                    {
+                        continue;
+                    }
+
+                    heroes++;
+                    Assert.That(GetShipData(ship.Key).ShowBattleMarker, Is.True, ship.Key.ToString());
+                    Assert.That(icons.GetShipIcon(ship.Key) != null, Is.True, ship.Key.ToString());
+                }
+            }
+
+            Assert.That(heroes, Is.GreaterThan(0));
         }
 
         [TestCase(ShipType.Venator)]
