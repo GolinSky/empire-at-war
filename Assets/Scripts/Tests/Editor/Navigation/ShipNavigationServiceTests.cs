@@ -376,6 +376,44 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(service.TryFindStopSpot(ship, Vector3.left, ship.NavigationRadius, out _), Is.True);
         }
 
+        // Plan Ship_Overlap_Fix_Plan M3: a long thin hull beside a standing one was refused by its circle.
+        [Test]
+        public void CanStopAt_LongThinHull_IsJudgedByItsHullBox_NotItsCircle()
+        {
+            ShipNavigationService service = CreateService();
+            var parked = new HullAgent(Vector3.zero, Vector3.forward, 100f, 20f, 105f);
+            var beside = new HullAgent(new Vector3(80f, 0f, 0f), Vector3.forward, 100f, 20f, 105f);
+            var across = new HullAgent(new Vector3(-80f, 0f, 0f), Vector3.right, 100f, 20f, 105f);
+            service.Register(parked, parked.NavigationPosition);
+            service.Register(beside, beside.NavigationPosition);
+            service.Register(across, across.NavigationPosition);
+
+            Assert.That(service.CanStopAt(beside, beside.NavigationPosition, beside.NavigationRadius), Is.True);
+            Assert.That(service.CanStopAt(across, across.NavigationPosition, across.NavigationRadius), Is.False);
+        }
+
+        [Test]
+        public void CanStopAt_AnotherShipsPlannedSlot_CountsItsHullAsTheRouteArrives()
+        {
+            SetRangeValue("<Min>k__BackingField", new Vector2(-5000f, -5000f));
+            SetRangeValue("<Max>k__BackingField", new Vector2(5000f, 5000f));
+            ShipNavigationService service = CreateService();
+            var asking = new HullAgent(new Vector3(0f, 0f, 2000f), Vector3.right, 100f, 20f, 105f);
+            var flying = new HullAgent(new Vector3(-1500f, 0f, 0f), Vector3.right, 100f, 20f, 105f);
+            service.Register(asking, asking.NavigationPosition);
+            service.Register(flying, flying.NavigationPosition);
+
+            ShipNavigationPlan plan = service.Plan(flying, Vector3.right, Vector3.zero,
+                System.Array.Empty<ObstacleContact>(), 0.5f, flying.NavigationRadius, _mapRange);
+
+            Assert.That(plan.Destination, Is.EqualTo(Vector3.zero));
+            Assert.That(service.CanStopAt(asking, new Vector3(0f, 0f, 30f), asking.NavigationRadius), Is.False);
+            Assert.That(service.CanStopAt(asking, new Vector3(0f, 0f, 80f), asking.NavigationRadius), Is.True,
+                "Side by side with the hull it will park.");
+            Assert.That(service.CanStopAt(asking, new Vector3(150f, 0f, 0f), asking.NavigationRadius), Is.False,
+                "Bow to stern.");
+        }
+
         // Plan Ship_Overlap_Fix_Plan M2: only the own half-width was tested, so a long hull parked its bow in the other.
         [Test]
         public void Plan_LongHullSentBesideAParkedHull_EndsClearOfIt()

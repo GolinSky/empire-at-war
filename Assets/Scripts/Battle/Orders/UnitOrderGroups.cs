@@ -6,7 +6,8 @@ namespace EmpireAtWar.Battle.Orders
     /// <summary>
     /// Ids of order groups (plan Ship_Speed_Planning_SIPP, T0): every unit that gets one order from
     /// <see cref="UnitOrderService"/> shares its id, and keeps it through its own re-plans until its next order. A unit
-    /// given an order outside the service gets an id of its own. Ships of one group do not route around each other.
+    /// given an order outside the service gets an id of its own. Ships of one group route around each other
+    /// unless both fly lanes of one group path (T7).
     /// T7: an order with a formation point also records where it sent the group (<see cref="Formation"/>).
     /// </summary>
     public sealed class UnitOrderGroups

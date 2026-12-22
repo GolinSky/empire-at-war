@@ -91,7 +91,8 @@ namespace EmpireAtWar.Battle.Navigation
             float navigationRadius);
 
         /// <summary>Whether the ship may stop on the position it flies over: clear of standing hulls and reserved
-        /// slots. Of two ships flying side by side only one is refused.</summary>
+        /// slots, as hull boxes; <paramref name="navigationRadius"/> counts only for an agent without one. Of two ships
+        /// flying side by side only one is refused.</summary>
         bool CanStopAt(
             IShipNavigationAgent agent,
             Vector3 position,
@@ -310,7 +311,8 @@ namespace EmpireAtWar.Battle.Navigation
             if (reserveAsPending)
                 _destinationRegistry.ReservePendingFinalPosition(registrationId, ToPoint(destination), requireClearance: false);
             else
-                _destinationRegistry.CommitActiveFinalPosition(registrationId, ToPoint(destination), requireClearance: false);
+                _destinationRegistry.CommitActiveFinalPosition(registrationId, ToPoint(destination), requireClearance: false,
+                    isStationary ? (Vector2?)null : ArrivalHeading(route));
             var speedProfile = new ShipRouteSpeedProfile(route, agent.NavigationSpeed,
                 agent.NavigationRotationSpeed, turnDuration > 0f ? 0f : agent.NavigationCurrentSpeed);
             // Turning plans must reach the component's brake/replan branch even during pursuit.
@@ -405,7 +407,8 @@ namespace EmpireAtWar.Battle.Navigation
                     {
                         _destinationRegistry.CommitActiveFinalPosition(
                             registrationId,
-                            ToPoint(routePlan.Destination), requireClearance: !overlapsSlot);
+                            ToPoint(routePlan.Destination), requireClearance: !overlapsSlot,
+                            ArrivalHeading(routePlan.Route));
                     }
 
                     var speedProfile = new ShipRouteSpeedProfile(routePlan.Route,
@@ -620,15 +623,26 @@ namespace EmpireAtWar.Battle.Navigation
                     "The ship navigation agent is already registered.");
             }
 
+            var ship = agent as IShipAvoidanceAgent;
             int registrationId = _destinationRegistry.Register(
                 () => ToPoint(agent.NavigationPosition),
                 agent.NavigationRadius,
                 () => agent.NavigationHullSpan,
                 agent.NavigationBaseHullSpan,
-                ToPoint(initialFinalPosition));
+                ToPoint(initialFinalPosition),
+                ship != null ? ship.HullHalfLength : 0f,
+                ship != null ? ship.HullHalfWidth : 0f,
+                () => CurrentHeading(ship));
             _registrationIds.Add(agent, registrationId);
             _avoidance.Register(registrationId, agent);
         }
+
+        // Null: still in its hyperspace jump.
+        private static Vector2? CurrentHeading(IShipAvoidanceAgent ship) =>
+            ship.TryGetAvoidanceState(out ShipAvoidanceState state) ? Direction(Planar(state.Forward)) : (Vector2?)null;
+
+        private static Vector2 ArrivalHeading(ShipRoute route) =>
+            Direction(Planar(route.Pieces[route.Pieces.Count - 1].EndTangent));
 
         public void Unregister(IShipNavigationAgent agent)
         {

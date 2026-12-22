@@ -1,6 +1,7 @@
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using static EmpireAtWar.Battle.Navigation.FormationConversion;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Navigation;
 using System;
@@ -14,8 +15,6 @@ namespace EmpireAtWar.Battle.Orders
     public sealed class UnitOrderService : IUnitOrderService
     {
         private const float ATTACK_ARC_HALF_DEGREES = 60f;
-        // Same share of the engagement range as ShipEngagement.STANDOFF_RANGE_FACTOR (where an attacking ship flies to).
-        private const float ATTACK_STANDOFF_FACTOR = 0.65f;
         // World units: attack slots at hull contact lie exactly their radii apart, up to rounding.
         private const float SLOT_SPACING_TOLERANCE = 0.1f;
 
@@ -516,7 +515,8 @@ namespace EmpireAtWar.Battle.Orders
                 Vector3 offset = offsets[movingIndex++];
                 if (!receiver.TryGetFacade(out IHardPointAttackFacade _) ||
                     !receiver.TryGetFacade(out IAttackMoveFacade ship)) continue;
-                float distance = Mathf.Max(ship.GetEngagementRange(target.Status.ShipClass) * ATTACK_STANDOFF_FACTOR,
+                float distance = Mathf.Max(
+                    ship.GetEngagementRange(target.Status.ShipClass) * ShipEngagement.STANDOFF_RANGE_FACTOR,
                     ship.NavigationRadius + targetRadius);
                 Vector3 standoff = targetPosition +
                     PlanarGeometry.NormalizeDirection(offset, ship.WorldPosition - targetPosition) * distance;

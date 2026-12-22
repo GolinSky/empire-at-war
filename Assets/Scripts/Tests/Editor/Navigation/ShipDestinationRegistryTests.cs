@@ -1,6 +1,7 @@
 using System;
 using EmpireAtWar.Battle.Navigation;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace EmpireAtWar.Tests.Movement
 {
@@ -155,6 +156,138 @@ namespace EmpireAtWar.Tests.Movement
                 "A later ship's reserved slot blocks.");
             Assert.That(registry.HasStopClearance(flying, new FormationPoint(30f, 0f), 5f), Is.True);
         }
+
+        // Plan Ship_Overlap_Fix_Plan M3: the navigation circle of a wide hull is smaller than its half-diagonal.
+        [Test]
+        public void StopClearance_WideHullsWhoseCirclesAreClear_IsRefusedWhileTheirBoxesOverlap()
+        {
+            var registry = new ShipDestinationRegistry();
+            var corner = new FormationPoint(170f, 170f);
+            RegisterHull(registry, new FormationPoint(0f, 0f), Vector2.up, 100f, 100f, 100f);
+            int asking = RegisterHull(registry, corner, Vector2.up, 100f, 100f, 100f);
+
+            Assert.That(FormationLayout.HasClearance(corner, 100f, new FormationPoint(0f, 0f), 100f), Is.True);
+            Assert.That(registry.HasStopClearance(asking, corner, 100f), Is.False);
+            Assert.That(registry.HasStopClearance(asking, new FormationPoint(230f, 170f), 100f), Is.True);
+        }
+
+        [Test]
+        public void StopClearance_LongThinHullBesideAHull_IsAllowedWhereItsCircleWasRefused()
+        {
+            var registry = new ShipDestinationRegistry();
+            var beside = new FormationPoint(80f, 0f);
+            RegisterHull(registry, new FormationPoint(0f, 0f), Vector2.up, 100f, 20f, 105f);
+            Vector2 heading = Vector2.up;
+            int asking = registry.Register(() => beside, 105f, () => ShipHullSpan.Unbounded, ShipHullSpan.Unbounded,
+                beside, 100f, 20f, () => heading);
+
+            Assert.That(FormationLayout.HasClearance(beside, 105f, new FormationPoint(0f, 0f), 105f), Is.False);
+            Assert.That(registry.HasStopClearance(asking, beside, 105f), Is.True);
+            Assert.That(registry.HasStopClearance(asking, new FormationPoint(41f, 0f), 105f), Is.False,
+                "Free of the hull, but without room for a small turn.");
+
+            heading = Vector2.right;
+            Assert.That(registry.HasStopClearance(asking, beside, 105f), Is.False, "Its bow points into the hull.");
+        }
+
+        [Test]
+        public void StopClearance_OnAnotherShipsSlot_CountsItsHullAtTheArrivalHeading()
+        {
+            var registry = new ShipDestinationRegistry();
+            var slot = new FormationPoint(0f, 0f);
+            var beside = new FormationPoint(80f, 0f);
+            int asking = RegisterHull(registry, new FormationPoint(-900f, 0f), Vector2.up, 100f, 20f, 105f);
+            int flying = RegisterHull(registry, new FormationPoint(0f, -900f), Vector2.right, 100f, 20f, 105f);
+
+            registry.CommitActiveFinalPosition(flying, slot, arrivalHeading: Vector2.up);
+            Assert.That(registry.HasStopClearance(asking, new FormationPoint(30f, 0f), 105f), Is.False);
+            Assert.That(registry.HasStopClearance(asking, beside, 105f), Is.True);
+
+            registry.CommitActiveFinalPosition(flying, slot, arrivalHeading: Vector2.right);
+            Assert.That(registry.HasStopClearance(asking, beside, 105f), Is.False, "It arrives across the spot.");
+
+            registry.CommitActiveFinalPosition(flying, slot);
+            Assert.That(registry.HasStopClearance(asking, beside, 105f), Is.False,
+                "Unknown arrival heading: the circle around the hull blocks.");
+
+            registry.CommitActiveFinalPosition(flying, new FormationPoint(900f, 900f), arrivalHeading: Vector2.up);
+            registry.ReservePendingFinalPosition(flying, slot);
+            Assert.That(registry.HasStopClearance(asking, beside, 105f), Is.False,
+                "A pending slot blocks with the circle around the hull.");
+        }
+
+        [Test]
+        public void StopClearance_ShipTurnedOnItsSlot_CountsItsHullWhereItPointsNow()
+        {
+            var registry = new ShipDestinationRegistry();
+            var slot = new FormationPoint(0f, 0f);
+            Vector2 heading = Vector2.up;
+            int standing = registry.Register(() => slot, 105f, () => ShipHullSpan.Unbounded, ShipHullSpan.Unbounded,
+                slot, 100f, 20f, () => heading);
+            registry.CommitActiveFinalPosition(standing, slot, arrivalHeading: Vector2.up);
+            int asking = RegisterHull(registry, new FormationPoint(-900f, 0f), Vector2.up, 100f, 20f, 105f);
+
+            Assert.That(registry.HasStopClearance(asking, new FormationPoint(80f, 0f), 105f), Is.True);
+
+            heading = Vector2.right;
+            Assert.That(registry.HasStopClearance(asking, new FormationPoint(80f, 0f), 105f), Is.False);
+            Assert.That(registry.HasStopClearance(asking, new FormationPoint(0f, 140f), 105f), Is.True,
+                "The arrival heading no longer counts.");
+        }
+
+        [Test]
+        public void StopClearance_OfTwoHullsFlyingSideBySide_OnlyTheLaterOneIsRefused()
+        {
+            var registry = new ShipDestinationRegistry();
+            var firstAt = new FormationPoint(0f, 0f);
+            var secondAt = new FormationPoint(30f, 0f);
+            int first = RegisterHull(registry, firstAt, Vector2.up, 100f, 20f, 105f);
+            int second = RegisterHull(registry, secondAt, Vector2.up, 100f, 20f, 105f);
+            registry.CommitActiveFinalPosition(first, new FormationPoint(0f, 900f), arrivalHeading: Vector2.up);
+            registry.CommitActiveFinalPosition(second, new FormationPoint(300f, 900f), arrivalHeading: Vector2.up);
+
+            Assert.That(registry.HasStopClearance(first, firstAt, 105f), Is.True);
+            Assert.That(registry.HasStopClearance(second, secondAt, 105f), Is.False);
+        }
+
+        [Test]
+        public void StopClearance_AgentWithoutAHullBox_KeepsItsNavigationCircle()
+        {
+            var registry = new ShipDestinationRegistry();
+            RegisterHull(registry, new FormationPoint(0f, 0f), Vector2.up, 100f, 20f, 105f);
+            int circle = registry.Register(() => new FormationPoint(-900f, 0f), 50f, () => ShipHullSpan.Unbounded,
+                ShipHullSpan.Unbounded, new FormationPoint(-900f, 0f));
+            int asking = RegisterHull(registry, new FormationPoint(900f, 0f), Vector2.up, 100f, 20f, 105f);
+
+            Assert.That(registry.HasStopClearance(circle, new FormationPoint(65f, 0f), 50f), Is.False);
+            Assert.That(registry.HasStopClearance(circle, new FormationPoint(75f, 0f), 50f), Is.True,
+                "Its circle against the hull box.");
+            Assert.That(registry.HasStopClearance(asking, new FormationPoint(-825f, 0f), 105f), Is.False);
+            Assert.That(registry.HasStopClearance(asking, new FormationPoint(-815f, 0f), 105f), Is.True);
+        }
+
+        [Test]
+        public void StopClearance_HullLiftedClear_DoesNotBlockUnderIt()
+        {
+            var registry = new ShipDestinationRegistry();
+            var baseSpan = new ShipHullSpan(-10f, 10f);
+            var liftedAt = new FormationPoint(0f, 0f);
+            int lifted = registry.Register(() => liftedAt, 105f, () => new ShipHullSpan(100f, 120f), baseSpan,
+                new FormationPoint(900f, 0f), 100f, 20f, () => Vector2.up);
+            int asking = registry.Register(() => new FormationPoint(-900f, 0f), 105f, () => baseSpan, baseSpan,
+                new FormationPoint(-900f, 0f), 100f, 20f, () => Vector2.up);
+
+            Assert.That(registry.HasStopClearance(asking, liftedAt, 105f), Is.True);
+
+            registry.CommitActiveFinalPosition(lifted, liftedAt, requireClearance: false, Vector2.up);
+            Assert.That(registry.HasStopClearance(asking, liftedAt, 105f), Is.False, "Its slot is at base height.");
+        }
+
+        // A hull standing at the position until it commits a slot elsewhere.
+        private static int RegisterHull(ShipDestinationRegistry registry, FormationPoint position, Vector2 heading,
+            float halfLength, float halfWidth, float navigationRadius) =>
+            registry.Register(() => position, navigationRadius, () => ShipHullSpan.Unbounded, ShipHullSpan.Unbounded,
+                position, halfLength, halfWidth, () => heading);
 
         [Test]
         public void CancelPendingFinalPosition_PreservesActiveFinalPosition()

@@ -13,7 +13,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
 {
     public static class ShipEngagement
     {
-        private const float STANDOFF_RANGE_FACTOR = 0.65f;
+        /// <summary>Share of its engagement range an attacking ship flies to; group Attack slots use it too.</summary>
+        public const float STANDOFF_RANGE_FACTOR = 0.65f;
         private const float SIEGE_CLEARANCE_MARGIN = 1f;
         /// <summary>
         /// A ship already holding on a target keeps holding while the target is within this multiple of its reach;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace EmpireAtWar.Battle.Navigation
 {
@@ -7,6 +8,9 @@ namespace EmpireAtWar.Battle.Navigation
     {
         private const int MAX_SPATIAL_QUERY_VISITS = 256;
         private const int MAX_SPATIAL_QUERY_CELLS = 64;
+        // World units added to every side of the asking hull for a stop: room for small turns toward the target. Not for
+        // a full turn: the circle a long hull sweeps is what refused free stops beside it.
+        private const float STOP_HULL_MARGIN = 10f;
         private readonly Dictionary<int, Entry> _entries =
             new Dictionary<int, Entry>();
         private readonly Dictionary<(int X, int Z), int> _spatialCells = new Dictionary<(int, int), int>();
@@ -41,13 +45,18 @@ namespace EmpireAtWar.Battle.Navigation
         }
 
         /// <summary><paramref name="currentHullSpan"/>: where the hull is now (live height); <paramref name="baseHullSpan"/>:
-        /// the hull at base height, where its slots are.</summary>
+        /// the hull at base height, where its slots are. A ship with a hull box also gives its half extents and
+        /// <paramref name="currentHeading"/> (unit, x and z; null while not known); without them its navigation circle
+        /// counts.</summary>
         public int Register(
             Func<FormationPoint> currentPosition,
             float navigationRadius,
             Func<ShipHullSpan> currentHullSpan,
             ShipHullSpan baseHullSpan,
-            FormationPoint initialFinalPosition)
+            FormationPoint initialFinalPosition,
+            float hullHalfLength = 0f,
+            float hullHalfWidth = 0f,
+            Func<Vector2?> currentHeading = null)
         {
 
             // Spawn points are validated by the spawner's hull check; navigation radii may overlap.
@@ -58,7 +67,10 @@ namespace EmpireAtWar.Battle.Navigation
                 navigationRadius: navigationRadius,
                 currentHullSpan: currentHullSpan,
                 baseHullSpan: baseHullSpan,
-                activeFinalPosition: initialFinalPosition));
+                activeFinalPosition: initialFinalPosition,
+                hullHalfLength: hullHalfLength,
+                hullHalfWidth: hullHalfWidth,
+                currentHeading: currentHeading));
             _spatialDirty = true;
             _version++;
             ReservationVersion++;
@@ -95,10 +107,13 @@ namespace EmpireAtWar.Battle.Navigation
                 countLeavingHulls: false);
         }
 
-        /// <summary>Clearance for a ship that wants to stop where it flies. Standing hulls and reserved slots always
-        /// block. A hull still flying blocks only when it registered first: of two ships flying side by side the first
-        /// stops and the second flies on. With both blocking each other the pair flew on together to the end of its
-        /// leg (battle 2026-12-11: 26 of 39 Attack-Move waits had a flying blocker).</summary>
+        /// <summary>Clearance for a ship that wants to stop where it flies, on hull boxes: its own at its current heading
+        /// plus a margin, a slot's at the heading its ship arrives with (the circle around the hull while that is not
+        /// known). <paramref name="navigationRadius"/> counts only for a ship without a hull box. Navigation circles
+        /// passed wide hulls that overlapped and refused free spots beside long thin ones. Standing hulls and reserved
+        /// slots always block. A hull still flying blocks only when it registered first: of two ships flying side by side
+        /// the first stops and the second flies on. With both blocking each other the pair flew on together to the end of
+        /// its leg (battle 2026-12-11: 26 of 39 Attack-Move waits had a flying blocker).</summary>
         public bool HasStopClearance(
             int registrationId,
             FormationPoint position,
@@ -108,22 +123,33 @@ namespace EmpireAtWar.Battle.Navigation
             // It stops where it flies and then settles to base height: both heights count.
             Entry asking = GetEntry(registrationId);
             ShipHullSpan hullSpan = asking.BaseHullSpan.Union(asking.CurrentHullSpan());
+            StopFootprint own = asking.HasHull
+                ? StopFootprint.Hull(position, asking.CurrentHeading(), asking.HullHalfLength + STOP_HULL_MARGIN,
+                    asking.HullHalfWidth + STOP_HULL_MARGIN)
+                : StopFootprint.Circle(position, navigationRadius);
             foreach (KeyValuePair<int, Entry> pair in _entries)
             {
                 Entry entry = pair.Value;
                 if (pair.Key == registrationId) continue;
                 FormationPoint current = entry.CurrentPosition();
-                bool fliesOn = pair.Key > registrationId &&
-                    (!entry.ActiveFinalPosition.HasValue || !PositionsEqual(entry.ActiveFinalPosition.Value, current));
+                bool isOnSlot = entry.ActiveFinalPosition.HasValue &&
+                    PositionsEqual(entry.ActiveFinalPosition.Value, current);
+                bool fliesOn = pair.Key > registrationId && !isOnSlot;
                 if (!fliesOn && entry.CurrentHullSpan().Overlaps(hullSpan) &&
-                    !FormationLayout.HasClearance(position, navigationRadius, current, entry.NavigationRadius))
+                    own.Reaches(current, entry.StopRadius) && own.Overlaps(entry.CurrentFootprint(current)))
                     return false;
                 if (!entry.BaseHullSpan.Overlaps(hullSpan)) continue;
-                if (entry.ActiveFinalPosition.HasValue && !FormationLayout.HasClearance(
-                        position, navigationRadius, entry.ActiveFinalPosition.Value, entry.NavigationRadius))
+                // A ship standing on its slot may have turned since it arrived: its heading now counts.
+                if (entry.ActiveFinalPosition.HasValue &&
+                    own.Reaches(entry.ActiveFinalPosition.Value, entry.StopRadius) &&
+                    own.Overlaps(isOnSlot
+                        ? entry.CurrentFootprint(current)
+                        : entry.SlotFootprint(entry.ActiveFinalPosition.Value, entry.ArrivalHeading)))
                     return false;
-                if (entry.PendingFinalPosition.HasValue && !FormationLayout.HasClearance(
-                        position, navigationRadius, entry.PendingFinalPosition.Value, entry.NavigationRadius))
+                // A pending slot is planned again before the ship flies there: its heading is not known yet.
+                if (entry.PendingFinalPosition.HasValue &&
+                    own.Reaches(entry.PendingFinalPosition.Value, entry.StopRadius) &&
+                    own.Overlaps(entry.SlotFootprint(entry.PendingFinalPosition.Value, null)))
                     return false;
             }
 
@@ -133,7 +159,8 @@ namespace EmpireAtWar.Battle.Navigation
         public void CommitActiveFinalPosition(
             int registrationId,
             FormationPoint position,
-            bool requireClearance = true)
+            bool requireClearance = true,
+            Vector2? arrivalHeading = null)
         {
             Entry entry = GetEntry(registrationId);
             if (requireClearance && !HasClearance(registrationId, position, entry.NavigationRadius))
@@ -149,6 +176,7 @@ namespace EmpireAtWar.Battle.Navigation
                 ReservationVersion++;
             }
             entry.ActiveFinalPosition = position;
+            entry.ArrivalHeading = arrivalHeading;
             entry.PendingFinalPosition = null;
             entry.HasQueuedOrder = false;
             _spatialDirty = true;
@@ -212,6 +240,7 @@ namespace EmpireAtWar.Battle.Navigation
                 ReservationVersion++;
             }
             entry.ActiveFinalPosition = position;
+            entry.ArrivalHeading = null;
             entry.PendingFinalPosition = null;
             entry.HasQueuedOrder = false;
             _spatialDirty = true;
@@ -438,7 +467,16 @@ namespace EmpireAtWar.Battle.Navigation
             public Func<ShipHullSpan> CurrentHullSpan { get; }
             // The hull at base height: its slots.
             public ShipHullSpan BaseHullSpan { get; }
+            public float HullHalfLength { get; }
+            public float HullHalfWidth { get; }
+            // Asked only for a ship with a hull box; null: not known (still in its hyperspace jump).
+            public Func<Vector2?> CurrentHeading { get; }
+            public bool HasHull { get; }
+            // The circle around the hull at any heading; the navigation circle without a hull box.
+            public float StopRadius { get; }
             public FormationPoint? ActiveFinalPosition { get; set; }
+            // The heading the ship arrives with on its active slot; null: not known.
+            public Vector2? ArrivalHeading { get; set; }
             public FormationPoint? PendingFinalPosition { get; set; }
             public FormationPoint LastPosition { get; set; }
             /// <summary>A new order waits in the plan queue; cleared once it commits, defers or stops.</summary>
@@ -449,14 +487,76 @@ namespace EmpireAtWar.Battle.Navigation
                 Func<ShipHullSpan> currentHullSpan,
                 ShipHullSpan baseHullSpan,
                 FormationPoint activeFinalPosition,
-                float navigationRadius)
+                float navigationRadius,
+                float hullHalfLength,
+                float hullHalfWidth,
+                Func<Vector2?> currentHeading)
             {
                 CurrentPosition = currentPosition;
                 NavigationRadius = navigationRadius;
                 CurrentHullSpan = currentHullSpan;
                 BaseHullSpan = baseHullSpan;
+                HullHalfLength = hullHalfLength;
+                HullHalfWidth = hullHalfWidth;
+                CurrentHeading = currentHeading;
+                HasHull = hullHalfLength > 0f && hullHalfWidth > 0f;
+                StopRadius = HasHull
+                    ? new ShipHullBox(default, Vector2.up, hullHalfLength, hullHalfWidth).BoundingRadius
+                    : navigationRadius;
                 ActiveFinalPosition = activeFinalPosition;
                 LastPosition = currentPosition();
+            }
+
+            public StopFootprint CurrentFootprint(FormationPoint current) =>
+                SlotFootprint(current, HasHull ? CurrentHeading() : null);
+
+            public StopFootprint SlotFootprint(FormationPoint slot, Vector2? heading) => HasHull
+                ? StopFootprint.Hull(slot, heading, HullHalfLength, HullHalfWidth)
+                : StopFootprint.Circle(slot, NavigationRadius);
+        }
+
+        /// <summary>What a ship covers where it stops: its hull box, or a circle while its heading is not known and for
+        /// an agent without a hull box.</summary>
+        private readonly struct StopFootprint
+        {
+            private readonly Vector2 _center;
+            // The circle around the box, or the circle itself.
+            private readonly float _radius;
+            private readonly bool _isBox;
+            private readonly ShipHullBox _box;
+
+            private StopFootprint(Vector2 center, float radius, bool isBox, ShipHullBox box)
+            {
+                _center = center;
+                _radius = radius;
+                _isBox = isBox;
+                _box = box;
+            }
+
+            public static StopFootprint Circle(FormationPoint center, float radius) =>
+                new StopFootprint(new Vector2(center.X, center.Z), radius, false, default);
+
+            public static StopFootprint Hull(FormationPoint center, Vector2? heading, float halfLength, float halfWidth)
+            {
+                var box = new ShipHullBox(new Vector2(center.X, center.Z), heading ?? Vector2.up, halfLength, halfWidth);
+                return new StopFootprint(box.Center, box.BoundingRadius, heading.HasValue, box);
+            }
+
+            /// <summary>Cheap reject before <see cref="Overlaps"/>: whether the circles around both touch.</summary>
+            public bool Reaches(FormationPoint center, float radius)
+            {
+                float x = center.X - _center.x;
+                float z = center.Z - _center.y;
+                float reach = _radius + radius;
+                return x * x + z * z < reach * reach;
+            }
+
+            /// <summary>Asked only after <see cref="Reaches"/>: two circles that touch overlap.</summary>
+            public bool Overlaps(in StopFootprint other)
+            {
+                if (_isBox && other._isBox) return ShipHullBox.Overlaps(_box, other._box);
+                if (_isBox) return _box.OverlapsDisc(other._center, other._radius);
+                return !other._isBox || other._box.OverlapsDisc(_center, _radius);
             }
         }
     }

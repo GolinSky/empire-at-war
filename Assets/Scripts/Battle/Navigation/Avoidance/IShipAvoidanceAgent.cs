@@ -28,8 +28,8 @@ namespace EmpireAtWar.Battle.Navigation
         void SetHeightOffsetTarget(float target);
 
         /// <summary>Same for every ship of one order (<c>UnitOrderGroups</c>), kept through the ship's own re-plans; 0 =
-        /// none. A route goes round a ship of the same order only when it stands for good (T0); speed planning skips
-        /// mates only on lanes of one group path (T7).</summary>
+        /// none. A route goes round ships of the same order too, except a mate still waiting for its queued plan (T0) and
+        /// mates when both fly lanes of one group path (T7); speed planning skips mates only on such lanes.</summary>
         int OrderGroup { get; }
 
         /// <summary>The entity id the order log writes; telemetry joins the avoidance logs to it.</summary>
