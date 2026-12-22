@@ -66,7 +66,7 @@ namespace EmpireAtWar.Platform.Saves
                 players.Add(player.Slot.Id, player);
                 if (player.Has(BattleFeatures.Economy))
                     rosters.Add(player.Slot.Id, new FactionRoster(
-                        factions.Get(player.Slot.Faction), mines, platforms, superWeapons));
+                        factions.Get(player.Slot.Faction), mines, platforms, superWeapons, player.Features));
             }
 
             var entityIds = new HashSet<long>();
