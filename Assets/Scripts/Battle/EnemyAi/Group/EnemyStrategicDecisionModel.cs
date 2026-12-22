@@ -17,8 +17,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>Defenders sent per unit of attacker strength, so the detachment outmatches the raid.</summary>
         public const float DEFENSE_MARGIN = 1.5f;
         /// <summary>
-        /// A new capture under a local fight needs this multiple of the retreat line locally, so the group does not
-        /// disengage on arrival (2026-11-29 F6: capture groups retreated 4–12 s after they were sent).
+        /// A new capture or raid under a local fight needs this multiple of the retreat line locally, so the group does
+        /// not disengage on arrival (2026-11-29 F6: capture groups retreated 4–12 s after they were sent).
         /// </summary>
         public const float CAPTURE_LOCAL_MARGIN = 2f;
         /// <summary>
@@ -72,6 +72,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         public EnemyStrategicState BlockedState => _machine.BlockedState;
         public float BestScore => _machine.BestScore;
         public float RunnerUpScore => _machine.RunnerUpScore;
+        /// <summary>The last decision refused a new raid because of the hostiles near the group.</summary>
+        public bool RaidRefused => _machine.RaidRefused;
 
         public EnemyStrategicDecision Evaluate(EnemyStrategicSnapshot snapshot, bool captureDetachment = false,
             bool allowOffense = true, float now = float.NaN, bool commit = true) =>

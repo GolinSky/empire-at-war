@@ -34,9 +34,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return false;
             }
             // A new capture under a local fight needs a clear local margin.
-            return input.WasCapturing || !snapshot.HasLocalThreat ||
-                !(snapshot.LocalAdvantage <
-                  input.Profile.RetreatAdvantage * EnemyStrategicDecisionModel.CAPTURE_LOCAL_MARGIN);
+            return input.WasCapturing || input.HasClearLocalMargin;
         }
 
         public override int CommittedShips(in EnemyGroupStateInput input) =>

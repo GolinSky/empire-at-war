@@ -30,7 +30,26 @@ namespace EmpireAtWar.Battle.EnemyAi
         public override bool PrefersAssaultCapitals => true;
         public override bool IsFighting => true;
 
-        public override bool Allows(in EnemyGroupStateInput input)
+        public override bool Allows(in EnemyGroupStateInput input) =>
+            CanRaid(input) && (input.Snapshot.MustSpend || !IsHeldByLocalThreat(input));
+
+        /// <summary>
+        /// A raid that would outrank the local fight was refused only because of the hostiles near the group
+        /// (<c>raidRefused=</c> telemetry).
+        /// </summary>
+        public static bool IsRefusedForLocalThreat(in EnemyGroupStateInput input) =>
+            !input.CaptureDetachment && !input.Snapshot.MustSpend && IsHeldByLocalThreat(input) && CanRaid(input) &&
+            (ExposedIncome.Score(input.Snapshot, input.Profile) > 0f || Sabotage.Score(input.Snapshot, input.Profile) > 0f);
+
+        /// <summary>
+        /// Battle 20261222_182615: a group beside a hostile fleet flipped between raid and local fight 23 times. A new
+        /// raid under a local fight needs the clear local margin a new capture needs; a raid under way continues.
+        /// </summary>
+        private static bool IsHeldByLocalThreat(in EnemyGroupStateInput input) =>
+            !input.WasRaiding && !input.HasClearLocalMargin;
+
+        /// <summary>The raid gates apart from the hostiles near the group.</summary>
+        private static bool CanRaid(in EnemyGroupStateInput input)
         {
             EnemyStrategicSnapshot snapshot = input.Snapshot;
             // A secured center expands before it raids.

@@ -12,9 +12,19 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool AssaultRetryWait { get; }
         /// <summary>The group's last state was <see cref="EnemyStrategicState.CaptureZone"/>.</summary>
         public bool WasCapturing { get; }
+        /// <summary>The group's last state was <see cref="EnemyStrategicState.RaidStructures"/>.</summary>
+        public bool WasRaiding { get; }
+
+        /// <summary>
+        /// No hostile is near the group, or its local rating is at least
+        /// <see cref="EnemyStrategicDecisionModel.CAPTURE_LOCAL_MARGIN"/> times the retreat line: a new capture or raid
+        /// may start.
+        /// </summary>
+        public bool HasClearLocalMargin => !Snapshot.HasLocalThreat ||
+            !(Snapshot.LocalAdvantage < Profile.RetreatAdvantage * EnemyStrategicDecisionModel.CAPTURE_LOCAL_MARGIN);
 
         public EnemyGroupStateInput(EnemyStrategicSnapshot snapshot, EnemyAiDifficultyProfile profile,
-            bool captureDetachment, bool allowOffense, bool assaultRetryWait, bool wasCapturing)
+            bool captureDetachment, bool allowOffense, bool assaultRetryWait, bool wasCapturing, bool wasRaiding)
         {
             Snapshot = snapshot;
             Profile = profile;
@@ -22,6 +32,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             AllowOffense = allowOffense;
             AssaultRetryWait = assaultRetryWait;
             WasCapturing = wasCapturing;
+            WasRaiding = wasRaiding;
         }
     }
 }

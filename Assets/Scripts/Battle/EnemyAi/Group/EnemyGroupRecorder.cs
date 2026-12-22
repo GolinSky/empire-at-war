@@ -135,7 +135,8 @@ namespace EmpireAtWar.Battle.EnemyAi
                 actionReason,
                 recoverySeconds,
                 primary == null ? "" : System.FormattableString.Invariant(
-                    $"group={primary.Id}; groupKind={(primary.IsMainForce ? "main" : "zone:" + primary.ContextBuilder.AssignedZoneId)}; "));
+                    $"group={primary.Id}; groupKind={(primary.IsMainForce ? "main" : "zone:" + primary.ContextBuilder.AssignedZoneId)}; "),
+                raidRefused: primary != null && primary.DecisionModel.RaidRefused);
 
         /// <summary>The recovery anchor changed (<paramref name="commitment"/> holds the switch facts).</summary>
         internal void AnchorSwitch(EnemyTargetCommitment commitment, string selected) =>

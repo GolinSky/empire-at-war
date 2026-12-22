@@ -768,6 +768,34 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(clearFight.State, Is.EqualTo(EnemyStrategicState.CaptureZone));
         }
 
+        // Battle 20261222_182615: a group beside a hostile fleet flipped between raid and local fight every 8 s.
+        [Test]
+        public void NewRaid_UnderALocalThreatNeedsTheCaptureMargin_ARunningRaidContinues()
+        {
+            float line = EnemyAiDifficultyProfile.Get(EnemyAiDifficulty.UltraHard).RetreatAdvantage;
+            float thin = line * (1f + EnemyStrategicDecisionModel.CAPTURE_LOCAL_MARGIN) * 0.5f;
+            float clear = line * EnemyStrategicDecisionModel.CAPTURE_LOCAL_MARGIN * 1.5f;
+            EnemyStrategicSnapshot Snapshot(bool threat, float local, bool mustSpend = false) => CreateSnapshot(
+                BattleVictoryCondition.DestroyOpponentBase, EnemyAiDifficulty.UltraHard,
+                EnemyRaidStructuresState.MIN_RAID_SHIPS, 3, 1, 1f, hasCaptureTarget: false,
+                hasRaidTarget: true, hasEconomyRaidTarget: true, hasLocalThreat: threat, localAdvantage: local,
+                canAssaultBase: false, canHuntFleet: false, mustSpend: mustSpend);
+            var refused = new EnemyStrategicDecisionModel();
+            var running = new EnemyStrategicDecisionModel();
+
+            Assert.That(refused.Evaluate(Snapshot(threat: true, thin)).State, Is.EqualTo(EnemyStrategicState.EngageLocal));
+            Assert.That(refused.RaidRefused, Is.True);
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(Snapshot(threat: true, clear)).State,
+                Is.EqualTo(EnemyStrategicState.RaidStructures), "A clear local margin allows the raid.");
+            Assert.That(new EnemyStrategicDecisionModel().Evaluate(Snapshot(threat: true, thin, mustSpend: true)).State,
+                Is.EqualTo(EnemyStrategicState.RaidStructures), "Must-spend keeps its own order.");
+            Assert.That(running.Evaluate(Snapshot(threat: false, thin)).State,
+                Is.EqualTo(EnemyStrategicState.RaidStructures), "Without a local threat the rating does not matter.");
+            Assert.That(running.Evaluate(Snapshot(threat: true, thin)).State,
+                Is.EqualTo(EnemyStrategicState.RaidStructures), "A raid under way continues.");
+            Assert.That(running.RaidRefused, Is.False);
+        }
+
         [Test]
         public void CaptureDetachment_KeepsCapturingWhileCombatGroupCanRaidMines()
         {

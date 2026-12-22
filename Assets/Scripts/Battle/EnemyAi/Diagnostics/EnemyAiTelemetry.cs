@@ -43,7 +43,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public static void RecordDecision(PlayerId player, FactionType faction, bool changed,
             EnemyStrategicDecision decision, EnemyStrategicSnapshot snapshot, int bodyCount, int rallyingCount,
             EnemyStrategicContext context = null, string actionReason = "", float recoverySeconds = 0f,
-            string group = "")
+            string group = "", bool raidRefused = false)
         {
             // Battles only: EditMode tests drive the AI without the play-mode file setup.
             if (!Application.isPlaying)
@@ -137,8 +137,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
             if (context != null)
             {
-                // Why the group's withdraw point search found none (last field).
+                // Why the group's withdraw point search found none.
                 details += "; withdraw=" + EnemyWithdrawBlockLabels.ToLabel(context.WithdrawBlock);
+                // A new raid was refused for the hostiles near the group.
+                details += "; raidRefused=" + (raidRefused ? "localThreat" : "none");
             }
             details = details.Replace("\"", "\"\"");
             AiTelemetryLog.AppendLine(string.Format(CultureInfo.InvariantCulture,

@@ -90,6 +90,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         public EnemyStrategicState BlockedState { get; private set; }
         public float BestScore { get; private set; }
         public float RunnerUpScore { get; private set; }
+        public bool RaidRefused { get; private set; }
 
         internal static EnemyGroupState State(EnemyStrategicState id) => _states[(int)id];
 
@@ -104,7 +105,9 @@ namespace EmpireAtWar.Battle.EnemyAi
             Bypass = StartingBypass(snapshot);
             EnemyGroupStateInput input = new EnemyGroupStateInput(snapshot, profile, captureDetachment,
                 allowOffense, assaultRetryWait: !snapshot.MustSpend && AssaultRetrySeconds(now) > 0f,
-                wasCapturing: WasIn(EnemyStrategicState.CaptureZone));
+                wasCapturing: WasIn(EnemyStrategicState.CaptureZone),
+                wasRaiding: WasIn(EnemyStrategicState.RaidStructures));
+            RaidRefused = EnemyRaidStructuresState.IsRefusedForLocalThreat(input);
 
             EnemyStrategicRule best = _rules[_rules.Length - 1];
             float bestScore = 0f;
