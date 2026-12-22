@@ -18,6 +18,13 @@ namespace EmpireAtWar.Tests.Movement
         private const float MARGIN = ShipHeightSeparation.SEPARATION_MARGIN;
         // Two equal hulls on one height: either shift is one hull thickness (partner top − own bottom) plus the margin.
         private const float EQUAL_SHIFT = 2f * HALF_THICKNESS + MARGIN;
+        // Parity with the baseline: melees of this many ships in a square of this side, over this many ticks each.
+        private const int PARITY_SEEDS = 30;
+        private const int PARITY_TICKS = 8;
+        private const int PARITY_SHIPS = 40;
+        private const float PARITY_AREA = 2000f;
+        private const float PARITY_FLOOR = -260f;
+        private static readonly float[] _parityHeights = { 80f, 65f, 38f, -22f, -68f, -154f };
         private static readonly Vector2 _north = Vector2.up;
         private static readonly Vector2 _south = Vector2.down;
         private static readonly ObstacleContact[] _noObstacles = new ObstacleContact[0];
@@ -305,6 +312,41 @@ namespace EmpireAtWar.Tests.Movement
             Assert.That(results[0].Outcome, Is.EqualTo(ShipHeightOutcome.Released));
         }
 
+        // H1: pairs whose heights do not matter are skipped and samples stop at the limit asked for; every decision must
+        // stay what measuring every pair over the whole window gives.
+        [Test]
+        public void RandomMelees_SameResultsAsMeasuringEveryPair()
+        {
+            var separation = new ShipHeightSeparation();
+            var baseline = new ShipHeightSeparationBaseline();
+            var seen = new HashSet<ShipHeightOutcome>();
+            for (int seed = 0; seed < PARITY_SEEDS; seed++)
+            {
+                var random = new System.Random(seed);
+                List<ShipHeightSeparationShip> ships = Melee(random);
+                ObstacleContact[] obstacles = Fields(random);
+                for (int tick = 0; tick < PARITY_TICKS; tick++)
+                {
+                    separation.Assign(ships, obstacles, PARITY_FLOOR);
+                    baseline.Assign(ships, obstacles, PARITY_FLOOR);
+                    for (int i = 0; i < ships.Count; i++)
+                    {
+                        ShipHeightSeparationResult actual = separation.Results[i];
+                        ShipHeightSeparationResult expected = baseline.Results[i];
+                        string ship = $"Seed {seed}, tick {tick}, ship {i}";
+                        Assert.That(actual.Outcome, Is.EqualTo(expected.Outcome), ship);
+                        Assert.That(actual.Target, Is.EqualTo(expected.Target), ship);
+                        Assert.That(actual.PartnerIndex, Is.EqualTo(expected.PartnerIndex), ship);
+                        Assert.That(actual.Lead, Is.EqualTo(expected.Lead), ship);
+                        seen.Add(actual.Outcome);
+                    }
+                    Advance(ships, separation.Results, random);
+                }
+            }
+            Assert.That(seen, Is.EquivalentTo(System.Enum.GetValues(typeof(ShipHeightOutcome))),
+                "The melees must reach every outcome, or the comparison proves little.");
+        }
+
         private static IReadOnlyList<ShipHeightSeparationResult> Assign(List<ShipHeightSeparationShip> ships)
         {
             var separation = new ShipHeightSeparation();
@@ -362,5 +404,90 @@ namespace EmpireAtWar.Tests.Movement
             ship.LiveSpan = ship.BaseSpan.Shifted(target);
             return ship;
         }
+
+        // Ships of mixed sizes on neighbouring, partly overlapping heights in a tight square, a quarter of them standing,
+        // the rest on a line and an arc with a speed change.
+        private static List<ShipHeightSeparationShip> Melee(System.Random random)
+        {
+            var ships = new List<ShipHeightSeparationShip>();
+            for (int i = 0; i < PARITY_SHIPS; i++)
+            {
+                float halfLength = 20f * random.Next(1, 12);
+                float halfWidth = halfLength * Range(random, 0.2f, 0.8f);
+                float middle = _parityHeights[random.Next(_parityHeights.Length)];
+                float thickness = Range(random, 5f, 50f);
+                float angle = Range(random, -Mathf.PI, Mathf.PI);
+                var heading = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle));
+                float x = Range(random, 0f, PARITY_AREA);
+                float z = Range(random, 0f, PARITY_AREA);
+                ShipHeightSeparationShip ship;
+                if (random.Next(4) == 0)
+                {
+                    ship = Standing(i + 1, x, z, halfLength, halfWidth, middle - thickness, middle + thickness);
+                    ship.ClimbRate = CLIMB_RATE;
+                }
+                else
+                {
+                    ship = Flying(i + 1, x, z, heading, halfLength, halfWidth);
+                    ship.BaseSpan = ship.LiveSpan = new ShipHullSpan(middle - thickness, middle + thickness);
+                    ShipRoutePiece line = ShipRoutePiece.Line(new Vector3(x, 0f, z),
+                        new Vector3(x, 0f, z) + new Vector3(heading.x, 0f, heading.y) * Range(random, 10f, 150f));
+                    ShipRoutePiece arc = ShipRoutePiece.Arc(line.End, line.EndTangent, Range(random, 50f, 400f),
+                        Range(random, -0.01f, 0.01f));
+                    ship.Route = new ShipRoute(new[] { line, arc });
+                    ship.Profile = new ShipSpeedProfile(ship.Route, 0f, Range(random, 0f, 60f));
+                    ship.Profile.Add(2f, Range(random, 0f, 10f));
+                    ship.Profile.Add(PLAN_SECONDS, 0f);
+                }
+                // Equal hulls and equal entity ids too: the tie-breaks.
+                ship.EntityId = random.Next(PARITY_SHIPS);
+                ship.IgnoresMapObstacles = random.Next(4) == 0;
+                ships.Add(ship);
+            }
+            return ships;
+        }
+
+        private static ObstacleContact[] Fields(System.Random random)
+        {
+            var fields = new ObstacleContact[6];
+            for (int i = 0; i < fields.Length; i++)
+            {
+                var position = new Vector3(Range(random, 0f, PARITY_AREA), 0f, Range(random, 0f, PARITY_AREA));
+                fields[i] = new ObstacleContact(position, Range(random, 20f, 120f), false, 20f, 110f);
+            }
+            return fields;
+        }
+
+        // One second on: the decided targets are held, hulls climb toward them and fly on, off their plan by a little (a
+        // ship without a plan of its own flies freely); some flying ships stop where they are.
+        private static void Advance(List<ShipHeightSeparationShip> ships,
+            IReadOnlyList<ShipHeightSeparationResult> results, System.Random random)
+        {
+            for (int i = 0; i < ships.Count; i++)
+            {
+                ShipHeightSeparationShip ship = ships[i];
+                ship.Target = results[i].Target;
+                float offset = ship.LiveSpan.Bottom - ship.BaseSpan.Bottom;
+                ship.LiveSpan = ship.BaseSpan.Shifted(Mathf.MoveTowards(offset, ship.Target, CLIMB_RATE));
+                if (ship.Profile != null)
+                {
+                    ship.Age += 1f;
+                    ship.Profile.Evaluate(ship.Age, out ship.RouteDistance, out _);
+                    ShipHullBox planned = ship.Profile.HullAt(ship.Age, ship.HalfLength, ship.HalfWidth);
+                    var drift = new Vector2(Range(random, -5f, 5f), Range(random, -5f, 5f));
+                    ship.Box = new ShipHullBox(planned.Center + drift, planned.Forward, ship.HalfLength, ship.HalfWidth);
+                    if (random.Next(10) == 0)
+                    {
+                        ship.CanYield = false;
+                        ship.Profile = null;
+                        ship.Route = null;
+                    }
+                }
+                ships[i] = ship;
+            }
+        }
+
+        private static float Range(System.Random random, float min, float max) =>
+            Mathf.Lerp(min, max, (float)random.NextDouble());
     }
 }

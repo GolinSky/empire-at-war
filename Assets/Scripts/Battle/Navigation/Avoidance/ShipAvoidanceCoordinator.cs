@@ -512,7 +512,7 @@ namespace EmpireAtWar.Battle.Navigation
             return note.ToString();
         }
 
-        // Rule 3 with aging: aged ships first (longest held first), then larger hulls, then registration order.
+        // Rule 3: larger hulls first, then registration order.
         private static int ComparePriority(Entry a, Entry b)
         {
             if (a.HalfLength != b.HalfLength) return b.HalfLength.CompareTo(a.HalfLength);

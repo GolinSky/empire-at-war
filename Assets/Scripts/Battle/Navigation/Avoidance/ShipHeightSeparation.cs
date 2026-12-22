@@ -15,22 +15,32 @@ namespace EmpireAtWar.Battle.Navigation
         internal const float SEPARATION_MARGIN = 2f;
         internal const float SAMPLE_SECONDS = 2f * ShipAvoidanceCoordinator.SNAPSHOT_INTERVAL;
         private const float NO_CONFLICT = float.PositiveInfinity;
+        private const float NOT_MEASURED = -1f;
+        // World units taken off the gap between two hulls before it is turned into a time: float error and route joints.
+        private const float GAP_SLACK = 1f;
         private static readonly ObstacleContact[] _noObstacles = new ObstacleContact[0];
 
         private readonly List<ShipHeightSeparationResult> _results = new List<ShipHeightSeparationResult>();
         private readonly List<int> _order = new List<int>();
         private readonly YieldOrder _yieldOrder;
-        // Per ship of the call, by index: target as decided so far, how far it can fly in the tested window, decided,
-        // blocker of the ship being decided, sample boxes made.
-        private float[] _targets = new float[0];
+        // Per ship of the call, by index: hull box now and the radius around it, center of its first sample, its plan's
+        // top speed, how far it can fly in the tested window (NOT_MEASURED until asked), planned heights as decided so
+        // far, decided, blocker of the ship being decided.
+        private ShipHullBox[] _boxes = new ShipHullBox[0];
+        private float[] _radii = new float[0];
+        private Vector2[] _starts = new Vector2[0];
+        private float[] _maxSpeeds = new float[0];
         private float[] _reach = new float[0];
+        private ShipHullSpan[] _planned = new ShipHullSpan[0];
         private bool[] _isDecided = new bool[0];
         private bool[] _isBlocker = new bool[0];
-        private bool[] _isSampled = new bool[0];
-        // First meeting time of the ship being decided with every other ship.
+        // The ship being decided against every other ship: first meeting time found so far, and the samples done with
+        // (0: pair not looked at yet).
         private float[] _conflicts = new float[0];
-        // Sample boxes, _sampleCount per ship.
+        private int[] _compared = new int[0];
+        // Sample boxes, _sampleCount per ship, each made when a pair first needs it.
         private ShipHullBox[] _samples = new ShipHullBox[0];
+        private bool[] _isSampled = new bool[0];
         private int _sampleCount;
         private IReadOnlyList<ShipHeightSeparationShip> _ships;
         private IReadOnlyList<ObstacleContact> _obstacles;
@@ -64,9 +74,12 @@ namespace EmpireAtWar.Battle.Navigation
             {
                 ShipHeightSeparationShip ship = ships[i];
                 _maxThickness = Mathf.Max(_maxThickness, Thickness(ship));
-                _targets[i] = ship.Target;
+                _boxes[i] = ship.Box;
+                _planned[i] = Planned(ship, ship.Target);
+                _reach[i] = NOT_MEASURED;
+                _radii[i] = ship.Box.BoundingRadius;
+                _maxSpeeds[i] = MaxSpeed(ship.Profile);
                 _isDecided[i] = !ship.CanYield;
-                _isSampled[i] = false;
                 _results.Add(new ShipHeightSeparationResult(ship.Target, ShipHeightOutcome.None, -1, 0f));
                 if (ship.CanYield) _order.Add(i);
             }
@@ -78,8 +91,14 @@ namespace EmpireAtWar.Battle.Navigation
                 if (ship.CanYield || ship.Target != 0f) window = Mathf.Max(window, Mathf.Max(Horizon(i), Back(ship)));
             }
             _sampleCount = Mathf.CeilToInt(window / SAMPLE_SECONDS) + 1;
-            if (_samples.Length < count * _sampleCount) _samples = new ShipHullBox[count * _sampleCount];
-            for (int i = 0; i < count; i++) _reach[i] = Reach(ships[i]);
+            int samples = count * _sampleCount;
+            if (_samples.Length < samples)
+            {
+                _samples = new ShipHullBox[samples];
+                _isSampled = new bool[samples];
+            }
+            Array.Clear(_isSampled, 0, samples);
+            for (int i = 0; i < count; i++) _starts[i] = Sample(i, 0).Center;
             // Rule 3: larger hulls first; equal → higher entity id, then higher registration id (the lower id yields).
             _order.Sort(_yieldOrder);
             foreach (int index in _order)
@@ -91,7 +110,7 @@ namespace EmpireAtWar.Battle.Navigation
             for (int i = 0; i < count; i++)
             {
                 if (ships[i].CanYield || ships[i].Target == 0f) continue;
-                MeasureConflicts(i);
+                BeginConflicts();
                 ReturnOrHold(i);
             }
             _ships = null;
@@ -100,7 +119,7 @@ namespace EmpireAtWar.Battle.Navigation
 
         private void Decide(int yielding)
         {
-            MeasureConflicts(yielding);
+            BeginConflicts();
             ShipHeightSeparationShip ship = _ships[yielding];
             ShipHullSpan baseSpan = ship.BaseSpan;
             ShipHullSpan column = Column(ship);
@@ -109,11 +128,12 @@ namespace EmpireAtWar.Battle.Navigation
             float down = float.PositiveInfinity;
             int partner = -1;
             float lead = NO_CONFLICT;
-            for (int j = 0; j < _ships.Count; j++)
+            int count = _ships.Count;
+            for (int j = 0; j < count; j++)
             {
                 _isBlocker[j] = false;
                 if (j == yielding || !_isDecided[j]) continue;
-                ShipHullSpan planned = Planned(j);
+                ShipHullSpan planned = _planned[j];
                 if (!planned.Overlaps(column)) continue;
                 float upShift = planned.Top - baseSpan.Bottom + SEPARATION_MARGIN;
                 float downShift = -(baseSpan.Top - planned.Bottom + SEPARATION_MARGIN);
@@ -121,13 +141,14 @@ namespace EmpireAtWar.Battle.Navigation
                 float limit = ship.Target != 0f
                     ? horizon
                     : Mathf.Min(upShift, -downShift) / ship.ClimbRate + ShipAvoidanceCoordinator.SNAPSHOT_INTERVAL;
-                if (_conflicts[j] > limit) continue;
+                float conflict = Conflict(yielding, j, limit);
+                if (conflict > limit) continue;
                 _isBlocker[j] = true;
                 up = Mathf.Max(up, upShift);
                 down = Mathf.Min(down, downShift);
-                if (_conflicts[j] < lead)
+                if (conflict < lead)
                 {
-                    lead = _conflicts[j];
+                    lead = conflict;
                     partner = j;
                 }
             }
@@ -146,22 +167,25 @@ namespace EmpireAtWar.Battle.Navigation
             float target = _ships[yielding].Target;
             bool grows = target > 0f ? wanted > target : wanted < target;
             if (!grows || !IsFree(yielding, target, wanted)) return;
-            _targets[yielding] = wanted;
+            _planned[yielding] = Planned(_ships[yielding], wanted);
             _results[yielding] = new ShipHeightSeparationResult(wanted, ShipHeightOutcome.Extended, partner, lead);
         }
 
         // Rules 10–11: the smaller free shift (equal → up); no free side → no shift.
         private void Shift(int yielding, float up, float down, int partner, float lead)
         {
-            bool isUpFree = IsFree(yielding, 0f, up);
-            bool isDownFree = IsFree(yielding, 0f, down);
-            if (!isUpFree && !isDownFree)
+            // The longer side is checked only when the shorter one is taken.
+            float target = up <= -down ? up : down;
+            if (!IsFree(yielding, 0f, target))
             {
-                _results[yielding] = new ShipHeightSeparationResult(0f, ShipHeightOutcome.NoSide, partner, lead);
-                return;
+                target = up <= -down ? down : up;
+                if (!IsFree(yielding, 0f, target))
+                {
+                    _results[yielding] = new ShipHeightSeparationResult(0f, ShipHeightOutcome.NoSide, partner, lead);
+                    return;
+                }
             }
-            float target = isUpFree && (!isDownFree || up <= -down) ? up : down;
-            _targets[yielding] = target;
+            _planned[yielding] = Planned(_ships[yielding], target);
             _results[yielding] = new ShipHeightSeparationResult(target,
                 IsLate(yielding, partner) ? ShipHeightOutcome.Late : ShipHeightOutcome.Shifted, partner, lead);
         }
@@ -174,11 +198,13 @@ namespace EmpireAtWar.Battle.Navigation
             float window = Back(ship);
             int partner = -1;
             float lead = NO_CONFLICT;
-            for (int j = 0; j < _ships.Count; j++)
+            int count = _ships.Count;
+            for (int j = 0; j < count; j++)
             {
-                if (j == shifted || _conflicts[j] > window || _conflicts[j] >= lead) continue;
-                if (!Planned(j).Overlaps(column)) continue;
-                lead = _conflicts[j];
+                if (j == shifted || !_planned[j].Overlaps(column)) continue;
+                float conflict = Conflict(shifted, j, window);
+                if (conflict > window || conflict >= lead) continue;
+                lead = conflict;
                 partner = j;
             }
             if (partner >= 0)
@@ -186,7 +212,7 @@ namespace EmpireAtWar.Battle.Navigation
                 _results[shifted] = new ShipHeightSeparationResult(ship.Target, ShipHeightOutcome.Held, partner, lead);
                 return;
             }
-            _targets[shifted] = 0f;
+            _planned[shifted] = Planned(ship, 0f);
             _results[shifted] = new ShipHeightSeparationResult(0f, ShipHeightOutcome.Released, -1, 0f);
         }
 
@@ -201,10 +227,11 @@ namespace EmpireAtWar.Battle.Navigation
                 ? new ShipHullSpan(ship.BaseSpan.Top + from, ship.BaseSpan.Top + to)
                 : new ShipHullSpan(ship.BaseSpan.Bottom + to, ship.BaseSpan.Bottom + from);
             float horizon = Horizon(yielding);
-            for (int j = 0; j < _ships.Count; j++)
+            int count = _ships.Count;
+            for (int j = 0; j < count; j++)
             {
-                if (j == yielding || _isBlocker[j] || _conflicts[j] > horizon) continue;
-                if (Planned(j).Overlaps(span)) return false;
+                if (j == yielding || _isBlocker[j] || !_planned[j].Overlaps(span)) continue;
+                if (Conflict(yielding, j, horizon) <= horizon) return false;
             }
             // A ship that ignores map obstacles still respects the floor.
             IReadOnlyList<ObstacleContact> obstacles = ship.IgnoresMapObstacles ? _noObstacles : _obstacles;
@@ -222,50 +249,89 @@ namespace EmpireAtWar.Battle.Navigation
             return ShipHullBox.Overlaps(ship.Box, other.Box) && ship.LiveSpan.Overlaps(other.LiveSpan);
         }
 
-        private void MeasureConflicts(int ship)
+        // Before the first Conflict of the next deciding ship.
+        private void BeginConflicts() => Array.Clear(_compared, 0, _ships.Count);
+
+        // First time the two hulls meet, looked for up to `limit` only: 0 when they overlap now, else the first sample
+        // whose boxes overlap; above the limit when they do not meet by then. A later call with a longer limit goes on
+        // where this one stopped. Callers test heights first: the pair costs nothing when its heights do not matter.
+        private float Conflict(int deciding, int other, float limit)
         {
-            for (int j = 0; j < _ships.Count; j++) _conflicts[j] = j == ship ? NO_CONFLICT : Conflict(ship, j);
+            if (_compared[other] == 0)
+            {
+                float radii = _radii[deciding] + _radii[other];
+                bool touches = (_boxes[other].Center - _boxes[deciding].Center).sqrMagnitude <= radii * radii &&
+                    ShipHullBox.Overlaps(_boxes[deciding], _boxes[other]);
+                _conflicts[other] = touches ? 0f : NO_CONFLICT;
+                _compared[other] = touches ? _sampleCount : FirstPossibleSample(deciding, other);
+            }
+            int next = _compared[other];
+            if (next >= _sampleCount || next * SAMPLE_SECONDS > limit) return _conflicts[other];
+            if (!IsInReach(deciding, other))
+            {
+                _compared[other] = _sampleCount;
+                return NO_CONFLICT;
+            }
+            for (int k = next; k < _sampleCount && k * SAMPLE_SECONDS <= limit; k++)
+            {
+                _compared[other] = k + 1;
+                if (!ShipHullBox.Overlaps(Sample(deciding, k), Sample(other, k))) continue;
+                _conflicts[other] = k * SAMPLE_SECONDS;
+                _compared[other] = _sampleCount;
+                break;
+            }
+            return _conflicts[other];
         }
 
-        // First time the two hulls meet: 0 when they overlap now, else the first sample whose boxes overlap.
-        private float Conflict(int a, int b)
+        // No sample before this one can overlap: the circles around the two stretched hulls close at most at the sum of
+        // the ships' top speeds. The sample count when they never can.
+        private int FirstPossibleSample(int a, int b)
         {
-            ShipHullBox boxA = _ships[a].Box;
-            ShipHullBox boxB = _ships[b].Box;
-            if (ShipHullBox.Overlaps(boxA, boxB)) return 0f;
-            float reach = boxA.BoundingRadius + boxB.BoundingRadius + _reach[a] + _reach[b];
-            if ((boxB.Center - boxA.Center).sqrMagnitude > reach * reach) return NO_CONFLICT;
-            Sample(a);
-            Sample(b);
-            int offsetA = a * _sampleCount;
-            int offsetB = b * _sampleCount;
-            for (int k = 0; k < _sampleCount; k++)
+            float closing = SAMPLE_SECONDS * (_maxSpeeds[a] + _maxSpeeds[b]);
+            float gap = (_starts[b] - _starts[a]).magnitude - _radii[a] - _radii[b] - 0.5f * closing - GAP_SLACK;
+            if (gap <= 0f) return 0;
+            return gap >= closing * _sampleCount ? _sampleCount : Mathf.CeilToInt(gap / closing);
+        }
+
+        // Top speed of a ship's plan (its speed is linear inside a piece, so the piece ends hold the maximum).
+        private static float MaxSpeed(ShipSpeedProfile profile)
+        {
+            if (profile == null) return 0f;
+            float speed = profile.StartSpeed;
+            for (int i = 0; i < profile.PieceCount; i++)
             {
-                if (ShipHullBox.Overlaps(_samples[offsetA + k], _samples[offsetB + k])) return k * SAMPLE_SECONDS;
+                ShipSpeedProfilePiece piece = profile.GetPiece(i);
+                speed = Mathf.Max(speed, piece.StartSpeed + Mathf.Max(0f, piece.Acceleration * piece.Duration));
             }
-            return NO_CONFLICT;
+            return speed;
+        }
+
+        // Whether the two hulls can touch at all in the tested window (cheap reject before sampling).
+        private bool IsInReach(int a, int b)
+        {
+            if (_reach[a] == NOT_MEASURED) _reach[a] = Reach(_ships[a]);
+            if (_reach[b] == NOT_MEASURED) _reach[b] = Reach(_ships[b]);
+            float reach = _radii[a] + _radii[b] + _reach[a] + _reach[b];
+            return (_boxes[b].Center - _boxes[a].Center).sqrMagnitude <= reach * reach;
         }
 
         // Sample boxes stretched by the distance flown in half a sample, so the samples cover the sweep
         // (ShipReservationTable.AddMoving); a ship without a plan keeps its box.
-        private void Sample(int index)
+        private ShipHullBox Sample(int index, int sample)
         {
-            if (_isSampled[index]) return;
-            _isSampled[index] = true;
+            int slot = index * _sampleCount + sample;
+            if (_isSampled[slot]) return _samples[slot];
             ShipHeightSeparationShip ship = _ships[index];
-            int offset = index * _sampleCount;
-            for (int k = 0; k < _sampleCount; k++)
+            ShipHullBox box = ship.Box;
+            if (ship.Profile != null)
             {
-                if (ship.Profile == null)
-                {
-                    _samples[offset + k] = ship.Box;
-                    continue;
-                }
-                float time = k * SAMPLE_SECONDS + ship.Age;
+                float time = sample * SAMPLE_SECONDS + ship.Age;
                 ship.Profile.Evaluate(time, out _, out float speed);
-                _samples[offset + k] =
-                    ship.Profile.HullAt(time, ship.HalfLength + 0.5f * SAMPLE_SECONDS * speed, ship.HalfWidth);
+                box = ship.Profile.HullAt(time, ship.HalfLength + 0.5f * SAMPLE_SECONDS * speed, ship.HalfWidth);
             }
+            _isSampled[slot] = true;
+            _samples[slot] = box;
+            return box;
         }
 
         // How far the hull center and its stretch can move in the tested window (cheap reject before sampling).
@@ -284,11 +350,8 @@ namespace EmpireAtWar.Battle.Navigation
         }
 
         // Every height the ship occupies or heads to: base, live, and base at its (new) target.
-        private ShipHullSpan Planned(int index)
-        {
-            ShipHeightSeparationShip ship = _ships[index];
-            return ship.BaseSpan.Union(ship.LiveSpan).Union(ship.BaseSpan.Shifted(_targets[index]));
-        }
+        private static ShipHullSpan Planned(in ShipHeightSeparationShip ship, float target) =>
+            ship.BaseSpan.Union(ship.LiveSpan).Union(ship.BaseSpan.Shifted(target));
 
         // The heights the ship holds or returns through: base and base at its current target.
         private static ShipHullSpan Column(in ShipHeightSeparationShip ship) =>
@@ -310,14 +373,18 @@ namespace EmpireAtWar.Battle.Navigation
 
         private void Prepare(int count)
         {
-            if (_targets.Length >= count) return;
-            int size = Math.Max(count, 2 * _targets.Length);
-            _targets = new float[size];
+            if (_boxes.Length >= count) return;
+            int size = Math.Max(count, 2 * _boxes.Length);
+            _boxes = new ShipHullBox[size];
+            _radii = new float[size];
+            _starts = new Vector2[size];
+            _maxSpeeds = new float[size];
             _reach = new float[size];
+            _planned = new ShipHullSpan[size];
             _isDecided = new bool[size];
             _isBlocker = new bool[size];
-            _isSampled = new bool[size];
             _conflicts = new float[size];
+            _compared = new int[size];
         }
 
         private sealed class YieldOrder : IComparer<int>
