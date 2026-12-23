@@ -61,7 +61,7 @@ public static class CrusaderBuilder
     private const float CENTER_PLUME_WIDTH = 0.9f, NACELLE_PLUME_WIDTH = 0.6f;
 
     private const float HULL = 1400f, SHIELDS = 1000f, SPEED = 50f;
-    private const int MAX_COUNT = 20, LEVEL = 1, PRICE = 1600, BUILD_TIME = 22, CAPACITY = 3; // level and count: Tartan
+    private const int MAX_COUNT = 20, LEVEL = 1, PRICE = 1600, BUILD_TIME = 20, CAPACITY = 3; // level and count: Tartan
 
     // Source bone -> weapon. The bow pair and three broadside lasers per side stay dual lasers; two per side are point defense.
     private static readonly (string Bone, WeaponType Type)[] WEAPONS =

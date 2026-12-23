@@ -12,7 +12,7 @@ acceptance: pending-user
 ## Decision
 
 - Underworld hero ship `ShipType.Merciless = 405`, `ShipClass.Capital`: Tyber Zann's Aggressor. Plan: [[TODOs/Features/Underworld_And_Black_Sun_Import]].
-- Hull 45,000; shields 18,000; `WeaponDamageMultiplier` 1.3; price 11,000; build 70 s; population 10; level 4; max count 1; `isHero` 1.
+- Hull 45,000; shields 18,000; `WeaponDamageMultiplier` 1.3; price 11,000; build 63 s (user 2026-12-23: Underworld units build 10% faster; was 70); population 10; level 4; max count 1; `isHero` 1.
 - Speed, turn rate, radar 1,125, shield regeneration, height tier `Low`, artillery standoff, weapons and arcs = Aggressor → [[AssetPipeline/Imports/Aggressor Import]].
 - Reuses the Aggressor's FBX, normal map, light texture and AO map. Own albedo, team mask, materials, prefabs, data.
   - Why: the source hull has the same triangles and UVs as the Aggressor; only the paint differs.

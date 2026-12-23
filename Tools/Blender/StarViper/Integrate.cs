@@ -177,7 +177,7 @@ public static class StarViperIntegration
         entry.FindPropertyRelative("isUnique").boolValue = false;
         entry.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue = portrait;
         entry.FindPropertyRelative("<Name>k__BackingField").stringValue = "StarViper Attack Squadron";
-        foreach (var item in new[] { ("MaxCount", 10), ("AvailableLevel", 3), ("Price", 750), ("BuildTime", 19), ("UnitCapacity", 1) })
+        foreach (var item in new[] { ("MaxCount", 10), ("AvailableLevel", 3), ("Price", 750), ("BuildTime", 17), ("UnitCapacity", 1) })
         {
             var property = entry.FindPropertyRelative("<" + item.Item1 + ">k__BackingField");
             if (property.propertyType == SerializedPropertyType.Float) property.floatValue = item.Item2;

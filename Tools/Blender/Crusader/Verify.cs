@@ -109,7 +109,7 @@ public static class CrusaderVerify
         foreach (string field in new[] { "ships.keyValue", "shipVoices.keyValue" })
             Expect(Row("Assets/Settings/Data/Models/Audio/ShipSfxData.asset", field, TYPE) != null, "ShipSfxData " + field);
         SerializedProperty unit = Row("Assets/Settings/Data/Factions/Underworld/UnderworldFaction.asset", "ships.keyValue", TYPE);
-        Expect(unit.FindPropertyRelative("<Price>k__BackingField").intValue == 1600 && unit.FindPropertyRelative("<BuildTime>k__BackingField").intValue == 22 &&
+        Expect(unit.FindPropertyRelative("<Price>k__BackingField").intValue == 1600 && unit.FindPropertyRelative("<BuildTime>k__BackingField").intValue == 20 &&
                unit.FindPropertyRelative("<UnitCapacity>k__BackingField").intValue == 3 && unit.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue == icon, "roster row");
 
         // The new corvette moves the all-faction corvette medians; every saved flag must still match the rules.

@@ -69,7 +69,7 @@ public static class InterceptorIVBuilder
     // Starboard point defense mount, on the crest of the aft side wall (hull surface at y 8.0); port mirrors it.
     // The deck between the walls lies 2 units lower, so shots to the side would cross the hull there.
     private static readonly Vector3 POINT_DEFENSE_POSITION = new Vector3(6f, 8.3f, -20f);
-    private const int PRICE = 2400, BUILD_TIME = 25, CAPACITY = 4;
+    private const int PRICE = 2400, BUILD_TIME = 22, CAPACITY = 4;
     // Radar must reach the longest gun (missiles 948.75); 975 as on the Assault Frigate Mk II with the same reach.
     private const float RADAR_RANGE = 975f;
     // Copied from CD-273.

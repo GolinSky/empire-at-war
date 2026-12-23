@@ -40,5 +40,5 @@ From the repository root, `<work>` = any empty folder:
 1. `uv run --no-project --with pillow python Tools/Blender/Keldabe/Prepare.py --work <work>`
 2. `blender.exe -b --python-exit-code 3 --python Tools/Blender/Keldabe/Convert.py -- <work>` (portable 3.6.23 with the ALAMO add-on; also writes `Mounts.json`)
 3. `uv run --no-project --with pillow python Tools/Blender/Keldabe/Stage.py --work <work>`
-4. `unity command script run --file Tools/Blender/Keldabe/BuildKeldabe.cs --entry KeldabeBuilder.Build --json`, then `.Register`, then `.SetRoles`. Reruns keep GUIDs and overwrite values tuned in the ship data and roster row. `.Build` also re-renders the icon a little brighter: put the committed `KeldabeIcon.png` back when the hull did not change.
+4. `unity command script run --file Tools/Blender/Keldabe/BuildKeldabe.cs --entry KeldabeBuilder.Build --json`, then `.SetPowerAbilities` (both power abilities and the alert lamps), `.Register`, then `.SetRoles`. Reruns keep GUIDs and overwrite values tuned in the ship data and roster row. `.Build` also re-renders the icon a little brighter: put the committed `KeldabeIcon.png` back when the hull did not change.
 5. `--file Tools/Blender/Keldabe/Verify.cs --entry KeldabeVerify.Run`; previews: `--file Tools/Blender/Keldabe/Render.cs --entry KeldabeRender.Main --args '["<folder>"]'`

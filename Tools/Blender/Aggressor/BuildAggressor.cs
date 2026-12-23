@@ -62,7 +62,7 @@ public static class AggressorBuilder
 
     // Plan values (Underworld_And_Black_Sun_Import). Level and max count copy the ISD I.
     private const float HULL = 32000f, SHIELDS = 12000f, SPEED = 25f;
-    private const int PRICE = 7500, BUILD_TIME = 65, CAPACITY = 10, LEVEL = 4, MAX_COUNT = 3;
+    private const int PRICE = 7500, BUILD_TIME = 58, CAPACITY = 10, LEVEL = 4, MAX_COUNT = 3;
 
     // Order = ShipUnits index = hardpoint id: add new mounts at the end (damage is routed by index).
     private static readonly Mount[] MOUNTS =

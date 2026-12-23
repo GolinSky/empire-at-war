@@ -357,7 +357,7 @@ namespace EmpireAtWar.Platform.Saves
         {
             if (slots == null || slots.Length == 0)
             {
-                if (shipType == ShipType.Secutor)
+                if (shipType is ShipType.Secutor or ShipType.Keldabe)
                     return new[]
                     {
                         AbilitySlotSave.Ready(ShipAbilityId.BoostShieldPower),

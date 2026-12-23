@@ -23,7 +23,7 @@ tags:
 
 ## Important Values
 
-- Corvette, hull 1,400, shields 1,000, speed 50, price 1,600, build 22 s, population 3, range 517.5 (Tartan).
+- Corvette, hull 1,400, shields 1,000, speed 50, price 1,600, build 20 s (user 2026-12-23: Underworld units build 10% faster; was 22), population 3, range 517.5 (Tartan).
 - 179 damage/s. Roles from `ShipRoleRules`: Balanced, Dps, AntiStrikecraft, AntiCapital.
 - Size 7.18 × 5.40 × 15.75 units = 150 m × 0.105. The 150 m is a fan-database figure.
 - Conversion error: geometry 0.00003, bones 0.000016 source units.

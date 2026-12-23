@@ -12,7 +12,7 @@ acceptance: pending-user
 ## Decision
 
 - Underworld `ShipType.Aggressor = 403`, `ShipClass.Capital`. Plan: [[TODOs/Features/Underworld_And_Black_Sun_Import]].
-- Plan values: hull 32,000; shields 12,000; speed 25; price 7,500; build 65 s; population 10.
+- Plan values: hull 32,000; shields 12,000; speed 25; price 7,500; build 58 s (user 2026-12-23: Underworld units build 10% faster; was 65); population 10.
 - Copied from ISD I (not in the plan): level 4, max count 3, turn 10 / acceleration 5, radar 1125, shield tier 3, height tier `Low`.
 - `WeaponDamageMultiplier` 1 (ISD I has 1.3; the plan's damage has no multiplier).
 - Artillery capital (user, 2026-12-23): hits hard, fragile, holds at missile range. `usesArtilleryStandoff` on, ability `FullSalvo` (`ShipAbilityCatalogTests` requires it on every standoff ship).

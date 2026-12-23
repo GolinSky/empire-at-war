@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
@@ -69,7 +70,8 @@ public static class KeldabeVerify
         }
 
         var bindings = view.GetComponent<EntityBindings>();
-        Expect(bindings.WeaponPowerBeacons == null, "donor beacons left");
+        // Power to Weapons needs the alert lamps SetPowerAbilities places.
+        Expect(bindings.WeaponPowerBeacons != null, "alert lamps bound");
         // The hangar: one hardpoint that keeps health unit 19, launching below the keel.
         Expect(bindings.Hangar != null && view.GetComponentsInChildren<HangarComponent>(true).Length == 1, "hangar binding");
         var hangarConfig = new SerializedObject(bindings.Hangar);
@@ -86,7 +88,7 @@ public static class KeldabeVerify
         Expect(data.Roles.HasFlag(UnitRole.Carrier), "carrier role");
         Expect(view.GetComponentsInChildren<Component>(true).All(c => c != null), "missing script");
         Expect(data.Hull == 46000f && data.Shields == 28000f && data.WeaponDamageMultiplier == 1.3f && data.HeightTier == ShipHeightTier.Low && data.Speed == 30f && data.ShipClass == ShipClass.Capital, "plan values");
-        Expect(data.Abilities.Count == 0, "abilities");
+        Expect(data.Abilities.SequenceEqual(new[] { ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostWeaponPower }), "abilities");
 
         Expect(data.name == "KeldabeShipData" && data.Wreck.name == "KeldabeWreckData" && view.name == "KeldabeShipView", "asset names");
         SerializedProperty jobs = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>(
@@ -156,7 +158,7 @@ public static class KeldabeVerify
         Expect(Row(Load("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset"), "shipIconWrapper.keyValue", TYPE).objectReferenceValue == sprite, "ShipUiData");
         SerializedProperty unit = Row(Load("Assets/Settings/Data/Factions/Underworld/UnderworldFaction.asset"), "ships.keyValue", TYPE);
         Expect(unit.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue == sprite &&
-               unit.FindPropertyRelative("<Price>k__BackingField").intValue == 7000 && unit.FindPropertyRelative("<BuildTime>k__BackingField").intValue == 60 &&
+               unit.FindPropertyRelative("<Price>k__BackingField").intValue == 7000 && unit.FindPropertyRelative("<BuildTime>k__BackingField").intValue == 54 &&
                unit.FindPropertyRelative("<UnitCapacity>k__BackingField").intValue == 8, "faction roster");
         SerializedProperty icons = Load("Assets/Settings/Data/Tooltip/TooltipIconData.asset").FindProperty("icons");
         Expect(Enumerable.Range(0, icons.arraySize).Select(i => icons.GetArrayElementAtIndex(i)).Count(i =>

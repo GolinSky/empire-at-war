@@ -27,7 +27,7 @@ MonoBehaviour:
         <MaxCount>k__BackingField: 3
         <AvailableLevel>k__BackingField: 2
         <Price>k__BackingField: 2400
-        <BuildTime>k__BackingField: 25
+        <BuildTime>k__BackingField: 22
         <UnitCapacity>k__BackingField: 4
         <Icon>k__BackingField: {fileID: 21300000, guid: 8ecce41cf2f59424c9c68d150416a264,
           type: 3}
@@ -43,7 +43,7 @@ MonoBehaviour:
         <MaxCount>k__BackingField: 3
         <AvailableLevel>k__BackingField: 4
         <Price>k__BackingField: 7500
-        <BuildTime>k__BackingField: 65
+        <BuildTime>k__BackingField: 58
         <UnitCapacity>k__BackingField: 10
         <Icon>k__BackingField: {fileID: 21300000, guid: a4ffa98b8fc196e4286a97535bb10a8e,
           type: 3}
@@ -59,7 +59,7 @@ MonoBehaviour:
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 4
         <Price>k__BackingField: 7000
-        <BuildTime>k__BackingField: 60
+        <BuildTime>k__BackingField: 54
         <UnitCapacity>k__BackingField: 8
         <Icon>k__BackingField: {fileID: 21300000, guid: 3d18bf2fdf9ddd040acbed8ec06aa498,
           type: 3}
@@ -75,7 +75,7 @@ MonoBehaviour:
         <MaxCount>k__BackingField: 20
         <AvailableLevel>k__BackingField: 3
         <Price>k__BackingField: 4800
-        <BuildTime>k__BackingField: 32
+        <BuildTime>k__BackingField: 29
         <UnitCapacity>k__BackingField: 4
         <Icon>k__BackingField: {fileID: 21300000, guid: 1da1cb9b615c8314e80bbda1f9ecab87,
           type: 3}
@@ -91,7 +91,7 @@ MonoBehaviour:
         <MaxCount>k__BackingField: 20
         <AvailableLevel>k__BackingField: 1
         <Price>k__BackingField: 1600
-        <BuildTime>k__BackingField: 22
+        <BuildTime>k__BackingField: 20
         <UnitCapacity>k__BackingField: 3
         <Icon>k__BackingField: {fileID: 21300000, guid: 6e10677854a80344f923a1466e294eec,
           type: 3}
@@ -139,7 +139,7 @@ MonoBehaviour:
         <MaxCount>k__BackingField: 1
         <AvailableLevel>k__BackingField: 4
         <Price>k__BackingField: 11000
-        <BuildTime>k__BackingField: 70
+        <BuildTime>k__BackingField: 63
         <UnitCapacity>k__BackingField: 10
         <Icon>k__BackingField: {fileID: 21300000, guid: fabf1417902d44b4ab096cd3ea9978eb,
           type: 3}
@@ -157,7 +157,7 @@ MonoBehaviour:
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 3
         <Price>k__BackingField: 750
-        <BuildTime>k__BackingField: 19
+        <BuildTime>k__BackingField: 17
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 8e21c6dfc0f588d41ba057d11f07b26a,
           type: 3}
@@ -173,7 +173,7 @@ MonoBehaviour:
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 3
         <Price>k__BackingField: 775
-        <BuildTime>k__BackingField: 19
+        <BuildTime>k__BackingField: 17
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: ee22aa84b22283c4d8e6ef958261e2ce,
           type: 3}
@@ -189,7 +189,7 @@ MonoBehaviour:
         <MaxCount>k__BackingField: 10
         <AvailableLevel>k__BackingField: 1
         <Price>k__BackingField: 300
-        <BuildTime>k__BackingField: 9
+        <BuildTime>k__BackingField: 8
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 5c3b26b0369450c4ea5acd4a95c40e98,
           type: 3}

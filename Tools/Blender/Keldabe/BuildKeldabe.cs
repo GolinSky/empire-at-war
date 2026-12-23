@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
@@ -23,7 +24,7 @@ using Object = UnityEngine.Object;
 
 /// <summary>
 /// Builds and registers the Underworld Keldabe-class battleship (ShipType 404) from the staged FBX and textures.
-/// Run in order: --entry KeldabeBuilder.Build, .Register, then .SetRoles (see README.md). All are safe to rerun.
+/// Run in order: --entry KeldabeBuilder.Build, .SetPowerAbilities, .Register, then .SetRoles (see README.md). All are safe to rerun.
 /// </summary>
 public static class KeldabeBuilder
 {
@@ -70,7 +71,9 @@ public static class KeldabeBuilder
     private const ShipHeightTier HEIGHT_TIER = ShipHeightTier.Low;
     // The Bulwark II banks 31.2 degrees at 54 units of width; every capital as wide as the Keldabe (86) banks 23.4.
     private const float BANK_ANGLE = 23.4f;
-    private const int PRICE = 7000, BUILD_TIME = 60, CAPACITY = 8;
+    private const int PRICE = 7000, BUILD_TIME = 54, CAPACITY = 8;
+    // User 2026-12-23: Power to Shields and Power to Weapons, in the slot order of the other capitals.
+    private static readonly ShipAbilityId[] ABILITIES = { ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostWeaponPower };
     // Not in the plan: copied from the Bulwark II roster entry.
     private const int LEVEL = 4, MAX_COUNT = 10;
     private const string DISPLAY_NAME = "Keldabe";
@@ -334,7 +337,7 @@ public static class KeldabeBuilder
             var body = (Transform)move.FindProperty("bodyTransform").objectReferenceValue;
             Object.DestroyImmediate(body.Find(DONOR_VISUAL_CHILD).gameObject);
 
-            // No Power to Weapons: drop the donor's alert lamps. Its HangarComponent stays.
+            // The donor's alert lamps go; SetPowerAbilities places the Keldabe's own. Its HangarComponent stays.
             var bindings = Config(root, "EntityBindings");
             bindings.FindProperty("<WeaponPowerBeacons>k__BackingField").objectReferenceValue = null;
             Save(bindings);
@@ -524,7 +527,7 @@ public static class KeldabeBuilder
         data.FindProperty("<HeightTier>k__BackingField").intValue = (int)ShipHeightTier.Low;
         data.FindProperty("<Wreck>k__BackingField").objectReferenceValue = wreck.targetObject;
         data.FindProperty("shieldRegenTiers").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ScriptableObject>(SHIELD_REGEN_TIERS);
-        data.FindProperty("abilities").arraySize = 0;
+        SetAbilities(data);
         SerializedProperty bays = data.FindProperty("hangarBays");
         bays.arraySize = HANGAR_BAYS.Length;
         for (int i = 0; i < HANGAR_BAYS.Length; i++)
@@ -745,6 +748,39 @@ public static class KeldabeBuilder
         AssetDatabase.SaveAssets();
         string synced = ShipReinforcementPreviewSync.Sync(ShipType.Keldabe, AssetDatabase.LoadAssetAtPath<GameObject>(VIEW));
         return $"Registered Keldabe {TYPE}; preview sync: {synced}";
+    }
+
+    /// <summary>
+    /// The alert lamps Power to Weapons needs, and both abilities in the ship data. Run after <see cref="Build"/>, which
+    /// rebuilds the view without lamps; also an entry point of its own, so it applies without rebuilding the ship.
+    /// </summary>
+    public static string SetPowerAbilities()
+    {
+        GameObject root = PrefabUtility.LoadPrefabContents(VIEW);
+        try
+        {
+            // WeaponPowerBeaconSetup parents the lamps to a body with this name, so they bank with the hull.
+            ((Transform)Config(root, "ShipMoveComponent").FindProperty("bodyTransform").objectReferenceValue).name = "BankingBody";
+            PrefabUtility.SaveAsPrefabAsset(root, VIEW);
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+        var lamps = (string)typeof(WeaponPowerBeaconSetup).GetMethod("Apply", BindingFlags.NonPublic | BindingFlags.Static)
+            .Invoke(null, new object[] { VIEW });
+        var data = Load(DATA);
+        SetAbilities(data);
+        Save(data);
+        AssetDatabase.SaveAssets();
+        return lamps;
+    }
+
+    private static void SetAbilities(SerializedObject data)
+    {
+        SerializedProperty abilities = data.FindProperty("abilities");
+        abilities.arraySize = ABILITIES.Length;
+        for (int i = 0; i < ABILITIES.Length; i++) abilities.GetArrayElementAtIndex(i).intValue = (int)ABILITIES[i];
     }
 
     /// <summary>

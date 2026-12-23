@@ -172,7 +172,7 @@ public static class InterceptorIVVerify
         Row("Data/Models/Audio/ShipSfxData.asset", "shipVoices.keyValue", SHIP_TYPE);
         SerializedProperty roster = Row("Data/Factions/Underworld/UnderworldFaction.asset", "ships.keyValue", SHIP_TYPE);
         int Value(string name) => roster.FindPropertyRelative($"<{name}>k__BackingField").intValue;
-        Expect(Value("Price") == 2400 && Value("BuildTime") == 25 && Value("UnitCapacity") == 4 && Value("AvailableLevel") == 2 && Value("MaxCount") == 3 &&
+        Expect(Value("Price") == 2400 && Value("BuildTime") == 22 && Value("UnitCapacity") == 4 && Value("AvailableLevel") == 2 && Value("MaxCount") == 3 &&
                roster.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue == icon, "roster row");
 
         return $"size={bounds.size} span={data.HullBottom:F1}..{data.HullTop:F1} radius={data.NavigationRadius:F1} roles={data.Roles} " +

@@ -59,7 +59,7 @@ public static class MercilessBuilder
     private const float RING_MARGIN = 1.15f;
 
     private const float HULL = 45000f, SHIELDS = 18000f, DAMAGE_MULTIPLIER = 1.3f;
-    private const int PRICE = 11000, BUILD_TIME = 70, CAPACITY = 10, LEVEL = 4;
+    private const int PRICE = 11000, BUILD_TIME = 63, CAPACITY = 10, LEVEL = 4;
 
     // ---------- Art ----------
 

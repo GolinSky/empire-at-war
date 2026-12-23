@@ -30,7 +30,7 @@ system:
 | Laser | multiplier 8, 120 damage, 88.9 DPS per craft, 444 per squadron, range 105 |
 | Cruise / combat speed | 92 / 104 |
 | Acceleration / turn | 36 / 135°/s |
-| Price / build / level | 750 / 19 s / 3 |
+| Price / build / level | 750 / 17 s / 3 (user 2026-12-23: Underworld units build 10% faster; was 19 s) |
 | Max count / capacity | 10 / 1 |
 | Craft size (W × H × L) | 4.98 × 7.10 × 2.85 units |
 | Formation spacing / navigation radius | 5.5 / 15 |

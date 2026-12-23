@@ -68,7 +68,7 @@ public static class VengeanceBuilder
     const float HULL = 22100f, SPEED = 45f;
     // User decision 2026-12-23: 900-1,000 damage/s from the same eight guns (553.6 x 1.7).
     const float DAMAGE_MULTIPLIER = 1.7f;
-    const int PRICE = 4800, BUILD_TIME = 32, POPULATION = 4, LEVEL = 3, MAX_COUNT = 20;
+    const int PRICE = 4800, BUILD_TIME = 29, POPULATION = 4, LEVEL = 3, MAX_COUNT = 20;
 
     readonly struct Mount
     {

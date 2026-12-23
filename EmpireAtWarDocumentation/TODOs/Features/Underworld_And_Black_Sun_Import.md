@@ -131,6 +131,23 @@ tags:
 - Verification: the five `Verify.cs` scripts and the coordinator review passed (13 / 16 / 24 / 16 / 7 hardpoints = health units = injectables); saved roles of all Underworld and merchant ships equal `ShipRoleRules.Propose`; `unity recompile` 0 errors. Tests not run, not played.
 - Editor: an Asset Store "License revoked" window blocked every command 16:42–17:03 and cleared by itself.
 
+### Build time, Keldabe abilities, match log check (user 2026-12-23, night)
+
+- Build time −10% on the faction's own units; merchant ships (IPV-1, Interceptor Frigate) keep the five-faction value.
+  - Ships: Crusader 22 → 20, Interceptor IV 25 → 22, Vengeance 32 → 29, Keldabe 60 → 54, Aggressor 65 → 58, Merciless 70 → 63.
+  - Squadrons: StarViper 19 → 17, Skipray 19 → 17, Assault Fighter 9 → 8.
+  - Before the cut the values sat in the other factions' band (ISD I 7,000 / 65 s, Imperator 7,000 / 60 s, TIE Fighter 300 / 9 s).
+- Keldabe: Power to Shields + Power to Weapons, five alert lamps, save migration for slot-less saves (`BattleSaveServiceTests` case added, not run).
+- Match `Battle_20261223_183625` (Underworld vs Republic), `_fire.csv`:
+  - Every Underworld weapon fired. Weapon rows are shared with the other factions → same reload; own rows: the two mega-cannons (30 s).
+  - Arc width, non-point-defense mounts: Underworld 196° average, Empire 256°, Separatist 242°, Republic 217°, Rebellion 199°.
+  - Keldabe `HeavyQuadMassDriver`: 2.6 s average turret turn, 16% of turns dropped, ~60% of the turbolasers' fire rate. Cause: 20°/s turn rate on a 270° arc; the stern mount cannot fire into the forward 90°. Not changed.
+- Hardpoint health: no Underworld value comes from the original game. Ships use `HardPointHealthBudget` (hull × 1.35 split by type weight; all `healthWeight` 1). Per weapon hardpoint: Crusader 126, Interceptor IV 570, Vengeance 3,141, Keldabe 2,416, Aggressor 2,541, Merciless 3,574 (ISD I 1,669, merchant Interceptor Frigate 1,013). Not changed; waiting for the user to name the ship that looked low.
+- Hero fighters found in the game files, not imported:
+  - Bossk, Hound's Tooth: `UNITS_HERO_UNDERWORLD_BOSSK.XML` → `Houndstooth`, `UV_HOUNDSTOOTH.ALO` (+ `_D`), `UV_HOUNDSTOOTH.DDS` (+ `_BUMP`), hull 500, shields 650, 2 lasers + 2 concussion missiles, Sensor Jamming, skirmish price 1,200, 9 `BOSSK_*_ENG.MP3`.
+  - IG-88, IG-2000: `UNITS_HERO_UNDERWORLD_IG88.XML` → `IG-2000`, `UV_IG2000.ALO` (+ `_D`), `UV_IG2000.DDS` (+ `_BUMP`), hull 750, shields 500, 2 lasers, Corrupt Systems, skirmish price 1,700.
+  - Urai Fen and Silri have no space unit.
+
 ### Open: user decisions
 - Ship prices: user is deciding from the Underworld vs Empire table (2026-12-23). Simulator break-even: Crusader 1,600 → 1,750; Interceptor IV 2,400 → 1,800 or damage ×1.7; Vengeance 3,500 → 4,000; Keldabe 6,800 → 5,700 or damage ×1.45; Aggressor keep 7,500. Per credit, Keldabe and Aggressor sit near Empire heavy cruisers (Victory I: 36,000 HP, 954 damage/s, 4,800), not ISD I (70,000 HP, 1,573 damage/s, 7,000).
 - Point defense for Aggressor and Keldabe (Aggressor cannot shoot squadrons). Station: decided, done.

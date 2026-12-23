@@ -86,7 +86,7 @@ public static class AssaultFighterRegister
         unit.FindPropertyRelative("isUnique").boolValue = false;
         unit.FindPropertyRelative("<Name>k__BackingField").stringValue = "Black Sun Assault Fighter Squadron";
         unit.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue = icon;
-        foreach (var (name, value) in new[] { ("MaxCount", 10), ("AvailableLevel", 1), ("Price", 300), ("BuildTime", 9), ("UnitCapacity", 1) })
+        foreach (var (name, value) in new[] { ("MaxCount", 10), ("AvailableLevel", 1), ("Price", 300), ("BuildTime", 8), ("UnitCapacity", 1) })
         {
             var field = unit.FindPropertyRelative("<" + name + ">k__BackingField");
             if (field.propertyType == SerializedPropertyType.Float) field.floatValue = value; else field.intValue = value;

@@ -14,7 +14,7 @@ Plan: [[TODOs/Features/Underworld_And_Black_Sun_Import]]. Guide: [[AssetPipeline
 
 ## Important Values
 
-- `ShipType.InterceptorIV = 401`, class Frigate, hull `6,000`, shields `2,500` (user 2026-12-23; before `5,000` / `2,000`), speed `45`, price `2,400`, build `25 s`, population `4` (user 2026-12-23, was `3`), `WeaponDamageMultiplier` `1.5` (was `1`; scales every mount, point defense included).
+- `ShipType.InterceptorIV = 401`, class Frigate, hull `6,000`, shields `2,500` (user 2026-12-23; before `5,000` / `2,000`), speed `45`, price `2,400`, build `22 s` (user 2026-12-23: Underworld units build 10% faster; was `25 s`), population `4` (user 2026-12-23, was `3`), `WeaponDamageMultiplier` `1.5` (was `1`; scales every mount, point defense included).
 - Level `2`, max count `3`, turn `45`, bank `39°`, shield regeneration tier `1` → copied from CD-273.
 - 4× `MediumQuadTurbolaser` (38.9 damage/s each, range `776`), 2× `MediumDualMissileLauncher` (55.3, range `948.75`), 2× `MediumDualLaser` (19.4, range `517.5`), 2× `PointDefense` (16, range `300`, strikecraft only) → `337` damage/s × `1.5` = `505.5`.
 - Radar `975`; CD-273's `855` is shorter than the missile range.

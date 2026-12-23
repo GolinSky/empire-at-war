@@ -772,6 +772,7 @@ namespace EmpireAtWar.Tests.Editor
 
         [TestCase(ShipType.Secutor, FactionType.Republic, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostWeaponPower)]
         [TestCase(ShipType.Aggressor, FactionType.Underworld, ShipAbilityId.FullSalvo)]
+        [TestCase(ShipType.Keldabe, FactionType.Underworld, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostWeaponPower)]
         public void Validator_AddsReadyAbilitiesToShipsSavedWithoutAny(ShipType shipType, FactionType faction,
             params ShipAbilityId[] expected)
         {
