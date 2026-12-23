@@ -13,7 +13,7 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Puts the two pirate ships into the four faction rosters and fleet job lists with one shared entry each, then proposes
+/// Puts the two pirate ships into every faction roster and fleet job lists with one shared entry each, then proposes
 /// their role flags and corrects the one class mate they shift. Run with `unity command script run --file Tools/DockShop/PirateShipRosters.cs --entry PirateShipRosters.X`:
 /// Apply (absolute values, can run again; then DockShopUiBuilder.SetDockShips), Verify (reload and compare).
 /// </summary>
@@ -24,7 +24,7 @@ public static class PirateShipRosters
     private const string ICONS = "Assets/Art/Textures/Ui/Icons/ShipIcon/Pirate/";
     private const string SHIP_DATA = "Assets/Settings/Data/Ship/Pirate/";
     private const string WEAPONS = "Assets/Settings/Data/Models/Weapon/WeaponsData.asset";
-    private static readonly string[] SELLERS = { "Empire", "Republic", "Rebellion", "Separatist" };
+    private static readonly string[] SELLERS = { "Empire", "Republic", "Rebellion", "Separatist", "Underworld" };
 
     private sealed class Offer
     {

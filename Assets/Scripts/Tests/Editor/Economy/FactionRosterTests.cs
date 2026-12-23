@@ -83,16 +83,17 @@ namespace EmpireAtWar.Tests.Editor
         // The pirate ships belong to no faction, so each roster stores its own copy of the same entry.
         [TestCase(ShipType.InterceptorFrigate)]
         [TestCase(ShipType.IPV1)]
-        public void PirateShip_IsADockShipOfTheFourFactions_WithTheSameEntry(ShipType ship)
+        public void PirateShip_IsADockShipOfEveryFaction_WithTheSameEntry(ShipType ship)
         {
-            FactionDefinition[] sellers = new[]
-                { FactionType.Empire, FactionType.Republic, FactionType.Rebellion, FactionType.Separatist }
-                .Select(_factions.Get).ToArray();
-            FactionData first = sellers[0].Ships[ship];
-
-            foreach (FactionDefinition seller in sellers)
+            foreach (FactionDefinition seller in _factions.Factions)
             {
                 Assert.That(seller.DockShips, Has.Member(ship), seller.name);
+                Assert.That(seller.Ships.Keys, Has.Member(ship), seller.name);
+            }
+
+            FactionData first = _factions.Factions[0].Ships[ship];
+            foreach (FactionDefinition seller in _factions.Factions)
+            {
                 FactionData entry = seller.Ships[ship];
                 Assert.That(entry.DisplayName, Is.EqualTo(first.DisplayName).And.Not.Empty, seller.name);
                 Assert.That(entry.Name, Is.EqualTo(first.Name).And.Not.Empty, seller.name);

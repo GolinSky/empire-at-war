@@ -43,7 +43,8 @@ public static class DockShopUiBuilder
         ("Rebellion", new[] { ShipType.BothanAssaultCruiser, ShipType.MC50, ShipType.Endurance, ShipType.CD273,
             ShipType.InterceptorFrigate, ShipType.IPV1 }),
         ("Separatist", new[] { ShipType.Lupus, ShipType.Diamond, ShipType.PatrolFrigate, ShipType.Bulwark,
-            ShipType.InterceptorFrigate, ShipType.IPV1 })
+            ShipType.InterceptorFrigate, ShipType.IPV1 }),
+        ("Underworld", new[] { ShipType.InterceptorFrigate, ShipType.IPV1 })
     };
 
     public static string SetDockShips()
@@ -195,7 +196,7 @@ public static class DockShopUiBuilder
 
             // The shop occupies one spot; the preview stacks one panel per faction plus an empty one above each other.
             float y = 0f;
-            foreach (string faction in new[] { "Rebellion", "Empire", "Separatist", "Republic", null })
+            foreach (string faction in new[] { "Rebellion", "Empire", "Separatist", "Republic", "Underworld", null })
             {
                 DockShopUi view = Object.Instantiate(AssetDatabase.LoadAssetAtPath<DockShopUi>(PREFAB), canvasRoot.transform);
                 view.AssignPresenter(new PreviewPresenter());

@@ -76,6 +76,34 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // Every shipped faction sells something at the dock, so the empty shop needs a faction of its own.
+        [Test]
+        public void Shop_WithoutDockShips_ShowsTheEmptyText()
+        {
+            FactionDefinition definition = Object.Instantiate(
+                _assets.Load<FactionCatalog>(nameof(FactionCatalog)).Get(FactionType.Rebellion));
+            try
+            {
+                var serialized = new SerializedObject(definition);
+                serialized.FindProperty("dockShips").arraySize = 0;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                _docks.IsOwner = true;
+
+                OpenShop(CreateRoster(definition, GetRules(BattleRuleset.Standard)), stationLevel: 1);
+                _selection.Select(CreateSite(CaptureSiteKind.Dock));
+
+                Assert.That(_ui.IsVisible, Is.True);
+                Assert.That(Cards(), Is.Empty);
+                Assert.That(((Component)new SerializedObject(_ui).FindProperty("emptyText").objectReferenceValue)
+                    .gameObject.activeInHierarchy, Is.True);
+            }
+            finally
+            {
+                CloseShop();
+                Object.DestroyImmediate(definition);
+            }
+        }
+
         [Test]
         public void Shop_OpensOnlyWhileTheOwnDockIsSelected()
         {
