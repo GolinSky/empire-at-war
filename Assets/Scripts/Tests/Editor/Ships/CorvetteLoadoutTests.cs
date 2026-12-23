@@ -13,12 +13,13 @@ namespace EmpireAtWar.Tests.Editor
     public sealed class CorvetteLoadoutTests
     {
         private const string STEALTH_DATA = "Assets/Settings/Data/Ship/Republic/StealthCorvetteShipData.asset";
-        // Republic at War 1.5.5 gives these corvettes no point defense.
+        // Republic at War 1.5.5 (IPV-1: Forces of Corruption) gives these corvettes no point defense.
         private static readonly string[] NO_POINT_DEFENSE =
         {
             "Assets/Settings/Data/Ship/Republic/CR70ShipData.asset",
             STEALTH_DATA,
             "Assets/Settings/Data/Ship/Separatist/PatrolFrigateShipData.asset",
+            "Assets/Settings/Data/Ship/Pirate/IPV1ShipData.asset",
         };
 
         [Test]
