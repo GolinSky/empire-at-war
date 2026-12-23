@@ -15,8 +15,9 @@
 | `p_CrusaderEngines` (moved onto the stern) | engines | |
 | dorsal emitter dome | shield generator | |
 
+- Ability: Boost Weapon Power, as the Tartan (user, 2026-12-22). `CrusaderBuilder.SetWeaponPower` writes the ability and places 5 alert lamps with `WeaponPowerBeaconSetup`; `Build` calls it, and it can run alone. The body is named `BankingBody` so the lamps bank with the hull.
 - `MuzzleB_00` (vanilla laser defense emitter) is unused.
-- Donors: CR90 view (engine, shield generator, no hangar, no power lamps), Tartan data, CR90 sounds and voices.
+- Donors: CR90 view (engine, shield generator, no hangar), Tartan data, CR90 engine and explosion sounds. Voices: own vanilla set (`Tools/Audio/UnitDialogue.md` → `Underworld`).
 
 ## Art
 

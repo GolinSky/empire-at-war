@@ -17,7 +17,8 @@ tags:
 - `UV_CrusaderClassCorvette_LOD1` = full hull, 1,482 triangles → used. `_LOD0` = reduced copy, 1,154 → FBX only.
 - `ShipType.Crusader = 400`, Underworld level 1, max count 20 (both from Tartan).
 - 12 weapon bones `MuzzleA_00..11` → 8 `DualLaser` + 4 `PointDefense` (`03`, `06`, `08`, `11`, arc ±180°). Engine at the stern, shield generator on the dorsal dome → 14 hardpoints, all health units.
-- Donors: CR90 view, sounds and voices; Tartan data.
+- Donors: CR90 view, engine and explosion sounds; Tartan data. Voices = own vanilla set (`Tools/Audio/UnitDialogue.md` → `Underworld`).
+- Ability: `BoostWeaponPower` (5), same as the Tartan (user, 2026-12-22) → 5 alert lamps under `BankingBody`, bound in `EntityBindings.WeaponPowerBeacons`. `CrusaderBuilder.SetWeaponPower`.
 - AI: `UnderworldFleetJobs` → Screen, Quality.
 
 ## Important Values

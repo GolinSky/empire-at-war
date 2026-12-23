@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
@@ -39,7 +40,7 @@ public static class CrusaderBuilder
     private const string PREVIEW = "Assets/Prefabs/Ui/Reinforcement/CrusaderReinforcementView.prefab";
     private const string ICON = "Assets/Art/Textures/Ui/Icons/ShipIcon/Underworld/CrusaderIcon.png";
 
-    // CR90 view: small corvette with an engine, a shield generator and no hangar or power lamps. Data: the Tartan peer.
+    // CR90 view: small corvette with an engine, a shield generator and no hangar; the power lamps are placed on this hull. Data: the Tartan peer.
     private const string DONOR_VIEW = "Assets/Prefabs/Models/Ships/Rebellion/View/CorellianCorvetteShipView.prefab";
     private const string DONOR_DATA = "Assets/Settings/Data/Ship/Empire/TartanShipData.asset";
     private const string DONOR_WRECK = "Assets/Settings/Data/Models/Wrecks/Empire/TartanWreckData.asset";
@@ -86,6 +87,7 @@ public static class CrusaderBuilder
         string visual = BuildVisual();
         Bounds bounds = BuildView();
         BuildData();
+        SetWeaponPower();
         BuildPreview(bounds);
         AssetDatabase.SaveAssets();
         return visual + " | view " + bounds.size;
@@ -380,6 +382,35 @@ public static class CrusaderBuilder
         Save(config);
     }
 
+    /// <summary>
+    /// The Tartan's ability (user 2026-12-22) and the alert lamps it needs. Also an entry point of its own, so it can be
+    /// applied without rebuilding the ship.
+    /// </summary>
+    public static string SetWeaponPower()
+    {
+        RequireEditMode();
+        GameObject root = PrefabUtility.LoadPrefabContents(VIEW);
+        try
+        {
+            // WeaponPowerBeaconSetup parents the lamps to a body with this name, so they bank with the hull.
+            ((Transform)Config(root, "ShipMoveComponent").FindProperty("bodyTransform").objectReferenceValue).name = "BankingBody";
+            PrefabUtility.SaveAsPrefabAsset(root, VIEW);
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+        var lamps = (string)typeof(WeaponPowerBeaconSetup).GetMethod("Apply", BindingFlags.NonPublic | BindingFlags.Static)
+            .Invoke(null, new object[] { VIEW });
+        var data = Load(DATA);
+        SerializedProperty abilities = data.FindProperty("abilities");
+        abilities.arraySize = 1;
+        abilities.GetArrayElementAtIndex(0).intValue = (int)ShipAbilityId.BoostWeaponPower;
+        Save(data);
+        AssetDatabase.SaveAssets();
+        return lamps;
+    }
+
     // ---------- Data, wreck and placement preview ----------
 
     private static void BuildData()
@@ -405,7 +436,6 @@ public static class CrusaderBuilder
         data.FindProperty("<Speed>k__BackingField").floatValue = SPEED;
         data.FindProperty("shieldRegenTiers").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ScriptableObject>(REGEN_TIERS);
         data.FindProperty("<Wreck>k__BackingField").objectReferenceValue = wreck.targetObject;
-        data.FindProperty("abilities").arraySize = 0;
         data.FindProperty("hangarBays").arraySize = 0;
 
         Vector2[] vision = ShipVisionHullBaker.MeasureHull(view);

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
@@ -53,7 +54,14 @@ public static class CrusaderVerify
         }
         Expect(data.WeaponLoadout.Count == 2 && data.WeaponLoadout.All(e => e.Count == weapons.Count(w => w.WeaponType == e.WeaponType)), "data loadout != mounts");
         Expect(root.GetComponentsInChildren<Transform>(true).All(t => GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject) == 0), "missing script");
-        Expect(!root.GetComponentsInChildren<MonoBehaviour>(true).Any(m => m.GetType().Name is "HangarComponent" or "WeaponPowerBeaconComponent"), "hangar or power lamps present");
+        Expect(!root.GetComponentsInChildren<MonoBehaviour>(true).Any(m => m.GetType().Name is "HangarComponent"), "hangar present");
+        MonoBehaviour lampGroup = Find("WeaponPowerBeaconComponent");
+        MeshRenderer[] lamps = lampGroup.GetComponentsInChildren<MeshRenderer>(true);
+        Expect(new SerializedObject(Find("EntityBindings")).FindProperty("<WeaponPowerBeacons>k__BackingField").objectReferenceValue == lampGroup, "lamps not bound");
+        Expect(lamps.Length is >= 3 and <= 7 && new HashSet<Object>(Refs(lampGroup, "beacons")).SetEquals(lamps), "lamp list");
+        Expect(lamps.All(l => fog.Contains(l) && !Refs(Find("UnitRenderStateComponent"), "meshRenderers").Contains(l)), "lamp fog or user value writer");
+        Expect(lamps.All(l => l.sharedMaterial.shader.name == "EmpireAtWar/Alert Beacon"), "lamp shader");
+        Expect(lampGroup.transform.IsChildOf((Transform)new SerializedObject(Find("ShipMoveComponent")).FindProperty("bodyTransform").objectReferenceValue), "lamps do not bank with the hull");
 
         MeshRenderer hull = root.GetComponentsInChildren<MeshRenderer>(true).Single(r => r.name == "Crusader_Hull");
         MeshRenderer glow = root.GetComponentsInChildren<MeshRenderer>(true).Single(r => r.name == "Crusader_EngineGlow");
@@ -69,7 +77,11 @@ public static class CrusaderVerify
                 Expect(!System.Text.RegularExpressions.Regex.IsMatch(dependency, "Tartan|Corellian|EmpireShips|RebellionShips"), $"{path} depends on donor {dependency}");
 
         Expect(data.ShipClass == ShipClass.Corvette && data.Hull == 1400f && data.Shields == 1000f && data.Speed == 50f, "class/hull/shields/speed");
-        Expect(data.Abilities.Count == 0 && data.HangarBays.Count == 0 && data.ShowBattleMarker && data.Roles.HasFlag(UnitRole.AntiStrikecraft), "abilities/bays/marker/role");
+        Expect(data.Abilities.SequenceEqual(new[] { ShipAbilityId.BoostWeaponPower }) && data.HangarBays.Count == 0 && data.ShowBattleMarker && data.Roles.HasFlag(UnitRole.AntiStrikecraft), "abilities/bays/marker/role");
+        var tartan = AssetDatabase.LoadAssetAtPath<ShipData>("Assets/Settings/Data/Ship/Empire/TartanShipData.asset");
+        Expect(data.Abilities.SequenceEqual(tartan.Abilities), "ability differs from the Tartan");
+        ShipAbilityDefinition ability = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>("Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(ShipAbilityId.BoostWeaponPower);
+        Expect(ability.Settings != null && ability.Icon != null && !ability.RequiresEnemyTarget, "ability catalog entry");
         Expect(AssetDatabase.GUIDToAssetPath(new SerializedObject(data.Wreck).FindProperty("prefab.m_AssetGUID").stringValue) == WRECK, "wreck");
         GameObject preview = AssetDatabase.LoadAssetAtPath<GameObject>(PREVIEW);
         Bounds placed = preview.GetComponentsInChildren<MeshRenderer>(true).Single().bounds;
@@ -108,7 +120,7 @@ public static class CrusaderVerify
             roles.Add($"{entry.Ship.name}: saved {entry.Ship.Roles} / proposed {ShipRoleRules.Propose(entry, ShipRoleRoster.ClassMates(roster, entry), weaponsData)}");
         return $"size={bounds.size} nav={data.NavigationRadius:F2} height={data.HullBottom:F2}..{data.HullTop:F2} damage/s={ShipRoleRules.TotalDamage(data, weaponsData):F1} roles={data.Roles}\n" +
                string.Join("\n", points.Select(p => $"{p.Id} {p.name} {p.transform.position:F2}" + (p is WeaponHardPoint w ? $" yaw {w.MinYaw}..{w.MaxYaw}" : ""))) + "\n" +
-               string.Join("\n", roles) + "\n" + (failures.Count == 0 ? "ALL CHECKS PASSED" : "FAILURES:\n  " + string.Join("\n  ", failures));
+               string.Join("\n", lamps.Select(l => $"{l.name} {l.transform.position:F2} size {l.transform.lossyScale.x:F2}")) + "\n" + string.Join("\n", roles) + "\n" + (failures.Count == 0 ? "ALL CHECKS PASSED" : "FAILURES:\n  " + string.Join("\n  ", failures));
     }
 
     private static SerializedObject Open(string path) => new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>(path));
