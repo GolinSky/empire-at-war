@@ -1,0 +1,26 @@
+[
+  {
+    "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\corruption\\Data\\models.meg",
+    "archiveSha256": "3f10b9f977fce67eca7d33efb6560c93cfd726232e46a206d6bcceaa7c428ed2",
+    "member": "DATA\\ART\\MODELS\\NV_VIRAGO.ALO",
+    "offset": 295594035,
+    "size": 319822,
+    "sha256": "0be88b8d1af9e01052e094997eb3932ab91ec47dacb030e231401e0df99258ff"
+  },
+  {
+    "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\GameData\\Data\\textures.meg",
+    "archiveSha256": "718f5cd337d043d4f1d064c500b55d4299f546cf8d3ead8eaf4e21a2634eb029",
+    "member": "DATA\\ART\\TEXTURES\\NV_VIRAGO.DDS",
+    "offset": 292282492,
+    "size": 87536,
+    "sha256": "6bfc6b94f8df019713802ea5739da5b56c63d0559552120feeb1343ee726b348"
+  },
+  {
+    "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\GameData\\Data\\textures.meg",
+    "archiveSha256": "718f5cd337d043d4f1d064c500b55d4299f546cf8d3ead8eaf4e21a2634eb029",
+    "member": "DATA\\ART\\TEXTURES\\NV_VIRAGO_BUMP.DDS",
+    "offset": 291735740,
+    "size": 87536,
+    "sha256": "d2abb0c18516d4a5eb75b6f9cd978647ac7f5ff9279b57aa358891fd54c5e78a"
+  }
+]

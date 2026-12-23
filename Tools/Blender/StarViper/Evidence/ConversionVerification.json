@@ -1,0 +1,150 @@
+{
+  "pieceId": "StarViper",
+  "transportRigName": "nv_viragoRig",
+  "source": [
+    {
+      "meshIndex": 0,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 0,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "maxNormalVectorError": 0.0004084655033790626,
+          "normalTolerance": 0.005,
+          "helperNormalsExcluded": false
+        }
+      ]
+    },
+    {
+      "meshIndex": 1,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 0,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "maxNormalVectorError": 0,
+          "normalTolerance": 0.005,
+          "helperNormalsExcluded": false
+        }
+      ]
+    }
+  ],
+  "fbx": [
+    {
+      "meshIndex": 0,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 4.264961199760036e-06,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "maxNormalVectorError": 0.0004085120943436873,
+          "normalTolerance": 0.005,
+          "helperNormalsExcluded": false
+        }
+      ]
+    },
+    {
+      "meshIndex": 1,
+      "slots": [
+        {
+          "slot": 0,
+          "maxErrors": {
+            "geometry": 5.3947966093944364e-06,
+            "uvPixels": 0,
+            "normal": 0
+          },
+          "degenerateNormalExclusions": [],
+          "normalCheck": "excluded",
+          "maxNormalVectorError": 1.629206693866385e-07,
+          "normalTolerance": 0.005,
+          "helperNormalsExcluded": false
+        }
+      ]
+    }
+  ],
+  "repairs": [],
+  "skeletonSource": {
+    "bones": 4,
+    "maxSourceError": 1.1920928955078125e-07,
+    "fullAuthoredMatrixMetadata": "passed",
+    "comparison": "full-matrix-and-parent"
+  },
+  "skeletonFbx": {
+    "bones": 4,
+    "maxSourceError": 1.1740753414387827e-06,
+    "fullAuthoredMatrixMetadata": "passed",
+    "comparison": "head-and-parent"
+  },
+  "bones": 4,
+  "meshes": 2,
+  "triangles": 1060,
+  "sourceMap": {
+    "bones": [
+      {
+        "index": 0,
+        "exportedName": "Root"
+      },
+      {
+        "index": 1,
+        "exportedName": "NV_virago"
+      },
+      {
+        "index": 2,
+        "exportedName": "MuzzleA_00"
+      },
+      {
+        "index": 3,
+        "exportedName": "MuzzleA_01"
+      }
+    ],
+    "meshes": [
+      {
+        "index": 0,
+        "objectIndex": 0,
+        "boneIndex": 1,
+        "exportedName": "NV_virago",
+        "sourceName": "NV_virago",
+        "hidden": false,
+        "shading": "source-custom-smooth",
+        "slots": [
+          {
+            "index": 0,
+            "signature": "7f03828e8718cb26ef4d0a03bcf5c93bbdbab3f2bbd1617ac67fcd483acef70e",
+            "exportedMaterialName": "StarViper_M000_S00_7f03828e8718"
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "objectIndex": 1,
+        "boneIndex": 0,
+        "exportedName": "collisionbox",
+        "sourceName": "collisionbox",
+        "hidden": true,
+        "shading": "source-custom-smooth",
+        "slots": [
+          {
+            "index": 0,
+            "signature": "fff85588f66538fe37fa13471a9db378d94bcdb359eb99c39deec8e525126bed",
+            "exportedMaterialName": "StarViper_M001_S00_fff85588f665"
+          }
+        ]
+      }
+    ]
+  }
+}

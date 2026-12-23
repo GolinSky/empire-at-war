@@ -1,0 +1,174 @@
+{
+  "pieceId": "StarViper",
+  "file": "F:\\Private\\empire-at-war\\Temp\\SquadronImport\\StarViper\\Source\\Models\\nv_virago.alo",
+  "sha256": "0be88b8d1af9e01052e094997eb3932ab91ec47dacb030e231401e0df99258ff",
+  "bones": [
+    {
+      "index": 0,
+      "name": "Root",
+      "parent_index": 4294967295,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "index": 1,
+      "name": "NV_virago",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        2.1410274505615234,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "index": 2,
+      "name": "MuzzleA_00",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        3.5762786865234375e-07,
+        0.9999999403953552,
+        -2.842170943040401e-14,
+        -5.1523613929748535,
+        -0.9999999403953552,
+        3.5762786865234375e-07,
+        8.901012051865109e-07,
+        -6.354712009429932,
+        8.901012051865109e-07,
+        -2.5579538487363607e-13,
+        1.0,
+        1.8389803171157837
+      ]
+    },
+    {
+      "index": 3,
+      "name": "MuzzleA_01",
+      "parent_index": 0,
+      "visible": 1,
+      "billboard": 0,
+      "matrix": [
+        -2.86102294921875e-06,
+        0.9999999403953552,
+        -2.741813204920618e-06,
+        5.115323543548584,
+        -0.9999999403953552,
+        -2.86102294921875e-06,
+        5.229594535194337e-12,
+        -6.354756832122803,
+        -2.6147972675971687e-12,
+        2.7418129775469424e-06,
+        1.0,
+        1.838988184928894
+      ]
+    }
+  ],
+  "meshes": [
+    {
+      "index": 0,
+      "object_index": 0,
+      "materials": [
+        {
+          "properties": {
+            "Emissive": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "Diffuse": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Specular": [
+              1.0,
+              1.0,
+              1.0,
+              0.0
+            ],
+            "Shininess": [
+              32.0
+            ],
+            "Colorization": [
+              0.3140000104904175,
+              0.5059999823570251,
+              0.8550000190734863,
+              1.0
+            ],
+            "UVOffset": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "BaseTexture": "NV_virago.tga",
+            "NormalTexture": "NV_virago_bump.tga"
+          },
+          "shader": "MeshBumpColorize.fx",
+          "signature": "7f03828e8718cb26ef4d0a03bcf5c93bbdbab3f2bbd1617ac67fcd483acef70e",
+          "slot": 0,
+          "vertexCount": 2140,
+          "triangleCount": 1048
+        }
+      ],
+      "name": "NV_virago",
+      "hidden": false,
+      "collision": false
+    },
+    {
+      "index": 1,
+      "object_index": 1,
+      "materials": [
+        {
+          "properties": {},
+          "shader": "alDefault.fx",
+          "signature": "fff85588f66538fe37fa13471a9db378d94bcdb359eb99c39deec8e525126bed",
+          "slot": 0,
+          "vertexCount": 24,
+          "triangleCount": 12
+        }
+      ],
+      "name": "collisionbox",
+      "hidden": true,
+      "collision": true
+    }
+  ],
+  "connections": [
+    {
+      "object_index": 0,
+      "bone_index": 1
+    },
+    {
+      "object_index": 1,
+      "bone_index": 0
+    }
+  ],
+  "proxies": []
+}
