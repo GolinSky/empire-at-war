@@ -53,7 +53,7 @@ Counts are fixture source files carrying a category on the class or on one of it
 | `NavigationExhaustive` | 1 |
 | `Networking` | 18 |
 | `Ships` | 46 |
-| `Simulation` | 6 |
+| `Simulation` | 7 |
 | `Squadrons` | 24 |
 | `Ui` | 46 |
 | `Vision` | 7 |
@@ -175,9 +175,10 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [UnitOrderModelTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/UnitOrderModelTests.cs)
 - [UnitOrderServiceTests.cs](../../Assets/Scripts/Tests/Editor/BattleInput/UnitOrderServiceTests.cs)
 
-### BattleSimulator (4)
+### BattleSimulator (5)
 
 - [BattleBindingTests.cs](../../Assets/Scripts/Tests/Editor/BattleSimulator/BattleBindingTests.cs)
+- [BattleRuleParityTests.cs](../../Assets/Scripts/Tests/Editor/BattleSimulator/BattleRuleParityTests.cs)
 - [BattleSimulationTests.cs](../../Assets/Scripts/Tests/Editor/BattleSimulator/BattleSimulationTests.cs)
 - [BattleSummaryTests.cs](../../Assets/Scripts/Tests/Editor/BattleSimulator/BattleSummaryTests.cs)
 - [BattleWorkflowTests.cs](../../Assets/Scripts/Tests/Editor/BattleSimulator/BattleWorkflowTests.cs)

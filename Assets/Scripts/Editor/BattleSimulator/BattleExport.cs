@@ -8,7 +8,7 @@ namespace EmpireAtWar.Editor.BattleSimulator
 {
     public static class BattleExport
     {
-        public const string LIMITATIONS = "Stationary, all in range; no abilities, hangar launches, missile interception or attack-run restrictions. Level 1 hardpoints only; no research multipliers. Arc factor rounds the number of bearing mounts, chosen per seed; out-of-arc mounts replace destroyed ones. TTK excludes timeouts. Detailed results show the first seed.";
+        public const string LIMITATIONS = "Stationary, all in range: distance only sets flight time, and strikecraft fights happen within weapon range. No abilities, hangar launches, missile interception, turret turning or overkill avoidance. Run-only torpedoes fire once per average attack run. Blasts assume each fleet stands in one row, hull to hull. Level 1 hardpoints only; no research multipliers. Arc factor rounds the number of bearing mounts, chosen per seed; out-of-arc mounts replace destroyed ones. TTK excludes timeouts. Detailed results show the first seed.";
         private static string N(double number) => double.IsNaN(number) ? "n/a" : number.ToString("0.###", CultureInfo.InvariantCulture);
         private static string Cell(string value) => "\"" + value.Replace("\"", "\"\"") + "\"";
         private static string Md(string value) => value.Replace("|", "\\|").Replace("\r", " ").Replace("\n", " ");

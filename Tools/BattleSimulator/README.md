@@ -16,9 +16,14 @@ Exports: `results.md`, `summary.csv`, `units.csv`, `timeline.csv`, `events.csv`.
 ## Simulation rules
 
 - Fixed step: **0.05 s**. Default limit: **600 s**. Seed sequence: `seed`, `seed + 1`, … (32-bit wrap).
-- Salvo cycles use `WeaponProfile.CycleSeconds`; initial stagger is seeded `0..reload`, or zero for alpha strike. Shots resolve on the first tick at/after their scheduled time.
-- Bolts and missiles use distance/speed; distance **-1** uses the shooter's unit range. Beams use prefab `growthDuration` (arrival) and hold timing with the runtime **0.1 s** damage-tick constant. Ion pulses use prefab `flightDuration` regardless of distance.
-- Damage, piercing, shields, subsystem loss and squadron member health use `HealthModel`, `HardPointModel`, `SquadronHealthModel` and `DamageMatrixData`. Accuracy uses `WeaponModel.RollHit`; profile biases and default `CombatModifiers` apply.
+- Salvo cycles use `WeaponProfile.CycleSeconds`; weapons are loaded at contact and open fire within `WeaponComponent.OPENING_SPREAD` (seeded), or all at zero for alpha strike. Shots resolve on the first tick at/after their scheduled time.
+- Bolts and missiles use distance/speed; distance **-1** uses the shooter's unit range. In any fight with strikecraft the distance is capped at the weapon's own range, because fighters close in. Between ships the distance only sets flight time; it never silences a weapon. Beams use prefab `growthDuration` (arrival) and hold timing with the runtime **0.1 s** damage-tick constant. Ion pulses use prefab `flightDuration` regardless of distance.
+- Damage, piercing, shields, subsystem loss and squadron member health use `HealthModel`, `HardPointModel`, `SquadronHealthModel` and `DamageMatrixData`. Accuracy uses `WeaponModel.GetHitChance` and `HitAccumulator`; profile biases, faction damage scales and default `CombatModifiers` apply.
+- Weapon profiles follow `WeaponComponent.Initialize` for a unit at rest: range multiplier, squadron warhead multipliers, ship damage multiplier.
+- Target classes follow `WeaponHardPoint.CanEngage`; `FighterTorpedoHardPoint` mounts fire at ships only. Targets a weapon prefers come before all others, whatever the side's target policy.
+- `FighterTorpedoHardPoint` mounts fire at most once per attack run. `SimAttackRuns` measures the average run by flying `FighterManeuver` and `FighterKinematics` around the target's size.
+- Paired mounts (`salvoFollower`): the follower fires `SALVO_FOLLOW_DELAY` after the leader at the same hardpoint.
+- Blasts (`WeaponBlast`) hit the target's allied ships, never the target or squadrons. Assumption: each side stands in one row in fleet order, hull to hull (`NavigationRadius`), and is hit at the target's center.
 - Runtime shield timers initially are ready. Ships restart the regeneration timer only when below maximum shields; losing all shield generators blocks regeneration. Squadron passive hull repair uses the runtime model.
 - Every living mount schedules its shots before impacts resolve in a tick; simultaneous lethal shots can produce a mutual draw. Already-emitted projectiles remain scheduled when their source dies. Battle ends when a side is eliminated.
 - Unit policies: weakest/strongest absolute hull + shields, round-robin per attacker, same class then weakest. Subsystem focus falls back to random live points. A salvo retains its chosen hardpoint until it finishes; a destroyed ship mount still receives remaining salvo and in-flight hits. The runtime health model applies hull and spread damage. Dead strikecraft members reject further hits; destroyed ships reject all further damage.
@@ -27,7 +32,8 @@ Exports: `results.md`, `summary.csv`, `units.csv`, `timeline.csv`, `events.csv`.
 ## v1 limits
 
 - No movement, arcs, line of sight, range rejection, abilities, hangar launches or missile interception.
-- Fighter attack-run restrictions are omitted; stationary squadron guns use normal weapon cycles.
+- Fighter guns always bear; time lost while a fighter turns away is not simulated.
+- Turret turning and overkill avoidance (`IsDoomed`) are not simulated.
 - Units are level 1: ships and squadrons never upgrade at runtime (only stations call `Upgrade`), so hardpoints with `unlockLevel > 1` stay uninstalled. Research multipliers remain 1.
 - Carrier rows warn **Hangar not simulated**; results intentionally expose their unsupported fighter contribution.
 - No class matrix grid; use **1v1 mirror** or **1 vs N: add one opponent** and rerun to explore break-even counts.

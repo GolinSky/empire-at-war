@@ -109,6 +109,7 @@ tags:
 ### Open: user decisions
 - Ship prices: user is deciding from the Underworld vs Empire table (2026-12-23). Simulator break-even: Crusader 1,600 → 1,750; Interceptor IV 2,400 → 1,800 or damage ×1.7; Vengeance 3,500 → 4,000; Keldabe 6,800 → 5,700 or damage ×1.45; Aggressor keep 7,500. Per credit, Keldabe and Aggressor sit near Empire heavy cruisers (Victory I: 36,000 HP, 954 damage/s, 4,800), not ISD I (70,000 HP, 1,573 damage/s, 7,000).
 - Point defense for Aggressor and Keldabe (Aggressor cannot shoot squadrons). Station: decided, done.
+- Battle simulator brought in line with the battle rules on 2026-12-23 (warheads, per-unit range multiplier, faction damage scale, run-only torpedoes, preferred targets, opening spread, blast, follower pair): 0 profile mismatches over 136 units. Squadron results moved (2 B-Wing vs 2 TIE Punisher 3% → 53%; 2 StarViper vs 2 TIE Avenger 54% → 79%), so the squadron tuning below was done on the old simulator → redo it.
 - Squadron layer band (45–55%) met against 4 of 11 peers only: the peers themselves are far apart (T-Wing beats TIE Fighter 100%). Ours tuned to mid-pack.
 - Turbolaser variants: user wants different bolt colors later; not now.
 

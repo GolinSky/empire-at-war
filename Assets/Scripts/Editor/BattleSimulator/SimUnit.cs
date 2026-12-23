@@ -22,6 +22,10 @@ namespace EmpireAtWar.Editor.BattleSimulator
         public int Bearing { get; }
         public UnitCombatStats Stats { get; }
         public int TargetCursor;
+        // Weapon with area damage, like WeaponComponent; null for almost every unit.
+        public WeaponProfile BlastProfile { get; }
+        // Center of the ship in its side's row, in world units; read by blasts.
+        public float RowPosition;
         public bool IsDestroyed => Definition.IsSquadron ? _squadron.IsDestroyed : _ship.IsDestroyed;
         public float Hull => Definition.IsSquadron ? _squadron.Hull : _ship.Hull;
         public float Shields => Definition.IsSquadron ? _squadron.Shields : _ship.Shields;
@@ -49,10 +53,19 @@ namespace EmpireAtWar.Editor.BattleSimulator
                 Index = index, MaxHull = Hull, MaxShields = Shields };
             foreach (SimMountDefinition mount in definition.Mounts)
             {
+                if (mount.Profile.BlastDamage > 0f) BlastProfile = mount.Profile;
                 if (mount.UnlockLevel > UNIT_LEVEL || !HardPoints[mount.HardPointId].IsInstalled) continue;
                 Stats.BaseDps += mount.Profile.DamagePerSecond;
-                Mounts.Add(new SimMount { Definition = mount, SalvoStart = alphaStrike ? 0 : random.NextDouble() * mount.Profile.Reload,
+                // Every weapon is loaded at contact; idle mounts open fire spread over the runtime's opening time.
+                Mounts.Add(new SimMount { Definition = mount, HardPoint = HardPoints[mount.HardPointId],
+                    SalvoStart = alphaStrike ? 0 : random.NextDouble() * WeaponComponent.OPENING_SPREAD,
                     Hits = new HitAccumulator((float)random.NextDouble()) });
+            }
+            foreach (SimMount leader in Mounts)
+            {
+                if (leader.Definition.SalvoFollower == null) continue;
+                leader.Follower = Mounts.Find(mount => mount.Definition == leader.Definition.SalvoFollower);
+                if (leader.Follower != null) leader.Follower.Leader = leader;
             }
             Bearing = (int)Math.Round(Mounts.Count * entry.ArcFactor, MidpointRounding.AwayFromZero);
             // A seeded shuffle picks which mounts bear, so a partial arc does not depend on prefab order.

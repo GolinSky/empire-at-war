@@ -4,6 +4,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Battle.Players;
 
 namespace EmpireAtWar.Editor.BattleSimulator
 {
@@ -13,7 +14,14 @@ namespace EmpireAtWar.Editor.BattleSimulator
         public string Name;
         public bool IsSquadron;
         public string Warning = "";
+        // The unit's own faction, which owns the faction damage scales.
+        public FactionType Faction;
         public float Range;
+        public float NavigationRadius;
+        // Farthest hardpoint from the ship's center; sizes the attack runs flown at it.
+        public float TargetRadius;
+        // Squadrons only.
+        public SimAttackRuns AttackRuns;
         public float HullRepairPerSecond;
         public ShipClass ShipClass { get; set; }
         public StructureKind? StructureKind;

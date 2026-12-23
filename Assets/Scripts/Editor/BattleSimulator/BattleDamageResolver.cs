@@ -5,7 +5,8 @@ namespace EmpireAtWar.Editor.BattleSimulator
 {
     public static class BattleDamageResolver
     {
-        public static void Apply(SimImpact impact, double time, BattleResult result, bool detailed)
+        /// <returns>False when the hit was wasted, like WeaponComponent.CommitImpact.</returns>
+        public static bool Apply(SimImpact impact, double time, BattleResult result, bool detailed)
         {
             SimUnit target = impact.Target;
             var point = target.HardPoints.Length == 0 ? null : target.HardPoints[impact.HardPointId];
@@ -13,15 +14,14 @@ namespace EmpireAtWar.Editor.BattleSimulator
             if (target.IsDestroyed || (point != null && point.IsDestroyed && target.Definition.ShipClass.IsStrikecraft()))
             {
                 impact.Source.Stats.Overkill += impact.Damage;
-                return;
+                return false;
             }
             float hull = target.Hull;
             float shields = target.Shields;
             Span<float> pointHealth = stackalloc float[target.HardPoints.Length];
             for (int i = 0; i < pointHealth.Length; i++) pointHealth[i] = target.HardPoints[i].Health;
             bool lostGenerator = target.LostGenerator;
-            target.ApplyDamage(impact.Damage, impact.DamageType, impact.HardPointId,
-                impact.Source.Definition.ShipClass.IsStrikecraft());
+            target.ApplyDamage(impact.Damage, impact.DamageType, impact.HardPointId, impact.FromStrikecraft);
             double hullDamage = hull - target.Hull;
             double shieldDamage = shields - target.Shields;
             target.Stats.HullDamage += hullDamage;
@@ -40,6 +40,7 @@ namespace EmpireAtWar.Editor.BattleSimulator
                 target.Stats.DestroyedAt = time;
                 Add("Kill", impact.Source.Stats.Name, target, time, result, detailed);
             }
+            return true;
         }
 
         private static void Add(string kind, string detail, SimUnit unit, double time, BattleResult result, bool detailed)

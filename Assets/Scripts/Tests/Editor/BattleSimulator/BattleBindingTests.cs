@@ -1,13 +1,16 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Globalization;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Editor.Balance;
 using EmpireAtWar.Editor.BattleSimulator;
 using NUnit.Framework;
 using UnityEditor;
+using Object = UnityEngine.Object;
 
 namespace EmpireAtWar.Tests.Editor
 {
@@ -69,6 +72,50 @@ namespace EmpireAtWar.Tests.Editor
                         Is.EqualTo(profiles[mount.Profile.WeaponType].Damage * multiplier).Within(0.01).Percent,
                         unit.Caption + " " + mount.Profile.WeaponType);
             }
+        }
+
+        [Test]
+        public void EveryMount_HasTheProfileAndFiringRulesTheBattleGivesIt()
+        {
+            BalanceRegistration registry = BalanceInventory.BuildCombat();
+            WeaponsData weapons = BalanceRegistration.One<WeaponsData>();
+            using (var factory = new SimUnitFactory(registry, new BalanceDraft()))
+                foreach (BalanceUnit unit in registry.Units)
+                {
+                    SimUnitDefinition definition = factory.Build(unit);
+                    Assert.That(definition.Faction.ToString(), Is.EqualTo(unit.Faction), unit.Caption);
+                    var expected = new List<(WeaponHardPoint mount, WeaponProfile profile)>();
+                    foreach (WeaponComponent component in unit.Components.OfType<WeaponComponent>())
+                    {
+                        float range = new SerializedObject(component).FindProperty("rangeMultiplier").floatValue;
+                        foreach (WeaponHardPoint mount in BalancePrefabBindings.References(component, "hardPoints"))
+                        {
+                            WeaponProfile profile = weapons.GetProfile(mount.WeaponType).WithRangeMultiplier(range);
+                            if (unit.Data is SquadronData squadron)
+                                profile = profile.WithWarheadMultipliers(squadron.WarheadDamageMultiplier, squadron.WarheadReloadMultiplier);
+                            if (unit.Data is ShipData ship) profile = profile.WithDamageMultiplier(ship.WeaponDamageMultiplier);
+                            expected.Add((mount, profile));
+                        }
+                    }
+
+                    Assert.That(definition.Mounts.Count, Is.EqualTo(expected.Count), unit.Caption);
+                    for (int i = 0; i < expected.Count; i++)
+                    {
+                        SimMountDefinition actual = definition.Mounts[i];
+                        (WeaponHardPoint mount, WeaponProfile profile) = expected[i];
+                        string caption = unit.Caption + " " + mount.name;
+                        Assert.That(actual.Profile.WeaponType, Is.EqualTo(profile.WeaponType), caption);
+                        Assert.That(actual.Profile.DamageType, Is.EqualTo(profile.DamageType), caption);
+                        Assert.That(actual.Profile.Damage, Is.EqualTo(profile.Damage).Within(0.01).Percent, caption);
+                        Assert.That(actual.Profile.Reload, Is.EqualTo(profile.Reload).Within(0.01).Percent, caption);
+                        Assert.That(actual.Profile.Range, Is.EqualTo(profile.Range).Within(0.01).Percent, caption);
+                        Assert.That(actual.Profile.BlastDamage, Is.EqualTo(profile.BlastDamage).Within(0.01).Percent, caption);
+                        Assert.That(actual.OncePerAttackRun, Is.EqualTo(mount is FighterTorpedoHardPoint), caption);
+                        Object follower = new SerializedObject(mount).FindProperty("salvoFollower").objectReferenceValue;
+                        int followerIndex = expected.FindIndex(entry => entry.mount == follower);
+                        Assert.That(actual.SalvoFollower, Is.SameAs(follower == null ? null : definition.Mounts[followerIndex]), caption);
+                    }
+                }
         }
 
         [Test]

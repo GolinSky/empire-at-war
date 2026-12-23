@@ -9,5 +9,7 @@ namespace EmpireAtWar.Editor.BattleSimulator
         public int HardPointId;
         public float Damage;
         public DamageType DamageType;
+        // Blasts take the ship damage scale whoever fired them.
+        public bool FromStrikecraft;
     }
 }
