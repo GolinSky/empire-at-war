@@ -6782,6 +6782,71 @@
                     "packMargin": 0.05000000074505806
                 }
             ]
+        },
+        {
+            "path": "Assets/Art/Models/PirateShips/InterceptorFrigate/InterceptorFrigate.fbx",
+            "meshes": [
+                {
+                    "mesh": "Hull",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.7437633872032166,
+                        "height": 0.7437633872032166
+                    },
+                    "packMargin": 0.010504012927412987
+                },
+                {
+                    "mesh": "TorpedoLauncher",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.7476696372032166,
+                        "y": 0.0,
+                        "width": 0.25233033299446108,
+                        "height": 0.25233033299446108
+                    },
+                    "packMargin": 0.030961398035287858
+                },
+                {
+                    "mesh": "TurbolaserLeft",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.7476696372032166,
+                        "width": 0.1890353113412857,
+                        "height": 0.1890353113412857
+                    },
+                    "packMargin": 0.04132825881242752
+                },
+                {
+                    "mesh": "TurbolaserRight",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.1929415613412857,
+                        "y": 0.7476696372032166,
+                        "width": 0.1779850870370865,
+                        "height": 0.1779850870370865
+                    },
+                    "packMargin": 0.04389412701129913
+                }
+            ]
+        },
+        {
+            "path": "Assets/Art/Models/PirateShips/IPV1/IPV1.fbx",
+            "meshes": [
+                {
+                    "mesh": "Hull",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 1.0,
+                        "height": 1.0
+                    },
+                    "packMargin": 0.0078125
+                }
+            ]
         }
     ]
 }

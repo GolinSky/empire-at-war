@@ -96,6 +96,14 @@ public static class VerifyIPV1
         }
         Check(!AssetDatabase.GetDependencies(DATA, true).Any(IsForeign), "data has no donor art");
         Check(!UnitHelperMeshStripper.FindHelpers(new[] { VIEW, PREVIEW, "Assets/Prefabs/Models/Ships/Pirate/Models/IPV1.prefab" }, new string[0]).Any(h => h.BlockedBy == null), "no helper meshes left");
+        // AO on UV2, on the live and the wreck hull (Tools/ShipAo).
+        foreach (var path in new[] { "Models/PirateShips/IPV1/IPV1_Hull.mat", "Wrecks/Pirate/IPV1/IPV1_Hull_Wreck.mat" })
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Materials/" + path);
+            Check(AssetDatabase.GetAssetPath(material.GetTexture("_OcclusionMap")).EndsWith("/IPV1_Hull_AO.png") && material.GetFloat("_OcclusionUV") == 1, "AO map on " + path);
+        }
+        var hullMesh = hull.GetComponent<MeshFilter>().sharedMesh;
+        Check(hullMesh.uv2.Length == hullMesh.vertexCount, "hull mesh carries UV2");
         return string.Join("\n", log);
     }
 

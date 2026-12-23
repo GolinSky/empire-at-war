@@ -12,6 +12,8 @@
    `BuildArt` (`BuildIPV1Art`) → `BuildShip` (`BuildIPV1Ship`) → `Render` (`RenderIPV1`) → `Register` (`RegisterIPV1`) → `Verify` (`VerifyIPV1`)
 
 - `BuildShip` copies the donor files again on every run and keeps the GUIDs. It resets hand edits. It moves nothing in other groups.
+- `BuildArt` and `BuildShip` keep the AO map and its material values. Changed FBX → bake again after `BuildShip`:
+  `unity command script run --file Tools/ShipAo/BakeShipAo.cs --entry ShipAoBake.Run --args '["Assets/Art/Materials/Models/PirateShips/IPV1/IPV1_Hull.mat"]' --timeout 580 --json`
 - Then run `PirateShipRosters.Apply` in `Tools/DockShop/PirateShipRosters.cs`: rosters, prices, limits, AI jobs and role flags.
 
 ## Conversion
@@ -46,4 +48,5 @@
 - Donor for components and every value the plan does not set: CR70 (turn 60, bank 39°, height tier 7, range 750, regeneration, roles). Navigation radius 10.6 = CR70 10.4 x length ratio.
 - Sounds and voices: Corellian Corvette entries; CR70 has none.
 - No team paint: grey albedo (mean saturation 0.06), source alpha is the gloss map. All eight owner renders are identical. The battle marker and rings show the owner.
-- No normal map, emission or AO map: the source has none; AO was not baked.
+- No normal map or emission: the source has none.
+- AO: `IPV1_Hull_AO.png`, baked on UV2, strength 0.65, on the live and the wreck hull (vault `AssetPipeline/Guides/SHIP_AO_BAKE`).

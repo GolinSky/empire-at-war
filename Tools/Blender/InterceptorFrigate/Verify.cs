@@ -129,6 +129,17 @@ public static class InterceptorFrigateVerify
             Expect(entry != null && entry.parentGroup.Name == group && entry.address == address, "addressable " + path);
         }
 
+        // AO on UV2, on the live and the wreck hull (Tools/ShipAo).
+        foreach (string path in new[] { "Models/PirateShips", "Wrecks/Pirate" })
+        {
+            string file = path.StartsWith("Wrecks", StringComparison.Ordinal) ? "InterceptorFrigate_Hull_Wreck.mat" : "InterceptorFrigate_Hull.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>($"Assets/Art/Materials/{path}/InterceptorFrigate/{file}");
+            Expect(AssetDatabase.GetAssetPath(material.GetTexture("_OcclusionMap")).EndsWith("/InterceptorFrigate_Hull_AO.png", StringComparison.Ordinal) &&
+                   material.GetFloat("_OcclusionUV") == 1f, "AO map " + file);
+        }
+        Expect(view.GetComponentsInChildren<MeshFilter>(true).Where(f => ShipAoScope.IsBakedOnUv2(f.GetComponent<MeshRenderer>().sharedMaterial))
+            .All(f => f.sharedMesh.uv2.Length == f.sharedMesh.vertexCount), "hull mesh without UV2");
+
         string Guid(string path) => AssetDatabase.AssetPathToGUID(path);
         string Yaml(string path) => File.ReadAllText("Assets/Settings/" + path).Replace("\r", "");
         var icon = AssetDatabase.LoadAssetAtPath<Sprite>(ICON);

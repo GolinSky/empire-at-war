@@ -31,6 +31,8 @@ verified: 2026-12-10
 
 - **`Build()` damages 6 mesh assets on every run** (measured 2026-12-23): `UnwrapMeshAssets` unwraps `RebelSpaceStationLevel1–5Hull.asset` and `Endurance_3_Slot0.asset` again, and the result differs (vertex count 9576 → 9540, UV2 shift up to 0.13) → their AO maps no longer match. Until the builder skips unchanged entries: re-bake those two units after `Build()`, or append only the new entries to the layout and import the listed models (done for Underworld).
 - FBX reimport is stable: UV2 of all 507 listed FBX meshes was bit-identical after a full reimport.
+- **After appending to `ShipAoUv2Layout.json`, reimport every listed model, not only the new one** (measured 2026-12-23, pirate hulls): importing only the new FBX left 532 meshes of other ships without UV2 in the Library for ~3 min; reimporting all 169 listed models (~60 s) restored 538 meshes bit-identical. Likely cause (not proven): every listed model depends on the layout file, so its change makes Unity fall back to an older cached import. Safe one-ship entry: `Tools/ShipAo/BakeShipAo.cs` → `ShipAoBake.Run <hull material path>` (appends the entry, imports all listed models, skips the 6 mesh assets, bakes with the material filter).
+- Same risk in any other Library (Jenkins worktree) when it receives a layout change → run `ShipAoBake.ImportListedModels` there before a build, or clear its cached model imports. Not checked on Jenkins.
 - Import settings: ships `maxTextureSize` 256, `_OcclusionStrength` 0.65; stations and satellites 512, strength 1; all linear, trilinear, no alpha.
 
 - Unwrap may split vertices at seams → vertex count grows; editor bakers that read vertices still work (geometry unchanged).

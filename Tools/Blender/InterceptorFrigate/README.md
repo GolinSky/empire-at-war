@@ -2,7 +2,7 @@
 
 - Source: vanilla Forces of Corruption `NV_PIRATE_FRIGATE.ALO` + base game weapon parts `NV_pirate_frigate_HP00_{F,B-L,B-R}.alo`. Archives, members and SHA-256: `Evidence/Provenance.json`.
 - `ShipType.InterceptorFrigate = 500`. The plan asked for 400; the Underworld import owns 400-404.
-- Sold at the Merchant Space Dock to Empire, Republic, Rebellion and Separatist. Prices, limits, AI jobs and role flags: `Tools/DockShop/PirateShipRosters.cs`; dock stock: `DockShopUiBuilder.SetDockShips`.
+- Sold at the Merchant Space Dock to every faction. Prices, limits, AI jobs and role flags: `Tools/DockShop/PirateShipRosters.cs`; dock stock: `DockShopUiBuilder.SetDockShips`.
 
 ## Conversion
 - Hull 2,011 + girders 52 + window 2 + torpedo launcher 446 + turbolasers 140 / 120 = **2,771 visible triangles**. The three source damage decals (168) make the 2,939 of the research note.
@@ -27,6 +27,7 @@
 - Shield regeneration: Carrack's tiers (Republic asset, 65/s for a frigate; the Rebellion asset gives 80).
 - Sounds: Nebulon-B rows. The source unit uses the Nebulon-B engine loops; no frigate-class ship has its own voices.
 - Team color: source alpha is a painted mask (2.7 % of the atlas) → `_TeamMaskMap`, strength 1. No hue livery: the red in the albedo is rust.
+- AO: `InterceptorFrigate_Hull_AO.png`, baked on UV2, strength 0.65, on the live and the wreck hull (vault `AssetPipeline/Guides/SHIP_AO_BAKE`). Girders and window have none.
 - Girders: URP Lit cutout, because Ship Lit has no alpha clipping. Window: `Ship Light Overlay`.
 - Addressables: view, wreck and placement in `View` (every faction buys it), data in `Data`, icon in `SharedIcons`.
 
@@ -35,6 +36,8 @@
 2. `blender.exe -b --python Tools/Blender/InterceptorFrigate/Convert.py` (portable 3.6.23, own background process)
 3. `unity command script run --file Tools/Blender/InterceptorFrigate/<file> --entry <entry> --timeout 200 --json`: `Build.cs` `InterceptorFrigateBuilder.BuildArt` → `.Build` → `Render.cs` `RenderInterceptorFrigate.Main` → `Build.cs` `InterceptorFrigateBuilder.Register` → `Verify.cs` `InterceptorFrigateVerify.Run`
 - `.Build` recreates the view, data and preview with new GUIDs → always run `.Register` after it, then `PirateShipRosters.Apply` for the role flags.
+- `.BuildArt` and `.Build` keep the AO map and its material values. Changed FBX → bake again after `.Build`:
+  `unity command script run --file Tools/ShipAo/BakeShipAo.cs --entry ShipAoBake.Run --args '["Assets/Art/Materials/Models/PirateShips/InterceptorFrigate/InterceptorFrigate_Hull.mat"]' --timeout 580 --json`
 - Only the guns, loadout or radar changed → `InterceptorFrigateBuilder.ApplyArmament`; only hull, shields, speed or damage multiplier → `.ApplyStats`. Both keep the GUIDs; then `PirateShipRosters.Apply` for the role flags.
 
 ## Not verified
