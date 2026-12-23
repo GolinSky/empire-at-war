@@ -218,7 +218,8 @@ One behaviour change per commit. Tests run only when the user asks.
   - **Integration done 2026-12-23, commit `07ff4bbfe`.** Compile 0 errors; tests written, **not run**; not played. Phase 5 stays open until the tests run.
   - Rosters (four factions, identical; script `Tools/DockShop/PirateShipRosters.cs`): Interceptor Frigate 1,800 / 25 s / pop 3 / L1 / **limit 10**; IPV-1 1,000 / 18 s / pop 3 / L1 / **limit 10** (proposal: Raider, CR90, CR70, Carrack, Wavecrest and Lupus use 10; `MaxCount` has no "no limit" value). Both in every `DockShips`. Underworld roster not touched → its dock shop is empty.
   - Caliber: frigate turbolasers → 2× `MediumQuadTurbolaser` (user's choice on the Interceptor IV; no test exception). Radar 1,012.5 → 900. **Damage/s 142.2 → 110.2** (plan target 142; Carrack 173 at 1,600; Interceptor IV 133 at 2,400). Rebuild entry `InterceptorFrigateBuilder.ApplyArmament`.
-  - Roles: frigate `Fragile, Ordnance`; IPV-1 `Balanced, AntiStrikecraft`. Class medians moved → applied for `ShipRoleValidationTests`: Raider loses `Dps`, Carrack `Fragile` → `Balanced`. Not applied (proposals only): Raider/Tartan/Carrack/Wavecrest `Dps`/`AntiCapital`, Diamond and Wavecrest `Brawler`, Interceptor IV `Balanced`.
+  - **User values 2026-12-23, commit `8e9ab33d1`:** frigate hull 6,000, shields 3,000, `WeaponDamageMultiplier` 2 → 220 damage/s effective (base 110), 9,000 hull + shields at 1,800 (Nebulon-B 363 / 11,700 at 2,200; Acclamator 210 / 12,000 at 2,500). Role `Fragile` → `Brawler`; Carrack flags restored (`Fragile, Fast, AntiStrikecraft`). Rebuild entry `InterceptorFrigateBuilder.ApplyStats`. `ShipRoleRules.TotalDamage` ignores the multiplier (all ships). IPV-1 shown to the user, unchanged.
+  - Roles (before the user values): frigate `Fragile, Ordnance`; IPV-1 `Balanced, AntiStrikecraft`. Class medians moved → applied for `ShipRoleValidationTests`: Raider loses `Dps`, Carrack `Fragile` → `Balanced`. Not applied (proposals only): Raider/Tartan/Carrack/Wavecrest `Dps`/`AntiCapital`, Diamond and Wavecrest `Brawler`, Interceptor IV `Balanced`.
   - AI: `FleetJobs` ×4: frigate → `Line`, `Cheap`; IPV-1 → `Screen`, `Cheap`. `IsShipClassAllowed` also accepts `EnemyUnitUnlocks.IsSoldAtOwnDock` at level 1. **Change to Phase 3 table:** Empire has no regular `Line` ship at L2 and the dock now sells one → `IsDockNeeded` and the 900 bonus apply to the Empire at L2.
   - Survival: `SurvivalWaveComposer` drops a ship that sits in `DockShips` of more than one faction (wave ships and the largest-roster count); the 11 moved ships stay.
   - Multi-roster: `GetShipFaction` resolves per owner; `UnitCombatProfileCatalog`, `UnitSheetCatalog` and `GetShipFactionData` users take the first catalog faction (Republic) → harmless while the four entries match (test added).
@@ -229,7 +230,7 @@ One behaviour change per commit. Tests run only when the user asks.
 ## Open After Implementation (2026-12-23)
 - **Tests not run** for any phase. Suggested: `Map`, `Capture`, `GameFlow`, `Networking`, `Navigation`, `Economy`, `Ui`, `Composition`, `EnemyAi`, `Audio`, `BattleInput`, `Ships`, `Balance`, `Combat`, `Core`; `-TestName DependencyDirectionTests`; `MapGeneration` (explicit). AI rule 9: `battle_gates.py` before/after not run.
 - User decisions:
-  - Interceptor Frigate at 110 damage/s for 1,800: keep, raise hull or cut the price?
+  - ~~Interceptor Frigate at 110 damage/s for 1,800~~ → settled 2026-12-23: hull 6,000, shields 3,000, damage ×2, price unchanged.
   - Purchase limit 10 for both pirate ships?
   - Underworld (fifth faction, added after this plan): sell the pirate ships there too? Today its dock shop is empty.
   - IPV-1 hull has no team color (grey albedo, no mask) → painted side circle as on the Viscount?
