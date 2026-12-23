@@ -1570,6 +1570,42 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // Merchant Space Dock: a capital only the dock sells is no reinforcement the assault gate can wait for, unless the
+        // AI owns the dock.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void DockCapital_CountsAsAnAssaultCapitalOnlyWithTheDock(bool ownsDock)
+        {
+            var battleRules = new BattleRules(1000);
+            var roster = new FactionRoster(LoadSharedData<FactionCatalog>().Get(FactionType.Empire),
+                LoadSharedData<MiningFacilityCatalog>(), LoadSharedData<DefendPlatformCatalog>(),
+                LoadSharedData<SuperWeaponCatalog>(), battleRules, null, null);
+            KeyValuePair<ShipType, FactionData> capital = roster.Ships.FirstOrDefault(ship =>
+                roster.IsDockShip(ship.Key) && ship.Value.AvailableLevel >= 4);
+            Assert.That(capital.Value, Is.Not.Null, "The dock sells the Empire a ship from level 4 or later.");
+            var model = new EnemyFactionModel(null, roster) { CurrentLevel = capital.Value.AvailableLevel };
+            var controller = CreateProduction(
+                aiState: new TaskAiState { Rally = new Vector3(0f, 0f, 1500f) },
+                model: model,
+                shipFactory: null, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
+                economyProvider: new TrackingEconomyProvider(), wallet: new TrackingWallet(),
+                shipSpawnPoints: new ForwardShipSpawnPoints { ForwardOpen = true },
+                unitLimitModel: new EnemyUnitLimitModel(), battleRules: battleRules,
+                enemyStructurePlacementService: new UnavailableStructurePlacement(),
+                productionAccess: new OperationalProductionAccess(),
+                squadronLauncher: null, squadronCommander: null,
+                owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
+                playerRegistry: new PlayerRegistry(), stationFactory: null,
+                profiles: RosterCatalog(roster, capital.Key),
+                secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance,
+                economyModel: null,
+                docks: new TestDockAccess { Owner = ownsDock ? TestPlayers.Enemy : TestPlayers.Human });
+
+            controller.Advance(0f);
+
+            Assert.That(model.IsAssaultCapitalCapped, Is.EqualTo(!ownsDock));
+        }
+
         /// <summary>The given type rates as a capital, every other roster ship as a frigate.</summary>
         private static UnitCombatProfileCatalog RosterCatalog(FactionRoster roster, ShipType capital)
         {
@@ -1817,11 +1853,13 @@ namespace EmpireAtWar.Tests.Editor
             UnitCombatProfileCatalog profiles,
             SecondStationLevelModel secondStation,
             IEnemyForwardSpawnAnchors forwardAnchors,
-            IEconomyModelObserver economyModel) =>
+            IEconomyModelObserver economyModel,
+            IDockAccess docks = null) =>
             new EnemyProductionService(economyProvider, wallet, shipSpawnPoints, enemyStructurePlacementService,
                 productionAccess, squadronLauncher, squadronCommander, playerRegistry, model, shipFactory,
                 miningFacilityFactory, defendPlatformFactory, research, unitLimitModel, battleRules, owner,
-                aiState, stationFactory, profiles, secondStation, forwardAnchors, economyModel);
+                aiState, stationFactory, profiles, secondStation, forwardAnchors, economyModel,
+                new EnemyUnitUnlocks(model, docks ?? new NoDockAccess(), owner));
 
         private static void SetBackingField<T>(
             object target,

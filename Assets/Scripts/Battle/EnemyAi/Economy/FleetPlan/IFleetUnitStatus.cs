@@ -5,7 +5,7 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// <summary>What production knows about one unit type right now; the fleet plan reads it to fill its jobs.</summary>
     public interface IFleetUnitStatus
     {
-        /// <summary>In the faction roster and unlocked at the current level.</summary>
+        /// <summary>In the faction roster and unlocked: the station level, and the dock for a dock ship.</summary>
         bool IsUnlocked(UnitTypeId unit);
 
         /// <summary>

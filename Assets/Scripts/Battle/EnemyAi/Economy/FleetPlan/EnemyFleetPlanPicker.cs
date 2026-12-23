@@ -92,9 +92,25 @@ namespace EmpireAtWar.Battle.EnemyAi
             _unitStatus = new FleetUnitStatus(this);
         }
 
-        /// <summary>Re-evaluates the fleet plan's tier, wave and job fill with the current money and income.</summary>
-        internal void Evaluate() =>
+        /// <summary>
+        /// Re-evaluates the fleet plan's tier, wave and job fill with the current money and income. First releases a kept
+        /// pick that is locked again (a dock ship after the dock is lost), so its money is free for every buy of this tick,
+        /// also while the plan is off.
+        /// </summary>
+        internal void Evaluate()
+        {
+            if (_planSaving.TryGet(BattleClock.CurrentElapsed, out FleetPlanPick kept) &&
+                !_unitStatus.IsUnlocked(kept.Unit))
+            {
+                _planSaving.Clear();
+            }
+
             _fleetPlan.Evaluate(_economyModel.Money, _incomeRate.IncomePerSecond, _unitStatus);
+            if (_factionModel.HasFleetPlanLevel)
+            {
+                _recorder.RecordRegularShips(_fleetPlan, _factionModel.CurrentLevel);
+            }
+        }
 
         /// <summary>Production's view of each unit type, as the fleet plan reads it.</summary>
         internal IFleetUnitStatus UnitStatus => _unitStatus;
@@ -320,14 +336,16 @@ namespace EmpireAtWar.Battle.EnemyAi
             _ships.CandidateData.Clear();
             foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
             {
-                _ships.AddCounterOption<ShipUnitRequest>(UnitTypeId.Ship(option.Key), option.Key.ToString(), option.Value,
-                    _rules.IsAvailable(option.Value), true, false);
+                UnitTypeId ship = UnitTypeId.Ship(option.Key);
+                _ships.AddCounterOption<ShipUnitRequest>(ship, option.Key.ToString(), option.Value,
+                    _rules.IsAvailable(ship, option.Value), true, false);
             }
 
             foreach (KeyValuePair<SquadronType, FactionData> option in _factionModel.SquadronFactionData)
             {
-                _ships.AddCounterOption<SquadronUnitRequest>(UnitTypeId.Squadron(option.Key), option.Key.ToString(),
-                    option.Value, _rules.IsAvailable(option.Value) && !option.Value.IsHero, true, false);
+                UnitTypeId wing = UnitTypeId.Squadron(option.Key);
+                _ships.AddCounterOption<SquadronUnitRequest>(wing, option.Key.ToString(),
+                    option.Value, _rules.IsAvailable(wing, option.Value) && !option.Value.IsHero, true, false);
             }
 
             _counterModel.ScoreAll(ownForce, hostileForce, candidates, _candidateScores, _economyModel.Money,
@@ -400,7 +418,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// corvette rules.
         /// </summary>
         private bool IsOfferedForPlan(UnitTypeId unit) =>
-            _rules.TryGetData(unit, out FactionData data) && _rules.IsAvailable(data) &&
+            _rules.TryGetData(unit, out FactionData data) && _rules.IsAvailable(unit, data) &&
             (!data.IsHero || unit.IsShip && !_decisionModel.NeedsMinimumFleet(_rules.CountReservedShips())) &&
             (!unit.IsShip || _rules.IsShipClassAllowed(unit)) &&
             _rules.GetReservedCount(unit) < EnemyPurchaseMath.GetPurchaseLimit(data, true) &&
@@ -443,7 +461,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             public FleetUnitStatus(EnemyFleetPlanPicker picker) => _picker = picker;
 
             public bool IsUnlocked(UnitTypeId unit) =>
-                _picker._rules.TryGetData(unit, out FactionData data) && _picker._rules.IsAvailable(data);
+                _picker._rules.TryGetData(unit, out FactionData data) && _picker._rules.IsAvailable(unit, data);
 
             public bool IsOffered(UnitTypeId unit) => _picker.IsOfferedForPlan(unit);
             public bool CanOrder(UnitTypeId unit) => _picker.CanOrderForPlan(unit);

@@ -290,6 +290,7 @@ namespace EmpireAtWar.Tests.Editor
                 scheduler.Initialize();
                 var strategy = new EnemyProductionStrategy(
                     factionModel: factionModel,
+                    unlocks: Unlocks(factionModel),
                     research: research,
                     purchaseProcessor: purchases,
                     requestFactory: new UnitRequestFactory(),
@@ -448,6 +449,7 @@ namespace EmpireAtWar.Tests.Editor
                 scheduler.Initialize();
                 EnemyProductionStrategy strategy = new EnemyProductionStrategy(
                     factionModel: factionModel,
+                    unlocks: Unlocks(factionModel),
                     research: CreateCompletedResearch(definition),
                     purchaseProcessor: purchaseProcessor,
                     requestFactory: new UnitRequestFactory(),
@@ -534,6 +536,7 @@ namespace EmpireAtWar.Tests.Editor
                 scheduler.Initialize();
                 EnemyProductionStrategy strategy = new EnemyProductionStrategy(
                     factionModel: factionModel,
+                    unlocks: Unlocks(factionModel),
                     // All research is done so only the ship rebuild competes for money.
                     research: CreateCompletedResearch(definition),
                     purchaseProcessor: purchaseProcessor,
@@ -650,6 +653,7 @@ namespace EmpireAtWar.Tests.Editor
                 scheduler.Initialize();
                 var strategy = new EnemyProductionStrategy(
                     factionModel: factionModel,
+                    unlocks: Unlocks(factionModel),
                     research: CreateCompletedResearch(definition),
                     purchaseProcessor: purchases,
                     requestFactory: new UnitRequestFactory(),
@@ -987,6 +991,7 @@ namespace EmpireAtWar.Tests.Editor
                 scheduler.Initialize();
                 var strategy = new EnemyProductionStrategy(
                     factionModel: factionModel,
+                    unlocks: Unlocks(factionModel),
                     research: CreateCompletedResearch(definition),
                     purchaseProcessor: purchases,
                     requestFactory: new UnitRequestFactory(),
@@ -1926,6 +1931,7 @@ namespace EmpireAtWar.Tests.Editor
             scheduler.Initialize();
             var strategy = new EnemyProductionStrategy(
                 factionModel: factionModel,
+                unlocks: Unlocks(factionModel),
                 research: CreateCompletedResearch(definition),
                 purchaseProcessor: purchases,
                 requestFactory: new UnitRequestFactory(),
@@ -2008,6 +2014,7 @@ namespace EmpireAtWar.Tests.Editor
                 scheduler.Initialize();
                 var strategy = new EnemyProductionStrategy(
                     factionModel: factionModel,
+                    unlocks: Unlocks(factionModel),
                     research: research,
                     purchaseProcessor: purchaseProcessor,
                     requestFactory: new UnitRequestFactory(),
@@ -2074,6 +2081,7 @@ namespace EmpireAtWar.Tests.Editor
                 scheduler.Initialize();
                 EnemyProductionStrategy strategy = new EnemyProductionStrategy(
                     factionModel: factionModel,
+                    unlocks: Unlocks(factionModel),
                     research: research,
                     purchaseProcessor: purchaseProcessor,
                     requestFactory: new UnitRequestFactory(),
@@ -2164,6 +2172,7 @@ namespace EmpireAtWar.Tests.Editor
                 scheduler.Initialize();
                 var strategy = new EnemyProductionStrategy(
                     factionModel: factionModel,
+                    unlocks: Unlocks(factionModel),
                     research: CreateCompletedResearch(definition),
                     purchaseProcessor: purchases,
                     requestFactory: new UnitRequestFactory(),
@@ -2216,8 +2225,9 @@ namespace EmpireAtWar.Tests.Editor
                 var purchases = new RecordingPurchaseProcessor();
                 var scheduler = new EnemyAiScheduler(new ReplayNotifier<BattleState>(BattleState.Running));
                 scheduler.Initialize();
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
                 var strategy = new EnemyProductionStrategy(
-                    factionModel: CreateFactionModel(definition), research: null,
+                    factionModel: factionModel, unlocks: Unlocks(factionModel), research: null,
                     purchaseProcessor: purchases, requestFactory: new UnitRequestFactory(),
                     economyModel: new EconomyModelStub(10000f), stateProvider: new StateProviderStub(),
                     decisionModel: new EnemyProductionDecisionModel(), unitLimitModel: new EnemyUnitLimitModel(),
@@ -2298,6 +2308,7 @@ namespace EmpireAtWar.Tests.Editor
                 // Enough for C-9979 (1200), not enough for Munificent (3000): must save rather than buy C-9979.
                 var strategy = new EnemyProductionStrategy(
                     factionModel: factionModel,
+                    unlocks: Unlocks(factionModel),
                     research: CreateCompletedResearch(definition),
                     purchaseProcessor: purchases,
                     requestFactory: new UnitRequestFactory(),
@@ -2437,6 +2448,7 @@ namespace EmpireAtWar.Tests.Editor
                 scheduler.Initialize();
                 var strategy = new EnemyProductionStrategy(
                     factionModel: factionModel,
+                    unlocks: Unlocks(factionModel),
                     research: CreateCompletedResearch(definition),
                     purchaseProcessor: purchases,
                     requestFactory: new UnitRequestFactory(),
@@ -2511,6 +2523,7 @@ namespace EmpireAtWar.Tests.Editor
                 scheduler.Initialize();
                 var strategy = new EnemyProductionStrategy(
                     factionModel: factionModel,
+                    unlocks: Unlocks(factionModel),
                     research: CreateCompletedResearch(definition),
                     purchaseProcessor: purchases,
                     requestFactory: new UnitRequestFactory(),
@@ -2603,6 +2616,7 @@ namespace EmpireAtWar.Tests.Editor
                 scheduler.Initialize();
                 var strategy = new EnemyProductionStrategy(
                     factionModel: factionModel,
+                    unlocks: Unlocks(factionModel),
                     research: CreateCompletedResearch(definition),
                     purchaseProcessor: purchases,
                     requestFactory: new UnitRequestFactory(),
@@ -2731,6 +2745,7 @@ namespace EmpireAtWar.Tests.Editor
                 _scheduler.Initialize();
                 _strategy = new EnemyProductionStrategy(
                     factionModel: factionModel,
+                    unlocks: Unlocks(factionModel),
                     research: CreateCompletedResearch(_definition),
                     purchaseProcessor: _purchases,
                     requestFactory: new UnitRequestFactory(),
@@ -2824,6 +2839,7 @@ namespace EmpireAtWar.Tests.Editor
                 scheduler.Initialize();
                 var strategy = new EnemyProductionStrategy(
                     factionModel: factionModel,
+                    unlocks: Unlocks(factionModel),
                     research: CreateCompletedResearch(definition),
                     purchaseProcessor: purchases,
                     requestFactory: new UnitRequestFactory(),
@@ -3549,6 +3565,101 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // Merchant Space Dock (user 2026-12-22): a dock ship is saved for and bought while the AI owns the dock. Losing the
+        // dock releases the kept pick at once, so its money buys the ship the station sells.
+        [TestCase(false, TestName = "SavedMoney_KeptDockShip_DockKept_IsBoughtOnceTheMoneyPaysIt")]
+        [TestCase(true, TestName = "SavedMoney_KeptDockShip_DockLost_ReleasesTheMoney")]
+        public void SavedMoney_KeptDockShip_FollowsTheDock(bool dockLost)
+        {
+            BattleRules battleRules = new BattleRules(1000);
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            SetDockShips(definition, ShipType.Recusant);
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                var limits = new EnemyUnitLimitModel();
+                EnemyFleetPlanModel fleetPlan = SavedMoneyFleetPlan(definition, factionModel, limits,
+                    3, SAVED_MONEY_KEPT_PRICE, out IncomeRateStub income);
+                var economy = new EconomyModelStub(SAVED_MONEY_BANK);
+                var docks = new TestDockAccess { Owner = TestPlayers.Enemy };
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, 0f,
+                    purchases, new StructurePlacementServiceStub(), JobLimitCatalog(definition), out _,
+                    fleetPlan: fleetPlan, incomeRate: income, economyModel: economy, docks: docks);
+                scheduler.Step(TICK_SECONDS);
+                Assert.That(factionModel.SavedShipPrice, Is.EqualTo((float)SAVED_MONEY_KEPT_PRICE),
+                    "The plan keeps the dock's Recusant.");
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>(), Is.Empty, PurchaseIds(purchases));
+
+                if (dockLost)
+                {
+                    docks.Owner = TestPlayers.Human;
+                }
+                else
+                {
+                    economy.Money = SAVED_MONEY_KEPT_PRICE;
+                }
+
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).FirstOrDefault(),
+                    Is.EqualTo(dockLost ? ShipType.Munificent : ShipType.Recusant), PurchaseIds(purchases));
+                Assert.That(factionModel.SavedShipPrice, Is.Zero, "Nothing is saved for any more.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
+        // The paths beside the fleet plan (balance pick, critical defender) obey the same rule, whatever the money.
+        [TestCase(false, false)]
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void DockShip_IsBoughtOutsideThePlanOnlyWithTheDock(bool critical, bool ownsDock)
+        {
+            BattleRules battleRules = new BattleRules(1000);
+            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent);
+            SetDockShips(definition, ShipType.Munificent);
+            FactionData ship = definition.Ships[ShipType.Munificent];
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                factionModel.CurrentLevel = 5;
+                var limits = new EnemyUnitLimitModel();
+                ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
+                ReserveDefensePlatform(factionModel, limits);
+                ReserveCaptureWings(factionModel, limits);
+                AdoptShips(limits, ShipType.Munificent, ship, 3);
+                var pressure = new EnemyStationPressureTracker();
+                if (critical)
+                {
+                    // Nothing arrives before the loss: the ship goes as the late defender.
+                    SetBackingField(ship, nameof(FactionData.BuildTime), 500);
+                    pressure.Update(1, 1000f, 1000f, 0f);
+                    pressure.Update(1, 499f, 1000f, 1f);
+                    pressure.Update(1, 490f, 1000f, 4f);
+                }
+
+                Assert.That(pressure.IsStationCritical, Is.EqualTo(critical));
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, 1000000f,
+                    purchases, new StructurePlacementServiceStub(), UniformValueCatalog(definition), out _,
+                    stationPressure: pressure,
+                    docks: new TestDockAccess { Owner = ownsDock ? TestPlayers.Enemy : TestPlayers.Human });
+
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Any(), Is.EqualTo(ownsDock),
+                    PurchaseIds(purchases));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
         // Plan Step 4: the second station waits while its price would leave less than the kept pick; with money for both
         // it is bought as before (the plan pick is then paid, so nothing is kept).
         [TestCase(false)]
@@ -3831,13 +3942,14 @@ namespace EmpireAtWar.Tests.Editor
             StateProviderStub stateProvider = null, IEnemySquadronCommander squadrons = null,
             EnemyFleetPlanModel fleetPlan = null, IncomeRateStub incomeRate = null,
             SecondStationLevelModel secondStation = null, EnemyStationPressureTracker stationPressure = null,
-            EconomyModelStub economyModel = null)
+            EconomyModelStub economyModel = null, IDockAccess docks = null)
         {
             var entities = new EntityLocator();
             var scheduler = new EnemyAiScheduler(new ReplayNotifier<BattleState>(BattleState.Running));
             scheduler.Initialize();
             strategy = new EnemyProductionStrategy(
                 factionModel: factionModel,
+                unlocks: Unlocks(factionModel, docks),
                 research: CreateCompletedResearch(definition),
                 purchaseProcessor: purchases,
                 requestFactory: new UnitRequestFactory(),
@@ -3917,6 +4029,15 @@ namespace EmpireAtWar.Tests.Editor
         {
             return new EnemyFactionModel(LoadSharedData<StationLevelData>(), CreateRoster(definition));
         }
+
+        /// <summary>The enemy's unlock rule; without <paramref name="docks"/> it owns no Merchant Space Dock.</summary>
+        private static EnemyUnitUnlocks Unlocks(EnemyFactionModel factionModel, IDockAccess docks = null) =>
+            new EnemyUnitUnlocks(factionModel, docks ?? new NoDockAccess(),
+                TestPlayers.CreateDuel().Get(TestPlayers.Enemy));
+
+        /// <summary>The test's own dock stock, in place of the shipped one.</summary>
+        private static void SetDockShips(FactionDefinition definition, params ShipType[] ships) =>
+            typeof(FactionDefinition).GetField("dockShips", PRIVATE_INSTANCE).SetValue(definition, ships);
 
         private static FactionResearchModel CreateCompletedResearch(FactionDefinition definition)
         {

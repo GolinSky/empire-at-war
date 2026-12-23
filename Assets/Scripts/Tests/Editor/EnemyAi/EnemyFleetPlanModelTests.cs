@@ -118,6 +118,25 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(pick.Unit, Is.EqualTo(UnitTypeId.Ship(expected)));
         }
 
+        // The jobWithoutRegularShip row: regular entries and stand-ins are told apart by unlock, not by purchase limit.
+        [TestCase(1, false, false)]
+        [TestCase(3, false, true)]
+        [TestCase(4, true, true)]
+        public void HasUnlockedUnit_SeparatesRegularShipsFromStandIns(int level, bool regular, bool standIn)
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Artillery, FleetJobGrade.Quality, Victory)
+                .Add(FleetJob.Artillery, FleetJobGrade.LastResort, Arquitens);
+            var plan = new EnemyFleetPlanModel(jobs);
+            TestFleetUnits units = Units().Block(Victory);
+            units.Level = level;
+
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(plan.HasUnlockedUnit(FleetJob.Artillery, false), Is.EqualTo(regular));
+            Assert.That(plan.HasUnlockedUnit(FleetJob.Artillery, true), Is.EqualTo(standIn));
+        }
+
         [Test]
         public void CompleteTemplate_StartsTheNextWave()
         {

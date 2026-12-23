@@ -44,7 +44,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (!_research.TryGetNextTier(researchType, out ResearchTierData tier) ||
                     RaisesIncome(tier) != raisesIncome ||
-                    !_rules.IsAvailable(tier.FactionData) ||
+                    !_rules.IsLevelReached(tier.FactionData) ||
                     !_rules.CanReserve<ResearchUnitRequest>(researchType.ToString(), tier.FactionData))
                 {
                     continue;

@@ -75,7 +75,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             string requestId = scout.ToString();
             if (now < _rebuyAt || _stationPressure.IsStationCritical || _decisionModel.NeedsMinimumFleet(shipCount) ||
-                !_rules.IsAvailable(data) || !_rules.CanReserve<ShipUnitRequest>(requestId, data) ||
+                !_rules.IsAvailable(UnitTypeId.Ship(scout), data) || !_rules.CanReserve<ShipUnitRequest>(requestId, data) ||
                 !_rules.IsAffordable(data) || !_plan.LeavesSavedMoney("stealthScout", requestId, data.Price))
             {
                 return false;

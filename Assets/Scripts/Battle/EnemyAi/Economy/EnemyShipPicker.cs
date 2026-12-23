@@ -171,7 +171,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 UnitTypeId unitId = UnitTypeId.Ship(option.Key);
                 // Hero ships are bought by the fleet plan only (hero first, user 2026-12-09), never a counter pick.
                 AddCounterOption<ShipUnitRequest>(unitId, option.Key.ToString(), option.Value,
-                    !option.Value.IsHero && _rules.IsAvailable(option.Value) && _rules.IsShipClassAllowed(unitId) &&
+                    !option.Value.IsHero && _rules.IsAvailable(unitId, option.Value) && _rules.IsShipClassAllowed(unitId) &&
                     IsShipTierAllowed(option.Value, unitId), hasSquadronRoom, requireAffordable);
             }
 
@@ -248,7 +248,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             // Select the next reinforcement before checking free population. Otherwise every small
             // loss gets replaced by a cheap ship and a selected capital can never fit.
-            if (!isSelectable || !_rules.IsAvailable(data) || !_rules.CanReserve<TRequest>(requestId, data, true))
+            if (!isSelectable || !_rules.IsAvailable(unitTypeId, data) || !_rules.CanReserve<TRequest>(requestId, data, true))
             {
                 return;
             }
@@ -344,7 +344,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // Affordability is checked after selection so the AI saves for higher-tier ships.
                 UnitTypeId unitType = UnitTypeId.Ship(option.Key);
                 // Hero ships are bought by the fleet plan only (hero first, user 2026-12-09), never a balance pick.
-                if (option.Value.IsHero || !_rules.IsAvailable(option.Value) || !_rules.IsShipClassAllowed(unitType) ||
+                if (option.Value.IsHero || !_rules.IsAvailable(unitType, option.Value) || !_rules.IsShipClassAllowed(unitType) ||
                     !IsShipTierAllowed(option.Value, unitType) ||
                     !_rules.CanReserve<ShipUnitRequest>(
                         option.Key.ToString(),
@@ -473,7 +473,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 UnitTypeId unitType = UnitTypeId.Ship(option.Key);
                 // A unique type (hero, dreadnought) already queued or alive cannot be bought as a defender.
-                if (!_rules.IsAvailable(option.Value) || !_rules.FitsRemainingCapacity(option.Value) ||
+                if (!_rules.IsAvailable(unitType, option.Value) || !_rules.FitsRemainingCapacity(option.Value) ||
                     !_rules.IsShipClassAllowed(unitType) || _profileCatalog.Get(unitType).GetCombatValue() <= 0f ||
                     !_rules.CanReserve<ShipUnitRequest>(option.Key.ToString(), option.Value, true))
                 {
@@ -496,7 +496,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
             {
                 UnitTypeId unitType = UnitTypeId.Ship(option.Key);
-                if (_rules.IsAvailable(option.Value) && _rules.IsShipClassAllowed(unitType) &&
+                if (_rules.IsAvailable(unitType, option.Value) && _rules.IsShipClassAllowed(unitType) &&
                     _rules.FitsRemainingCapacity(option.Value) &&
                     _rules.CanReserve<ShipUnitRequest>(option.Key.ToString(), option.Value, true))
                 {
@@ -536,7 +536,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
             {
                 UnitTypeId unitType = UnitTypeId.Ship(option.Key);
-                if (_rules.IsAvailable(option.Value) && _rules.IsShipClassAllowed(unitType) &&
+                if (_rules.IsAvailable(unitType, option.Value) && _rules.IsShipClassAllowed(unitType) &&
                     IsShipTierAllowed(option.Value, unitType) &&
                     _rules.CanReserve<ShipUnitRequest>(option.Key.ToString(), option.Value, true))
                 {
@@ -574,7 +574,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 UnitTypeId unitType = UnitTypeId.Ship(option.Key);
                 if (EnemyPurchaseMath.FitsAfterOneLoss(option.Value.UnitCapacity, free, largestOwn) &&
-                    _rules.IsAvailable(option.Value) &&
+                    _rules.IsAvailable(unitType, option.Value) &&
                     _rules.IsShipClassAllowed(unitType) && IsShipTierAllowed(option.Value, unitType) &&
                     _rules.CanReserve<ShipUnitRequest>(option.Key.ToString(), option.Value, true))
                 {
@@ -688,7 +688,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             float best = 0f;
             foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
             {
-                if (option.Value.AvailableLevel >= floor && _rules.IsAvailable(option.Value))
+                if (option.Value.AvailableLevel >= floor &&
+                    _rules.IsAvailable(UnitTypeId.Ship(option.Key), option.Value))
                 {
                     best = Math.Max(best, GetValuePerCredit(UnitTypeId.Ship(option.Key), option.Value));
                 }
@@ -700,12 +701,12 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>The highest level floor within <see cref="SHIP_TIER_SPAN"/> that still leaves a ship type to buy.</summary>
         private int GetShipTierFloor()
         {
-            int level = _factionModel.CurrentLevel;
-            for (int floor = level - SHIP_TIER_SPAN; floor > 1; floor--)
+            for (int floor = _factionModel.CurrentLevel - SHIP_TIER_SPAN; floor > 1; floor--)
             {
                 foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
                 {
-                    if (option.Value.AvailableLevel >= floor && option.Value.AvailableLevel <= level)
+                    if (option.Value.AvailableLevel >= floor &&
+                        _rules.IsAvailable(UnitTypeId.Ship(option.Key), option.Value))
                     {
                         return floor;
                     }

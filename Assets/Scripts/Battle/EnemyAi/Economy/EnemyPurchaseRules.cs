@@ -36,6 +36,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyUnitLimitModel _unitLimitModel;
         private readonly BattleRules _battleRules;
         private readonly UnitCombatProfileCatalog _profileCatalog;
+        private readonly EnemyUnitUnlocks _unlocks;
 
         internal EnemyPurchaseRules(
             IEnemyPurchaseProcessor purchaseProcessor,
@@ -45,7 +46,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             PlayerSlot owner,
             EnemyUnitLimitModel unitLimitModel,
             BattleRules battleRules,
-            UnitCombatProfileCatalog profileCatalog)
+            UnitCombatProfileCatalog profileCatalog,
+            EnemyUnitUnlocks unlocks)
         {
             _purchaseProcessor = purchaseProcessor;
             _economyModel = economyModel;
@@ -55,6 +57,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _unitLimitModel = unitLimitModel;
             _battleRules = battleRules;
             _profileCatalog = profileCatalog;
+            _unlocks = unlocks;
         }
 
         /// <summary>Population the AI may pay for: the fleet cap plus the held reserve.</summary>
@@ -84,10 +87,11 @@ namespace EmpireAtWar.Battle.EnemyAi
             _cancelledAt.TryGetValue(shipRequestId, out float cancelledAt) &&
             BattleClock.CurrentElapsed - cancelledAt < CANCELLED_UNIT_REBUY_SECONDS;
 
-        internal bool IsAvailable(FactionData data)
-        {
-            return data.AvailableLevel <= _factionModel.CurrentLevel;
-        }
+        /// <summary>The ship or wing may be ordered now (<see cref="EnemyUnitUnlocks.IsUnlocked"/>: level and dock).</summary>
+        internal bool IsAvailable(UnitTypeId unit, FactionData data) => _unlocks.IsUnlocked(unit, data);
+
+        /// <summary>A structure or research tier is unlocked: the station level alone decides.</summary>
+        internal bool IsLevelReached(FactionData data) => _unlocks.IsLevelReached(data);
 
         internal bool IsAffordable(FactionData data)
         {

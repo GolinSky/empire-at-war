@@ -39,6 +39,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly EnemyBuildQueue _builds = new EnemyBuildQueue();
         private readonly FactionResearchModel _research;
         private readonly SecondStationLevelModel _secondStation;
+        private readonly EnemyUnitUnlocks _unlocks;
         private readonly EnemyDeploymentService _deployment;
         private readonly Comparison<UnitRequest> _smallestShipFirst;
         private readonly Comparison<UnitRequest> _strongestShipFirst;
@@ -79,8 +80,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             UnitCombatProfileCatalog profiles,
             SecondStationLevelModel secondStation,
             IEnemyForwardSpawnAnchors forwardAnchors,
-            IEconomyModelObserver economyModel) : base(model)
+            IEconomyModelObserver economyModel,
+            EnemyUnitUnlocks unlocks) : base(model)
         {
+            _unlocks = unlocks;
             _economyModel = economyModel;
             _secondStation = secondStation;
             _deployment = new EnemyDeploymentService(model, _builds, wallet, shipSpawnPoints,
@@ -346,7 +349,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             int types = 0;
             foreach (KeyValuePair<ShipType, FactionData> ship in Model.ShipFactionData)
             {
-                if (ship.Value.AvailableLevel > Model.CurrentLevel)
+                if (!_unlocks.IsUnlocked(UnitTypeId.Ship(ship.Key), ship.Value))
                 {
                     continue;
                 }
@@ -399,8 +402,9 @@ namespace EmpireAtWar.Battle.EnemyAi
                        _unitLimitModel.CurrentUnitCapacity;
             foreach (KeyValuePair<ShipType, FactionData> ship in Model.ShipFactionData)
             {
-                if (ship.Value.AvailableLevel <= Model.CurrentLevel && ship.Value.UnitCapacity <= free &&
-                    Model.IsAssaultCapital(ship.Key, _profiles.Get(UnitTypeId.Ship(ship.Key)).ShipClass))
+                UnitTypeId unit = UnitTypeId.Ship(ship.Key);
+                if (_unlocks.IsUnlocked(unit, ship.Value) && ship.Value.UnitCapacity <= free &&
+                    Model.IsAssaultCapital(ship.Key, _profiles.Get(unit).ShipClass))
                 {
                     return true;
                 }

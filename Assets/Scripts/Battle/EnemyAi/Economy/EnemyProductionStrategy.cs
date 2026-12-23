@@ -114,7 +114,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             IEnemySquadronCommander squadrons,
             SecondStationLevelModel secondStation,
             EnemyFleetPlanModel fleetPlan,
-            IIncomeRate incomeRate)
+            IIncomeRate incomeRate,
+            EnemyUnitUnlocks unlocks)
         {
             _secondStation = secondStation;
             _scheduler = scheduler;
@@ -133,7 +134,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _enemyStructurePlacementService = enemyStructurePlacementService;
             _productionAccess = productionAccess;
             _rules = new EnemyPurchaseRules(purchaseProcessor, economyModel, productionAccess, factionModel, owner,
-                unitLimitModel, battleRules, profileCatalog);
+                unitLimitModel, battleRules, profileCatalog, unlocks);
             _recorder = new EnemyPurchaseRecorder(purchaseProcessor, economyModel, stateProvider, stationPressure, owner);
             _ships = new EnemyShipPicker(_rules, purchaseProcessor, economyModel, stateProvider,
                 enemyStructurePlacementService, productionAccess, factionModel, owner, decisionModel, unitLimitModel,
@@ -745,7 +746,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 foreach (var option in _factionModel.ShipFactionData)
                 {
                     if (_factionModel.IsAssaultCapital(option.Key, _profileCatalog.Get(UnitTypeId.Ship(option.Key)).ShipClass) &&
-                        _rules.IsAvailable(option.Value))
+                        _rules.IsAvailable(UnitTypeId.Ship(option.Key), option.Value))
                     {
                         cheapestCapital = Mathf.Min(cheapestCapital, option.Value.Price);
                     }

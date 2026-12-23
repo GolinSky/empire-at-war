@@ -23,6 +23,10 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly Dictionary<string, (string Item, UnitTypeId Kept)> _savedMoneyHeldRows =
             new Dictionary<string, (string Item, UnitTypeId Kept)>();
 
+        /// <summary>Per <see cref="FleetJob"/>, the state of its last <c>jobWithoutRegularShip</c> row; default: it has one.</summary>
+        private readonly (bool Missing, bool StandIn)[] _regularShipRows =
+            new (bool Missing, bool StandIn)[EnemyFleetPlanModel.JobCount];
+
         private string _savingUnit = "";
         private float _savingSince = -1f;
         private string _lastCapSpend;
@@ -192,6 +196,35 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "heroWaiting",
                 FormattableString.Invariant(
                     $"unit={unit};job={job};reason={reason};price={price:F0};money={_economyModel.Money:F0}"));
+        }
+
+        /// <summary>
+        /// A ship job has no unlocked regular ship (level, or a dock ship without the dock): last resort is open, and with
+        /// <c>standIn=False</c> the job leaves the wave. One <c>jobWithoutRegularShip</c> row per job when that starts or its
+        /// stand-in changes, and one with <c>regular=True</c> when it ends.
+        /// </summary>
+        internal void RecordRegularShips(EnemyFleetPlanModel plan, int level)
+        {
+            for (int i = 0; i < EnemyFleetPlanModel.JobCount; i++)
+            {
+                FleetJob job = (FleetJob)i;
+                if (job.IsWing())
+                {
+                    continue;
+                }
+
+                bool regular = plan.HasUnlockedUnit(job, false);
+                bool standIn = !regular && plan.HasUnlockedUnit(job, true);
+                (bool Missing, bool StandIn) state = (!regular, standIn);
+                if (_regularShipRows[i] == state)
+                {
+                    continue;
+                }
+
+                _regularShipRows[i] = state;
+                EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "jobWithoutRegularShip",
+                    FormattableString.Invariant($"job={job};regular={regular};standIn={standIn};level={level}"));
+            }
         }
 
         /// <summary>

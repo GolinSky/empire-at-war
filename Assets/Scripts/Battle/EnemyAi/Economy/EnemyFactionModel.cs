@@ -78,6 +78,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         public bool IsHeroShip(ShipType ship) =>
             ShipFactionData.TryGetValue(ship, out FactionData data) && data.IsHero;
 
+        /// <summary>Sold only at the Merchant Space Dock; <see cref="EnemyUnitUnlocks"/> decides whether it may be ordered.</summary>
+        public bool IsDockShip(ShipType ship) => _roster.IsDockShip(ship);
+
         /// <summary>P6: the faction's cloaked scout ship from its fleet jobs data; false when it has none.</summary>
         public bool TryGetStealthScout(out ShipType ship) => _roster.Definition.FleetJobs.TryGetStealthScout(out ship);
 

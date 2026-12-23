@@ -1082,22 +1082,27 @@ namespace EmpireAtWar.Battle.EnemyAi
         }
 
         /// <summary>A Poor fleet, or a job with no unlocked entry of its own grades (D6), takes its last-resort units.</summary>
-        private bool IsLastResortOpen(FleetJob job, FleetBudgetTier tier, IFleetUnitStatus units)
-        {
-            if (tier == FleetBudgetTier.Poor)
-            {
-                return true;
-            }
+        private bool IsLastResortOpen(FleetJob job, FleetBudgetTier tier, IFleetUnitStatus units) =>
+            tier == FleetBudgetTier.Poor || !HasUnlockedUnit(job, false, units);
 
+        /// <summary>
+        /// After <see cref="Evaluate"/>: the job list names an unlocked unit for the job, among its last-resort entries
+        /// (<paramref name="lastResort"/>) or its regular ones (Quality, Standard, Cheap).
+        /// </summary>
+        public bool HasUnlockedUnit(FleetJob job, bool lastResort) => HasUnlockedUnit(job, lastResort, _units);
+
+        private bool HasUnlockedUnit(FleetJob job, bool lastResort, IFleetUnitStatus units)
+        {
             foreach (FleetJobEntry entry in _entries)
             {
-                if (entry.Job == job && entry.Grade != FleetJobGrade.LastResort && units.IsUnlocked(entry.Unit))
+                if (entry.Job == job && (entry.Grade == FleetJobGrade.LastResort) == lastResort &&
+                    units.IsUnlocked(entry.Unit))
                 {
-                    return false;
+                    return true;
                 }
             }
 
-            return true;
+            return false;
         }
 
         /// <summary>

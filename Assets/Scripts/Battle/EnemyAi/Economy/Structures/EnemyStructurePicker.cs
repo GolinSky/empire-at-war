@@ -63,7 +63,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             int target = 0;
             foreach (FactionData mining in _factionModel.MiningFactions.Values)
             {
-                if (_rules.IsAvailable(mining))
+                if (_rules.IsLevelReached(mining))
                 {
                     target += mining.MaxCount;
                 }
@@ -121,7 +121,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     continue;
                 }
 
-                if (!_rules.IsAvailable(option.Value) || !IsPlatformTierReady(option.Value, capacityBlocked) ||
+                if (!_rules.IsLevelReached(option.Value) || !IsPlatformTierReady(option.Value, capacityBlocked) ||
                     !_rules.CanReserve<DefendPlatformUnitRequest>(
                         option.Key.ToString(),
                         option.Value))
@@ -201,7 +201,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool hasArmed = false;
             foreach (KeyValuePair<DefendPlatformType, FactionData> option in _factionModel.DefendPlatforms)
             {
-                if (!_rules.IsAvailable(option.Value) || !_rules.IsAffordable(option.Value) ||
+                if (!_rules.IsLevelReached(option.Value) || !_rules.IsAffordable(option.Value) ||
                     !(ownSiege || _factionModel.MustSpend ||
                       _economyModel.Money >= ALLY_SIEGE_RICH_FACTOR * option.Value.Price) ||
                     !_rules.CanReserve<DefendPlatformUnitRequest>(option.Key.ToString(), option.Value))

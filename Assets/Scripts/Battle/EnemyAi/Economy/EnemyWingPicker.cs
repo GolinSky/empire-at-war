@@ -153,7 +153,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (KeyValuePair<SquadronType, FactionData> option
                      in _factionModel.SquadronFactionData)
             {
-                if (!_rules.IsAvailable(option.Value) ||
+                if (!_rules.IsAvailable(UnitTypeId.Squadron(option.Key), option.Value) ||
                     !_rules.CanReserve<SquadronUnitRequest>(
                         option.Key.ToString(),
                         option.Value))
@@ -195,7 +195,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (KeyValuePair<SquadronType, FactionData> option in _factionModel.SquadronFactionData)
             {
                 if (_profileCatalog.Get(UnitTypeId.Squadron(option.Key)).ShipClass != wingClass ||
-                    !_rules.IsAvailable(option.Value) ||
+                    !_rules.IsAvailable(UnitTypeId.Squadron(option.Key), option.Value) ||
                     !_rules.CanReserve<SquadronUnitRequest>(option.Key.ToString(), option.Value) ||
                     found && option.Value.Price >= selected.Value.Price)
                 {
@@ -217,7 +217,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 ShipClass wingClass = _profileCatalog.Get(UnitTypeId.Squadron(option.Key)).ShipClass;
                 if (wingClass != ShipClass.Fighter && wingClass != ShipClass.Interceptor ||
-                    !_rules.IsAvailable(option.Value) ||
+                    !_rules.IsAvailable(UnitTypeId.Squadron(option.Key), option.Value) ||
                     !_rules.CanReserve<SquadronUnitRequest>(option.Key.ToString(), option.Value) ||
                     found && option.Value.Price >= cheapest.Value.Price)
                 {
@@ -236,7 +236,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (KeyValuePair<SquadronType, FactionData> option in _factionModel.SquadronFactionData)
             {
                 if (_profileCatalog.Get(UnitTypeId.Squadron(option.Key)).ShipClass != ShipClass.HeroStrikecraft ||
-                    !_rules.IsAvailable(option.Value) || !_rules.IsAffordable(option.Value) ||
+                    !_rules.IsAvailable(UnitTypeId.Squadron(option.Key), option.Value) || !_rules.IsAffordable(option.Value) ||
                     !_rules.CanReserve<SquadronUnitRequest>(option.Key.ToString(), option.Value))
                 {
                     continue;

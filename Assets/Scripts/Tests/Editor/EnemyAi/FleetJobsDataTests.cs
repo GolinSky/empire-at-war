@@ -262,6 +262,107 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // User 2026-12-22: the AI adapts to the ships only the Merchant Space Dock sells. With or without the dock, at
+        // every plan level, a poor and a rich fleet find a ship to buy, and never a dock ship without the dock.
+        [Test]
+        public void FleetPlan_FindsAnUnlockedShip_WithAndWithoutTheDock([Values] BattleRuleset ruleset,
+            [Values] bool ownsDock)
+        {
+            const int PURCHASES = 40;
+            const float RICH_MONEY = 1000000f;
+            using var assets = new CachedAssetService(new AddressableHandleLoader());
+            BattleRules rules = assets.Load<BattleRulesCatalog>(nameof(BattleRulesCatalog)).Get(ruleset);
+            StationLevelData levels = assets.Load<StationLevelData>(nameof(StationLevelData));
+            float[] weights = Enumerable.Repeat(1f, EnemyFleetPlanModel.JobCount).ToArray();
+            foreach (FactionDefinition faction in _factions)
+            {
+                FactionRoster roster = CreateRoster(faction, rules, assets);
+                for (int level = levels.AiFleetPlanLevel; level <= levels.MaxLevel; level++)
+                {
+                    EnemyUnitUnlocks unlocks = CreateUnlocks(roster, levels, level, ownsDock);
+                    foreach (float money in new[] { 0f, RICH_MONEY })
+                    {
+                        var plan = new EnemyFleetPlanModel(faction.FleetJobs);
+                        TestFleetUnits units = CreateUnits(roster, unlocks);
+                        for (int purchase = 0; purchase < PURCHASES; purchase++)
+                        {
+                            string label = $"{faction.FactionType} level {level}, money {money}, purchase {purchase}";
+                            plan.Evaluate(money, 0f, units);
+                            // Wings only once a ship was found: they must not hide a fleet without ships.
+                            Assert.That(plan.TrySelect(units, float.PositiveInfinity, 0f, rules.MaxUnitCapacity, 0,
+                                weights, true, purchase > 0, false, out FleetPlanPick pick), Is.True, label);
+                            Assert.That(units.IsUnlocked(pick.Unit), Is.True, $"{label}: {pick.Unit}");
+                            Assert.That(!ownsDock && pick.Unit.IsShip && roster.IsDockShip(pick.Unit.ShipType),
+                                Is.False, $"{label}: {pick.Unit} is sold only at the dock.");
+                            units.Own(pick.Unit, units.GetOwned(pick.Unit) + 1);
+                        }
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void DockShips_AreUnlockedByTheirLevelAndTheDockTogether()
+        {
+            using var assets = new CachedAssetService(new AddressableHandleLoader());
+            BattleRules rules = assets.Load<BattleRulesCatalog>(nameof(BattleRulesCatalog)).Get(BattleRuleset.Standard);
+            StationLevelData levels = assets.Load<StationLevelData>(nameof(StationLevelData));
+            foreach (FactionDefinition faction in _factions)
+            {
+                FactionRoster roster = CreateRoster(faction, rules, assets);
+                for (int level = 1; level <= levels.MaxLevel; level++)
+                {
+                    EnemyUnitUnlocks without = CreateUnlocks(roster, levels, level, false);
+                    EnemyUnitUnlocks with = CreateUnlocks(roster, levels, level, true);
+                    foreach (KeyValuePair<ShipType, FactionData> ship in roster.Ships)
+                    {
+                        UnitTypeId unit = UnitTypeId.Ship(ship.Key);
+                        string label = $"{faction.FactionType} level {level}: {ship.Key}";
+                        bool levelReached = ship.Value.AvailableLevel <= level;
+                        Assert.That(with.IsUnlocked(unit, ship.Value), Is.EqualTo(levelReached), label);
+                        Assert.That(without.IsUnlocked(unit, ship.Value),
+                            Is.EqualTo(levelReached && !roster.IsDockShip(ship.Key)), label);
+                    }
+                }
+            }
+        }
+
+        private FactionRoster CreateRoster(FactionDefinition faction, BattleRules rules, CachedAssetService assets) =>
+            new FactionRoster(faction,
+                assets.Load<MiningFacilityCatalog>(nameof(MiningFacilityCatalog)),
+                assets.Load<DefendPlatformCatalog>(nameof(DefendPlatformCatalog)),
+                assets.Load<SuperWeaponCatalog>(nameof(SuperWeaponCatalog)), rules, assets, _shipsData);
+
+        private static EnemyUnitUnlocks CreateUnlocks(FactionRoster roster, StationLevelData levels, int level,
+            bool ownsDock) =>
+            new EnemyUnitUnlocks(new EnemyFactionModel(levels, roster) { CurrentLevel = level },
+                new TestDockAccess { Owner = ownsDock ? TestPlayers.Enemy : TestPlayers.Human },
+                TestPlayers.CreateDuel().Get(TestPlayers.Enemy));
+
+        /// <summary>The roster's units, locked and unlocked by the AI's own rule (level 1 unlocked, level 2 locked).</summary>
+        private static TestFleetUnits CreateUnits(FactionRoster roster, EnemyUnitUnlocks unlocks)
+        {
+            var units = new TestFleetUnits { Level = 1 };
+            foreach (KeyValuePair<ShipType, FactionData> ship in roster.Ships)
+            {
+                UnitTypeId unit = UnitTypeId.Ship(ship.Key);
+                units.Unit(unit, ship.Value.Price, ship.Value.UnitCapacity, unlocks.IsUnlocked(unit, ship.Value) ? 1 : 2);
+                if (ship.Value.IsHero)
+                {
+                    units.Hero(unit);
+                }
+            }
+
+            foreach (KeyValuePair<SquadronType, FactionData> squadron in roster.Squadrons)
+            {
+                UnitTypeId unit = UnitTypeId.Squadron(squadron.Key);
+                units.Unit(unit, squadron.Value.Price, squadron.Value.UnitCapacity,
+                    unlocks.IsUnlocked(unit, squadron.Value) ? 1 : 2);
+            }
+
+            return units;
+        }
+
         private static TestFleetUnits CreateUnits(FactionRoster roster, int level)
         {
             var units = new TestFleetUnits { Level = level };
