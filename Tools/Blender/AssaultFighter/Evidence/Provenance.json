@@ -1,0 +1,26 @@
+[
+  {
+    "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\GameData\\Data\\models.meg",
+    "archiveSha256": "09eb13870f963bf3ee5bfbc1a029104523f06b3bd3aeddc35dad66a7ea2f7ced",
+    "member": "DATA\\ART\\MODELS\\NV_BLACK_SUN_FIGHTER.ALO",
+    "offset": 586624280,
+    "size": 450094,
+    "sha256": "0554e09477daa41b63dd909573f3d43fe09bdb64b9e65f4dade6009a1ca95ff6"
+  },
+  {
+    "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\GameData\\Data\\textures.meg",
+    "archiveSha256": "718f5cd337d043d4f1d064c500b55d4299f546cf8d3ead8eaf4e21a2634eb029",
+    "member": "DATA\\ART\\TEXTURES\\NV_BLACK_SUN_FIGHTER.DDS",
+    "offset": 205405881,
+    "size": 87536,
+    "sha256": "0396546adeaf58d984baa9883f7a79ba4002b5da0720bafaaf113cf6bb6a68af"
+  },
+  {
+    "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\GameData\\Data\\textures.meg",
+    "archiveSha256": "718f5cd337d043d4f1d064c500b55d4299f546cf8d3ead8eaf4e21a2634eb029",
+    "member": "DATA\\ART\\TEXTURES\\NV_BLACK_SUN_FIGHTER_BUMP.DDS",
+    "offset": 255295163,
+    "size": 87536,
+    "sha256": "c09c9d9e13861ab94f9ac2fbd7c869034b8be50dd0a773ef5837e06b83ec488e"
+  }
+]
