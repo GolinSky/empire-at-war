@@ -11,7 +11,7 @@
 - FBX round trip: position error 0.000068 source units, UV error 0 (`Evidence/Conversion.json`).
 - Size: 20.9 x 14.9 x **58.0**. Vanilla: 273 units against 209 for the Nebulon-B (63 here). Kept below that hull and above CD-273 (53), because it is a cheap frigate.
 
-## Hardpoints (all five are health units)
+## Hardpoints (all seven are health units)
 | Id | Name | System | Source bones |
 |---|---|---|---|
 | 0 | TorpedoLauncher | `MediumProtonTorpedo`, -90..90 | `FP_F-L_00`, `FP_F-R_00` |
@@ -19,11 +19,16 @@
 | 2 | TurbolaserRight | `MediumQuadTurbolaser`, main battery, -30..135 | `FP_B-R_00`, `FP_B-R_01` |
 | 3 | Engines | engines | middle of the four `Pe_pirateglow` nozzles |
 | 4 | ShieldGenerator | shield generator | none; top of the dorsal block |
+| 5 | PointDefenseLeft | `PointDefense`, 360° | none; (-5, 3.5, -16), flat shoulder beside the engine block |
+| 6 | PointDefenseRight | `PointDefense`, 360° | none; (5, 3.5, -16) |
+
+- Point defense (user, 2026-12-23): no turret art. The mounts stay after all other hardpoints, because damage is routed by `ShipUnits` index.
 
 ## Choices
 - Donor of view, data, wreck and placement preview: CD-273. Radar 900 = turbolaser range 776.25 x 1.16, as Nebulon-B and Pelta.
-- Turbolasers: medium quad, as on the Interceptor IV, because `WeaponTaxonomyTests` bans heavy turbolasers on frigates (user, 2026-12-22). Base damage 110/s; the source-like heavy dual turbolasers gave 142.
-- Hull 6,000, shields 3,000, damage x2 (`ShipData.WeaponDamageMultiplier`): the user's values of 2026-12-23, not the vanilla 3,200 / 700. Effective damage 220/s. `ShipRoleRules.TotalDamage` and the role flags leave the multiplier out.
+- Turbolasers: medium quad, as on the Interceptor IV, because `WeaponTaxonomyTests` bans heavy turbolasers on frigates (user, 2026-12-22). Base damage 110/s without the point defense, 142/s with it (2 x 16).
+- Hull 6,000, shields 3,000, damage x2 (`ShipData.WeaponDamageMultiplier`): the user's values of 2026-12-23, not the vanilla 3,200 / 700. Effective damage 284/s, 64 of it point defense. `ShipRoleRules.TotalDamage` and the role flags leave the multiplier out.
+- Population 4 (user, 2026-12-23), stored only in the `ships` row of each of the five faction assets; `PirateShipRosters` writes it.
 - Shield regeneration: Carrack's tiers (Republic asset, 65/s for a frigate; the Rebellion asset gives 80).
 - Sounds: Nebulon-B rows. The source unit uses the Nebulon-B engine loops; no frigate-class ship has its own voices.
 - Team color: source alpha is a painted mask (2.7 % of the atlas) → `_TeamMaskMap`, strength 1. No hue livery: the red in the albedo is rust.
@@ -38,7 +43,8 @@
 - `.Build` recreates the view, data and preview with new GUIDs → always run `.Register` after it, then `PirateShipRosters.Apply` for the role flags.
 - `.BuildArt` and `.Build` keep the AO map and its material values. Changed FBX → bake again after `.Build`:
   `unity command script run --file Tools/ShipAo/BakeShipAo.cs --entry ShipAoBake.Run --args '["Assets/Art/Materials/Models/PirateShips/InterceptorFrigate/InterceptorFrigate_Hull.mat"]' --timeout 580 --json`
-- Only the guns, loadout or radar changed → `InterceptorFrigateBuilder.ApplyArmament`; only hull, shields, speed or damage multiplier → `.ApplyStats`. Both keep the GUIDs; then `PirateShipRosters.Apply` for the role flags.
+- `RenderInterceptorFrigate.Mounts` → previews with every weapon mount marked (point defense green); writes no asset.
+- Only the guns, point defense, loadout or radar changed → `InterceptorFrigateBuilder.ApplyArmament`; only hull, shields, speed or damage multiplier → `.ApplyStats`. Both keep the GUIDs; then `PirateShipRosters.Apply` for the role flags.
 
 ## Not verified
 - No Unity tests and no Play Mode run: firing, ability, wreck and fog in battle are unchecked.

@@ -43,7 +43,7 @@ public static class PirateShipRosters
         new Offer
         {
             Ship = ShipType.InterceptorFrigate, Name = "Interceptor Frigate", Role = "Line frigate / Medium turbolasers",
-            Price = 1800, BuildTime = 25, Population = 3, MaxCount = 10, Job = FleetJob.Line
+            Price = 1800, BuildTime = 25, Population = 4, MaxCount = 10, Job = FleetJob.Line
         },
         new Offer
         {

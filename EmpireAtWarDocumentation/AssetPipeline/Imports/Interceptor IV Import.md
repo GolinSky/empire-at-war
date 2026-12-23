@@ -14,11 +14,12 @@ Plan: [[TODOs/Features/Underworld_And_Black_Sun_Import]]. Guide: [[AssetPipeline
 
 ## Important Values
 
-- `ShipType.InterceptorIV = 401`, class Frigate, hull `6,000`, shields `2,500` (user 2026-12-23; before `5,000` / `2,000`), speed `45`, price `2,400`, build `25 s`, population `3`.
+- `ShipType.InterceptorIV = 401`, class Frigate, hull `6,000`, shields `2,500` (user 2026-12-23; before `5,000` / `2,000`), speed `45`, price `2,400`, build `25 s`, population `4` (user 2026-12-23, was `3`), `WeaponDamageMultiplier` `1.5` (was `1`; scales every mount, point defense included).
 - Level `2`, max count `3`, turn `45`, bank `39°`, shield regeneration tier `1` → copied from CD-273.
-- 4× `MediumQuadTurbolaser` (38.9 damage/s each, range `776`), 2× `MediumDualMissileLauncher` (55.3, range `948.75`), 2× `MediumDualLaser` (19.4, range `517.5`) → `305` damage/s, 72 shots per minute.
+- 4× `MediumQuadTurbolaser` (38.9 damage/s each, range `776`), 2× `MediumDualMissileLauncher` (55.3, range `948.75`), 2× `MediumDualLaser` (19.4, range `517.5`), 2× `PointDefense` (16, range `300`, strikecraft only) → `337` damage/s × `1.5` = `505.5`.
 - Radar `975`; CD-273's `855` is shorter than the missile range.
-- 11 hardpoints, all health units: 8 weapons, `Engines`, `ShieldGenerator`, `HangarBay`. Added mounts are ids 5–10.
+- 13 hardpoints, all health units: 10 weapons, `Engines`, `ShieldGenerator`, `HangarBay`. Added mounts are ids 5–12.
+- Point defense: ids 11, 12 at `(±6, 8.3, -20)`, 360°, no art. On the crest of the aft side walls; the deck between them lies 2 units lower → side shots would cross the hull.
 - Hangar (user 2026-12-23): Assault Fighter reserve `4`, StarViper reserve `2`, 1 active each; `HangarMaxActive 2`, first launch `4 s`, interval `1 s`. `HangarBay` is id 10 at `(0, -6.5, -4)`; launch point `(0, -15, -2)`. Hangar destroyed → launches stop.
 - Visible hull `23.52 × 21.47 × 78.00` units; banked height range `-13.7 .. 15.2`; tier Highest.
 - AI fleet jobs: Line, Cheap (peers Centax, MC50, Munificent); Artillery, LastResort (its missile launcher; the faction has no true artillery). CD-273's Screen job needs a ship that targets strikecraft.
@@ -44,7 +45,7 @@ Plan: [[TODOs/Features/Underworld_And_Black_Sun_Import]]. Guide: [[AssetPipeline
 
 ## TODO
 
-- [ ] `FullSalvo` lowers total damage while active: launchers 111 → 221 damage/s, guns 194 → 65, total 305 → 286 (calculated, `-6%`). It trades gun damage for missile damage and reach.
+- [ ] `FullSalvo` lowers total damage while active: launchers 166 → 332 damage/s, guns and point defense 340 → 113, total 505 → 445 (calculated with the `1.5` multiplier, `-12%`; against ships, without point defense, 457 → 429, `-6%`). It trades gun damage for missile damage and reach.
 - [x] AO baked 2026-12-23: `InterceptorIV_Hull_AO.png` on UV2 ([[AssetPipeline/Guides/SHIP_AO_BAKE]]).
 - [ ] In-game check: firing arcs, engine glow, shields, wreck, placement.
 

@@ -26,7 +26,7 @@ Tyber Zann's flagship, the hero version of the Aggressor-class Star Destroyer. `
 
 ## Mapping
 
-- Same 14 hardpoints, ids, weapons and arcs as `Tools/Blender/Aggressor/README.md`; positions × 1.2. The ion cannon leads the plasma cannon (`salvoFollower`).
+- Same 16 hardpoints, ids, weapons and arcs as `Tools/Blender/Aggressor/README.md`; positions × 1.2. The ion cannon leads the plasma cannon (`salvoFollower`).
 - Mega-cannon weapons 430 and 431 are scoped to the Underworld faction, because two ships mount them.
 
 ## Choices

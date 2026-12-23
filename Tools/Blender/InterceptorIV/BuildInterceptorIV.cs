@@ -55,7 +55,7 @@ public static class InterceptorIVBuilder
     private const float RING_VISIBLE_FRACTION = 1038f / 1254f;
     private const float RING_MARGIN = 1.15f;
 
-    private const float HULL = 6000f, SHIELDS = 2500f, SPEED = 45f;
+    private const float HULL = 6000f, SHIELDS = 2500f, SPEED = 45f, WEAPON_DAMAGE_MULTIPLIER = 1.5f;
     // One bay per row. HangarMaxActive = the active slots of all bays, as on the other carriers.
     private static readonly HangarBay[] HANGAR_BAYS =
     {
@@ -66,7 +66,10 @@ public static class InterceptorIVBuilder
     // The flat belly plate between the wing pods (hull surface at y -6.3); squadrons appear below it.
     private static readonly Vector3 HANGAR_POSITION = new Vector3(0f, -6.5f, -4f);
     private static readonly Vector3 HANGAR_LAUNCH_POSITION = new Vector3(0f, -15f, -2f);
-    private const int PRICE = 2400, BUILD_TIME = 25, CAPACITY = 3;
+    // Starboard point defense mount, on the crest of the aft side wall (hull surface at y 8.0); port mirrors it.
+    // The deck between the walls lies 2 units lower, so shots to the side would cross the hull there.
+    private static readonly Vector3 POINT_DEFENSE_POSITION = new Vector3(6f, 8.3f, -20f);
+    private const int PRICE = 2400, BUILD_TIME = 25, CAPACITY = 4;
     // Radar must reach the longest gun (missiles 948.75); 975 as on the Assault Frigate Mk II with the same reach.
     private const float RADAR_RANGE = 975f;
     // Copied from CD-273.
@@ -310,18 +313,18 @@ public static class InterceptorIVBuilder
             Place(engine.transform, root.transform.TransformPoint(engineCenter), root.transform);
             // The source has no shield generator bone: it sits on the raised dorsal block over the engines.
             var added = new List<WeaponHardPoint>();
-            void Add(string name, WeaponType type, float minYaw, float maxYaw, bool mainBattery)
+            void Add(string name, WeaponType type, float minYaw, float maxYaw, bool mainBattery, Vector3 position)
             {
                 WeaponHardPoint point = Object.Instantiate(missile, container);
                 ConfigureWeapon(point, name, type, minYaw, maxYaw, mainBattery);
-                Place(point.transform, root.transform.TransformPoint(Mount(name)), root.transform);
+                Place(point.transform, root.transform.TransformPoint(position), root.transform);
                 added.Add(point);
             }
-            Add("ShoulderTurbolaserLeft", WeaponType.MediumQuadTurbolaser, -135f, 30f, true);
-            Add("ShoulderTurbolaserRight", WeaponType.MediumQuadTurbolaser, -30f, 135f, true);
-            Add("DorsalLauncher", WeaponType.MediumDualMissileLauncher, -142f, 142f, false);
-            Add("FlankLaserLeft", WeaponType.MediumDualLaser, -165f, 15f, false);
-            Add("FlankLaserRight", WeaponType.MediumDualLaser, -15f, 165f, false);
+            Add("ShoulderTurbolaserLeft", WeaponType.MediumQuadTurbolaser, -135f, 30f, true, Mount("ShoulderTurbolaserLeft"));
+            Add("ShoulderTurbolaserRight", WeaponType.MediumQuadTurbolaser, -30f, 135f, true, Mount("ShoulderTurbolaserRight"));
+            Add("DorsalLauncher", WeaponType.MediumDualMissileLauncher, -142f, 142f, false, Mount("DorsalLauncher"));
+            Add("FlankLaserLeft", WeaponType.MediumDualLaser, -165f, 15f, false, Mount("FlankLaserLeft"));
+            Add("FlankLaserRight", WeaponType.MediumDualLaser, -15f, 165f, false, Mount("FlankLaserRight"));
             Vector3[] dorsal = points.Where(p => p.y > bounds.max.y - 0.5f).ToArray();
             Place(generator.transform, root.transform.TransformPoint(new Vector3(0f, bounds.max.y, dorsal.Average(p => p.z))), root.transform);
 
@@ -330,8 +333,14 @@ public static class InterceptorIVBuilder
             Place(hangar.transform, root.transform.TransformPoint(HANGAR_POSITION), root.transform);
 
             // Damage is routed by index: new mounts go at the end.
-            HardPoint[] all = new HardPoint[] { missile, left, right, engine, generator }.Concat(added).Append(hangar).ToArray();
-            for (int i = 0; i < all.Length; i++)
+            var all = new List<HardPoint> { missile, left, right, engine, generator };
+            all.AddRange(added);
+            all.Add(hangar);
+            added.Clear();
+            Add("PointDefenseLeft", WeaponType.PointDefense, -180f, 180f, false, Vector3.Scale(POINT_DEFENSE_POSITION, new Vector3(-1f, 1f, 1f)));
+            Add("PointDefenseRight", WeaponType.PointDefense, -180f, 180f, false, POINT_DEFENSE_POSITION);
+            all.AddRange(added);
+            for (int i = 0; i < all.Count; i++)
                 ConfigurePoint(root.transform, all[i], points, i, all[i] == hangar ? HardPointType.Hangar : all[i].HardPointType);
             HangarComponent hangarComponent = AddHangar(root.transform, body, hangar);
 
@@ -348,7 +357,7 @@ public static class InterceptorIVBuilder
             Object.DestroyImmediate(discTemplate.gameObject);
 
             MonoBehaviour health = Component(root, "HealthComponent");
-            SetReferences(health, "<ShipUnits>k__BackingField", all);
+            SetReferences(health, "<ShipUnits>k__BackingField", all.ToArray());
             SetReferences(Component(root, "WeaponComponent"), "hardPoints", all.OfType<WeaponHardPoint>().ToArray<Object>());
             MonoBehaviour bindings = Component(root, "EntityBindings");
             Object[] kept = Refs(bindings, "<Injectables>k__BackingField").Where(o => o != null && !(o is HardPoint)).ToArray();
@@ -465,6 +474,7 @@ public static class InterceptorIVBuilder
         data.FindProperty("<Hull>k__BackingField").floatValue = HULL;
         data.FindProperty("<Shields>k__BackingField").floatValue = SHIELDS;
         data.FindProperty("<Speed>k__BackingField").floatValue = SPEED;
+        data.FindProperty("<WeaponDamageMultiplier>k__BackingField").floatValue = WEAPON_DAMAGE_MULTIPLIER;
         data.FindProperty("<Wreck>k__BackingField").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ScriptableObject>(WRECK_DATA);
         data.FindProperty("<Range>k__BackingField").floatValue = RADAR_RANGE;
         data.FindProperty("shieldRegenTiers").objectReferenceValue = LoadShieldRegenTiers();

@@ -16,18 +16,18 @@ acceptance: pending-user
 - Copied from ISD I (not in the plan): level 4, max count 3, turn 10 / acceleration 5, radar 1125, shield tier 3, height tier `Low`.
 - `WeaponDamageMultiplier` 1 (ISD I has 1.3; the plan's damage has no multiplier).
 - Artillery capital (user, 2026-12-23): hits hard, fragile, holds at missile range. `usesArtilleryStandoff` on, ability `FullSalvo` (`ShipAbilityCatalogTests` requires it on every standoff ship).
-- Weapons: 2 `HeavyOctupleTurbolaser`, 2 bow cannons, 4 `HeavyDualMissileLauncher`, 4 `PointDefense`. 1,707 damage/s. No hangar.
+- Weapons: 2 `HeavyOctupleTurbolaser`, 2 bow cannons, 4 `HeavyDualMissileLauncher`, 6 `PointDefense` (user, 2026-12-23: 4 → 6). 1,739 damage/s (was 1,707). No hangar.
 - Full Salvo (20 s): launchers fire twice as fast, all other guns at a third of the rate, bow cannons included.
 - Bow cannons: `IonMegaCannon` → `AggressorIonMegaCannon` (430), `PlasmaMegaCannon` → `AggressorPlasmaMegaCannon` (431). Range 1,072.5 = Heavy Dual Missile Launcher; damage and 30 s reload unchanged.
 - Ion mount `salvoFollower` = plasma mount, empty elsewhere. Both weapons are scoped to the Underworld faction: the Merciless mounts them too.
 - Shield regeneration: `UnderworldShipShieldRegenTiersData`, tier 3.
-- Roles `Balanced | MissileSpecialist | Artillery` (since the [[AssetPipeline/Imports/Merciless Import|Merciless]] the class median is Underworld-only), proposed by `ShipRoleRules` → rerun `AggressorBuilder.Roles` after a weapon change.
-- AI job: `UnderworldFleetJobs` rows `Anchor` / `Quality` and `Artillery` / `Quality`.
+- Roles `Balanced | AntiStrikecraft | Artillery`: 6 point defense > 4 launchers, so `MissileSpecialist` is gone; label only, the ship was already back row and capitals never pick squadrons (since the [[AssetPipeline/Imports/Merciless Import|Merciless]] the class median is Underworld-only), proposed by `ShipRoleRules` → rerun `AggressorBuilder.Roles` after a weapon change.
+- AI job: `UnderworldFleetJobs` row `Artillery` / `Quality`.
 
 ## Hardpoints
 
 - Id = `ShipUnits` index. Path under `AggressorShipView/BankingBody/`.
-- 0 `TurbolaserLeft`, 1 `TurbolaserRight`, 2 `ShieldGenerator`, 3 `Engines`, 4 `IonMegaCannon`, 5 `PlasmaMegaCannon`, 6–7 `MissileLauncherForward*`, 8–9 `MissileLauncherAft*`, 10–11 `PointDefenseBow*`, 12–13 `PointDefenseWing*`.
+- 0 `TurbolaserLeft`, 1 `TurbolaserRight`, 2 `ShieldGenerator`, 3 `Engines`, 4 `IonMegaCannon`, 5 `PlasmaMegaCannon`, 6–7 `MissileLauncherForward*`, 8–9 `MissileLauncherAft*`, 10–11 `PointDefenseBow*`, 12–13 `PointDefenseWing*`, 14–15 `PointDefenseAft*` (belly of the lower engine boom, (±4.27, -20.59, -52.15)).
 - Muzzle = hardpoint transform. `IonMegaCannon` (0, 9.56, 80.13), `PlasmaMegaCannon` (0, -12.62, 85.46), root space.
 - Cannon arcs -20..20 (source 40°). Turbolasers -135..20 / -20..135: wider than the source 40°, so they also cover their own side.
 - `mainBattery` off on all weapons → its muzzle blast scales with shot width and would be huge for the plasma shot.

@@ -79,11 +79,13 @@ public static class AggressorBuilder
         new Mount("MissileLauncherForwardRight", new Vector3(5.63f, 3.88f, 14.37f), WeaponType.HeavyDualMissileLauncher, -15f, 160f),
         new Mount("MissileLauncherAftLeft", new Vector3(-10.27f, -7.43f, -19.92f), WeaponType.HeavyDualMissileLauncher, -160f, 15f),
         new Mount("MissileLauncherAftRight", new Vector3(10.27f, -7.43f, -19.92f), WeaponType.HeavyDualMissileLauncher, -15f, 160f),
-        // Point defense: bow deck and wing decks.
+        // Point defense: bow deck, wing decks and the belly of the lower engine boom (aft and ventral side).
         new Mount("PointDefenseBowLeft", new Vector3(-3f, 11.4f, 50f), WeaponType.PointDefense, -180f, 180f),
         new Mount("PointDefenseBowRight", new Vector3(3f, 11.4f, 50f), WeaponType.PointDefense, -180f, 180f),
         new Mount("PointDefenseWingLeft", new Vector3(-24f, -2.2f, -10f), WeaponType.PointDefense, -180f, 180f),
         new Mount("PointDefenseWingRight", new Vector3(24f, -2.2f, -10f), WeaponType.PointDefense, -180f, 180f),
+        new Mount("PointDefenseAftLeft", new Vector3(-3.6f, -17.37f, -44f), WeaponType.PointDefense, -180f, 180f),
+        new Mount("PointDefenseAftRight", new Vector3(3.6f, -17.37f, -44f), WeaponType.PointDefense, -180f, 180f),
     };
 
     // Nozzle exits measured on the hull mesh (root space, MEASURED_LENGTH hull): the cone rims of the four main engines

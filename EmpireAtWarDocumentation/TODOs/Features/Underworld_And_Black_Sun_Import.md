@@ -121,6 +121,16 @@ tags:
 - Verification: `Verify.cs` of Merciless, Aggressor, Keldabe, Interceptor IV, Vengeance passed; coordinator review (hardpoints = health units = injectables, hangar component and bays, Addressables) passed; `unity recompile` 0 errors. Not played.
 - Editor restart the same day: UPM could not replace six `Library/PackageCache` folders (EPERM) while Serena's C# language server held their DLLs → `Tools/Serena/Stop-Serena.ps1`, reopen Unity, `Start-Serena.ps1`.
 
+### Point defense pass (user 2026-12-23, evening)
+- **Interceptor IV**: +2 `PointDefense` at `ShipUnits` 11 / 12, local (∓6, 8.3, -20), stern side walls; `WeaponDamageMultiplier` 1 → 1.5 (337 × 1.5 = 505 damage/s; 457 against ships); population 3 → 4. Hull, shields, price, hangar unchanged.
+- **Aggressor** and **Merciless**: +2 `PointDefense` each (4 → 6) at `ShipUnits` 14 / 15, belly of the lower engine boom: Aggressor (∓4.27, -20.59, -52.15), Merciless × 1.2. Base 1,707 → 1,739 damage/s (Merciless × 1.3 = 2,261).
+  - Role flag by the shared rules: MissileSpecialist → AntiStrikecraft on both (6 point defense mounts outnumber 4 launchers). Battle effect: none (Artillery already puts them in the back row; only frigates and smaller pick squadrons as targets); the tooltip label changes.
+- **Keldabe**: +4 `PointDefense` (4 → 8) at `ShipUnits` 20–23: chin (∓3, -29.2, 62) and outer stern wings (∓41, -1.6, -38). 1,277 × 1.3 = 1,660 damage/s. `HangarBay` stays index 19.
+- Merchant Interceptor Frigate: +2 `PointDefense`, population 4 → see `TODOs/Features/Merchant_Space_Dock`.
+- All new mounts: health units appended at the end, in `Injectables`, no turret art, hull meshes and AO maps untouched, GUIDs unchanged.
+- Verification: the five `Verify.cs` scripts and the coordinator review passed (13 / 16 / 24 / 16 / 7 hardpoints = health units = injectables); saved roles of all Underworld and merchant ships equal `ShipRoleRules.Propose`; `unity recompile` 0 errors. Tests not run, not played.
+- Editor: an Asset Store "License revoked" window blocked every command 16:42–17:03 and cleared by itself.
+
 ### Open: user decisions
 - Ship prices: user is deciding from the Underworld vs Empire table (2026-12-23). Simulator break-even: Crusader 1,600 → 1,750; Interceptor IV 2,400 → 1,800 or damage ×1.7; Vengeance 3,500 → 4,000; Keldabe 6,800 → 5,700 or damage ×1.45; Aggressor keep 7,500. Per credit, Keldabe and Aggressor sit near Empire heavy cruisers (Victory I: 36,000 HP, 954 damage/s, 4,800), not ISD I (70,000 HP, 1,573 damage/s, 7,000).
 - Point defense for Aggressor and Keldabe (Aggressor cannot shoot squadrons). Station: decided, done.

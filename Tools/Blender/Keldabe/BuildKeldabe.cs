@@ -155,6 +155,16 @@ public static class KeldabeBuilder
         new AddedMount("PointDefense_KeelStarboard", WeaponType.PointDefense, new Vector3(28f, -12f, -54f), Vector3.down, 0f, 180f),
     };
 
+    // Appended after the hangar, which keeps its index: the bow underside and the top of the stern wings, the two
+    // sides without point defense above.
+    private static readonly AddedMount[] ADDED_AFTER_HANGAR =
+    {
+        new AddedMount("PointDefense_ChinPort", WeaponType.PointDefense, new Vector3(-3f, -20f, 62f), Vector3.down, 0f, 180f),
+        new AddedMount("PointDefense_ChinStarboard", WeaponType.PointDefense, new Vector3(3f, -20f, 62f), Vector3.down, 0f, 180f),
+        new AddedMount("PointDefense_WingPort", WeaponType.PointDefense, new Vector3(-41f, -4f, -38f), Vector3.up, 0f, 180f),
+        new AddedMount("PointDefense_WingStarboard", WeaponType.PointDefense, new Vector3(41f, -4f, -38f), Vector3.up, 0f, 180f),
+    };
+
     private static readonly (string Name, HardPointType Type, string Socket)[] SYSTEMS =
     {
         ("ShieldGenerator", HardPointType.ShieldGenerator, "HP_SHL_00_Bone"), // vanilla shield-leech dish on the neck
@@ -358,10 +368,14 @@ public static class KeldabeBuilder
                 Configure(point, system.Name, all.Count, system.Type, Surface(Socket(sockets, system.Socket) * SocketScale(), outward, triangles), points);
                 all.Add(point);
             }
-            foreach (AddedMount mount in ADDED_WEAPONS)
-                all.Add(AddWeapon(weaponTemplate, weaponRoot, mount.Name, mount.Type, all.Count,
-                    Surface(mount.Inside, mount.Outward, triangles), points, mount.PivotYaw, mount.HalfArc,
-                    mount.Type == WeaponType.DualHeavyTurboLaser));
+            void AddMounts(AddedMount[] mounts)
+            {
+                foreach (AddedMount mount in mounts)
+                    all.Add(AddWeapon(weaponTemplate, weaponRoot, mount.Name, mount.Type, all.Count,
+                        Surface(mount.Inside, mount.Outward, triangles), points, mount.PivotYaw, mount.HalfArc,
+                        mount.Type == WeaponType.DualHeavyTurboLaser));
+            }
+            AddMounts(ADDED_WEAPONS);
             HardPoint hangar = Object.Instantiate(donorPoints.First(p => p.HardPointType == HardPointType.Hangar), body);
             Vector3 hangarPosition = Surface(HANGAR_INSIDE, Vector3.down, triangles);
             Configure(hangar, "HangarBay", all.Count, HardPointType.Hangar, hangarPosition, points);
@@ -370,6 +384,7 @@ public static class KeldabeBuilder
             hangarConfig.FindProperty("hangarHardPoint").objectReferenceValue = hangar;
             ((Transform)hangarConfig.FindProperty("launchPoint").objectReferenceValue).position = hangarPosition + Vector3.down * HANGAR_LAUNCH_DROP;
             Save(hangarConfig);
+            AddMounts(ADDED_AFTER_HANGAR);
             WeaponHardPoint[] weapons = all.OfType<WeaponHardPoint>().ToArray();
             foreach (HardPoint old in donorPoints)
             {
@@ -521,7 +536,7 @@ public static class KeldabeBuilder
         }
         data.FindProperty("<HangarMaxActive>k__BackingField").intValue = HANGAR_BAYS.Sum(bay => bay.MaxActive);
         SerializedProperty loadout = data.FindProperty("weaponLoadout");
-        var groups = WEAPONS.Select(mount => mount.Type).Concat(ADDED_WEAPONS.Select(mount => mount.Type))
+        var groups = WEAPONS.Select(mount => mount.Type).Concat(ADDED_WEAPONS.Concat(ADDED_AFTER_HANGAR).Select(mount => mount.Type))
             .GroupBy(type => type).ToArray();
         loadout.arraySize = groups.Length;
         for (int i = 0; i < groups.Length; i++)

@@ -25,9 +25,9 @@ acceptance: pending-user
 ## Important Values
 
 - Length 210 = 1.2 × 175 (source `Scale_Factor`). Size 87.80 × 49.87 × 210. Navigation radius 108. Banked height -26.66..26.68.
-- 14 hardpoints: Aggressor ids and order, positions × 1.2.
-- Guns 1,707 damage/s × 1.3 = 2,219.
-- Roles `Balanced | MissileSpecialist | Artillery`.
+- 16 hardpoints: Aggressor ids and order, positions × 1.2. 6 `PointDefense` (4 → 6, 2026-12-23).
+- Guns 1,739 damage/s × 1.3 = 2,261 (was 2,219).
+- Roles `Balanced | AntiStrikecraft | Artillery`.
 
 ## Edge Cases
 

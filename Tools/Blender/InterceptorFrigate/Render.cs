@@ -124,6 +124,61 @@ public static class RenderInterceptorFrigate
         return "Rendered InterceptorFrigate icon and previews to " + PREVIEWS;
     }
 
+    /// <summary>Marks every weapon mount on the saved view (point defense green, other guns red) in four previews; writes no asset.</summary>
+    public static string Mounts()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("InterceptorFrigate rendering requires Edit Mode.");
+        var scene = EditorSceneManager.NewPreviewScene();
+        var oldActive = RenderTexture.active;
+        var target = RenderTexture.GetTemporary(512, 512, 24, RenderTextureFormat.ARGB32);
+        var texture = new Texture2D(512, 512, TextureFormat.RGBA32, false);
+        var red = new Material(Shader.Find("Universal Render Pipeline/Unlit")); red.SetColor("_BaseColor", Color.red);
+        var green = new Material(red); green.SetColor("_BaseColor", Color.green);
+        try
+        {
+            Directory.CreateDirectory(PREVIEWS);
+            GameObject Add(string name)
+            {
+                var added = new GameObject(name) { layer = 30 }; UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(added, scene);
+                return added;
+            }
+            void Mesh(MeshFilter source, Material[] materials, Matrix4x4 matrix)
+            {
+                GameObject part = Add(source.name);
+                part.transform.SetPositionAndRotation(matrix.GetPosition(), matrix.rotation); part.transform.localScale = matrix.lossyScale;
+                part.AddComponent<MeshFilter>().sharedMesh = source.sharedMesh; part.AddComponent<MeshRenderer>().sharedMaterials = materials;
+            }
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Models/Ships/Pirate/Models/InterceptorFrigate.prefab");
+            foreach (var source in model.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.enabled))
+                Mesh(source.GetComponent<MeshFilter>(), source.sharedMaterials, source.transform.localToWorldMatrix);
+            var view = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Models/Ships/Pirate/View/InterceptorFrigateShipView.prefab");
+            var sphere = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
+            foreach (var mount in view.GetComponentsInChildren<EmpireAtWar.Battle.Combat.WeaponHardPoint>(true))
+            {
+                GameObject marker = Add(mount.name); marker.transform.position = mount.transform.position; marker.transform.localScale = Vector3.one * 1.2f;
+                marker.AddComponent<MeshFilter>().sharedMesh = sphere;
+                marker.AddComponent<MeshRenderer>().sharedMaterial = mount.name.StartsWith("PointDefense") ? green : red;
+            }
+            var light = Add("Light").AddComponent<Light>(); light.type = LightType.Directional; light.intensity = 2.5f; light.cullingMask = 1 << 30;
+            light.transform.rotation = Quaternion.Euler(35, 200, 0);
+            var camera = Add("Camera").AddComponent<Camera>(); camera.scene = scene; camera.enabled = false; camera.targetTexture = target;
+            camera.clearFlags = CameraClearFlags.SolidColor; camera.backgroundColor = new Color(0.25f, 0.27f, 0.3f);
+            camera.cullingMask = 1 << 30; camera.orthographic = true; camera.orthographicSize = 85f * 58f / 168f;
+            camera.nearClipPlane = 0.01f; camera.farClipPlane = 1000;
+            camera.transform.position = new Vector3(0, 500, 0); camera.transform.rotation = Quaternion.Euler(90, 0, 0);
+            Render(camera, target, texture, PREVIEWS + "MountsTop.png");
+            View(camera, new Vector3(500, 0, 0)); Render(camera, target, texture, PREVIEWS + "MountsSide.png");
+            View(camera, new Vector3(0, 0, -500)); Render(camera, target, texture, PREVIEWS + "MountsRear.png");
+            View(camera, new Vector3(240, 200, -330)); Render(camera, target, texture, PREVIEWS + "MountsStern.png");
+            return "Rendered mount previews to " + PREVIEWS;
+        }
+        finally
+        {
+            RenderTexture.active = oldActive; EditorSceneManager.ClosePreviewScene(scene); RenderTexture.ReleaseTemporary(target);
+            UnityEngine.Object.DestroyImmediate(texture); UnityEngine.Object.DestroyImmediate(red); UnityEngine.Object.DestroyImmediate(green);
+        }
+    }
+
     private static void View(Camera camera, Vector3 position)
     {
         camera.transform.position = position;

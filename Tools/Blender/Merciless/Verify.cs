@@ -43,18 +43,19 @@ public static class VerifyMerciless
         HardPoint[] points = view.GetComponentsInChildren<HardPoint>(true);
         HardPoint[] units = view.GetComponentInChildren<HealthComponent>(true).ShipUnits.ToArray();
         var bindings = view.GetComponent<EntityBindings>();
-        Expect(points.Length == 14 && units.Length == 14 && points.All(units.Contains), "every hardpoint is a ship unit");
+        Expect(points.Length == 16 && units.Length == 16 && points.All(units.Contains), "every hardpoint is a ship unit");
         Expect(points.All(p => bindings.Injectables.Contains(p)) && bindings.Injectables.All(i => i != null), "injectables");
         Expect(units.Select((p, i) => p.Id == i).All(ok => ok), "hardpoint id == ShipUnits index");
         Expect(units.All(p => p.HealthOverride == 0f && p.HealthWeight > 0f && p.UnlockLevel == 1), "health settings");
         Expect(units.Select(p => p.name).SequenceEqual(new[]
             { "TurbolaserLeft", "TurbolaserRight", "ShieldGenerator", "Engines", "IonMegaCannon", "PlasmaMegaCannon",
               "MissileLauncherForwardLeft", "MissileLauncherForwardRight", "MissileLauncherAftLeft", "MissileLauncherAftRight",
-              "PointDefenseBowLeft", "PointDefenseBowRight", "PointDefenseWingLeft", "PointDefenseWingRight" }), "order");
+              "PointDefenseBowLeft", "PointDefenseBowRight", "PointDefenseWingLeft", "PointDefenseWingRight",
+              "PointDefenseAftLeft", "PointDefenseAftRight" }), "order");
         WeaponHardPoint[] weapons = units.OfType<WeaponHardPoint>().ToArray();
         Expect(References(view, "WeaponComponent", "hardPoints").SequenceEqual(weapons), "WeaponComponent mounts");
         Expect(weapons.Take(2).All(w => w.WeaponType == WeaponType.HeavyOctupleTurbolaser), "turbolaser type");
-        Expect(weapons.Length == 12 && weapons.Skip(4).Take(4).All(w => w.WeaponType == WeaponType.HeavyDualMissileLauncher) &&
+        Expect(weapons.Length == 14 && weapons.Skip(4).Take(4).All(w => w.WeaponType == WeaponType.HeavyDualMissileLauncher) &&
                weapons.Skip(8).All(w => w.WeaponType == WeaponType.PointDefense && w.MinYaw == -180f && w.MaxYaw == 180f) && weapons[2].WeaponType == WeaponType.AggressorIonMegaCannon &&
                weapons[3].WeaponType == WeaponType.AggressorPlasmaMegaCannon, "superweapon types");
         Object Serialized(WeaponHardPoint w, string field) => new SerializedObject(w).FindProperty(field).objectReferenceValue;
@@ -88,7 +89,7 @@ public static class VerifyMerciless
             }).ToArray();
         foreach (WeaponHardPoint mount in weapons.Skip(4))
             Expect(SurfaceDistance(surface, mount.transform.position) < 0.36f, mount.name + " on the hull surface");
-        for (int i = 4; i < 12; i += 2)
+        for (int i = 4; i < 14; i += 2)
         {
             Vector3 left = weapons[i].transform.position, right = weapons[i + 1].transform.position;
             Expect(Vector3.Distance(new Vector3(-left.x, left.y, left.z), right) < 0.01f && weapons[i].MinYaw == -weapons[i + 1].MaxYaw, "mirrored pair " + i);

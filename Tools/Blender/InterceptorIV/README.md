@@ -22,6 +22,10 @@
 | 8 | `FlankLaserLeft` | added, grille bay on the bow flank; no extra art | `MediumDualLaser` | -165..15 |
 | 9 | `FlankLaserRight` | added, mirror of 8 | `MediumDualLaser` | -15..165 |
 | 10 | `HangarBay` | added 2026-12-23: flat belly plate between the wing pods (0, -6.5, -4); no art | — | — |
+| 11 | `PointDefenseLeft` | added 2026-12-23: crest of the aft side wall (-6, 8.3, -20); no art | `PointDefense` | -180..180 |
+| 12 | `PointDefenseRight` | added, mirror of 11 | `PointDefense` | -180..180 |
+
+- `WeaponDamageMultiplier` `1.5` scales every mount, point defense included.
 
 ## Hangar
 
@@ -41,7 +45,7 @@
 1. `python Tools/Blender/InterceptorIV/Prepare.py <work>` (needs Pillow)
 2. `blender.exe -b --python Tools/Blender/InterceptorIV/Convert.py -- <work>` (portable 3.6.23)
 3. Copy `<work>/InterceptorIV.fbx` to `Assets/Art/Models/UnderworldShips/InterceptorIV/` and `<work>/Textures/*.png` to `Assets/Art/Textures/Models/UnderworldShips/InterceptorIV/`.
-4. `unity command script run --file Tools/Blender/InterceptorIV/<File>.cs --entry <Entry> --timeout 240 --json`, in order: `BuildInterceptorIV.cs` `InterceptorIVBuilder.BuildArt`, `InterceptorIVBuilder.Build`; `Render.cs` `RenderInterceptorIV.Main` (`HangarBelow.png`, `HangarSide.png` mark the bay); `BuildInterceptorIV.cs` `InterceptorIVBuilder.Register`; `Verify.cs` `InterceptorIVVerify.Run`.
+4. `unity command script run --file Tools/Blender/InterceptorIV/<File>.cs --entry <Entry> --timeout 240 --json`, in order: `BuildInterceptorIV.cs` `InterceptorIVBuilder.BuildArt`, `InterceptorIVBuilder.Build`; `Render.cs` `RenderInterceptorIV.Main` (`HangarBelow.png`, `HangarSide.png` mark the bay; `PointDefenseTop.png`, `PointDefenseSide.png`, `PointDefenseStern.png` mark the point defense); `BuildInterceptorIV.cs` `InterceptorIVBuilder.Register`; `Verify.cs` `InterceptorIVVerify.Run`.
 
 To change size or mounts, skip steps 1-3 and `BuildArt`: run `BuildVisual`, `Build`, `Render`, `Register`, `Verify`. For stats, price or the hangar, `Build`, `Register`, `Verify` are enough. `Build` keeps the GUIDs of existing assets.
 

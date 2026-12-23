@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -65,7 +66,22 @@ public static class RenderInterceptorIV
             Render(camera, target, texture, PREVIEWS + "HangarBelow.png");
             View(camera, new Vector3(500, 0, 0)); Render(camera, target, texture, PREVIEWS + "HangarSide.png");
             UnityEngine.Object.DestroyImmediate(dot);
-            View(camera, new Vector3(240, 280, -330)); Render(camera, target, texture, PREVIEWS + "Stern.png");
+            // The point defense mounts have no art either: green dots.
+            var defenseMaterial = new Material(dotMaterial) { color = Color.green }; wreckMaterials.Add(defenseMaterial);
+            GameObject[] defense = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Models/Ships/Underworld/View/InterceptorIVShipView.prefab")
+                .GetComponentsInChildren<WeaponHardPoint>(true).Where(p => p.WeaponType == WeaponType.PointDefense).Select(p =>
+                {
+                    var mark = GameObject.CreatePrimitive(PrimitiveType.Sphere); UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(mark, scene);
+                    mark.layer = 30; mark.transform.localScale = Vector3.one * 1.2f; mark.transform.position = p.transform.position;
+                    mark.GetComponent<MeshRenderer>().sharedMaterial = defenseMaterial;
+                    return mark;
+                }).ToArray();
+            camera.transform.position = new Vector3(0, 500, 0); camera.transform.rotation = Quaternion.Euler(90, 0, 0);
+            Render(camera, target, texture, PREVIEWS + "PointDefenseTop.png");
+            View(camera, new Vector3(500, 0, 0)); Render(camera, target, texture, PREVIEWS + "PointDefenseSide.png");
+            View(camera, new Vector3(240, 280, -330)); Render(camera, target, texture, PREVIEWS + "PointDefenseStern.png");
+            foreach (GameObject mark in defense) UnityEngine.Object.DestroyImmediate(mark);
+            Render(camera, target, texture, PREVIEWS + "Stern.png");
             View(camera, new Vector3(240, 280, 330));
             Color[] colors = { new Color(.2f, .55f, 1), new Color(1, .25f, .2f), new Color(.3f, .9f, .4f), new Color(1, .75f, .2f), new Color(.7f, .35f, 1), new Color(.2f, .9f, .9f), new Color(1, .45f, .75f), new Color(.9f, .9f, .9f) };
             Shader.SetGlobalVectorArray("_TeamColors", colors.Select(c => (Vector4)c).ToArray());

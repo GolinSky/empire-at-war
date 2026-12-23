@@ -60,6 +60,7 @@ public static class RenderMerciless
             stage.Shoot(folder + "/MountsSide.png", new Vector3(400, 0, 0), Vector3.zero, 92f);
             stage.Shoot(folder + "/MountsClose.png", new Vector3(300, 60, 160), new Vector3(6, 0, 2), 30f);
             stage.Shoot(folder + "/MountsBelow.png", new Vector3(260, -160, 160), new Vector3(6, -4, -10), 40f);
+            stage.Shoot(folder + "/MountsAft.png", new Vector3(160, -220, -260), new Vector3(0, -14, -52), 40f);
             stage.ClearMarks();
             stage.Shoot(folder + "/Bow.png", new Vector3(120, 40, 300), new Vector3(0, -2, 73), 29f);
             stage.Shoot(folder + "/BowFront.png", new Vector3(0, 0, 400), Vector3.zero, 40f);

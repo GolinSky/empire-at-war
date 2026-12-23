@@ -39,20 +39,20 @@ public static class KeldabeVerify
         WeaponHardPoint[] weapons = points.OfType<WeaponHardPoint>().ToArray();
         Object[] units = Refs(Find(view, "HealthComponent"), "<ShipUnits>k__BackingField");
         Object[] injectables = Refs(Find(view, "EntityBindings"), "<Injectables>k__BackingField");
-        Expect(points.Length == 20 && units.Length == 20 && points.All(units.Contains), "ShipUnits != 20 hardpoints");
+        Expect(points.Length == 24 && units.Length == 24 && points.All(units.Contains), "ShipUnits != 24 hardpoints");
         Expect(points.All(injectables.Contains) && injectables.All(o => o != null) && injectables.Distinct().Count() == injectables.Length, "Injectables");
-        Expect(units.Cast<HardPoint>().Select(p => p.Id).SequenceEqual(Enumerable.Range(0, 20)), "ids follow ShipUnits order");
+        Expect(units.Cast<HardPoint>().Select(p => p.Id).SequenceEqual(Enumerable.Range(0, 24)), "ids follow ShipUnits order");
         Expect(Refs(Find(view, "WeaponComponent"), "hardPoints").SequenceEqual(units.OfType<WeaponHardPoint>()), "WeaponComponent.hardPoints");
         Expect(points.All(p => p.HealthOverride == 0f && p.HealthWeight > 0f && p.UnlockLevel == 1), "health weight/override/unlock");
         Transform[] anchors = points.Select(p => (Transform)new SerializedObject(p).FindProperty("destroyedVfxAnchor").objectReferenceValue).ToArray();
-        Expect(anchors.All(a => a != null && a.root == view.transform) && anchors.Distinct().Count() == 20, "destroyed VFX anchors");
+        Expect(anchors.All(a => a != null && a.root == view.transform) && anchors.Distinct().Count() == 24, "destroyed VFX anchors");
 
         int Weapons(WeaponType type) => weapons.Count(w => w.WeaponType == type);
-        Expect(weapons.Length == 16 && Weapons(WeaponType.HeavyOctupleTurbolaser) == 4 && Weapons(WeaponType.HeavyDualIonCannon) == 2 &&
+        Expect(weapons.Length == 20 && Weapons(WeaponType.HeavyOctupleTurbolaser) == 4 && Weapons(WeaponType.HeavyDualIonCannon) == 2 &&
                Weapons(WeaponType.HeavyQuadMassDriver) == 2 && Weapons(WeaponType.DualHeavyTurboLaser) == 4 &&
-               Weapons(WeaponType.PointDefense) == 4, "weapons differ from the plan");
+               Weapons(WeaponType.PointDefense) == 8, "weapons differ from the plan");
         Expect(points.Count(p => p.HardPointType == HardPointType.Engines) == 2 && points.Count(p => p.HardPointType == HardPointType.ShieldGenerator) == 1, "systems");
-        Expect(data.WeaponLoadout.Sum(e => e.Count) == 16 && data.WeaponLoadout.All(e => Weapons(e.WeaponType) == e.Count), "loadout != mounts");
+        Expect(data.WeaponLoadout.Sum(e => e.Count) == 20 && data.WeaponLoadout.All(e => Weapons(e.WeaponType) == e.Count), "loadout != mounts");
         // Every heavy gun that can fire forward keeps the bow on the target.
         Expect(weapons.All(w => new SerializedObject(w).FindProperty("mainBattery").boolValue ==
             (w.WeaponType != WeaponType.PointDefense && w.name != "MassDriver_Stern")), "main battery flags");
@@ -61,14 +61,21 @@ public static class KeldabeVerify
         foreach (float bearing in new[] { 0f, 90f, 180f, -90f })
             Expect(weapons.Count(w => Mathf.Abs(Mathf.DeltaAngle(w.transform.parent.localEulerAngles.y, bearing)) <= w.MaxYaw) >= 7, "few weapons bear " + bearing);
 
+        Expect(units.Skip(20).All(u => u is WeaponHardPoint w && w.WeaponType == WeaponType.PointDefense), "point defense after the hangar");
+        foreach (WeaponHardPoint mount in weapons.Where(w => w.name.EndsWith("Port", StringComparison.Ordinal)))
+        {
+            Vector3 mirror = weapons.Single(w => w.name == mount.name.Replace("Port", "Starboard")).transform.position;
+            Expect(mount.WeaponType != WeaponType.PointDefense || Vector3.Distance(Vector3.Scale(mirror, new Vector3(-1f, 1f, 1f)), mount.transform.position) < 1f, mount.name + " not mirrored");
+        }
+
         var bindings = view.GetComponent<EntityBindings>();
         Expect(bindings.WeaponPowerBeacons == null, "donor beacons left");
-        // The hangar: one hardpoint, the last health unit, launching below the keel.
+        // The hangar: one hardpoint that keeps health unit 19, launching below the keel.
         Expect(bindings.Hangar != null && view.GetComponentsInChildren<HangarComponent>(true).Length == 1, "hangar binding");
         var hangarConfig = new SerializedObject(bindings.Hangar);
         var hangarPoint = (HardPoint)hangarConfig.FindProperty("hangarHardPoint").objectReferenceValue;
         var launchPoint = (Transform)hangarConfig.FindProperty("launchPoint").objectReferenceValue;
-        Expect(units.Last() == hangarPoint && points.Single(p => p.HardPointType == HardPointType.Hangar) == hangarPoint, "hangar hardpoint is the last health unit");
+        Expect(units[19] == hangarPoint && points.Single(p => p.HardPointType == HardPointType.Hangar) == hangarPoint, "hangar hardpoint is health unit 19");
         Expect(launchPoint.IsChildOf(view.transform) && launchPoint.position.y < hangarPoint.transform.position.y, "launch point below the bay");
         Expect(hangarConfig.FindProperty("bayHardPoints").arraySize == 0 && hangarConfig.FindProperty("bayLaunchPoints").arraySize == 0, "one shared bay");
         var roster4 = AssetDatabase.LoadAssetAtPath<EmpireAtWar.Battle.Economy.FactionDefinition>("Assets/Settings/Data/Factions/Underworld/UnderworldFaction.asset");

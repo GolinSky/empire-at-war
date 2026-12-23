@@ -56,6 +56,13 @@ public static class InterceptorFrigateBuilder
     private const float HULL = 6000f, SHIELDS = 3000f, SPEED = 45f, WEAPON_DAMAGE_MULTIPLIER = 2f;
     // Medium guns: WeaponTaxonomyTests bans heavy turbolasers on frigates. Same gun as on the Interceptor IV.
     private const WeaponType TURBOLASER = WeaponType.MediumQuadTurbolaser;
+    // Two point defense lasers (user, 2026-12-23) on the flat shoulders beside the engine block: the other guns sit at the
+    // bow and on the wings. They follow torpedo, turbolasers, engines and generator in ShipUnits.
+    private const int FIRST_POINT_DEFENSE_ID = 5;
+    private static readonly (string Name, Vector3 Position)[] POINT_DEFENSE =
+    {
+        ("PointDefenseLeft", new Vector3(-5f, 3.5f, -16f)), ("PointDefenseRight", new Vector3(5f, 3.5f, -16f))
+    };
     // Longest weapon range (Medium Quad Turbolaser, 776.25) x 1.16, as Nebulon-B and Pelta with the same reach.
     private const float RADAR_RANGE = 900f;
     private const string REGEN_TIERS = "Assets/Settings/Data/Ship/Republic/RepublicShipShieldRegenTiersData.asset";
@@ -347,6 +354,7 @@ public static class InterceptorFrigateBuilder
             var selected = (SpriteRenderer)selection.FindProperty("selectedRenderer").objectReferenceValue;
             selected.transform.position = new Vector3(bounds.center.x, selected.transform.position.y, bounds.center.z);
             Save(selection);
+            ApplyPointDefense(root);
             PrefabUtility.SaveAsPrefabAsset(root, VIEW);
         }
         finally
@@ -357,6 +365,37 @@ public static class InterceptorFrigateBuilder
         float plume = donor.GetComponentsInChildren<TrailRenderer>(true).Average(t => t.widthMultiplier);
         ShipEnginePlumeSetup.Apply(VIEW, nozzles, nozzles.Select(_ => plume).ToArray());
         return bounds;
+    }
+
+    /// <summary>
+    /// Creates or resets the point defense mounts and lists them after every other hardpoint, because damage is routed
+    /// by ShipUnits index. The first turbolaser is the template; all mounts share the component setup.
+    /// </summary>
+    private static void ApplyPointDefense(GameObject root)
+    {
+        WeaponHardPoint[] saved = root.GetComponentsInChildren<WeaponHardPoint>(true);
+        WeaponHardPoint template = saved.Single(p => p.name == "TurbolaserLeft");
+        Vector3[] hull = Points(root.transform,
+            Refs(Component(root, "Ship"), "explosionHullRenderers").Cast<MeshRenderer>().ToArray());
+        var mounts = new List<Object>();
+        foreach ((string name, Vector3 position) in POINT_DEFENSE)
+        {
+            WeaponHardPoint point = saved.SingleOrDefault(p => p.name == name);
+            if (point == null) point = Object.Instantiate(template, template.transform.parent);
+            ConfigureWeapon(point, name, WeaponType.PointDefense, -180f, 180f, false);
+            Place(point.transform, root.transform.TransformPoint(position), root.transform);
+            ConfigurePoint(root.transform, point, hull, FIRST_POINT_DEFENSE_ID + mounts.Count, HardPointType.Weapon);
+            mounts.Add(point);
+        }
+        foreach ((string owner, string field) in new[]
+                 {
+                     ("HealthComponent", "<ShipUnits>k__BackingField"), ("WeaponComponent", "hardPoints"),
+                     ("EntityBindings", "<Injectables>k__BackingField")
+                 })
+        {
+            MonoBehaviour list = Component(root, owner);
+            SetReferences(list, field, Refs(list, field).Except(mounts).Concat(mounts).ToArray());
+        }
     }
 
     private static void ConfigureWeapon(WeaponHardPoint point, string name, WeaponType type, float minYaw, float maxYaw, bool mainBattery)
@@ -484,6 +523,7 @@ public static class InterceptorFrigateBuilder
                 config.FindProperty("<WeaponType>k__BackingField").intValue = (int)TURBOLASER;
                 Save(config);
             }
+            ApplyPointDefense(root);
             PrefabUtility.SaveAsPrefabAsset(root, VIEW);
         }
         finally

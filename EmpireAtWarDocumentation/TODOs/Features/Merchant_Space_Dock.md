@@ -233,6 +233,7 @@ One behaviour change per commit. Tests run only when the user asks.
 - **Tests not run** for any phase. Suggested: `Map`, `Capture`, `GameFlow`, `Networking`, `Navigation`, `Economy`, `Ui`, `Composition`, `EnemyAi`, `Audio`, `BattleInput`, `Ships`, `Balance`, `Combat`, `Core`; `-TestName DependencyDirectionTests`; `MapGeneration` (explicit). AI rule 9: `battle_gates.py` before/after not run.
 - User decisions:
   - ~~Interceptor Frigate at 110 damage/s for 1,800~~ → settled 2026-12-23: hull 6,000, shields 3,000, damage ×2, price unchanged.
+  - User 2026-12-23 (Underworld session): Interceptor Frigate population 3 → 4 in all five rosters (`UnitCapacity` of the `ships` row is the only store; constant in `PirateShipRosters.cs` updated) and +2 `PointDefense` at `ShipUnits` 5 / 6, local (∓5, 3.5, -16) → 7 hardpoints, 142 × 2 = 284 damage/s (64 of it point defense). Added through `InterceptorFrigateBuilder.ApplyArmament` (keeps GUIDs).
   - Purchase limit 10 for both pirate ships?
   - ~~Underworld dock shop empty~~ → settled 2026-12-23: Underworld sells both pirate ships.
   - IPV-1 hull has no team color (grey albedo, no mask) → painted side circle as on the Viscount?

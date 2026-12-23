@@ -21,8 +21,10 @@
 | 15, 16 | PointDefense_Neck* | `PointDefense` | none: top of the neck (∓4.5, 19.2, 52) | full circle |
 | 17, 18 | PointDefense_Keel* | `PointDefense` | none: bottom of the engine fins (∓28, −25.1, −54) | full circle |
 | 19 | HangarBay | | none: sloped front face of the ventral keel, x 0, z 17 | |
+| 20, 21 | PointDefense_Chin* | `PointDefense` | none: bottom face of the bow keel (∓3, −29.2, 62); the flat part ends at x ±4 | full circle |
+| 22, 23 | PointDefense_Wing* | `PointDefense` | none: outer deck of the stern wings (∓41, −1.6, −38) | full circle |
 
-Ids 11–19 were added 2026-12-23, after the systems, because damage is routed by index. They have no turret art: the vanilla attachments are hull sections, not turrets. Positions are ship units at `LENGTH`. Main batteries = every heavy gun that can fire forward (all except the stern mass driver).
+Ids 11–23 were added 2026-12-23, after the systems, because damage is routed by index; 20–23 come after the hangar, which keeps id 19. They have no turret art: the vanilla attachments are hull sections, not turrets. Positions are ship units at `LENGTH`. Main batteries = every heavy gun that can fire forward (all except the stern mass driver).
 
 A socket inside the hull moves out along its pivot direction to the surface.
 
@@ -38,5 +40,5 @@ From the repository root, `<work>` = any empty folder:
 1. `uv run --no-project --with pillow python Tools/Blender/Keldabe/Prepare.py --work <work>`
 2. `blender.exe -b --python-exit-code 3 --python Tools/Blender/Keldabe/Convert.py -- <work>` (portable 3.6.23 with the ALAMO add-on; also writes `Mounts.json`)
 3. `uv run --no-project --with pillow python Tools/Blender/Keldabe/Stage.py --work <work>`
-4. `unity command script run --file Tools/Blender/Keldabe/BuildKeldabe.cs --entry KeldabeBuilder.Build --json`, then `.Register`, then `.SetRoles`. Reruns keep GUIDs and overwrite values tuned in the ship data and roster row.
+4. `unity command script run --file Tools/Blender/Keldabe/BuildKeldabe.cs --entry KeldabeBuilder.Build --json`, then `.Register`, then `.SetRoles`. Reruns keep GUIDs and overwrite values tuned in the ship data and roster row. `.Build` also re-renders the icon a little brighter: put the committed `KeldabeIcon.png` back when the hull did not change.
 5. `--file Tools/Blender/Keldabe/Verify.cs --entry KeldabeVerify.Run`; previews: `--file Tools/Blender/Keldabe/Render.cs --entry KeldabeRender.Main --args '["<folder>"]'`

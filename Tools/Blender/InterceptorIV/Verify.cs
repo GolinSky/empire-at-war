@@ -43,7 +43,7 @@ public static class InterceptorIVVerify
         WeaponHardPoint[] weapons = points.OfType<WeaponHardPoint>().ToArray();
         List<Object> units = Refs(Find("HealthComponent"), "<ShipUnits>k__BackingField");
         List<Object> injectables = Refs(Find("EntityBindings"), "<Injectables>k__BackingField");
-        Expect(points.Length == 11 && units.Count == 11 && points.All(units.Contains), "ShipUnits != every hardpoint");
+        Expect(points.Length == 13 && units.Count == 13 && points.All(units.Contains), "ShipUnits != every hardpoint");
         Expect(points.All(injectables.Contains) && injectables.All(o => o != null) && injectables.Distinct().Count() == injectables.Count, "Injectables");
         Expect(points.All(p => units.IndexOf(p) == p.Id), "hardpoint ids follow ShipUnits order");
         Expect(points.All(p => p.HealthOverride == 0f && p.HealthWeight > 0f && p.UnlockLevel == 1), "hardpoint health settings");
@@ -52,17 +52,23 @@ public static class InterceptorIVVerify
         Expect(Refs(Find("WeaponComponent"), "hardPoints").ToHashSet().SetEquals(weapons), "WeaponComponent mounts");
         Expect(weapons.Count(w => w.WeaponType == WeaponType.MediumQuadTurbolaser) == 4 &&
                weapons.Count(w => w.WeaponType == WeaponType.MediumDualMissileLauncher) == 2 &&
-               weapons.Count(w => w.WeaponType == WeaponType.MediumDualLaser) == 2 && weapons.Length == 8, "weapon types");
+               weapons.Count(w => w.WeaponType == WeaponType.MediumDualLaser) == 2 &&
+               weapons.Count(w => w.WeaponType == WeaponType.PointDefense) == 2 && weapons.Length == 10, "weapon types");
+        HardPoint[] defense = units.Skip(11).Cast<HardPoint>().ToArray();
+        Expect(defense.Select(p => p.name).SequenceEqual(new[] { "PointDefenseLeft", "PointDefenseRight" }) &&
+               defense.Cast<WeaponHardPoint>().All(w => w.WeaponType == WeaponType.PointDefense && w.MinYaw == -180f && w.MaxYaw == 180f) &&
+               Vector3.Distance(Vector3.Scale(defense[0].transform.position, new Vector3(-1f, 1f, 1f)), defense[1].transform.position) < 0.01f,
+            "point defense pair: last two health units, full circle, mirrored");
         Transform[] anchors = points.Select(p => (Transform)new SerializedObject(p).FindProperty("destroyedVfxAnchor").objectReferenceValue).ToArray();
-        Expect(anchors.All(a => a != null && a.IsChildOf(view.transform)) && anchors.Distinct().Count() == 11, "destruction anchors");
+        Expect(anchors.All(a => a != null && a.IsChildOf(view.transform)) && anchors.Distinct().Count() == 13, "destruction anchors");
 
-        // The hangar: one hardpoint, the last health unit, launching below the hull.
+        // The hangar: one hardpoint, health unit 10, launching below the hull.
         var hangar = view.GetComponent<EntityBindings>().Hangar;
         Expect(hangar != null && view.GetComponentsInChildren<HangarComponent>(true).Length == 1, "hangar binding");
         var hangarConfig = new SerializedObject(hangar);
         var hangarPoint = (HardPoint)hangarConfig.FindProperty("hangarHardPoint").objectReferenceValue;
         var launchPoint = (Transform)hangarConfig.FindProperty("launchPoint").objectReferenceValue;
-        Expect(units.Last() == hangarPoint && points.Single(p => p.HardPointType == HardPointType.Hangar) == hangarPoint, "hangar hardpoint is the last health unit");
+        Expect(units[10] == hangarPoint && points.Single(p => p.HardPointType == HardPointType.Hangar) == hangarPoint, "hangar hardpoint is health unit 10");
         Expect(launchPoint.IsChildOf(view.transform) && launchPoint.position.y < hangarPoint.transform.position.y, "launch point below the bay");
         Expect(hangarConfig.FindProperty("bayHardPoints").arraySize == 0 && hangarConfig.FindProperty("bayLaunchPoints").arraySize == 0, "one shared bay");
         var roster4 = AssetDatabase.LoadAssetAtPath<EmpireAtWar.Battle.Economy.FactionDefinition>("Assets/Settings/Data/Factions/Underworld/UnderworldFaction.asset");
@@ -84,8 +90,10 @@ public static class InterceptorIVVerify
         Expect(Mathf.Abs(bounds.size.z - 78f) < 0.05f, "hull length " + bounds.size.z);
         Expect(points.Where(p => p.HardPointType == HardPointType.Engines).All(p => p.transform.position.z < -25f) &&
                weapons.Single(w => w.name == "MissileLauncher").transform.position.z > 25f, "bow +Z");
+        // Point defense reaches 300 units, so its target stands closer.
         foreach (WeaponHardPoint mount in weapons)
-            Expect(WeaponTargetSelector.TryCalculateAim(Vector3.forward * 300f, mount.Position, mount.transform.parent.rotation,
+            Expect(WeaponTargetSelector.TryCalculateAim(Vector3.forward * (mount.WeaponType == WeaponType.PointDefense ? 200f : 300f),
+                mount.Position, mount.transform.parent.rotation,
                 weaponsData.GetProfile(mount.WeaponType).Range, mount.MinYaw, mount.MaxYaw, out _, out _), mount.name + " cannot fire ahead");
         List<Object> fog = Refs(Find("FogVisibilityComponent"), "renderers");
         Expect(view.GetComponentsInChildren<Renderer>(true).Where(r => !(r is SpriteRenderer)).All(fog.Contains) && fog.All(o => o != null), "fog list");
@@ -103,7 +111,7 @@ public static class InterceptorIVVerify
             Expect(donor.Length == 0, path + " depends on " + string.Join(",", donor));
         }
 
-        Expect(data.ShipClass == ShipClass.Frigate && data.Hull == 6000f && data.Shields == 2500f && data.Speed == 45f, "class, hull, shields, speed");
+        Expect(data.ShipClass == ShipClass.Frigate && data.Hull == 6000f && data.Shields == 2500f && data.Speed == 45f && data.WeaponDamageMultiplier == 1.5f, "class, hull, shields, speed, damage multiplier");
         Expect(data.Abilities.SequenceEqual(new[] { ShipAbilityId.FullSalvo }), "abilities");
         Expect(AssetDatabase.GUIDToAssetPath(data.Wreck.PrefabKey) == WRECK, "wreck");
 
@@ -164,11 +172,11 @@ public static class InterceptorIVVerify
         Row("Data/Models/Audio/ShipSfxData.asset", "shipVoices.keyValue", SHIP_TYPE);
         SerializedProperty roster = Row("Data/Factions/Underworld/UnderworldFaction.asset", "ships.keyValue", SHIP_TYPE);
         int Value(string name) => roster.FindPropertyRelative($"<{name}>k__BackingField").intValue;
-        Expect(Value("Price") == 2400 && Value("BuildTime") == 25 && Value("UnitCapacity") == 3 && Value("AvailableLevel") == 2 && Value("MaxCount") == 3 &&
+        Expect(Value("Price") == 2400 && Value("BuildTime") == 25 && Value("UnitCapacity") == 4 && Value("AvailableLevel") == 2 && Value("MaxCount") == 3 &&
                roster.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue == icon, "roster row");
 
         return $"size={bounds.size} span={data.HullBottom:F1}..{data.HullTop:F1} radius={data.NavigationRadius:F1} roles={data.Roles} " +
-               $"damage/s={ShipRoleRules.TotalDamage(data, weaponsData):F1} " +
+               $"damage/s={ShipRoleRules.TotalDamage(data, weaponsData):F1} x{data.WeaponDamageMultiplier} = {ShipRoleRules.TotalDamage(data, weaponsData) * data.WeaponDamageMultiplier:F1} " +
                string.Join(" ", points.Select(p => $"{p.Id}:{p.name}{p.transform.position:F1}")) + "\n" +
                (failures.Count == 0 ? "ALL CHECKS PASSED" : "FAILURES:\n  " + string.Join("\n  ", failures));
     }

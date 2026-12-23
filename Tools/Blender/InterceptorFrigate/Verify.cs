@@ -64,7 +64,9 @@ public static class InterceptorFrigateVerify
         WeaponHardPoint[] weapons = points.OfType<WeaponHardPoint>().ToArray();
         List<Object> units = Refs(Find("HealthComponent"), "<ShipUnits>k__BackingField");
         List<Object> injectables = Refs(Find("EntityBindings"), "<Injectables>k__BackingField");
-        Expect(points.Length == 5 && units.Count == 5 && points.All(units.Contains), "ShipUnits != every hardpoint");
+        Expect(points.Length == 7 && units.Count == 7 && points.All(units.Contains), "ShipUnits != every hardpoint");
+        Expect(units.Select(u => u.name).SequenceEqual(new[] { "TorpedoLauncher", "TurbolaserLeft", "TurbolaserRight", "Engines",
+            "ShieldGenerator", "PointDefenseLeft", "PointDefenseRight" }), "ShipUnits order");
         Expect(points.All(injectables.Contains) && injectables.All(o => o != null) && injectables.Distinct().Count() == injectables.Count, "Injectables");
         Expect(points.All(p => units.IndexOf(p) == p.Id), "hardpoint ids follow ShipUnits order");
         Expect(points.All(p => p.HealthOverride == 0f && p.HealthWeight > 0f && p.UnlockLevel == 1), "hardpoint health settings");
@@ -72,9 +74,17 @@ public static class InterceptorFrigateVerify
                points.Count(p => p.HardPointType == HardPointType.ShieldGenerator) == 1, "engine and shield generator");
         Expect(Refs(Find("WeaponComponent"), "hardPoints").ToHashSet().SetEquals(weapons), "WeaponComponent mounts");
         Expect(weapons.Count(w => w.WeaponType == WeaponType.MediumQuadTurbolaser) == 2 &&
-               weapons.Count(w => w.WeaponType == WeaponType.MediumProtonTorpedo) == 1 && weapons.Length == 3, "weapon types");
+               weapons.Count(w => w.WeaponType == WeaponType.MediumProtonTorpedo) == 1 && weapons.Length == 5, "weapon types");
+        WeaponHardPoint[] defense = weapons.Where(w => w.WeaponType == WeaponType.PointDefense).ToArray();
+        Expect(defense.Length == 2 && defense.All(w => w.MinYaw == -180f && w.MaxYaw == 180f &&
+               !new SerializedObject(w).FindProperty("mainBattery").boolValue), "point defense arc or flag");
+        Expect(defense.Length == 2 && Vector3.Distance(Vector3.Scale(defense[0].Position, new Vector3(-1f, 1f, 1f)), defense[1].Position) < 0.01f,
+            "point defense mirrored");
         Transform[] anchors = points.Select(p => (Transform)new SerializedObject(p).FindProperty("destroyedVfxAnchor").objectReferenceValue).ToArray();
-        Expect(anchors.All(a => a != null && a.IsChildOf(view.transform)) && anchors.Distinct().Count() == 5, "destruction anchors");
+        Expect(anchors.All(a => a != null && a.IsChildOf(view.transform)) && anchors.Distinct().Count() == 7, "destruction anchors");
+        foreach (EmpireAtWar.Battle.Economy.FactionDefinition faction in AssetDatabase.FindAssets("t:FactionDefinition")
+                     .Select(guid => AssetDatabase.LoadAssetAtPath<EmpireAtWar.Battle.Economy.FactionDefinition>(AssetDatabase.GUIDToAssetPath(guid))))
+            Expect(faction.Ships[(ShipType)SHIP_TYPE].UnitCapacity == 4 && faction.Ships[(ShipType)SHIP_TYPE].Price == 1800, "roster row " + faction.name);
         Expect(data.WeaponLoadout.Select(e => (e.WeaponType, e.Count))
             .SequenceEqual(WeaponLoadoutBaker.DeriveLoadout(view).Select(e => (e.WeaponType, e.Count))), "baked loadout");
 
@@ -84,8 +94,9 @@ public static class InterceptorFrigateVerify
         Expect(Mathf.Abs(bounds.size.z - 58f) < 0.05f, "hull length " + bounds.size.z);
         Expect(points.Where(p => p.HardPointType == HardPointType.Engines).All(p => p.transform.position.z < -25f) &&
                weapons.Single(w => w.WeaponType == WeaponType.MediumProtonTorpedo).transform.position.z > 25f, "bow +Z");
+        // Inside the point defense range of 300, measured from the aft mounts.
         foreach (WeaponHardPoint mount in weapons)
-            Expect(WeaponTargetSelector.TryCalculateAim(Vector3.forward * 300f, mount.Position, mount.transform.parent.rotation,
+            Expect(WeaponTargetSelector.TryCalculateAim(Vector3.forward * 250f, mount.Position, mount.transform.parent.rotation,
                 weaponsData.GetProfile(mount.WeaponType).Range, mount.MinYaw, mount.MaxYaw, out _, out _), mount.name + " cannot fire ahead");
         List<Object> fog = Refs(Find("FogVisibilityComponent"), "renderers");
         Expect(view.GetComponentsInChildren<Renderer>(true).Where(r => !(r is SpriteRenderer)).All(fog.Contains) && fog.All(o => o != null), "fog list");

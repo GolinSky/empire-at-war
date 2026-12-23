@@ -39,6 +39,7 @@ Steps can run again: they keep asset GUIDs and touch only the Aggressor rows of 
 | 8 / 9 | `MissileLauncherAftLeft` / `Right` | slotted port, lower midship flank | `HeavyDualMissileLauncher` | -160..15 / -15..160 |
 | 10 / 11 | `PointDefenseBowLeft` / `Right` | bow deck | `PointDefense` | 360 |
 | 12 / 13 | `PointDefenseWingLeft` / `Right` | wing deck | `PointDefense` | 360 |
+| 14 / 15 | `PointDefenseAftLeft` / `Right` | belly of the lower engine boom | `PointDefense` | 360 |
 
 - Shots start at the hardpoint transform; there is no separate muzzle object. The two cannons were moved from the source bone (3-4 units inside the barrel) to the barrel end.
 - The ion mount's `salvoFollower` is the plasma mount; it is empty on every other mount. Both cannon arcs must stay equal.

@@ -32,7 +32,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 5156453719714690234}
+  - {fileID: 8873529622253905844}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &484096460124362054
@@ -48,12 +48,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Views.Reinforcement.UnitSpawnView
   meshRenderers:
-  - {fileID: 6366746952295555215}
-  - {fileID: 1184725408406507355}
-  - {fileID: 8074884418175928346}
-  - {fileID: 2683258661401650896}
-  - {fileID: 8084154024210120155}
-  - {fileID: 2366805965711328714}
+  - {fileID: 7273667325057627009}
+  - {fileID: 3232043019339258965}
+  - {fileID: 5523027103378496276}
+  - {fileID: 1843840261467780574}
+  - {fileID: 5519957644180909781}
+  - {fileID: 2049962496394237636}
   hologramMaterial: {fileID: 2100000, guid: 4a28dce88e7c1ee4a97e1b87b8b54550, type: 2}
   height: 0
 --- !u!54 &5151764846392136191
@@ -104,7 +104,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 23.515759, y: 21.473042, z: 78}
   m_Center: {x: 0, y: 0.0000009536743, z: 0}
---- !u!1001 &2691545410874117115
+--- !u!1001 &1869047934196144373
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -212,45 +212,45 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d56b1074682361442a0989858ee4e50e, type: 3}
---- !u!23 &1184725408406507355 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 3831075854307230880, guid: d56b1074682361442a0989858ee4e50e,
-    type: 3}
-  m_PrefabInstance: {fileID: 2691545410874117115}
-  m_PrefabAsset: {fileID: 0}
---- !u!23 &2366805965711328714 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 397125140342885937, guid: d56b1074682361442a0989858ee4e50e,
-    type: 3}
-  m_PrefabInstance: {fileID: 2691545410874117115}
-  m_PrefabAsset: {fileID: 0}
---- !u!23 &2683258661401650896 stripped
+--- !u!23 &1843840261467780574 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 28872914806369579, guid: d56b1074682361442a0989858ee4e50e,
     type: 3}
-  m_PrefabInstance: {fileID: 2691545410874117115}
+  m_PrefabInstance: {fileID: 1869047934196144373}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &5156453719714690234 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 7121647987925319489, guid: d56b1074682361442a0989858ee4e50e,
-    type: 3}
-  m_PrefabInstance: {fileID: 2691545410874117115}
-  m_PrefabAsset: {fileID: 0}
---- !u!23 &6366746952295555215 stripped
+--- !u!23 &2049962496394237636 stripped
 MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 9007604787928935284, guid: d56b1074682361442a0989858ee4e50e,
+  m_CorrespondingSourceObject: {fileID: 397125140342885937, guid: d56b1074682361442a0989858ee4e50e,
     type: 3}
-  m_PrefabInstance: {fileID: 2691545410874117115}
+  m_PrefabInstance: {fileID: 1869047934196144373}
   m_PrefabAsset: {fileID: 0}
---- !u!23 &8074884418175928346 stripped
+--- !u!23 &3232043019339258965 stripped
 MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 6148973504756351969, guid: d56b1074682361442a0989858ee4e50e,
+  m_CorrespondingSourceObject: {fileID: 3831075854307230880, guid: d56b1074682361442a0989858ee4e50e,
     type: 3}
-  m_PrefabInstance: {fileID: 2691545410874117115}
+  m_PrefabInstance: {fileID: 1869047934196144373}
   m_PrefabAsset: {fileID: 0}
---- !u!23 &8084154024210120155 stripped
+--- !u!23 &5519957644180909781 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 6154983674911307296, guid: d56b1074682361442a0989858ee4e50e,
     type: 3}
-  m_PrefabInstance: {fileID: 2691545410874117115}
+  m_PrefabInstance: {fileID: 1869047934196144373}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &5523027103378496276 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 6148973504756351969, guid: d56b1074682361442a0989858ee4e50e,
+    type: 3}
+  m_PrefabInstance: {fileID: 1869047934196144373}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &7273667325057627009 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 9007604787928935284, guid: d56b1074682361442a0989858ee4e50e,
+    type: 3}
+  m_PrefabInstance: {fileID: 1869047934196144373}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8873529622253905844 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7121647987925319489, guid: d56b1074682361442a0989858ee4e50e,
+    type: 3}
+  m_PrefabInstance: {fileID: 1869047934196144373}
   m_PrefabAsset: {fileID: 0}

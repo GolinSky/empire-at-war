@@ -63,7 +63,7 @@ MonoBehaviour:
   <WeaponDamageMultiplier>k__BackingField: 1
   weaponLoadout:
   - weaponType: 14
-    count: 4
+    count: 6
   - weaponType: 85
     count: 2
   - weaponType: 128
@@ -72,4 +72,4 @@ MonoBehaviour:
     count: 1
   - weaponType: 431
     count: 1
-  roles: 1153
+  roles: 1537
