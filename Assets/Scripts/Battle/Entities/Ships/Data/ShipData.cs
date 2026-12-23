@@ -68,6 +68,8 @@ namespace EmpireAtWar.Battle.Entities.Ships
         [field: SerializeField, Min(0f)] public float ShieldRegenMultiplier { get; private set; } = 1f;
         public float ShieldRegenerateValue => shieldRegenTiers.GetRegenerateValue(ShieldRegenTier) * ShieldRegenMultiplier;
         [field: SerializeField] public float ShieldRegenerateDelay { get; private set; }
+        [Tooltip("Scales the hull share this ship's hardpoints split (1 = the shared budget).")]
+        [field: SerializeField, Min(1f)] public float HardPointBudgetMultiplier { get; private set; } = 1f;
         public bool UsesHullHardPointBudget => true;
         public IReadOnlyList<HardPointHealth> HardPointHealth => System.Array.Empty<HardPointHealth>();
 

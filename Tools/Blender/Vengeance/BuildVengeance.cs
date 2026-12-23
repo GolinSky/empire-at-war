@@ -334,6 +334,8 @@ public static class VengeanceBuilder
         Field(data, "ShipClass").intValue = (int)ShipClass.Cruiser;
         Field(data, "Hull").floatValue = HULL;
         Field(data, "Shields").floatValue = 0f;
+        // Underworld hardpoints split hull x 2.0 instead of x 1.35 (user 2026-12-23).
+        Field(data, "HardPointBudgetMultiplier").floatValue = 1.5f;
         // Regeneration counts as durability in UnitStrengthMark even when there is no shield to refill.
         Field(data, "ShieldRegenMultiplier").floatValue = 0f;
         data.FindProperty("shieldRegenTiers").objectReferenceValue = AssetDatabase.LoadMainAssetAtPath(REGEN_TIERS) ?? throw new InvalidOperationException(REGEN_TIERS);

@@ -473,6 +473,8 @@ public static class InterceptorIVBuilder
         data.FindProperty("<ShipClass>k__BackingField").intValue = (int)ShipClass.Frigate;
         data.FindProperty("<Hull>k__BackingField").floatValue = HULL;
         data.FindProperty("<Shields>k__BackingField").floatValue = SHIELDS;
+        // Underworld hardpoints split hull x 2.0 instead of x 1.35 (user 2026-12-23).
+        data.FindProperty("<HardPointBudgetMultiplier>k__BackingField").floatValue = 1.5f;
         data.FindProperty("<Speed>k__BackingField").floatValue = SPEED;
         data.FindProperty("<WeaponDamageMultiplier>k__BackingField").floatValue = WEAPON_DAMAGE_MULTIPLIER;
         data.FindProperty("<Wreck>k__BackingField").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ScriptableObject>(WRECK_DATA);

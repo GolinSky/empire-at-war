@@ -574,6 +574,18 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
+        public void HullBudget_UnitMultiplierScalesMountHealth()
+        {
+            var data = new HealthDataStub(0f, true) { HardPointBudgetMultiplier = 2f };
+            var model = new HealthModel(data, _matrix, new CombatModifiers(), new HardPointHealthBudget());
+            var mount = new HardPointModel(HardPointType.Weapon, 0);
+            model.InitializeHardPoints(new[] { mount });
+
+            Assert.That(mount.MaxHealth,
+                Is.EqualTo(model.MaxHull * HardPointHealthBudget.DEFAULT_BUDGET_RATIO * 2f).Within(0.01f));
+        }
+
+        [Test]
         public void HullBudget_DestroyingAllMountsCannotLeaveHullAlive()
         {
             var model = new HealthModel(new HealthDataStub(0f, true), _matrix, new CombatModifiers(), new HardPointHealthBudget());
@@ -954,6 +966,7 @@ namespace EmpireAtWar.Tests.Editor
             public float ShieldRegenerateDelay => 0f;
 
             public bool UsesHullHardPointBudget { get; }
+            public float HardPointBudgetMultiplier { get; set; } = 1f;
             public IReadOnlyList<HardPointHealth> HardPointHealth { get; } = new[]
             {
                 CreateHealth(HardPointType.Weapon, 100f, 0.5f),

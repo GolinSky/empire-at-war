@@ -37,6 +37,7 @@ namespace EmpireAtWar.Editor.BattleSimulator
         public bool ProtectLeaderUntilEscortsLost { get; set; }
         public float LaserShieldDamageMultiplier { get; set; }
         public bool UsesHullHardPointBudget => !IsSquadron;
+        public float HardPointBudgetMultiplier { get; set; } = 1f;
         public HardPointHealthBudget HealthBudget { get; set; } = new HardPointHealthBudget();
         IReadOnlyList<HardPointHealth> IHealthData.HardPointHealth => Array.Empty<HardPointHealth>();
         public readonly List<SimHardPointDefinition> HardPoints = new List<SimHardPointDefinition>();

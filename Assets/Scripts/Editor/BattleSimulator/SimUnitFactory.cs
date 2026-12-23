@@ -50,6 +50,7 @@ namespace EmpireAtWar.Editor.BattleSimulator
                 {
                     definition.ShipClass = ship.ShipClass;
                     definition.Hull = ship.Hull;
+                    definition.HardPointBudgetMultiplier = ship.HardPointBudgetMultiplier;
                     definition.Shields = ship.Shields;
                     definition.ShieldRegenerateDelay = ship.ShieldRegenerateDelay;
                     definition.ShieldRegenerateValue = ship.ShieldRegenerateValue;

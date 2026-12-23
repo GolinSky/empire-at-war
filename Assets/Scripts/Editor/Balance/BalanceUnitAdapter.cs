@@ -146,7 +146,7 @@ namespace EmpireAtWar.Editor.Balance
             HardPointModel[] models = points.Select((point, index) => new HardPointModel(point.HardPointType, index,
                 int.Parse(registry.FieldsFor(point).Single(field => field.Stat == "unlockLevel" && !field.SharedMountSource).DraftValue(draft), CultureInfo.InvariantCulture),
                 healthWeight: float.Parse(registry.FieldsFor(point).Single(field => field.Stat == "healthWeight" && !field.SharedMountSource).DraftValue(draft), CultureInfo.InvariantCulture))).ToArray();
-            float[] values = registry.Resolve<HardPointHealthSettings>().CreateBudget().Calculate(hull, data.ShipClass, models);
+            float[] values = registry.Resolve<HardPointHealthSettings>().CreateBudget().Calculate(hull * data.HardPointBudgetMultiplier, data.ShipClass, models);
             return points.Select((point, index) => (point, value: values[index])).ToDictionary(entry => entry.point, entry => entry.value);
         }
 

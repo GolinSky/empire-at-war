@@ -518,6 +518,8 @@ public static class KeldabeBuilder
         var data = Load(DATA);
         Set(data, "Hull", HULL);
         Set(data, "Shields", SHIELDS);
+        // Underworld hardpoints split hull x 2.0 instead of x 1.35 (user 2026-12-23).
+        Set(data, "HardPointBudgetMultiplier", 1.5f);
         Set(data, "Speed", SPEED);
         Set(data, "BodyRotationMaxAngle", BANK_ANGLE);
         Set(data, "WeaponDamageMultiplier", WEAPON_DAMAGE_MULTIPLIER);

@@ -441,6 +441,8 @@ public static class AggressorBuilder
         GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
         Float(data, "Hull", HULL);
         Float(data, "Shields", SHIELDS);
+        // Underworld hardpoints split hull x 2.0 instead of x 1.35 (user 2026-12-23).
+        Float(data, "HardPointBudgetMultiplier", 1.5f);
         Float(data, "Speed", SPEED);
         Float(data, "WeaponDamageMultiplier", 1f);
         Float(data, "HullBottom", fit.Bottom);

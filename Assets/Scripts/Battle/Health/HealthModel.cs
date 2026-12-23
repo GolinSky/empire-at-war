@@ -113,7 +113,7 @@ namespace EmpireAtWar.Battle.Health
             _shieldsMultiplier = _modifiers.ShieldsMultiplier;
             if (_data.UsesHullHardPointBudget)
             {
-                float[] health = _hardPointHealthBudget.Calculate(MaxHull, ShipClass, HardPointModels, _level);
+                float[] health = _hardPointHealthBudget.Calculate(MaxHull * _data.HardPointBudgetMultiplier, ShipClass, HardPointModels, _level);
                 for (int i = 0; i < HardPointModels.Length; i++)
                     if (HardPointModels[i].IsInstalled)
                         HardPointModels[i].ScaleHealth(health[i] / HardPointModels[i].MaxHealth);
@@ -125,7 +125,7 @@ namespace EmpireAtWar.Battle.Health
         {
             HardPointModels = hardPointModels.ToArray();
             float[] budget = _data.UsesHullHardPointBudget
-                ? _hardPointHealthBudget.Calculate(MaxHull, ShipClass, HardPointModels, _level)
+                ? _hardPointHealthBudget.Calculate(MaxHull * _data.HardPointBudgetMultiplier, ShipClass, HardPointModels, _level)
                 : Array.Empty<float>();
             for (int i = 0; i < HardPointModels.Length; i++)
             {
@@ -159,7 +159,7 @@ namespace EmpireAtWar.Battle.Health
             _constructionScale = scale;
             Hull = Math.Max(0f, MaxHull - missingHull);
             float[] budget = _data.UsesHullHardPointBudget
-                ? _hardPointHealthBudget.Calculate(MaxHull, ShipClass, HardPointModels, _level)
+                ? _hardPointHealthBudget.Calculate(MaxHull * _data.HardPointBudgetMultiplier, ShipClass, HardPointModels, _level)
                 : Array.Empty<float>();
             for (int i = 0; i < HardPointModels.Length; i++)
                 HardPointModels[i].SetConstructionMaxHealth(_data.UsesHullHardPointBudget

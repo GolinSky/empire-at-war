@@ -222,6 +222,8 @@ public static class MercilessBuilder
         var data = CopyData(DONOR_DATA, DATA);
         Float(data, "Hull", HULL);
         Float(data, "Shields", SHIELDS);
+        // Underworld hardpoints split hull x 2.0 instead of x 1.35 (user 2026-12-23).
+        Float(data, "HardPointBudgetMultiplier", 1.5f);
         Float(data, "WeaponDamageMultiplier", DAMAGE_MULTIPLIER);
         Float(data, "HullBottom", fit.Bottom);
         Float(data, "HullTop", fit.Top);
