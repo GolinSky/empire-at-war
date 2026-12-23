@@ -13,12 +13,12 @@
 ## Important Values
 
 - Size `33.3 × 58.9 × 130.0` units. Length = 165 (our Keldabe) × 746.5 / 944.6 (mod Kandosii / mod Keldabe).
-- Hull 48,000, shields 0, speed 27, `HardPointBudgetMultiplier` 1.5.
+- Hull 80,000 (user 2026-12-23; first import value 48,000), shields 0, speed 27, `HardPointBudgetMultiplier` 1.5.
 - Damage 882 × 1.7 = 1,500 per second: 2 `DualHeavyTurboLaser`, 5 `MediumQuadTurbolaser`, 4 `LightQuadTurbolaser`, 4 `HeavyDualLaser`, 2 `HeavyDualMissileLauncher`, 4 `PointDefense`.
 - Price 6,200, build 50 s, population 8, level 4, max 10.
 - 24 health units: 21 weapons, 2 engines, hangar last. No shield generator.
 - Ability: Power to Weapons. Hangar: StarViper, reserve 3, one out.
-- Roles `Balanced, Ordnance`. AI job Anchor / Standard.
+- Roles `Brawler, Ordnance` (at 80,000 hull; Aggressor and Merciless → `Dps, Fragile`). AI job Anchor / Standard.
 
 ## Implementation
 

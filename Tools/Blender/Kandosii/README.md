@@ -37,14 +37,14 @@
 
 ## Values
 
-- Hull 48,000, shields 0, speed 27, `WeaponDamageMultiplier` 1.7 → 882 × 1.7 = 1,500 damage/s, `HardPointBudgetMultiplier` 1.5.
+- Hull 80,000 (user 2026-12-23; first import value 48,000), shields 0, speed 27, `WeaponDamageMultiplier` 1.7 → 882 × 1.7 = 1,500 damage/s, `HardPointBudgetMultiplier` 1.5.
 - Price 6,200, build 50 s, population 8, level 4, max 10.
 - Why: in the mod it costs 89% of the Keldabe (12,500 / 14,000) with 22,000 hull and no shields against 24,000 + 12,000.
 - Ability: Power to Weapons with five alert lamps (`SetPowerAbility`). The mod's Brace has no counterpart.
 - Hangar: one bay, StarViper, reserve 3, one out (the mod: one Fang Fighter squadron out, one in reserve). The bay opens upward on the aft deck; squadrons appear 12 units above hardpoint 23.
 - Sounds: the Keldabe's engine, alarm and death row; the Keldabe's voice set (the mod's `Unit_Select_Kandosii` uses the same `KAD` lines).
 - AI: Anchor, Standard (below the Keldabe, above the Vengeance by price).
-- Adding a fourth capital moved the faction's class medians: Aggressor gained `Dps`, Merciless became `Dps, Fragile` (their `Roles` entries were rerun).
+- Adding a fourth capital moved the faction's class medians: Aggressor and Merciless are `Dps, Fragile` instead of `Balanced` (their `Roles` entries were rerun), the Kandosii is `Brawler, Ordnance`.
 
 ## Rebuild
 

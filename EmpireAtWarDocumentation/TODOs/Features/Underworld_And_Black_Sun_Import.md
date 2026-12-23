@@ -157,7 +157,7 @@ tags:
 ### Kandosii (user 2026-12-23, late: "find Kandosii Dreadnought in Awakening of the rebellion locally - import it")
 
 - Imported as Underworld capital `ShipType.Kandosii = 406` → `AssetPipeline/Imports/Kandosii Import`.
-- Price 6,200, level 4, hull 48,000, no shields, 1,500 damage/s, 24 health units, Power to Weapons, StarViper hangar.
+- Price 6,200, level 4, hull 80,000 (user 2026-12-23; first import value 48,000), no shields, 1,500 damage/s, 24 health units, Power to Weapons, StarViper hangar.
 - Aggressor and Merciless role flags changed with the fourth capital (shared rules).
 - Tests not run, nothing checked in game. No AO map, no team color mark.
 
