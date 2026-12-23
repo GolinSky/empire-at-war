@@ -8,6 +8,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>In the faction roster and unlocked: the station level, and the dock for a dock ship.</summary>
         bool IsUnlocked(UnitTypeId unit);
 
+        /// <summary>In the faction roster and at its station level, but sold only at the dock, which the AI does not own.</summary>
+        bool IsLockedByDock(UnitTypeId unit);
+
         /// <summary>
         /// May be bought at all: unlocked, within its type limit and able to land. A full queue or a build that waits
         /// to deploy does not change it, so a job stays in the wave count while its units are busy.

@@ -90,6 +90,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>The ship or wing may be ordered now (<see cref="EnemyUnitUnlocks.IsUnlocked"/>: level and dock).</summary>
         internal bool IsAvailable(UnitTypeId unit, FactionData data) => _unlocks.IsUnlocked(unit, data);
 
+        /// <summary>Only the missing Merchant Space Dock locks the ship (<see cref="EnemyUnitUnlocks.IsLockedByDock"/>).</summary>
+        internal bool IsLockedByDock(UnitTypeId unit, FactionData data) => _unlocks.IsLockedByDock(unit, data);
+
         /// <summary>A structure or research tier is unlocked: the station level alone decides.</summary>
         internal bool IsLevelReached(FactionData data) => _unlocks.IsLevelReached(data);
 

@@ -33,12 +33,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly PlayerSlot _owner;
         private readonly AiWorldSnapshot _world;
         private readonly IVisionService _vision;
+        private readonly EnemyDockPriority _dockPriority;
         // Hostile satellites seen once: they cannot move, so they stay targets while they stand.
         private readonly HashSet<long> _knownSatellites = new HashSet<long>();
         private readonly Dictionary<int, int> _pointSites = new Dictionary<int, int>();
 
         public EnemySiteObjectives(ICaptureSiteDirectory sites, ICaptureSitePresence presence, CaptureSiteData data,
-            IPlayerRoster players, PlayerSlot owner, AiWorldSnapshot world, IVisionService vision)
+            IPlayerRoster players, PlayerSlot owner, AiWorldSnapshot world, IVisionService vision,
+            EnemyDockSettings dockSettings, IEnemyEconomyObserver economy)
         {
             _world = world;
             _vision = vision;
@@ -47,6 +49,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _data = data;
             _players = players;
             _owner = owner;
+            _dockPriority = new EnemyDockPriority(dockSettings, economy, owner);
         }
 
         public bool HasMiningSite(ReinforcementZone zone)
@@ -115,10 +118,18 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
                 objectives.Add(new EnemyCaptureObjective($"site:{i}", EnemyCaptureObjectiveType.Facility,
                     site.Owner, ToVector(ToPoint(site.Center)), _data.GetSettings(site.Kind).Radius,
-                    progress, threatened, priorityBonus: site.Kind == CaptureSiteKind.Satellite ? SATELLITE_PAD_PRIORITY : 0f,
+                    progress, threatened, priorityBonus: GetPriorityBonus(site),
                     isMine: isMine, blockingFacilityId: blockingFacilityId));
             }
         }
+
+        /// <summary>The dock counts only as a capture target: an own dock offered for its defense gets no bonus.</summary>
+        private float GetPriorityBonus(ICaptureSite site) => site.Kind switch
+        {
+            CaptureSiteKind.Satellite => SATELLITE_PAD_PRIORITY,
+            CaptureSiteKind.Dock when IsCapturable(site) => _dockPriority.GetBonus(BattleClock.CurrentElapsed),
+            _ => 0f
+        };
 
         private void CountPointSites()
         {

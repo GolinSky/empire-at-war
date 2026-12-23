@@ -18,6 +18,7 @@ namespace EmpireAtWar.Composition
             builder.Register<EnemyAiScheduler>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.RegisterInstance<IEnemyHitAndRunSettings>(
                 assets.Load<EnemyHitAndRunSettings>(nameof(EnemyHitAndRunSettings)));
+            builder.RegisterInstance(assets.Load<EnemyDockSettings>(nameof(EnemyDockSettings)));
         }
     }
 }

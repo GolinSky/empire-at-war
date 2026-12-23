@@ -19,6 +19,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly PlayerSlot _owner;
         private float _stationTelemetryAt;
         private bool _hadStation;
+        private bool _ownedDock;
 
         internal EnemyProductionRecorder(PlayerSlot owner)
         {
@@ -32,6 +33,29 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal void PurchaseAccepted(UnitRequest unitRequest, int population) =>
             Record("purchaseAccepted",
                 $"unit={unitRequest.Id};population={population}");
+
+        /// <summary>A second row beside <c>purchaseAccepted</c> for a ship only the Merchant Space Dock sells.</summary>
+        internal void DockShipAccepted(UnitRequest unitRequest, EnemyFactionModel model)
+        {
+            if (EnemyAiTelemetry.Writes(EnemyAiTelemetry.DOCK_EVENT) && unitRequest is ShipUnitRequest ship && model.IsDockShip(ship.Key))
+            {
+                Record(EnemyAiTelemetry.DOCK_EVENT, FormattableString.Invariant(
+                    $"event=bought;unit={ship.Id};price={ship.FactionData.Price};level={model.CurrentLevel}"));
+            }
+        }
+
+        /// <summary>One row when this AI captures the Merchant Space Dock and one when it loses it.</summary>
+        internal void DockOwnership(bool ownsDock, int level)
+        {
+            if (ownsDock == _ownedDock)
+            {
+                return;
+            }
+
+            _ownedDock = ownsDock;
+            Record(EnemyAiTelemetry.DOCK_EVENT, FormattableString.Invariant(
+                $"event={(ownsDock ? "captured" : "lost")};level={level}"));
+        }
 
         internal void PurchaseOverCapacity(UnitRequest unitRequest, int population, int required) =>
             Record("purchaseRejected",

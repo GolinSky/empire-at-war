@@ -1085,6 +1085,42 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool IsLastResortOpen(FleetJob job, FleetBudgetTier tier, IFleetUnitStatus units) =>
             tier == FleetBudgetTier.Poor || !HasUnlockedUnit(job, false, units);
 
+        /// <summary>After <see cref="Evaluate"/>: a ship job <see cref="IsFilledOnlyByDock"/>, whatever the tier wants of it.</summary>
+        public bool HasJobOnlyTheDockFills()
+        {
+            foreach (FleetJob job in _jobs)
+            {
+                if (!job.IsWing() && IsFilledOnlyByDock(job))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// After <see cref="Evaluate"/>: the job has no unlocked regular ship, and one of its regular ships is locked only
+        /// by the missing Merchant Space Dock.
+        /// </summary>
+        public bool IsFilledOnlyByDock(FleetJob job)
+        {
+            if (HasUnlockedUnit(job, false))
+            {
+                return false;
+            }
+
+            foreach (FleetJobEntry entry in _entries)
+            {
+                if (entry.Job == job && entry.Grade != FleetJobGrade.LastResort && _units.IsLockedByDock(entry.Unit))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>
         /// After <see cref="Evaluate"/>: the job list names an unlocked unit for the job, among its last-resort entries
         /// (<paramref name="lastResort"/>) or its regular ones (Quality, Standard, Cheap).

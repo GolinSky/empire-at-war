@@ -24,8 +24,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             new Dictionary<string, (string Item, UnitTypeId Kept)>();
 
         /// <summary>Per <see cref="FleetJob"/>, the state of its last <c>jobWithoutRegularShip</c> row; default: it has one.</summary>
-        private readonly (bool Missing, bool StandIn)[] _regularShipRows =
-            new (bool Missing, bool StandIn)[EnemyFleetPlanModel.JobCount];
+        private readonly (bool Missing, bool StandIn, bool DockSells)[] _regularShipRows =
+            new (bool Missing, bool StandIn, bool DockSells)[EnemyFleetPlanModel.JobCount];
 
         private string _savingUnit = "";
         private float _savingSince = -1f;
@@ -201,7 +201,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>
         /// A ship job has no unlocked regular ship (level, or a dock ship without the dock): last resort is open, and with
         /// <c>standIn=False</c> the job leaves the wave. One <c>jobWithoutRegularShip</c> row per job when that starts or its
-        /// stand-in changes, and one with <c>regular=True</c> when it ends.
+        /// stand-in or <c>dockSells</c> (only the dock sells a regular one) changes, and one with <c>regular=True</c> when
+        /// it ends.
         /// </summary>
         internal void RecordRegularShips(EnemyFleetPlanModel plan, int level)
         {
@@ -215,7 +216,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
                 bool regular = plan.HasUnlockedUnit(job, false);
                 bool standIn = !regular && plan.HasUnlockedUnit(job, true);
-                (bool Missing, bool StandIn) state = (!regular, standIn);
+                bool dockSells = plan.IsFilledOnlyByDock(job);
+                (bool Missing, bool StandIn, bool DockSells) state = (!regular, standIn, dockSells);
                 if (_regularShipRows[i] == state)
                 {
                     continue;
@@ -223,7 +225,8 @@ namespace EmpireAtWar.Battle.EnemyAi
 
                 _regularShipRows[i] = state;
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "jobWithoutRegularShip",
-                    FormattableString.Invariant($"job={job};regular={regular};standIn={standIn};level={level}"));
+                    FormattableString.Invariant(
+                        $"job={job};regular={regular};standIn={standIn};level={level};dockSells={dockSells}"));
             }
         }
 

@@ -21,6 +21,8 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// </summary>
     public static class EnemyAiTelemetry
     {
+        /// <summary>Row kind of everything about the Merchant Space Dock; the <c>event</c> field tells the rows apart.</summary>
+        public const string DOCK_EVENT = "dock";
         private const float SAMPLE_INTERVAL = 5f;
         private const float COMPACT_INTERVAL = AiTelemetryLog.COMPACT_INTERVAL;
 

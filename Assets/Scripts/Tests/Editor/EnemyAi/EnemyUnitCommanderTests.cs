@@ -1402,7 +1402,7 @@ namespace EmpireAtWar.Tests.Editor
                     "Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset");
                 var vision = new VisionService(roster, false, () => 0f);
                 var source = new EnemySiteObjectives(sites, sites, data, roster, roster.Get(TestPlayers.Enemy),
-                    new AiWorldSnapshot(locator), vision);
+                    new AiWorldSnapshot(locator), vision, LoadDockSettings(), new EnemyFactionModel(null, null));
                 var objectives = new List<EnemyCaptureObjective>();
 
                 source.AddStrategicObjectives(objectives, new HostileIntelModel());
@@ -1423,7 +1423,8 @@ namespace EmpireAtWar.Tests.Editor
             CaptureSiteData data = AssetDatabase.LoadAssetAtPath<CaptureSiteData>(
                 "Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset");
             var source = new EnemySiteObjectives(sites, sites, data, roster, roster.Get(TestPlayers.Enemy),
-                new AiWorldSnapshot(new EntityLocator()), new VisionService(roster, false, () => 0f));
+                new AiWorldSnapshot(new EntityLocator()), new VisionService(roster, false, () => 0f), LoadDockSettings(),
+                new EnemyFactionModel(null, null));
             var objectives = new List<EnemyCaptureObjective>();
             var assignments = new EnemySquadronCaptureAssignments();
 
@@ -1432,6 +1433,96 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(objectives, Is.Empty);
             Assert.That(assignments.HasTargets, Is.True);
+        }
+
+        // Merchant Space Dock: a capture target with its own bonus while the team does not hold it, higher while a fleet
+        // job needs a ship only the dock sells.
+        [TestCase(false)]
+        [TestCase(true)]
+        public void DockObjective_NeutralOrHostile_GetsTheBonus_HigherWhileNeeded(bool hostile)
+        {
+            PlayerRoster roster = TestPlayers.CreateDuel();
+            EnemyDockSettings settings = LoadDockSettings();
+            Assert.That(settings.PriorityBonus, Is.GreaterThan(0f));
+            Assert.That(settings.NeededPriorityBonus, Is.GreaterThan(settings.PriorityBonus));
+            var site = new CaptureSiteStub(Vector3.zero)
+                { Kind = CaptureSiteKind.Dock, Owner = hostile ? TestPlayers.Human : PlayerId.None };
+            var economy = new EnemyFactionModel(null, null);
+            IEnemyCaptureObjectiveSource source = SiteObjectives(new SiteSource(site), roster, economy)[0];
+            new BattleClock(null);
+
+            Assert.That(DockBonus(source), Is.EqualTo(settings.PriorityBonus));
+            economy.IsDockNeeded = true;
+            Assert.That(DockBonus(source), Is.EqualTo(settings.NeededPriorityBonus));
+        }
+
+        // Rule 8: a need that flickers every cycle changes the bonus once; it falls back only after the whole hold.
+        [Test]
+        public void DockObjective_HigherBonus_IsHeldAfterTheNeedEnds()
+        {
+            PlayerRoster roster = TestPlayers.CreateDuel();
+            EnemyDockSettings settings = LoadDockSettings();
+            float hold = settings.NeededHoldSeconds;
+            Assert.That(hold, Is.GreaterThan(0f));
+            var economy = new EnemyFactionModel(null, null) { IsDockNeeded = true };
+            IEnemyCaptureObjectiveSource source = SiteObjectives(
+                new SiteSource(new CaptureSiteStub(Vector3.zero) { Kind = CaptureSiteKind.Dock }), roster, economy)[0];
+            var clock = new BattleClock(null);
+            try
+            {
+                const int CYCLES = 8;
+                float lastNeed = 0f;
+                for (int i = 0; i < CYCLES; i++)
+                {
+                    float now = i * hold / CYCLES;
+                    clock.Restore(now);
+                    economy.IsDockNeeded = i % 2 == 0;
+                    lastNeed = economy.IsDockNeeded ? now : lastNeed;
+                    Assert.That(DockBonus(source), Is.EqualTo(settings.NeededPriorityBonus), $"cycle {i}");
+                }
+
+                clock.Restore(lastNeed + hold * 0.99f);
+                Assert.That(DockBonus(source), Is.EqualTo(settings.NeededPriorityBonus));
+                clock.Restore(lastNeed + hold * 1.01f);
+                Assert.That(DockBonus(source), Is.EqualTo(settings.PriorityBonus));
+            }
+            finally
+            {
+                clock.Restore(0f);
+            }
+        }
+
+        // The own dock is offered only for its defense, without a bonus; an ally's dock is no target at all.
+        [Test]
+        public void DockObjective_OwnOrAlliedDock_GetsNoBonus()
+        {
+            PlayerRoster roster = TestPlayers.CreateTeamGame();
+            var site = new CaptureSiteStub(Vector3.zero) { Kind = CaptureSiteKind.Dock, Owner = TestPlayers.Enemy };
+            var economy = new EnemyFactionModel(null, null) { IsDockNeeded = true };
+            IEnemyCaptureObjectiveSource source = SiteObjectives(new SiteSource(site), roster, economy)[0];
+            var objectives = new List<EnemyCaptureObjective>();
+
+            source.AddStrategicObjectives(objectives, new HostileIntelModel());
+            Assert.That(objectives, Is.Empty, "A quiet own dock is no objective.");
+
+            var intel = new HostileIntelModel();
+            intel.Report(new HostileSighting(1, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human,
+                default, 100f, 0f, 1f, BattleClock.CurrentElapsed));
+            source.AddStrategicObjectives(objectives, intel);
+            Assert.That(objectives.Single().IsThreatened, Is.True);
+            Assert.That(objectives.Single().PriorityBonus, Is.Zero);
+
+            objectives.Clear();
+            site.Owner = TestPlayers.SecondEnemy;
+            source.AddStrategicObjectives(objectives, intel);
+            Assert.That(objectives, Is.Empty, "The ally's dock.");
+        }
+
+        private static float DockBonus(IEnemyCaptureObjectiveSource source)
+        {
+            var objectives = new List<EnemyCaptureObjective>();
+            source.AddStrategicObjectives(objectives, new HostileIntelModel());
+            return objectives.Single().PriorityBonus;
         }
 
         // Turbolaser satellites barely hurt strikecraft; quad laser satellites shred them.
@@ -6290,14 +6381,24 @@ namespace EmpireAtWar.Tests.Editor
                 (position - Center).sqrMagnitude <= (10f + clearance) * (10f + clearance);
         }
 
-        private static IEnemyCaptureObjectiveSource[] SiteObjectives(SiteSource sites, PlayerRoster roster)
+        private static IEnemyCaptureObjectiveSource[] SiteObjectives(SiteSource sites, PlayerRoster roster,
+            IEnemyEconomyObserver economy = null)
         {
             CaptureSiteData data = AssetDatabase.LoadAssetAtPath<CaptureSiteData>(
                 "Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset");
             return new IEnemyCaptureObjectiveSource[] {
                 new EnemySiteObjectives(sites, sites, data, roster, roster.Get(TestPlayers.Enemy),
-                    new AiWorldSnapshot(new EntityLocator()), null)
+                    new AiWorldSnapshot(new EntityLocator()), null, LoadDockSettings(),
+                    economy ?? new EnemyFactionModel(null, null))
             };
+        }
+
+        private static EnemyDockSettings LoadDockSettings()
+        {
+            EnemyDockSettings settings = AssetDatabase.LoadAssetAtPath<EnemyDockSettings>(
+                "Assets/Settings/Data/AI/EnemyDockSettings.asset");
+            Assert.That(settings, Is.Not.Null);
+            return settings;
         }
 
         private sealed class MutableCaptureObjectiveSource : IEnemyCaptureObjectiveSource

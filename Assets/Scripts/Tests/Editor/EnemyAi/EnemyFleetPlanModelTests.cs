@@ -137,6 +137,30 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(plan.HasUnlockedUnit(FleetJob.Artillery, true), Is.EqualTo(standIn));
         }
 
+        // The dock is needed for a job only while its level is reached and no regular ship of the station fills it.
+        [TestCase(3, false, false, TestName = "DockNeed_LevelNotReached_IsNone")]
+        [TestCase(4, false, true, TestName = "DockNeed_OnlyTheDockSellsARegularShip")]
+        [TestCase(4, true, false, TestName = "DockNeed_StationSellsARegularShipToo_IsNone")]
+        public void IsFilledOnlyByDock_NeedsAReachedDockShipAndNoRegularOne(int level, bool stationShip, bool expected)
+        {
+            var jobs = new TestFleetJobs()
+                .Add(FleetJob.Artillery, FleetJobGrade.Quality, Victory)
+                .Add(FleetJob.Artillery, FleetJobGrade.LastResort, Arquitens);
+            if (stationShip)
+            {
+                jobs.Add(FleetJob.Artillery, FleetJobGrade.Cheap, Pelta);
+            }
+
+            var plan = new EnemyFleetPlanModel(jobs);
+            TestFleetUnits units = Units().DockOnly(Victory);
+            units.Level = level;
+
+            plan.Evaluate(0f, 0f, units);
+
+            Assert.That(plan.IsFilledOnlyByDock(FleetJob.Artillery), Is.EqualTo(expected));
+            Assert.That(plan.HasJobOnlyTheDockFills(), Is.EqualTo(expected));
+        }
+
         [Test]
         public void CompleteTemplate_StartsTheNextWave()
         {

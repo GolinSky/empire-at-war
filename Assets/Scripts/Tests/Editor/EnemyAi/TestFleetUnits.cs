@@ -14,6 +14,7 @@ namespace EmpireAtWar.Tests.Editor
         private readonly HashSet<UnitTypeId> _blocked = new HashSet<UnitTypeId>();
         private readonly HashSet<UnitTypeId> _busy = new HashSet<UnitTypeId>();
         private readonly HashSet<UnitTypeId> _heroes = new HashSet<UnitTypeId>();
+        private readonly HashSet<UnitTypeId> _dockOnly = new HashSet<UnitTypeId>();
 
         public int Level { get; set; } = 5;
 
@@ -56,7 +57,16 @@ namespace EmpireAtWar.Tests.Editor
             return this;
         }
 
-        public bool IsUnlocked(UnitTypeId unit) => _units.TryGetValue(unit, out var data) && data.Level <= Level;
+        /// <summary>The type is sold only at a dock the AI does not own.</summary>
+        public TestFleetUnits DockOnly(UnitTypeId unit)
+        {
+            _dockOnly.Add(unit);
+            return this;
+        }
+
+        public bool IsUnlocked(UnitTypeId unit) => IsLevelReached(unit) && !_dockOnly.Contains(unit);
+        public bool IsLockedByDock(UnitTypeId unit) => IsLevelReached(unit) && _dockOnly.Contains(unit);
+        private bool IsLevelReached(UnitTypeId unit) => _units.TryGetValue(unit, out var data) && data.Level <= Level;
         public bool IsOffered(UnitTypeId unit) => IsUnlocked(unit) && !_blocked.Contains(unit);
         public bool CanOrder(UnitTypeId unit) => IsOffered(unit) && !_busy.Contains(unit);
         public float GetPrice(UnitTypeId unit) => _units[unit].Price;

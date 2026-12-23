@@ -2268,3 +2268,10 @@ MonoBehaviour:
         m_SubObjectType: 
         m_SubObjectGUID: 
         m_EditorAssetChanged: 0
+    - key: EnemyDockSettings
+      value:
+        m_AssetGUID: c1dde709d9237124889662ed41f1b894
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0

@@ -254,6 +254,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             _recorder.PurchaseAccepted(unitRequest, _unitLimitModel.CurrentUnitCapacity);
+            _recorder.DockShipAccepted(unitRequest, Model);
             // Platforms and miners wait their queue build time like a human's, then are placed and built on site (W69).
             _builds.Add(unitRequest, unitRequest.FactionData.BuildTime);
         }
@@ -304,6 +305,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             bool hasStation = _productionAccess.TryGetProductionBase(out var station);
             _recorder.Station(hasStation, station, defendHome, _secondStation);
+            _recorder.DockOwnership(_unlocks.OwnsDock, Model.CurrentLevel);
             AdvanceBuilds(Time.deltaTime, defendHome);
         }
 

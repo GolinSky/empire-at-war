@@ -3590,6 +3590,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(factionModel.SavedShipPrice, Is.EqualTo((float)SAVED_MONEY_KEPT_PRICE),
                     "The plan keeps the dock's Recusant.");
                 Assert.That(purchases.Purchases.OfType<ShipUnitRequest>(), Is.Empty, PurchaseIds(purchases));
+                Assert.That(factionModel.IsDockNeeded, Is.False, "The AI owns the dock.");
 
                 if (dockLost)
                 {
@@ -3605,6 +3606,8 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).FirstOrDefault(),
                     Is.EqualTo(dockLost ? ShipType.Munificent : ShipType.Recusant), PurchaseIds(purchases));
                 Assert.That(factionModel.SavedShipPrice, Is.Zero, "Nothing is saved for any more.");
+                Assert.That(factionModel.IsDockNeeded, Is.EqualTo(dockLost),
+                    "The Line job's only ship is sold at the dock: production reports the need to the battle side.");
             }
             finally
             {

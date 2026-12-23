@@ -31,6 +31,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         bool HasAssaultReinforcementPlan { get; }
         /// <summary>The main station reached the level from which a wing patrols instead of a corvette (data).</summary>
         bool HasWingPatrolLevel { get; }
+        /// <summary>A fleet job has no regular ship to buy and the Merchant Space Dock, not owned, sells one for it.</summary>
+        bool IsDockNeeded { get; }
         Dictionary<ShipType, FactionData> ShipFactionData { get; }
         Dictionary<SuperWeaponType, FactionData> SuperWeapons { get; }
 

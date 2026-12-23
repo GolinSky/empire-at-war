@@ -56,6 +56,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         public float SavedShipMoneyNeeded { get; set; }
         /// <summary>Price of the ship <see cref="SavedShipMoneyNeeded"/> is for.</summary>
         public float SavedShipPrice { get; set; }
+        /// <summary>A fleet job has no regular ship and only the dock sells one. Set by the fleet plan picker.</summary>
+        public bool IsDockNeeded { get; set; }
 
         /// <summary>The main station has no further level to buy.</summary>
         public bool IsAtTopLevel => GetCurrentLevelFactionData() == null;

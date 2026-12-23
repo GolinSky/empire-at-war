@@ -106,6 +106,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             _fleetPlan.Evaluate(_economyModel.Money, _incomeRate.IncomePerSecond, _unitStatus);
+            _factionModel.IsDockNeeded = _factionModel.HasFleetPlanLevel && _fleetPlan.HasJobOnlyTheDockFills();
             if (_factionModel.HasFleetPlanLevel)
             {
                 _recorder.RecordRegularShips(_fleetPlan, _factionModel.CurrentLevel);
@@ -462,6 +463,9 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             public bool IsUnlocked(UnitTypeId unit) =>
                 _picker._rules.TryGetData(unit, out FactionData data) && _picker._rules.IsAvailable(unit, data);
+
+            public bool IsLockedByDock(UnitTypeId unit) =>
+                _picker._rules.TryGetData(unit, out FactionData data) && _picker._rules.IsLockedByDock(unit, data);
 
             public bool IsOffered(UnitTypeId unit) => _picker.IsOfferedForPlan(unit);
             public bool CanOrder(UnitTypeId unit) => _picker.CanOrderForPlan(unit);
