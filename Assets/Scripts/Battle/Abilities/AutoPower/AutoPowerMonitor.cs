@@ -39,6 +39,10 @@ namespace EmpireAtWar.Battle.Abilities
             return loss >= maximum * _tuning.HeavyShieldLoss ? AutoPowerShieldLoss.Heavy : AutoPowerShieldLoss.Light;
         }
 
+        /// <summary>A ship built without shields: the hull takes every hit, so its losses count in their place.</summary>
+        public AutoPowerShieldLoss SampleHull(float now, float hullFraction, int shieldRevision) =>
+            Sample(now, hullFraction, 1f, suppressed: false, shieldRevision);
+
         public bool Confirm(AutoPowerRole decision)
         {
             _checks = decision == _decision ? _checks + 1 : 1;

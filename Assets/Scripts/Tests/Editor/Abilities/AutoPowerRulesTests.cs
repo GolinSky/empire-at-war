@@ -93,6 +93,40 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(situation.Wants(AutoPowerRole.Cloak), Is.EqualTo(expected));
         }
 
+        // A shielded ship needs a heavy shield burst; without shields any recent hull loss is enough.
+        [TestCase(0.3f, 100f, AutoPowerShieldLoss.Heavy, true)]
+        [TestCase(0.3f, 100f, AutoPowerShieldLoss.Light, false)]
+        [TestCase(0.3f, 100f, AutoPowerShieldLoss.None, false)]
+        [TestCase(0.9f, 100f, AutoPowerShieldLoss.Heavy, false)]
+        [TestCase(0.3f, 0f, AutoPowerShieldLoss.Heavy, true)]
+        [TestCase(0.3f, 0f, AutoPowerShieldLoss.Light, true)]
+        [TestCase(0.3f, 0f, AutoPowerShieldLoss.None, false)]
+        [TestCase(0.9f, 0f, AutoPowerShieldLoss.Light, false)]
+        public void Cornered_LowHullAfterDamage(float hull, float maxShields, AutoPowerShieldLoss loss, bool expected)
+        {
+            Assert.That(_combat.IsCornered(hull, maxShields, loss), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void ShieldlessShip_SteadyHullLossCornersIt_UntilTheDamageStops()
+        {
+            AutoPowerMonitor monitor = new AutoPowerMonitor(_catalog.AutoPower);
+            Assert.That(_combat.IsCornered(0.4f, 0f, monitor.SampleHull(0f, 0.4f, 0)), Is.False);
+            Assert.That(_combat.IsCornered(0.38f, 0f, monitor.SampleHull(0.5f, 0.38f, 0)), Is.False, "Hull still high.");
+            Assert.That(_combat.IsCornered(0.34f, 0f, monitor.SampleHull(1f, 0.34f, 0)), Is.True);
+            Assert.That(_combat.IsCornered(0.34f, 0f, monitor.SampleHull(5f, 0.34f, 0)), Is.False, "No recent damage.");
+        }
+
+        [TestCase(AutoPowerShieldLoss.None)]
+        [TestCase(AutoPowerShieldLoss.Light)]
+        [TestCase(AutoPowerShieldLoss.Heavy)]
+        public void ShieldlessShip_NeverAsksForAShieldBoost(AutoPowerShieldLoss loss)
+        {
+            Assert.That(_combat.ChooseRole(0.3f, 0f, 0f, false, false, loss, true, true, 1f, hostileShipNearby: true),
+                Is.Not.EqualTo(AutoPowerRole.Shields));
+            Assert.That(_combat.IsUrgentShieldBoost(0f, false, false, hostileShipNearby: true), Is.False);
+        }
+
         [Test]
         public void SamplesSumPositiveDropsAndExpire()
         {

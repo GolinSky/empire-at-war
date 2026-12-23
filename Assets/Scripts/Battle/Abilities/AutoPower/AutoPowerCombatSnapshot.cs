@@ -149,10 +149,18 @@ namespace EmpireAtWar.Battle.Abilities
             bool hostileNearby = !_hostile.IsEmpty || HasHostileStation(owner, caster.WorldPosition, caster.RadarRange);
             return new AutoPowerSituation(power, hostileNearby, engaged: meaningful && canAttack,
                 endangered: heavyLoss && health.ShieldPercentage < _tuning.LowShields,
-                cornered: heavyLoss && health.HullPercentage < _tuning.LastStandHull, travelling,
+                cornered: IsCornered(health.HullPercentage, automation.MaxShields, shieldLoss), travelling,
                 urgent: IsUrgentShieldBoost(health.ShieldPercentage, hasShieldPower && automation.CanRegenerateShields,
                     shieldsBoosted, hostileShipNearby), hostileShip: hostileShipNearby, staysHidden: staysHidden);
         }
+
+        /// <summary>
+        /// Hull below <see cref="AutoPowerTuning.LastStandHull"/> after a heavy shield loss. A ship built without
+        /// shields has no such burst to wait for: any recent hull loss is enough.
+        /// </summary>
+        public bool IsCornered(float hull, float maxShields, AutoPowerShieldLoss loss) =>
+            hull < _tuning.LastStandHull &&
+            (loss == AutoPowerShieldLoss.Heavy || maxShields <= 0f && loss != AutoPowerShieldLoss.None);
 
         /// <summary>
         /// Shields below <see cref="AutoPowerTuning.ShieldBoostBelow"/> with a visible hostile warship (not

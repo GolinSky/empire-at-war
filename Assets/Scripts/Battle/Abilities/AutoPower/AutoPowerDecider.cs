@@ -60,9 +60,7 @@ namespace EmpireAtWar.Battle.Abilities
         /// <summary>Samples shield loss only, between checks the owner's pace skips.</summary>
         public void Observe(IEntity entity, IAbilityCasterFacade caster, IShipAutoPowerFacade automation, float now)
         {
-            if (automation != null)
-                GetMonitor(entity.Id).Sample(now, caster.Health.Shields, automation.MaxShields,
-                    automation.ShieldSuppressed, automation.ShieldRevision);
+            if (automation != null) SampleLoss(GetMonitor(entity.Id), caster, automation, now);
         }
 
         /// <summary>One check of one caster; true when it started an ability.</summary>
@@ -74,8 +72,7 @@ namespace EmpireAtWar.Battle.Abilities
             AutoPowerMonitor monitor = GetMonitor(entity.Id);
             monitor.MarkSeen(now);
             AutoPowerShieldLoss shieldLoss = automation == null ? AutoPowerShieldLoss.None
-                : monitor.Sample(now, caster.Health.Shields, automation.MaxShields, automation.ShieldSuppressed,
-                    automation.ShieldRevision);
+                : SampleLoss(monitor, caster, automation, now);
             // A lasting ability ends once its stop rule says so (S-foils reopen when travel ends); never under a
             // manual hold, so a hand-set toggle stays as the player left it for the hold time.
             if (!monitor.IsHeld(now))
@@ -189,6 +186,13 @@ namespace EmpireAtWar.Battle.Abilities
             UnitOrderType order = entity.GetFacade<IUnitOrderObserverFacade>().CurrentOrder;
             return order == UnitOrderType.Move || order == UnitOrderType.WaypointMove || order == UnitOrderType.Retreat;
         }
+
+        private static AutoPowerShieldLoss SampleLoss(AutoPowerMonitor monitor, IAbilityCasterFacade caster,
+            IShipAutoPowerFacade automation, float now) =>
+            automation.MaxShields > 0f
+                ? monitor.Sample(now, caster.Health.Shields, automation.MaxShields, automation.ShieldSuppressed,
+                    automation.ShieldRevision)
+                : monitor.SampleHull(now, caster.Health.HullPercentage, automation.ShieldRevision);
 
         private AutoPowerMonitor GetMonitor(long id)
         {
