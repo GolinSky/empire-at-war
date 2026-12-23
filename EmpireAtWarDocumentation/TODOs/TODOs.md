@@ -63,7 +63,7 @@
   - Status: in progress 2026-12-23; Phases 1–5 coded and committed (`309b826ef` dock on the map, `86875aabf` shop, `b536e8c3d` + `7b195c4a8` AI, `02f0f66d4` 11 ships moved, `97a713974` + `07ff4bbfe` pirate ships). Compile 0 errors; **no tests run, not played**. Next: run the related test categories, user decisions (frigate damage, limit 10, Underworld stock, IPV-1 team color), Phase 6 in-game check.
 
 - [ ] **Underworld faction: 5 station levels, 7 units and the Assault Fighter; existing weapons, 2 new Aggressor superweapons** → [[TODOs/Features/Underworld_And_Black_Sun_Import|Underworld and Black Sun Import]]
-  - 2026-12-23: faction (`FactionType.Underworld = 4`), 5 ships, 3 squadrons, 2 superweapons and 5 station levels imported; compile clean; tests not run. Next: user decisions (balance proposals, point defense, auto-cloak), in-game acceptance, AO bake.
+  - 2026-12-23: faction (`FactionType.Underworld = 4`), 5 ships, 3 squadrons, 2 superweapons and 5 station levels imported; voices, AO maps, auto-cloak, Crusader ability, station point defense and lobby protocol 10 added; compile clean; tests not run. Next: ship prices (user), in-game and listening acceptance.
 
 - [ ] **Import Empire fleet: Procursator, Allegiance, Titan and Tartan** → [[TODOs/Features/Empire_Fleet_Import|Empire Fleet Import]]
   - Next gate: see the linked plan; detailed recorded progress is retained in the historical backlog snapshot.

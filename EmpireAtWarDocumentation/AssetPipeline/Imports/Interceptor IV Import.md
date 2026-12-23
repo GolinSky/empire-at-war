@@ -41,7 +41,7 @@ Plan: [[TODOs/Features/Underworld_And_Black_Sun_Import]]. Guide: [[AssetPipeline
 ## TODO
 
 - [ ] `FullSalvo` barely changes total damage: launcher rate ×2, guns to a third → about `137` instead of `133` damage/s (calculated).
-- [ ] Bake AO (`ShipAoUv2LayoutBuilder`) together with the other Underworld ships.
+- [x] AO baked 2026-12-23: `InterceptorIV_Hull_AO.png` on UV2 ([[AssetPipeline/Guides/SHIP_AO_BAKE]]).
 - [ ] In-game check: firing arcs, engine glow, shields, wreck, placement.
 
 ## Files

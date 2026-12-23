@@ -32,7 +32,7 @@ Plan: [[TODOs/Features/Underworld_And_Black_Sun_Import]]. Tooling, socket mappin
 - Bank 23.4° (every capital this wide), not the Bulwark II 31.2°.
 - AI job: Anchor, Standard.
 - Height tier `Low`: banked hull is ±41 units, `LowMid` (Bulwark II) overlaps Assault Frigate Mk II, MC75, DHOmni and Peleset.
-- Engine and explosion sounds from MonCalCruiser (vanilla uses Calamari sounds); voice from the faction row.
+- Engine and explosion sounds from MonCalCruiser (vanilla uses Calamari sounds); voice = own vanilla set (`Tools/Audio/UnitDialogue.md` → `Underworld`).
 
 ## Edge Cases
 
@@ -44,4 +44,4 @@ Plan: [[TODOs/Features/Underworld_And_Black_Sun_Import]]. Tooling, socket mappin
 
 - In-game check: arcs, plumes, wreck, team color.
 - Role `Balanced` compares with every faction's capitals until the Underworld has 3 → rerun `KeldabeBuilder.SetRoles`.
-- No ambient occlusion map baked.
+- AO baked 2026-12-23: `Keldabe_Hull_AO.png` on UV2 ([[AssetPipeline/Guides/SHIP_AO_BAKE]]).

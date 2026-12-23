@@ -22,7 +22,7 @@
 - Hull: `Ship Lit`; source alpha is the team stripe mask (2.7% of the map), hue livery off.
 - Girders: URP Lit with alpha clipping, because `Ship Lit` cannot clip. They stay out of the wreck, the preview and the hull bounds.
 - Window: `Ship Light Overlay`. Engine glow: the shared `VictoryII_P_ISD_ENG_Material` discs.
-- No baked AO: `ShipAoUv2LayoutBuilder` reimports every model.
+- AO: `InterceptorIV_Hull_AO.png`, baked on UV2 (vault `AssetPipeline/Guides/SHIP_AO_BAKE`); bake again after a changed FBX.
 
 ## Rebuild
 

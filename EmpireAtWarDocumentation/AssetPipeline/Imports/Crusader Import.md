@@ -39,7 +39,7 @@ tags:
 ## Verification
 
 - `Tools/Blender/Crusader/Verify.cs` passed 2026-12-22. EditMode tests and in-game look not run.
-- No baked AO map (needs the shared UV2 layout rebuild, [[AssetPipeline/Guides/SHIP_AO_BAKE]]).
+- AO baked 2026-12-23: `Crusader_Hull_AO.png` on UV2 ([[AssetPipeline/Guides/SHIP_AO_BAKE]]); bake again after a changed FBX.
 
 ## Files
 

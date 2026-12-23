@@ -79,12 +79,12 @@ tags:
 - Assault Fighter: cheap, 5 craft, hull 290 / shields 60, price 300, level 1. Model from base-game archives.
 - StarViper: advanced interceptor, 5 craft, hull 235 / shields 80, price 750, level 3, laser ×8.0.
 - Skipray: advanced bomber, 3 craft, hull 440 / shields 170, price 775, level 3. No ability (sensor jamming needs a `SensorArray` hardpoint).
-- Crusader: level 1, max 20, length 15.75. Anti-strikecraft role. No ability.
+- Crusader: level 1, max 20, length 15.75. Anti-strikecraft role. `BoostWeaponPower` as on the Tartan, 5 alert lamps (user decision 2026-12-23).
 - Interceptor IV: level 2, max 3, length 63, radar 975. Full Salvo ≈ neutral on this loadout.
-- Vengeance: level 3, max 20, length 44.4, `ShieldRegenMultiplier` 0, Cloak.
+- Vengeance: level 3, max 20, length 44.4, `ShieldRegenMultiplier` 0, Cloak. Auto Power cloaks it: 0 max shields → hull loss is sampled, cornered = hull < last-stand threshold + hull lost in the loss window (`AutoPowerDecider.SampleLoss`, `AutoPowerCombatSnapshot.IsCornered`).
 - Aggressor: level 4, max 3, length 147.6, radar 1,125. All 4 mounts `mainBattery` off; ion mount `salvoFollower` → plasma mount.
 - Keldabe: level 4, max 10, length 148.5, height tier `Low`.
-- Stations: level 1 = 2 `StationHeavyQuadTurboLaser`, 1 `HeavyQuadMassDriver`, 2 `StationLaser`, 1 `StationMediumProtonTorpedo`, 1 `StationQuadIonCannon`; ×2/×4/×6/×8 by level; damage 0.2% under the other factions. Hangar: Assault Fighter (12 reserve, 3 active). Radius 396 → 261. Main Cannon left out.
+- Stations: same seven station weapons as the other four factions at every level, point defense included (user decision 2026-12-23) → 1,282 / 2,564 / 5,128 / 7,692 / 10,256 damage/s. The 8 point-defense mounts sit on one side; range 300 covers the hull. Hangar: Assault Fighter (12 reserve, 3 active). Radius 396 → 261. Main Cannon left out.
 
 ### Superweapons as built
 - Ion: Ion family, damage type override `IonCannon` → 15,000 to shields, 0 to hull. Plasma: MassDriver family, override `PlasmaCannon` → pierces shields, 12,000 before the class matrix (capital hull ×0.6 = 7,200) + 4,000 blast to the target's allies within 80 units of a hull edge. Both 30 s, range 877.5.
@@ -93,16 +93,20 @@ tags:
 - One hit kills a frigate or corvette regardless of shields → tune by the two `damageMultiplier`s.
 
 ### Open: user decisions
-- Auto Power / AI never cloak the Vengeance: `AutoPowerMonitor.Sample` returns None at 0 max shields. Proposal: trigger on hull loss.
-- Point defense for Aggressor, Keldabe and the station (plan lists none; Aggressor cannot shoot squadrons).
-- Ability for the Crusader (every other corvette has one).
-- Balance proposals, nothing applied (BattleSimulator, fair price at break-even): Crusader 1,600 → 1,750; Interceptor IV 2,400 → 1,800 or damage ×1.7; Vengeance 3,500 → 4,000; Keldabe 6,800 → 5,700 or damage ×1.45; Aggressor keep 7,500.
+- Ship prices: user is deciding from the Underworld vs Empire table (2026-12-23). Simulator break-even: Crusader 1,600 → 1,750; Interceptor IV 2,400 → 1,800 or damage ×1.7; Vengeance 3,500 → 4,000; Keldabe 6,800 → 5,700 or damage ×1.45; Aggressor keep 7,500. Per credit, Keldabe and Aggressor sit near Empire heavy cruisers (Victory I: 36,000 HP, 954 damage/s, 4,800), not ISD I (70,000 HP, 1,573 damage/s, 7,000).
+- Point defense for Aggressor and Keldabe (Aggressor cannot shoot squadrons). Station: decided, done.
 - Squadron layer band (45–55%) met against 4 of 11 peers only: the peers themselves are far apart (T-Wing beats TIE Fighter 100%). Ours tuned to mid-pack.
-- Online: older clients do not know faction 4 → bump `LOBBY_PROTOCOL_VERSION` + app version before release.
+- Turbolaser variants: user wants different bolt colors later; not now.
+
+### Decided 2026-12-23
+- Auto Power cloak for shieldless ships: done (`475cf02ef`).
+- Crusader ability: done (`e4ae26479`). Station point defense: done (`471e6a535`).
+- Online: `LOBBY_PROTOCOL_VERSION` 9 → 10 (`092e2dca6`). App version: Jenkins raises the patch on each release.
 
 ### Open: work
-- Ambient-occlusion maps not baked for the 5 hulls and the station (`ShipAoUv2LayoutBuilder` reimports ~150 models; run once when no other session uses the Editor).
-- Underworld voices, announcer and menu sound are Rebellion placeholders; music is the shared list.
+- Done 2026-12-23: ambient-occlusion maps baked for the 5 hulls and the station, live and wreck materials ([[AssetPipeline/Guides/SHIP_AO_BAKE]]). Not checked in battle.
+- Voices done 2026-12-23: 367 vanilla Forces of Corruption clips (8 unit sets, faction default, 20 announcer slots, ready lines, StarViper engine loop). Procedure and mapping: `Tools/Audio/UnitDialogue.md` → `Underworld`; listening acceptance pending.
+- Menu faction sound: `InterfaceSfxData.underworldSelected` = `U000_TYB3304_ENG` ("Everyone has a price."). `MenuFactionAudioTests` updated, not run. Music is the shared list.
 - Roster has no bomber before level 3.
 - Turbolaser variants (optional) not started.
 - In-game acceptance: arcs, ion → plasma order and Aggressor bow facing, Keldabe at height −154, Vengeance 7 units above flight height, StarViper height 7.1, station radius 261 (mine/pad spacing), wrecks, placement previews, team colors.
@@ -113,7 +117,7 @@ tags:
 - [x] Phase 2 — Aggressor + 2 superweapons.
 - [x] Phase 3 — StarViper, Skipray, Assault Fighter.
 - [x] Phase 4 — stations level 1–5 and faction entry.
-- [ ] Phase 5 — simulator pass done (squadrons tuned, ship proposals open); icons and wrecks done; sounds are placeholders.
+- [ ] Phase 5 — simulator pass done (squadrons tuned, ship prices open with the user); icons, wrecks, AO and voices done.
 - [ ] Unity tests for the import (`Combat`, `Ships`, `Squadrons`, `Balance`, `Composition`, `EnemyAi`, `Ui`, `Health`, `Map`, `Economy`, `Audio`): not run.
 
 ## Edge Cases

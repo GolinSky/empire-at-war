@@ -43,4 +43,4 @@ Plan: [[TODOs/Features/Underworld_And_Black_Sun_Import]]. Guide: [[AssetPipeline
 ## TODO
 
 - In-game check: size, team color, launch point, wreck, second-station placement.
-- AO map not baked (needs a `ShipAoUv2Layout` entry).
+- AO baked 2026-12-23: `UnderworldSpaceStation_Hull_AO.png`, one map for 5 levels + 7 attachments on UV2 ([[AssetPipeline/Guides/SHIP_AO_BAKE]]).

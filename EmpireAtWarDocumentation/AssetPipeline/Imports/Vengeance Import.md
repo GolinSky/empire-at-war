@@ -24,7 +24,7 @@ Plan: [[TODOs/Features/Underworld_And_Black_Sun_Import]]. Procedure: [[AssetPipe
 - Size: 31.9 × 49.5 × 44.4 units. Length = ISD I 168 × source ratio 169.7 / 642.5.
 - Turn 45°/s, turn acceleration 45, radar 1,095 (Arquitens). Bank 15°, navigation radius 31, tier `Highest`.
 - AI: `FleetJob.Line`, grade `Quality` (Arquitens job); `Anchor`, `LastResort` until the capitals unlock. Roles: Balanced, Dps, AntiCapital.
-- Sounds: Nebulon-B row of `ShipSfxData` (source unit uses the Nebulon engine loops); voices = faction set.
+- Sounds: Nebulon-B row of `ShipSfxData` (source unit uses the Nebulon engine loops); voices = own vanilla set (`Tools/Audio/UnitDialogue.md` → `Underworld`).
 
 ## Decision
 
@@ -36,11 +36,11 @@ Plan: [[TODOs/Features/Underworld_And_Black_Sun_Import]]. Procedure: [[AssetPipe
 
 - Health, shield visuals, shield audio, `CombatMatchup`, save/load, simulator → every division is guarded; no code change.
 - Health overlay, ship card and group card show an empty shield bar, as TIE squadrons do today. Tooltips hide the row.
-- **Open:** automatic Cloak never fires. `AutoPowerSituation` needs `Cornered` = heavy *shield* loss + low hull; `AutoPowerMonitor.Sample` returns `None` at 0 maximum shields. The AI and the player's Auto Power never cloak the Vengeance; the manual button is not affected.
+- Automatic Cloak (fixed 2026-12-23, `475cf02ef`): at 0 maximum shields Auto Power samples hull loss in place of shield loss → cornered when hull < 35% and hull was lost in the last 3 s, hostile in radar. Ships with shields keep the old rule.
 - Guard: `ShipAssetIntegrityTests.ShipsWithoutShields_HaveNoRegenerationAndNoShieldGenerator`.
 
 ## TODO
 
-- [ ] Decide what triggers automatic Cloak on a ship without shields.
-- [ ] AO bake (`ShipAoBaker`) not done.
+- [x] Automatic Cloak on a ship without shields: hull loss (user decision 2026-12-23).
+- [x] AO baked 2026-12-23: `Vengeance_Hull_AO.png` on UV2 ([[AssetPipeline/Guides/SHIP_AO_BAKE]]).
 - [ ] In-game acceptance: arcs, cloak look, selection ring, height above the flight plane.
