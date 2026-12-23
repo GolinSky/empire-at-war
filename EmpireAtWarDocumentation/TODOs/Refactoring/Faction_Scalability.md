@@ -64,6 +64,19 @@ tags:
   - `AssetMappingData`: `RebellionSpaceStationView`, `EmpireSpaceStationView` → Republic station prefab.
 - Fleet-command aura removed (dead code, W1).
 
+### Underworld (2026-12-22)
+- `FactionType.Underworld = 4`; plan → [[TODOs/Features/Underworld_And_Black_Sun_Import]].
+- New assets: `Factions/Underworld/UnderworldFaction.asset` (created without units; research and shared lists = Empire), `AI/FleetJobs/UnderworldFleetJobs.asset` (neutral doctrine; entries come with the units), `Ship/Underworld/UnderworldShipShieldRegenTiersData.asset` (Empire values), Addressables group `UnderworldUnitViews`.
+- `WeaponsData.factionColors`: yellow-green `(0.45, 1, 0.1)`; Empire stays `(0.2, 1, 0.25)`.
+- `TooltipMatchupRow` has 4 icon slots: a viewer sees the icons of up to 4 other factions.
+- Tutorial: Underworld player → Empire opponent; no `TutorialScript` rows needed (rows are keyed by the opponent).
+- Placeholders, replace when content exists:
+  - From Empire: none left. Station view, wrecks, icon, second-station preview, radius and hangar squadron replaced → [[AssetPipeline/Imports/Underworld Space Station Import]].
+  - From Rebellion: `ShipSfxData.voices`, `InterfaceSfxData.factionAnnouncers`, menu selection sound (`MenuFactionSfxService` default). Music list is the one every faction shares.
+- Open: review of `UnderworldFleetJobs` grades and missing units, `MatchupRules` icons, `shipMarks`.
+
+Faction-keyed data added since October: `StationLevelData.stationIcons`, `ReinforcementData.secondStationWrapper`, `InterfaceSfxData.factionAnnouncers`, `WeaponsData.factionColors`, `FactionDefinition.fleetJobs` (null → AI player throws), `MatchupRules.groups.icons`.
+
 ## Adding a unit to a faction (until Phase 2)
 1. Unit must already exist: `ShipType`/`SquadronType` member, `<Name>ShipView` / `<Name>SquadronView` + data addresses, `ShipsData` (ships), `ShipUiData` icon, `ReinforcementData` spawn preview.
 2. Add `ShipType → FactionData` to `ships` (or `SquadronType → FactionData` to `squadrons`) in `Assets/Settings/Data/Factions/<Faction>/<Faction>Faction.asset`.

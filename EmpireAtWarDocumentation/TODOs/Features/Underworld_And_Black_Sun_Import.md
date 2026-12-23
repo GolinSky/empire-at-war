@@ -1,0 +1,125 @@
+---
+category: Features
+status: in-progress
+created: 2026-12-22
+tags:
+  - factions
+  - ships
+  - stations
+  - import
+  - balance
+---
+# Underworld and Black Sun Import
+
+## Goal
+- Import the Forces of Corruption underworld faction (Zann Consortium): 5 station levels + all ships.
+- Rebalance to our numbers with existing weapons. New weapons: only the 2 Aggressor superweapons.
+- Not here: the Merchant Space Dock and the ships it sells (Interceptor Frigate, IPV-1) → [[TODOs/Features/Merchant_Space_Dock]].
+- Vanilla stats, hardpoints and model files: [[TODOs/Features/Underworld_And_Black_Sun_Import - Research]].
+
+## Rules
+- Every hardpoint is a health unit (engines, shield generators, hangars included).
+- No hangar bays → no `HangarComponent`. None of the underworld ships carries squadrons.
+- Point defense only on the Crusader and capitals; other ships ignore squadrons.
+- All values below are **proposed**, not final. Tune with the battle simulator after import.
+- Damage per second = `WeaponsData` family × caliber × mount ÷ reload, computed 2026-12-22. No accuracy, armor or `WeaponDamageMultiplier` included.
+
+## Black Sun units
+- **Assault Fighter** → cheap layer, 5 members, price 300.
+
+## Underworld ships
+- **StarViper** → advanced layer, 5 members, price 725–750. Peers: A-Wing, TIE Avenger.
+- **Skipray Blastboat** → advanced bomber layer, 3 members, price 775. Lasers, ion, proton torpedoes. Peers: B-Wing, TIE Punisher.
+- **Crusader gunship** → Corvette, hull 1,400, shields 1,000, speed 50, price 1,600, 22 s, pop 3.
+  - 8× `DualLaser`, 4× `PointDefense` → 179 damage/s. Peer: Tartan 133 (1,200).
+- **Interceptor IV** → Frigate, hull 4,500, shields 1,400, speed 45, price 2,400, 25 s, pop 3.
+  - 2× `MediumQuadTurbolaser`, 1× `MediumDualMissileLauncher` → 133 damage/s. Peer: CD273 227 (2,200).
+  - User decision 2026-12-22: medium, not heavy, turbolasers → frigate caliber rule holds (`SavedShipWeapons_RespectClassCaliberRules`). Was 2× `HeavyQuadTurbolaser`, 220 damage/s. Underpowered for 2,400 → balance pass.
+- **Vengeance** → Cruiser, hull 14,000, shields 0, speed 45, price 3,500, 32 s, pop 4.
+  - 2× `HeavyQuadMassDriver`, 2× `DualHeavyTurboLaser` → 398 damage/s. Peer: Arquitens 422 (3,500; hull + shields 15,600).
+- **Aggressor** → Capital, hull 32,000, shields 12,000, speed 25, price 7,500, 65 s, pop 10.
+  - 2× `HeavyOctupleTurbolaser` → 275 damage/s, plus the 2 superweapons below. Peer: ISD I 1,210 before its 1.3 multiplier (7,000).
+- **Keldabe** → Capital, hull 32,000, shields 15,000, speed 30, price 6,800, 60 s, pop 8.
+  - 4× `HeavyOctupleTurbolaser`, 2× `HeavyDualIonCannon`, 2× `HeavyQuadMassDriver` → 929 damage/s. Peer: Bulwark II 934 (6,500).
+- Later: Hound's Tooth, IG-2000 (hero ships), Tyber's Aggressor (`Merciless`).
+
+## New weapons: Aggressor superweapons
+- Two bow cannons, each a targetable hardpoint, fired as one combo: ion strips shields → plasma hits the hull.
+- **Ion mega-cannon:** 15,000 shield damage, no hull damage, 30 s reload → 500/s.
+- **Plasma mega-cannon:** ignores shields, 12,000 hull damage + 4,000 blast, 30 s reload → 400/s + 133/s blast.
+- Total with turbolasers ≈ 1,175/s against a shielded target with both effects counted, close to ISD I.
+- Narrow front arc (vanilla 40°), long range. Losing a cannon removes that half of the combo.
+
+## Turbolaser variants (optional)
+- Use `WeaponDefinition` with `scope` Faction: color override and small damage/reload/range multipliers. No new weapon system.
+- Proposal: underworld heavy turbolasers fire slower and hit harder at equal damage/s (damage ×1.25, reload ×1.25).
+
+## Underworld stations
+- 5 levels map 1:1 to our station levels. Our shared station hull is 576,000 / 192,000; keep it, take only models and weapon types from vanilla.
+- Weapons: `StationHeavyQuadTurboLaser`, `StationLaser`, `StationMediumProtonTorpedo`, `StationQuadIonCannon`, `HeavyQuadMassDriver`. Total damage per level = our other stations at that level.
+- Vanilla plasma turret → no `PlasmaCannon` entry exists in `WeaponsData` (enum only). Replace with `HeavyQuadMassDriver`.
+- Vanilla Main Cannon (level 3+, 6,000 damage, range 20,000) → leave out.
+
+## Abilities
+- Reuse: Vengeance → `Cloak`; Interceptor IV → `FullSalvo`; Skipray → sensor jamming (`DauntlessSensorJamming` is the ship version).
+- Missing in our game: self-destruct (Vengeance, Aggressor), shield leech (Keldabe), buzz droids (StarViper), laser defense (Crusader; its point defense covers it).
+
+## Decisions for the user
+- Underworld: playable fifth faction, or unit pack for neutral pirates?
+- Build the missing abilities now or later? Recommended: later; first import with reused ones.
+
+## Execution (2026-12-22 → 2026-12-23)
+- Working assumptions, not yet confirmed by the user: playable fifth faction `FactionType.Underworld = 4`; missing abilities later.
+- Ids: `ShipType` Crusader 400, InterceptorIV 401, Vengeance 402, Aggressor 403, Keldabe 404; `SquadronType` StarViper 400, SkiprayBlastboat 401, AssaultFighter 402.
+- `WeaponType`: AssaultFighterLaser 220, StarViperLaser 400, Skipray 411–413, AggressorIonMegaCannon 430, AggressorPlasmaMegaCannon 431.
+- Each unit: `Tools/Blender/<Name>/` (README, build + `Verify.cs`) and `AssetPipeline/Imports/<Name> Import`. Stations: [[AssetPipeline/Imports/Underworld Space Station Import]].
+- Verification: `unity recompile` 0 errors (2026-12-23); every unit's `Verify.cs` passed on saved assets; coordinator cross-unit script passed (hardpoints in `ShipUnits` + `Injectables`, visible hulls, no `LODGroup`, bow +Z, Addressables groups, regen table). **Unity tests not run. Nothing checked in game.**
+
+### Imported values
+- Assault Fighter: cheap, 5 craft, hull 290 / shields 60, price 300, level 1. Model from base-game archives.
+- StarViper: advanced interceptor, 5 craft, hull 235 / shields 80, price 750, level 3, laser ×8.0.
+- Skipray: advanced bomber, 3 craft, hull 440 / shields 170, price 775, level 3. No ability (sensor jamming needs a `SensorArray` hardpoint).
+- Crusader: level 1, max 20, length 15.75. Anti-strikecraft role. No ability.
+- Interceptor IV: level 2, max 3, length 63, radar 975. Full Salvo ≈ neutral on this loadout.
+- Vengeance: level 3, max 20, length 44.4, `ShieldRegenMultiplier` 0, Cloak.
+- Aggressor: level 4, max 3, length 147.6, radar 1,125. All 4 mounts `mainBattery` off; ion mount `salvoFollower` → plasma mount.
+- Keldabe: level 4, max 10, length 148.5, height tier `Low`.
+- Stations: level 1 = 2 `StationHeavyQuadTurboLaser`, 1 `HeavyQuadMassDriver`, 2 `StationLaser`, 1 `StationMediumProtonTorpedo`, 1 `StationQuadIonCannon`; ×2/×4/×6/×8 by level; damage 0.2% under the other factions. Hangar: Assault Fighter (12 reserve, 3 active). Radius 396 → 261. Main Cannon left out.
+
+### Superweapons as built
+- Ion: Ion family, damage type override `IonCannon` → 15,000 to shields, 0 to hull. Plasma: MassDriver family, override `PlasmaCannon` → pierces shields, 12,000 before the class matrix (capital hull ×0.6 = 7,200) + 4,000 blast to the target's allies within 80 units of a hull edge. Both 30 s, range 877.5.
+- Code: `WeaponDefinition` (`overrideDamageType`, `blastDamage`, `blastRadius`), `WeaponProfile`, `WeaponBlast`, `WeaponHardPoint.salvoFollower` (plasma fires 1 s after the ion).
+- `PlasmaCannon` damage row was already used by the orbital plasma superweapon (plan text above is wrong on "enum only").
+- One hit kills a frigate or corvette regardless of shields → tune by the two `damageMultiplier`s.
+
+### Open: user decisions
+- Auto Power / AI never cloak the Vengeance: `AutoPowerMonitor.Sample` returns None at 0 max shields. Proposal: trigger on hull loss.
+- Point defense for Aggressor, Keldabe and the station (plan lists none; Aggressor cannot shoot squadrons).
+- Ability for the Crusader (every other corvette has one).
+- Balance proposals, nothing applied (BattleSimulator, fair price at break-even): Crusader 1,600 → 1,750; Interceptor IV 2,400 → 1,800 or damage ×1.7; Vengeance 3,500 → 4,000; Keldabe 6,800 → 5,700 or damage ×1.45; Aggressor keep 7,500.
+- Squadron layer band (45–55%) met against 4 of 11 peers only: the peers themselves are far apart (T-Wing beats TIE Fighter 100%). Ours tuned to mid-pack.
+- Online: older clients do not know faction 4 → bump `LOBBY_PROTOCOL_VERSION` + app version before release.
+
+### Open: work
+- Ambient-occlusion maps not baked for the 5 hulls and the station (`ShipAoUv2LayoutBuilder` reimports ~150 models; run once when no other session uses the Editor).
+- Underworld voices, announcer and menu sound are Rebellion placeholders; music is the shared list.
+- Roster has no bomber before level 3.
+- Turbolaser variants (optional) not started.
+- In-game acceptance: arcs, ion → plasma order and Aggressor bow facing, Keldabe at height −154, Vengeance 7 units above flight height, StarViper height 7.1, station radius 261 (mine/pad spacing), wrecks, placement previews, team colors.
+
+## Steps
+- [x] User decides the points above. (Assumed, see Execution; Interceptor IV guns decided 2026-12-22.)
+- [x] Phase 1 — Crusader, Interceptor IV, Vengeance, Keldabe with existing weapons.
+- [x] Phase 2 — Aggressor + 2 superweapons.
+- [x] Phase 3 — StarViper, Skipray, Assault Fighter.
+- [x] Phase 4 — stations level 1–5 and faction entry.
+- [ ] Phase 5 — simulator pass done (squadrons tuned, ship proposals open); icons and wrecks done; sounds are placeholders.
+- [ ] Unity tests for the import (`Combat`, `Ships`, `Squadrons`, `Balance`, `Composition`, `EnemyAi`, `Ui`, `Health`, `Map`, `Economy`, `Audio`): not run.
+
+## Edge Cases
+- `HasShields` is false at 0 shields and tooltips hide the row. Vengeance would be a ship with 0 shields → check the shield effect and AI target scoring.
+- `W_blast*` meshes are damage overlays → exclude from the import.
+
+## Files
+- Guides: [[AssetPipeline/Guides/ALO_MODEL_IMPORT_GUIDE]], [[AssetPipeline/Guides/SPACE_STATION_MODEL_IMPORT_GUIDE]].
+- `Tools/AloImport/source_audit.py` — archive and model reader.

@@ -9,6 +9,8 @@
 
 ### Features
 
+- [ ] **Skirmish Classic: a second skirmish ruleset (fleet capacity 60, no battlecruisers, no dreadnoughts) picked on the setup screen; ruleset id on `BattleDefinition`, values in `BattleRulesCatalog`, ship ban in `FactionRoster`** → [[TODOs/Features/Skirmish_Classic_Ruleset|Skirmish Classic Ruleset]]
+  - 2026-12-22: plan written, reviewed by Opus 5.6. Phases 1–5 implemented and committed the same day (`a4dbef4e3` … `22c1c63e6`); compiles; `Economy`, `GameFlow`, `Networking`, `Audio`, `Abilities`, `EnemyAi`, `Ui`, `Core`, `Composition` all passed (3,130 tests). Left: user in-game check, Phase 6 tuning after a playtest. Open owner questions: cap number, Home One, Separatist level 5, AI field share, dropdown vs menu entry.
 - [ ] **Volumetric map dust: replace the flat dust cloud cards with a sun-lit 3D dust volume (half-res raymarch); specks, pebbles and junk stay** → [[TODOs/Features/Volumetric_Map_Dust]]
   - 2026-12-14: plan written; user decided Q1–Q4 (cheaper volume on low tiers, ship shadows High+, retire light-shaft smear, prototype both looks). Phases 1–3 done 2026-12-14 (streamers, half/quarter-res feature, over the decor nebula, ship shadows on High+, light-shaft smear retired; `Map` 157/157). Phase 5 GPU: High Fidelity ≈ 0.48 ms at 1080p (÷3, 20 steps, + blur) after optimizing (was 1.45). Ocean screenshot fix: blur, fine-octave fade, opacity 0.4. Next: user in-game check.
 - [ ] **Ship height separation trial: the smaller of two meeting hulls shifts its height, holds, returns; cheat toggle; speed planning stays until the gate** → [[TODOs/Features/Ship_Height_Separation]]
@@ -56,6 +58,12 @@
 
 - [ ] **Gameplay analytics (UGS Analytics: match wins, factions, duration, performance)** → [[TODOs/Features/Gameplay_Analytics|Gameplay Analytics]]
   - Status: in progress 2026-11-02; Phases 0–3 code done (packages, `IAnalyticsService`, UGS adapter, consent popup + Settings toggle, match/abandon/survival-wave tracking, per-minute performance samples; `BattleSimulation` excluded). Next: user links UGS project + checks popup in-game; Phase 4 schemas/dashboards/dev-build verification.
+
+- [ ] **Merchant Space Dock: one capturable, indestructible dock per Skirmish map; sells 2 pirate ships plus 11 faction ships moved out of the station shop** → [[TODOs/Features/Merchant_Space_Dock|Merchant Space Dock]]
+  - 2026-12-22: plan written; free space for the dock measured on current map layouts. Model is in the project, unused (`ConstructionPod.prefab`). All questions settled. Next: Phase 1 (dock on the map).
+
+- [ ] **Underworld faction: 5 station levels, 7 units and the Assault Fighter; existing weapons, 2 new Aggressor superweapons** → [[TODOs/Features/Underworld_And_Black_Sun_Import|Underworld and Black Sun Import]]
+  - 2026-12-23: faction (`FactionType.Underworld = 4`), 5 ships, 3 squadrons, 2 superweapons and 5 station levels imported; compile clean; tests not run. Next: user decisions (balance proposals, point defense, auto-cloak), in-game acceptance, AO bake.
 
 - [ ] **Import Empire fleet: Procursator, Allegiance, Titan and Tartan** → [[TODOs/Features/Empire_Fleet_Import|Empire Fleet Import]]
   - Next gate: see the linked plan; detailed recorded progress is retained in the historical backlog snapshot.
