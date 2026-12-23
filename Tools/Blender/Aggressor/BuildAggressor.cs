@@ -125,6 +125,7 @@ public static class AggressorBuilder
         foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { textures }))
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GUIDToAssetPath(guid));
+            if (importer.assetPath.EndsWith("_AO.png", StringComparison.Ordinal)) continue; // baked by ShipAoBaker, linear
             bool normal = importer.assetPath.EndsWith("_Normal.png", StringComparison.Ordinal);
             bool mask = importer.assetPath.EndsWith("_TeamMask.png", StringComparison.Ordinal);
             importer.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;

@@ -29,6 +29,10 @@ verified: 2026-12-10
 
 ## Edge Cases
 
+- **`Build()` damages 6 mesh assets on every run** (measured 2026-12-23): `UnwrapMeshAssets` unwraps `RebelSpaceStationLevel1–5Hull.asset` and `Endurance_3_Slot0.asset` again, and the result differs (vertex count 9576 → 9540, UV2 shift up to 0.13) → their AO maps no longer match. Until the builder skips unchanged entries: re-bake those two units after `Build()`, or append only the new entries to the layout and import the listed models (done for Underworld).
+- FBX reimport is stable: UV2 of all 507 listed FBX meshes was bit-identical after a full reimport.
+- Import settings: ships `maxTextureSize` 256, `_OcclusionStrength` 0.65; stations and satellites 512, strength 1; all linear, trilinear, no alpha.
+
 - Unwrap may split vertices at seams → vertex count grows; editor bakers that read vertices still work (geometry unchanged).
 - A material that is a small submesh of a big mesh uses only its own charts: Empress `Slot04` covers ~1% of its map.
 - Meshes keyed by name inside a model; two in-scope meshes with the same name in one model → builder throws.

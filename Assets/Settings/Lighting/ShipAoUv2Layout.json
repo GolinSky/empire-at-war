@@ -6422,6 +6422,366 @@
                     "packMargin": 0.03219334036111832
                 }
             ]
+        },
+        {
+            "path": "Assets/Art/Models/UnderworldShips/Aggressor/Aggressor.fbx",
+            "meshes": [
+                {
+                    "mesh": "Hull",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.8856824040412903,
+                        "height": 0.8856824040412903
+                    },
+                    "packMargin": 0.008820882067084313
+                },
+                {
+                    "mesh": "PlasmaMegaCannon",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.8895886540412903,
+                        "y": 0.0,
+                        "width": 0.11041129380464554,
+                        "height": 0.11041129380464554
+                    },
+                    "packMargin": 0.05000000074505806
+                },
+                {
+                    "mesh": "IonMegaCannon",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.8895886540412903,
+                        "width": 0.09181536734104157,
+                        "height": 0.09181536734104157
+                    },
+                    "packMargin": 0.05000000074505806
+                },
+                {
+                    "mesh": "TurbolaserRight",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.09572161734104157,
+                        "y": 0.8895886540412903,
+                        "width": 0.08701556921005249,
+                        "height": 0.08701556921005249
+                    },
+                    "packMargin": 0.05000000074505806
+                },
+                {
+                    "mesh": "TurbolaserLeft",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.18664343655109406,
+                        "y": 0.8895886540412903,
+                        "width": 0.08530919998884201,
+                        "height": 0.08530919998884201
+                    },
+                    "packMargin": 0.05000000074505806
+                },
+                {
+                    "mesh": "ShieldGenerator",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.27585887908935549,
+                        "y": 0.8895886540412903,
+                        "width": 0.08211073279380799,
+                        "height": 0.08211073279380799
+                    },
+                    "packMargin": 0.05000000074505806
+                }
+            ]
+        },
+        {
+            "path": "Assets/Art/Models/UnderworldShips/Crusader/Crusader.fbx",
+            "meshes": [
+                {
+                    "mesh": "UV_CrusaderClassCorvette_LOD1",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 1.0,
+                        "height": 1.0
+                    },
+                    "packMargin": 0.0078125
+                }
+            ]
+        },
+        {
+            "path": "Assets/Art/Models/UnderworldShips/InterceptorIV/InterceptorIV.fbx",
+            "meshes": [
+                {
+                    "mesh": "Hull",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.7392057180404663,
+                        "height": 0.7392057180404663
+                    },
+                    "packMargin": 0.010568776167929173
+                },
+                {
+                    "mesh": "MissileBattery",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.7431119680404663,
+                        "y": 0.0,
+                        "width": 0.2568880021572113,
+                        "height": 0.2568880021572113
+                    },
+                    "packMargin": 0.030412085354328157
+                },
+                {
+                    "mesh": "TurbolaserLeft",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.7431119680404663,
+                        "width": 0.19245010614395142,
+                        "height": 0.19245010614395142
+                    },
+                    "packMargin": 0.04059493914246559
+                },
+                {
+                    "mesh": "TurbolaserRight",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.19635635614395142,
+                        "y": 0.7431119680404663,
+                        "width": 0.1812002956867218,
+                        "height": 0.1812002956867218
+                    },
+                    "packMargin": 0.043115273118019107
+                }
+            ]
+        },
+        {
+            "path": "Assets/Art/Models/UnderworldShips/Keldabe/Keldabe.fbx",
+            "meshes": [
+                {
+                    "mesh": "Keldabe_Hull",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 1.0,
+                        "height": 1.0
+                    },
+                    "packMargin": 0.0078125
+                }
+            ]
+        },
+        {
+            "path": "Assets/Art/Models/UnderworldShips/Vengeance/Vengeance.fbx",
+            "meshes": [
+                {
+                    "mesh": "Vengeance_BaseMesh",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 1.0,
+                        "height": 1.0
+                    },
+                    "packMargin": 0.0078125
+                }
+            ]
+        },
+        {
+            "path": "Assets/Art/Models/SpaceStations/UnderworldSpaceStation/Level5/UnderworldSpaceStationLevel5.fbx",
+            "meshes": [
+                {
+                    "mesh": "UnderworldSpaceStationLevel5_Hull",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.40636733174324038,
+                        "height": 0.40636733174324038
+                    },
+                    "packMargin": 0.019225217401981355
+                }
+            ]
+        },
+        {
+            "path": "Assets/Art/Models/SpaceStations/UnderworldSpaceStation/Level4/UnderworldSpaceStationLevel4.fbx",
+            "meshes": [
+                {
+                    "mesh": "UnderworldSpaceStationLevel4_Hull",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.41027358174324038,
+                        "y": 0.0,
+                        "width": 0.38707107305526736,
+                        "height": 0.38707107305526736
+                    },
+                    "packMargin": 0.020183632150292398
+                }
+            ]
+        },
+        {
+            "path": "Assets/Art/Models/SpaceStations/UnderworldSpaceStation/Level3/UnderworldSpaceStationLevel3.fbx",
+            "meshes": [
+                {
+                    "mesh": "UnderworldSpaceStationLevel3_Hull",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.41027358174324038,
+                        "width": 0.36185553669929507,
+                        "height": 0.36185553669929507
+                    },
+                    "packMargin": 0.021590108051896097
+                }
+            ]
+        },
+        {
+            "path": "Assets/Art/Models/SpaceStations/UnderworldSpaceStation/Level2/UnderworldSpaceStationLevel2.fbx",
+            "meshes": [
+                {
+                    "mesh": "UnderworldSpaceStationLevel2_Hull",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.36576178669929507,
+                        "y": 0.41027358174324038,
+                        "width": 0.33844947814941409,
+                        "height": 0.33844947814941409
+                    },
+                    "packMargin": 0.02308320812880993
+                }
+            ]
+        },
+        {
+            "path": "Assets/Art/Models/SpaceStations/UnderworldSpaceStation/Level1/UnderworldSpaceStationLevel1.fbx",
+            "meshes": [
+                {
+                    "mesh": "UnderworldSpaceStationLevel1_Hull",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.7081174850463867,
+                        "y": 0.41027358174324038,
+                        "width": 0.2918824553489685,
+                        "height": 0.2918824553489685
+                    },
+                    "packMargin": 0.026765910908579828
+                }
+            ]
+        },
+        {
+            "path": "Assets/Art/Models/SpaceStations/UnderworldSpaceStation/Attachments/UB_05_STATION_HP05_TBL.fbx",
+            "meshes": [
+                {
+                    "mesh": "UB_05_STATION_HP05_TBL_Hull",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.7760353684425354,
+                        "width": 0.03091343678534031,
+                        "height": 0.03091343678534031
+                    },
+                    "packMargin": 0.05000000074505806
+                }
+            ]
+        },
+        {
+            "path": "Assets/Art/Models/SpaceStations/UnderworldSpaceStation/Attachments/UB_05_STATION_HP05_PT.fbx",
+            "meshes": [
+                {
+                    "mesh": "UB_05_STATION_HP05_PT_Hull",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.03481968492269516,
+                        "y": 0.7760353684425354,
+                        "width": 0.03091343492269516,
+                        "height": 0.03091343492269516
+                    },
+                    "packMargin": 0.05000000074505806
+                }
+            ]
+        },
+        {
+            "path": "Assets/Art/Models/SpaceStations/UnderworldSpaceStation/Attachments/UB_03_STATION_HP03_PT.fbx",
+            "meshes": [
+                {
+                    "mesh": "UB_03_STATION_HP03_PT_Hull",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.06963936984539032,
+                        "y": 0.7760353684425354,
+                        "width": 0.030910314992070199,
+                        "height": 0.030910314992070199
+                    },
+                    "packMargin": 0.05000000074505806
+                }
+            ]
+        },
+        {
+            "path": "Assets/Art/Models/SpaceStations/UnderworldSpaceStation/Attachments/UB_04_STATION_HP04_PC.fbx",
+            "meshes": [
+                {
+                    "mesh": "UB_04_STATION_HP04_PC_Hull",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.10445593297481537,
+                        "y": 0.7760353684425354,
+                        "width": 0.030910301953554155,
+                        "height": 0.030910301953554155
+                    },
+                    "packMargin": 0.05000000074505806
+                }
+            ]
+        },
+        {
+            "path": "Assets/Art/Models/SpaceStations/UnderworldSpaceStation/Attachments/UB_01_STATION_HP01_SHG.fbx",
+            "meshes": [
+                {
+                    "mesh": "UB_01_STATION_HP01_SHG_Hull",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.13927248120307923,
+                        "y": 0.7760353684425354,
+                        "width": 0.030471887439489366,
+                        "height": 0.030471887439489366
+                    },
+                    "packMargin": 0.05000000074505806
+                }
+            ]
+        },
+        {
+            "path": "Assets/Art/Models/SpaceStations/UnderworldSpaceStation/Attachments/UB_05_STATION_HP05_IC.fbx",
+            "meshes": [
+                {
+                    "mesh": "UB_05_STATION_HP05_IC_Hull",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.1736506223678589,
+                        "y": 0.7760353684425354,
+                        "width": 0.026041774079203607,
+                        "height": 0.026041774079203607
+                    },
+                    "packMargin": 0.05000000074505806
+                }
+            ]
+        },
+        {
+            "path": "Assets/Art/Models/SpaceStations/UnderworldSpaceStation/Attachments/UB_01_STATION_HP01_COM.fbx",
+            "meshes": [
+                {
+                    "mesh": "UB_01_STATION_HP01_COM_Hull",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.20359864830970765,
+                        "y": 0.7760353684425354,
+                        "width": 0.018173299729824067,
+                        "height": 0.018173299729824067
+                    },
+                    "packMargin": 0.05000000074505806
+                }
+            ]
         }
     ]
 }
