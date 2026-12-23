@@ -19,7 +19,7 @@ using Object = UnityEngine.Object;
 
 /// <summary>
 /// Merchant Space Dock shop. Run with `unity command script run --file Tools/DockShop/DockShopUiBuilder.cs --entry DockShopUiBuilder.X`:
-/// SetDockShips (faction assets), Build (prefab + Addressables entry), Verify (reload, references), Preview (PNG).
+/// SetDockShips (faction assets; the pirate ships need PirateShipRosters.Apply first), Build (prefab + Addressables entry), Verify (reload, references), Preview (PNG).
 /// </summary>
 public static class DockShopUiBuilder
 {
@@ -38,10 +38,12 @@ public static class DockShopUiBuilder
 
     private static readonly (string Faction, ShipType[] Ships)[] DOCK_SHIPS =
     {
-        ("Empire", new[] { ShipType.Allegiance, ShipType.Titan }),
-        ("Republic", new[] { ShipType.Rothana }),
-        ("Rebellion", new[] { ShipType.BothanAssaultCruiser, ShipType.MC50, ShipType.Endurance, ShipType.CD273 }),
-        ("Separatist", new[] { ShipType.Lupus, ShipType.Diamond, ShipType.PatrolFrigate, ShipType.Bulwark })
+        ("Empire", new[] { ShipType.Allegiance, ShipType.Titan, ShipType.InterceptorFrigate, ShipType.IPV1 }),
+        ("Republic", new[] { ShipType.Rothana, ShipType.InterceptorFrigate, ShipType.IPV1 }),
+        ("Rebellion", new[] { ShipType.BothanAssaultCruiser, ShipType.MC50, ShipType.Endurance, ShipType.CD273,
+            ShipType.InterceptorFrigate, ShipType.IPV1 }),
+        ("Separatist", new[] { ShipType.Lupus, ShipType.Diamond, ShipType.PatrolFrigate, ShipType.Bulwark,
+            ShipType.InterceptorFrigate, ShipType.IPV1 })
     };
 
     public static string SetDockShips()

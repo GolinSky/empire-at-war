@@ -26,10 +26,14 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>The level is reached; only the missing dock keeps the AI from ordering the ship.</summary>
         public bool IsLockedByDock(UnitTypeId unit, FactionData data) => IsLevelReached(data) && NeedsDock(unit);
 
+        /// <summary>A dock ship while this AI owns the dock, whatever its level.</summary>
+        public bool IsSoldAtOwnDock(UnitTypeId unit) => IsDockShip(unit) && OwnsDock;
+
         public bool OwnsDock => _docks.OwnsDock(_owner.Id);
 
-        private bool NeedsDock(UnitTypeId unit) =>
-            unit.IsShip && _factionModel.IsDockShip(unit.ShipType) && !OwnsDock;
+        private bool NeedsDock(UnitTypeId unit) => IsDockShip(unit) && !OwnsDock;
+
+        private bool IsDockShip(UnitTypeId unit) => unit.IsShip && _factionModel.IsDockShip(unit.ShipType);
 
         /// <summary>The level part alone, for purchases the dock never sells (structures, research).</summary>
         public bool IsLevelReached(FactionData data) => data.AvailableLevel <= _factionModel.CurrentLevel;

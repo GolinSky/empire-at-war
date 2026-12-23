@@ -115,6 +115,20 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // Without an own job the fleet plan never buys the ship, however long the AI owns the Merchant Space Dock.
+        [Test]
+        public void EveryDockShip_HoldsAnOwnJob()
+        {
+            foreach (FactionDefinition faction in _factions)
+            {
+                foreach (ShipType ship in faction.DockShips)
+                {
+                    Assert.That(faction.FleetJobs.Entries.Any(entry => entry.Unit.Equals(UnitTypeId.Ship(ship)) &&
+                        entry.Grade != FleetJobGrade.LastResort), Is.True, $"{faction.FactionType}: {ship}");
+                }
+            }
+        }
+
         [Test]
         public void EveryFaction_FillsLineScreenBombersAndFighters()
         {

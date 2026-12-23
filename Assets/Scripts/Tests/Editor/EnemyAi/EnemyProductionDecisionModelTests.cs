@@ -3663,6 +3663,39 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // A level 1 AI orders corvettes only, plus what its own Merchant Space Dock sells (plan, user 2026-12-22).
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Level1_BuysTheInterceptorFrigateOnlyWithTheDock(bool ownsDock)
+        {
+            BattleRules battleRules = new BattleRules(1000);
+            FactionDefinition definition = CopyDefinition(FactionType.Empire, ShipType.InterceptorFrigate);
+            Assert.That(definition.DockShips, Has.Member(ShipType.InterceptorFrigate));
+            try
+            {
+                EnemyFactionModel factionModel = CreateFactionModel(definition);
+                Assert.That(factionModel.CurrentLevel, Is.EqualTo(1));
+                var limits = new EnemyUnitLimitModel();
+                ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
+                ReserveDefensePlatform(factionModel, limits);
+                ReserveCaptureWings(factionModel, limits);
+                // The station upgrade is already building, so its price holds no money back.
+                var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
+                EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, 1000000f,
+                    purchases, new StructurePlacementServiceStub(), UniformValueCatalog(definition, ShipClass.Frigate),
+                    out _, docks: new TestDockAccess { Owner = ownsDock ? TestPlayers.Enemy : TestPlayers.Human });
+
+                scheduler.Step(TICK_SECONDS);
+
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Any(), Is.EqualTo(ownsDock),
+                    PurchaseIds(purchases));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
+        }
+
         // Plan Step 4: the second station waits while its price would leave less than the kept pick; with money for both
         // it is bought as before (the plan pick is then paid, so nothing is kept).
         [TestCase(false)]

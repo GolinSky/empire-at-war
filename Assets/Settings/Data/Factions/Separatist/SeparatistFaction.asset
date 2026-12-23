@@ -303,6 +303,38 @@ MonoBehaviour:
         <UnitCapacity>k__BackingField: 8
         <Icon>k__BackingField: {fileID: 21300000, guid: 60d91c69afc54ad4fa9b45f6990ff8af,
           type: 3}
+    - key: 500
+      value:
+        displayName: Interceptor Frigate
+        description: 
+        role: Line frigate / Medium turbolasers
+        iconKey: b748d98dc1d95e640a4bd2ffc2bdfc37:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: Interceptor Frigate
+        <MaxCount>k__BackingField: 10
+        <AvailableLevel>k__BackingField: 1
+        <Price>k__BackingField: 1800
+        <BuildTime>k__BackingField: 25
+        <UnitCapacity>k__BackingField: 3
+        <Icon>k__BackingField: {fileID: 21300000, guid: b748d98dc1d95e640a4bd2ffc2bdfc37,
+          type: 3}
+    - key: 501
+      value:
+        displayName: IPV-1
+        description: 
+        role: Screener / Patrol corvette
+        iconKey: 0a7555e6c15d476428100d5302b5d4e5:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: IPV-1
+        <MaxCount>k__BackingField: 10
+        <AvailableLevel>k__BackingField: 1
+        <Price>k__BackingField: 1000
+        <BuildTime>k__BackingField: 18
+        <UnitCapacity>k__BackingField: 3
+        <Icon>k__BackingField: {fileID: 21300000, guid: 0a7555e6c15d476428100d5302b5d4e5,
+          type: 3}
   squadrons:
     keyValue:
     - key: 100
@@ -975,4 +1007,4 @@ MonoBehaviour:
   superWeapons: 000000000100000002000000
   shipMarks: 0
   fleetJobs: {fileID: 11400000, guid: d22814c92d2b6ee42bf89459bda38d3f, type: 2}
-  dockShips: 76000000750000006a00000070000000
+  dockShips: 76000000750000006a00000070000000f4010000f5010000

@@ -121,8 +121,10 @@ namespace EmpireAtWar.Battle.EnemyAi
                 : BLOCK_NONE;
         }
 
+        /// <summary>A level 1 AI orders corvettes and what its own Merchant Space Dock sells; every level needs a landing.</summary>
         internal bool IsShipClassAllowed(UnitTypeId shipId) =>
-            (_factionModel.CurrentLevel != 1 || _profileCatalog.Get(shipId).ShipClass == ShipClass.Corvette) &&
+            (_factionModel.CurrentLevel != 1 || _profileCatalog.Get(shipId).ShipClass == ShipClass.Corvette ||
+             _unlocks.IsSoldAtOwnDock(shipId)) &&
             CanLandShip(shipId);
 
         internal bool TryGetData(UnitTypeId unit, out FactionData data) => unit.IsShip

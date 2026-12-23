@@ -25,9 +25,12 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase("ResurgentShipData")]
         [TestCase("InterceptorIVShipData")]
         [TestCase("KeldabeShipData")]
+        [TestCase("InterceptorFrigateShipData")]
+        [TestCase("IPV1ShipData")]
         public void SavedShip_HasEngineAndShieldGeneratorHardpointsWithHealthAndInjectionBindings(string dataName)
         {
-            BalanceUnit unit = BalanceInventory.BuildCombat().Units.Single(candidate =>
+            // A ship in several rosters (the pirate ships) has one row per faction, all with the same data and prefab.
+            BalanceUnit unit = BalanceInventory.BuildCombat().Units.First(candidate =>
                 candidate.Data is ShipData && candidate.Data.name == dataName);
             ShipData data = (ShipData)unit.Data;
             var healthBindings = BalancePrefabBindings.References(

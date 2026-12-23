@@ -41,12 +41,11 @@ namespace EmpireAtWar.Battle.Flow
 
         private void AddTier(FactionDefinition roster, int tier, List<SurvivalWaveEntry> entries)
         {
-            KeyValuePair<ShipType, FactionData>[] ships = roster.Ships
-                .Where(ship => ship.Value.AvailableLevel == tier).ToArray();
+            KeyValuePair<ShipType, FactionData>[] ships = GetTierShips(roster, tier).ToArray();
             if (ships.Length == 0) return;
 
             int total = UNITS_PER_ROSTER_SLOT * _catalog.Factions
-                .Max(faction => faction.Ships.Count(ship => ship.Value.AvailableLevel == tier));
+                .Max(faction => GetTierShips(faction, tier).Count());
             KeyValuePair<ShipType, FactionData>[] regular = ships.Where(ship => !ship.Value.IsUnique).ToArray();
             int share = regular.Length == 0 ? 0 : Math.Max(0, total - (ships.Length - regular.Length));
             int index = 0;
@@ -58,6 +57,16 @@ namespace EmpireAtWar.Battle.Flow
                 entries.Add(new SurvivalWaveEntry(UnitTypeId.Ship(ship.Key), quantity));
             }
         }
+
+        private IEnumerable<KeyValuePair<ShipType, FactionData>> GetTierShips(FactionDefinition roster, int tier) =>
+            roster.Ships.Where(ship => ship.Value.AvailableLevel == tier && !IsMerchantShip(ship.Key));
+
+        /// <summary>
+        /// A ship the Merchant Space Dock sells to several factions belongs to none of them (the pirate ships), so no
+        /// attack wave fields it (user 2026-12-22). A dock ship of one faction is that faction's own and stays.
+        /// </summary>
+        private bool IsMerchantShip(ShipType ship) =>
+            _catalog.Factions.Count(faction => faction.DockShips.Contains(ship)) > 1;
 
         private static void AddSquadron(FactionDefinition roster, int wave, List<SurvivalWaveEntry> entries)
         {

@@ -12,6 +12,7 @@
    `BuildArt` (`BuildIPV1Art`) → `BuildShip` (`BuildIPV1Ship`) → `Render` (`RenderIPV1`) → `Register` (`RegisterIPV1`) → `Verify` (`VerifyIPV1`)
 
 - `BuildShip` copies the donor files again on every run and keeps the GUIDs. It resets hand edits. It moves nothing in other groups.
+- Then run `PirateShipRosters.Apply` in `Tools/DockShop/PirateShipRosters.cs`: rosters, prices, limits, AI jobs and role flags.
 
 ## Conversion
 

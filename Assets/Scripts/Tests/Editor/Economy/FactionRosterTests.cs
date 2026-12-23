@@ -8,6 +8,7 @@ using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Flow;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Platform.Assets;
 using NUnit.Framework;
 
@@ -77,6 +78,36 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(_factions.Factions.Any(definition => definition.DockShips.Count > 0), Is.True,
                 "No faction sells a ship at the dock.");
+        }
+
+        // The pirate ships belong to no faction, so each roster stores its own copy of the same entry.
+        [TestCase(ShipType.InterceptorFrigate)]
+        [TestCase(ShipType.IPV1)]
+        public void PirateShip_IsADockShipOfTheFourFactions_WithTheSameEntry(ShipType ship)
+        {
+            FactionDefinition[] sellers = new[]
+                { FactionType.Empire, FactionType.Republic, FactionType.Rebellion, FactionType.Separatist }
+                .Select(_factions.Get).ToArray();
+            FactionData first = sellers[0].Ships[ship];
+
+            foreach (FactionDefinition seller in sellers)
+            {
+                Assert.That(seller.DockShips, Has.Member(ship), seller.name);
+                FactionData entry = seller.Ships[ship];
+                Assert.That(entry.DisplayName, Is.EqualTo(first.DisplayName).And.Not.Empty, seller.name);
+                Assert.That(entry.Name, Is.EqualTo(first.Name).And.Not.Empty, seller.name);
+                Assert.That(entry.Role, Is.EqualTo(first.Role), seller.name);
+                Assert.That(entry.Description, Is.EqualTo(first.Description), seller.name);
+                Assert.That(entry.Icon, Is.SameAs(first.Icon), seller.name);
+                Assert.That(entry.IconKey, Is.EqualTo(first.IconKey), seller.name);
+                Assert.That(entry.IsHero, Is.EqualTo(first.IsHero), seller.name);
+                Assert.That(entry.IsUnique, Is.EqualTo(first.IsUnique), seller.name);
+                Assert.That(entry.Price, Is.EqualTo(first.Price), seller.name);
+                Assert.That(entry.BuildTime, Is.EqualTo(first.BuildTime), seller.name);
+                Assert.That(entry.UnitCapacity, Is.EqualTo(first.UnitCapacity), seller.name);
+                Assert.That(entry.AvailableLevel, Is.EqualTo(first.AvailableLevel), seller.name);
+                Assert.That(entry.MaxCount, Is.EqualTo(first.MaxCount), seller.name);
+            }
         }
 
         [Test]

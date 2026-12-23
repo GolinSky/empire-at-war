@@ -71,7 +71,7 @@ public static class InterceptorFrigateVerify
         Expect(points.Count(p => p.HardPointType == HardPointType.Engines) == 1 &&
                points.Count(p => p.HardPointType == HardPointType.ShieldGenerator) == 1, "engine and shield generator");
         Expect(Refs(Find("WeaponComponent"), "hardPoints").ToHashSet().SetEquals(weapons), "WeaponComponent mounts");
-        Expect(weapons.Count(w => w.WeaponType == WeaponType.DualHeavyTurboLaser) == 2 &&
+        Expect(weapons.Count(w => w.WeaponType == WeaponType.MediumQuadTurbolaser) == 2 &&
                weapons.Count(w => w.WeaponType == WeaponType.MediumProtonTorpedo) == 1 && weapons.Length == 3, "weapon types");
         Transform[] anchors = points.Select(p => (Transform)new SerializedObject(p).FindProperty("destroyedVfxAnchor").objectReferenceValue).ToArray();
         Expect(anchors.All(a => a != null && a.IsChildOf(view.transform)) && anchors.Distinct().Count() == 5, "destruction anchors");

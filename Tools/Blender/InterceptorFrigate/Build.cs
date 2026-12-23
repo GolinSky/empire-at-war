@@ -20,6 +20,7 @@ using Object = UnityEngine.Object;
 /// <summary>
 /// Builds and registers the Pirate Interceptor Frigate (ShipType 500) from the converted FBX and textures.
 /// Entries, in order: InterceptorFrigateBuilder.BuildArt, .Build, .Register. All of them can run again. See README.md.
+/// .ApplyArmament writes only the guns, loadout and radar into the saved view and data, and keeps their GUIDs.
 /// </summary>
 public static class InterceptorFrigateBuilder
 {
@@ -51,11 +52,11 @@ public static class InterceptorFrigateBuilder
     private const float RING_MARGIN = 1.15f;
 
     private const float HULL = 3200f, SHIELDS = 700f, SPEED = 45f;
-    // Longest weapon range (Heavy Dual Turbolaser, 877.5) x 1.15, as MC50 with the same gun.
-    private const float RADAR_RANGE = 1012.5f;
+    // Medium guns: WeaponTaxonomyTests bans heavy turbolasers on frigates. Same gun as on the Interceptor IV.
+    private const WeaponType TURBOLASER = WeaponType.MediumQuadTurbolaser;
+    // Longest weapon range (Medium Quad Turbolaser, 776.25) x 1.16, as Nebulon-B and Pelta with the same reach.
+    private const float RADAR_RANGE = 900f;
     private const string REGEN_TIERS = "Assets/Settings/Data/Ship/Republic/RepublicShipShieldRegenTiersData.asset";
-    // Only compares durability per price for the proposed roles; the roster phase owns the real price.
-    private const float ROLE_PRICE = 1800f;
 
     // ---------- Art ----------
 
@@ -284,8 +285,8 @@ public static class InterceptorFrigateBuilder
             // The bow launcher covers a little more than the source 130-degree cone. The wing turbolasers fire ahead together and each
             // covers its own side; as main batteries they keep the bow on the target.
             ConfigureWeapon(torpedo, "TorpedoLauncher", WeaponType.MediumProtonTorpedo, -90f, 90f, false);
-            ConfigureWeapon(left, "TurbolaserLeft", WeaponType.DualHeavyTurboLaser, -135f, 30f, true);
-            ConfigureWeapon(right, "TurbolaserRight", WeaponType.DualHeavyTurboLaser, -30f, 135f, true);
+            ConfigureWeapon(left, "TurbolaserLeft", TURBOLASER, -135f, 30f, true);
+            ConfigureWeapon(right, "TurbolaserRight", TURBOLASER, -30f, 135f, true);
             engine.name = "Engines";
             generator.name = "ShieldGenerator";
             Place(torpedo.transform, root.transform.TransformPoint(Between("FP_F-L_00", "FP_F-R_00")), root.transform);
@@ -436,6 +437,12 @@ public static class InterceptorFrigateBuilder
         data.FindProperty("<HullHalfWidth>k__BackingField").floatValue = Mathf.Max(-level.min.x, level.max.x);
         data.FindProperty("<NavigationRadius>k__BackingField").floatValue = vision.Max(p => p.magnitude) + 2f;
 
+        BakeLoadout(data, view);
+        Save(data);
+    }
+
+    private static void BakeLoadout(SerializedObject data, GameObject view)
+    {
         SerializedProperty loadout = data.FindProperty("weaponLoadout");
         var entries = EmpireAtWar.Editor.AI.WeaponLoadoutBaker.DeriveLoadout(view);
         loadout.arraySize = entries.Count;
@@ -444,7 +451,35 @@ public static class InterceptorFrigateBuilder
             loadout.GetArrayElementAtIndex(i).FindPropertyRelative("weaponType").intValue = (int)entries[i].WeaponType;
             loadout.GetArrayElementAtIndex(i).FindPropertyRelative("count").intValue = entries[i].Count;
         }
+    }
+
+    public static string ApplyArmament()
+    {
+        RequireEditMode();
+        GameObject root = PrefabUtility.LoadPrefabContents(VIEW);
+        try
+        {
+            foreach (WeaponHardPoint gun in root.GetComponentsInChildren<WeaponHardPoint>(true).Where(p => p.name.StartsWith("Turbolaser")))
+            {
+                var config = new SerializedObject(gun);
+                config.FindProperty("<WeaponType>k__BackingField").intValue = (int)TURBOLASER;
+                Save(config);
+            }
+            PrefabUtility.SaveAsPrefabAsset(root, VIEW);
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+        var data = Load(DATA);
+        data.FindProperty("<Range>k__BackingField").floatValue = RADAR_RANGE;
+        BakeLoadout(data, AssetDatabase.LoadAssetAtPath<GameObject>(VIEW));
         Save(data);
+        AssetDatabase.SaveAssetIfDirty(data.targetObject);
+        var ship = (ShipData)data.targetObject;
+        var weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
+        return $"loadout {string.Join(", ", ship.WeaponLoadout.Select(e => e.Count + "x " + e.WeaponType))}; radar {ship.Range}; " +
+               $"damage/s={ShipRoleRules.TotalDamage(ship, weapons):F1}";
     }
 
     private static void SetInts(SerializedProperty array, params int[] values)
@@ -496,18 +531,9 @@ public static class InterceptorFrigateBuilder
         RequireEditMode();
         RegisterShip();
         AssetDatabase.SaveAssets();
-        List<ShipRoleEntry> roster = ShipRoleRoster.Load();
-        // No faction lists the ship yet, so it is compared with every faction's frigates.
-        var entry = new ShipRoleEntry(AssetDatabase.LoadAssetAtPath<ShipData>(DATA), (EmpireAtWar.Battle.Players.FactionType)(-1), ROLE_PRICE, true);
-        roster.Add(entry);
-        var weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
-        UnitRole roles = ShipRoleRules.Propose(entry, ShipRoleRoster.ClassMates(roster, entry), weapons);
-        var data = Load(DATA);
-        data.FindProperty("roles").intValue = (int)roles;
-        Save(data);
         string synced = ShipReinforcementPreviewSync.Sync((ShipType)SHIP_TYPE, AssetDatabase.LoadAssetAtPath<GameObject>(VIEW));
         AssetDatabase.SaveAssets();
-        return $"registered; roles={roles}; damage/s={ShipRoleRules.TotalDamage(entry.Ship, weapons):F1}; preview {synced}";
+        return $"registered; preview {synced}; roles and rosters: Tools/DockShop/PirateShipRosters.cs";
     }
 
     private static void RegisterShip()
