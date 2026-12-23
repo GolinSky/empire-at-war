@@ -34,8 +34,9 @@
 ## Underworld
 
 - Source: Forces of Corruption `sfx2d_english.meg` (the 2026-10-26 collection skips most Zann Consortium lines); events from `SFXEVENTS_EXP_UNITSSPACE.XML` and `SFXEVENTS_EXP_HUD.XML`.
-- `UnderworldVoiceManifest.json`: 367 clips with event, archive member, SHA-256, subtitle, and every row assignment.
+- `UnderworldVoiceManifest.json`: 410 clips with event, archive member, SHA-256, subtitle, and every row assignment.
 - Apply: `unity command script run --file Tools/Audio/ApplyUnderworldVoices.cs --entry UnderworldVoices.Apply --timeout 500`; check with `--entry UnderworldVoices.Verify`. Run both again after a unit build script created its `ShipSfxData` row from a donor.
+- Merciless = Tyber Zann's space lines (`TYS`, `Unit_*_Tyber_Zann_Space` in `SFXEVENTS_EXP_UNITSHEROES.XML`). Its vanilla build-complete event uses his land voice, so `ready` is the space line `0108`.
 - Aggressor = vanilla `Krayt_Class_Destroyer` (`KCD`); Assault Fighter = `Pirate_Fighter` (`PFP`).
 - Vanilla has no Underworld field officer. The faction default reuses 18 Keldabe lines without a ship name.
 - The select events of Crusader, Vengeance and Keldabe list samples `0103`/`0104` twice; their text ids belong to `0101`/`0102`, which are used here.

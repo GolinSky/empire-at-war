@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Health;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -54,6 +55,16 @@ public static class RenderInterceptorIV
             Render(camera, target, texture, PREVIEWS + "Bottom.png");
             View(camera, new Vector3(500, 0, 0)); Render(camera, target, texture, PREVIEWS + "Side.png");
             View(camera, new Vector3(240, -200, 330)); Render(camera, target, texture, PREVIEWS + "Below.png");
+            // The hangar hardpoint has no art: a magenta dot shows where it sits.
+            var dot = GameObject.CreatePrimitive(PrimitiveType.Sphere); UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(dot, scene);
+            dot.layer = 30; dot.transform.localScale = Vector3.one * 1.5f;
+            dot.transform.position = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Models/Ships/Underworld/View/InterceptorIVShipView.prefab")
+                .GetComponentsInChildren<HardPoint>(true).Single(p => p.HardPointType == HardPointType.Hangar).transform.position;
+            var dotMaterial = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { color = Color.magenta };
+            wreckMaterials.Add(dotMaterial); dot.GetComponent<MeshRenderer>().sharedMaterial = dotMaterial;
+            Render(camera, target, texture, PREVIEWS + "HangarBelow.png");
+            View(camera, new Vector3(500, 0, 0)); Render(camera, target, texture, PREVIEWS + "HangarSide.png");
+            UnityEngine.Object.DestroyImmediate(dot);
             View(camera, new Vector3(240, 280, -330)); Render(camera, target, texture, PREVIEWS + "Stern.png");
             View(camera, new Vector3(240, 280, 330));
             Color[] colors = { new Color(.2f, .55f, 1), new Color(1, .25f, .2f), new Color(.3f, .9f, .4f), new Color(1, .75f, .2f), new Color(.7f, .35f, 1), new Color(.2f, .9f, .9f), new Color(1, .45f, .75f), new Color(.9f, .9f, .9f) };

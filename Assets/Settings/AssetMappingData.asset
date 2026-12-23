@@ -2275,3 +2275,17 @@ MonoBehaviour:
         m_SubObjectType: 
         m_SubObjectGUID: 
         m_EditorAssetChanged: 0
+    - key: MercilessShipView
+      value:
+        m_AssetGUID: 8e4638ce85164fe478240092c94f0ba7
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: MercilessShipData
+      value:
+        m_AssetGUID: 03d611b66e6d74548b729213a160b6ea
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0

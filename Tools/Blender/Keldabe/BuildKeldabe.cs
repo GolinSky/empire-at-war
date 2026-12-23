@@ -8,6 +8,7 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Editor;
 using EmpireAtWar.Editor.Rendering;
@@ -62,7 +63,7 @@ public static class KeldabeBuilder
     private const string MARK_REFERENCE_VIEW = "Assets/Prefabs/Models/Ships/Empire/View/VictoryShipView.prefab";
     private const float MARK_REFERENCE_SCALE = 1.3f;
 
-    private const float HULL = 42000f, SHIELDS = 26000f, SPEED = 30f, WEAPON_DAMAGE_MULTIPLIER = 1.3f;
+    private const float HULL = 46000f, SHIELDS = 28000f,SPEED = 30f, WEAPON_DAMAGE_MULTIPLIER = 1.3f;
     // Enlarged from the converted 148.5 units on the model transform, so the mesh keeps its UV2 and baked AO map.
     private const float LENGTH = 165f;
     // The banked hull fits between the Lowest (Lucrehulk) and LowMid (Captor) spans only at Low.
@@ -74,7 +75,18 @@ public static class KeldabeBuilder
     private const int LEVEL = 4, MAX_COUNT = 10;
     private const string DISPLAY_NAME = "Keldabe";
     private const string FULL_NAME = "Keldabe-class Battleship";
-    private const string ROLE = "Capital / Battle line";
+    private const string ROLE = "Capital / Battle line / carrier";
+    // Bays of the ISD I: fighters, interceptors, bombers. HangarMaxActive = the active slots of all bays.
+    private static readonly HangarBay[] HANGAR_BAYS =
+    {
+        new HangarBay(SquadronType.AssaultFighter, 5, 1),
+        new HangarBay(SquadronType.StarViper, 3, 1),
+        new HangarBay(SquadronType.SkiprayBlastboat, 4, 1),
+    };
+    // Inside the sloped front face of the ventral keel, under the neck root; the hardpoint drops to the hull surface.
+    private static readonly Vector3 HANGAR_INSIDE = new Vector3(0f, 0f, 17f);
+    // Squadrons appear this far below the hardpoint.
+    private const float HANGAR_LAUNCH_DROP = 12f;
 
     private readonly struct Mount
     {
@@ -312,12 +324,10 @@ public static class KeldabeBuilder
             var body = (Transform)move.FindProperty("bodyTransform").objectReferenceValue;
             Object.DestroyImmediate(body.Find(DONOR_VISUAL_CHILD).gameObject);
 
-            // No squadrons and no Power to Weapons: drop the donor's hangar and alert lamps.
+            // No Power to Weapons: drop the donor's alert lamps. Its HangarComponent stays.
             var bindings = Config(root, "EntityBindings");
-            bindings.FindProperty("<Hangar>k__BackingField").objectReferenceValue = null;
             bindings.FindProperty("<WeaponPowerBeacons>k__BackingField").objectReferenceValue = null;
             Save(bindings);
-            Object.DestroyImmediate(Component(root, "HangarComponent").gameObject);
             Object.DestroyImmediate(Component(root, "WeaponPowerBeaconComponent").gameObject);
 
             var visual = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(VISUAL), body);
@@ -352,6 +362,14 @@ public static class KeldabeBuilder
                 all.Add(AddWeapon(weaponTemplate, weaponRoot, mount.Name, mount.Type, all.Count,
                     Surface(mount.Inside, mount.Outward, triangles), points, mount.PivotYaw, mount.HalfArc,
                     mount.Type == WeaponType.DualHeavyTurboLaser));
+            HardPoint hangar = Object.Instantiate(donorPoints.First(p => p.HardPointType == HardPointType.Hangar), body);
+            Vector3 hangarPosition = Surface(HANGAR_INSIDE, Vector3.down, triangles);
+            Configure(hangar, "HangarBay", all.Count, HardPointType.Hangar, hangarPosition, points);
+            all.Add(hangar);
+            var hangarConfig = Config(root, "HangarComponent");
+            hangarConfig.FindProperty("hangarHardPoint").objectReferenceValue = hangar;
+            ((Transform)hangarConfig.FindProperty("launchPoint").objectReferenceValue).position = hangarPosition + Vector3.down * HANGAR_LAUNCH_DROP;
+            Save(hangarConfig);
             WeaponHardPoint[] weapons = all.OfType<WeaponHardPoint>().ToArray();
             foreach (HardPoint old in donorPoints)
             {
@@ -492,8 +510,16 @@ public static class KeldabeBuilder
         data.FindProperty("<Wreck>k__BackingField").objectReferenceValue = wreck.targetObject;
         data.FindProperty("shieldRegenTiers").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ScriptableObject>(SHIELD_REGEN_TIERS);
         data.FindProperty("abilities").arraySize = 0;
-        data.FindProperty("hangarBays").arraySize = 0;
-        data.FindProperty("<HangarMaxActive>k__BackingField").intValue = -1; // no cap, as the other ships without bays
+        SerializedProperty bays = data.FindProperty("hangarBays");
+        bays.arraySize = HANGAR_BAYS.Length;
+        for (int i = 0; i < HANGAR_BAYS.Length; i++)
+        {
+            SerializedProperty bay = bays.GetArrayElementAtIndex(i);
+            bay.FindPropertyRelative("squadronType").intValue = (int)HANGAR_BAYS[i].SquadronType;
+            bay.FindPropertyRelative("reserve").intValue = HANGAR_BAYS[i].Reserve;
+            bay.FindPropertyRelative("maxActive").intValue = HANGAR_BAYS[i].MaxActive;
+        }
+        data.FindProperty("<HangarMaxActive>k__BackingField").intValue = HANGAR_BAYS.Sum(bay => bay.MaxActive);
         SerializedProperty loadout = data.FindProperty("weaponLoadout");
         var groups = WEAPONS.Select(mount => mount.Type).Concat(ADDED_WEAPONS.Select(mount => mount.Type))
             .GroupBy(type => type).ToArray();

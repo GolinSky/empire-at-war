@@ -32,7 +32,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 9066315693809193018}
+  - {fileID: 4844778509637904154}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!54 &-7486992799942318295
@@ -96,10 +96,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   meshRenderers:
-  - {fileID: 833885940074540927}
+  - {fileID: 3854118849258969183}
   hologramMaterial: {fileID: 2100000, guid: 4a28dce88e7c1ee4a97e1b87b8b54550, type: 2}
   height: 0
---- !u!1001 &914697103563416026
+--- !u!1001 &3629815946104526586
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -187,15 +187,15 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a7abc9e515f10af4386c2720398f1357, type: 3}
---- !u!23 &833885940074540927 stripped
+--- !u!23 &3854118849258969183 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 514297609577041573, guid: a7abc9e515f10af4386c2720398f1357,
     type: 3}
-  m_PrefabInstance: {fileID: 914697103563416026}
+  m_PrefabInstance: {fileID: 3629815946104526586}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &9066315693809193018 stripped
+--- !u!4 &4844778509637904154 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8170565729518760416, guid: a7abc9e515f10af4386c2720398f1357,
     type: 3}
-  m_PrefabInstance: {fileID: 914697103563416026}
+  m_PrefabInstance: {fileID: 3629815946104526586}
   m_PrefabAsset: {fileID: 0}

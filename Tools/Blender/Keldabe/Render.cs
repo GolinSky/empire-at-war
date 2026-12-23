@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Health;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -106,13 +107,17 @@ public static class KeldabeRender
         }
     }
 
-    /// <summary>A dot per weapon hardpoint: orange octuple, blue ion, white mass driver, red dual, green point defense.</summary>
+    /// <summary>
+    /// A dot per weapon and hangar hardpoint: orange octuple, blue ion, white mass driver, red dual, green point defense,
+    /// magenta hangar.
+    /// </summary>
     private static GameObject MountMarkers(UnityEngine.SceneManagement.Scene scene)
     {
         var root = new GameObject("Markers");
         UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root, scene);
         Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
-        foreach (WeaponHardPoint point in AssetDatabase.LoadAssetAtPath<GameObject>(VIEW).GetComponentsInChildren<WeaponHardPoint>(true))
+        foreach (HardPoint point in AssetDatabase.LoadAssetAtPath<GameObject>(VIEW).GetComponentsInChildren<HardPoint>(true)
+                     .Where(p => p is WeaponHardPoint || p.HardPointType == HardPointType.Hangar))
         {
             GameObject dot = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             dot.transform.SetParent(root.transform, false);
@@ -121,8 +126,9 @@ public static class KeldabeRender
             dot.GetComponent<MeshRenderer>().sharedMaterial = new Material(unlit)
             {
                 hideFlags = HideFlags.HideAndDontSave,
-                color = point.WeaponType switch
+                color = (point as WeaponHardPoint)?.WeaponType switch
                 {
+                    null => Color.magenta,
                     WeaponType.HeavyOctupleTurbolaser => new Color(1f, .6f, 0f),
                     WeaponType.HeavyDualIonCannon => Color.blue,
                     WeaponType.DualHeavyTurboLaser => Color.red,

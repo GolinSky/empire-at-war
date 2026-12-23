@@ -142,7 +142,6 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase("Republic", "HeavyDreadnought")]
         [TestCase("Separatist", "Munificent")]
         [TestCase("Separatist", "Recusant")]
-        [TestCase("Underworld", "Keldabe")]
         public void NonCarrier_HasNoPhantomHangarHealth(string faction, string ship)
         {
             ShipData data = AssetDatabase.LoadAssetAtPath<ShipData>(

@@ -1,0 +1,47 @@
+---
+type: engineering-reference
+created: 2026-12-23
+verified: 2026-12-23
+system:
+  - asset-pipeline
+  - ships
+acceptance: pending-user
+---
+# Merciless Import
+
+## Decision
+
+- Underworld hero ship `ShipType.Merciless = 405`, `ShipClass.Capital`: Tyber Zann's Aggressor. Plan: [[TODOs/Features/Underworld_And_Black_Sun_Import]].
+- Hull 45,000; shields 18,000; `WeaponDamageMultiplier` 1.3; price 11,000; build 70 s; population 10; level 4; max count 1; `isHero` 1.
+- Speed, turn rate, radar 1,125, shield regeneration, height tier `Low`, artillery standoff, weapons and arcs = Aggressor → [[AssetPipeline/Imports/Aggressor Import]].
+- Reuses the Aggressor's FBX, normal map, light texture and AO map. Own albedo, team mask, materials, prefabs, data.
+  - Why: the source hull has the same triangles and UVs as the Aggressor; only the paint differs.
+  - Avoid: a second FBX with the same mesh and a second AO bake.
+- Abilities `FullSalvo` + `Cloak`. Avoid `PowerToMainBatteries` → no mount has `mainBattery`, so the mega-cannons gain nothing.
+- Weapons 430 and 431: scope Unit `Aggressor` → Faction `Underworld`. Stats unchanged.
+- Voice: Tyber Zann's space lines, 15 select / 14 move / 14 attack.
+- AI job: `UnderworldFleetJobs` row `Artillery` / `Quality`.
+
+## Important Values
+
+- Length 210 = 1.2 × 175 (source `Scale_Factor`). Size 87.80 × 49.87 × 210. Navigation radius 108. Banked height -26.66..26.68.
+- 14 hardpoints: Aggressor ids and order, positions × 1.2.
+- Guns 1,707 damage/s × 1.3 = 2,219.
+- Roles `Balanced | MissileSpecialist | Artillery`.
+
+## Edge Cases
+
+- Third Underworld capital ship → `ShipRoleRoster.ClassMates` compares only Underworld capitals (`MIN_CLASS_MATES` 3), no longer all factions. Aggressor lost `Dps`, `Fragile`, `Slow`, `AntiCapital`. Rerun the role step of all three after a stat change.
+- Xyston superlaser: 80,000 against capitals; hull + shields 63,000 → one full hit destroys the Merciless. Chimaera (95,000) and Devastator (100,000) survive; no code spares heroes.
+- Change to the Aggressor → rerun `MercilessBuilder` `.Art`, `.Build`, `.Register`, `.Roles`, then `Verify.cs`.
+
+## Files
+
+- `Tools/Blender/Merciless/` — README, rebuild order, `Verify.cs`.
+- `Assets/Prefabs/Models/Ships/Underworld/{Models/Merciless,View/MercilessShipView}.prefab`
+- `Assets/Settings/Data/Ship/Underworld/MercilessShipData.asset`
+
+## TODO
+
+- In-game check (user): cloak on and off, ion → plasma combo, dark hull readability, voice, placement, wreck.
+- EditMode tests not run.

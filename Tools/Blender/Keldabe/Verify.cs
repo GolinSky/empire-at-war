@@ -39,13 +39,13 @@ public static class KeldabeVerify
         WeaponHardPoint[] weapons = points.OfType<WeaponHardPoint>().ToArray();
         Object[] units = Refs(Find(view, "HealthComponent"), "<ShipUnits>k__BackingField");
         Object[] injectables = Refs(Find(view, "EntityBindings"), "<Injectables>k__BackingField");
-        Expect(points.Length == 19 && units.Length == 19 && points.All(units.Contains), "ShipUnits != 19 hardpoints");
+        Expect(points.Length == 20 && units.Length == 20 && points.All(units.Contains), "ShipUnits != 20 hardpoints");
         Expect(points.All(injectables.Contains) && injectables.All(o => o != null) && injectables.Distinct().Count() == injectables.Length, "Injectables");
-        Expect(units.Cast<HardPoint>().Select(p => p.Id).SequenceEqual(Enumerable.Range(0, 19)), "ids follow ShipUnits order");
+        Expect(units.Cast<HardPoint>().Select(p => p.Id).SequenceEqual(Enumerable.Range(0, 20)), "ids follow ShipUnits order");
         Expect(Refs(Find(view, "WeaponComponent"), "hardPoints").SequenceEqual(units.OfType<WeaponHardPoint>()), "WeaponComponent.hardPoints");
         Expect(points.All(p => p.HealthOverride == 0f && p.HealthWeight > 0f && p.UnlockLevel == 1), "health weight/override/unlock");
         Transform[] anchors = points.Select(p => (Transform)new SerializedObject(p).FindProperty("destroyedVfxAnchor").objectReferenceValue).ToArray();
-        Expect(anchors.All(a => a != null && a.root == view.transform) && anchors.Distinct().Count() == 19, "destroyed VFX anchors");
+        Expect(anchors.All(a => a != null && a.root == view.transform) && anchors.Distinct().Count() == 20, "destroyed VFX anchors");
 
         int Weapons(WeaponType type) => weapons.Count(w => w.WeaponType == type);
         Expect(weapons.Length == 16 && Weapons(WeaponType.HeavyOctupleTurbolaser) == 4 && Weapons(WeaponType.HeavyDualIonCannon) == 2 &&
@@ -62,10 +62,24 @@ public static class KeldabeVerify
             Expect(weapons.Count(w => Mathf.Abs(Mathf.DeltaAngle(w.transform.parent.localEulerAngles.y, bearing)) <= w.MaxYaw) >= 7, "few weapons bear " + bearing);
 
         var bindings = view.GetComponent<EntityBindings>();
-        Expect(bindings.Hangar == null && bindings.WeaponPowerBeacons == null && view.GetComponentsInChildren<HangarComponent>(true).Length == 0, "donor hangar/beacons left");
+        Expect(bindings.WeaponPowerBeacons == null, "donor beacons left");
+        // The hangar: one hardpoint, the last health unit, launching below the keel.
+        Expect(bindings.Hangar != null && view.GetComponentsInChildren<HangarComponent>(true).Length == 1, "hangar binding");
+        var hangarConfig = new SerializedObject(bindings.Hangar);
+        var hangarPoint = (HardPoint)hangarConfig.FindProperty("hangarHardPoint").objectReferenceValue;
+        var launchPoint = (Transform)hangarConfig.FindProperty("launchPoint").objectReferenceValue;
+        Expect(units.Last() == hangarPoint && points.Single(p => p.HardPointType == HardPointType.Hangar) == hangarPoint, "hangar hardpoint is the last health unit");
+        Expect(launchPoint.IsChildOf(view.transform) && launchPoint.position.y < hangarPoint.transform.position.y, "launch point below the bay");
+        Expect(hangarConfig.FindProperty("bayHardPoints").arraySize == 0 && hangarConfig.FindProperty("bayLaunchPoints").arraySize == 0, "one shared bay");
+        var roster4 = AssetDatabase.LoadAssetAtPath<EmpireAtWar.Battle.Economy.FactionDefinition>("Assets/Settings/Data/Factions/Underworld/UnderworldFaction.asset");
+        Expect(data.HangarBays.Select(b => (b.SquadronType, b.Reserve, b.MaxActive)).SequenceEqual(new[]
+            { (SquadronType.AssaultFighter, 5, 1), (SquadronType.StarViper, 3, 1), (SquadronType.SkiprayBlastboat, 4, 1) }) &&
+               data.HangarBays.All(b => roster4.Squadrons.ContainsKey(b.SquadronType)), "hangar bays");
+        Expect(HangarCapacity.MaxLaunched(data) == 3 && data.HangarInitialDelay == 4f && data.HangarLaunchInterval == 1f, "hangar cap and timers");
+        Expect(data.Roles.HasFlag(UnitRole.Carrier), "carrier role");
         Expect(view.GetComponentsInChildren<Component>(true).All(c => c != null), "missing script");
-        Expect(data.Hull == 42000f && data.Shields == 26000f && data.WeaponDamageMultiplier == 1.3f && data.HeightTier == ShipHeightTier.Low && data.Speed == 30f && data.ShipClass == ShipClass.Capital, "plan values");
-        Expect(data.Abilities.Count == 0 && data.HangarBays.Count == 0 && data.Roles != UnitRole.None, "abilities/bays/roles");
+        Expect(data.Hull == 46000f && data.Shields == 28000f && data.WeaponDamageMultiplier == 1.3f && data.HeightTier == ShipHeightTier.Low && data.Speed == 30f && data.ShipClass == ShipClass.Capital, "plan values");
+        Expect(data.Abilities.Count == 0, "abilities");
 
         Expect(data.name == "KeldabeShipData" && data.Wreck.name == "KeldabeWreckData" && view.name == "KeldabeShipView", "asset names");
         SerializedProperty jobs = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>(

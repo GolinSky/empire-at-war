@@ -4,7 +4,7 @@ Underworld capital ship, `ShipType.Aggressor = 403`. Import note: vault `AssetPi
 
 ## Source
 
-- Vanilla Forces of Corruption `Krayt_Class_Destroyer`: `uv_kraytclassdestroyer.alo` (`models.meg`), textures from `textures.meg`, unit and hardpoint XML from `config.meg` / `Patch2.meg`. Not used: the `_TYBER` hero variant.
+- Vanilla Forces of Corruption `Krayt_Class_Destroyer`: `uv_kraytclassdestroyer.alo` (`models.meg`), textures from `textures.meg`, unit and hardpoint XML from `config.meg` / `Patch2.meg`. The `_TYBER` hero variant is the Merciless.
 - The hull ALO has no weapon art. Five `Model_To_Attach` models sit on their `HP_*_Bone`: ion cannon, plasma cannon, left and right turbolaser, shield generator.
 - 3,574 triangles = hull 2,604 + attachments 884 + lights 86. Excluded: `*_Blast` damage overlays (140), `shadow`, `COLLISION`, `SHIELD`, hidden `engines_*` cards.
 
@@ -43,7 +43,7 @@ Steps can run again: they keep asset GUIDs and touch only the Aggressor rows of 
 - Shots start at the hardpoint transform; there is no separate muzzle object. The two cannons were moved from the source bone (3-4 units inside the barrel) to the barrel end.
 - The ion mount's `salvoFollower` is the plasma mount; it is empty on every other mount. Both cannon arcs must stay equal.
 - `mainBattery` is off on all four guns: the main-battery muzzle blast scales with shot width and would be huge for the plasma shot.
-- Both cannon weapons are scoped to unit `Aggressor`, so the data asset must keep the name `AggressorShipData`.
+- Both cannon weapons are scoped to the Underworld faction: the Merciless mounts them too (`Tools/Blender/Merciless`). Rebuild it after an Aggressor change.
 
 ## Choices
 

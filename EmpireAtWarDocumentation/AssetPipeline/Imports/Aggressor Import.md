@@ -19,9 +19,9 @@ acceptance: pending-user
 - Weapons: 2 `HeavyOctupleTurbolaser`, 2 bow cannons, 4 `HeavyDualMissileLauncher`, 4 `PointDefense`. 1,707 damage/s. No hangar.
 - Full Salvo (20 s): launchers fire twice as fast, all other guns at a third of the rate, bow cannons included.
 - Bow cannons: `IonMegaCannon` → `AggressorIonMegaCannon` (430), `PlasmaMegaCannon` → `AggressorPlasmaMegaCannon` (431). Range 1,072.5 = Heavy Dual Missile Launcher; damage and 30 s reload unchanged.
-- Ion mount `salvoFollower` = plasma mount, empty elsewhere. Both weapons are scoped to unit `Aggressor` → keep the asset name `AggressorShipData`.
+- Ion mount `salvoFollower` = plasma mount, empty elsewhere. Both weapons are scoped to the Underworld faction: the Merciless mounts them too.
 - Shield regeneration: `UnderworldShipShieldRegenTiersData`, tier 3.
-- Roles `Dps | Fragile | Slow | MissileSpecialist | Artillery | AntiCapital`, proposed by `ShipRoleRules` → rerun `AggressorBuilder.Roles` after a weapon change.
+- Roles `Balanced | MissileSpecialist | Artillery` (since the [[AssetPipeline/Imports/Merciless Import|Merciless]] the class median is Underworld-only), proposed by `ShipRoleRules` → rerun `AggressorBuilder.Roles` after a weapon change.
 - AI job: `UnderworldFleetJobs` rows `Anchor` / `Quality` and `Artillery` / `Quality`.
 
 ## Hardpoints

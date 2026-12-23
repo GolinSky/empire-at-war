@@ -830,6 +830,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fabf1417902d44b4ab096cd3ea9978eb
+    m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Underworld/MercilessIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: fb4484b8a521b8944bfb7f11e310e2f0
     m_Address: Assets/Art/Textures/Ui/UnitSelectionRing.png
     m_ReadOnly: 0

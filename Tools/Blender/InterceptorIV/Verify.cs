@@ -6,6 +6,7 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Editor;
 using EmpireAtWar.Editor.AI;
@@ -42,7 +43,7 @@ public static class InterceptorIVVerify
         WeaponHardPoint[] weapons = points.OfType<WeaponHardPoint>().ToArray();
         List<Object> units = Refs(Find("HealthComponent"), "<ShipUnits>k__BackingField");
         List<Object> injectables = Refs(Find("EntityBindings"), "<Injectables>k__BackingField");
-        Expect(points.Length == 10 && units.Count == 10 && points.All(units.Contains), "ShipUnits != every hardpoint");
+        Expect(points.Length == 11 && units.Count == 11 && points.All(units.Contains), "ShipUnits != every hardpoint");
         Expect(points.All(injectables.Contains) && injectables.All(o => o != null) && injectables.Distinct().Count() == injectables.Count, "Injectables");
         Expect(points.All(p => units.IndexOf(p) == p.Id), "hardpoint ids follow ShipUnits order");
         Expect(points.All(p => p.HealthOverride == 0f && p.HealthWeight > 0f && p.UnlockLevel == 1), "hardpoint health settings");
@@ -53,7 +54,22 @@ public static class InterceptorIVVerify
                weapons.Count(w => w.WeaponType == WeaponType.MediumDualMissileLauncher) == 2 &&
                weapons.Count(w => w.WeaponType == WeaponType.MediumDualLaser) == 2 && weapons.Length == 8, "weapon types");
         Transform[] anchors = points.Select(p => (Transform)new SerializedObject(p).FindProperty("destroyedVfxAnchor").objectReferenceValue).ToArray();
-        Expect(anchors.All(a => a != null && a.IsChildOf(view.transform)) && anchors.Distinct().Count() == 10, "destruction anchors");
+        Expect(anchors.All(a => a != null && a.IsChildOf(view.transform)) && anchors.Distinct().Count() == 11, "destruction anchors");
+
+        // The hangar: one hardpoint, the last health unit, launching below the hull.
+        var hangar = view.GetComponent<EntityBindings>().Hangar;
+        Expect(hangar != null && view.GetComponentsInChildren<HangarComponent>(true).Length == 1, "hangar binding");
+        var hangarConfig = new SerializedObject(hangar);
+        var hangarPoint = (HardPoint)hangarConfig.FindProperty("hangarHardPoint").objectReferenceValue;
+        var launchPoint = (Transform)hangarConfig.FindProperty("launchPoint").objectReferenceValue;
+        Expect(units.Last() == hangarPoint && points.Single(p => p.HardPointType == HardPointType.Hangar) == hangarPoint, "hangar hardpoint is the last health unit");
+        Expect(launchPoint.IsChildOf(view.transform) && launchPoint.position.y < hangarPoint.transform.position.y, "launch point below the bay");
+        Expect(hangarConfig.FindProperty("bayHardPoints").arraySize == 0 && hangarConfig.FindProperty("bayLaunchPoints").arraySize == 0, "one shared bay");
+        var roster4 = AssetDatabase.LoadAssetAtPath<EmpireAtWar.Battle.Economy.FactionDefinition>("Assets/Settings/Data/Factions/Underworld/UnderworldFaction.asset");
+        Expect(data.HangarBays.Select(b => (b.SquadronType, b.Reserve, b.MaxActive)).SequenceEqual(new[]
+            { (SquadronType.AssaultFighter, 4, 1), (SquadronType.StarViper, 2, 1) }) && data.HangarBays.All(b => roster4.Squadrons.ContainsKey(b.SquadronType)), "hangar bays");
+        Expect(HangarCapacity.MaxLaunched(data) == 2 && data.HangarInitialDelay == 4f && data.HangarLaunchInterval == 1f, "hangar cap and timers");
+        Expect(data.Roles.HasFlag(UnitRole.Carrier), "carrier role");
         Expect(data.WeaponLoadout.Select(e => (e.WeaponType, e.Count))
             .SequenceEqual(WeaponLoadoutBaker.DeriveLoadout(view).Select(e => (e.WeaponType, e.Count))), "baked loadout");
 
@@ -79,7 +95,6 @@ public static class InterceptorIVVerify
         Expect(lights.Length == 1 && Refs(state, "lightRenderers").SequenceEqual(lights) &&
                UnitLightsHullPairing.FindPairedHull(lights[0], UnitLightsHullPairing.HullRenderers(view)) != null, "window light pairing");
         Expect(new SerializedObject(Find("ShipMoveComponent")).FindProperty("enginePlumes").arraySize == 4, "plumes");
-        Expect(view.GetComponentsInChildren<MonoBehaviour>(true).All(c => c.GetType().Name != "HangarComponent"), "no hangar");
         Expect(hull.All(r => !r.name.Contains("Blast") && !r.name.Contains("Collision") && r.name != "shadow"), "helper meshes");
 
         foreach (string path in new[] { VIEW, PREVIEW, WRECK, DATA })
@@ -88,8 +103,8 @@ public static class InterceptorIVVerify
             Expect(donor.Length == 0, path + " depends on " + string.Join(",", donor));
         }
 
-        Expect(data.ShipClass == ShipClass.Frigate && data.Hull == 5000f && data.Shields == 2000f && data.Speed == 45f, "class, hull, shields, speed");
-        Expect(data.Abilities.SequenceEqual(new[] { ShipAbilityId.FullSalvo }) && data.HangarBays.Count == 0, "abilities, hangar");
+        Expect(data.ShipClass == ShipClass.Frigate && data.Hull == 6000f && data.Shields == 2500f && data.Speed == 45f, "class, hull, shields, speed");
+        Expect(data.Abilities.SequenceEqual(new[] { ShipAbilityId.FullSalvo }), "abilities");
         Expect(AssetDatabase.GUIDToAssetPath(data.Wreck.PrefabKey) == WRECK, "wreck");
 
         Expect(AssetDatabase.GetAssetPath(new SerializedObject(data).FindProperty("shieldRegenTiers").objectReferenceValue) ==

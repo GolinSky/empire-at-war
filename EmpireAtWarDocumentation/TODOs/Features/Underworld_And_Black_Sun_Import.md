@@ -106,6 +106,21 @@ tags:
 - Verification: each ship's `Verify.cs` and the coordinator review passed after the dock session's Editor reload; `unity recompile` 0 errors. Tests not run.
 - Open: Full Salvo on the Aggressor cuts the mega-cannons to a third while active; pirate Interceptor Frigate (1,800: 6,000 / 3,000) now has more hit points than the Interceptor IV (2,400: 5,000 / 2,000).
 
+### Hangars, hero and price (user 2026-12-23, after the five-faction comparison)
+- Comparison (saved assets, all five factions): Underworld led every ship class in damage per 1,000 credits (corvette 112 vs 41–90, frigate 127 vs 74–103, cruiser 235 vs 84–149, capital 226 vs 144–203); no carrier, hero, heavy cruiser, battlecruiser or dreadnought; Vengeance at 4,000 matched the Victory I (4,800) in a kill-time duel.
+- **Vengeance**: price 4,000 → 4,800. Role Brawler → Balanced by the shared rules.
+- **Interceptor IV**: hull 6,000, shields 2,500, price 2,400. Carrier: bays Assault Fighter 4/1 and StarViper 2/1 (reserve / max active), `HangarMaxActive` 2, launch 4 s then every 1 s. `HangarBay` hardpoint = `ShipUnits` index 10 (last), local (0, -6.5, -4). Roles gain Carrier. GUIDs unchanged.
+- **Keldabe**: hull 46,000, shields 28,000, price 7,000. Carrier as the ISD I: Assault Fighter 5/1, StarViper 3/1, Skipray 4/1, `HangarMaxActive` 3. `HangarBay` = `ShipUnits` index 19 (last), local (0, -14.7, 17). Roles Brawler, Fast, Carrier (Fast: the faction's three capitals are compared with each other).
+- **Merciless** (`ShipType.Merciless = 405`, hero, max 1): Tyber Zann's Aggressor (`The_Peacebringer` in the game files, shown as "The Merciless"). Price 11,000, build 70 s, level 4, capacity 10; hull 45,000, shields 18,000, `WeaponDamageMultiplier` 1.3 → 2,219 damage/s; length 210 (Aggressor × 1.2); same 14 hardpoints as the Aggressor; abilities Full Salvo + Cloak; 43 Tyber Zann voice clips; AI job Artillery / Quality.
+  - Same triangles and UVs as the Aggressor → reuses its FBX, normal map, light texture and AO map; own paint, materials, view, wreck, preview, icon. Tooling `Tools/Blender/Merciless/`, note [[AssetPipeline/Imports/Merciless Import]].
+  - `WeaponsData` rows 430 / 431: scope Unit (Aggressor) → Faction (Underworld); stats unchanged.
+  - Aggressor roles → Balanced, MissileSpecialist, Artillery (the faction now has three capitals to compare).
+  - Xyston superlaser (80,000 per hit) destroys it: 63,000 hull + shields. Chimaera and Devastator survive on hit points only; no hero rule exists in code.
+- Side effects: the Carrier role makes the enemy AI land the Interceptor IV and the Keldabe in the back line, as it does the ISD I. `BattleSaveValidator` adds the new hardpoint to older saves at full health.
+- Tests changed, not run: `ShipAssetIntegrityTests` (Keldabe left the non-carrier case), `AggressorSuperweaponTests` (ion → plasma pair also covers the Merciless).
+- Verification: `Verify.cs` of Merciless, Aggressor, Keldabe, Interceptor IV, Vengeance passed; coordinator review (hardpoints = health units = injectables, hangar component and bays, Addressables) passed; `unity recompile` 0 errors. Not played.
+- Editor restart the same day: UPM could not replace six `Library/PackageCache` folders (EPERM) while Serena's C# language server held their DLLs → `Tools/Serena/Stop-Serena.ps1`, reopen Unity, `Start-Serena.ps1`.
+
 ### Open: user decisions
 - Ship prices: user is deciding from the Underworld vs Empire table (2026-12-23). Simulator break-even: Crusader 1,600 → 1,750; Interceptor IV 2,400 → 1,800 or damage ×1.7; Vengeance 3,500 → 4,000; Keldabe 6,800 → 5,700 or damage ×1.45; Aggressor keep 7,500. Per credit, Keldabe and Aggressor sit near Empire heavy cruisers (Victory I: 36,000 HP, 954 damage/s, 4,800), not ISD I (70,000 HP, 1,573 damage/s, 7,000).
 - Point defense for Aggressor and Keldabe (Aggressor cannot shoot squadrons). Station: decided, done.

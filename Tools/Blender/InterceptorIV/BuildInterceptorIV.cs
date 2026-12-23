@@ -7,6 +7,7 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Editor;
 using EmpireAtWar.Editor.Rendering;
@@ -54,7 +55,17 @@ public static class InterceptorIVBuilder
     private const float RING_VISIBLE_FRACTION = 1038f / 1254f;
     private const float RING_MARGIN = 1.15f;
 
-    private const float HULL = 5000f, SHIELDS = 2000f, SPEED = 45f;
+    private const float HULL = 6000f, SHIELDS = 2500f, SPEED = 45f;
+    // One bay per row. HangarMaxActive = the active slots of all bays, as on the other carriers.
+    private static readonly HangarBay[] HANGAR_BAYS =
+    {
+        new HangarBay(SquadronType.AssaultFighter, 4, 1),
+        new HangarBay(SquadronType.StarViper, 2, 1),
+    };
+    private const float HANGAR_INITIAL_DELAY = 4f, HANGAR_LAUNCH_INTERVAL = 1f;
+    // The flat belly plate between the wing pods (hull surface at y -6.3); squadrons appear below it.
+    private static readonly Vector3 HANGAR_POSITION = new Vector3(0f, -6.5f, -4f);
+    private static readonly Vector3 HANGAR_LAUNCH_POSITION = new Vector3(0f, -15f, -2f);
     private const int PRICE = 2400, BUILD_TIME = 25, CAPACITY = 3;
     // Radar must reach the longest gun (missiles 948.75); 975 as on the Assault Frigate Mk II with the same reach.
     private const float RADAR_RANGE = 975f;
@@ -224,7 +235,7 @@ public static class InterceptorIVBuilder
 
     // ---------- Gameplay view ----------
 
-    private const string ROLE = "Line frigate / Medium turbolasers";
+    private const string ROLE = "Line frigate / Light carrier";
     private const float NOZZLE_GLOW_DIAMETER = 3.2f;
 
     public static string Build()
@@ -314,9 +325,15 @@ public static class InterceptorIVBuilder
             Vector3[] dorsal = points.Where(p => p.y > bounds.max.y - 0.5f).ToArray();
             Place(generator.transform, root.transform.TransformPoint(new Vector3(0f, bounds.max.y, dorsal.Average(p => p.z))), root.transform);
 
+            HardPoint hangar = Object.Instantiate(generator, container);
+            hangar.name = "HangarBay";
+            Place(hangar.transform, root.transform.TransformPoint(HANGAR_POSITION), root.transform);
+
             // Damage is routed by index: new mounts go at the end.
-            HardPoint[] all = new HardPoint[] { missile, left, right, engine, generator }.Concat(added).ToArray();
-            for (int i = 0; i < all.Length; i++) ConfigurePoint(root.transform, all[i], points, i, all[i].HardPointType);
+            HardPoint[] all = new HardPoint[] { missile, left, right, engine, generator }.Concat(added).Append(hangar).ToArray();
+            for (int i = 0; i < all.Length; i++)
+                ConfigurePoint(root.transform, all[i], points, i, all[i] == hangar ? HardPointType.Hangar : all[i].HardPointType);
+            HangarComponent hangarComponent = AddHangar(root.transform, body, hangar);
 
             // One pair of glow discs per nozzle, as on the donor.
             float discSize = Mathf.Max(discTemplate.localBounds.size.x, discTemplate.localBounds.size.y);
@@ -338,6 +355,7 @@ public static class InterceptorIVBuilder
             SetReferences(bindings, "<Injectables>k__BackingField", kept.Concat(all).ToArray());
             var bindingConfig = new SerializedObject(bindings);
             bindingConfig.FindProperty("<WeaponPowerBeacons>k__BackingField").objectReferenceValue = null;
+            bindingConfig.FindProperty("<Hangar>k__BackingField").objectReferenceValue = hangarComponent;
             Save(bindingConfig);
             SetReferences(Component(root, "Ship"), "explosionHullRenderers", hull);
             var shield = (Shield)new SerializedObject(health).FindProperty("shieldView").objectReferenceValue;
@@ -372,6 +390,21 @@ public static class InterceptorIVBuilder
         float plume = donor.GetComponentsInChildren<TrailRenderer>(true).Average(t => t.widthMultiplier) * LENGTH / 63f;
         ShipEnginePlumeSetup.Apply(VIEW, nozzles, nozzles.Select(_ => plume).ToArray());
         return bounds;
+    }
+
+    /// <summary>The donor has no hangar. Laid out as on the Nebulon-B: the component on the root, the launch point on the body.</summary>
+    private static HangarComponent AddHangar(Transform root, Transform body, HardPoint hangar)
+    {
+        var component = new GameObject("Hangar").AddComponent<HangarComponent>();
+        component.transform.SetParent(root, false);
+        var launchPoint = new GameObject("HangarLaunchPoint").transform;
+        launchPoint.SetParent(body, false);
+        launchPoint.SetPositionAndRotation(root.TransformPoint(HANGAR_LAUNCH_POSITION), root.rotation);
+        var config = new SerializedObject(component);
+        config.FindProperty("launchPoint").objectReferenceValue = launchPoint;
+        config.FindProperty("hangarHardPoint").objectReferenceValue = hangar;
+        Save(config);
+        return component;
     }
 
     private static void ConfigureWeapon(WeaponHardPoint point, string name, WeaponType type, float minYaw, float maxYaw, bool mainBattery)
@@ -436,6 +469,18 @@ public static class InterceptorIVBuilder
         data.FindProperty("<Range>k__BackingField").floatValue = RADAR_RANGE;
         data.FindProperty("shieldRegenTiers").objectReferenceValue = LoadShieldRegenTiers();
         SetInts(data.FindProperty("abilities"), (int)ShipAbilityId.FullSalvo);
+        SerializedProperty bays = data.FindProperty("hangarBays");
+        bays.arraySize = HANGAR_BAYS.Length;
+        for (int i = 0; i < HANGAR_BAYS.Length; i++)
+        {
+            SerializedProperty bay = bays.GetArrayElementAtIndex(i);
+            bay.FindPropertyRelative("squadronType").intValue = (int)HANGAR_BAYS[i].SquadronType;
+            bay.FindPropertyRelative("reserve").intValue = HANGAR_BAYS[i].Reserve;
+            bay.FindPropertyRelative("maxActive").intValue = HANGAR_BAYS[i].MaxActive;
+        }
+        data.FindProperty("<HangarMaxActive>k__BackingField").intValue = HANGAR_BAYS.Sum(bay => bay.MaxActive);
+        data.FindProperty("<HangarInitialDelay>k__BackingField").floatValue = HANGAR_INITIAL_DELAY;
+        data.FindProperty("<HangarLaunchInterval>k__BackingField").floatValue = HANGAR_LAUNCH_INTERVAL;
 
         Vector2[] vision = ShipVisionHullBaker.MeasureHull(view);
         SerializedProperty visionHull = data.FindProperty("visionHull");

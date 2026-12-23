@@ -27,14 +27,16 @@ Plan: [[TODOs/Features/Underworld_And_Black_Sun_Import]]. Tooling, socket mappin
 ## Important Values
 
 - User buff 2026-12-23 (close to ISD I): hull 32,000 → 42,000, shields 15,000 → 26,000, price 6,800 → 7,000, damage multiplier 1 → 1.3, +4 `DualHeavyTurboLaser`, +4 `PointDefense`.
-- Hull 42,000, shields 26,000, speed 30, price 7,000, build 60 s, population 8. Level 4 and max count 10 from Bulwark II.
-- 4 `HeavyOctupleTurbolaser`, 2 `HeavyDualIonCannon`, 2 `HeavyQuadMassDriver`, 4 `DualHeavyTurboLaser`, 4 `PointDefense` → 1,213 × 1.3 = 1,576 damage/s. 1 shield generator, 2 engines: 19 hardpoints.
+- Second user buff 2026-12-23: hull 42,000 → 46,000, shields 26,000 → 28,000, squadrons; price unchanged.
+- Hull 46,000, shields 28,000, speed 30, price 7,000, build 60 s, population 8. Level 4 and max count 10 from Bulwark II.
+- 4 `HeavyOctupleTurbolaser`, 2 `HeavyDualIonCannon`, 2 `HeavyQuadMassDriver`, 4 `DualHeavyTurboLaser`, 4 `PointDefense` → 1,213 × 1.3 = 1,576 damage/s. 1 shield generator, 2 engines, 1 hangar: 20 hardpoints.
+- Hangar, bays as on the ISD I: Assault Fighter reserve 5, StarViper 3, Skipray Blastboat 4, 1 active each; `HangarMaxActive` 3, first launch 4 s, interval 1 s. `HangarBay` is id 19 on the sloped front face of the ventral keel (x 0, z 17); launch point 12 units below. Hangar destroyed → launches stop.
 - New mounts: 2 on the wing deck, 2 on top of the engine fins, point defense 2 on the neck and 2 under the fins. No turret art exists to copy.
 - Main batteries: every heavy gun except the stern mass driver.
-- Role `Brawler`.
-- No abilities or hangar.
+- Roles `Brawler`, `Fast`, `Carrier`; medians are the faction's own since the Merciless made it 3 capitals. `Carrier` → the AI lands it in the back line, as the ISD I.
+- No abilities.
 - Bank 23.4° (every capital this wide), not the Bulwark II 31.2°.
-- AI job: Anchor, Standard.
+- AI job: Anchor, Quality.
 - Height tier `Low`: banked hull is ±45.5 units → 12.7 below the lowest `LowMid` hull, 9.6 above the highest `Lowest` hull. `LowMid` (Bulwark II) would overlap Assault Frigate Mk II, MC75, DHOmni and Peleset.
 - Engine and explosion sounds from MonCalCruiser (vanilla uses Calamari sounds); voice = own vanilla set (`Tools/Audio/UnitDialogue.md` → `Underworld`).
 
@@ -47,5 +49,5 @@ Plan: [[TODOs/Features/Underworld_And_Black_Sun_Import]]. Tooling, socket mappin
 ## TODO
 
 - In-game check: arcs, plumes, wreck, team color.
-- The role compares with every faction's capitals until the Underworld has 3 → rerun `KeldabeBuilder.SetRoles`.
+- A changed Underworld capital moves the medians → rerun `KeldabeBuilder.SetRoles`.
 - AO baked 2026-12-23: `Keldabe_Hull_AO.png` on UV2 ([[AssetPipeline/Guides/SHIP_AO_BAKE]]).

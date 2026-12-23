@@ -19,7 +19,7 @@ MonoBehaviour:
       value:
         displayName: Interceptor IV
         description: 
-        role: Line frigate / Medium turbolasers
+        role: Line frigate / Light carrier
         iconKey: 8ecce41cf2f59424c9c68d150416a264:21300000
         isHero: 0
         isUnique: 0
@@ -51,7 +51,7 @@ MonoBehaviour:
       value:
         displayName: Keldabe
         description: 
-        role: Capital / Battle line
+        role: Capital / Battle line / carrier
         iconKey: 3d18bf2fdf9ddd040acbed8ec06aa498:21300000
         isHero: 0
         isUnique: 0
@@ -74,7 +74,7 @@ MonoBehaviour:
         <Name>k__BackingField: Vengeance-class Frigate
         <MaxCount>k__BackingField: 20
         <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 4000
+        <Price>k__BackingField: 4800
         <BuildTime>k__BackingField: 32
         <UnitCapacity>k__BackingField: 4
         <Icon>k__BackingField: {fileID: 21300000, guid: 1da1cb9b615c8314e80bbda1f9ecab87,
@@ -126,6 +126,22 @@ MonoBehaviour:
         <BuildTime>k__BackingField: 18
         <UnitCapacity>k__BackingField: 3
         <Icon>k__BackingField: {fileID: 21300000, guid: 0a7555e6c15d476428100d5302b5d4e5,
+          type: 3}
+    - key: 405
+      value:
+        displayName: Merciless
+        description: 
+        role: Hero capital ship / Long-range artillery
+        iconKey: fabf1417902d44b4ab096cd3ea9978eb:21300000
+        isHero: 1
+        isUnique: 0
+        <Name>k__BackingField: Merciless
+        <MaxCount>k__BackingField: 1
+        <AvailableLevel>k__BackingField: 4
+        <Price>k__BackingField: 11000
+        <BuildTime>k__BackingField: 70
+        <UnitCapacity>k__BackingField: 10
+        <Icon>k__BackingField: {fileID: 21300000, guid: fabf1417902d44b4ab096cd3ea9978eb,
           type: 3}
   squadrons:
     keyValue:

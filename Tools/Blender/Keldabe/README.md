@@ -20,10 +20,16 @@
 | 13, 14 | DualTurbolaser_Fin* | `DualHeavyTurboLaser` | none: top of the engine fins (∓28, 16.7, −54) | ∓72.5°, 87.5° |
 | 15, 16 | PointDefense_Neck* | `PointDefense` | none: top of the neck (∓4.5, 19.2, 52) | full circle |
 | 17, 18 | PointDefense_Keel* | `PointDefense` | none: bottom of the engine fins (∓28, −25.1, −54) | full circle |
+| 19 | HangarBay | | none: sloped front face of the ventral keel, x 0, z 17 | |
 
-Ids 11–18 were added 2026-12-23, after the systems, because damage is routed by index. They have no turret art: the vanilla attachments are hull sections, not turrets. Positions are ship units at `LENGTH`. Main batteries = every heavy gun that can fire forward (all except the stern mass driver).
+Ids 11–19 were added 2026-12-23, after the systems, because damage is routed by index. They have no turret art: the vanilla attachments are hull sections, not turrets. Positions are ship units at `LENGTH`. Main batteries = every heavy gun that can fire forward (all except the stern mass driver).
 
 A socket inside the hull moves out along its pivot direction to the surface.
+
+## Hangar
+
+- Three bays as on the ISD I: Assault Fighter (reserve 5), StarViper (3), Skipray Blastboat (4), one squadron out per bay, `HangarMaxActive` 3.
+- All bays share hardpoint 19. The `HangarComponent` is the Bulwark II's; its launch point moves 12 units below the hardpoint.
 
 ## Rebuild
 

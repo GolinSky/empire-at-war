@@ -21,6 +21,13 @@
 | 7 | `DorsalLauncher` | added, grille hatch on the dorsal spine; no extra art | `MediumDualMissileLauncher` | -142..142 |
 | 8 | `FlankLaserLeft` | added, grille bay on the bow flank; no extra art | `MediumDualLaser` | -165..15 |
 | 9 | `FlankLaserRight` | added, mirror of 8 | `MediumDualLaser` | -15..165 |
+| 10 | `HangarBay` | added 2026-12-23: flat belly plate between the wing pods (0, -6.5, -4); no art | — | — |
+
+## Hangar
+
+- Two bays: Assault Fighter (reserve 4), StarViper (reserve 2), one squadron out per bay, `HangarMaxActive` 2. First launch after 4 s, then 1 s apart.
+- Both bays share hardpoint 10: it is destroyed → no more launches. Squadrons appear at (0, -15, -2), below the hull.
+- `AddHangar` creates the `HangarComponent`, because CD-273 has none.
 
 ## Materials
 
@@ -34,8 +41,8 @@
 1. `python Tools/Blender/InterceptorIV/Prepare.py <work>` (needs Pillow)
 2. `blender.exe -b --python Tools/Blender/InterceptorIV/Convert.py -- <work>` (portable 3.6.23)
 3. Copy `<work>/InterceptorIV.fbx` to `Assets/Art/Models/UnderworldShips/InterceptorIV/` and `<work>/Textures/*.png` to `Assets/Art/Textures/Models/UnderworldShips/InterceptorIV/`.
-4. `unity command script run --file Tools/Blender/InterceptorIV/<File>.cs --entry <Entry> --timeout 240 --json`, in order: `BuildInterceptorIV.cs` `InterceptorIVBuilder.BuildArt`, `InterceptorIVBuilder.Build`; `Render.cs` `RenderInterceptorIV.Main`; `BuildInterceptorIV.cs` `InterceptorIVBuilder.Register`; `Verify.cs` `InterceptorIVVerify.Run`.
+4. `unity command script run --file Tools/Blender/InterceptorIV/<File>.cs --entry <Entry> --timeout 240 --json`, in order: `BuildInterceptorIV.cs` `InterceptorIVBuilder.BuildArt`, `InterceptorIVBuilder.Build`; `Render.cs` `RenderInterceptorIV.Main` (`HangarBelow.png`, `HangarSide.png` mark the bay); `BuildInterceptorIV.cs` `InterceptorIVBuilder.Register`; `Verify.cs` `InterceptorIVVerify.Run`.
 
-To change size or mounts, skip steps 1-3 and `BuildArt`: run `BuildVisual`, `Build`, `Render`, `Register`, `Verify`. `Build` keeps the GUIDs of existing assets.
+To change size or mounts, skip steps 1-3 and `BuildArt`: run `BuildVisual`, `Build`, `Render`, `Register`, `Verify`. For stats, price or the hangar, `Build`, `Register`, `Verify` are enough. `Build` keeps the GUIDs of existing assets.
 
 `Build` and `Register` overwrite later tuning of the view, ship data and roster row.

@@ -12,7 +12,6 @@ namespace EmpireAtWar.Tests.Editor
     [Category("Ships")]
     public sealed class AggressorSuperweaponTests
     {
-        private const string SHIP_DATA_NAME = "AggressorShipData";
         private const string WEAPONS = "Assets/Settings/Data/Models/Weapon/WeaponsData.asset";
         private const string MATRIX = "Assets/Settings/Data/Models/Weapon/DamageMatrixData.asset";
 
@@ -63,12 +62,13 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(plasma.WithDamageMultiplier(2f).BlastDamage, Is.EqualTo(plasma.BlastDamage * 2f).Within(0.01f));
         }
 
-        [Test]
-        public void IonMount_LeadsThePlasmaMountOfTheSameWeaponComponent()
+        [TestCase("AggressorShipData")]
+        [TestCase("MercilessShipData")]
+        public void IonMount_LeadsThePlasmaMountOfTheSameWeaponComponent(string shipDataName)
         {
-            ShipData data = AssetDatabase.FindAssets(SHIP_DATA_NAME + " t:" + nameof(ShipData))
+            ShipData data = AssetDatabase.FindAssets(shipDataName + " t:" + nameof(ShipData))
                 .Select(guid => AssetDatabase.LoadAssetAtPath<ShipData>(AssetDatabase.GUIDToAssetPath(guid)))
-                .Single(ship => ship.name == SHIP_DATA_NAME);
+                .Single(ship => ship.name == shipDataName);
             WeaponHardPoint[] mounts = WeaponLoadoutBaker.LoadShipView(data).GetComponentsInChildren<WeaponHardPoint>(true);
             WeaponHardPoint ion = mounts.Single(mount => mount.WeaponType == WeaponType.AggressorIonMegaCannon);
             WeaponHardPoint plasma = mounts.Single(mount => mount.WeaponType == WeaponType.AggressorPlasmaMegaCannon);

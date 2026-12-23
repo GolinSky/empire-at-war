@@ -97,6 +97,7 @@ namespace EmpireAtWar.Battle.Entities
         Keldabe = 404,
         Aggressor = 403,
         InterceptorIV = 401,
+        Merciless = 405,
 
         //pirate
         InterceptorFrigate = 500,

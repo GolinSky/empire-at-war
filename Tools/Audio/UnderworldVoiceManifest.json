@@ -357,6 +357,71 @@
       ]
     },
     {
+      "name": "Merciless",
+      "kind": "ship",
+      "key": 405,
+      "ready": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0108_ENG.wav",
+      "selection": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0101_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0102_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0103_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0104_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0105_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0106_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0107_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0108_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0109_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0110_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0111_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0112_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0113_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0114_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0115_ENG.wav"
+      ],
+      "move": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0201_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0202_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0203_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0204_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0205_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0206_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0207_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0208_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0209_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0210_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0211_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0212_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0213_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0215_ENG.wav"
+      ],
+      "attack": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0303_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0304_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0305_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0307_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0308_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0309_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0311_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0312_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0313_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0314_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0315_ENG.wav"
+      ],
+      "alarm": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0304_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0306_ENG.wav"
+      ]
+    },
+    {
       "name": "Star_Viper",
       "kind": "squadron",
       "key": 400,
@@ -3247,6 +3312,307 @@
       "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYB3304_ENG.WAV",
       "sha256": "4f89e0af0438d550fc093dd8b538526d2ac5cd5fd6856a81f5530489a6b84a41",
       "subtitle": "Everyone has a price."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0101_ENG.wav",
+      "event": "Unit_Select_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0101_ENG.WAV",
+      "sha256": "f283f2a51d97b6fdb2226d50cca3dca8fea42d9269fd43a61e633e647c24dd92",
+      "subtitle": "Yes"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0102_ENG.wav",
+      "event": "Unit_Select_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0102_ENG.WAV",
+      "sha256": "f4af95b32214d828dd3b52c7a0d7bbc1b76deb2d429f6f024e272fd966eef9d2",
+      "subtitle": "They won't be ready for me or my plans."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0103_ENG.wav",
+      "event": "Unit_Select_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0103_ENG.WAV",
+      "sha256": "2f71b2508353da9b9a510b33c6e93a42187e596a887f601b581071ae0f912046",
+      "subtitle": "My web of corruption cannot fail."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0104_ENG.wav",
+      "event": "Unit_Select_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0104_ENG.WAV",
+      "sha256": "1cd65cccf8a5cab1bb4b76a228e7c8075a4fd06e029635f941de17e2d84bcb6a",
+      "subtitle": "Soon the galaxy will be mine"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0105_ENG.wav",
+      "event": "Unit_Select_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0105_ENG.WAV",
+      "sha256": "b709a7bc84affd7b6fc0cfbc20584e066c74172f9d90a95d470b3447d54d203d",
+      "subtitle": "What is it"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0106_ENG.wav",
+      "event": "Unit_Select_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0106_ENG.WAV",
+      "sha256": "2dbdbbd4824e028e7fabfe56e637d5f8c2d01577aa7696bd80677cdc622c229b",
+      "subtitle": "I am in complete control, that's the way I like it."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0107_ENG.wav",
+      "event": "Unit_Select_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0107_ENG.WAV",
+      "sha256": "2df00f2dd789651e90c8a01f8afb23d5a46b827898a7bfdca7c8394d40501515",
+      "subtitle": "If the plan goes well these battles will be short."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0108_ENG.wav",
+      "event": "Unit_Select_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0108_ENG.WAV",
+      "sha256": "2cf315e1535d56a3259322059718c84f1206ba8c572d7fc86c36bbc63d802efa",
+      "subtitle": "I hope you are prepared, I know I am."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0109_ENG.wav",
+      "event": "Unit_Select_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0109_ENG.WAV",
+      "sha256": "779b5e767a1f5d142de12077c4402a8745836a6030fbeda9d915feec7a3fa589",
+      "subtitle": "Time is money"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0110_ENG.wav",
+      "event": "Unit_Select_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0110_ENG.WAV",
+      "sha256": "b720c5ead41d09f1fbaf6af42531b3a0979ead347b084b34f810b348b94f74ac",
+      "subtitle": "Who stands in my way?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0111_ENG.wav",
+      "event": "Unit_Select_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0111_ENG.WAV",
+      "sha256": "c0449b19780c24f304e43d15de66eab6784515f42f3a288dff7aa28faf82de1a",
+      "subtitle": "Don't disappoint me, you wouldn't like what happens."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0112_ENG.wav",
+      "event": "Unit_Select_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0112_ENG.WAV",
+      "sha256": "83c4c130c5d1714dabc667ca5514b451ee7aeb9fbf466a504aad174fcad8eb47",
+      "subtitle": "Send your news, but I already know what it is."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0113_ENG.wav",
+      "event": "Unit_Select_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0113_ENG.WAV",
+      "sha256": "b053c711e8807bae3e3a412f6fc15d63f144fcdb2bb6af2e0fd4b99abd5b7cc2",
+      "subtitle": "Make it fast"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0114_ENG.wav",
+      "event": "Unit_Select_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0114_ENG.WAV",
+      "sha256": "df44ee421886c786994648f3c4436d3840ed9b542262b5bd866da47810981d1d",
+      "subtitle": "I grow impatient"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0115_ENG.wav",
+      "event": "Unit_Select_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0115_ENG.WAV",
+      "sha256": "3b6ba18097d4c8d4669d233cbb4916ed4c7b5ee281214a4637376ace4f55a97a",
+      "subtitle": "Report your findings"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0201_ENG.wav",
+      "event": "Unit_Move_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0201_ENG.WAV",
+      "sha256": "b434a538483c9aa6980844dc233669e36a3ce0f96df2e78c6969a4d87a5bc36f",
+      "subtitle": "If that is necessary."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0202_ENG.wav",
+      "event": "Unit_Move_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0202_ENG.WAV",
+      "sha256": "7ff5500d7efebf6db1c7edf22ef52b726e69110cd63aeb24cd25e4102b2ec7db",
+      "subtitle": "I can do that"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0203_ENG.wav",
+      "event": "Unit_Move_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0203_ENG.WAV",
+      "sha256": "1561eeafab610dfc7e2d1baa2caf0a88e0f82d9e2dd2ee50c3f529ae5a136640",
+      "subtitle": "Someday my control will be total."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0204_ENG.wav",
+      "event": "Unit_Move_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0204_ENG.WAV",
+      "sha256": "0e32a0ba11533552468a48539b51fe4d6f40a5da73ae355c25c62c6a49eb6931",
+      "subtitle": "Confirmed, the plan proceeds."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0205_ENG.wav",
+      "event": "Unit_Move_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0205_ENG.WAV",
+      "sha256": "48995aacdf9e322eda229e361d3b44f0793242e296036dc98ff099b213ca5668",
+      "subtitle": "Right."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0206_ENG.wav",
+      "event": "Unit_Move_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0206_ENG.WAV",
+      "sha256": "8a85c66d7602595eef064e4dbcc9f6b9dfc8541827a292765a02e5a2c6ed2b4a",
+      "subtitle": "Full speed"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0207_ENG.wav",
+      "event": "Unit_Move_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0207_ENG.WAV",
+      "sha256": "a7f56cef8c877dc609eeae7f337723516ff5b3b5c54da23d5bb6fb76eb58a789",
+      "subtitle": "As good a place as any"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0208_ENG.wav",
+      "event": "Unit_Move_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0208_ENG.WAV",
+      "sha256": "6a9313ca02809234c73e0cfa18dd2dd889f75e67afee6cd9bf667c0e8094675b",
+      "subtitle": "Corruption fuels my fleets."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0209_ENG.wav",
+      "event": "Unit_Move_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0209_ENG.WAV",
+      "sha256": "841c8a7f0975763513c803fe52dd5fbc9ee6deefa69c2530939839c0242d59c1",
+      "subtitle": "Be there shortly."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0210_ENG.wav",
+      "event": "Unit_Move_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0210_ENG.WAV",
+      "sha256": "12787c56d95870425f6bc8e991f127ff2b8f706c2a6d13466bb3ae8fce7dcf32",
+      "subtitle": "Moving out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0211_ENG.wav",
+      "event": "Unit_Move_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0211_ENG.WAV",
+      "sha256": "57251aa40df92882f1641e43f51418e358fe5b07382b1048a8782b02610d8e63",
+      "subtitle": "Heading out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0212_ENG.wav",
+      "event": "Unit_Move_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0212_ENG.WAV",
+      "sha256": "6b8aa5367d66b7bd7a88fa02da049bf59cedc2a4419dfb00a602804d7946b04f",
+      "subtitle": "Fall out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0213_ENG.wav",
+      "event": "Unit_Move_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0213_ENG.WAV",
+      "sha256": "d4cfc0ecb7bfd904dfc1a7fb441ec40263404620f4ee4d4ff68fe591b94ccd73",
+      "subtitle": "Go there, the way is clear for us."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0215_ENG.wav",
+      "event": "Unit_Move_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0215_ENG.WAV",
+      "sha256": "677fd11a88113498e9688ba8387b7411127f6fe846f95ae5fa3c5c7533f3147a",
+      "subtitle": "Keep going"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0301_ENG.wav",
+      "event": "Unit_Attack_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0301_ENG.WAV",
+      "sha256": "dbf7c50ec1e2b82821e0a27d7dde395603e8f2a4275fd277e2ca336b46930539",
+      "subtitle": "Move in for the kill!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0302_ENG.wav",
+      "event": "Unit_Attack_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0302_ENG.WAV",
+      "sha256": "3a4c9a920f0cc913135361d77116f3e7c308b60602451df907acbcff04a7ec20",
+      "subtitle": "Attack!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0303_ENG.wav",
+      "event": "Unit_Attack_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0303_ENG.WAV",
+      "sha256": "d6bbf76cd02281f43f995333aff40853d67836a61b7a39eb0735fdd3d185aa2f",
+      "subtitle": "Blast them out!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0304_ENG.wav",
+      "event": "Unit_Attack_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0304_ENG.WAV",
+      "sha256": "9f4ac4a849c7285326fb1e49b2fad13c95b8527ae8f136b344c1b29e383105f8",
+      "subtitle": "You can't escape!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0305_ENG.wav",
+      "event": "Unit_Attack_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0305_ENG.WAV",
+      "sha256": "9e1821eadc2dfce6b78d372a12a8056b17ff98fc4b9974e58662871f5fbe72ea",
+      "subtitle": "Blow them to pieces!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0306_ENG.wav",
+      "event": "Unit_Attack_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0306_ENG.WAV",
+      "sha256": "397e5ab1dedf49e43858e7a9fac11d3d97bd4c8fa5bd0bd742d5c3786b77b6ba",
+      "subtitle": "Time to die"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0307_ENG.wav",
+      "event": "Unit_Attack_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0307_ENG.WAV",
+      "sha256": "175d2211e97eff71111273020253f7eb0fc57825700ee13d717e48c21daa2078",
+      "subtitle": "Attack!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0308_ENG.wav",
+      "event": "Unit_Attack_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0308_ENG.WAV",
+      "sha256": "6486aa03994023a2b4cbfd998596f66eb9a3a588ec1046956b2784f1b03d16c9",
+      "subtitle": "Fire!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0309_ENG.wav",
+      "event": "Unit_Attack_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0309_ENG.WAV",
+      "sha256": "b4e8d3fae50c46b22197c0945c0d2ce19b29a45742f1bd68aee72fa6638cba9c",
+      "subtitle": "Open fire!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0311_ENG.wav",
+      "event": "Unit_Attack_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0311_ENG.WAV",
+      "sha256": "926d92d1d2031be0ab16a1467a865425a195cf7375f161892b6aca2ed8007026",
+      "subtitle": "Just the one?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0312_ENG.wav",
+      "event": "Unit_Attack_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0312_ENG.WAV",
+      "sha256": "869acae5c2262cd69141ecca76948cb15c4e1a6597247da6a8776086fbc5cc0a",
+      "subtitle": "Fire at will"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0313_ENG.wav",
+      "event": "Unit_Attack_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0313_ENG.WAV",
+      "sha256": "3fb5ccb4c01d0660ab632755f8f4c57837c3c778239844c83257549d2edb5d14",
+      "subtitle": "I want them disintegrated!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0314_ENG.wav",
+      "event": "Unit_Attack_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0314_ENG.WAV",
+      "sha256": "a67d1053b6f0cdbe22c7d9ae4b08e4778953cb1507ef6665202fc5cfbb658368",
+      "subtitle": "Dispose of these pests!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Merciless/U000_TYS0315_ENG.wav",
+      "event": "Unit_Attack_Tyber_Zann_Space",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYS0315_ENG.WAV",
+      "sha256": "feb33eb6a3ad1147fdf3734ceab20b5a32a147fb07d24d63ecd1637031303a83",
+      "subtitle": "Firing"
     },
     {
       "asset": "Assets/Audio/SFX/Engines/STAR_VIPER/EGL_STAR_VIPER_1.WAV",

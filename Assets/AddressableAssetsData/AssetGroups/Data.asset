@@ -20,6 +20,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 03d611b66e6d74548b729213a160b6ea
+    m_Address: MercilessShipData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 04b43d6a02cba7d4185bd55de61638a3
     m_Address: MC80FreedomShipData
     m_ReadOnly: 0

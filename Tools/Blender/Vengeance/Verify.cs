@@ -135,7 +135,7 @@ public static class VerifyVengeance
         var icon = AssetDatabase.LoadAssetAtPath<Sprite>(ICON);
         var faction = AssetDatabase.LoadAssetAtPath<FactionDefinition>("Assets/Settings/Data/Factions/Underworld/UnderworldFaction.asset");
         Check(faction.Ships.TryGetValue(ShipType.Vengeance, out FactionData unit), "Faction row");
-        Check(unit.Price == 4000 && unit.BuildTime == 32 && unit.UnitCapacity == 4 && unit.Icon == icon && !unit.IsHero && !unit.IsUnique, "Faction values");
+        Check(unit.Price == 4800 && unit.BuildTime == 32 && unit.UnitCapacity == 4 && unit.Icon == icon && !unit.IsHero && !unit.IsUnique, "Faction values");
         _report.AppendLine($"  roster: level {unit.AvailableLevel}, max {unit.MaxCount}, roles {data.Roles}");
         Check(AssetDatabase.LoadAssetAtPath<EmpireAtWar.Ui.Hud.ShipSelection.ShipUiData>("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset").GetShipIcon(ShipType.Vengeance) == icon, "Ship icon");
         var tooltips = new SerializedObject(AssetDatabase.LoadMainAssetAtPath("Assets/Settings/Data/Tooltip/TooltipIconData.asset")).FindProperty("icons");
