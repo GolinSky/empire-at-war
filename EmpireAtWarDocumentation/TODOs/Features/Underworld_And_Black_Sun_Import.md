@@ -92,6 +92,18 @@ tags:
 - `PlasmaCannon` damage row was already used by the orbital plasma superweapon (plan text above is wrong on "enum only").
 - One hit kills a frigate or corvette regardless of shields → tune by the two `damageMultiplier`s.
 
+### Buff pass (user-approved 2026-12-23, after the first battles)
+- Why: telemetry of the user's battle (`Battle_20261223_101238`) → a Vengeance fired 27 shots/min at 100% of its designed rate (Victory 141, Centax 112); vanilla hulls carry too few mounts. No arc, range or aim defect found.
+- Lore: no official length exists for any of the five ships (game-only designs); Aggressor text says "similar" to an Imperial-class Star Destroyer.
+- **Keldabe** (close to ISD I): hull 42,000, shields 26,000, price 7,000, `WeaponDamageMultiplier` 1.3, +4 `DualHeavyTurboLaser`, +4 `PointDefense` → 16 weapons, 1,576 damage/s, length 165, role Brawler, AI job Anchor/Quality.
+- **Aggressor** (fragile artillery, like a small Xyston): hull/shields unchanged, +4 `HeavyDualMissileLauncher`, +4 `PointDefense` → 12 weapons, 1,707 damage/s; mega-cannon range 877.5 → 1,072.5; `usesArtilleryStandoff` on (holds ~1,050; its two turbolasers reach 877.5); Full Salvo added because `ShipAbilityCatalogTests` requires it on every standoff ship; length 175; AI job Artillery/Quality only (Anchor row removed). `BattleSaveValidator` gives older Aggressor saves the ability slot.
+- **Vengeance**: hull 17,000, +4 `MediumQuadTurbolaser` → 8 weapons, 554 damage/s, 57 shots/min; `mainBattery` on the two mass drivers (muzzle blast, bow facing).
+- **Interceptor IV**: hull 5,000, shields 2,000, +2 `MediumQuadTurbolaser`, +1 `MediumDualMissileLauncher`, +2 `MediumDualLaser` → 8 weapons, 305 damage/s, 72 shots/min, length 78. Its view, ship data, preview and wreck data got new GUIDs in the rebuild; every reference was re-registered (no stale reference in `Assets`).
+- **Crusader**: unchanged (already ahead of the Tartan per credit, 235 shots/min).
+- New mounts have no turret art except the Interceptor IV's two shoulder pods; hull meshes untouched, so the AO maps still fit.
+- Verification: each ship's `Verify.cs` and the coordinator review passed after the dock session's Editor reload; `unity recompile` 0 errors. Tests not run.
+- Open: Full Salvo on the Aggressor cuts the mega-cannons to a third while active; pirate Interceptor Frigate (1,800: 6,000 / 3,000) now has more hit points than the Interceptor IV (2,400: 5,000 / 2,000).
+
 ### Open: user decisions
 - Ship prices: user is deciding from the Underworld vs Empire table (2026-12-23). Simulator break-even: Crusader 1,600 → 1,750; Interceptor IV 2,400 → 1,800 or damage ×1.7; Vengeance 3,500 → 4,000; Keldabe 6,800 → 5,700 or damage ×1.45; Aggressor keep 7,500. Per credit, Keldabe and Aggressor sit near Empire heavy cruisers (Victory I: 36,000 HP, 954 damage/s, 4,800), not ISD I (70,000 HP, 1,573 damage/s, 7,000).
 - Point defense for Aggressor and Keldabe (Aggressor cannot shoot squadrons). Station: decided, done.
