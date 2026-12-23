@@ -35,6 +35,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2da29ab22f907c24c993c371b5d5e242
+    m_Address: KandosiiWreckView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2e5446566bfa9244c9f4c848ba6f90dd
     m_Address: VengeanceReinforcementView
     m_ReadOnly: 0
@@ -150,6 +155,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c4e33a90ad55f1943910db772dcd2739
+    m_Address: KandosiiShipView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c6aa923b02fd6ee4bb6a51a5644c9cdd
     m_Address: UnderworldSecondStationReinforcementView
     m_ReadOnly: 0
@@ -177,6 +187,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f219642b46ae8584a809d2c467ddd70e
     m_Address: KeldabeShipView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f43c455e01b9f7c49b7c8d3bd8d4988c
+    m_Address: KandosiiReinforcementView
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

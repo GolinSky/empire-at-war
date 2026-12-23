@@ -98,6 +98,7 @@ namespace EmpireAtWar.Battle.Entities
         Aggressor = 403,
         InterceptorIV = 401,
         Merciless = 405,
+        Kandosii = 406,
 
         //pirate
         InterceptorFrigate = 500,

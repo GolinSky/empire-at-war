@@ -38,6 +38,7 @@
 - Apply: `unity command script run --file Tools/Audio/ApplyUnderworldVoices.cs --entry UnderworldVoices.Apply --timeout 500`; check with `--entry UnderworldVoices.Verify`. Run both again after a unit build script created its `ShipSfxData` row from a donor.
 - Merciless = Tyber Zann's space lines (`TYS`, `Unit_*_Tyber_Zann_Space` in `SFXEVENTS_EXP_UNITSHEROES.XML`). Its vanilla build-complete event uses his land voice, so `ready` is the space line `0108`.
 - Hero fighters: Hound's Tooth = Bossk (`BSK_*`, 15 clips, no subtitles in the source), IG-2000 = IG-88 (`U000_IG8*`, 44 clips); select, move and attack events from `SFXEVENTS_EXP_UNITSHEROES.XML`, `ready` = the first selection line.
+- Kandosii = the Keldabe set (`KAD`): Awakening of the Rebellion's `Unit_Select_Kandosii` uses the same lines.
 - Aggressor = vanilla `Krayt_Class_Destroyer` (`KCD`); Assault Fighter = `Pirate_Fighter` (`PFP`).
 - Vanilla has no Underworld field officer. The faction default reuses 18 Keldabe lines without a ship name.
 - The select events of Crusader, Vengeance and Keldabe list samples `0103`/`0104` twice; their text ids belong to `0101`/`0102`, which are used here.

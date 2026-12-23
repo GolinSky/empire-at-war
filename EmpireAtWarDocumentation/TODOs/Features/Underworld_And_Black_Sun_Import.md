@@ -154,6 +154,13 @@ tags:
 - Fighter, bomber and interceptor from station level 1: StarViper 3 → 1, Skipray Blastboat 3 → 1, Assault Fighter already 1.
 - Merciless (Tyber Zann's hero ship) 4 → 3.
 
+### Kandosii (user 2026-12-23, late: "find Kandosii Dreadnought in Awakening of the rebellion locally - import it")
+
+- Imported as Underworld capital `ShipType.Kandosii = 406` → `AssetPipeline/Imports/Kandosii Import`.
+- Price 6,200, level 4, hull 48,000, no shields, 1,500 damage/s, 24 health units, Power to Weapons, StarViper hangar.
+- Aggressor and Merciless role flags changed with the fourth capital (shared rules).
+- Tests not run, nothing checked in game. No AO map, no team color mark.
+
 ### Open: user decisions
 - Ship prices: user is deciding from the Underworld vs Empire table (2026-12-23). Simulator break-even: Crusader 1,600 → 1,750; Interceptor IV 2,400 → 1,800 or damage ×1.7; Vengeance 3,500 → 4,000; Keldabe 6,800 → 5,700 or damage ×1.45; Aggressor keep 7,500. Per credit, Keldabe and Aggressor sit near Empire heavy cruisers (Victory I: 36,000 HP, 954 damage/s, 4,800), not ISD I (70,000 HP, 1,573 damage/s, 7,000).
 - Point defense for Aggressor and Keldabe (Aggressor cannot shoot squadrons). Station: decided, done.

@@ -65,6 +65,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0ea5165a6cb511343850ec2e7fc04058
+    m_Address: KandosiiShipData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0eaafddbfb704eb4c815d1c958de8a19
     m_Address: ViscountPrototypeShipData
     m_ReadOnly: 0

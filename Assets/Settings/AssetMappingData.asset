@@ -2317,3 +2317,17 @@ MonoBehaviour:
         m_SubObjectType: 
         m_SubObjectGUID: 
         m_EditorAssetChanged: 0
+    - key: KandosiiShipView
+      value:
+        m_AssetGUID: c4e33a90ad55f1943910db772dcd2739
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: KandosiiShipData
+      value:
+        m_AssetGUID: 0ea5165a6cb511343850ec2e7fc04058
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0

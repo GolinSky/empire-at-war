@@ -45,6 +45,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 127cc60d82c44ff4c9233a0f55f2a1d2
+    m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Underworld/KandosiiIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 129f6cb74bcbfd146abb8dcd483d2864
     m_Address: Assets/Art/Textures/Ui/Icons/Research/EnhancedEnginesIcon.png
     m_ReadOnly: 0

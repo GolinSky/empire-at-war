@@ -190,6 +190,8 @@ MonoBehaviour:
       value: {fileID: 21300000, guid: 6e10677854a80344f923a1466e294eec, type: 3}
     - key: 405
       value: {fileID: 21300000, guid: fabf1417902d44b4ab096cd3ea9978eb, type: 3}
+    - key: 406
+      value: {fileID: 21300000, guid: 127cc60d82c44ff4c9233a0f55f2a1d2, type: 3}
   squadronIconWrapper:
     keyValue:
     - key: 0
