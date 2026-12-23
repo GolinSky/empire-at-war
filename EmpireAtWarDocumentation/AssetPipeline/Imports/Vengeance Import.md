@@ -19,7 +19,7 @@ Plan: [[TODOs/Features/Underworld_And_Black_Sun_Import]]. Procedure: [[AssetPipe
 - `ShipType.Vengeance = 402`, Underworld, `ShipClass.Cruiser`.
 - Hull 17,000 (14,000 until 2026-12-23), shields 0, speed 45, price 3,500, build 32 s, population 4.
 - Level 3, max count 20 → copied from Arquitens.
-- Weapons: 2× `HeavyQuadMassDriver`, 2× `DualHeavyTurboLaser`, 4× `MediumQuadTurbolaser` = 554 damage/s before accuracy and armor, at most 57 shots per minute (4 guns, 398 damage/s, 27 shots until 2026-12-23). Engines hardpoint. 9 health units; engines keep index 4.
+- Weapons: 2× `HeavyQuadMassDriver`, 2× `DualHeavyTurboLaser`, 4× `MediumQuadTurbolaser` = 554 damage/s × `WeaponDamageMultiplier` 1.7 (user, 2026-12-23: 900–1,000) = **941 damage/s** before accuracy and armor, at most 57 shots per minute. Per shot: mass driver 2,450, heavy turbolaser 747, medium turbolaser 529 (4 guns, 398 damage/s, 27 shots until 2026-12-23). Engines hardpoint. 9 health units; engines keep index 4.
 - Added mounts: 2 on the empty dorsal turret rings, 2 on the outer faces of the gun pods; no turret art. Bearing: 8 guns within 15° of the bow, 5 at 45°, 3 abeam, 0 dead astern.
 - `mainBattery` on the mass drivers only → muzzle blast (3.6 units, other turbolasers 6) and firing haze; the ship keeps its target within 15° of the bow while a mass driver reaches it.
 - Ability: `Cloak`. No hangar, no point defense, no self-destruct.

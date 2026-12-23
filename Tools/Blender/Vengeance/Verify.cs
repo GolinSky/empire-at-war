@@ -65,7 +65,9 @@ public static class VerifyVengeance
         }
         Check(string.Join(",", WeaponLoadoutBaker.DeriveLoadout(root).Select(e => (int)e.WeaponType + "x" + e.Count)) ==
               string.Join(",", data.WeaponLoadout.Select(e => (int)e.WeaponType + "x" + e.Count)), "Baked loadout");
-        float dps = data.WeaponLoadout.Sum(e => { WeaponProfile w = weaponsData.GetProfile(e.WeaponType); return e.Count * w.Damage * w.ShotsPerSalvo / w.Reload; });
+        float dps = data.WeaponLoadout.Sum(e => { WeaponProfile w = weaponsData.GetProfile(e.WeaponType); return e.Count * w.Damage * w.ShotsPerSalvo / w.Reload; }) * data.WeaponDamageMultiplier;
+        Check(data.WeaponDamageMultiplier == 1.7f && dps >= 900f && dps <= 1000f, "Damage per second 900-1,000");
+        foreach (WeaponLoadoutEntry e in data.WeaponLoadout) _report.AppendLine($"  {e.WeaponType} damage per shot {weaponsData.GetProfile(e.WeaponType).Damage * data.WeaponDamageMultiplier:0.#}");
         float reach = data.WeaponLoadout.Max(e => weaponsData.GetProfile(e.WeaponType).Range);
         float shots = data.WeaponLoadout.Sum(e => { WeaponProfile w = weaponsData.GetProfile(e.WeaponType); return e.Count * w.ShotsPerSalvo * 60f / w.Reload; });
         _report.AppendLine($"  shots per minute {shots:0.#}");
@@ -177,11 +179,12 @@ public static class VerifyVengeance
         }
         // AI: the strength mark and matchup stay finite at 0 shields.
         var matrix = AssetDatabase.LoadAssetAtPath<DamageMatrixData>("Assets/Settings/Data/Models/Weapon/DamageMatrixData.asset");
-        foreach (string path in new[] { DATA, "Assets/Settings/Data/Ship/Republic/ArquitensShipData.asset" })
+        foreach (string path in new[] { DATA, "Assets/Settings/Data/Ship/Republic/ArquitensShipData.asset", "Assets/Settings/Data/Ship/Empire/GladiatorShipData.asset" })
         {
             var ship = AssetDatabase.LoadAssetAtPath<ShipData>(path);
             UnitStrengthMark mark = UnitStrengthMark.From(UnitCombatProfileFactory.Create(ship.ShipClass, ship.Hull, ship.Shields, ship.WeaponLoadout, weaponsData, matrix,
-                Array.Empty<UnitCombatProfile>(), shieldRegen: ship.ShieldRegenerateValue / ship.ShieldRegenerateDelay, speed: ship.Speed));
+                Array.Empty<UnitCombatProfile>(), shieldRegen: ship.ShieldRegenerateValue / ship.ShieldRegenerateDelay, speed: ship.Speed,
+                unitDamageMultiplier: ship.WeaponDamageMultiplier));
             _report.AppendLine($"  AI mark {ship.name}: offense {mark.Offense:0}, defense {mark.Defense:0}, durability {mark.MaxDurability:0}, half hull share {mark.LiveShare(ship.Hull / 2, 0, 1):0.00}, regen/s {ship.ShieldRegenerateValue / ship.ShieldRegenerateDelay:0.#}");
             Check(mark.Defense > 0f && !float.IsNaN(mark.Defense) && !float.IsInfinity(mark.Offense), "AI mark " + ship.name);
         }

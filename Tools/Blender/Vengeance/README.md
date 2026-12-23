@@ -23,6 +23,7 @@
 | 7, 8 | `MediumQuadTurbolaser` cheek port, starboard | none: outer faces of the gun pods (+-16, 14.8, 4) | -165..15, -15..165 |
 
 - 5-8 were added 2026-12-23 (positions in root units). They have no turret art: the source has no separate turret model, and the hull mesh stays untouched because its AO map is tied to UV2.
+- `WeaponDamageMultiplier` 1.7 (user, 2026-12-23): the eight guns deal 941 damage/s instead of 554.
 - `mainBattery` is on for the mass drivers only: they give the muzzle blast and firing haze, and the facing solver keeps the target within 15 degrees of the bow while a mass driver can reach it. All 8 guns bear there.
 
 ## Rebuild
@@ -33,5 +34,5 @@
 2. `blender.exe -b --python-exit-code 3 --python Tools/Blender/Vengeance/Convert.py -- <work>` (portable 3.6.23 with the ALAMO add-on)
 3. `uv run --with pillow --with numpy python Tools/Blender/Vengeance/Stage.py <work>`
 4. `unity command script run --file Tools/Blender/Vengeance/BuildVengeance.cs --entry VengeanceBuilder.<Entry>` with `Art`, `Build`; then `Render.cs` / `RenderVengeance.Main`; then `Register`, `Roles`.
-   A stats or mount change needs only `Build`, then `Roles`.
+   A mount change needs only `Build`, then `Roles`; a change of ship data alone needs `Data`, then `Roles`.
 5. `Render.cs` / `RenderVengeance.Mounts` draws a marker per hardpoint. `Verify.cs` / `VerifyVengeance.Main`: read-only checks, throws on failure. Previews: `Logs/Vengeance/`.

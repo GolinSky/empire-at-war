@@ -66,6 +66,8 @@ public static class VengeanceBuilder
 
     // Plan values; level and max count are the Arquitens'.
     const float HULL = 17000f, SPEED = 45f;
+    // User decision 2026-12-23: 900-1,000 damage/s from the same eight guns (553.6 x 1.7).
+    const float DAMAGE_MULTIPLIER = 1.7f;
     const int PRICE = 3500, BUILD_TIME = 32, POPULATION = 4, LEVEL = 3, MAX_COUNT = 20;
 
     readonly struct Mount
@@ -282,7 +284,7 @@ public static class VengeanceBuilder
 
         SetHullDamageScale();
         BuildWreck();
-        BuildData(bounds, radius);
+        BuildData(radius);
         BuildPreview(bounds);
         AssetDatabase.SaveAssets();
         return $"View saved: bounds {bounds.size} at {bounds.center}, radius {radius}";
@@ -316,7 +318,16 @@ public static class VengeanceBuilder
         Save(wreck);
     }
 
-    static void BuildData(Bounds bounds, float radius)
+    /// <summary>Writes the ship data only; use it when no mount or geometry changed.</summary>
+    public static string Data()
+    {
+        RequireEditMode();
+        BuildData(Field(Load(DATA), "NavigationRadius").floatValue);
+        AssetDatabase.SaveAssets();
+        return "Ship data saved";
+    }
+
+    static void BuildData(float radius)
     {
         SerializedObject data = Load(DATA);
         data.targetObject.name = NAME + "ShipData";
@@ -331,7 +342,7 @@ public static class VengeanceBuilder
         Field(data, "NavigationRadius").floatValue = radius;
         Field(data, "ShowBattleMarker").boolValue = true;
         Field(data, "HangarMaxActive").intValue = -1;
-        Field(data, "WeaponDamageMultiplier").floatValue = 1f;
+        Field(data, "WeaponDamageMultiplier").floatValue = DAMAGE_MULTIPLIER;
         Field(data, "Wreck").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Object>(WRECK_DATA);
         data.FindProperty("hangarBays").arraySize = 0;
         SerializedProperty abilities = data.FindProperty("abilities");
@@ -492,7 +503,10 @@ public static class VengeanceBuilder
         data.FindProperty("roles").intValue = (int)roles;
         Save(data);
         AssetDatabase.SaveAssets();
-        return roles.ToString() + "; class mates " + string.Join(",", ShipRoleRoster.ClassMates(roster, entry).Select(m => m.Ship.name));
+        string cruisers = string.Join("; ", roster.Where(e => e.IsOwner && e.Ship.ShipClass == ShipClass.Cruiser)
+            .Select(e => (e.Ship, Now: ShipRoleRules.Propose(e, ShipRoleRoster.ClassMates(roster, e), weapons)))
+            .Select(e => $"{e.Ship.name} saved {e.Ship.Roles}, rule {e.Now}{(e.Ship.Roles == e.Now ? "" : " <<<")}"));
+        return roles.ToString() + "; cruisers: " + cruisers + "; class mates " + string.Join(",", ShipRoleRoster.ClassMates(roster, entry).Select(m => m.Ship.name));
     }
 
     // ---------- Helpers ----------
