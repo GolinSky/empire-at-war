@@ -21,6 +21,10 @@ Writing rules (no tuned-value assertions, relational patterns): vault `Rules/TES
 - W8-d0 lock-in tests (unit and structure death handlers) were added inside `Core/RealEntityCompositionTests.cs` (`Composition`), not as a new file.
 - Same period, feature work outside the refactor: `EnemyAi/FleetPlanSavingTests`.
 
+### Added by the Underworld import (2026-12-22)
+
+- `Combat`: `WeaponSalvoPairTests`, `WeaponBlastTests`. `Ships`: `AggressorSuperweaponTests`.
+
 ## Fixture categories
 
 Counts are fixture source files carrying a category on the class or on one of its tests. A file can belong to multiple categories or provide multiple fixture instances; totals are not additive. Folder names do not always match categories.
@@ -32,7 +36,7 @@ Counts are fixture source files carrying a category on the class or on one of it
 | `Balance` | 13 |
 | `BattleInput` | 37 |
 | `Capture` | 12 |
-| `Combat` | 32 |
+| `Combat` | 34 |
 | `Composition` | 2 |
 | `Core` | 35 |
 | `Economy` | 15 |
@@ -48,7 +52,7 @@ Counts are fixture source files carrying a category on the class or on one of it
 | `Navigation` | 31 |
 | `NavigationExhaustive` | 1 |
 | `Networking` | 18 |
-| `Ships` | 45 |
+| `Ships` | 46 |
 | `Simulation` | 6 |
 | `Squadrons` | 24 |
 | `Ui` | 46 |
@@ -192,7 +196,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [ReinforcementZonesSystemTests.cs](../../Assets/Scripts/Tests/Editor/Capture/ReinforcementZonesSystemTests.cs)
 - [TargetSelectionCaptureTests.cs](../../Assets/Scripts/Tests/Editor/Capture/TargetSelectionCaptureTests.cs)
 
-### Combat (31)
+### Combat (33)
 
 - [AttackMoveEngagementTests.cs](../../Assets/Scripts/Tests/Editor/Combat/AttackMoveEngagementTests.cs)
 - [AttackSequenceStateTests.cs](../../Assets/Scripts/Tests/Editor/Combat/AttackSequenceStateTests.cs)
@@ -215,12 +219,14 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [ShieldSurfaceClipParityTests.cs](../../Assets/Scripts/Tests/Editor/Combat/ShieldSurfaceClipParityTests.cs)
 - [ShotEffectPoolLifecycleTests.cs](../../Assets/Scripts/Tests/Editor/Combat/ShotEffectPoolLifecycleTests.cs)
 - [TargetOriginCaptureTests.cs](../../Assets/Scripts/Tests/Editor/Combat/TargetOriginCaptureTests.cs)
+- [WeaponBlastTests.cs](../../Assets/Scripts/Tests/Editor/Combat/WeaponBlastTests.cs)
 - [WeaponCadenceTests.cs](../../Assets/Scripts/Tests/Editor/Combat/WeaponCadenceTests.cs)
 - [WeaponCandidateTests.cs](../../Assets/Scripts/Tests/Editor/Combat/WeaponCandidateTests.cs)
 - [WeaponFacingSolverTests.cs](../../Assets/Scripts/Tests/Editor/Combat/WeaponFacingSolverTests.cs)
 - [WeaponFiringRevealTests.cs](../../Assets/Scripts/Tests/Editor/Combat/WeaponFiringRevealTests.cs)
 - [WeaponLoadoutBakeTests.cs](../../Assets/Scripts/Tests/Editor/Combat/WeaponLoadoutBakeTests.cs)
 - [WeaponRangeTests.cs](../../Assets/Scripts/Tests/Editor/Combat/WeaponRangeTests.cs)
+- [WeaponSalvoPairTests.cs](../../Assets/Scripts/Tests/Editor/Combat/WeaponSalvoPairTests.cs)
 - [WeaponTargetSelectionDistanceParityTests.cs](../../Assets/Scripts/Tests/Editor/Combat/WeaponTargetSelectionDistanceParityTests.cs)
 - [WeaponTargetSelectionJobTests.cs](../../Assets/Scripts/Tests/Editor/Combat/WeaponTargetSelectionJobTests.cs)
 - [WeaponTaxonomyTests.cs](../../Assets/Scripts/Tests/Editor/Combat/WeaponTaxonomyTests.cs)
@@ -444,8 +450,9 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [TacticalMarkerRepliesTests.cs](../../Assets/Scripts/Tests/Editor/Networking/TacticalMarkerRepliesTests.cs)
 - [VisionRevealReplicationTests.cs](../../Assets/Scripts/Tests/Editor/Networking/VisionRevealReplicationTests.cs)
 
-### Ships (44)
+### Ships (45)
 
+- [AggressorSuperweaponTests.cs](../../Assets/Scripts/Tests/Editor/Ships/AggressorSuperweaponTests.cs)
 - [AllegianceShipTests.cs](../../Assets/Scripts/Tests/Editor/Ships/AllegianceShipTests.cs)
 - [CarrierDeploymentTests.cs](../../Assets/Scripts/Tests/Editor/Ships/CarrierDeploymentTests.cs)
 - [CisStationImportTests.cs](../../Assets/Scripts/Tests/Editor/Ships/CisStationImportTests.cs)

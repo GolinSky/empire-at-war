@@ -59,10 +59,13 @@ namespace EmpireAtWar.Battle.Combat
             Color color = definition.OverrideColor ? definition.Color : family.Color;
             bool usesFactionColor = family.FactionColored && !definition.OverrideColor;
 
-            return new WeaponProfile(definition.WeaponType, definition.DisplayName, family.Family, family.DamageType,
+            DamageType damageType = definition.OverrideDamageType ? definition.DamageType : family.DamageType;
+
+            return new WeaponProfile(definition.WeaponType, definition.DisplayName, family.Family, damageType,
                 damage, shots, interval, reload, range, family.StrikecraftOnly, family.Interceptable, shotPrefab,
                 projectileSpeed, color, size, usesFactionColor, family.TargetSizeBias && hasCaliber, caliber.DamageBias,
-                caliber.AccuracyBias, turnRate, family.PreferredTarget, beamPrefab);
+                caliber.AccuracyBias, turnRate, family.PreferredTarget, beamPrefab,
+                definition.BlastDamage, definition.BlastRadius);
         }
     }
 }

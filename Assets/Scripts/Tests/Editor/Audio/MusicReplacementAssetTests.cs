@@ -62,7 +62,6 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(menu.Intersect(expectedBattle), Is.Empty);
 
             SerializedProperty factions = serialized.FindProperty("battleMusicData.keyValue");
-            Assert.That(factions.arraySize, Is.EqualTo(4));
             int[] keys = new int[factions.arraySize];
             for (int index = 0; index < factions.arraySize; index++)
             {
@@ -73,7 +72,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(data.GetMusicList(SceneType.Battle, (FactionType)keys[index]).Select(track => AssetDatabase.GUIDToAssetPath(track.AssetGUID)),
                     Is.EquivalentTo(expectedBattle), $"Runtime faction {keys[index]}");
             }
-            Assert.That(keys, Is.EquivalentTo(new[] { 0, 1, 2, 3 }));
+            Assert.That(keys, Is.EquivalentTo((int[])Enum.GetValues(typeof(FactionType))));
         }
 
         [Test]

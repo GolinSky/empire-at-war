@@ -50,5 +50,10 @@ namespace EmpireAtWar.Battle.Entities
         EWing = 305,
         BWing = 306,
         UWing = 307,
+
+        //underworld
+        StarViper = 400,
+        AssaultFighter = 402,
+        SkiprayBlastboat = 401,
     }
 }

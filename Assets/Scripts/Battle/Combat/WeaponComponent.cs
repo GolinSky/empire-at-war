@@ -60,6 +60,9 @@ namespace EmpireAtWar.Battle.Combat
         private ShotPoolPrewarmer _poolPrewarmer;
         private ArtilleryCapability _artillery;
         private ITargetGroupFactory _targetGroupFactory;
+        private WeaponBlast _weaponBlast;
+        // The mounted weapon with area damage; null for almost every unit. A unit mounts at most one such weapon type.
+        private WeaponProfile _blastProfile;
         private readonly WeaponTargets _targets = new WeaponTargets();
         private readonly WeaponCandidateTable _candidates = new WeaponCandidateTable();
         private readonly WeaponReach _reach = new WeaponReach();
@@ -115,7 +118,7 @@ namespace EmpireAtWar.Battle.Combat
             IVisionService visionService, IPlayerRoster playerRoster, PlayerId owner,
             ImpactEffects impactPresenter, ShotPoolPrewarmer poolPrewarmer,
             [Key(EntityBindType.ViewTransform)] Transform viewTransform, IMatchSession session,
-            ShipClass attackerClass, long entityId, ITargetGroupFactory targetGroupFactory)
+            ShipClass attackerClass, long entityId, ITargetGroupFactory targetGroupFactory, WeaponBlast weaponBlast)
         {
             _entityId = entityId;
             _attackerClass = attackerClass;
@@ -135,6 +138,7 @@ namespace EmpireAtWar.Battle.Combat
             _rangeCircleFactory = rangeCircleFactory;
             _selection = selection;
             _targetGroupFactory = targetGroupFactory;
+            _weaponBlast = weaponBlast;
         }
 
         public void ConfigureWarheads(float damageMultiplier, float reloadMultiplier)
@@ -174,6 +178,7 @@ namespace EmpireAtWar.Battle.Combat
                     .WithWarheadMultipliers(_warheadDamageMultiplier, _warheadReloadMultiplier)
                     .WithDamageMultiplier(_unitDamageMultiplier);
                 profiles.Add(profile);
+                if (profile.BlastDamage > 0f) _blastProfile = profile;
                 _reach.SetFacingWeight(i, profile.DamagePerSecond);
                 hardPoint.SetData(profile, profile.Range, _damageMatrix.MissSpread,
                     this, _attackCoordinator, _modifiers, _impactPresenter, _missiles, _poolPrewarmer,
@@ -728,11 +733,29 @@ namespace EmpireAtWar.Battle.Combat
             {
                 RecordFireStep(weapon, WeaponFireStep.Started);
                 _engagedGroups[index] = group;
+                if (weapon.LeadsSalvo) QueueSalvoFollower(weapon.SalvoPartner, group, unit);
                 return;
             }
             RecordFireStep(weapon, WeaponFireStep.Refused);
             _retryAt[index] =
                 Time.time + UnityEngine.Random.Range(MIN_RETRY_INTERVAL, MAX_RETRY_INTERVAL);
+        }
+
+        // The second mount of a pair fires at the same hardpoint shortly after the first, through the turning-salvo
+        // queue, which checks the target again.
+        private void QueueSalvoFollower(WeaponHardPoint follower, TargetGroup group, IHardPointTarget unit)
+        {
+            if (follower.IsDestroyed) return;
+            float delay = Mathf.Max(follower.TurnTowards(unit.Position), WeaponHardPoint.SALVO_FOLLOW_DELAY);
+            follower.HoldFire(delay);
+            _turningSalvos.Add(new PendingSalvo
+            {
+                HardPoint = follower,
+                Group = group,
+                Unit = unit,
+                TargetGeneration = unit.Generation,
+                FireTime = Time.time + delay
+            });
         }
 
         private static bool HasFiringSolution(WeaponHardPoint weapon, Vector3 target)
@@ -933,6 +956,9 @@ namespace EmpireAtWar.Battle.Combat
             IHealthModelObserver target = attackData.TargetHealth;
             float shields = target.Shields, hull = target.Hull;
 #endif
+            bool blasts = _blastProfile != null && _blastProfile.DamageType == damageType && !_followsHost;
+            // Read before the hit: a kill can release the target.
+            Vector3 blastCenter = blasts ? hardPointModel.Position : default;
             attackData.ApplyDamage(damage, damageType, targetId, _attackerClass.IsStrikecraft());
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             BattleTelemetry.RecordImpact(_faction, _telemetryName, damageType, _modifiers.HullMultiplier > 1f,
@@ -943,6 +969,12 @@ namespace EmpireAtWar.Battle.Combat
                     _telemetryName, damageType, damage, shields - target.Shields, hull - target.Hull, target.Shields,
                     target.Hull);
 #endif
+            if (blasts)
+            {
+                _weaponBlast.Detonate(attackData.TargetEntity, blastCenter,
+                    _blastProfile.BlastDamage * _modifiers.DamageMultiplier, damageType, _blastProfile.BlastRadius);
+            }
+
             return true;
         }
 

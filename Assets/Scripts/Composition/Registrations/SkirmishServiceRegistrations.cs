@@ -49,6 +49,7 @@ namespace EmpireAtWar.Composition
             builder.Register<SquadronOrderScheduler>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<SquadronTargetIndex>(Lifetime.Singleton);
             builder.Register<CombatAttackCoordinator>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.Register<WeaponBlast>(Lifetime.Singleton);
             builder.Register<IncomingMissileRegistry>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<RangeDebugModel>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<DebugRangeCircleFactory>(Lifetime.Singleton).WithParameter(rangeDebugLineMaterial);

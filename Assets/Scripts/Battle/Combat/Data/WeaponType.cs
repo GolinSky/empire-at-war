@@ -148,5 +148,12 @@ namespace EmpireAtWar.Battle.Combat
         StationPointDefense = 202,
         StationLaser = 203,
         HeavyQuadMassDriver = 204,
+        AssaultFighterLaser = 220,
+        StarViperLaser = 400,
+        SkiprayLaser = 411,
+        SkiprayIonCannon = 412,
+        SkiprayTorpedo = 413,
+        AggressorIonMegaCannon = 430,
+        AggressorPlasmaMegaCannon = 431,
     }
 }

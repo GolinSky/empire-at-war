@@ -52,6 +52,9 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(ShipType.RaiderCorvette)]
         [TestCase(ShipType.Tartan)]
         [TestCase(ShipType.CorellianCorvette)]
+        [TestCase(ShipType.Crusader)]
+        [TestCase(ShipType.InterceptorIV)]
+        [TestCase(ShipType.InterceptorFrigate)]
         [TestCase(ShipType.CD273)]
         [TestCase(ShipType.CR70)]
         [TestCase(ShipType.Carrack)]
@@ -65,6 +68,8 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(ShipType.Arquitens)]
         [TestCase(ShipType.ArquitensImperialCruiser)]
         [TestCase(ShipType.MC30c)]
+        [TestCase(ShipType.Vengeance)]
+        [TestCase(ShipType.IPV1)]
         public void SmallShip_OptsInAndUsesItsCatalogIcon(ShipType shipType)
         {
             Assert.That(GetShipData(shipType).ShowBattleMarker, Is.True);

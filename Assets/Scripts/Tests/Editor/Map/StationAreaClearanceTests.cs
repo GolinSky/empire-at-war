@@ -16,6 +16,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(FactionType.Empire)]
         [TestCase(FactionType.Rebellion)]
         [TestCase(FactionType.Separatist)]
+        [TestCase(FactionType.Underworld)]
         public void StationPrefab_BindsItsHullBoxAsNavigationHull(FactionType faction)
         {
             string path = $"Assets/Prefabs/Models/Stations/{faction}/{faction}SpaceStationView.prefab";

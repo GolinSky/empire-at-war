@@ -32,6 +32,15 @@ namespace EmpireAtWar.Battle.Combat
         [Tooltip("Why this weapon differs from its archetype. Required when a multiplier is not 1.")]
         [SerializeField, TextArea] private string reason;
 
+        [Header("Damage Override")]
+        [Tooltip("Use this damage type (damage matrix row) instead of the family's.")]
+        [SerializeField] private bool overrideDamageType;
+        [SerializeField] private DamageType damageType;
+        [Tooltip("Damage to the target's allies around each hit, before the damage matrix. Zero disables the blast.")]
+        [SerializeField, Min(0f)] private float blastDamage;
+        [Tooltip("Blast reach from the hit to a hull's edge in world units.")]
+        [SerializeField, Min(0f)] private float blastRadius;
+
         [Header("Visual Override")]
         [Tooltip("Use this shot prefab, speed and size instead of the family's.")]
         [SerializeField] private bool overrideVisual;
@@ -55,6 +64,10 @@ namespace EmpireAtWar.Battle.Combat
         public float ReloadMultiplier => reloadMultiplier;
         public float RangeMultiplier => rangeMultiplier;
         public string Reason => reason;
+        public bool OverrideDamageType => overrideDamageType;
+        public DamageType DamageType => damageType;
+        public float BlastDamage => blastDamage;
+        public float BlastRadius => blastRadius;
         public bool OverrideVisual => overrideVisual;
         public ShotEffect ShotPrefab => beamPrefab != null ? beamPrefab : shotPrefab;
         public BeamShot BeamPrefab => beamPrefab;

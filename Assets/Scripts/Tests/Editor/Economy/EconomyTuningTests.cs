@@ -24,6 +24,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase("Republic")]
         [TestCase("Rebellion")]
         [TestCase("Separatist")]
+        [TestCase("Underworld")]
         public void ResearchRoster_ContainsEveryResearchLine(string faction)
         {
             var research = new FactionResearchModel(CreateRoster(faction));
@@ -34,6 +35,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase("Republic")]
         [TestCase("Rebellion")]
         [TestCase("Separatist")]
+        [TestCase("Underworld")]
         public void StationResearch_ReplacesTierAndDoesNotChangeMiningResearch(string faction)
         {
             FactionRoster roster = CreateRoster(faction);
@@ -207,6 +209,7 @@ namespace EmpireAtWar.Tests.Editor
 
         [TestCase("Empire", MiningFacilityType.TibannaGasStation)]
         [TestCase("Rebellion", MiningFacilityType.TibannaGasStation)]
+        [TestCase("Underworld", MiningFacilityType.TibannaGasStation)]
         [TestCase("Republic", MiningFacilityType.CommonMiner)]
         [TestCase("Separatist", MiningFacilityType.CommonMiner)]
         public void MiningRoster_HasOnlyItsFactionFacility(string faction, MiningFacilityType expected)

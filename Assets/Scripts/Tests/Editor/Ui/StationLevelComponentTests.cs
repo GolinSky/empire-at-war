@@ -112,7 +112,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void EachLevel_HullRenderersCarryMeshPickColliders([Values("Rebellion", "Empire", "Republic", "Separatist")] string faction,
+        public void EachLevel_HullRenderersCarryMeshPickColliders([Values("Rebellion", "Empire", "Republic", "Separatist", "Underworld")] string faction,
             [NUnit.Framework.Range(1, LEVELS)] int level)
         {
             // The hull box encloses nearby platforms; pointer picks must hit the station's own meshes.
@@ -126,7 +126,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void EachLevel_HasCompleteVisualAndGameplayData([Values("Rebellion", "Empire", "Republic", "Separatist")] string faction,
+        public void EachLevel_HasCompleteVisualAndGameplayData([Values("Rebellion", "Empire", "Republic", "Separatist", "Underworld")] string faction,
             [NUnit.Framework.Range(1, LEVELS)] int level)
         {
             var model = LoadModel(faction, level);
@@ -147,6 +147,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase("Empire")]
         [TestCase("Republic")]
         [TestCase("Separatist")]
+        [TestCase("Underworld")]
         public void Levels_ShareOnePivot(string faction)
         {
             Vector3? pivot = null;
@@ -173,6 +174,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase("Empire")]
         [TestCase("Republic")]
         [TestCase("Separatist")]
+        [TestCase("Underworld")]
         public void Mounts_MatchUnlockedHardPointTypesAndArt(string faction)
         {
             var hardPoints = AssetDatabase.LoadAssetAtPath<GameObject>(ViewPath(faction))
@@ -186,7 +188,8 @@ namespace EmpireAtWar.Tests.Editor
                 {
                     Assert.That(mount.Point.IsChildOf(model.transform), Is.True);
                     if (faction == "Republic" || faction == "Separatist") Assert.That(mount.Art, Is.Null, "RaW embeds weapon art in the hull.");
-                    else
+                    // Forces of Corruption embeds part of the weapon art and attaches the rest.
+                    else if (faction != "Underworld" || mount.Art != null)
                     {
                         Assert.That(mount.Art.transform.IsChildOf(model.transform), Is.True);
                         Assert.That(mount.Art.GetComponentsInChildren<MeshRenderer>(true), Is.Not.Empty);
@@ -201,7 +204,20 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void EntityLevelHandler_SwapsModelsWithoutReplacingGameplay([Values("Rebellion", "Empire", "Republic", "Separatist")] string faction,
+        public void EveryFactionStation_HasTheSameFirepowerAtEachLevel([NUnit.Framework.Range(1, LEVELS)] int level)
+        {
+            var weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
+            float DamagePerSecond(string faction) => AssetDatabase.LoadAssetAtPath<GameObject>(ViewPath(faction))
+                .GetComponentsInChildren<WeaponHardPoint>(true).Where(h => h.UnlockLevel <= level)
+                .Sum(h => weapons.GetProfile(h.WeaponType).DamagePerSecond);
+            float expected = DamagePerSecond("Republic");
+            Assert.That(expected, Is.GreaterThan(0f));
+            foreach (string faction in new[] { "Rebellion", "Empire", "Separatist", "Underworld" })
+                Assert.That(DamagePerSecond(faction), Is.EqualTo(expected).Within(1).Percent, faction);
+        }
+
+        [Test]
+        public void EntityLevelHandler_SwapsModelsWithoutReplacingGameplay([Values("Rebellion", "Empire", "Republic", "Separatist", "Underworld")] string faction,
             [Values(1, 5)] int initialLevel)
         {
             GameObject root = PrefabUtility.LoadPrefabContents(ViewPath(faction));
@@ -259,7 +275,7 @@ namespace EmpireAtWar.Tests.Editor
 
         // Hardpoints move onto each level's mounts; a baked anchor offset would leave the fire floating off the hull.
         [Test]
-        public void DestructionVfxAnchor_StaysOnItsMountAtEveryLevel([Values("Rebellion", "Empire", "Republic", "Separatist")] string faction)
+        public void DestructionVfxAnchor_StaysOnItsMountAtEveryLevel([Values("Rebellion", "Empire", "Republic", "Separatist", "Underworld")] string faction)
         {
             GameObject root = PrefabUtility.LoadPrefabContents(ViewPath(faction));
             try
@@ -313,13 +329,13 @@ namespace EmpireAtWar.Tests.Editor
             var mapping = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/Settings/AssetMappingData.asset"));
             var rows = mapping.FindProperty("assetMappings.keyValue");
             var levels = AssetDatabase.LoadAssetAtPath<StationLevelData>("Assets/Settings/Data/Factions/Shared/StationLevelData.asset");
-            foreach (var faction in new[] {FactionType.Rebellion, FactionType.Republic, FactionType.Empire, FactionType.Separatist})
+            foreach (var faction in new[] {FactionType.Rebellion, FactionType.Republic, FactionType.Empire, FactionType.Separatist, FactionType.Underworld})
             {
                 var row = Enumerable.Range(0, rows.arraySize).Select(rows.GetArrayElementAtIndex).Single(p => p.FindPropertyRelative("key").stringValue == faction + "SpaceStationView");
                 string path = AssetDatabase.GUIDToAssetPath(row.FindPropertyRelative("value.m_AssetGUID").stringValue);
                 Assert.That(path, Is.EqualTo(ViewPath(faction.ToString())));
                 var root = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                bool leveled = faction == FactionType.Rebellion || faction == FactionType.Empire || faction == FactionType.Republic || faction == FactionType.Separatist;
+                bool leveled = faction == FactionType.Rebellion || faction == FactionType.Empire || faction == FactionType.Republic || faction == FactionType.Separatist || faction == FactionType.Underworld;
                 Assert.That(root.GetComponent<StationLevelComponent>() != null, Is.EqualTo(leveled));
                 if (!leveled) continue;
                 Assert.That(new SerializedObject(root.GetComponent<StationLevelComponent>()).FindProperty("levelModels").arraySize, Is.EqualTo(levels.MaxLevel));
@@ -331,6 +347,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase("Empire")]
         [TestCase("Republic")]
         [TestCase("Separatist")]
+        [TestCase("Underworld")]
         public void ShieldSwap_UsesNewSurfaceForImpacts(string faction)
         {
             GameObject root = PrefabUtility.LoadPrefabContents(ViewPath(faction));
@@ -402,7 +419,9 @@ namespace EmpireAtWar.Tests.Editor
                 "TBL" or "TL" => name.Contains("TurboLaser"),
                 "LC" => name.EndsWith("Laser") && !name.Contains("TurboLaser"),
                 "CCM" or "CM" or "MIS" => name.Contains("Missile"),
-                "PRT" or "TRP" => name.Contains("ProtonTorpedo"),
+                "PRT" or "TRP" or "PT" => name.Contains("ProtonTorpedo"),
+                // PC: the Underworld plasma turrets mount mass drivers.
+                "MD" or "PC" => name.Contains("MassDriver"),
                 "PD" => name.Contains("PointDefense"),
                 "IC" => name.Contains("IonCannon"),
                 _ => false

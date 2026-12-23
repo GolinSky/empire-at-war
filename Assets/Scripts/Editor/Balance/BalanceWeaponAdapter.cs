@@ -59,6 +59,13 @@ namespace EmpireAtWar.Editor.Balance
                 Add(registry, weapons, serialized, definition, key, context, consumers, DEFINITION_MARKER);
                 Add(registry, weapons, serialized, definition, key, context, consumers, "reloadMultiplier", positive: true);
                 Add(registry, weapons, serialized, definition, key, context, consumers, "rangeMultiplier");
+                if (definition.FindPropertyRelative("overrideDamageType").boolValue)
+                    Add(registry, weapons, serialized, definition, key, context, consumers, "damageType", typeof(DamageType));
+                if (definition.FindPropertyRelative("blastDamage").floatValue > 0f)
+                {
+                    Add(registry, weapons, serialized, definition, key, context, consumers, "blastDamage");
+                    Add(registry, weapons, serialized, definition, key, context, consumers, "blastRadius");
+                }
                 // A linked shared definition cell appears alongside each consuming unit in Compare.
                 foreach (BalanceField field in registry.FieldsFor(weapons).Where(field => field.Stat.StartsWith(key)))
                     foreach (BalanceUnit unit in consumers) unit.Fields[field.Stat] = field.Key;

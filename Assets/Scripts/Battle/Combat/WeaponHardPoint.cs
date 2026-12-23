@@ -11,10 +11,15 @@ namespace EmpireAtWar.Battle.Combat
 {
     public class WeaponHardPoint : HardPoint
     {
+        /// <summary>Seconds after the leader's salvo until its follower fires.</summary>
+        internal const float SALVO_FOLLOW_DELAY = 1f;
+
         private readonly ITimer _reloadTimer = TimerFactory.ConstructTimer();
 
         [SerializeField] private FloatRange yAxisRange = new FloatRange();
         [SerializeField] private bool mainBattery;
+        [Tooltip("Mount of the same ship that fires at this mount's target right after it. Leave empty for a normal mount.")]
+        [SerializeField] private WeaponHardPoint salvoFollower;
         private readonly AttackSequenceState _sequence = new AttackSequenceState();
         private IShotVisuals _visuals;
         private WeaponProfile _profile;
@@ -57,7 +62,10 @@ namespace EmpireAtWar.Battle.Combat
         internal bool StrikecraftOnly => _profile.StrikecraftOnly;
         internal virtual bool ShipsOnly => _profile.ShipsOnly;
         /// <summary>False while the mount would refuse any salvo; it then skips target selection.</summary>
-        internal virtual bool CanStartSalvo => true;
+        internal virtual bool CanStartSalvo => SalvoPartner is null || CanStartPairedSalvo();
+        /// <summary>The other mount of a pair; null for every unpaired mount.</summary>
+        internal WeaponHardPoint SalvoPartner { get; private set; }
+        internal bool LeadsSalvo { get; private set; }
         internal TargetPreference PreferredTarget => _profile.PreferredTarget;
         internal float DelayBetweenShots => _profile.ShotInterval * GetTimingMultipliers().interval;
         internal float PendingShotIntervalRatio { get; private set; } = 1f;
@@ -128,6 +136,12 @@ namespace EmpireAtWar.Battle.Combat
             _impactPresenter = impactPresenter;
             _missiles = missiles;
             _mountYaw = (MinYaw + MaxYaw) * 0.5f;
+            if (salvoFollower != null)
+            {
+                LeadsSalvo = true;
+                SalvoPartner = salvoFollower;
+                salvoFollower.SalvoPartner = this;
+            }
         }
 
         /// <summary>
@@ -149,6 +163,19 @@ namespace EmpireAtWar.Battle.Combat
             _mountYaw = targetYaw;
             _turnEndTime = Time.time + duration;
             return duration;
+        }
+
+        /// <summary>Keeps the mount busy for this long; its queued salvo fires when the wait ends.</summary>
+        internal void HoldFire(float seconds) => _turnEndTime = Time.time + seconds;
+
+        // The leader waits until its follower can fire right behind it. The follower fires on its own only while the
+        // leader reloads, so a follow-up shot that lost its target is not wasted. A lost partner frees the other mount.
+        private bool CanStartPairedSalvo()
+        {
+            if (SalvoPartner.IsDestroyed) return true;
+            if (!LeadsSalvo) return !SalvoPartner._reloadTimer.IsComplete;
+            return Time.time >= SalvoPartner._turnEndTime && (SalvoPartner._reloadTimer.IsComplete ||
+                SalvoPartner._reloadTimer.TimeLeft <= SALVO_FOLLOW_DELAY);
         }
 
         public virtual void Attack(TargetGroup attackData, IHardPointTarget hardPointModel)

@@ -44,6 +44,8 @@ namespace EmpireAtWar.Battle.Combat
         [NonSerialized] private ShipClassValues _accuracyBias;
         [NonSerialized] private float _turnRate;
         [NonSerialized] private TargetPreference _preferredTarget;
+        [NonSerialized] private float _blastDamage;
+        [NonSerialized] private float _blastRadius;
 
         public WeaponProfile()
         {
@@ -53,7 +55,8 @@ namespace EmpireAtWar.Battle.Combat
             float damage, int shotsPerSalvo, float shotInterval, float reload, float range, bool strikecraftOnly,
             bool interceptable, ShotEffect shotPrefab, float projectileSpeed, Color color, Vector3 size,
             bool usesFactionColor, bool hasTargetSizeBias, ShipClassValues damageBias, ShipClassValues accuracyBias,
-            float turnRate, TargetPreference preferredTarget = TargetPreference.Any, BeamShot beamPrefab = null)
+            float turnRate, TargetPreference preferredTarget = TargetPreference.Any, BeamShot beamPrefab = null,
+            float blastDamage = 0f, float blastRadius = 0f)
         {
             this.weaponType = weaponType;
             this.displayName = displayName;
@@ -77,6 +80,8 @@ namespace EmpireAtWar.Battle.Combat
             _accuracyBias = accuracyBias;
             _turnRate = turnRate;
             _preferredTarget = preferredTarget;
+            _blastDamage = blastDamage;
+            _blastRadius = blastRadius;
         }
 
         public WeaponType WeaponType => weaponType;
@@ -101,6 +106,10 @@ namespace EmpireAtWar.Battle.Combat
         /// <summary>Degrees per second the mount turns before a salvo; 0 fires without turning.</summary>
         public float TurnRate => _turnRate;
         public TargetPreference PreferredTarget => _preferredTarget;
+        /// <summary>Damage to the target's allies around a hit, before the damage matrix; 0 for a weapon without a blast.</summary>
+        public float BlastDamage => _blastDamage;
+        /// <summary>Blast reach from the hit to a hull's edge in world units.</summary>
+        public float BlastRadius => _blastRadius;
 
         /// <summary>Ion never hits strikecraft; among ship guns only lasers and point defense do.</summary>
         public bool ShipsOnly => damageType is DamageType.Ion or DamageType.IonCannon ||
@@ -110,7 +119,7 @@ namespace EmpireAtWar.Battle.Combat
         public WeaponProfile WithColor(Color boltColor) => new WeaponProfile(weaponType, displayName, Family, damageType,
             damage, shotsPerSalvo, shotInterval, reload, range, strikecraftOnly, interceptable, shotPrefab,
             projectileSpeed, boltColor, size, false, _hasTargetSizeBias, _damageBias, _accuracyBias, _turnRate,
-            _preferredTarget, beamPrefab);
+            _preferredTarget, beamPrefab, _blastDamage, _blastRadius);
 
         public WeaponProfile WithRangeMultiplier(float multiplier)
         {
@@ -122,7 +131,7 @@ namespace EmpireAtWar.Battle.Combat
                 damage, shotsPerSalvo, shotInterval, reload, range * multiplier,
                 strikecraftOnly, interceptable, shotPrefab, projectileSpeed, color, size,
                 _usesFactionColor, _hasTargetSizeBias, _damageBias, _accuracyBias, _turnRate,
-                _preferredTarget, beamPrefab);
+                _preferredTarget, beamPrefab, _blastDamage, _blastRadius);
         }
 
         /// <summary>A copy whose every hit deals <paramref name="multiplier"/> times the damage (ShipData.WeaponDamageMultiplier).</summary>
@@ -135,6 +144,7 @@ namespace EmpireAtWar.Battle.Combat
 
             WeaponProfile copy = (WeaponProfile)MemberwiseClone();
             copy.damage = damage * multiplier;
+            copy._blastDamage = _blastDamage * multiplier;
             return copy;
         }
 
@@ -147,7 +157,7 @@ namespace EmpireAtWar.Battle.Combat
                 damage * damageMultiplier, shotsPerSalvo, shotInterval, reload * reloadMultiplier,
                 range, strikecraftOnly, interceptable, shotPrefab, projectileSpeed, color, size,
                 _usesFactionColor, _hasTargetSizeBias, _damageBias, _accuracyBias, _turnRate,
-                _preferredTarget, beamPrefab);
+                _preferredTarget, beamPrefab, _blastDamage * damageMultiplier, _blastRadius);
         }
 
         /// <summary>A copy flying at <paramref name="speed"/>; keeps every other field, a missing family included.</summary>

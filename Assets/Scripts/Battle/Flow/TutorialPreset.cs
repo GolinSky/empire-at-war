@@ -38,6 +38,7 @@ namespace EmpireAtWar.Battle.Flow
             FactionType.Separatist => FactionType.Republic,
             FactionType.Rebellion => FactionType.Empire,
             FactionType.Empire => FactionType.Rebellion,
+            FactionType.Underworld => FactionType.Empire,
             _ => throw new ArgumentOutOfRangeException(nameof(faction), faction, null)
         };
     }

@@ -23,6 +23,8 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase("ViscountDreadnoughtShipData")]
         [TestCase("XystonShipData")]
         [TestCase("ResurgentShipData")]
+        [TestCase("InterceptorIVShipData")]
+        [TestCase("KeldabeShipData")]
         public void SavedShip_HasEngineAndShieldGeneratorHardpointsWithHealthAndInjectionBindings(string dataName)
         {
             BalanceUnit unit = BalanceInventory.BuildCombat().Units.Single(candidate =>

@@ -96,6 +96,13 @@ namespace EmpireAtWar.Editor
             new ShipMappingInfo { ShipType = ShipType.AssaultFrigateMkII, PrefabName = "Rebellion/AssaultFrigateMkIIShipView.prefab", IconFileName = "AssaultFrigateMkIIIcon.png" },
             new ShipMappingInfo { ShipType = ShipType.ViscountPrototype, PrefabName = "Rebellion/View/ViscountPrototypeShipView.prefab", IconFileName = "Rebellion/ViscountPrototypeIcon.png" },
             new ShipMappingInfo { ShipType = ShipType.ViscountDreadnought, PrefabName = "Rebellion/View/ViscountDreadnoughtShipView.prefab", IconFileName = "Rebellion/ViscountDreadnoughtIcon.png" },
+            new ShipMappingInfo { ShipType = ShipType.Crusader, PrefabName = "Underworld/View/CrusaderShipView.prefab", IconFileName = "Underworld/CrusaderIcon.png" },
+            new ShipMappingInfo { ShipType = ShipType.Keldabe, PrefabName = "Underworld/View/KeldabeShipView.prefab", IconFileName = "Underworld/KeldabeIcon.png" },
+            new ShipMappingInfo { ShipType = ShipType.Vengeance, PrefabName = "Underworld/View/VengeanceShipView.prefab", IconFileName = "Underworld/VengeanceIcon.png" },
+            new ShipMappingInfo { ShipType = ShipType.Aggressor, PrefabName = "Underworld/View/AggressorShipView.prefab", IconFileName = "Underworld/AggressorIcon.png" },
+            new ShipMappingInfo { ShipType = ShipType.InterceptorIV, PrefabName = "Underworld/View/InterceptorIVShipView.prefab", IconFileName = "Underworld/InterceptorIVIcon.png" },
+            new ShipMappingInfo { ShipType = ShipType.InterceptorFrigate, PrefabName = "Pirate/View/InterceptorFrigateShipView.prefab", IconFileName = "Pirate/InterceptorFrigateIcon.png" },
+            new ShipMappingInfo { ShipType = ShipType.IPV1, PrefabName = "Pirate/View/IPV1ShipView.prefab", IconFileName = "Pirate/IPV1Icon.png" },
         };
 
         [MenuItem("Tools/Empire At War/Rendering/Icons/Generate Ship Icons")]

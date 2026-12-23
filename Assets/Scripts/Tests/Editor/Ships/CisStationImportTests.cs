@@ -53,7 +53,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void CisModels_AreDependenciesOfOnlyTheSeparatistStation()
         {
-            foreach (string faction in new[] {"Republic", "Separatist", "Rebellion", "Empire"})
+            foreach (string faction in new[] {"Republic", "Separatist", "Rebellion", "Empire", "Underworld"})
             {
                 string path = PREFABS + faction + "/" + faction + "SpaceStationView.prefab";
                 int cisModels = AssetDatabase.GetDependencies(path, true).Count(p => p.StartsWith(MODELS) && p.EndsWith(".fbx"));

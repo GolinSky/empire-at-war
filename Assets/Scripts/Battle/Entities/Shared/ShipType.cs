@@ -91,5 +91,15 @@ namespace EmpireAtWar.Battle.Entities
         ViscountPrototype = 331,
         ViscountDreadnought = 332,
 
+        //underworld
+        Crusader = 400,
+        Vengeance = 402,
+        Keldabe = 404,
+        Aggressor = 403,
+        InterceptorIV = 401,
+
+        //pirate
+        InterceptorFrigate = 500,
+        IPV1 = 501,
     }
 }

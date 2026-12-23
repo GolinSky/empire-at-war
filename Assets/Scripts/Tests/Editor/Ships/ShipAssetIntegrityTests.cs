@@ -142,6 +142,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase("Republic", "HeavyDreadnought")]
         [TestCase("Separatist", "Munificent")]
         [TestCase("Separatist", "Recusant")]
+        [TestCase("Underworld", "Keldabe")]
         public void NonCarrier_HasNoPhantomHangarHealth(string faction, string ship)
         {
             ShipData data = AssetDatabase.LoadAssetAtPath<ShipData>(
@@ -153,6 +154,21 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(data.UsesHullHardPointBudget, Is.True);
             Assert.That(view.GetComponentsInChildren<HardPoint>(true)
                 .Any(h => h.HardPointType == HardPointType.Hangar), Is.False);
+        }
+
+        // Regeneration counts as durability in the AI strength mark, so a ship without shields must not carry any.
+        [Test]
+        public void ShipsWithoutShields_HaveNoRegenerationAndNoShieldGenerator()
+        {
+            BalanceUnit[] unshielded = BalanceInventory.BuildCombat().Units
+                .Where(unit => unit.Data is ShipData data && data.Shields <= 0f).ToArray();
+            Assert.That(unshielded, Is.Not.Empty);
+            foreach (BalanceUnit unit in unshielded)
+            {
+                Assert.That(((ShipData)unit.Data).ShieldRegenerateValue, Is.Zero, unit.Caption);
+                Assert.That(unit.Components.OfType<HardPoint>()
+                    .Any(point => point.HardPointType == HardPointType.ShieldGenerator), Is.False, unit.Caption);
+            }
         }
 
         [Test]
