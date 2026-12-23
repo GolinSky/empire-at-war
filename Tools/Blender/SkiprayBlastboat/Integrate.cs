@@ -114,7 +114,10 @@ public static class SkiprayIntegration
 
         var audio = Serialized("Assets/Settings/Data/Models/Audio/ShipSfxData.asset");
         var donorSfx = ((ShipSfxData)audio.targetObject).GetUnit(SquadronType.BWing);
-        Row(audio.FindProperty("squadrons.keyValue"), "key", UNIT_ID).FindPropertyRelative("value").boxedValue = donorSfx;
+        // An existing row stays: Tools/Audio/ApplyUnderworldVoices.cs owns its ready line.
+        var sounds = audio.FindProperty("squadrons.keyValue");
+        if (!Enumerable.Range(0, sounds.arraySize).Any(i => sounds.GetArrayElementAtIndex(i).FindPropertyRelative("key").intValue == UNIT_ID))
+            Row(sounds, "key", UNIT_ID).FindPropertyRelative("value").boxedValue = donorSfx;
         Save(audio);
 
         var settings = AddressableAssetSettingsDefaultObject.Settings;

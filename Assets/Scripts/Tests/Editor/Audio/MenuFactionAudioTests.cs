@@ -69,7 +69,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(FactionType.Rebellion, "GUI_Select_Rebel")]
         [TestCase(FactionType.Republic, "GUI_Select_Rebel")]
         [TestCase(FactionType.Separatist, "GUI_Select_Rebel")]
-        [TestCase(FactionType.Underworld, "GUI_Select_Rebel")]
+        [TestCase(FactionType.Underworld, "U000_TYB3304_ENG")]
         public void MenuRoutesAllFactionsToTheirChosenClip(FactionType faction, string clipName)
         {
             var data = AssetDatabase.LoadAssetAtPath<InterfaceSfxData>(AUDIO_DATA_PATH);

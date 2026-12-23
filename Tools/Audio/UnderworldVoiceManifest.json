@@ -1,0 +1,3259 @@
+{
+  "sets": [
+    {
+      "name": "FactionDefault",
+      "kind": "faction",
+      "key": 4,
+      "ready": "",
+      "alarm": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0304_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0306_ENG.wav"
+      ],
+      "selection": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0105_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0109_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0110_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0112_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0113_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0114_ENG.wav"
+      ],
+      "move": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0201_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0202_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0203_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0207_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0208_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0211_ENG.wav"
+      ],
+      "attack": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0307_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0308_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0309_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0311_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0312_ENG.wav"
+      ]
+    },
+    {
+      "name": "Crusader",
+      "kind": "ship",
+      "key": 400,
+      "ready": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0108_ENG.wav",
+      "selection": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0101_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0102_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0103_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0104_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0105_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0106_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0107_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0108_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0109_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0110_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0111_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0112_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0113_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0114_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0115_ENG.wav"
+      ],
+      "move": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0201_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0202_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0203_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0204_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0205_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0206_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0207_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0208_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0209_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0210_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0211_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0212_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0213_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0214_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0215_ENG.wav"
+      ],
+      "attack": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0307_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0308_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0309_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0310_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0311_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0312_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0313_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0314_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0315_ENG.wav"
+      ],
+      "alarm": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0304_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0306_ENG.wav"
+      ]
+    },
+    {
+      "name": "Interceptor_IV",
+      "kind": "ship",
+      "key": 401,
+      "ready": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0101_ENG.wav",
+      "selection": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0103_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0104_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0105_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0106_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0107_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0108_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0109_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0110_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0111_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0112_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0113_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0114_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0115_ENG.wav"
+      ],
+      "move": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0201_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0202_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0203_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0204_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0205_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0206_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0207_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0208_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0209_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0210_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0211_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0212_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0213_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0214_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0215_ENG.wav"
+      ],
+      "attack": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0307_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0308_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0309_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0310_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0311_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0312_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0313_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0314_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0315_ENG.wav"
+      ],
+      "alarm": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0304_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0306_ENG.wav"
+      ]
+    },
+    {
+      "name": "Vengeance",
+      "kind": "ship",
+      "key": 402,
+      "ready": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0108_ENG.wav",
+      "selection": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0101_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0102_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0103_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0104_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0105_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0106_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0107_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0108_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0109_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0110_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0111_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0112_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0113_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0114_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0115_ENG.wav"
+      ],
+      "move": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0201_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0202_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0203_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0204_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0205_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0206_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0207_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0208_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0209_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0210_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0211_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0212_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0213_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0214_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0215_ENG.wav"
+      ],
+      "attack": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0307_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0308_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0309_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0310_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0311_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0312_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0313_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0314_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0315_ENG.wav"
+      ],
+      "alarm": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0304_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0306_ENG.wav"
+      ]
+    },
+    {
+      "name": "Aggressor",
+      "kind": "ship",
+      "key": 403,
+      "ready": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0109_ENG.wav",
+      "selection": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0103_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0104_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0105_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0106_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0107_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0108_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0109_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0110_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0111_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0112_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0113_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0114_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0115_ENG.wav"
+      ],
+      "move": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0201_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0202_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0203_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0204_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0205_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0206_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0207_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0208_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0209_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0210_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0211_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0212_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0213_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0214_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0215_ENG.wav"
+      ],
+      "attack": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0307_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0308_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0309_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0310_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0311_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0312_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0313_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0314_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0315_ENG.wav"
+      ],
+      "alarm": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0304_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0306_ENG.wav"
+      ]
+    },
+    {
+      "name": "Keldabe",
+      "kind": "ship",
+      "key": 404,
+      "ready": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0108_ENG.wav",
+      "selection": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0101_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0102_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0103_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0104_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0105_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0106_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0107_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0108_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0109_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0110_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0111_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0112_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0113_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0114_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0115_ENG.wav"
+      ],
+      "move": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0201_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0202_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0203_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0204_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0205_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0206_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0207_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0208_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0209_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0210_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0211_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0212_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0213_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0214_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0215_ENG.wav"
+      ],
+      "attack": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0307_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0308_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0309_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0310_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0311_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0312_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0313_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0314_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0315_ENG.wav"
+      ],
+      "alarm": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0304_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0306_ENG.wav"
+      ]
+    },
+    {
+      "name": "Star_Viper",
+      "kind": "squadron",
+      "key": 400,
+      "ready": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0101_ENG.wav",
+      "selection": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0101_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0102_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0103_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0104_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0105_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0106_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0107_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0108_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0109_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0110_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0111_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0112_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0113_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0114_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0115_ENG.wav"
+      ],
+      "move": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0201_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0202_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0203_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0204_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0205_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0206_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0207_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0208_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0209_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0210_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0211_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0212_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0213_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0214_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0215_ENG.wav"
+      ],
+      "attack": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0303_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0304_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0305_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0307_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0308_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0309_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0310_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0311_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0312_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0313_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0314_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0315_ENG.wav"
+      ],
+      "alarm": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0304_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0306_ENG.wav"
+      ]
+    },
+    {
+      "name": "Skipray",
+      "kind": "squadron",
+      "key": 401,
+      "ready": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0101_ENG.wav",
+      "selection": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0101_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0102_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0103_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0104_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0105_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0106_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0107_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0108_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0109_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0110_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0111_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0112_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0113_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0114_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0115_ENG.wav"
+      ],
+      "move": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0201_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0202_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0203_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0204_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0205_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0206_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0207_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0208_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0209_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0210_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0211_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0212_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0213_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0214_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0215_ENG.wav"
+      ],
+      "attack": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0303_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0304_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0305_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0307_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0308_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0309_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0310_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0311_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0312_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0313_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0314_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0315_ENG.wav"
+      ],
+      "alarm": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0304_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0306_ENG.wav"
+      ]
+    },
+    {
+      "name": "Pirate_Fighter",
+      "kind": "squadron",
+      "key": 402,
+      "ready": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0101_ENG.wav",
+      "selection": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0101_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0102_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0103_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0104_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0105_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0106_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0107_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0108_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0109_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0110_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0111_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0112_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0113_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0114_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0115_ENG.wav"
+      ],
+      "move": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0201_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0202_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0203_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0204_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0205_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0206_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0207_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0208_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0209_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0210_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0211_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0212_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0213_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0214_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0215_ENG.wav"
+      ],
+      "attack": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0303_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0304_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0305_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0307_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0308_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0309_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0310_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0311_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0312_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0313_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0314_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0315_ENG.wav"
+      ],
+      "alarm": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0304_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0306_ENG.wav"
+      ]
+    }
+  ],
+  "announcer": [
+    {
+      "field": "upgradeProgress",
+      "clips": [
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD1601_ENG.wav"
+      ]
+    },
+    {
+      "field": "upgradeCanceled",
+      "clips": [
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD5705_ENG.wav"
+      ]
+    },
+    {
+      "field": "techUpgradeProgress",
+      "clips": [
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD5504_ENG.wav"
+      ]
+    },
+    {
+      "field": "techUpgradeCanceled",
+      "clips": [
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD5505_ENG.wav"
+      ]
+    },
+    {
+      "field": "stationUpgraded",
+      "clips": [
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD6001_ENG.wav"
+      ]
+    },
+    {
+      "field": "enemyStationUpgraded",
+      "clips": [
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD6002_ENG.wav"
+      ]
+    },
+    {
+      "field": "unitCapReached",
+      "clips": [
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD6705_ENG.wav"
+      ]
+    },
+    {
+      "field": "upgradeComplete",
+      "clips": [
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD1602_ENG.wav"
+      ]
+    },
+    {
+      "field": "newConstruction",
+      "clips": [
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD4723_ENG.wav"
+      ]
+    },
+    {
+      "field": "stationUnderAttack",
+      "clips": [
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD0101_ENG.wav",
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD0102_ENG.wav",
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD0103_ENG.wav"
+      ]
+    },
+    {
+      "field": "miningUnderAttack",
+      "clips": [
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD0506_ENG.wav"
+      ]
+    },
+    {
+      "field": "miningDestroyed",
+      "clips": [
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD0507_ENG.wav"
+      ]
+    },
+    {
+      "field": "miningCaptured",
+      "clips": [
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD5801_ENG.wav",
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD5805_ENG.wav"
+      ]
+    },
+    {
+      "field": "reinforcementsEnRoute",
+      "clips": [
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD4601_ENG.wav"
+      ]
+    },
+    {
+      "field": "unitDestroyed",
+      "clips": [
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD0401_ENG.wav"
+      ]
+    },
+    {
+      "field": "defeated",
+      "clips": [
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD5101_ENG.wav"
+      ]
+    },
+    {
+      "field": "enemyFleetApproaching",
+      "clips": [
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD7701_ENG.wav"
+      ]
+    },
+    {
+      "field": "constructionComplete",
+      "clips": [
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD1302_ENG.wav"
+      ]
+    },
+    {
+      "field": "unitProduction",
+      "clips": [
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD4714_ENG.wav"
+      ]
+    },
+    {
+      "field": "buildingStarted",
+      "clips": [
+        "Assets/Audio/Voices/Announcer/Underworld/I000_UHD4718_ENG.wav"
+      ]
+    }
+  ],
+  "menu": "Assets/Audio/Voices/Announcer/Underworld/U000_TYB3304_ENG.wav",
+  "starViperEngine": "Assets/Audio/SFX/Engines/STAR_VIPER/EGL_STAR_VIPER_1.WAV",
+  "clips": [
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0101_ENG.wav",
+      "event": "Unit_Select_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0101_ENG.WAV",
+      "sha256": "81350760fafefb98e05c0a734fee67199b37b3584abb7ef50c3a5abfe03a6c86",
+      "subtitle": "Crusader reporting"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0102_ENG.wav",
+      "event": "Unit_Select_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0102_ENG.WAV",
+      "sha256": "32473ecd8c5eca621af9451ce0f97036e8fbcc9cecf2d9129fcddba1e7d811f2",
+      "subtitle": "Gunship here"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0103_ENG.wav",
+      "event": "Unit_Select_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0103_ENG.WAV",
+      "sha256": "4531d414dbe374d28f52ee2f8e7f1499fd02a85f7ccd8777828253f2436d8cc3",
+      "subtitle": "Gunship weapons are on line."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0104_ENG.wav",
+      "event": "Unit_Select_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0104_ENG.WAV",
+      "sha256": "718aa9bf6264c1ac2c013a81c00c2de037dee3ffe8de2c07006981ebcfa9dc45",
+      "subtitle": "Crusader's weapons are charged and ready."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0105_ENG.wav",
+      "event": "Unit_Select_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0105_ENG.WAV",
+      "sha256": "b98374589787c9cb5533aaf2f74a0f5203d08e11c8c3c3382751b52e4ed94527",
+      "subtitle": "What was that order?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0106_ENG.wav",
+      "event": "Unit_Select_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0106_ENG.WAV",
+      "sha256": "66a9604e60a8553d5a3e409ead8e49e42112a48bb82a5780cd2a295749000105",
+      "subtitle": "Responding"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0107_ENG.wav",
+      "event": "Unit_Select_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0107_ENG.WAV",
+      "sha256": "557d1fea3e00d3e82f5e9739934ad50c9bdbb61f5843e640aa0e4c074058f003",
+      "subtitle": "Ready for action"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0108_ENG.wav",
+      "event": "Unit_Select_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0108_ENG.WAV",
+      "sha256": "458d10c2bac8b6bf5a99e51d3279aca58eb77bb33fc16c6c2ebddbf1eaa88139",
+      "subtitle": "Standing by"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0109_ENG.wav",
+      "event": "Unit_Select_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0109_ENG.WAV",
+      "sha256": "2ae249bdc65896f501effd8138adbd9a5d46aea59c92441403d471ef6c436dc8",
+      "subtitle": "We're awaiting final orders before attacking."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0110_ENG.wav",
+      "event": "Unit_Select_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0110_ENG.WAV",
+      "sha256": "f33564af3f2202f8a269df4468655122d4891794b9349d583550f68796789269",
+      "subtitle": "Orders garbled, please repeat."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0111_ENG.wav",
+      "event": "Unit_Select_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0111_ENG.WAV",
+      "sha256": "eb64a91498e6f286f9f1d5f8ad6972f45e24fb1833ae7d3100daf08dc61ab9c4",
+      "subtitle": "Forming up on lead elements now."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0112_ENG.wav",
+      "event": "Unit_Select_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0112_ENG.WAV",
+      "sha256": "57fe6cbe5c5c4e7fe4e2cc8f4caf23dc1d6e889798636cbb44bde6df9eb88e18",
+      "subtitle": "Awaiting orders"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0113_ENG.wav",
+      "event": "Unit_Select_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0113_ENG.WAV",
+      "sha256": "d20a6d3f8a5fbb0ae89f95b20fb7e07c45d5587014c1674ed9fe7f25bc0ad532",
+      "subtitle": "Copy"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0114_ENG.wav",
+      "event": "Unit_Select_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0114_ENG.WAV",
+      "sha256": "aec5854dd8765c7d2734efc9e33521012413f836c53584946751f4070313148a",
+      "subtitle": "Engines activated"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0115_ENG.wav",
+      "event": "Unit_Select_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0115_ENG.WAV",
+      "sha256": "040785d2e462bf577599b34d4380b4f2edf4bcb355ff9ed1d97f5ef2c9585e84",
+      "subtitle": "Reporting"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0201_ENG.wav",
+      "event": "Unit_Move_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0201_ENG.WAV",
+      "sha256": "1998b51c6535419b2825d24d031cf3870eeedee97ccc64d80dbfd0357f0f0467",
+      "subtitle": "Coordinates received"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0202_ENG.wav",
+      "event": "Unit_Move_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0202_ENG.WAV",
+      "sha256": "0c9cd824c83f9ac1a4941c539132acb8ddb2dab1816835a3617192fd6bbb8965",
+      "subtitle": "En route"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0203_ENG.wav",
+      "event": "Unit_Move_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0203_ENG.WAV",
+      "sha256": "7b9714dec7bc78bd5703968cbcc62633500fd176158ebc4c841dd47ab4af52df",
+      "subtitle": "Moving out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0204_ENG.wav",
+      "event": "Unit_Move_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0204_ENG.WAV",
+      "sha256": "21208a2ba68989625d44e07c703d720b0917c3b04edae739fa54bc7d04eeb7c8",
+      "subtitle": "Moving to destination"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0205_ENG.wav",
+      "event": "Unit_Move_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0205_ENG.WAV",
+      "sha256": "d8200ce412fdea53f3cacf9bd6ee0a5e4834f95a09aea15714c1474159b0bb68",
+      "subtitle": "We're on heading out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0206_ENG.wav",
+      "event": "Unit_Move_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0206_ENG.WAV",
+      "sha256": "60a7a1278e787316cfece91f6746b0be011060f14b05a046033f1367cf2af09d",
+      "subtitle": "Location confirmed"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0207_ENG.wav",
+      "event": "Unit_Move_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0207_ENG.WAV",
+      "sha256": "932ddacab693e4e069e6c45eed88d05749ad79d4bcd42a93dafcc6ad586daaba",
+      "subtitle": "Moving to coordinates"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0208_ENG.wav",
+      "event": "Unit_Move_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0208_ENG.WAV",
+      "sha256": "1df5c7b3caf363a16572526e0bc2abd7cfca6209bd1fa574322620adea0e2c41",
+      "subtitle": "Vectors set"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0209_ENG.wav",
+      "event": "Unit_Move_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0209_ENG.WAV",
+      "sha256": "29ec7dbad3145fb7c8e147544011d622b88cace25e91fefe14b5bcd5fc39a58a",
+      "subtitle": "Right away"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0210_ENG.wav",
+      "event": "Unit_Move_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0210_ENG.WAV",
+      "sha256": "85ad0d71713993836590edf19e76aeabad1897059d525192089004524ee17595",
+      "subtitle": "Moving out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0211_ENG.wav",
+      "event": "Unit_Move_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0211_ENG.WAV",
+      "sha256": "24288ee195c6634793b8db5ecd3ed161e71bde53f8d263e30a56694b35290e04",
+      "subtitle": "Heading out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0212_ENG.wav",
+      "event": "Unit_Move_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0212_ENG.WAV",
+      "sha256": "14aba93350609ed8d9360b9a31f11ac02adb7b1d9be7e38dbcd8c64d0fd3b726",
+      "subtitle": "Fall out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0213_ENG.wav",
+      "event": "Unit_Move_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0213_ENG.WAV",
+      "sha256": "90b38ec87376facb1d626e9fa4ba2d4ac52f528c7ad7be071c135a87ead2b992",
+      "subtitle": "Let's move out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0214_ENG.wav",
+      "event": "Unit_Move_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0214_ENG.WAV",
+      "sha256": "6166e245cdff581d3cc635407b330dc8b18dbf63616114fe7c745efa97e7fb95",
+      "subtitle": "Lets go"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0215_ENG.wav",
+      "event": "Unit_Move_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0215_ENG.WAV",
+      "sha256": "59996be8fa2a045978f8170888c6f256045f8ef139589e20e4031218da23f890",
+      "subtitle": "Keep going"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0301_ENG.wav",
+      "event": "Unit_Attack_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0301_ENG.WAV",
+      "sha256": "fc86ab908b75a1f496072a2591074c00bc82b108921fbfc19206f601fc16760d",
+      "subtitle": "Enemy in sight, attacking fighters now."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0302_ENG.wav",
+      "event": "Unit_Attack_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0302_ENG.WAV",
+      "sha256": "743a6deac131c49fc4e9721be58cea55c3c5f07194b6d8cd361543b7ee455615",
+      "subtitle": "Engaging the enemy now."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0306_ENG.wav",
+      "event": "Unit_Attack_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0306_ENG.WAV",
+      "sha256": "1542e0cb2f822c1f11e45ff5bb3dfa5a91fd7bf5f6d6bf8575175bcff7da73b8",
+      "subtitle": "Enemy in range."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0307_ENG.wav",
+      "event": "Unit_Attack_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0307_ENG.WAV",
+      "sha256": "67b0784d29098aa695fa8d3af8bc697c8ee1a25f5530d59012c64b131950d9b5",
+      "subtitle": "Attack!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0308_ENG.wav",
+      "event": "Unit_Attack_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0308_ENG.WAV",
+      "sha256": "9dee91ee76757af4a25db7d9c8308898a455736f9921ef94bcc286bfb8842f19",
+      "subtitle": "Fire!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0309_ENG.wav",
+      "event": "Unit_Attack_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0309_ENG.WAV",
+      "sha256": "bf6039372abfa16be3b5026444c84abe3c84f76c69fe30d1c62d37ccd470e73b",
+      "subtitle": "Open fire!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0310_ENG.wav",
+      "event": "Unit_Attack_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0310_ENG.WAV",
+      "sha256": "e0ccaaec4d3c6a542dbfd63c5424c1c0ad2d19c8b45a0cb24009d6f6af6a020b",
+      "subtitle": "Attack that target"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0311_ENG.wav",
+      "event": "Unit_Attack_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0311_ENG.WAV",
+      "sha256": "80b03e0fd8f388390dea14e1eb0c08a8fc9b43c3ab685b32dbe6e92549720196",
+      "subtitle": "Attacking target"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0312_ENG.wav",
+      "event": "Unit_Attack_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0312_ENG.WAV",
+      "sha256": "55f9ce75b08918a9a692145ab07cd32f706d81e8563f7cd5c07379ca59c3c149",
+      "subtitle": "Fire at will"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0313_ENG.wav",
+      "event": "Unit_Attack_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0313_ENG.WAV",
+      "sha256": "74fe5ee81739cc50a0aff66070ce632ee58a1078facf5af153e305389038d6af",
+      "subtitle": "Attacking"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0314_ENG.wav",
+      "event": "Unit_Attack_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0314_ENG.WAV",
+      "sha256": "0894dd7cf6ca3a0e4130162ceb8cbaed483f3dca45b6fca43610bc2828b934a8",
+      "subtitle": "Targeting"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0315_ENG.wav",
+      "event": "Unit_Attack_Crusader",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_CRU0315_ENG.WAV",
+      "sha256": "be533831caa42185b3ca14c9c8820a7a67d89a6ed2e3caf5c85541f9b91a6126",
+      "subtitle": "Firing"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0103_ENG.wav",
+      "event": "Unit_Select_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0103_ENG.WAV",
+      "sha256": "e5b3cb88006442b19c8efe677ccbf7274687fd2a3e88defe0a55074df60db14b",
+      "subtitle": "Weapon systems fully activated."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0104_ENG.wav",
+      "event": "Unit_Select_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0104_ENG.WAV",
+      "sha256": "1ff752f8855c9885c4e5fcbed521dfcc8eb2ede133c94ad5a6522d369992118d",
+      "subtitle": "Weapons charged."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0105_ENG.wav",
+      "event": "Unit_Select_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0105_ENG.WAV",
+      "sha256": "1bb62f2baaf2f689f16ec6038c3a1b710f2e849c51fd07be16203e0728935136",
+      "subtitle": "Sensors activated."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0106_ENG.wav",
+      "event": "Unit_Select_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0106_ENG.WAV",
+      "sha256": "990aa1ac27b56c59e98b320aaab7c06e2663f424783ff9520138f65054a77f5d",
+      "subtitle": "Frigate responding on station."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0107_ENG.wav",
+      "event": "Unit_Select_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0107_ENG.WAV",
+      "sha256": "2efdf10ae99adc1bad0986114c7cd27df348c38600474fe46e9297e563520982",
+      "subtitle": "Ready for action commander."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0108_ENG.wav",
+      "event": "Unit_Select_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0108_ENG.WAV",
+      "sha256": "94aa4dbccac12639c783aeac9e62145db06d999bcbd34af1d3de43b3da070d49",
+      "subtitle": "Frigate standing by for orders."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0109_ENG.wav",
+      "event": "Unit_Select_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0109_ENG.WAV",
+      "sha256": "64195e3a8283e1f8c1b5ec05250d7e3cbf1988a929c1ad4f3f09e02465232f1b",
+      "subtitle": "Orders copied, and understood."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0110_ENG.wav",
+      "event": "Unit_Select_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0110_ENG.WAV",
+      "sha256": "da6884eea604365bd2d1a77e71c28485aa9ae0cbc57aa996ac30ba3cd0c45681",
+      "subtitle": "We're receiving you."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0111_ENG.wav",
+      "event": "Unit_Select_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0111_ENG.WAV",
+      "sha256": "810b259df1ba9175c0ea8f0256f62f28be08bc9ef562a516ff26e50c29629d33",
+      "subtitle": "We're on line."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0112_ENG.wav",
+      "event": "Unit_Select_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0112_ENG.WAV",
+      "sha256": "6e3e199bdc3aa153641dbc43cf05a8dee58298dd947a912533dfc38dd01f1064",
+      "subtitle": "Awaiting orders"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0113_ENG.wav",
+      "event": "Unit_Select_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0113_ENG.WAV",
+      "sha256": "5aee8f39320ee8d8690c1601e2e3250e69bca3169fa6c715f90a60f177b13b95",
+      "subtitle": "We're awaiting the attack signal."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0114_ENG.wav",
+      "event": "Unit_Select_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0114_ENG.WAV",
+      "sha256": "706ed40c0c3ba070d10e46314d131d817553b06b48d9717ba92b599b205cd350",
+      "subtitle": "Re-send your transmission."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0115_ENG.wav",
+      "event": "Unit_Select_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0115_ENG.WAV",
+      "sha256": "618f01a604ea5530dd4dcac4fd35ceed1398e9e9798ef20dfbfb92b958807b91",
+      "subtitle": "Reporting for active duty."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0201_ENG.wav",
+      "event": "Unit_Move_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0201_ENG.WAV",
+      "sha256": "b95c55f3e13bacc7a55e76951a2bb871539d476ade7c13c2739ab49d385c1798",
+      "subtitle": "Coordinates received and we're moving out."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0202_ENG.wav",
+      "event": "Unit_Move_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0202_ENG.WAV",
+      "sha256": "9f85944f6c963acf72127e2d919689f96d6a1d1d1df92a51ca7c105f93a857a8",
+      "subtitle": "We're en route to new coordinates."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0203_ENG.wav",
+      "event": "Unit_Move_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0203_ENG.WAV",
+      "sha256": "e7271f9714f5fdfa91d685a8a286046e0630e10397f48a4d8b49dab5db5feae6",
+      "subtitle": "Moving toward that sector now."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0204_ENG.wav",
+      "event": "Unit_Move_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0204_ENG.WAV",
+      "sha256": "f5c293a6924cbf7651ab70468a08f4a88bfa6c0c461aea44a628e03c5ac4dd93",
+      "subtitle": "Your signal is weak, repeat move orders."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0205_ENG.wav",
+      "event": "Unit_Move_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0205_ENG.WAV",
+      "sha256": "1cbdd09b9df9d66733be46a770bbb0af9b5668d017aadca8b389b27569e374fa",
+      "subtitle": "We're heading out."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0206_ENG.wav",
+      "event": "Unit_Move_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0206_ENG.WAV",
+      "sha256": "7e77bfe3eef30a93439db4cf6febe4c6266708ac39a2026ee3293ef6ba5c6e1c",
+      "subtitle": "Your move orders are confirmed."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0207_ENG.wav",
+      "event": "Unit_Move_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0207_ENG.WAV",
+      "sha256": "edd13451b3301a8c1627545d2cdacbda209d60e914b3501097094460bcb2e826",
+      "subtitle": "We're moving to those coordinates."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0208_ENG.wav",
+      "event": "Unit_Move_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0208_ENG.WAV",
+      "sha256": "4b7a49a4ee4c9351b302cb4626628a86dbf64d2c60e14f4ab88266f2e71698b9",
+      "subtitle": "You just let me get there, I'll handle the rest"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0209_ENG.wav",
+      "event": "Unit_Move_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0209_ENG.WAV",
+      "sha256": "287800d7953f8e1d4106360f9082afc85f46180d53633684ddb3cd7101b1e4dc",
+      "subtitle": "Help is on its way."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0210_ENG.wav",
+      "event": "Unit_Move_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0210_ENG.WAV",
+      "sha256": "b163cb68c56f029ff16d9ed8fee8e6e88eb57823ffae5e2cfc89ba172c7de780",
+      "subtitle": "Moving toward possible enemy terrotory."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0211_ENG.wav",
+      "event": "Unit_Move_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0211_ENG.WAV",
+      "sha256": "3d7d6067717b3522f69e6342d0f57a4a6fc866f6d9b7b3a5bd4d178923b656db",
+      "subtitle": "We'll be at the given position shortly."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0212_ENG.wav",
+      "event": "Unit_Move_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0212_ENG.WAV",
+      "sha256": "f6a683d6ce4e522c0334f017c8b90f18e573845c1fdc846bb429e6e167b59549",
+      "subtitle": "Engaging engines now."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0213_ENG.wav",
+      "event": "Unit_Move_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0213_ENG.WAV",
+      "sha256": "521ac8e7dd79a1b5bee1ce750b81ff4e42b643c02f703b686eeaedf18ca8df03",
+      "subtitle": "Let's move out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0214_ENG.wav",
+      "event": "Unit_Move_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0214_ENG.WAV",
+      "sha256": "6b4bcc1a0ee532d4112bba74436338b763bf668160abe65fd58e9506a82c2813",
+      "subtitle": "Maintaining speed and course."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0215_ENG.wav",
+      "event": "Unit_Move_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0215_ENG.WAV",
+      "sha256": "1cb6d400aff11d2ba4fee22dba7b06463982ae8d215ab9e1d791cc52f3c0c9cd",
+      "subtitle": "Moving forward now."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0301_ENG.wav",
+      "event": "Unit_Attack_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0301_ENG.WAV",
+      "sha256": "64a3d2acb273a33e5d6f07227383f90ac93b4a7256094ec30e4e31e7b826abca",
+      "subtitle": "Combat systems activated and targeting."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0302_ENG.wav",
+      "event": "Unit_Attack_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0302_ENG.WAV",
+      "sha256": "3164449eac9c14fa58d3d559c2840227cf98b73c6a9f9799d5efd21b01900b6d",
+      "subtitle": "Moving to attack position!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0306_ENG.wav",
+      "event": "Unit_Attack_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0306_ENG.WAV",
+      "sha256": "d51e36cd88a3fbf99e142f3bd509ca914d5ce18f6e4bd774efad3a80c04a7110",
+      "subtitle": "Enemy target sighted"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0307_ENG.wav",
+      "event": "Unit_Attack_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0307_ENG.WAV",
+      "sha256": "49bb1ad345748b8070a2ea8cec95908ac6ffea06219f36afa645d36f9a3407c5",
+      "subtitle": "Guns at full power"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0308_ENG.wav",
+      "event": "Unit_Attack_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0308_ENG.WAV",
+      "sha256": "03a9a8b9e764bd06f37ca82c5523bb001190d64bd058d1640953574ed822c93d",
+      "subtitle": "Targeting systems engaging!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0309_ENG.wav",
+      "event": "Unit_Attack_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0309_ENG.WAV",
+      "sha256": "37d349f43574e5c389dce7dabac68d439cc4fc0ecb1c0bf4708ec27c6568fd58",
+      "subtitle": "We're opening fire on the enemy."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0310_ENG.wav",
+      "event": "Unit_Attack_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0310_ENG.WAV",
+      "sha256": "0fd5c1115d82469b4d8d98ff0c5b023d1e3389a88f320d8c87529a5069afa911",
+      "subtitle": "Attacking their postion."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0311_ENG.wav",
+      "event": "Unit_Attack_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0311_ENG.WAV",
+      "sha256": "a13dcb65b70d31857b4d6c381e1624c0106dd595d68f071d27bcf5dbced95b8e",
+      "subtitle": "Opening fire."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0312_ENG.wav",
+      "event": "Unit_Attack_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0312_ENG.WAV",
+      "sha256": "e2acd6c8e7c2ed5af35f116b1c047307ae0d5dea8d13b4152c20ca9f7f343fee",
+      "subtitle": "Fire at will"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0313_ENG.wav",
+      "event": "Unit_Attack_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0313_ENG.WAV",
+      "sha256": "d791c510db2e8370537e2b9a54db2f51d079461b2b72bed5e5f42fa30d284e70",
+      "subtitle": "Hit the enemy target ahead!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0314_ENG.wav",
+      "event": "Unit_Attack_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0314_ENG.WAV",
+      "sha256": "788e60af15c2dc84586047600e9b494accf080e55b435985a82fd51e60496ced",
+      "subtitle": "Destroy that enemy target!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0315_ENG.wav",
+      "event": "Unit_Attack_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0315_ENG.WAV",
+      "sha256": "80051485ce226f5b57d6c5337cb8e22640b62d177a9949060f101f9ba68255f7",
+      "subtitle": "Put pressure on them!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0101_ENG.wav",
+      "event": "Unit_Complete_Interceptor_IV",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_I4F0101_ENG.WAV",
+      "sha256": "7e712977ba822ff89cd07825ea7566b9da9220bfdda1b6aa3a6bc2bff044f70d",
+      "subtitle": "Frigate standing by for orders."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0101_ENG.wav",
+      "event": "Unit_Select_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0101_ENG.WAV",
+      "sha256": "0951df475b5f0bafa66c7dc07bce5490886208466a85c03bbe2f596877ff9207",
+      "subtitle": "Vengeance reporting"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0102_ENG.wav",
+      "event": "Unit_Select_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0102_ENG.WAV",
+      "sha256": "bc61999810b7ad0973595ac5cd169ac2193de3a01e71f9b68478de16ee783561",
+      "subtitle": "Frigate here"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0103_ENG.wav",
+      "event": "Unit_Select_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0103_ENG.WAV",
+      "sha256": "acf8adf84bfe5749d00729107d5203ba50dd432e072f0ba2a9c5938a994c9af9",
+      "subtitle": "Weapons on line, we are awaiting orders."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0104_ENG.wav",
+      "event": "Unit_Select_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0104_ENG.WAV",
+      "sha256": "0503226ad16865f2c7cc6fe9881eff045c70c89a2f0f9d7e11078faed64183c2",
+      "subtitle": "On station, we are ready."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0105_ENG.wav",
+      "event": "Unit_Select_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0105_ENG.WAV",
+      "sha256": "95a338710fb085a11c4d690a8607dfe0092c7d7055e010c60c896ea763590b35",
+      "subtitle": "Frequency open, we await fleet orders."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0106_ENG.wav",
+      "event": "Unit_Select_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0106_ENG.WAV",
+      "sha256": "485f2295c89cb6ebcc674aee51c9ad16f6874c4b55e7f942dc6c73ac92531e5c",
+      "subtitle": "We're on our duty station."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0107_ENG.wav",
+      "event": "Unit_Select_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0107_ENG.WAV",
+      "sha256": "795589c0c0bcfaec54956229a89999e6768fa47ccf35c29986bbcf7af679e003",
+      "subtitle": "Receiving you clearly."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0108_ENG.wav",
+      "event": "Unit_Select_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0108_ENG.WAV",
+      "sha256": "fe51791d0fe5b306eb3174be4fa402a07249d4dcb509e0e0a3032722de6cf7fd",
+      "subtitle": "Frigate standing by"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0109_ENG.wav",
+      "event": "Unit_Select_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0109_ENG.WAV",
+      "sha256": "74314c39c96d32e30dcf4802179e11446873887443a575475381dcac2e4ebc3a",
+      "subtitle": "Your contact is garbled, please repeat."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0110_ENG.wav",
+      "event": "Unit_Select_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0110_ENG.WAV",
+      "sha256": "97e567bddaa93ff7b6cb021776c51d3781b11677b951c70fdaa5beaeec849e77",
+      "subtitle": "Message recieved."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0111_ENG.wav",
+      "event": "Unit_Select_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0111_ENG.WAV",
+      "sha256": "3b4399b02a23bfc0e0ef93efd9d5522a32d44b74005ecfc698e90122a1099c1a",
+      "subtitle": "We are in position."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0112_ENG.wav",
+      "event": "Unit_Select_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0112_ENG.WAV",
+      "sha256": "a3b5a388023267f659508d571981ec4b0964277313a88da08ba90eefb76fd3b1",
+      "subtitle": "Awaiting orders"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0113_ENG.wav",
+      "event": "Unit_Select_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0113_ENG.WAV",
+      "sha256": "75bda9d3bf943863ca4aee6b8d0f56e49f433e43f4fdf420126e9a3df95f2ff6",
+      "subtitle": "Re-transmit your orders"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0114_ENG.wav",
+      "event": "Unit_Select_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0114_ENG.WAV",
+      "sha256": "09cec83cd4e0359e046a2bf83d5a46e94c99b15ff67af7a9121c896c3fd744ad",
+      "subtitle": "Engines primed."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0115_ENG.wav",
+      "event": "Unit_Select_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0115_ENG.WAV",
+      "sha256": "92c9f6dc87c14638681b25334c032ba8032e120a567d62e2c3637d77cde473b9",
+      "subtitle": "Frigate awaiting orders."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0201_ENG.wav",
+      "event": "Unit_Move_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0201_ENG.WAV",
+      "sha256": "c7d7b9fbbaaf9b8bafba819c3bb8de66ebc7d8fe4e82ad773db644790726565f",
+      "subtitle": "Coordinates received, we're moving out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0202_ENG.wav",
+      "event": "Unit_Move_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0202_ENG.WAV",
+      "sha256": "45540dc008e07ddadf058572564f7d2c1895f1b8996a568ae25667ceff5aa7f9",
+      "subtitle": "Frigate en route"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0203_ENG.wav",
+      "event": "Unit_Move_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0203_ENG.WAV",
+      "sha256": "ea4bb73d5ca4807093f8d5a4544c4c66736fc0ce99a12331acebaa6aca0a3111",
+      "subtitle": "Frigate moving out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0204_ENG.wav",
+      "event": "Unit_Move_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0204_ENG.WAV",
+      "sha256": "81f2ff6c9df676592c2fe2a47ef66c6e10be27e14fb1adb4de6f3cc3f44f22c2",
+      "subtitle": "Moving to destination"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0205_ENG.wav",
+      "event": "Unit_Move_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0205_ENG.WAV",
+      "sha256": "62122ce2f279b97ae085fee08c1b20efa5a8e7dbb24c07b995200d4c9522dd73",
+      "subtitle": "We're on heading out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0206_ENG.wav",
+      "event": "Unit_Move_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0206_ENG.WAV",
+      "sha256": "a1d30bc51ca747c7e64970a22b86ed54153dd29e1fc7b5e50351a1d5c4017b1e",
+      "subtitle": "Location confirmed"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0207_ENG.wav",
+      "event": "Unit_Move_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0207_ENG.WAV",
+      "sha256": "328fc5513dc901606cb0691974a1687f077f8b8e67c5a24ce67a960c0627d12e",
+      "subtitle": "Moving to coordinates"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0208_ENG.wav",
+      "event": "Unit_Move_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0208_ENG.WAV",
+      "sha256": "35db47e494fc94ac4bc86ce77fdb84940d2f91a594e16d0d8b88db3682dbbdd3",
+      "subtitle": "Vectors set, moving with speed"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0209_ENG.wav",
+      "event": "Unit_Move_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0209_ENG.WAV",
+      "sha256": "bba487c849696435295c5fa1510dc2a3a47dc93ae082b1e31a34e61229826c45",
+      "subtitle": "Acceleration in progress"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0210_ENG.wav",
+      "event": "Unit_Move_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0210_ENG.WAV",
+      "sha256": "7ca7d5ee1fa8d2bc2c051dd22061f26c76675129daf40638bb75f1ab3ee79ce8",
+      "subtitle": "Movement systems optimal"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0211_ENG.wav",
+      "event": "Unit_Move_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0211_ENG.WAV",
+      "sha256": "d70c6c3294e7b77fbc047b9e92adb00b2b155de520fdbf488fb48785f61ae4d3",
+      "subtitle": "Locked in, navigation systems activated."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0212_ENG.wav",
+      "event": "Unit_Move_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0212_ENG.WAV",
+      "sha256": "37f9310a92403adb78c0418018ffc490bffd8334ca5a1d284d0bce2274e7bfb8",
+      "subtitle": "Moving out now."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0213_ENG.wav",
+      "event": "Unit_Move_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0213_ENG.WAV",
+      "sha256": "c08c892eddaf54fbef477085d03d8c8ebe70a199f9cd2b9645ee811d2f37e896",
+      "subtitle": "Let's move out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0214_ENG.wav",
+      "event": "Unit_Move_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0214_ENG.WAV",
+      "sha256": "8ade50420c134789b81b1f6870e410e6b0ecc4090c9622a9163e9a9761f33ff3",
+      "subtitle": "All systems go, we're cleared to transit"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0215_ENG.wav",
+      "event": "Unit_Move_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0215_ENG.WAV",
+      "sha256": "072e8f0a31f6e80728c471ed20cb9a677b63fd847fefb565f95620d9e52342c0",
+      "subtitle": "Coordinates approaching"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0301_ENG.wav",
+      "event": "Unit_Attack_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0301_ENG.WAV",
+      "sha256": "6bc4c239d00283c628b8b07cfef687f8008fb95aebc0516e1ac62cfd603915da",
+      "subtitle": "We've targeted the enemy, firing weapons!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0302_ENG.wav",
+      "event": "Unit_Attack_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0302_ENG.WAV",
+      "sha256": "05a9dab6319be3ba785ce00103e313fd12c85750c8d135e0ed07342a3cb0533d",
+      "subtitle": "Moving to attack position!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0306_ENG.wav",
+      "event": "Unit_Attack_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0306_ENG.WAV",
+      "sha256": "8d90a9df3c1fb272824c12ba710c624668e572178dfd83bf07d95b2852f35a98",
+      "subtitle": "Enemy target sighted"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0307_ENG.wav",
+      "event": "Unit_Attack_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0307_ENG.WAV",
+      "sha256": "b98b0ccb04b426edf337347f8b9915793d528064f4f95d7475e61da0d4629b75",
+      "subtitle": "Attack!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0308_ENG.wav",
+      "event": "Unit_Attack_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0308_ENG.WAV",
+      "sha256": "5386ed275ba042196d68609f42d1b8c4748b4e996ab98102f5eb6efcc3d990d6",
+      "subtitle": "Fire!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0309_ENG.wav",
+      "event": "Unit_Attack_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0309_ENG.WAV",
+      "sha256": "88937278a910e81cf29fb1167b61f1f8de28ac7fe2c2038da4f495b62abfded8",
+      "subtitle": "Open fire!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0310_ENG.wav",
+      "event": "Unit_Attack_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0310_ENG.WAV",
+      "sha256": "bd3b12cdafb12dffc4b72afab12f197d425556cc1608b32e4fdda608cf11cf87",
+      "subtitle": "Attack that target"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0311_ENG.wav",
+      "event": "Unit_Attack_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0311_ENG.WAV",
+      "sha256": "73139a3affe54a53a9d400f37fd262e9cf763a954fa5ef90685a23eeb4ca9749",
+      "subtitle": "Attacking target"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0312_ENG.wav",
+      "event": "Unit_Attack_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0312_ENG.WAV",
+      "sha256": "b2b452433861562a147322a4f52d0e1b964a72c2bbd74bf65ed1a2a7e44506d6",
+      "subtitle": "Fire at will"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0313_ENG.wav",
+      "event": "Unit_Attack_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0313_ENG.WAV",
+      "sha256": "ecd353caf661d098827a1874d3861b669dd92e94955db06dabc6f3ab7550a3c5",
+      "subtitle": "Attacking"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0314_ENG.wav",
+      "event": "Unit_Attack_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0314_ENG.WAV",
+      "sha256": "44f5a2f247b0620d9cef4bb1e63ad7b0303100fab1ce996bb557bb9755af00a4",
+      "subtitle": "Targeting"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0315_ENG.wav",
+      "event": "Unit_Attack_Vengeance_Frigate",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_VGF0315_ENG.WAV",
+      "sha256": "bee2f500de072625e9ddf89f069f277b0c238176c48a98025d639f6e36f95da8",
+      "subtitle": "Firing"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0103_ENG.wav",
+      "event": "Unit_Select_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0103_ENG.WAV",
+      "sha256": "3698aba13ecb3789d010c8774d1f31fd2ce67fd0beb0f8f785f2bf960d4a2f02",
+      "subtitle": "Main cannons powered and ready"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0104_ENG.wav",
+      "event": "Unit_Select_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0104_ENG.WAV",
+      "sha256": "3550b63043690606ad4d37218e6ffef1b98ace1636b10aa950e5512abf41feb2",
+      "subtitle": "Weapons Ready"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0105_ENG.wav",
+      "event": "Unit_Select_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0105_ENG.WAV",
+      "sha256": "f5c4c54483f386142361715662e4147d86d6d712d355f6d058b03dc947bceb11",
+      "subtitle": "What do you need?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0106_ENG.wav",
+      "event": "Unit_Select_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0106_ENG.WAV",
+      "sha256": "713ea4ba605defd9ffbb3a0543c19820ac2b6d69fac9b85c692553448c3bf3bd",
+      "subtitle": "We can handle it"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0107_ENG.wav",
+      "event": "Unit_Select_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0107_ENG.WAV",
+      "sha256": "51817a36445e651cf608c28f639e94cf39ea8db4e6a792af59372455a5d78323",
+      "subtitle": "Ready for battle"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0108_ENG.wav",
+      "event": "Unit_Select_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0108_ENG.WAV",
+      "sha256": "b528844c30b93134975c3efff297bb0e63e32a4c8ab929a584fff5841dc66d59",
+      "subtitle": "Give me a target"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0109_ENG.wav",
+      "event": "Unit_Select_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0109_ENG.WAV",
+      "sha256": "9ad9ca72293c8739b86005f426185b640591c7b2bff3030566b0fd25b1d629b8",
+      "subtitle": "Need a really big gun?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0110_ENG.wav",
+      "event": "Unit_Select_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0110_ENG.WAV",
+      "sha256": "ea795e956f067f4b52ec9fe12c84c0defd155068a7d7e24dafc743497f214ed1",
+      "subtitle": "Roger that"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0111_ENG.wav",
+      "event": "Unit_Select_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0111_ENG.WAV",
+      "sha256": "e211abd9929a54529cb81012eb7811f88753c29b95fd55685f8cf31de67d4669",
+      "subtitle": "Any time\u2026"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0112_ENG.wav",
+      "event": "Unit_Select_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0112_ENG.WAV",
+      "sha256": "afd345c8cf7a85e7edd0e2a3f569b80a4eb365c368ae9045c832057f36867dcb",
+      "subtitle": "You gonna let me shoot, or what?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0113_ENG.wav",
+      "event": "Unit_Select_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0113_ENG.WAV",
+      "sha256": "b369fc396119d086fb071f183e9d87185dc5b62a6332bfacbe6501bd764874ec",
+      "subtitle": "Right."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0114_ENG.wav",
+      "event": "Unit_Select_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0114_ENG.WAV",
+      "sha256": "efb2703cd13ae59db85be5b4ecd69913e3365f86ea0be86c90c82837ab4f8e9c",
+      "subtitle": "I get it."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0115_ENG.wav",
+      "event": "Unit_Select_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0115_ENG.WAV",
+      "sha256": "82a92f3024ab27865278608cd00a84fefe9f9954d472a7834b46a2a6d0648f16",
+      "subtitle": "What?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0201_ENG.wav",
+      "event": "Unit_Move_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0201_ENG.WAV",
+      "sha256": "abf2311d6860ae55ab2e9cfb520a144241b7945297386bd42229dea0f6c4fff5",
+      "subtitle": "Alright"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0202_ENG.wav",
+      "event": "Unit_Move_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0202_ENG.WAV",
+      "sha256": "7a49464a1324ad6849650e068d2718adc36b04c0276a55f49d93f13549f19ba4",
+      "subtitle": "Flank speed"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0203_ENG.wav",
+      "event": "Unit_Move_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0203_ENG.WAV",
+      "sha256": "0b9d5cd783aa6f887511ab945bd8af124b56ac85ffd9ae305cc3858ca7b76a7d",
+      "subtitle": "Coming about"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0204_ENG.wav",
+      "event": "Unit_Move_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0204_ENG.WAV",
+      "sha256": "420656bf621945c1ef380edc815e0f9fe1c7f8a64f9fc41680f2caa3b2ac5833",
+      "subtitle": "Destination confirmed"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0205_ENG.wav",
+      "event": "Unit_Move_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0205_ENG.WAV",
+      "sha256": "851acf07d845c0cd0530c702c49513c2b832c65ab380c08b4a3466e0ba389851",
+      "subtitle": "We're on our way"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0206_ENG.wav",
+      "event": "Unit_Move_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0206_ENG.WAV",
+      "sha256": "8af12113d94f3d516c6e7a47d4e49080e780e04475e7f9a3ee99fb01c1f973cd",
+      "subtitle": "Full speed ahead"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0207_ENG.wav",
+      "event": "Unit_Move_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0207_ENG.WAV",
+      "sha256": "602378fde558babecbf5b999131db49c5152cab4bc29d15c755ba06fce7bd347",
+      "subtitle": "Moving into position"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0208_ENG.wav",
+      "event": "Unit_Move_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0208_ENG.WAV",
+      "sha256": "7aeeafe74ed32752da50230c57b314531572afd64bd8916574e8cc4baf5a6b2d",
+      "subtitle": "We'll be there shortly"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0209_ENG.wav",
+      "event": "Unit_Move_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0209_ENG.WAV",
+      "sha256": "5fc46904295a25a0961b91a3b20ca5f4690c2517483a4eb1e58fa514ee2c5ace",
+      "subtitle": "Right away"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0210_ENG.wav",
+      "event": "Unit_Move_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0210_ENG.WAV",
+      "sha256": "fea8bb27c655a880e49fe92d1f507caa027d48baf0d2577adc527f8913e25b81",
+      "subtitle": "Got it"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0211_ENG.wav",
+      "event": "Unit_Move_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0211_ENG.WAV",
+      "sha256": "80ab9ee420065c3f187d8b299bd0a91186dfd6e034640619f6b239c5d66d447f",
+      "subtitle": "That looks good"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0212_ENG.wav",
+      "event": "Unit_Move_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0212_ENG.WAV",
+      "sha256": "0af6e114bc8577ce513eae45da8490d65beadc7380f9185050143eced2dca470",
+      "subtitle": "I can get a good shot from there"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0213_ENG.wav",
+      "event": "Unit_Move_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0213_ENG.WAV",
+      "sha256": "471de382135c574a8bd546ef35a5c3168990dff784421ef0b2dbf2e6b5ef76c6",
+      "subtitle": "I'll get there"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0214_ENG.wav",
+      "event": "Unit_Move_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0214_ENG.WAV",
+      "sha256": "9b70c800dcafea5be8e1cb65cc0b2758e4f94ff06983a569d60c13fde3c9c45a",
+      "subtitle": "Let's go"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0215_ENG.wav",
+      "event": "Unit_Move_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0215_ENG.WAV",
+      "sha256": "5b6e3d1cdd570c28ca739513f354403859a15eb550bbabc070eb17525f0b03be",
+      "subtitle": "Keep going"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0301_ENG.wav",
+      "event": "Unit_Attack_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0301_ENG.WAV",
+      "sha256": "12064217411bc9a9f896d0306f5498ea83c0c7f24ac273b80190d6b8ec59fa88",
+      "subtitle": "response to being called"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0302_ENG.wav",
+      "event": "Unit_Attack_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0302_ENG.WAV",
+      "sha256": "6fb14e78f402859c3ce88b42a844d96432032834306cccc34545a41102327319",
+      "subtitle": "They won't know what hit them."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0306_ENG.wav",
+      "event": "Unit_Attack_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0306_ENG.WAV",
+      "sha256": "3979279f317bb9a4071306f5e342df7d7dab3e872d8c482adc793e2e7bd641d3",
+      "subtitle": "Target sighted"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0307_ENG.wav",
+      "event": "Unit_Attack_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0307_ENG.WAV",
+      "sha256": "045f4a0b0f9184b5c17a5293ebd3697c5559f4392079541ca872ce15675bc327",
+      "subtitle": "Attack!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0308_ENG.wav",
+      "event": "Unit_Attack_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0308_ENG.WAV",
+      "sha256": "51ff70b2184f145cfef127c12e548d03fe52db421cc2ae600111eb57db33ac6b",
+      "subtitle": "Fire!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0309_ENG.wav",
+      "event": "Unit_Attack_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0309_ENG.WAV",
+      "sha256": "676f1ad2f68844a9b246484e0db87a7a91ce6f371de8a392fa8fec26bcf02601",
+      "subtitle": "Open fire!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0310_ENG.wav",
+      "event": "Unit_Attack_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0310_ENG.WAV",
+      "sha256": "cf3d15b1548c139ee16443c6d13056bed60b18155ea1fcbe95c30073ca939547",
+      "subtitle": "There will be nothing left but smoke"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0311_ENG.wav",
+      "event": "Unit_Attack_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0311_ENG.WAV",
+      "sha256": "3e5ff0608ce4902f6c621481f94cabb6e71cf2426e522e138a735eeae9a11f72",
+      "subtitle": "It's almost not fair"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0312_ENG.wav",
+      "event": "Unit_Attack_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0312_ENG.WAV",
+      "sha256": "1c57c42b4b722aeb340279480430c8ec6e4a8277e24b67b5e9c7ee3ea7f47e77",
+      "subtitle": "Ready..FIRE!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0313_ENG.wav",
+      "event": "Unit_Attack_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0313_ENG.WAV",
+      "sha256": "c2ec42958bf2776a68bd9310d4a91600242a51f40c2c57edef6001a11f28132a",
+      "subtitle": "This will be fun"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0314_ENG.wav",
+      "event": "Unit_Attack_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0314_ENG.WAV",
+      "sha256": "55741f04b2b476baf8175bedbf4c8ab8cc86a6b9a01c1ece23315ef1f7de9dec",
+      "subtitle": "Big gun!  Little target\u2026"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0315_ENG.wav",
+      "event": "Unit_Attack_Krayt_Class_Destroyer",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KCD0315_ENG.WAV",
+      "sha256": "e267b67ec276f4014eda71f13a831ea0ee3eb9872e4bc0f495b4ba101f86294e",
+      "subtitle": "Firing"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0101_ENG.wav",
+      "event": "Unit_Select_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0101_ENG.WAV",
+      "sha256": "2379e6ea65f59a8395b9a9f36dc4078b5c390479ed1950b18a5b1abb6da8560f",
+      "subtitle": "Kedalbe reporting"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0102_ENG.wav",
+      "event": "Unit_Select_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0102_ENG.WAV",
+      "sha256": "9bd0e66a45c4238979a3ce0fde446d22af249cf775fd3f28c7eee5cfce7d01b5",
+      "subtitle": "Battleship here"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0103_ENG.wav",
+      "event": "Unit_Select_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0103_ENG.WAV",
+      "sha256": "85179ae9e0197fe428ede22e7ef74936bbc32180d88d4e4ed6bc1640808a5278",
+      "subtitle": "Weapons on line"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0104_ENG.wav",
+      "event": "Unit_Select_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0104_ENG.WAV",
+      "sha256": "b5e747514424186f097fb8187e807b229a175cbd3e5bf34855f2e6ddf106e507",
+      "subtitle": "Weapons charged"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0105_ENG.wav",
+      "event": "Unit_Select_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0105_ENG.WAV",
+      "sha256": "b3695e3d1ad1c9d495f9f9d3a133d57b80fa398c16bb138294c075ec2c4bde01",
+      "subtitle": "Frequency open"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0106_ENG.wav",
+      "event": "Unit_Select_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0106_ENG.WAV",
+      "sha256": "dfb870a4e91e0dbce4dfce26ad76277cbfd16684a710872a835f7894c2cf2a63",
+      "subtitle": "Fleet, your transmission garbled, repeat."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0107_ENG.wav",
+      "event": "Unit_Select_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0107_ENG.WAV",
+      "sha256": "7c47ca60ab72d9692f46afebded93350766050f69f5394b733a5f24eee138e0c",
+      "subtitle": "Kedalbe Battleship reporting at duty station"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0108_ENG.wav",
+      "event": "Unit_Select_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0108_ENG.WAV",
+      "sha256": "4585c01c188c3bfae9abb768b7f60a1254794ed5c0e4e05e552bdec79ac87fb8",
+      "subtitle": "Battleship standing by"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0109_ENG.wav",
+      "event": "Unit_Select_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0109_ENG.WAV",
+      "sha256": "b154c753445d8df339097d283692daef86c50273fda08f3d727e6fe019561640",
+      "subtitle": "I copy"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0110_ENG.wav",
+      "event": "Unit_Select_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0110_ENG.WAV",
+      "sha256": "572ad36821479d3e74992ef89f7419437a1f4457a52a96f9903e3c0d22ce26d2",
+      "subtitle": "Roger that"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0111_ENG.wav",
+      "event": "Unit_Select_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0111_ENG.WAV",
+      "sha256": "5992d3f045823baaa34374782e6246916de880d0bc3da81d3b0903c904a6f70e",
+      "subtitle": "Form up"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0112_ENG.wav",
+      "event": "Unit_Select_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0112_ENG.WAV",
+      "sha256": "8c83caf7866a487a8e7f273133e794daab3e1eb8a2796ef0d4a885bc0c84cc86",
+      "subtitle": "Awaiting orders"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0113_ENG.wav",
+      "event": "Unit_Select_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0113_ENG.WAV",
+      "sha256": "244680d06cf1bb73a80e105108da9763ee6698e04f695c44733b7bbb4a2bdb43",
+      "subtitle": "Copy"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0114_ENG.wav",
+      "event": "Unit_Select_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0114_ENG.WAV",
+      "sha256": "e906b887abe3a26456eb07ca2f11138ced9ceef86393b2241f02a8c969c1fac1",
+      "subtitle": "Engines activated"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0115_ENG.wav",
+      "event": "Unit_Select_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0115_ENG.WAV",
+      "sha256": "0381f05e3738f93a46a65dc65a51ba2bdf581b91e87784d9c9a461013c04a7eb",
+      "subtitle": "Are we free to attack?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0201_ENG.wav",
+      "event": "Unit_Move_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0201_ENG.WAV",
+      "sha256": "b23d31c88e2a7ae1ac8e9c4d83cd2c4eb26c68d00d9638b33216d012bbe6bdd5",
+      "subtitle": "Coordinates received"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0202_ENG.wav",
+      "event": "Unit_Move_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0202_ENG.WAV",
+      "sha256": "4f2d34ac9cd8e014db9083d412e40e1c6b8a1cf8a1bc2c7459430bc267b61d13",
+      "subtitle": "En route"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0203_ENG.wav",
+      "event": "Unit_Move_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0203_ENG.WAV",
+      "sha256": "335617441d96d5b0f311bc6aee3b22232b9f9dac1f0ad7e16302b5b533af8f3a",
+      "subtitle": "Moving out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0204_ENG.wav",
+      "event": "Unit_Move_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0204_ENG.WAV",
+      "sha256": "bf967f517c26e9e9fd5a94000f2ecb55dae94cc0b26417fe54b14dd06e9cedbf",
+      "subtitle": "I'll get there when I get there!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0205_ENG.wav",
+      "event": "Unit_Move_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0205_ENG.WAV",
+      "sha256": "f8debdb873b2f3aba3b27ef562b1f45046de45487c67ea37d3e5e3546bd2d1e5",
+      "subtitle": "We're on heading out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0206_ENG.wav",
+      "event": "Unit_Move_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0206_ENG.WAV",
+      "sha256": "6dacd0c3efa980fdc2de38ad2e5167230d1ccf732ec8fb265aafdad90818c447",
+      "subtitle": "Navigation systems are fully operable."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0207_ENG.wav",
+      "event": "Unit_Move_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0207_ENG.WAV",
+      "sha256": "4215229abb95a60c04169e57664aa393c1ae6f96b0a126e3defa4aa9a8610196",
+      "subtitle": "Moving to coordinates"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0208_ENG.wav",
+      "event": "Unit_Move_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0208_ENG.WAV",
+      "sha256": "f9be9bfd771b0980e7a7d51f3fa4444d77b62c1374fb885ed4bfbb40eaf5683f",
+      "subtitle": "Vectors set"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0209_ENG.wav",
+      "event": "Unit_Move_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0209_ENG.WAV",
+      "sha256": "93a2354b7f63db9c2da8f44710031d52929cc05b8096f9266b845de933cec770",
+      "subtitle": "Approaching new coordinates now."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0210_ENG.wav",
+      "event": "Unit_Move_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0210_ENG.WAV",
+      "sha256": "acde11a02342e15e73faf035cb79a5a2727e9bfb1a76784ff7c98397c93f38b5",
+      "subtitle": "Moving out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0211_ENG.wav",
+      "event": "Unit_Move_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0211_ENG.WAV",
+      "sha256": "c085bb971be7e590e740c92b4766e3bfb006e4606fad8b20f374b7d16227d077",
+      "subtitle": "Heading out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0212_ENG.wav",
+      "event": "Unit_Move_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0212_ENG.WAV",
+      "sha256": "0a0c3af06732777995c5d326bd84b241ef3c2318a77443eb7ff3ad219529ae74",
+      "subtitle": "Fall out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0213_ENG.wav",
+      "event": "Unit_Move_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0213_ENG.WAV",
+      "sha256": "7beb144b9741e58b1bea9a39beafd4512528c5a956d4b9aa862ba149467dc9b0",
+      "subtitle": "Let's move out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0214_ENG.wav",
+      "event": "Unit_Move_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0214_ENG.WAV",
+      "sha256": "99025603b88917888ba1af288eec7547bc294d7b8b7a1a7e5ac47f9db3eaecca",
+      "subtitle": "Lets go"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0215_ENG.wav",
+      "event": "Unit_Move_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0215_ENG.WAV",
+      "sha256": "02a321dfb9a53e3f5c09310bd1ed39f86bdcb3cd8f396470dcc1811352ccfb44",
+      "subtitle": "Keep going"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0301_ENG.wav",
+      "event": "Unit_Attack_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0301_ENG.WAV",
+      "sha256": "cf6bc43ea915009ac51c7c697b81b6a901e1db4f6a6ccbb92bbd4dab3e510f69",
+      "subtitle": "Preparing for combat"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0302_ENG.wav",
+      "event": "Unit_Attack_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0302_ENG.WAV",
+      "sha256": "0d813c6bcf2150aca8184cc776640d02b334693389b3709b81d11189dd71a40a",
+      "subtitle": "Moving to attack position!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0306_ENG.wav",
+      "event": "Unit_Attack_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0306_ENG.WAV",
+      "sha256": "e94574e274353f715a8b5f696dad7af30292453bcb1a1c9f386120b0935af182",
+      "subtitle": "Enemy target sighted"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0307_ENG.wav",
+      "event": "Unit_Attack_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0307_ENG.WAV",
+      "sha256": "b3c5ffc092e215bc35dd118c4af751388e9de1849ceda6987d1966b0732e9171",
+      "subtitle": "Attack!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0308_ENG.wav",
+      "event": "Unit_Attack_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0308_ENG.WAV",
+      "sha256": "2a70c6abe864ffc3d13a31dffb6658fd6ffaac2c2fbab218056947cdbdcda265",
+      "subtitle": "Fire!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0309_ENG.wav",
+      "event": "Unit_Attack_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0309_ENG.WAV",
+      "sha256": "f78629808217683cf22d5107baaeee587615ca6ef0fddc6eb8cc344b4e3f8573",
+      "subtitle": "Open fire!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0310_ENG.wav",
+      "event": "Unit_Attack_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0310_ENG.WAV",
+      "sha256": "c8168c82aca3d0a401449cb721eb7f86b32a22df7c39d8f235a3e54ee4a0fc02",
+      "subtitle": "Attack that target"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0311_ENG.wav",
+      "event": "Unit_Attack_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0311_ENG.WAV",
+      "sha256": "c3d961f4fbe029ce652a70b65dc742eae07619abe61354cdf362fa1975af854b",
+      "subtitle": "Attacking target"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0312_ENG.wav",
+      "event": "Unit_Attack_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0312_ENG.WAV",
+      "sha256": "a265953303e5778be49eae74ba34023edd79c9034c8dcd564b3a0ae834f2054d",
+      "subtitle": "Fire at will"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0313_ENG.wav",
+      "event": "Unit_Attack_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0313_ENG.WAV",
+      "sha256": "0dbe09ea29476244d366f6dc522dd6ff79f30fa0c3e4c08bc58e92b85a00701a",
+      "subtitle": "Attacking"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0314_ENG.wav",
+      "event": "Unit_Attack_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0314_ENG.WAV",
+      "sha256": "f91ec5f07bab76a29bc3ab9d7b5f3cb541622ed0dcb63aed25a9b3c1f81170c6",
+      "subtitle": "Targeting"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0315_ENG.wav",
+      "event": "Unit_Attack_Kadalbe",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_KAD0315_ENG.WAV",
+      "sha256": "5ced7526b4106dcd516119900f76cd0c484f536fcd63578bb2620db5acfd43dc",
+      "subtitle": "Firing"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0101_ENG.wav",
+      "event": "Unit_Select_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0101_ENG.WAV",
+      "sha256": "965ecaaa635a6a04775b6595f4ecdcb254bbc07559a7a9e39085cf8e5079c353",
+      "subtitle": "Star Viper squadron reporting."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0102_ENG.wav",
+      "event": "Unit_Select_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0102_ENG.WAV",
+      "sha256": "961baabb1201a16bbef596584a195cc84e63f279683311bf9560e00fdcaf8394",
+      "subtitle": "We're on station."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0103_ENG.wav",
+      "event": "Unit_Select_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0103_ENG.WAV",
+      "sha256": "e3f406e175e3a5a0c5565b083bff6b7a2053cabc580d89793064d0a88769dade",
+      "subtitle": "Weapons armed"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0104_ENG.wav",
+      "event": "Unit_Select_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0104_ENG.WAV",
+      "sha256": "c00a458b4c1e240f0f071720df855a807099eb3460b07570881351e8b1630048",
+      "subtitle": "We're ready for action."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0105_ENG.wav",
+      "event": "Unit_Select_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0105_ENG.WAV",
+      "sha256": "b71451cac94d4db98615099bbf1f4e42aa20a18066c024a26dee88bfd97cf07e",
+      "subtitle": "Please repeat the communication."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0106_ENG.wav",
+      "event": "Unit_Select_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0106_ENG.WAV",
+      "sha256": "e07be616ed301b64e5343fb317bfc18bcff03e20b27278920a574b19ebda578a",
+      "subtitle": "Ready"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0107_ENG.wav",
+      "event": "Unit_Select_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0107_ENG.WAV",
+      "sha256": "bb22f590ebfc78468b4390e73ba8dda60f0e5a4fb77d0dfbe57a530886202136",
+      "subtitle": "What is your order"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0108_ENG.wav",
+      "event": "Unit_Select_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0108_ENG.WAV",
+      "sha256": "09f26b150d23debd2b67d909e491a4858c465bd10723180445b0e75c5bc3e47b",
+      "subtitle": "Your transmission is garbled, repeat, over."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0109_ENG.wav",
+      "event": "Unit_Select_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0109_ENG.WAV",
+      "sha256": "32d48d8335cd9234cc97eace19bdc2557dd23f90e668fbd826fa50ba8e19ea2f",
+      "subtitle": "You want us to do what?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0110_ENG.wav",
+      "event": "Unit_Select_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0110_ENG.WAV",
+      "sha256": "f4061bc0d1dce3a7f22416e3ecf35ef3b5e8430198ff9ded0a1b27ebb637bc58",
+      "subtitle": "Say that again please."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0111_ENG.wav",
+      "event": "Unit_Select_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0111_ENG.WAV",
+      "sha256": "9d62a44829335a06d5c68d5a04423f85891cbd0ffc4b721368886a0061644d82",
+      "subtitle": "I copy"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0112_ENG.wav",
+      "event": "Unit_Select_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0112_ENG.WAV",
+      "sha256": "3e1da5931bb8e11b525ce80b1c8159434c003da906ca809e26752a370fe92be7",
+      "subtitle": "Reporting"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0113_ENG.wav",
+      "event": "Unit_Select_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0113_ENG.WAV",
+      "sha256": "d1af0b085c51ebe97cca40b70ce6ebcc820a9fde6cc3e44b4d7efe9ef759392c",
+      "subtitle": "Yes sir"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0114_ENG.wav",
+      "event": "Unit_Select_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0114_ENG.WAV",
+      "sha256": "4720e95e939c1b5841577674aca12e50ccc33b0db5270565c153ef949cf7b3b6",
+      "subtitle": "Yes we're here, what is it?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0115_ENG.wav",
+      "event": "Unit_Select_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0115_ENG.WAV",
+      "sha256": "dc017c40254ed602c8ec965ad6e83e79e1234455df4720fbeff860faf5f03a94",
+      "subtitle": "Bring 'em on!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0201_ENG.wav",
+      "event": "Unit_Move_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0201_ENG.WAV",
+      "sha256": "bd174d38239f0cf97db9493ef4819e6c338cb5375d0a9a3be35adabc6c5a8948",
+      "subtitle": "We're advancing on your position."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0202_ENG.wav",
+      "event": "Unit_Move_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0202_ENG.WAV",
+      "sha256": "1128b522ebe12a4f873b37c0ecf52b47b236fbbcc55501eb4b07b5f91676bf9f",
+      "subtitle": "We're setting course for those coordinates."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0203_ENG.wav",
+      "event": "Unit_Move_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0203_ENG.WAV",
+      "sha256": "911dbccfd5784f0e50130265e899f17ddc19cb7bcdeeb788e6779ad0f22795cd",
+      "subtitle": "We're heading out."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0204_ENG.wav",
+      "event": "Unit_Move_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0204_ENG.WAV",
+      "sha256": "9a800bb91cdbf14113497678958b8a59a2104e3fedf9393521995c59e2c3d7af",
+      "subtitle": "Order acknowledged"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0205_ENG.wav",
+      "event": "Unit_Move_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0205_ENG.WAV",
+      "sha256": "eb221cc1dffde2ef3be1a5f1a73dc7b0708565bb98e7db4af12533228588fe3f",
+      "subtitle": "Movement orders confirmed."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0206_ENG.wav",
+      "event": "Unit_Move_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0206_ENG.WAV",
+      "sha256": "11a87b1c42de3d87c207a02f4d6ef6fb93585e9ce60cab8508737ad6b2cd80f8",
+      "subtitle": "We're changing formation now."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0207_ENG.wav",
+      "event": "Unit_Move_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0207_ENG.WAV",
+      "sha256": "2cf639c7b5c30c4a36fab20ab39d3dc8ba54171ed9768dbf411404cf7ba760e3",
+      "subtitle": "Right away"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0208_ENG.wav",
+      "event": "Unit_Move_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0208_ENG.WAV",
+      "sha256": "829e9a55f078d5c6328946c292c83700ffd24702dfb24b7ed448d411b65aca57",
+      "subtitle": "Moving out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0209_ENG.wav",
+      "event": "Unit_Move_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0209_ENG.WAV",
+      "sha256": "348c2df40646714f7446786ab72a50fd86df1181fc08f121efd7303e5fa59b27",
+      "subtitle": "Heading out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0210_ENG.wav",
+      "event": "Unit_Move_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0210_ENG.WAV",
+      "sha256": "60093bfc57475075a144d92be884627ee166b41e1850084244855d4951234525",
+      "subtitle": "Shifting to that vector now."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0211_ENG.wav",
+      "event": "Unit_Move_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0211_ENG.WAV",
+      "sha256": "f2f3959aea7fa9b38645ca232b916b8da917e6025549fad411fa1d9fc318515f",
+      "subtitle": "Jumping to those coordinates now."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0212_ENG.wav",
+      "event": "Unit_Move_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0212_ENG.WAV",
+      "sha256": "3972e2463b518e54d55854ab012b49e739f79a853ac694332343ff125d8a972a",
+      "subtitle": "Full speed ahead."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0213_ENG.wav",
+      "event": "Unit_Move_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0213_ENG.WAV",
+      "sha256": "fa4af4bf32913f6367b759c0ed0a1a9bc9e635d90d9c49e7a623d85356a2365d",
+      "subtitle": "Keep going"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0214_ENG.wav",
+      "event": "Unit_Move_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0214_ENG.WAV",
+      "sha256": "4e84934f140f2dd721a1ffe9d5311a252166769a55ff6b6dc63b60ff7989841e",
+      "subtitle": "This way"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0215_ENG.wav",
+      "event": "Unit_Move_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0215_ENG.WAV",
+      "sha256": "c2f5ba6328375413b3a8f8021a9267058cfd61b39548e7389e585ca035f58bbe",
+      "subtitle": "Over there"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0301_ENG.wav",
+      "event": "Unit_Attack_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0301_ENG.WAV",
+      "sha256": "77cd5a2c3cd435086c87bbddd48ef6e70f9d2b2d83a5a121814493215b9801b4",
+      "subtitle": "Enemies incoming"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0302_ENG.wav",
+      "event": "Unit_Attack_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0302_ENG.WAV",
+      "sha256": "91ee43baa52394a3894456ca94a83e69758928905067597898b63b1e075128ff",
+      "subtitle": "Enemy target sighted"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0303_ENG.wav",
+      "event": "Unit_Attack_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0303_ENG.WAV",
+      "sha256": "a073eafca06005fb19610b901dbc3bdf81f97c326ba3b733411f68aa0c260f02",
+      "subtitle": "Lasers locked and ready"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0304_ENG.wav",
+      "event": "Unit_Attack_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0304_ENG.WAV",
+      "sha256": "2405a656f32c24d23f35e277a1a481133854e2ddbfd394f6ad33c21380e84103",
+      "subtitle": "Fire at will!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0305_ENG.wav",
+      "event": "Unit_Attack_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0305_ENG.WAV",
+      "sha256": "d6d6d10da53842116db530bdc95699768936e4a245e31d7874e82b528fd72220",
+      "subtitle": "Engage target!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0306_ENG.wav",
+      "event": "Unit_Attack_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0306_ENG.WAV",
+      "sha256": "fc499820b0784c7fdb690eab278668362ea27f6f114c87849f9cf77eaf786014",
+      "subtitle": "Beginning approach"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0307_ENG.wav",
+      "event": "Unit_Attack_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0307_ENG.WAV",
+      "sha256": "31dcceda4b36bfddd1e847d443daac394a5d7fcc09d599e991ddff17b6b71ad1",
+      "subtitle": "Attack!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0308_ENG.wav",
+      "event": "Unit_Attack_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0308_ENG.WAV",
+      "sha256": "38963bb7cfd5e3e56491d7ebe6bab697b1d5422e556d48b559c2e99d0de5117a",
+      "subtitle": "Fire!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0309_ENG.wav",
+      "event": "Unit_Attack_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0309_ENG.WAV",
+      "sha256": "40ee35268b911f1abe1faf2a77e41e8a2e4c57f41e945ce6a30a19180446eb5d",
+      "subtitle": "Open fire!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0310_ENG.wav",
+      "event": "Unit_Attack_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0310_ENG.WAV",
+      "sha256": "6b76f475ede78d03d5a6b1cba00b87623e6b2d445c7e1561f07bd7751a749437",
+      "subtitle": "Attack that target"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0311_ENG.wav",
+      "event": "Unit_Attack_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0311_ENG.WAV",
+      "sha256": "409a8721127290b43f363d7a41c3ed42d251faf43961bd64c4b21523a11f11d0",
+      "subtitle": "Attacking target"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0312_ENG.wav",
+      "event": "Unit_Attack_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0312_ENG.WAV",
+      "sha256": "67cd4d886097a56c1a68bcecc9c5b7011878a4dd8f18b38da2d163e127fb84c4",
+      "subtitle": "Fire at will"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0313_ENG.wav",
+      "event": "Unit_Attack_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0313_ENG.WAV",
+      "sha256": "9f9a3aa7ea50ef2ee9857342bfb1b9f1e582d65eab965cece7f2452b26553993",
+      "subtitle": "Attacking"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0314_ENG.wav",
+      "event": "Unit_Attack_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0314_ENG.WAV",
+      "sha256": "51d84600e30bbc7dac0daa5036f9a2414635863e72698c09e80d8ea4466cf1b8",
+      "subtitle": "Targeting"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0315_ENG.wav",
+      "event": "Unit_Attack_Star_Viper",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SVP0315_ENG.WAV",
+      "sha256": "72b1cd56ccd47fbc8afa583604215bba27885ac4f0affefc26ccdb4cbd36719b",
+      "subtitle": "Firing"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0101_ENG.wav",
+      "event": "Unit_Select_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0101_ENG.WAV",
+      "sha256": "eb01702396d559c7531df2258226c8146ff67a84ad55fe30827e809d6f7c1314",
+      "subtitle": "Skipray Reporting"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0102_ENG.wav",
+      "event": "Unit_Select_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0102_ENG.WAV",
+      "sha256": "553a05acba043e54e019fe5271fc31ca1f56f4d5540fc1a207c7982afd230089",
+      "subtitle": "Skipray Blast Boat here"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0103_ENG.wav",
+      "event": "Unit_Select_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0103_ENG.WAV",
+      "sha256": "bf1478587806f8155d66d2d8a62b131adf2cd8fe06c97f3b6b3fa52eec90efe6",
+      "subtitle": "Armed and Ready"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0104_ENG.wav",
+      "event": "Unit_Select_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0104_ENG.WAV",
+      "sha256": "4d7baabd0350f05a4e96992b9ea8c4dc222e1f2e2fa946365ea36ae4238a538e",
+      "subtitle": "Weapons charged"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0105_ENG.wav",
+      "event": "Unit_Select_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0105_ENG.WAV",
+      "sha256": "aa0866839aaaef3e9a5bdd632c9aed8cd1fddf2d11d92f732dfecc94f5135a4c",
+      "subtitle": "Active"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0106_ENG.wav",
+      "event": "Unit_Select_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0106_ENG.WAV",
+      "sha256": "bc1c722e6a16f86211eb1137e49d1b4e0d638e85ec570b795885386ae77ae49a",
+      "subtitle": "Weapons On Line"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0107_ENG.wav",
+      "event": "Unit_Select_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0107_ENG.WAV",
+      "sha256": "087d064744263a04f43f77877a4379f1f20dd2476fb8c6dd44e57e76808df916",
+      "subtitle": "Roger that"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0108_ENG.wav",
+      "event": "Unit_Select_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0108_ENG.WAV",
+      "sha256": "04cbffd0a1353c15c36ad9f6f1aabdfdef3e201af5a88ec1c9d0c96f8e874871",
+      "subtitle": "Ready for action"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0109_ENG.wav",
+      "event": "Unit_Select_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0109_ENG.WAV",
+      "sha256": "b388887bf385bebe79da101e002352fbeedbc1e3dc0c58c47d5373fa766d1c4d",
+      "subtitle": "Send the coordinates"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0110_ENG.wav",
+      "event": "Unit_Select_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0110_ENG.WAV",
+      "sha256": "fd8ba4facd2ae776c0fe89e47e301ff0a1abbc1dde302f2e1a6664f7c137e972",
+      "subtitle": "Ready to blow something up!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0111_ENG.wav",
+      "event": "Unit_Select_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0111_ENG.WAV",
+      "sha256": "a7c78316528f5f5b174de2755454f5f469cc9de4860d854fff4b3e407b80d35a",
+      "subtitle": "Let's get moving!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0112_ENG.wav",
+      "event": "Unit_Select_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0112_ENG.WAV",
+      "sha256": "854d7e7a14399de9db0f0c50894be2b9d0ab68ed1c3d4761fbbfecaad75bbde1",
+      "subtitle": "Where's the target?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0113_ENG.wav",
+      "event": "Unit_Select_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0113_ENG.WAV",
+      "sha256": "4c87e3cfb447fd87819231f3c65f4afe48f9ae3f2aa04090d331c52a847ad02e",
+      "subtitle": "Time to go?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0114_ENG.wav",
+      "event": "Unit_Select_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0114_ENG.WAV",
+      "sha256": "fab6f99ac399065b8e5f7f0696d82c53d375c43a93477732ec74596504a5b023",
+      "subtitle": "How about some action?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0115_ENG.wav",
+      "event": "Unit_Select_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0115_ENG.WAV",
+      "sha256": "b640d637acd21cc54e2f483db2677c0bec9122de84e1f96b26e2c39cf6d70ff5",
+      "subtitle": "What's with all this sitting around?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0201_ENG.wav",
+      "event": "Unit_Move_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0201_ENG.WAV",
+      "sha256": "cfc36d8f88d9c125939d7b11f9aeb4ad96a8f5dd78943d3d10da4b076d493df1",
+      "subtitle": "Advance"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0202_ENG.wav",
+      "event": "Unit_Move_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0202_ENG.WAV",
+      "sha256": "ad28a33fed5b95aecebf1fad59c87252d7fc94bd6478f081f677f813b56a88c4",
+      "subtitle": "Alright!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0203_ENG.wav",
+      "event": "Unit_Move_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0203_ENG.WAV",
+      "sha256": "bb2d73579fc07e054875de73c59ef384e3754944c767b4c45e4db854ec976246",
+      "subtitle": "Here we go!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0204_ENG.wav",
+      "event": "Unit_Move_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0204_ENG.WAV",
+      "sha256": "3b965869d4292e36eb2b596b3d3c0eb1e798dddc4e0f379860b253e7fd5cac38",
+      "subtitle": "On our way!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0205_ENG.wav",
+      "event": "Unit_Move_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0205_ENG.WAV",
+      "sha256": "d498dbfcda5f54c368c33b52e61ce4abd3ed8a3c54ad5e356157644e3519df4f",
+      "subtitle": "Right!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0206_ENG.wav",
+      "event": "Unit_Move_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0206_ENG.WAV",
+      "sha256": "e3322127bf6b8a70a16b15e6639c15d272b5751bbd38a6cf482e657080f0cddc",
+      "subtitle": "Copy"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0207_ENG.wav",
+      "event": "Unit_Move_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0207_ENG.WAV",
+      "sha256": "88612f80aa7b3a2840ddb771094fe83de1bdb23e144824a4f68d305dd4c0e8fc",
+      "subtitle": "Right away"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0208_ENG.wav",
+      "event": "Unit_Move_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0208_ENG.WAV",
+      "sha256": "0134740a72efda81a456e44ca469ea90bc560d52e612a3983db6327b032c65ad",
+      "subtitle": "Moving out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0209_ENG.wav",
+      "event": "Unit_Move_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0209_ENG.WAV",
+      "sha256": "0d36a364ea400a0df9da3da5039866031d1c67c514d9688938b38d668e02393d",
+      "subtitle": "It's about time!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0210_ENG.wav",
+      "event": "Unit_Move_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0210_ENG.WAV",
+      "sha256": "add56a83e1352ab7695aa72918031e6e175a3845b04fc45b6c8af396f2a4819e",
+      "subtitle": "Finally!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0211_ENG.wav",
+      "event": "Unit_Move_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0211_ENG.WAV",
+      "sha256": "3c4a8add818cd3025ff21ef3249d76aab16047ee90cc4834bba4f507967f94db",
+      "subtitle": "Let's move out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0212_ENG.wav",
+      "event": "Unit_Move_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0212_ENG.WAV",
+      "sha256": "648deb201ea3dcb210bbf29aa234bc5acdb23b5ff0d5a9e678fc9d349e29d657",
+      "subtitle": "Lets go"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0213_ENG.wav",
+      "event": "Unit_Move_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0213_ENG.WAV",
+      "sha256": "b0baf751b12eb1cafda67abc97b849b9102a0debd6118b499bc44749247277e2",
+      "subtitle": "Time to move!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0214_ENG.wav",
+      "event": "Unit_Move_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0214_ENG.WAV",
+      "sha256": "d6f9c277aca8fdd8db484391ac0bfa30c70869cf20dfefadaa602c96f3316c50",
+      "subtitle": "Skipray on the move!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0215_ENG.wav",
+      "event": "Unit_Move_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0215_ENG.WAV",
+      "sha256": "28919691cbd4b2c9e6b9a2bcdd1c5e8368b9a48f4aa1872491004d80d1c14b2c",
+      "subtitle": "Over there"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0301_ENG.wav",
+      "event": "Unit_Attack_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0301_ENG.WAV",
+      "sha256": "e01ed3d63217e7ae888022de26d13d2ff09abbc089067d05852652bc23415de6",
+      "subtitle": "Starting attack position"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0302_ENG.wav",
+      "event": "Unit_Attack_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0302_ENG.WAV",
+      "sha256": "fc8800c20f41de362726a86050fd4406da433924a2c75d2ddff16530fb98ac79",
+      "subtitle": "Gaining on the enemy"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0303_ENG.wav",
+      "event": "Unit_Attack_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0303_ENG.WAV",
+      "sha256": "8322a0c07bbfbe20121421514e2c01e962b591de19040f62e6d5900dc4f7e85d",
+      "subtitle": "So many targets, so little time!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0304_ENG.wav",
+      "event": "Unit_Attack_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0304_ENG.WAV",
+      "sha256": "7d30bd7599842614c3d1a0fdca332436c7eaab5265188252288417f329d02ae0",
+      "subtitle": "I've spotted them"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0305_ENG.wav",
+      "event": "Unit_Attack_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0305_ENG.WAV",
+      "sha256": "79cf667c2b7d360e56e8695a8029ee0a2c5f89f5aaaacf6bbb605af1984fd7b0",
+      "subtitle": "Locking on"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0306_ENG.wav",
+      "event": "Unit_Attack_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0306_ENG.WAV",
+      "sha256": "25a9b30b9d7554ef04ee7d972c0458002f6a5843152ec13d11b1dc0d623177db",
+      "subtitle": "Open fire"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0307_ENG.wav",
+      "event": "Unit_Attack_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0307_ENG.WAV",
+      "sha256": "4ad0aadd8a734fa0cd33cc55542b43ce88db96632a7798bac02965db013a0ef6",
+      "subtitle": "Attack!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0308_ENG.wav",
+      "event": "Unit_Attack_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0308_ENG.WAV",
+      "sha256": "f4c924a778a51fb95d176662195fffbe8ae31fca7541f5e7992e30ce9ce92dc3",
+      "subtitle": "Fire!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0309_ENG.wav",
+      "event": "Unit_Attack_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0309_ENG.WAV",
+      "sha256": "82b7473ec75cf63e0108239589574966f56aad035c2ab1e6b09f32ec64d2c4d1",
+      "subtitle": "Open fire!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0310_ENG.wav",
+      "event": "Unit_Attack_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0310_ENG.WAV",
+      "sha256": "52a629e4b3aa1e06316046af55cba1163d5ad3cc45cc6af5e86cd2d1937b8bde",
+      "subtitle": "They're as good as gone!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0311_ENG.wav",
+      "event": "Unit_Attack_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0311_ENG.WAV",
+      "sha256": "7dce4bbf5f68607b86554f3f03aa151e352ca7361c0e84f098910d2b5902e3c1",
+      "subtitle": "Time to die!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0312_ENG.wav",
+      "event": "Unit_Attack_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0312_ENG.WAV",
+      "sha256": "f2db38f35340f9a49a3f9d6fb08441c9203eecbac3727399da902af397633f17",
+      "subtitle": "Fire at will"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0313_ENG.wav",
+      "event": "Unit_Attack_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0313_ENG.WAV",
+      "sha256": "6041166f6e026574076f397b6e5fc9cd199f9b3424810b2ba411855229d7b864",
+      "subtitle": "They're all ours!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0314_ENG.wav",
+      "event": "Unit_Attack_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0314_ENG.WAV",
+      "sha256": "264feb6ae6175b807111a897a3882ce71fd00333c5d93714e5036bc65c40221d",
+      "subtitle": "Time to earn our pay!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0315_ENG.wav",
+      "event": "Unit_Attack_Skipray",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_SBB0315_ENG.WAV",
+      "sha256": "0e43067d429560b30a757ddf0384ce4e99d2d596cf3ca7a0a377662e322b53c5",
+      "subtitle": "Have a torpedo\u2026on me!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0101_ENG.wav",
+      "event": "Unit_Select_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0101_ENG.WAV",
+      "sha256": "2bbdc58a3f6985c6cc088b8afb76b4a872532c4cd88ab881eeaa29b228a1a68d",
+      "subtitle": "Squadron Reporting"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0102_ENG.wav",
+      "event": "Unit_Select_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0102_ENG.WAV",
+      "sha256": "e3cd2c3c57c35c8911c404a9eed2cad2b19d284c32b82080ac5957757ff8b742",
+      "subtitle": "We're here"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0103_ENG.wav",
+      "event": "Unit_Select_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0103_ENG.WAV",
+      "sha256": "56c8d69c70944235b38208afa1149cc111a52d0ce8815150f2b46503e5c7f591",
+      "subtitle": "Weapons armed"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0104_ENG.wav",
+      "event": "Unit_Select_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0104_ENG.WAV",
+      "sha256": "04816ba850d0964c127ac29b3cd85270de49841ef6e0cd8f2c0d05bfc57d76e9",
+      "subtitle": "Weapons ready"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0105_ENG.wav",
+      "event": "Unit_Select_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0105_ENG.WAV",
+      "sha256": "4fddf8d8095caffa6b39419658d374e749b233e6fa5682c537d0755639ca0867",
+      "subtitle": "Roger"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0106_ENG.wav",
+      "event": "Unit_Select_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0106_ENG.WAV",
+      "sha256": "305832dd6121bed099c668dd1d54b29eb8c42df3a674134d00a06aa818dd59c5",
+      "subtitle": "Ready"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0107_ENG.wav",
+      "event": "Unit_Select_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0107_ENG.WAV",
+      "sha256": "b479c5a4499c5c844428f15e92827ef53749c4ecb04399656e4b1041be898ddf",
+      "subtitle": "What is your order"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0108_ENG.wav",
+      "event": "Unit_Select_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0108_ENG.WAV",
+      "sha256": "36f8de4f4c3026375b6725cc0d95243feeea9be84a40cbab001e277b88dc32a9",
+      "subtitle": "Form up"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0109_ENG.wav",
+      "event": "Unit_Select_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0109_ENG.WAV",
+      "sha256": "ef949c94a080adbb608f9f7c9198aa1d7ac481402175c1feacef76cc1b31ab42",
+      "subtitle": "Awaiting orders"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0110_ENG.wav",
+      "event": "Unit_Select_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0110_ENG.WAV",
+      "sha256": "6f0796d2df7e4e61b597f57cea9663911f3815872bf8205bb467522d7d948871",
+      "subtitle": "Copy"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0111_ENG.wav",
+      "event": "Unit_Select_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0111_ENG.WAV",
+      "sha256": "25f03231600e1a0590c1cb51b94a59a054cf6db3c10878cae88fd04ffb0b3073",
+      "subtitle": "I copy"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0112_ENG.wav",
+      "event": "Unit_Select_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0112_ENG.WAV",
+      "sha256": "69fff5d77022ddb76396cce2d0ee1c5d3df0add5edb1a384a0dfdf02981d05a9",
+      "subtitle": "Reporting"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0113_ENG.wav",
+      "event": "Unit_Select_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0113_ENG.WAV",
+      "sha256": "c0c301e87fba0011a27c66395b4ddd5f7e12c960310e1bd6aa3afa5e653a09c2",
+      "subtitle": "Yes sir"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0114_ENG.wav",
+      "event": "Unit_Select_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0114_ENG.WAV",
+      "sha256": "069e0d2173ca0be80d40703f4153b5d96545d38b6ec1eccceaf307cbddcfb095",
+      "subtitle": "Yes commander"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0115_ENG.wav",
+      "event": "Unit_Select_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0115_ENG.WAV",
+      "sha256": "0cd131435adf6af69dcf5e3991ba4be41ef94b82abf62b8416dd862e66b95387",
+      "subtitle": "Ready"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0201_ENG.wav",
+      "event": "Unit_Move_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0201_ENG.WAV",
+      "sha256": "ad54f39cc0d79edecce2138ed24b761444057cf12e8253a284616a551aa0da23",
+      "subtitle": "Advancing"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0202_ENG.wav",
+      "event": "Unit_Move_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0202_ENG.WAV",
+      "sha256": "1b09dbb255f78aab89520fb9621c9748e1b0e9393f2c23e499e1ae6cadafd7a8",
+      "subtitle": "Setting Course"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0203_ENG.wav",
+      "event": "Unit_Move_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0203_ENG.WAV",
+      "sha256": "6a193c94b8e2d3f896c302a91b7982cf0625a471fbecc41b9720307d84aabba4",
+      "subtitle": "Heading out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0204_ENG.wav",
+      "event": "Unit_Move_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0204_ENG.WAV",
+      "sha256": "4025b3763630cd8360ad52c04383124f0c705d469d5048821a147747e6239ffd",
+      "subtitle": "Order acknowledged"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0205_ENG.wav",
+      "event": "Unit_Move_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0205_ENG.WAV",
+      "sha256": "6aa226e9d0529ec764f823d50496e360cd4da272d99ef0d1163bbf4104cd25a6",
+      "subtitle": "Confirmed"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0206_ENG.wav",
+      "event": "Unit_Move_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0206_ENG.WAV",
+      "sha256": "03185d5b084988bb72707256939d50891c60126a28e92b12294c9b4463ce3cf9",
+      "subtitle": "Copy"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0207_ENG.wav",
+      "event": "Unit_Move_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0207_ENG.WAV",
+      "sha256": "83930bb87fb47bdddd8dc450abf7d28e17e568dd8306247e08e18209d973fb36",
+      "subtitle": "Right away"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0208_ENG.wav",
+      "event": "Unit_Move_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0208_ENG.WAV",
+      "sha256": "6bc9517e3716ce16da59882347f55419bbcce126144bd0b54d251dfef643c352",
+      "subtitle": "Moving out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0209_ENG.wav",
+      "event": "Unit_Move_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0209_ENG.WAV",
+      "sha256": "f30dcb011f77107c937c9eac113f383f71f62aef87a648d0d7adc21da769e5db",
+      "subtitle": "Heading out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0210_ENG.wav",
+      "event": "Unit_Move_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0210_ENG.WAV",
+      "sha256": "f5fc705be5f226e73b19e979990c9975031c3389dce0949e67164f8b7075dde9",
+      "subtitle": "Fall out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0211_ENG.wav",
+      "event": "Unit_Move_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0211_ENG.WAV",
+      "sha256": "aa5b097c356f6ea0dda2b1a3c300787d76b21c1859dd32434688f5fa1df655be",
+      "subtitle": "Let's move out"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0212_ENG.wav",
+      "event": "Unit_Move_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0212_ENG.WAV",
+      "sha256": "688fc125e042772cdefee3bf57e9256d1ce37a235a828cf90d73f6eb9b72a5fe",
+      "subtitle": "Lets go"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0213_ENG.wav",
+      "event": "Unit_Move_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0213_ENG.WAV",
+      "sha256": "0199960358d177e7d5a82997776cb420a5d1ee416c3ac2330ef63bb1d1b69a88",
+      "subtitle": "Keep going"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0214_ENG.wav",
+      "event": "Unit_Move_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0214_ENG.WAV",
+      "sha256": "c84e8614249658e71abc6a16a470bb24b8e3e641d5f483f7685f7ee1ce97d4dd",
+      "subtitle": "This way"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0215_ENG.wav",
+      "event": "Unit_Move_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0215_ENG.WAV",
+      "sha256": "96cdf78ef3790c72d0d3c2eeb1d3e1c4133011e424e91f2bcb81115521130648",
+      "subtitle": "Over there"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0301_ENG.wav",
+      "event": "Unit_Attack_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0301_ENG.WAV",
+      "sha256": "d36bd75ba197c5415073a9c4bbf5b7d5a8d01bd2a1b937135a4d808ab0a7f1d7",
+      "subtitle": "Enemies incoming"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0302_ENG.wav",
+      "event": "Unit_Attack_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0302_ENG.WAV",
+      "sha256": "3456e9bc07fbccf46bcce3dfd1b71d97efd5784345d39e905fe26a4249bab964",
+      "subtitle": "Enemy target sighted"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0303_ENG.wav",
+      "event": "Unit_Attack_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0303_ENG.WAV",
+      "sha256": "890dec4bef4335c48a8d2dcac87b2c1d4591a040ead75eabf9d1c9aeb9204177",
+      "subtitle": "Lasers locked and ready"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0304_ENG.wav",
+      "event": "Unit_Attack_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0304_ENG.WAV",
+      "sha256": "a55b7ecd7cf43ec0044325afa7b2e0f746647faccde69a95de077de532b38cd1",
+      "subtitle": "Fire at will!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0305_ENG.wav",
+      "event": "Unit_Attack_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0305_ENG.WAV",
+      "sha256": "67377e7fb6e6755d4941b632486fb94a284470b16fc8f4a5b9ba4f4867f75317",
+      "subtitle": "Engage target!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0306_ENG.wav",
+      "event": "Unit_Attack_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0306_ENG.WAV",
+      "sha256": "a579a704a94a7675995f32f63ad491e93187ab9b9be4f6172ca4075fcb1318bd",
+      "subtitle": "Beginning approach"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0307_ENG.wav",
+      "event": "Unit_Attack_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0307_ENG.WAV",
+      "sha256": "b54ae45c523c1b6be51777c4a43ace6faebd3982fa2732416a8e5974d131fbb5",
+      "subtitle": "Attack!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0308_ENG.wav",
+      "event": "Unit_Attack_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0308_ENG.WAV",
+      "sha256": "680fe8fe79a7d5feed035d4be87c0852e2d164d22a8c8f9613dbf4f36c95c679",
+      "subtitle": "Fire!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0309_ENG.wav",
+      "event": "Unit_Attack_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0309_ENG.WAV",
+      "sha256": "160206abc9de826db09b7f730f8d45f8ec53e26fefc807db9e67b1c77c8669e8",
+      "subtitle": "Open fire!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0310_ENG.wav",
+      "event": "Unit_Attack_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0310_ENG.WAV",
+      "sha256": "6065636da91349474fd8d3088a2a645ee582ea4ffa7d30e2686f34196fa56e55",
+      "subtitle": "Attack that target"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0311_ENG.wav",
+      "event": "Unit_Attack_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0311_ENG.WAV",
+      "sha256": "293aaed8cfbc237affdb0a91fc5de9c723d9ef52e8a18bee596cfd5a4140ac1a",
+      "subtitle": "Attacking target"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0312_ENG.wav",
+      "event": "Unit_Attack_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0312_ENG.WAV",
+      "sha256": "4e913b15fceb4b5dba2259919c0b9e8b99fd97562997240ae2d8c44191c1460f",
+      "subtitle": "Fire at will"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0313_ENG.wav",
+      "event": "Unit_Attack_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0313_ENG.WAV",
+      "sha256": "ab0e5064a06f41e8f859a1d48018a7618367413e828aec59fb6517e61c430610",
+      "subtitle": "Attacking"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0314_ENG.wav",
+      "event": "Unit_Attack_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0314_ENG.WAV",
+      "sha256": "9243822e62a03eabe38af5f287095a922c09f88ba022d35348510becc5a2791a",
+      "subtitle": "Targeting"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Pirate_Fighter/U000_PFP0315_ENG.wav",
+      "event": "Unit_Attack_Pirate_Fighter",
+      "source": "GameData\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_PFP0315_ENG.WAV",
+      "sha256": "d1d96c13dd15efd9235da34fa4e3f6dfb854d56ee30499298cdd716942ebcfdc",
+      "subtitle": "Firing"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD1601_ENG.wav",
+      "event": "UHD_Upgrade_Progress",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD1601_ENG.WAV",
+      "sha256": "3627ef38be59314a8552b4a9b360bddf00902fcbd7c12c990004d8fa6f0080d0",
+      "subtitle": "Upgrade in Progress"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD5705_ENG.wav",
+      "event": "UHD_Upgrade_Canceled",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD5705_ENG.WAV",
+      "sha256": "5628182b698670c3dcd180674f580d26cc694b9de1e6bf5ec2c2570b44a5a9f4",
+      "subtitle": "Upgrade Canceled"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD5504_ENG.wav",
+      "event": "UHD_Tech_Upgrade_Progress",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD5504_ENG.WAV",
+      "sha256": "524aaf3d07f7d248297155e155d9785cbf3ff54c1591f7fd879d35a1dfeeef20",
+      "subtitle": "Tech Upgrade in progress"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD5505_ENG.wav",
+      "event": "UHD_Tech_Upgrade_Canceled",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD5505_ENG.WAV",
+      "sha256": "4a99c32cb556418c5cb6b57ae33a0d94dda3eb43ab7845f6344af3cffddea55c",
+      "subtitle": "Tech Upgrade canceled"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD6001_ENG.wav",
+      "event": "UHD_SPACE_STATION_UPGRADED",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD6001_ENG.WAV",
+      "sha256": "2e5ef755fcd0c3ecf3aa7e6eb3688344f0434be3452b8f14f3c0a426a71a5612",
+      "subtitle": "Space Station upgraded"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD6002_ENG.wav",
+      "event": "UHD_ENEMY_SPACE_STATION_UPGRADED",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD6002_ENG.WAV",
+      "sha256": "b82b4aad19dff6b91a5a5d0553aaef8f78e4a9974da4a728efdd799cea029af1",
+      "subtitle": "Enemy Space Station has been upgraded"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD6705_ENG.wav",
+      "event": "UHD_Unit_Cap_Reached",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD6705_ENG.WAV",
+      "sha256": "644bb42c1810eacdee55d8dc2af93adb14c7f30d184a753d2ccbfddf476d858b",
+      "subtitle": "At maximum unit capacity. Production halted"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD1602_ENG.wav",
+      "event": "UHD_Upgrade_Complete",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD1602_ENG.WAV",
+      "sha256": "093f8b34591de406e9bc0c5ff026f885a486fceba90b3ea15f315c7a98de9676",
+      "subtitle": "Upgrade Complete"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD4723_ENG.wav",
+      "event": "UHD_New_Construction",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD4723_ENG.WAV",
+      "sha256": "343ad301faec37590e4212e0de2744ab545469cacea52aee2e9bc300f6e1ff01",
+      "subtitle": "New construction options available"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD0101_ENG.wav",
+      "event": "UHD_Space_Station_Under_Attack",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD0101_ENG.WAV",
+      "sha256": "260864cb8d6ed974941eb38ae89c62234af86d7b98a0eb9c590c8787eba8799b",
+      "subtitle": "Our space station is under attack"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD0102_ENG.wav",
+      "event": "UHD_Space_Station_Under_Attack",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD0102_ENG.WAV",
+      "sha256": "62873c891c8624ef339784ae31eefb46ac6c3b618fab6336ea3837de998ad013",
+      "subtitle": "Space station under attack"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD0103_ENG.wav",
+      "event": "UHD_Space_Station_Under_Attack",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD0103_ENG.WAV",
+      "sha256": "334f93145776fde04c5d67e952ff95cbcca5e0b9ceb73e8728e9b2cb886dbc41",
+      "subtitle": "Space station damaged"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD0506_ENG.wav",
+      "event": "UHD_Mining_Under_Attack",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD0506_ENG.WAV",
+      "sha256": "471dd653a6d38dead77ae8bd0dfbf97f117a246116fb799842bcd1fe6930bb5a",
+      "subtitle": "The mining facility is under attack"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD0507_ENG.wav",
+      "event": "UHD_Mining_Destroyed",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD0507_ENG.WAV",
+      "sha256": "3769c9416ea4c03ec87f755825e20c47a9bde44ca78c44f9b62c10c3ff07df97",
+      "subtitle": "Mining facility destroyed"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD5801_ENG.wav",
+      "event": "UHD_Capture_Mining",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD5801_ENG.WAV",
+      "sha256": "4b57d10c8b608b70dcb14ec63d48727f89307a52fa620c0379723208686f0742",
+      "subtitle": "We've captured an abandoned Mining facility"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD5805_ENG.wav",
+      "event": "UHD_Capture_Mining",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD5805_ENG.WAV",
+      "sha256": "08a6232b90147f20522706380aa05081d28273689f4144d5b1c9b9ab4513855c",
+      "subtitle": "We've secured an abandoned Mining facility"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD4601_ENG.wav",
+      "event": "UHD_Reinforcements_En_Route",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD4601_ENG.WAV",
+      "sha256": "5b3d85a9f7c58220a7747f699b86af0b50dc8c862f2d7a5cec94947d1a5616a6",
+      "subtitle": "Reinforcements en route"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD0401_ENG.wav",
+      "event": "UHD_Unit_Destroyed",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD0401_ENG.WAV",
+      "sha256": "9a454b43eebd8abf38ca2dbe70916e31238abf2b3701dfc07f9669baab08b70d",
+      "subtitle": "Unit destroyed"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD5101_ENG.wav",
+      "event": "UHD_Defeated",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD5101_ENG.WAV",
+      "sha256": "c0a30aed778c0db312b90119584a39e117969bc04fcbc540094121e6eb66a28a",
+      "subtitle": "We have been defeated"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD7701_ENG.wav",
+      "event": "UHD_Enemy_Fleet_Approaching",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD7701_ENG.WAV",
+      "sha256": "ea6ebeec752987205324baf8b92e3634da9497f0c0bb15f2c63828db35ca5ad3",
+      "subtitle": "Enemy Fleet Approaching"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD1302_ENG.wav",
+      "event": "UHD_Construction_Complete",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD1302_ENG.WAV",
+      "sha256": "8a7a9f36dafd0e8d01f790c1f7e245d483bab3ed571e2a9bf2acd7425cffde18",
+      "subtitle": "Construction Complete"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD4714_ENG.wav",
+      "event": "UHD_Build_Vehicle",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD4714_ENG.WAV",
+      "sha256": "91e4e73300fcfd99988f26ac641e9c685d600fdee548e700684e4bf91b14751a",
+      "subtitle": "Unit in production"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/I000_UHD4718_ENG.wav",
+      "event": "UHD_Build_Structure",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::I000_UHD4718_ENG.WAV",
+      "sha256": "4190f38c701e205bf6399ed4b46a3cc8bb21e7331dd5742c9a34601ff16769c5",
+      "subtitle": "Beginning construction"
+    },
+    {
+      "asset": "Assets/Audio/Voices/Announcer/Underworld/U000_TYB3304_ENG.wav",
+      "event": "GUI_Select_Underworld_SFX",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_TYB3304_ENG.WAV",
+      "sha256": "4f89e0af0438d550fc093dd8b538526d2ac5cd5fd6856a81f5530489a6b84a41",
+      "subtitle": "Everyone has a price."
+    },
+    {
+      "asset": "Assets/Audio/SFX/Engines/STAR_VIPER/EGL_STAR_VIPER_1.WAV",
+      "event": "Unit_Star_Viper_Cinematic_Engine_Loop",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx3d_non_localized.meg::EGL_STAR_VIPER_1.WAV",
+      "sha256": "b61a3ffb7ab7ee6daf648757eb1fddddf7b92f08d65b88283e75b8a825b2d9ef",
+      "subtitle": ""
+    }
+  ]
+}

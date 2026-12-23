@@ -197,8 +197,11 @@ public static class StarViperIntegration
         weapon.FindPropertyRelative("color").colorValue = Color.white;
 
         // Same donor as the other advanced fighters; the A-Wing has no sound entry of its own.
-        Row(audio.FindProperty("squadrons.keyValue"), "key", id).FindPropertyRelative("value").boxedValue =
-            ((ShipSfxData)audio.targetObject).GetUnit(SquadronType.EWing);
+        // An existing row stays: Tools/Audio/ApplyUnderworldVoices.cs owns its engine loop and ready line.
+        var sounds = audio.FindProperty("squadrons.keyValue");
+        if (!Enumerable.Range(0, sounds.arraySize).Any(i => sounds.GetArrayElementAtIndex(i).FindPropertyRelative("key").intValue == id))
+            Row(sounds, "key", id).FindPropertyRelative("value").boxedValue =
+                ((ShipSfxData)audio.targetObject).GetUnit(SquadronType.EWing);
         // The enemy AI buys fighters by fleet job; A-Wing and E-Wing hold the same job and grade.
         var jobs = Load("Assets/Settings/Data/AI/FleetJobs/UnderworldFleetJobs.asset");
         var job = Row(jobs.FindProperty("entries"), "squadron", id);

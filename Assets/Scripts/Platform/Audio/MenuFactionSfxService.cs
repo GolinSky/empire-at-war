@@ -33,7 +33,12 @@ namespace EmpireAtWar.Platform.Audio
 
         public void PlaySelection(FactionType faction)
         {
-            AudioClip clip = faction == FactionType.Empire ? _data.EmpireSelected : _data.RebellionSelected;
+            AudioClip clip = faction switch
+            {
+                FactionType.Empire => _data.EmpireSelected,
+                FactionType.Underworld => _data.UnderworldSelected,
+                _ => _data.RebellionSelected
+            };
             _audio.Play(_source, clip, 1f, false);
         }
 

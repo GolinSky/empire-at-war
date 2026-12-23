@@ -5,7 +5,7 @@
 - Left out: `HP_*_Blast` damage decals, shadow volume, collision.
 - Length `63` units: `600 m × 0.105`. The source has no length in meters; it is 239 vanilla units long against 209 for the Nebulon-B, which is `63` here.
 - Radar `975`: covers the missile range `948.75`; CD-273's `855` does not.
-- `ShipType.InterceptorIV = 401`. Donor for the view, data, wreck data and placement preview: CD-273. Sounds and voices: Nebulon-B rows.
+- `ShipType.InterceptorIV = 401`. Donor for the view, data, wreck data and placement preview: CD-273. Engine and explosion sounds: Nebulon-B row. Voices: own vanilla set (`Tools/Audio/UnitDialogue.md` → `Underworld`).
 
 ## Mounts
 

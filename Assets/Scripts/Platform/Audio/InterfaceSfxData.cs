@@ -23,6 +23,7 @@ namespace EmpireAtWar.Platform.Audio
         [SerializeField] private DictionaryWrapper<FactionType, FactionAnnouncerSet> factionAnnouncers;
         [SerializeField] private AudioClip empireSelected;
         [SerializeField] private AudioClip rebellionSelected;
+        [SerializeField] private AudioClip underworldSelected;
 
         public AudioClip Rejected => rejected;
         public AudioClip GetOrbitalAvailable(SuperWeaponType type) => type switch
@@ -49,6 +50,7 @@ namespace EmpireAtWar.Platform.Audio
         public AudioClip AbilityCanceled => abilityCanceled;
         public AudioClip EmpireSelected => empireSelected;
         public AudioClip RebellionSelected => rebellionSelected;
+        public AudioClip UnderworldSelected => underworldSelected;
         public FactionAnnouncerSet GetAnnouncer(FactionType faction) => factionAnnouncers.Dictionary[faction];
     }
 }
