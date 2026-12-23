@@ -39,7 +39,7 @@ namespace EmpireAtWar.Tests.Editor
             wallet = new RecordingWallet();
             ProductionService service = new ProductionService(new NullSelection(), wallet, pool, new NullEconomy(),
                 new LostStationAccess(host), model, null, null, owner, new EntityLocator(), new SecondStationLevelModel(),
-                TestPlayers.CreateLocalPlayer(TestPlayers.CreateTeamGame()));
+                TestPlayers.CreateLocalPlayer(TestPlayers.CreateTeamGame()), null, null);
             service.Initialize();
             try
             {

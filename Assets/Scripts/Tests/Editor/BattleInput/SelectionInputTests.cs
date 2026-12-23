@@ -206,7 +206,7 @@ namespace EmpireAtWar.Tests.Selection
                 new ProductionBaseFacade(), secondStation ? new SecondStationFacade() : null);
             var model = new ProductionModel(null, null);
             var faction = new ProductionService(service, null, null, null, null, model, null, null,
-                local.Slot, new EntityLocator(), new SecondStationLevelModel(), local);
+                local.Slot, new EntityLocator(), new SecondStationLevelModel(), local, null, null);
             service.AddObserver(faction);
             service.Initialize();
             try

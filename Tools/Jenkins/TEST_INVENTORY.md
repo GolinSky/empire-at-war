@@ -39,7 +39,7 @@ Counts are fixture source files carrying a category on the class or on one of it
 | `Combat` | 34 |
 | `Composition` | 2 |
 | `Core` | 35 |
-| `Economy` | 15 |
+| `Economy` | 16 |
 | `EditorPlayMode` | 6 |
 | `EnemyAi` | 47 |
 | `GameFlow` | 19 |
@@ -271,8 +271,9 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [UtilityGeometryTests.cs](../../Assets/Scripts/Tests/Editor/Core/UtilityGeometryTests.cs)
 - [VContainerCompositionTests.cs](../../Assets/Scripts/Tests/Editor/Core/VContainerCompositionTests.cs)
 
-### Economy (14)
+### Economy (15)
 
+- [DockShipPurchaseTests.cs](../../Assets/Scripts/Tests/Editor/Economy/DockShipPurchaseTests.cs)
 - [DockShopUiTests.cs](../../Assets/Scripts/Tests/Editor/Economy/DockShopUiTests.cs)
 - [EconomyModelTests.cs](../../Assets/Scripts/Tests/Editor/Economy/EconomyModelTests.cs)
 - [EconomyTuningTests.cs](../../Assets/Scripts/Tests/Editor/Economy/EconomyTuningTests.cs)

@@ -560,7 +560,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(true)]
         public void StationUpgradeRetriesRefusalAndOnlyFollowsWithNewUnlocks(bool unlocks)
         {
-            _economy = new EconomyAnnouncer(_announcer, _ships, null, null, CreateRoster(unlocks), null, _capacity);
+            _economy = CreateEconomyAnnouncer(CreateRoster(unlocks), new NoDockAccess());
             _audio.Accept = false;
             _economy.AnnounceStationUpgrade(2);
             Assert.That(_audio.Clips, Is.Empty);
@@ -573,9 +573,24 @@ namespace EmpireAtWar.Tests.Editor
 
         [TestCase(false)]
         [TestCase(true)]
+        public void StationUpgrade_FollowsWithADockShipOnlyForTheDockOwner(bool ownsDock)
+        {
+            FactionRoster roster = CreateRoster(true);
+            SetField(roster.Definition, "dockShips", new[] { default(ShipType) });
+            _economy = CreateEconomyAnnouncer(roster,
+                new TestDockAccess { Owner = ownsDock ? TestPlayers.Human : TestPlayers.Enemy });
+
+            _economy.AnnounceStationUpgrade(2);
+
+            Assert.That(_audio.Clips, Is.EqualTo(new[] { _clips.StationUpgraded }));
+            Assert.That(_audio.FollowUps, Is.EqualTo(new[] { ownsDock ? _clips.NewConstruction : null }));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
         public void StationUpgradeRoutesEnemyAndHostedProductionHost(bool hosted)
         {
-            _economy = new EconomyAnnouncer(_announcer, _ships, null, null, CreateRoster(true), null, _capacity);
+            _economy = CreateEconomyAnnouncer(CreateRoster(true), new NoDockAccess());
             _battlefield = new BattlefieldAnnouncer(_announcer, _economy,
                 TestPlayers.CreateLocalPlayer(TestPlayers.CreateTeamGame()),
                 new ProductionAccessStub(hosted ? TestPlayers.Ally : TestPlayers.Human), null, new CameraStub(), _clock);
@@ -591,6 +606,14 @@ namespace EmpireAtWar.Tests.Editor
             ReadyAt.Clear();
             level.Upgrade(3);
             Assert.That(_audio.Clips.Count, Is.EqualTo(1), "Removed stations must be unsubscribed.");
+        }
+
+        private EconomyAnnouncer CreateEconomyAnnouncer(FactionRoster roster, IDockAccess docks)
+        {
+            PlayerRoster players = TestPlayers.CreateDuel();
+            var production = new ProductionService(null, null, null, null, null, null, null, null,
+                players.Get(TestPlayers.Human), null, null, TestPlayers.CreateLocalPlayer(players), roster, docks);
+            return new EconomyAnnouncer(_announcer, _ships, production, null, roster, null, _capacity);
         }
 
         private FactionRoster CreateRoster(bool unlocks)

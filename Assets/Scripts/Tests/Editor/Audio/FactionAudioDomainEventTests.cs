@@ -114,7 +114,7 @@ namespace EmpireAtWar.Tests.Editor
             Pool pool = new Pool();
             ProductionService service = new ProductionService(null, new Wallet(), pool, new Economy(),
                 new ProductionAccess(), model, null, null, TestPlayers.CreateDuel().Get(TestPlayers.Human), null,
-                new SecondStationLevelModel(), TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()));
+                new SecondStationLevelModel(), TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()), null, null);
             ShipUnitRequest request = new ShipUnitRequest(new FactionData(), ShipType.Venator);
             UnitRequest produced = null;
             service.UnitProduced += value =>
@@ -168,7 +168,7 @@ namespace EmpireAtWar.Tests.Editor
             wallet = new Wallet();
             return new ProductionService(null, wallet, new Pool(), new Economy(), new ProductionAccess(),
                 model, null, null, TestPlayers.CreateDuel().Get(TestPlayers.Human), null,
-                new SecondStationLevelModel(), TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()));
+                new SecondStationLevelModel(), TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()), null, null);
         }
 
         private sealed class Wallet : IWallet

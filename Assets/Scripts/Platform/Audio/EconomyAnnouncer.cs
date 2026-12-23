@@ -90,7 +90,7 @@ namespace EmpireAtWar.Platform.Audio
 
         private bool HasNewConstruction(int level)
         {
-            foreach (FactionData data in _roster.Ships.Values) if (data.AvailableLevel == level) return true;
+            foreach (var ship in _roster.Ships) if (ship.Value.AvailableLevel == level && _faction.IsForSale(ship.Key)) return true;
             foreach (FactionData data in _roster.Squadrons.Values) if (data.AvailableLevel == level) return true;
             foreach (FactionData data in _roster.MiningFacilities.Values) if (data.AvailableLevel == level) return true;
             foreach (FactionData data in _roster.DefendPlatforms.Values) if (data.AvailableLevel == level) return true;

@@ -24,6 +24,8 @@ namespace EmpireAtWar.Battle.Economy
         private readonly FactionResearchModel _research;
         private readonly SuperWeaponModel _superWeapons;
         private readonly SecondStationLevelModel _secondStation;
+        private readonly FactionRoster _roster;
+        private readonly IDockAccess _docks;
 
         private bool _isInitialized;
         private bool _followsHost;
@@ -49,8 +51,12 @@ namespace EmpireAtWar.Battle.Economy
             PlayerSlot owner,
             IEntityLocator entities,
             SecondStationLevelModel secondStation,
-            ILocalPlayer localPlayer)
+            ILocalPlayer localPlayer,
+            FactionRoster roster,
+            IDockAccess docks)
         {
+            _roster = roster;
+            _docks = docks;
             _localPlayer = localPlayer;
             _secondStation = secondStation;
             _owner = owner;
@@ -155,9 +161,16 @@ namespace EmpireAtWar.Battle.Economy
             UnitProduced?.Invoke(unitRequest);
         }
 
+        /// <summary>
+        /// False for a Merchant Space Dock ship while this player does not own the dock. Gates new purchases only:
+        /// a ship already paid for still finishes after the dock is lost.
+        /// </summary>
+        public bool IsForSale(ShipType ship) => !_roster.IsDockShip(ship) || _docks.OwnsDock(_owner.Id);
+
         public void TryPurchaseUnit(UnitRequest unitRequest)
         {
             if (!_productionAccess.CanProduce ||
+                unitRequest is ShipUnitRequest ship && !IsForSale(ship.Key) ||
                 unitRequest is LevelUnitRequest && _productionAccess.ProductionHost != _owner.Id ||
                 NeedsHostBase(unitRequest) && !_productionAccess.HasHostBase ||
                 unitRequest is SecondStationLevelUnitRequest secondLevel &&

@@ -82,6 +82,10 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(roster.SuperWeapons, Is.Not.Empty);
                 FactionUnitView[] cards = view.GetComponentsInChildren<FactionUnitView>(true);
                 Assert.That(cards.Any(card => card.Request is ShipUnitRequest), Is.True);
+                Assert.That(roster.Ships.Keys.Any(roster.IsDockShip), Is.True, "The faction needs a dock ship for the next check.");
+                Assert.That(cards.Select(card => card.Request).OfType<ShipUnitRequest>().Select(ship => ship.Key),
+                    Is.EquivalentTo(roster.Ships.Keys.Where(ship => !roster.IsDockShip(ship))),
+                    "The station lists every ship except those the Merchant Space Dock sells.");
                 Assert.That(cards.Any(card => card.FactionData.IsHero && card.Request is ShipUnitRequest), Is.True);
                 Assert.That(cards.Any(card => card.FactionData.IsHero && card.Request is SquadronUnitRequest), Is.True);
                 Assert.That(cards.All(card => card.Request is ShipUnitRequest or SquadronUnitRequest

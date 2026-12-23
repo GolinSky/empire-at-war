@@ -85,7 +85,7 @@ namespace EmpireAtWar.Tests.Editor
                 new BattleStateNotifier(), new PlayerRegistry(), owner, research);
             ProductionService station = new ProductionService(null, null, null, economy, null,
                 faction, research, null, owner, null, new SecondStationLevelModel(),
-                TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()));
+                TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()), null, null);
             economy.Initialize();
             try
             {
@@ -149,7 +149,7 @@ namespace EmpireAtWar.Tests.Editor
             var secondStation = new SecondStationLevelModel();
             ProductionService station = new ProductionService(null, null, null, null, null,
                 faction, research, null, TestPlayers.CreateDuel().Get(TestPlayers.Human), null, secondStation,
-                TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()));
+                TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()), null, null);
 
             float single = station.StationIncomeSource.Income;
             secondStation.IsBuilt = true;

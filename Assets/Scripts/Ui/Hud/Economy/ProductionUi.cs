@@ -103,7 +103,8 @@ namespace EmpireAtWar.Ui.Hud.Economy
                 return;
             }
 
-            foreach (var data in _roster.Ships)
+            // The Merchant Space Dock sells its ships in its own shop.
+            foreach (var data in _roster.Ships.Where(ship => !_roster.IsDockShip(ship.Key)))
             {
                 AddUi(_unitRequestFactory.ConstructUnitRequest(
                     data.Value,

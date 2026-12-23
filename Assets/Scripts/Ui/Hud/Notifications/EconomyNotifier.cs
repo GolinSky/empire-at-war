@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Audio;
@@ -126,7 +127,7 @@ namespace EmpireAtWar.Ui.Hud.Notifications
         private void CollectUnlocks(int level)
         {
             _unlocks.Clear();
-            AddUnlocks(_roster.Ships.Values, level);
+            AddUnlocks(_roster.Ships.Where(ship => _faction.IsForSale(ship.Key)).Select(ship => ship.Value), level);
             AddUnlocks(_roster.Squadrons.Values, level);
             AddUnlocks(_roster.MiningFacilities.Values, level);
             AddUnlocks(_roster.DefendPlatforms.Values, level);

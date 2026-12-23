@@ -4,7 +4,7 @@ using EmpireAtWar.Lifecycle;
 
 namespace EmpireAtWar.Battle.Orders
 {
-    /// <summary>Applies one human's purchase and cancel commands; <see cref="IProductionService"/> checks money and limits.</summary>
+    /// <summary>Applies one human's purchase and cancel commands; <see cref="IProductionService"/> checks money, limits and dock ownership.</summary>
     public sealed class HumanProductionCommandHandler : IProductionCommandHandler, IInitializable, ILateDisposable
     {
         private readonly PlayerSlot _owner;
