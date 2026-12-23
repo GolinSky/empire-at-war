@@ -38,6 +38,8 @@ namespace EmpireAtWar.Battle.Map
         public bool IsCapturable => _model.IsCapturable;
         public bool CanStartConstruction => _model.CanStartConstruction;
         public bool CanPlayerBuild => _localPlayer.IsFriendly(_model.Owner) && _model.CanStartConstruction;
+        /// <summary>The local player itself, not an ally, holds this Merchant Space Dock.</summary>
+        public bool IsLocalPlayerDock => Kind == CaptureSiteKind.Dock && _localPlayer.IsLocal(_model.Owner);
         public SiteFacilityType FacilityType => _model.FacilityType;
         public Vector3 Center => _view.Center;
         public Vector3 FacilityPosition => _view.FacilityPosition;

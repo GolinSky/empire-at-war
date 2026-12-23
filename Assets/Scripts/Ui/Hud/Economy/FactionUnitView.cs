@@ -17,7 +17,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
         private const float QUEUE_PULSE_DURATION = 0.7f;
         private static readonly Color32 QUEUE_PULSE_ORANGE = new(255, 156, 66, 255);
 
-        private ProductionUi _factionView;
+        private Func<UnitRequest, bool> _purchase;
 
         [SerializeField] private TooltipTrigger tooltipTrigger;
         [SerializeField] private TextMeshProUGUI unitPriceText;
@@ -75,7 +75,8 @@ namespace EmpireAtWar.Ui.Hud.Economy
             else StopQueuePulse();
         }
 
-        public void SetData(FactionData factionData, ProductionUi factionView, UnitRequest unitRequest)
+        /// <param name="purchase">Buys the unit; false when the purchase was refused.</param>
+        public void SetData(FactionData factionData, Func<UnitRequest, bool> purchase, UnitRequest unitRequest)
         {
             FactionData = factionData;
             HeroCardPalette.ApplyBackground(cardBackground, unitRequest);
@@ -84,7 +85,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
             unitNameText.text = factionData.DisplayName;
             tierText.text = unitRequest is ResearchUnitRequest research ? $"T{research.Tier}" : "";
             purchaseButton.onClick.AddListener(HandleClick);
-            _factionView = factionView;
+            _purchase = purchase;
             _unitRequest = unitRequest;
             tooltipTrigger.SetKey(unitRequest);
         }
@@ -149,7 +150,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
 
         private void HandleClick()
         {
-            if (!_factionView.BuyUnit(_unitRequest)) UiRejectBlink.Play(cardBackground);
+            if (!_purchase(_unitRequest)) UiRejectBlink.Play(cardBackground);
         }
 
         public void SetActive(bool isActive)

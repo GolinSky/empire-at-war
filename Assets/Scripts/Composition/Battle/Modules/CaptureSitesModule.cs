@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
@@ -5,6 +6,7 @@ using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Platform.Saves;
 using EmpireAtWar.Ui.Base.Tooltip;
+using EmpireAtWar.Ui.Hud.Economy;
 using EmpireAtWar.Ui.Hud.Map;
 using EmpireAtWar.Ui.Hud.Notifications;
 using global::VContainer;
@@ -40,6 +42,7 @@ namespace EmpireAtWar.Composition
         public void ConfigureDisabled(IContainerBuilder builder)
         {
             AssetRegistrations.RegisterShared<CaptureSiteData>(builder, _assets);
+            builder.Register<NoDockAccess>(Lifetime.Singleton).As<IDockAccess>();
             _sites.gameObject.SetActive(false);
         }
 
@@ -61,8 +64,9 @@ namespace EmpireAtWar.Composition
         {
             builder.Register<CaptureSiteNotifier>(Lifetime.Singleton)
                 .AsImplementedInterfaces();
-            if (player.Has(BattleFeatures.Economy))
-                builder.Register<CaptureSiteAnnouncer>(Lifetime.Singleton).AsImplementedInterfaces();
+            if (!player.Has(BattleFeatures.Economy)) return;
+            builder.Register<CaptureSiteAnnouncer>(Lifetime.Singleton).AsImplementedInterfaces();
+            builder.Register<DockShopUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
         }
     }
 }

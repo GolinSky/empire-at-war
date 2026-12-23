@@ -24,6 +24,10 @@ namespace EmpireAtWar.Ui.Hud.Map
         private CaptureSiteBuildUi _ui;
         private TooltipHoverSubscription _tooltipHover;
 
+        // The Merchant Space Dock is selectable too, but it opens the shop (DockShopUiController).
+        private CaptureSite BuildSite =>
+            _selection.SelectedSite is { Kind: not CaptureSiteKind.Dock } site ? site : null;
+
         public CaptureSiteBuildUiController(IUiService uiService, ICaptureSiteBuildSelection selection,
             CaptureSiteData data, ITooltipService tooltipService,
             IInterfaceSfxService interfaceAudio,
@@ -69,7 +73,7 @@ namespace EmpireAtWar.Ui.Hud.Map
 
         private void HandlePointerPressed(Vector2 position)
         {
-            if (_selection.SelectedSite != null && !_ui.ContainsScreenPoint(position))
+            if (BuildSite != null && !_ui.ContainsScreenPoint(position))
                 _selection.ClearSelection();
         }
 
@@ -89,10 +93,11 @@ namespace EmpireAtWar.Ui.Hud.Map
         private void RefreshSelection()
         {
             _tooltips.HideAll();
-            if (_selection.SelectedSite == null) _ui.Hide();
+            CaptureSite site = BuildSite;
+            if (site == null) _ui.Hide();
             else
             {
-                _ui.SetFacilities(_data.GetAllowedFacilities(_selection.SelectedSite.Kind));
+                _ui.SetFacilities(_data.GetAllowedFacilities(site.Kind));
                 _ui.SetPosition(_selection.SelectionScreenPosition);
                 Tick();
                 _ui.Show();
@@ -101,10 +106,11 @@ namespace EmpireAtWar.Ui.Hud.Map
 
         public void Tick()
         {
-            if (_selection.SelectedSite == null) return;
+            CaptureSite site = BuildSite;
+            if (site == null) return;
             // Follows the structure while the camera moves.
             _ui.SetPosition(_selection.SelectionScreenPosition);
-            foreach (SiteFacilityType type in _data.GetAllowedFacilities(_selection.SelectedSite.Kind))
+            foreach (SiteFacilityType type in _data.GetAllowedFacilities(site.Kind))
                 _ui.SetAvailable(type, _selection.CanAfford(_data.GetCost(type).Price));
         }
 

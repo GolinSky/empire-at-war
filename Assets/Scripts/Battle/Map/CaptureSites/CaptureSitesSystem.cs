@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
@@ -23,7 +24,8 @@ namespace EmpireAtWar.Battle.Map
     /// </summary>
     public sealed class CaptureSitesSystem : MonoBehaviour, ICaptureSiteDirectory, ICaptureSiteEvents,
         ICaptureSitePresence, ICaptureSiteConstruction, ICaptureSiteSaveState, IInitializable, ITickable,
-        ILateDisposable, IObserver<BattleMap>, ISiteConstructionCommandHandler, ICaptureSiteStatusEvents
+        ILateDisposable, IObserver<BattleMap>, ISiteConstructionCommandHandler, ICaptureSiteStatusEvents,
+        IDockAccess
     {
         private const float SATELLITE_ORDER_RADIUS = 2f;
         private static readonly ProfilerMarker CaptureMarker = new ProfilerMarker("Battle.Capture.Site.Model");
@@ -292,6 +294,19 @@ namespace EmpireAtWar.Battle.Map
             for (int i = 0; i < _sites.Count; i++)
                 if (ReferenceEquals(_sites[i], site)) return _strengthSampler.GetTeamStrengths(i, owner);
             throw new ArgumentException("Capture site is not registered.", nameof(site));
+        }
+
+        public bool OwnsDock(PlayerId player)
+        {
+            foreach (CaptureSite site in _sites)
+            {
+                if (site.Kind == CaptureSiteKind.Dock && site.Owner == player)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         public bool HasHostileUnits(ICaptureSite site, PlayerId owner)

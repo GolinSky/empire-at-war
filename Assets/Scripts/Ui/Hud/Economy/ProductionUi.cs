@@ -275,7 +275,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
         private FactionUnitView AddUi(UnitRequest unitRequest, RectTransform row)
         {
             FactionUnitView unitUi = Instantiate(row == unitsRow ? stationUnitPrefab : factionUnitPrefab, row);
-            unitUi.SetData(unitRequest.FactionData, this, unitRequest);
+            unitUi.SetData(unitRequest.FactionData, BuyUnit, unitRequest);
             if (row == _productionMenus.ResearchCards)
                 _productionMenus.ApplyResearchTile(unitUi);
             if (unitRequest is ShipUnitRequest or SquadronUnitRequest)

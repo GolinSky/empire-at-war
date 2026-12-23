@@ -67,6 +67,19 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
+        public void EveryDockShip_IsInTheShipsOfItsFaction_Once()
+        {
+            foreach (FactionDefinition definition in _factions.Factions)
+            {
+                Assert.That(definition.DockShips, Is.SubsetOf(definition.Ships.Keys), definition.name);
+                Assert.That(definition.DockShips, Is.Unique, definition.name);
+            }
+
+            Assert.That(_factions.Factions.Any(definition => definition.DockShips.Count > 0), Is.True,
+                "No faction sells a ship at the dock.");
+        }
+
+        [Test]
         public void ClassicRoster_OffersNoLastTierThatImprovesOnlyBannedClasses_AndKeepsTheDefinition()
         {
             BattleRules rules = GetRules(BattleRuleset.Classic);

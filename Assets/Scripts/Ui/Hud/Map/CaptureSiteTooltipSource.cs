@@ -45,7 +45,8 @@ namespace EmpireAtWar.Ui.Hud.Map
             TooltipStat capture = new TooltipStat(label: "Capture (%)", current: site.CaptureProgress * 100f, format: "0");
             if (site.Kind == CaptureSiteKind.Dock)
                 return new TooltipContent(title: title,
-                    description: $"{howToCapture} The dock cannot be destroyed and can change owner at any time.",
+                    description: $"{howToCapture} The dock cannot be destroyed and can change owner at any time. " +
+                        "Select your own dock to buy ships.",
                     stats: new[] { capture }, status: $"Owner: {owner}");
 
             bool hasFacility = site.State is CaptureSiteState.Constructing or CaptureSiteState.Operational;

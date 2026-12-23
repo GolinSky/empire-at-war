@@ -53,6 +53,7 @@ namespace EmpireAtWar.Ui.Hud
             assets.BeginPreloadComponent<EndGameUi>(nameof(EndGameUi));
             assets.BeginPreloadComponent<HeroUi>(nameof(HeroUi));
             assets.BeginPreloadComponent<MarkerRadialUi>(nameof(MarkerRadialUi));
+            if (mode != GameMode.BattleSimulation) assets.BeginPreloadComponent<DockShopUi>(nameof(DockShopUi));
             if (mode == GameMode.Survival) assets.BeginPreloadComponent<SurvivalHudUi>(nameof(SurvivalHudUi));
             if (mode == GameMode.BattleSimulation)
                 assets.BeginPreloadComponent<SimulationHudUi>(nameof(SimulationHudUi));

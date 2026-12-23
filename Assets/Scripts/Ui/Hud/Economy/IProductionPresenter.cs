@@ -1,5 +1,6 @@
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Ui.Base.Tooltip;
 
 namespace EmpireAtWar.Ui.Hud.Economy
 {
@@ -17,5 +18,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
         bool IsUnitLimitReached(UnitRequest request);
         ShipClass GetUnitClass(UnitRequest request);
         int GetUnitSortOrder(UnitRequest request);
+
+        TooltipContent BuildTooltip(UnitRequest request);
     }
 }

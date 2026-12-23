@@ -10,6 +10,7 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Base.Tooltip;
 using EmpireAtWar.Ui.Hud.CoreGame;
 using EmpireAtWar.Ui.Hud.Economy;
 using MPUIKIT;
@@ -364,7 +365,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 var data = new FactionData();
-                card.SetData(data, view, new ShipUnitRequest(data, ShipType.HomeOne));
+                card.SetData(data, view.BuyUnit, new ShipUnitRequest(data, ShipType.HomeOne));
                 FieldInfo cardsField = typeof(ProductionUi).GetField("_factionUnitsUi",
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 ((List<FactionUnitView>)cardsField.GetValue(view)).Add(card);
@@ -413,7 +414,7 @@ namespace EmpireAtWar.Tests.Editor
             var model = new ProductionModel(null, null) { SelectionType = SelectionType.Base };
             var presenter = new AvailabilityPresenter { Unlocked = unlocked, HeroReserved = heroReserved };
             var data = new FactionData();
-            card.SetData(data, view, new ShipUnitRequest(data, ShipType.HomeOne));
+            card.SetData(data, view.BuyUnit, new ShipUnitRequest(data, ShipType.HomeOne));
 
             try
             {
@@ -490,7 +491,7 @@ namespace EmpireAtWar.Tests.Editor
 
             try
             {
-                card.SetData(data, view, request);
+                card.SetData(data, view.BuyUnit, request);
                 ((List<FactionUnitView>)typeof(ProductionUi).GetField("_factionUnitsUi",
                     BindingFlags.Instance | BindingFlags.NonPublic).GetValue(view)).Add(card);
                 view.SetModel(model);
@@ -579,6 +580,8 @@ namespace EmpireAtWar.Tests.Editor
             public bool IsUnitLimitReached(UnitRequest request) => HeroReserved;
             public ShipClass GetUnitClass(UnitRequest request) => throw new System.NotSupportedException();
             public int GetUnitSortOrder(UnitRequest request) => 0;
+
+            public TooltipContent BuildTooltip(UnitRequest request) => throw new System.NotSupportedException();
         }
 
         private sealed class OwnBaseAccess : IProductionAccess
@@ -618,6 +621,8 @@ namespace EmpireAtWar.Tests.Editor
                 request is LevelUnitRequest or SecondStationLevelUnitRequest
                     ? _stationPresenter.GetUnitSortOrder(request)
                     : 0;
+
+            public TooltipContent BuildTooltip(UnitRequest request) => throw new System.NotSupportedException();
         }
     }
 }

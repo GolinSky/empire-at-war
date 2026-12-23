@@ -50,6 +50,9 @@ namespace EmpireAtWar.Battle.Economy
                     SuperWeapons.Add(type, superWeapons.Get(type));
         }
 
+        /// <summary>True for a ship the Merchant Space Dock sells.</summary>
+        public bool IsDockShip(ShipType ship) => Definition.DockShips.Contains(ship);
+
         /// <summary>A new dictionary: the definition's own is shared asset data.</summary>
         private static Dictionary<ShipType, FactionData> GetAllowedShips(FactionDefinition definition, BattleRules rules,
             IAssetService assets, ShipsData shipsData)

@@ -1307,6 +1307,8 @@ namespace EmpireAtWar.Tests.Editor
             bool capture = (features & BattleFeatures.CaptureSites) != 0;
             Assert.That(_battle.Container.TryResolve(typeof(ICaptureSiteDirectory), out _), Is.EqualTo(capture));
             Assert.That(_battle.Container.TryResolve(typeof(CaptureSitesSystem), out _), Is.EqualTo(capture));
+            Assert.That(_battle.Container.Resolve<IDockAccess>(),
+                Is.TypeOf(capture ? typeof(CaptureSitesSystem) : typeof(NoDockAccess)));
             Assert.That(_battle.Container.Resolve<ReinforcementSpawnRule>(), Is.Not.Null);
             Assert.That(_battle.Container.Resolve<BattleOutcomeService>(), Is.Not.Null);
             Assert.That(_battle.Container.Resolve<IVisionService>(), Is.Not.Null);

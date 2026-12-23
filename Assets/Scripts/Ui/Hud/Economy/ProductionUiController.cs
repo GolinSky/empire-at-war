@@ -265,7 +265,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
                 });
         }
 
-        private TooltipContent BuildTooltip(UnitRequest request)
+        public TooltipContent BuildTooltip(UnitRequest request)
         {
             FactionData data = request.FactionData;
             var requirements = new System.Collections.Generic.List<TooltipRequirement>();
@@ -276,7 +276,11 @@ namespace EmpireAtWar.Ui.Hud.Economy
                     $"Missing {data.Price - _economy.Money:0} credits", false));
             string status = data.UnitCapacity > _reinforcements.CapacityLeft
                 ? "Population limit reached: deployment unavailable" : "Click to add to production";
-            if (IsUnitLimitReached(request))
+            if (!IsUnitAvailable(data))
+            {
+                status = "Upgrade the station to unlock this unit.";
+            }
+            else if (IsUnitLimitReached(request))
             {
                 requirements.Add(new TooltipRequirement("Purchase limit reached", false));
                 status = $"{data.Name} has reached its purchase limit.";

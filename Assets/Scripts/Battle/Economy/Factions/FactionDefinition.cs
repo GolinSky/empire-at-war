@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.EnemyAi;
@@ -32,6 +33,10 @@ namespace EmpireAtWar.Battle.Economy
         [Tooltip("The job and grade of each unit the AI buys for its fleet templates.")]
         [SerializeField] private FleetJobsData fleetJobs;
 
+        [Header("Merchant Space Dock")]
+        [Tooltip("Ships of this faction that the Merchant Space Dock sells. Each one also needs its entry in Ships.")]
+        [SerializeField] private ShipType[] dockShips = Array.Empty<ShipType>();
+
         public FactionType FactionType => factionType;
         public Dictionary<ShipType, FactionData> Ships => ships.Dictionary;
         public Dictionary<SquadronType, FactionData> Squadrons => squadrons.Dictionary;
@@ -41,5 +46,7 @@ namespace EmpireAtWar.Battle.Economy
         public IReadOnlyList<SuperWeaponType> SuperWeapons => superWeapons;
         public UnitRole ShipMarks => shipMarks;
         public FleetJobsData FleetJobs => fleetJobs;
+        /// <summary>A mark only: price, build time and level stay in <see cref="Ships"/>.</summary>
+        public IReadOnlyList<ShipType> DockShips => dockShips;
     }
 }

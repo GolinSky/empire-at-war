@@ -4,6 +4,9 @@ using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using System.Collections.Generic;
 using System.Reflection;
+using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Platform.Camera;
+using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Platform.Saves;
 using EmpireAtWar.Ui.Base.Tooltip;
@@ -433,6 +436,68 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        [Test]
+        public void OwnsDock_IsTrueOnlyForTheOwner_UntilTheDockIsLost()
+        {
+            _roster = TestPlayers.CreateTeamGame();
+            _presenter = CreateDock(PlayerId.None);
+            CaptureSitesSystem system = CreateSystem();
+            Assert.That(system.OwnsDock(TestPlayers.Human), Is.False, "neutral");
+
+            SetOwner(TestPlayers.Human);
+            Assert.That(system.OwnsDock(TestPlayers.Human), Is.True);
+            Assert.That(system.OwnsDock(TestPlayers.Ally), Is.False, "An ally of the owner may not buy.");
+            Assert.That(system.OwnsDock(TestPlayers.Enemy), Is.False);
+
+            SetOwner(TestPlayers.Enemy);
+            Assert.That(system.OwnsDock(TestPlayers.Human), Is.False, "recaptured");
+            Assert.That(system.OwnsDock(TestPlayers.Enemy), Is.True);
+
+            SetOwner(PlayerId.None);
+            Assert.That(system.OwnsDock(TestPlayers.Enemy), Is.False, "neutralized");
+        }
+
+        [Test]
+        public void OwnsDock_IgnoresOtherSiteKinds()
+        {
+            _presenter = CreateSite(CaptureSiteKind.Mining, TestPlayers.Human);
+            Assert.That(CreateSystem().OwnsDock(TestPlayers.Human), Is.False);
+            Assert.That(new NoDockAccess().OwnsDock(TestPlayers.Human), Is.False);
+        }
+
+        [Test]
+        public void ClickOnADock_SelectsOnlyTheLocalPlayersOwn_EvenWithoutVision([Values] bool isVisible)
+        {
+            _roster = TestPlayers.CreateTeamGame();
+            _presenter = CreateDock(PlayerId.None);
+            _view.HitDistance = 10f;
+            var gestures = new ClickGestures();
+            using var camera = new SceneCameraStub();
+            var selection = new CaptureSiteBuildSelection(camera, gestures, new NoCancelRouter(),
+                TestPlayers.CreateLocalPlayer(_roster), null, null);
+            selection.Attach(new[] { _presenter });
+
+            foreach (PlayerId owner in new[] { PlayerId.None, TestPlayers.Ally, TestPlayers.Enemy })
+            {
+                SetOwner(owner);
+                _presenter.SetVisibility(isVisible);
+                gestures.Click();
+                Assert.That(selection.SelectedSite, Is.Null, $"owner {owner}");
+            }
+
+            SetOwner(TestPlayers.Human);
+            _presenter.SetVisibility(isVisible);
+            gestures.Click();
+            Assert.That(selection.SelectedSite, Is.SameAs(_presenter));
+
+            SetOwner(TestPlayers.Enemy);
+            selection.ClearIfUnselectable();
+            Assert.That(selection.SelectedSite, Is.Null, "Losing the dock drops the selection, which closes the shop.");
+        }
+
+        private void SetOwner(PlayerId owner) => _presenter.Restore(owner,
+            owner.IsNone ? CaptureSiteState.Neutral : CaptureSiteState.Owned, PlayerId.None, 0f, SiteFacilityType.None, 0f);
+
         private CaptureSite CreateDock(PlayerId owner) => new CaptureSite(_view, TestPlayers.CreateLocalPlayer(_roster),
             new CaptureSiteModel(_roster, 10f, 1f, owner, SiteFacilityType.None), _data, CaptureSiteKind.Dock);
 
@@ -505,6 +570,50 @@ namespace EmpireAtWar.Tests.Editor
             builder.Destroyed();
             Assert.That(_presenter.State, Is.EqualTo(CaptureSiteState.Neutral));
             Assert.That(_presenter.FacilityId, Is.Zero);
+        }
+
+        private sealed class ClickGestures : IPointerGestures
+        {
+            public event System.Action<Vector2> WorldClicked;
+            public event System.Action<Vector2> WorldPressed { add { } remove { } }
+            public event System.Action<Vector2> WorldCommandPressed { add { } remove { } }
+            public event System.Action<Vector2> WorldCommanded { add { } remove { } }
+            public event System.Action<Vector2> DragStarted { add { } remove { } }
+            public event System.Action<Vector2> DragChanged { add { } remove { } }
+            public event System.Action<Vector2> DragEnded { add { } remove { } }
+            public event System.Action DragCanceled { add { } remove { } }
+            public int CommandClickCount => 0;
+
+            public void Click() => WorldClicked?.Invoke(Vector2.zero);
+        }
+
+        private sealed class NoCancelRouter : IUiCancelRouter
+        {
+            public event System.Action CancelUnhandled { add { } remove { } }
+            public void Focus(IUiCancelHandler handler) { }
+            public void Unfocus(IUiCancelHandler handler) { }
+        }
+
+        private sealed class SceneCameraStub : ICameraService, System.IDisposable
+        {
+            public UnityEngine.Camera SceneCamera { get; } =
+                new GameObject("Capture site camera").AddComponent<UnityEngine.Camera>();
+            public Vector3 CameraPosition => Vector3.zero;
+            public Transform CameraTransform => SceneCamera.transform;
+            public Vector3 CameraForward => Vector3.forward;
+            public float FieldOfView => 60f;
+            public float ZoomTargetHeight => 0f;
+            public Vector3 GetWorldPoint(Vector2 screenPoint, Vector3 position) => Vector3.zero;
+            public RaycastHit ScreenPointToRay(Vector2 screenPoint) => default;
+            public int ScreenPointRaycastAll(Vector2 screenPoint, RaycastHit[] results) => 0;
+            public Vector3 WorldToViewportPoint(Vector3 currentPosition) => Vector3.zero;
+            public Vector2 WorldToScreenPoint(Vector3 position) => Vector2.zero;
+            public IReadOnlyList<Vector3> GetGroundFootprint(Vector2 mapMin, Vector2 mapMax) => new List<Vector3>();
+            public void MoveTo(Vector3 worldPoint) { }
+            public void SetPose(Vector3 position, Quaternion rotation) { }
+            public void RestorePose(Vector3 position, Quaternion rotation, float zoomTargetHeight) { }
+            public void SetCullingMask(LayerMask mask) { }
+            public void Dispose() => Object.DestroyImmediate(SceneCamera.gameObject);
         }
 
         private sealed class BuilderStub : ISiteFacilityBuilder

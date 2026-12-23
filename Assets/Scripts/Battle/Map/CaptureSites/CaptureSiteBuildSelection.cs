@@ -9,7 +9,7 @@ using UnityEngine;
 namespace EmpireAtWar.Battle.Map
 {
     /// <summary>
-    /// The capture site the local player clicked to build on. <see cref="CaptureSitesSystem"/> attaches its sites
+    /// The capture site the local player clicked to build on, or its own dock to buy from. <see cref="CaptureSitesSystem"/> attaches its sites
     /// and clears the selection when a site stops being selectable or starts construction.
     /// </summary>
     public sealed class CaptureSiteBuildSelection : ICaptureSiteBuildSelection, IUiCancelHandler
@@ -103,12 +103,26 @@ namespace EmpireAtWar.Battle.Map
         {
             ClearSelection();
             Ray ray = _cameraService.SceneCamera.ScreenPointToRay(screenPosition);
-            CaptureSite site = CaptureSitePointerQuery.Find(_sites, ray);
+            CaptureSite site = CaptureSitePointerQuery.Find(_sites, ray) ?? FindLocalPlayerDock(ray);
             if (site == null || !IsSelectable(site)) return;
 
             _selectedSite = site;
             SelectionChanged.Invoke();
             _cancelRouter.Focus(this);
+        }
+
+        // The pointer query skips sites out of vision; the owner's dock stays drawn there and stays open for business.
+        private CaptureSite FindLocalPlayerDock(Ray ray)
+        {
+            foreach (CaptureSite site in _sites)
+            {
+                if (site.IsLocalPlayerDock && !float.IsPositiveInfinity(site.PointerHitDistance(ray)))
+                {
+                    return site;
+                }
+            }
+
+            return null;
         }
 
         private int IndexOf(CaptureSite site)
@@ -118,7 +132,8 @@ namespace EmpireAtWar.Battle.Map
             return -1;
         }
 
-        /// <summary>The local player may open the build menu only on a revealed site it can build on.</summary>
-        private static bool IsSelectable(CaptureSite site) => site.CanPlayerBuild && site.IsRevealed;
+        /// <summary>A revealed site the local player can build on, or its own dock, which opens the shop.</summary>
+        private static bool IsSelectable(CaptureSite site) =>
+            site.IsLocalPlayerDock || site.CanPlayerBuild && site.IsRevealed;
     }
 }
