@@ -34,5 +34,5 @@
 2. `blender.exe -b --python-exit-code 3 --python Tools/Blender/Vengeance/Convert.py -- <work>` (portable 3.6.23 with the ALAMO add-on)
 3. `uv run --with pillow --with numpy python Tools/Blender/Vengeance/Stage.py <work>`
 4. `unity command script run --file Tools/Blender/Vengeance/BuildVengeance.cs --entry VengeanceBuilder.<Entry>` with `Art`, `Build`; then `Render.cs` / `RenderVengeance.Main`; then `Register`, `Roles`.
-   A mount change needs only `Build`, then `Roles`; a change of ship data alone needs `Data`, then `Roles`.
+   A mount change needs only `Build`, then `Roles`; a change of ship data alone needs `Data`, of price or limits `Roster`, each followed by `Roles`.
 5. `Render.cs` / `RenderVengeance.Mounts` draws a marker per hardpoint. `Verify.cs` / `VerifyVengeance.Main`: read-only checks, throws on failure. Previews: `Logs/Vengeance/`.

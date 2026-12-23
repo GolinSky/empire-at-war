@@ -76,7 +76,7 @@ public static class VerifyVengeance
         _report.AppendLine($"  damage/s {dps:0.#}; weapon ranges {string.Join("/", data.WeaponLoadout.Select(e => weaponsData.GetProfile(e.WeaponType).Range))}; radar {data.Range}");
         Check(data.Range >= reach, "Radar reaches the longest weapon");
 
-        Check(data.ShipClass == ShipClass.Cruiser && data.Hull == 17000f && data.Shields == 0f && data.Speed == 45f, "Plan stats");
+        Check(data.ShipClass == ShipClass.Cruiser && data.Hull == 22100f && data.Shields == 0f && data.Speed == 45f, "Plan stats");
         Check(data.ShieldRegenerateValue == 0f, "No regeneration without shields");
         Check(AssetDatabase.GetAssetPath(new SerializedObject(data).FindProperty("shieldRegenTiers").objectReferenceValue) ==
               "Assets/Settings/Data/Ship/Underworld/UnderworldShipShieldRegenTiersData.asset", "Faction shield regen tiers");
@@ -135,7 +135,7 @@ public static class VerifyVengeance
         var icon = AssetDatabase.LoadAssetAtPath<Sprite>(ICON);
         var faction = AssetDatabase.LoadAssetAtPath<FactionDefinition>("Assets/Settings/Data/Factions/Underworld/UnderworldFaction.asset");
         Check(faction.Ships.TryGetValue(ShipType.Vengeance, out FactionData unit), "Faction row");
-        Check(unit.Price == 3500 && unit.BuildTime == 32 && unit.UnitCapacity == 4 && unit.Icon == icon && !unit.IsHero && !unit.IsUnique, "Faction values");
+        Check(unit.Price == 4000 && unit.BuildTime == 32 && unit.UnitCapacity == 4 && unit.Icon == icon && !unit.IsHero && !unit.IsUnique, "Faction values");
         _report.AppendLine($"  roster: level {unit.AvailableLevel}, max {unit.MaxCount}, roles {data.Roles}");
         Check(AssetDatabase.LoadAssetAtPath<EmpireAtWar.Ui.Hud.ShipSelection.ShipUiData>("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset").GetShipIcon(ShipType.Vengeance) == icon, "Ship icon");
         var tooltips = new SerializedObject(AssetDatabase.LoadMainAssetAtPath("Assets/Settings/Data/Tooltip/TooltipIconData.asset")).FindProperty("icons");
@@ -177,6 +177,11 @@ public static class VerifyVengeance
                         Check(false, $"{path}/{component.GetType().Name}/{property.propertyPath} is missing");
             }
         }
+        var settingsPath = AssetDatabase.GUIDToAssetPath(AssetDatabase.FindAssets("t:HardPointHealthSettings").Single());
+        float[] health = AssetDatabase.LoadAssetAtPath<HardPointHealthSettings>(settingsPath).CreateBudget().Calculate(data.Hull, data.ShipClass,
+            units.Select(p => new HardPointModel(p.HardPointType, p.Id, p.UnlockLevel, healthWeight: p.HealthWeight)).ToArray());
+        _report.AppendLine("  hardpoint health " + string.Join(", ", health.Select((h, i) => units[i].name + " " + h.ToString("0"))) + $"; total {health.Sum():0}");
+        Check(health.All(h => h > 0f), "Hardpoint health");
         // AI: the strength mark and matchup stay finite at 0 shields.
         var matrix = AssetDatabase.LoadAssetAtPath<DamageMatrixData>("Assets/Settings/Data/Models/Weapon/DamageMatrixData.asset");
         foreach (string path in new[] { DATA, "Assets/Settings/Data/Ship/Republic/ArquitensShipData.asset", "Assets/Settings/Data/Ship/Empire/GladiatorShipData.asset" })

@@ -65,10 +65,10 @@ public static class VengeanceBuilder
     const string SHIP_LIT = "EmpireAtWar/Ship Lit";
 
     // Plan values; level and max count are the Arquitens'.
-    const float HULL = 17000f, SPEED = 45f;
+    const float HULL = 22100f, SPEED = 45f;
     // User decision 2026-12-23: 900-1,000 damage/s from the same eight guns (553.6 x 1.7).
     const float DAMAGE_MULTIPLIER = 1.7f;
-    const int PRICE = 3500, BUILD_TIME = 32, POPULATION = 4, LEVEL = 3, MAX_COUNT = 20;
+    const int PRICE = 4000, BUILD_TIME = 32, POPULATION = 4, LEVEL = 3, MAX_COUNT = 20;
 
     readonly struct Mount
     {
@@ -456,22 +456,7 @@ public static class VengeanceBuilder
         }
         Save(sfx);
 
-        SerializedObject faction = Load(FACTION);
-        SerializedProperty unit = Row(faction.FindProperty("ships.keyValue"), SHIP_TYPE);
-        unit.FindPropertyRelative("displayName").stringValue = NAME;
-        Field(unit, "Name").stringValue = "Vengeance-class Frigate";
-        unit.FindPropertyRelative("description").stringValue = "";
-        unit.FindPropertyRelative("role").stringValue = "Cruiser \u00b7 Cloaked ambusher";
-        unit.FindPropertyRelative("iconKey").stringValue = iconKey;
-        unit.FindPropertyRelative("isHero").boolValue = false;
-        unit.FindPropertyRelative("isUnique").boolValue = false;
-        Field(unit, "MaxCount").intValue = MAX_COUNT;
-        Field(unit, "AvailableLevel").intValue = LEVEL;
-        Field(unit, "Price").intValue = PRICE;
-        Field(unit, "BuildTime").intValue = BUILD_TIME;
-        Field(unit, "UnitCapacity").intValue = POPULATION;
-        Field(unit, "Icon").objectReferenceValue = icon;
-        Save(faction);
+        WriteRosterRow(icon, iconKey);
 
         // Line, Quality: the job and grade of the Arquitens. Anchor, LastResort: stands in until the capitals unlock.
         SerializedObject jobs = Load(FLEET_JOBS);
@@ -490,6 +475,37 @@ public static class VengeanceBuilder
         Save(jobs);
         AssetDatabase.SaveAssets();
         return "Registered " + iconKey;
+    }
+
+    /// <summary>Writes only this ship's roster row; use it when price or limits changed.</summary>
+    public static string Roster()
+    {
+        RequireEditMode();
+        var icon = AssetDatabase.LoadAssetAtPath<Sprite>(ICON);
+        AssetDatabase.TryGetGUIDAndLocalFileIdentifier(icon, out string guid, out long id);
+        WriteRosterRow(icon, guid + ":" + id);
+        AssetDatabase.SaveAssets();
+        return "Roster row saved";
+    }
+
+    static void WriteRosterRow(Sprite icon, string iconKey)
+    {
+        SerializedObject faction = Load(FACTION);
+        SerializedProperty unit = Row(faction.FindProperty("ships.keyValue"), SHIP_TYPE);
+        unit.FindPropertyRelative("displayName").stringValue = NAME;
+        Field(unit, "Name").stringValue = "Vengeance-class Frigate";
+        unit.FindPropertyRelative("description").stringValue = "";
+        unit.FindPropertyRelative("role").stringValue = "Cruiser \u00b7 Cloaked ambusher";
+        unit.FindPropertyRelative("iconKey").stringValue = iconKey;
+        unit.FindPropertyRelative("isHero").boolValue = false;
+        unit.FindPropertyRelative("isUnique").boolValue = false;
+        Field(unit, "MaxCount").intValue = MAX_COUNT;
+        Field(unit, "AvailableLevel").intValue = LEVEL;
+        Field(unit, "Price").intValue = PRICE;
+        Field(unit, "BuildTime").intValue = BUILD_TIME;
+        Field(unit, "UnitCapacity").intValue = POPULATION;
+        Field(unit, "Icon").objectReferenceValue = icon;
+        Save(faction);
     }
 
     // After every registration: roles compare the ship with its class mates.

@@ -17,7 +17,7 @@ Plan: [[TODOs/Features/Underworld_And_Black_Sun_Import]]. Procedure: [[AssetPipe
 ## Important Values
 
 - `ShipType.Vengeance = 402`, Underworld, `ShipClass.Cruiser`.
-- Hull 17,000 (14,000 until 2026-12-23), shields 0, speed 45, price 3,500, build 32 s, population 4.
+- Hull 22,100 (user, 2026-12-23: +30%; before 17,000, import 14,000), shields 0, speed 45, price 4,000 (import 3,500), build 32 s, population 4.
 - Level 3, max count 20 → copied from Arquitens.
 - Weapons: 2× `HeavyQuadMassDriver`, 2× `DualHeavyTurboLaser`, 4× `MediumQuadTurbolaser` = 554 damage/s × `WeaponDamageMultiplier` 1.7 (user, 2026-12-23: 900–1,000) = **941 damage/s** before accuracy and armor, at most 57 shots per minute. Per shot: mass driver 2,450, heavy turbolaser 747, medium turbolaser 529 (4 guns, 398 damage/s, 27 shots until 2026-12-23). Engines hardpoint. 9 health units; engines keep index 4.
 - Added mounts: 2 on the empty dorsal turret rings, 2 on the outer faces of the gun pods; no turret art. Bearing: 8 guns within 15° of the bow, 5 at 45°, 3 abeam, 0 dead astern.
@@ -25,7 +25,7 @@ Plan: [[TODOs/Features/Underworld_And_Black_Sun_Import]]. Procedure: [[AssetPipe
 - Ability: `Cloak`. No hangar, no point defense, no self-destruct.
 - Size: 31.9 × 49.5 × 44.4 units. Length = ISD I 168 × source ratio 169.7 / 642.5.
 - Turn 45°/s, turn acceleration 45, radar 1,095 (Arquitens). Bank 15°, navigation radius 31, tier `Highest`.
-- AI: `FleetJob.Line`, grade `Quality` (Arquitens job); `Anchor`, `LastResort` until the capitals unlock. Roles: Balanced, Dps, AntiCapital.
+- AI: `FleetJob.Line`, grade `Quality` (Arquitens job); `Anchor`, `LastResort` until the capitals unlock. Roles: Brawler, Dps, AntiCapital (Balanced before hull 22,100).
 - Sounds: Nebulon-B row of `ShipSfxData` (source unit uses the Nebulon engine loops); voices = own vanilla set (`Tools/Audio/UnitDialogue.md` → `Underworld`).
 
 ## Decision
