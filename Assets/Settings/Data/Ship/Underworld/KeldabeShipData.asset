@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e580e579044741caae6ff7662bce890d, type: 3}
+  m_Name: KeldabeShipData
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Entities.Ship.ShipData
+  <MinMoveCoefficient>k__BackingField: 0.4
+  usesArtilleryStandoff: 0
+  <ShowBattleMarker>k__BackingField: 0
+  visionHull:
+  - {x: -43.10538, y: -40.83406}
+  - {x: -31.91027, y: -67.10338}
+  - {x: -2.734457, y: -74.25393}
+  - {x: 2.7344513, y: -74.25393}
+  - {x: 31.910267, y: -67.10338}
+  - {x: 43.105373, y: -40.83406}
+  - {x: 43.10538, y: -36.00895}
+  - {x: 43.10538, y: -33.595562}
+  - {x: 38.865093, y: -12.709688}
+  - {x: 7.516356, y: 70.312004}
+  - {x: 3.6190338, y: 74.25393}
+  - {x: -3.6190398, y: 74.25393}
+  - {x: -7.5163627, y: 70.312004}
+  - {x: -38.8651, y: -12.709688}
+  - {x: -43.10538, y: -33.595562}
+  <Speed>k__BackingField: 30
+  heightTiers: {fileID: 11400000, guid: f4dc0cc9c112ddb4d8209fb4b8d1d9de, type: 2}
+  <HeightTier>k__BackingField: 2
+  <HullBottom>k__BackingField: -40.982544
+  <HullTop>k__BackingField: 40.982544
+  <HullHalfLength>k__BackingField: 74.25393
+  <HullHalfWidth>k__BackingField: 43.10538
+  <RotationSpeed>k__BackingField: 15
+  <TurnAcceleration>k__BackingField: 7.5
+  <HyperSpaceDuration>k__BackingField: 0.6
+  <BodyRotationMaxAngle>k__BackingField: 23.4
+  <NavigationRadius>k__BackingField: 77
+  <IgnoresMapObstacles>k__BackingField: 0
+  <DestroyDelay>k__BackingField: 0.35
+  <Wreck>k__BackingField: {fileID: 11400000, guid: 66cf309cecae13a4082e5c78433e0348,
+    type: 2}
+  <ShipClass>k__BackingField: 4
+  <Hull>k__BackingField: 32000
+  <Shields>k__BackingField: 15000
+  shieldRegenTiers: {fileID: 11400000, guid: b3bb4ff6a0d9bec4bb25fea75e48aa48, type: 2}
+  <ShieldRegenTier>k__BackingField: 3
+  <ShieldRegenMultiplier>k__BackingField: 1
+  <ShieldRegenerateDelay>k__BackingField: 1
+  <Range>k__BackingField: 1125
+  <Delay>k__BackingField: 0.25
+  abilities: 
+  hangarBays: []
+  <HangarMaxActive>k__BackingField: -1
+  <HangarInitialDelay>k__BackingField: 4
+  <HangarLaunchInterval>k__BackingField: 1
+  <WeaponDamageMultiplier>k__BackingField: 1
+  weaponLoadout:
+  - weaponType: 85
+    count: 4
+  - weaponType: 91
+    count: 2
+  - weaponType: 204
+    count: 2
+  roles: 1
