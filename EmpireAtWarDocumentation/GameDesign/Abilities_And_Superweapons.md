@@ -128,6 +128,13 @@ verification: source-and-assets
 - Repeated ion hits refresh an existing disable to at least `30 s`; they do not stack independent disables.
 - Ion stun settings: speed `×0.001`, fire delay `×5`, shield regeneration `×0`, plus `IsIonDisabled` for other system restrictions.
 
+### Xyston superlaser (ability 58)
+- Data: `ShipAbilityCatalog.asset` → `SuperlaserSettings`: `damage` 80,000 × a scale per target; beam 6 s, recovery 60 s, range 1,500. Shields absorb it first; the hull takes the rest at full value (matrix row neutral, no hull scale).
+- Damage per beam (2026-12-23): station 262,080; structure 131,040; dreadnought, battlecruiser, capital 40,000; heavy cruiser 39,312; cruiser 32,760; frigate 13,104. Fighters and corvettes cannot be targeted.
+- User 2026-12-23: capital, battlecruiser and dreadnought scale 1 → 0.5 (80,000 → 40,000). Replaces the rule of 2026-12-10 that one beam destroys every non-hero capital: now 8 of 25 capitals die to one beam (hull + shields ≤ 40,000), no battlecruiser, no dreadnought.
+- Kept: battlecruisers and dreadnoughts take exactly the capital damage; no hero capital dies to one beam (hit points only, no hero rule in code). Guard: `XystonShipTests.Superlaser_HitsBattleCruisersAndDreadnoughtsAsCapitalsAndNoHeroCapitalDiesToOneBeam`.
+- `XystonShipTests.Superlaser_ScalesByTargetClass…` needs the scales in descending order: capital scale ≥ heavy cruiser scale (0.4914).
+
 ## Edge Cases
 
 - Duration, recovery and fire delay are different quantities. A tooltip's word “cooldown” must be checked against the actual definition.

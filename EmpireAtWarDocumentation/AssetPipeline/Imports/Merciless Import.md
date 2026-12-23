@@ -32,7 +32,7 @@ acceptance: pending-user
 ## Edge Cases
 
 - Third Underworld capital ship → `ShipRoleRoster.ClassMates` compares only Underworld capitals (`MIN_CLASS_MATES` 3), no longer all factions. Aggressor lost `Dps`, `Fragile`, `Slow`, `AntiCapital`. Rerun the role step of all three after a stat change.
-- Xyston superlaser: 80,000 against capitals; hull + shields 63,000 → one full hit destroys the Merciless. Chimaera (95,000) and Devastator (100,000) survive; no code spares heroes.
+- Xyston superlaser: 40,000 against capitals since 2026-12-23 (was 80,000); hull + shields 63,000 → the Merciless survives one beam. No code spares heroes; they survive on hit points.
 - Change to the Aggressor → rerun `MercilessBuilder` `.Art`, `.Build`, `.Register`, `.Roles`, then `Verify.cs`.
 
 ## Files

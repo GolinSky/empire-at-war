@@ -115,7 +115,7 @@ tags:
   - Same triangles and UVs as the Aggressor → reuses its FBX, normal map, light texture and AO map; own paint, materials, view, wreck, preview, icon. Tooling `Tools/Blender/Merciless/`, note [[AssetPipeline/Imports/Merciless Import]].
   - `WeaponsData` rows 430 / 431: scope Unit (Aggressor) → Faction (Underworld); stats unchanged.
   - Aggressor roles → Balanced, MissileSpecialist, Artillery (the faction now has three capitals to compare).
-  - Xyston superlaser (80,000 per hit) destroys it: 63,000 hull + shields. Chimaera and Devastator survive on hit points only; no hero rule exists in code.
+  - Xyston superlaser: user lowered it the same day (see `GameDesign/Abilities_And_Superweapons` → Xyston superlaser): 40,000 against capitals, battlecruisers and dreadnoughts → the Merciless (63,000) survives one beam. No hero rule exists in code; heroes survive on hit points.
 - Side effects: the Carrier role makes the enemy AI land the Interceptor IV and the Keldabe in the back line, as it does the ISD I. `BattleSaveValidator` adds the new hardpoint to older saves at full health.
 - Tests changed, not run: `ShipAssetIntegrityTests` (Keldabe left the non-carrier case), `AggressorSuperweaponTests` (ion → plasma pair also covers the Merciless).
 - Verification: `Verify.cs` of Merciless, Aggressor, Keldabe, Interceptor IV, Vengeance passed; coordinator review (hardpoints = health units = injectables, hangar component and bays, Addressables) passed; `unity recompile` 0 errors. Not played.
