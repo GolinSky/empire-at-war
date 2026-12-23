@@ -37,6 +37,8 @@ namespace EmpireAtWar.Editor.BattleSimulator
             var definition = new SimUnitDefinition { Id = unit.Id, Name = unit.Name };
             Object copy = Copy(unit.Data);
             var bindings = new Dictionary<Object, int>();
+            // ShipData.WeaponDamageMultiplier scales every hit of a ship in battle (WeaponComponent); squadrons have none.
+            float damageMultiplier = 1f;
             try
             {
                 if (copy is ShipData ship)
@@ -48,6 +50,7 @@ namespace EmpireAtWar.Editor.BattleSimulator
                     definition.ShieldRegenerateValue = ship.ShieldRegenerateValue;
                     definition.HealthBudget = BalanceRegistration.One<HardPointHealthSettings>().CreateBudget();
                     definition.Range = ship.Range;
+                    damageMultiplier = ship.WeaponDamageMultiplier;
                     if (ship.HangarBays.Count > 0) definition.Warning = "Hangar not simulated";
                     var health = unit.Components.OfType<HealthComponent>().Single();
                     foreach (HardPoint point in BalancePrefabBindings.References(health, BalanceRegistration.Auto("ShipUnits")))
@@ -109,7 +112,8 @@ namespace EmpireAtWar.Editor.BattleSimulator
                             flight = serialized.FindProperty(fixedFlight).floatValue;
                     }
                     else if (!(profile.ProjectileSpeed > 0)) throw new InvalidOperationException($"{unit.Caption}: invalid projectile speed for {type}.");
-                    definition.Mounts.Add(new SimMountDefinition { Profile = profile, HardPointId = id,
+                    definition.Mounts.Add(new SimMountDefinition { Profile = profile.WithDamageMultiplier(damageMultiplier),
+                        HardPointId = id,
                         UnlockLevel = Integer(mount, "unlockLevel"), HasFixedFlight = fixedFlight != null,
                         FixedFlightSeconds = flight, DamageDuration = profile.ShotPrefab.DamageDuration });
                 }

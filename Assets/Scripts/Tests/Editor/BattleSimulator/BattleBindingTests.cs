@@ -2,6 +2,8 @@ using System;
 using System.Linq;
 using System.Globalization;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Editor.Balance;
 using EmpireAtWar.Editor.BattleSimulator;
 using NUnit.Framework;
@@ -32,7 +34,8 @@ namespace EmpireAtWar.Tests.Editor
                 }
             TestContext.WriteLine($"Roster {registry.Units.Count}; ships {ships}; squadrons {squadrons}");
             Assert.That(ships, Is.GreaterThanOrEqualTo(3)); Assert.That(squadrons, Is.GreaterThanOrEqualTo(1));
-            Assert.That(registry.Units.Select(u => u.Faction).Distinct().Count(), Is.EqualTo(4));
+            Assert.That(registry.Units.Select(u => u.Faction).Distinct().Count(),
+                Is.EqualTo(Enum.GetValues(typeof(FactionType)).Length));
         }
 
         [Test]
@@ -45,6 +48,27 @@ namespace EmpireAtWar.Tests.Editor
             var draft = new BalanceDraft(); draft.Set(field.Snapshot(), "12345");
             using (var factory = new SimUnitFactory(registry, draft)) Assert.That(factory.Build(unit).Hull, Is.EqualTo(12345));
             Assert.That(field.Read(), Is.EqualTo(before));
+        }
+
+        [Test]
+        public void ShipDamageMultiplier_ScalesEveryMountInTheSimulation()
+        {
+            BalanceRegistration registry = BalanceInventory.BuildCombat();
+            var draft = new BalanceDraft();
+            // Any ship whose data boosts its weapons; the value is read from the asset, never repeated here.
+            BalanceUnit unit = registry.Units.First(u => u.Data is ShipData data && data.WeaponDamageMultiplier > 1f);
+            float multiplier = ((ShipData)unit.Data).WeaponDamageMultiplier;
+            using (var weapons = new BalanceWeaponPreview(registry))
+            using (var factory = new SimUnitFactory(registry, draft))
+            {
+                var profiles = weapons.CaptureProfiles(draft);
+                SimUnitDefinition definition = factory.Build(unit);
+                Assert.That(definition.Mounts, Is.Not.Empty, unit.Caption);
+                foreach (SimMountDefinition mount in definition.Mounts)
+                    Assert.That(mount.Profile.Damage,
+                        Is.EqualTo(profiles[mount.Profile.WeaponType].Damage * multiplier).Within(0.01).Percent,
+                        unit.Caption + " " + mount.Profile.WeaponType);
+            }
         }
 
         [Test]
