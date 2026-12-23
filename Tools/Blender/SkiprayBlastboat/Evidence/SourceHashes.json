@@ -1,0 +1,26 @@
+{
+  "uv_skipray.alo": {
+    "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\corruption\\Data\\models.meg",
+    "archiveSha256": "3f10b9f977fce67eca7d33efb6560c93cfd726232e46a206d6bcceaa7c428ed2",
+    "member": "DATA\\ART\\MODELS\\UV_SKIPRAY.ALO",
+    "offset": 169372278,
+    "size": 1020569,
+    "sha256": "c683b81734fe833001a3fcf42fc246f82e86a5cddaa6f1b2bb799efa024b0985"
+  },
+  "uv_skipray.dds": {
+    "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\corruption\\Data\\textures.meg",
+    "archiveSha256": "9c852e205d6737694ec8e568eae62d771d1d80633a224b35e21da2d4860517a3",
+    "member": "DATA\\ART\\TEXTURES\\UV_SKIPRAY.DDS",
+    "offset": 129720901,
+    "size": 349680,
+    "sha256": "9150638a29bb4324baafc95450973e7304f817996e707a33c8bcbd22d5c34788"
+  },
+  "uv_skipray_b.dds": {
+    "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\corruption\\Data\\textures.meg",
+    "archiveSha256": "9c852e205d6737694ec8e568eae62d771d1d80633a224b35e21da2d4860517a3",
+    "member": "DATA\\ART\\TEXTURES\\UV_SKIPRAY_B.DDS",
+    "offset": 207622228,
+    "size": 349680,
+    "sha256": "e89722398d5e54db1709735430ad7f366f90f6b02794c4b372d32b6aa4db0a27"
+  }
+}
