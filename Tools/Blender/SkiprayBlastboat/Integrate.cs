@@ -78,9 +78,9 @@ public static class SkiprayIntegration
         entry.FindPropertyRelative("isUnique").boolValue = false;
         entry.FindPropertyRelative("<Name>k__BackingField").stringValue = "Skipray Blastboat Squadron";
         entry.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue = icon;
-        // Level, count, capacity and price equal both peers; build time follows price / 40 s, as for the B-Wing,
+        // Count, capacity and price equal both peers; level 1 by the user (2026-12-23, was the peers' 3); build time follows price / 40 s, as for the B-Wing,
         // less the faction's 10% (user 2026-12-23).
-        foreach (var (name, value) in new[] { ("MaxCount", 10), ("AvailableLevel", 3), ("Price", 775), ("BuildTime", 17), ("UnitCapacity", 1) })
+        foreach (var (name, value) in new[] { ("MaxCount", 10), ("AvailableLevel", 1), ("Price", 775), ("BuildTime", 17), ("UnitCapacity", 1) })
         {
             var property = entry.FindPropertyRelative("<" + name + ">k__BackingField");
             if (property.propertyType == SerializedPropertyType.Float) property.floatValue = value;

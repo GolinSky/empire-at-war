@@ -33,7 +33,7 @@ system:
 | Squadron damage/s, laser / ion / warheads | 75 / 115 / 194 | 86 / 194 / 150 | 77 / 0 / 271 |
 
 - Warhead damage/s includes `WarheadDamageMultiplier` (Skipray 0.9).
-- Price 775, build 17 s (user 2026-12-23: Underworld units build 10% faster; was 19), level 3, max 10, capacity 1.
+- Price 775, build 17 s (user 2026-12-23: Underworld units build 10% faster; was 19), level 1 (user 2026-12-23: fighter, bomber and interceptor from level 1; was 3), max 10, capacity 1.
 - Size: 25 m → 7.91 units (`Body` scale 1.967); formation spacing 6.
 
 ## Implementation
