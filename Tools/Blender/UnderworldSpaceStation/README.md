@@ -6,8 +6,8 @@
 - Meshes are built from the audited binary geometry, not through ALAMO: exact normals, UVs and triangles, minus two or three degenerate or doubled faces per hull.
 - Scale 0.3206 units per source unit: level 5 is 299.30 units wide, the size of the Rebel, Empire and Republic stations. One origin for every level (the middle of level 1).
 - Hull `EmpireAtWar/Ship Lit`, team mask = authored albedo alpha (13.6%), rim strength 0. Girders URP Lit cutout, two-sided. Lights: RGB only, overlay color 1.1.
-- Weapons (`../SpaceStations/Underworld.json`): level 1 = 2 `StationHeavyQuadTurboLaser`, 1 `HeavyQuadMassDriver`, 2 `StationLaser`, 1 `StationMediumProtonTorpedo`, 1 `StationQuadIonCannon`; × 1 / 2 / 4 / 6 / 8 by level. Same mount count as the other stations, total damage 0.2% below theirs.
-- Hardpoint ids: 0 shield generator, 1-17 vanilla weapon positions (vanilla plasma turrets 15 and 16 mount mass drivers), 18-56 generated mounts without own art.
+- Weapons: the shared station loadout of `../SpaceStations/BuildStationArmament.cs`, identical to the other four factions.
+- Hardpoint ids: 0 shield generator, 1-17 vanilla weapon positions (`../SpaceStations/Underworld.json`), 18-56 generated mounts without own art. Vanilla mass drivers (13, 14, 17) mount `StationMediumQuadTurboLaser`, vanilla plasma turrets (15, 16) `StationHeavyMissileLauncher`. Id 15 is the embedded plasma turret on purpose: the armament builder copies the art of the first missile mount.
 
 ## Rebuild
 

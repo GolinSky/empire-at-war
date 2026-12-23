@@ -19,7 +19,6 @@ public static class UnderworldStationVerify
 {
     private const string NAME = "UnderworldSpaceStation";
     private const string VIEW = "Assets/Prefabs/Models/Stations/Underworld/" + NAME + "View.prefab";
-    private const float DAMAGE_TOLERANCE = .01f;
 
     public static string Main()
     {
@@ -45,8 +44,8 @@ public static class UnderworldStationVerify
         Require(view.GetComponentsInChildren<Component>(true).All(c => c != null), "missing scripts");
 
         JToken source = JObject.Parse(File.ReadAllText("Tools/Blender/UnderworldSpaceStation/Anchors.json"));
-        var allowed = new HashSet<string> { "StationHeavyQuadTurboLaser", "StationLaser", "StationMediumProtonTorpedo", "StationQuadIonCannon", "HeavyQuadMassDriver" };
-        Require(weapons.All(w => allowed.Contains(w.WeaponType.ToString())), "weapon types");
+        // Same guns, arcs included, as every other faction's station.
+        string[] arsenal = Arsenal(weapons);
         UnityEngine.Object[] models = References(view, "StationLevelComponent", "levelModels");
         for (int level = 1; level <= 5; level++)
         {
@@ -61,8 +60,10 @@ public static class UnderworldStationVerify
             float damage = Damage(view, weaponsData, level);
             foreach (string faction in new[] { "Empire", "Republic", "Rebellion", "Separatist" })
             {
-                float peer = Damage(Load<GameObject>($"Assets/Prefabs/Models/Stations/{faction}/{faction}SpaceStationView.prefab"), weaponsData, level);
-                Require(Mathf.Abs(damage / peer - 1f) <= DAMAGE_TOLERANCE, $"damage {damage} against {faction} {peer} at level {level}");
+                GameObject peerView = Load<GameObject>($"Assets/Prefabs/Models/Stations/{faction}/{faction}SpaceStationView.prefab");
+                Require(arsenal.SequenceEqual(Arsenal(peerView.GetComponentsInChildren<WeaponHardPoint>(true))), "arsenal differs from " + faction);
+                float peer = Damage(peerView, weaponsData, level);
+                Require(Mathf.Approximately(damage, peer), $"damage {damage} against {faction} {peer} at level {level}");
             }
             int triangles = model.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.enabled).Sum(r => r.GetComponent<MeshFilter>().sharedMesh.triangles.Length / 3);
             report.AppendLine($"level {level}: {triangles} triangles, pieces {string.Join(" ", pieces)}, {installed.Length} weapons "
@@ -103,6 +104,13 @@ public static class UnderworldStationVerify
         Require(radius >= corner, "station radius");
         return report + $"radius {radius} (hull corner {corner:F1}), hangar {bay.SquadronType} reserve {bay.Reserve} active {bay.MaxActive}; all checks passed";
     }
+
+    // Weapon type, unlock level and yaw arc of every mount; order does not matter.
+    private static string[] Arsenal(IEnumerable<WeaponHardPoint> weapons) => weapons.Select(w =>
+    {
+        SerializedProperty arc = new SerializedObject(w).FindProperty("yAxisRange");
+        return $"{w.WeaponType} {w.UnlockLevel} {arc.FindPropertyRelative("<Min>k__BackingField").floatValue} {arc.FindPropertyRelative("<Max>k__BackingField").floatValue}";
+    }).OrderBy(s => s).ToArray();
 
     private static float Damage(GameObject view, WeaponsData data, int level) => view.GetComponentsInChildren<WeaponHardPoint>(true)
         .Where(w => w.UnlockLevel <= level).Sum(w => data.GetProfile(w.WeaponType).DamagePerSecond);

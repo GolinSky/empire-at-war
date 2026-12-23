@@ -15,8 +15,8 @@ public static class InspectStationArmament
 {
     private const string OUTPUT = "Temp/StationArmament/";
     private static readonly int[] _levelFactor = { 1, 2, 4, 6, 8 };
-    // Same level 1 loadout as BuildStationArmament, replaced by the faction's JSON "loadout" the same way.
-    private static (WeaponType Type, int Count)[] _levelOne =
+    // Same level 1 loadout as BuildStationArmament.
+    private static readonly (WeaponType Type, int Count)[] _levelOne =
     {
         (WeaponType.StationHeavyQuadTurboLaser, 1), (WeaponType.StationMediumQuadTurboLaser, 1),
         (WeaponType.StationHeavyMissileLauncher, 1), (WeaponType.StationMediumProtonTorpedo, 1),
@@ -32,8 +32,6 @@ public static class InspectStationArmament
     {
         Directory.CreateDirectory(OUTPUT);
         var config = JObject.Parse(File.ReadAllText("Tools/Blender/SpaceStations/" + faction + ".json"));
-        if (config["loadout"] != null)
-            _levelOne = ((JObject)config["loadout"]).Properties().Select(p => (Enum.Parse<WeaponType>(p.Name), (int)p.Value)).ToArray();
         int firstClone = config["mounts"].Max(m => (int)m["hardPoint"]) + 1;
         var view = AssetDatabase.LoadAssetAtPath<GameObject>((string)config["view"]);
         var points = view.GetComponentsInChildren<HardPoint>(true).OrderBy(h => h.Id).ToArray();

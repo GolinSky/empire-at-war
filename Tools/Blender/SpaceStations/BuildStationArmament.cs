@@ -21,9 +21,8 @@ public static class BuildStationArmament
     private const int MAX_PLACEMENT_ATTEMPTS = 64;
     private const float MIN_SPACING = 1.5f;
     private static readonly int[] _levelFactor = { 1, 2, 4, 6, 8 };
-    // Level 1 armament; level N installs this count times _levelFactor[N - 1] of every type. A "loadout" in the
-    // faction's JSON (weapon type → count) replaces it.
-    private static (WeaponType Type, int Count)[] _levelOne =
+    // Level 1 armament; level N installs this count times _levelFactor[N - 1] of every type.
+    private static readonly (WeaponType Type, int Count)[] _levelOne =
     {
         (WeaponType.StationHeavyQuadTurboLaser, 1), (WeaponType.StationMediumQuadTurboLaser, 1),
         (WeaponType.StationHeavyMissileLauncher, 1), (WeaponType.StationMediumProtonTorpedo, 1),
@@ -46,8 +45,6 @@ public static class BuildStationArmament
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Station construction requires Edit Mode.");
         var config = JObject.Parse(File.ReadAllText(CONFIGS + faction + ".json"));
-        if (config["loadout"] != null)
-            _levelOne = ((JObject)config["loadout"]).Properties().Select(p => (Enum.Parse<WeaponType>(p.Name), (int)p.Value)).ToArray();
         // Ids below this belong to source mounts, ids from it on to generated ones.
         int firstClone = config["mounts"].Max(m => (int)m["hardPoint"]) + 1;
         string viewPath = (string)config["view"];
@@ -285,7 +282,6 @@ public static class BuildStationArmament
         if (name.Contains("PointDefense")) return "PD";
         if (name.Contains("Missile")) return "MIS";
         if (name.Contains("ProtonTorpedo")) return "PRT";
-        if (name.Contains("MassDriver")) return "MD";
         return "LC";
     }
 

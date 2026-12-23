@@ -50,9 +50,10 @@ public static class UnderworldStationBuilder
         (WeaponType.StationLaser, 1), (WeaponType.StationLaser, 2),
         (WeaponType.StationMediumProtonTorpedo, 2), (WeaponType.StationMediumProtonTorpedo, 3), (WeaponType.StationMediumProtonTorpedo, 5),
         (WeaponType.StationQuadIonCannon, 3), (WeaponType.StationQuadIonCannon, 4), (WeaponType.StationQuadIonCannon, 5),
-        (WeaponType.HeavyQuadMassDriver, 1), (WeaponType.HeavyQuadMassDriver, 3),
-        (WeaponType.HeavyQuadMassDriver, 4), (WeaponType.HeavyQuadMassDriver, 5), // vanilla plasma turrets
-        (WeaponType.HeavyQuadMassDriver, 5),
+        (WeaponType.StationMediumQuadTurboLaser, 1), (WeaponType.StationMediumQuadTurboLaser, 3), // vanilla mass drivers
+        // Vanilla plasma turrets. The embedded one comes first: BuildStationArmament copies the first missile mount's art.
+        (WeaponType.StationHeavyMissileLauncher, 5), (WeaponType.StationHeavyMissileLauncher, 4),
+        (WeaponType.StationMediumQuadTurboLaser, 5), // vanilla mass driver
     };
 
     public static string Build()

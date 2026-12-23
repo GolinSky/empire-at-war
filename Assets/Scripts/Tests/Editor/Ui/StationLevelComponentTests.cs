@@ -204,16 +204,15 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void EveryFactionStation_HasTheSameFirepowerAtEachLevel([NUnit.Framework.Range(1, LEVELS)] int level)
+        public void EveryFactionStation_MountsTheSameWeaponsAtEachLevel([NUnit.Framework.Range(1, LEVELS)] int level)
         {
-            var weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
-            float DamagePerSecond(string faction) => AssetDatabase.LoadAssetAtPath<GameObject>(ViewPath(faction))
+            WeaponType[] Weapons(string faction) => AssetDatabase.LoadAssetAtPath<GameObject>(ViewPath(faction))
                 .GetComponentsInChildren<WeaponHardPoint>(true).Where(h => h.UnlockLevel <= level)
-                .Sum(h => weapons.GetProfile(h.WeaponType).DamagePerSecond);
-            float expected = DamagePerSecond("Republic");
-            Assert.That(expected, Is.GreaterThan(0f));
+                .Select(h => h.WeaponType).ToArray();
+            WeaponType[] expected = Weapons("Republic");
+            Assert.That(expected, Is.Not.Empty);
             foreach (string faction in new[] { "Rebellion", "Empire", "Separatist", "Underworld" })
-                Assert.That(DamagePerSecond(faction), Is.EqualTo(expected).Within(1).Percent, faction);
+                Assert.That(Weapons(faction), Is.EquivalentTo(expected), faction);
         }
 
         [Test]
@@ -420,8 +419,9 @@ namespace EmpireAtWar.Tests.Editor
                 "LC" => name.EndsWith("Laser") && !name.Contains("TurboLaser"),
                 "CCM" or "CM" or "MIS" => name.Contains("Missile"),
                 "PRT" or "TRP" or "PT" => name.Contains("ProtonTorpedo"),
-                // PC: the Underworld plasma turrets mount mass drivers.
-                "MD" or "PC" => name.Contains("MassDriver"),
+                // Vanilla Underworld mass driver and plasma turret positions.
+                "MD" => name.Contains("TurboLaser"),
+                "PC" => name.Contains("Missile"),
                 "PD" => name.Contains("PointDefense"),
                 "IC" => name.Contains("IonCannon"),
                 _ => false

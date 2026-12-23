@@ -176,8 +176,9 @@ public static class BuildStationLevels
             "LC" => name.EndsWith("Laser") && !name.Contains("TurboLaser"),
             "CCM" or "CM" or "MIS" => name.Contains("Missile"),
             "PRT" or "TRP" or "PT" => name.Contains("ProtonTorpedo"),
-            // PC: the Underworld plasma turrets mount mass drivers.
-            "MD" or "PC" => name.Contains("MassDriver"),
+            // Vanilla Underworld mass driver and plasma turret positions.
+            "MD" => name.Contains("TurboLaser"),
+            "PC" => name.Contains("Missile"),
             "IC" => name.Contains("IonCannon"),
             _ => throw new InvalidOperationException($"{faction}: unknown station anchor type {token} in {anchorName}.")
         };

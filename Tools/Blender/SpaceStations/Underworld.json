@@ -8,9 +8,6 @@
     "Assets/Prefabs/Models/Stations/Underworld/UnderworldSpaceStationLevel5.prefab"
   ],
   "artPrefix": "UB_",
-  "loadout": {
-    "StationHeavyQuadTurboLaser": 2, "HeavyQuadMassDriver": 1, "StationLaser": 2, "StationMediumProtonTorpedo": 1, "StationQuadIonCannon": 1
-  },
   "mounts": [
     { "hardPoint": 0, "anchors": { "1": "HP01_SHG_Bone" } },
     { "hardPoint": 1, "art": null, "anchors": { "1": "FP01_TBL_00" } },
@@ -27,8 +24,8 @@
     { "hardPoint": 12, "anchors": { "5": "FP05_IC_00" } },
     { "hardPoint": 13, "art": null, "anchors": { "1": "FP01_MD_00" } },
     { "hardPoint": 14, "art": null, "anchors": { "3": "FP03_MD_00" } },
-    { "hardPoint": 15, "anchors": { "4": "FP04_PC_00" } },
-    { "hardPoint": 16, "art": null, "anchors": { "5": "FP05_PC_00" } },
+    { "hardPoint": 15, "art": null, "anchors": { "5": "FP05_PC_00" } },
+    { "hardPoint": 16, "anchors": { "4": "FP04_PC_00" } },
     { "hardPoint": 17, "art": null, "anchors": { "5": "FP05_MD_00" } }
   ]
 }
