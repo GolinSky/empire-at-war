@@ -129,6 +129,8 @@ MonoBehaviour:
       value: 396
     - key: 1
       value: 261
+    - key: 4
+      value: 261
   planetPrefabs:
     keyValue:
     - key: 0

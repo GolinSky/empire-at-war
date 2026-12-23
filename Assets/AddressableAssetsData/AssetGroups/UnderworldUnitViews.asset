@@ -1,0 +1,163 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: UnderworldUnitViews
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: UnderworldUnitViews
+  m_GUID: 4c8e8c9c690608d44a0d0783a8c52541
+  m_SerializeEntries:
+  - m_GUID: 0020ff70466922b49a1eff41add2d239
+    m_Address: VengeanceWreckView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 00f6508ea7248a04399d74b1ea3b53e2
+    m_Address: AggressorShipView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0d59209a30a508a41b7390f9f6f04d00
+    m_Address: AggressorWreckView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 158b8af592b8bb24ea3a0b7775f26b0e
+    m_Address: AssaultFighterReinforcementView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2e5446566bfa9244c9f4c848ba6f90dd
+    m_Address: VengeanceReinforcementView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2ed93192bd4438c4ab0787815c228e00
+    m_Address: UnderworldSpaceStationWreckView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3cfcec18df518694a82dcc444cca941c
+    m_Address: CrusaderShipView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3ee93bb46a0df9e4b8519f6a6ab891c1
+    m_Address: StarViperSquadronView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 491831cc2c194f74aa7b9c4382e0c209
+    m_Address: AssaultFighterSquadronView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5b12620ca517a8248a327662fe22f808
+    m_Address: UnderworldSpaceStationLevel3WreckView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5db485b8dc941a344b51dfe37363ac03
+    m_Address: UnderworldSpaceStationLevel2WreckView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5f5678b5a8b0a764dbe2efb265856ea9
+    m_Address: CrusaderWreckView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7689a42b49d8f054c86d654e230b811a
+    m_Address: StarViperReinforcementView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 78582b84f70e0ac49917d096335e1c7b
+    m_Address: VengeanceShipView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9dc07cd135c4058499b6e03a40eaed2d
+    m_Address: UnderworldSpaceStationLevel4WreckView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9e9208fd18822d04c9b3b0b8cb5d4486
+    m_Address: SkiprayBlastboatSquadronView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a4ddf929df62ce64e8746cf478acab57
+    m_Address: InterceptorIVReinforcementView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a736452aa6cd2d649963b9a2314f99e0
+    m_Address: UnderworldSpaceStationLevel1WreckView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: aecc03cb3a5e4144ba31e5cc25fe0356
+    m_Address: KeldabeReinforcementView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b6ba6329b14d5cd48b384959f5309462
+    m_Address: CrusaderReinforcementView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c6aa923b02fd6ee4bb6a51a5644c9cdd
+    m_Address: UnderworldSecondStationReinforcementView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cf0a5315121a6a54a9e108d23ae2b602
+    m_Address: AggressorReinforcementView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d448398800e18a4438ac3bb8917dee5b
+    m_Address: InterceptorIVShipView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e0a8e635a0a8b174eb830638a8712cd5
+    m_Address: InterceptorIVWreckView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ef84e5df62c08664bb1fa47a247e0f87
+    m_Address: UnderworldSpaceStationView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f219642b46ae8584a809d2c467ddd70e
+    m_Address: KeldabeShipView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f7724f2b214500d4194d60237f1ca42b
+    m_Address: KeldabeWreckView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fac962d94086e87479977522a53a3bd9
+    m_Address: SkiprayBlastboatReinforcementView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 047fa9cc3c5486249abbfc6c5974195d, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: e73fa0730d503b9408a7d6b226dae4b8, type: 2}
+    - {fileID: 11400000, guid: b75f81b9a6f7da147b3f84db83a3d78e, type: 2}

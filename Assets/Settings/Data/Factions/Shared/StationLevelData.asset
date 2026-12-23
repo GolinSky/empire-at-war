@@ -104,6 +104,10 @@ MonoBehaviour:
       value:
         sprite: {fileID: 21300000, guid: e9d860f13eb84c240be4bed18b6f570a, type: 3}
         key: e9d860f13eb84c240be4bed18b6f570a:21300000
+    - key: 4
+      value:
+        sprite: {fileID: 21300000, guid: 9b2f77924f94e184dad32bf485edecb0, type: 3}
+        key: 9b2f77924f94e184dad32bf485edecb0:21300000
   secondStationLevels:
   - displayName: 2nd Station Lv2
     description: Upgrade the second station.

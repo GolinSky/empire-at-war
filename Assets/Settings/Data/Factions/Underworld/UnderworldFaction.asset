@@ -1,0 +1,657 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02badccc713aa9748baa10babdf75dd5, type: 3}
+  m_Name: UnderworldFaction
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Models.Factions.FactionDefinition
+  factionType: 4
+  ships:
+    keyValue:
+    - key: 401
+      value:
+        displayName: Interceptor IV
+        description: 
+        role: Line frigate / Medium turbolasers
+        iconKey: 8ecce41cf2f59424c9c68d150416a264:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: Interceptor IV Frigate
+        <MaxCount>k__BackingField: 3
+        <AvailableLevel>k__BackingField: 2
+        <Price>k__BackingField: 2400
+        <BuildTime>k__BackingField: 25
+        <UnitCapacity>k__BackingField: 3
+        <Icon>k__BackingField: {fileID: 21300000, guid: 8ecce41cf2f59424c9c68d150416a264,
+          type: 3}
+    - key: 403
+      value:
+        displayName: Aggressor
+        description: 
+        role: Capital ship / Superweapon destroyer
+        iconKey: a4ffa98b8fc196e4286a97535bb10a8e:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: Aggressor-class Star Destroyer
+        <MaxCount>k__BackingField: 3
+        <AvailableLevel>k__BackingField: 4
+        <Price>k__BackingField: 7500
+        <BuildTime>k__BackingField: 65
+        <UnitCapacity>k__BackingField: 10
+        <Icon>k__BackingField: {fileID: 21300000, guid: a4ffa98b8fc196e4286a97535bb10a8e,
+          type: 3}
+    - key: 404
+      value:
+        displayName: Keldabe
+        description: 
+        role: Capital / Battle line
+        iconKey: 3d18bf2fdf9ddd040acbed8ec06aa498:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: Keldabe-class Battleship
+        <MaxCount>k__BackingField: 10
+        <AvailableLevel>k__BackingField: 4
+        <Price>k__BackingField: 6800
+        <BuildTime>k__BackingField: 60
+        <UnitCapacity>k__BackingField: 8
+        <Icon>k__BackingField: {fileID: 21300000, guid: 3d18bf2fdf9ddd040acbed8ec06aa498,
+          type: 3}
+    - key: 402
+      value:
+        displayName: Vengeance
+        description: 
+        role: "Cruiser \xB7 Cloaked ambusher"
+        iconKey: 1da1cb9b615c8314e80bbda1f9ecab87:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: Vengeance-class Frigate
+        <MaxCount>k__BackingField: 20
+        <AvailableLevel>k__BackingField: 3
+        <Price>k__BackingField: 3500
+        <BuildTime>k__BackingField: 32
+        <UnitCapacity>k__BackingField: 4
+        <Icon>k__BackingField: {fileID: 21300000, guid: 1da1cb9b615c8314e80bbda1f9ecab87,
+          type: 3}
+    - key: 400
+      value:
+        displayName: Crusader
+        description: 
+        role: Screener / Anti-fighter escort
+        iconKey: 6e10677854a80344f923a1466e294eec:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: Crusader-class Corvette
+        <MaxCount>k__BackingField: 20
+        <AvailableLevel>k__BackingField: 1
+        <Price>k__BackingField: 1600
+        <BuildTime>k__BackingField: 22
+        <UnitCapacity>k__BackingField: 3
+        <Icon>k__BackingField: {fileID: 21300000, guid: 6e10677854a80344f923a1466e294eec,
+          type: 3}
+  squadrons:
+    keyValue:
+    - key: 400
+      value:
+        displayName: StarViper
+        description: 
+        role: Interceptor / Space superiority
+        iconKey: 8e21c6dfc0f588d41ba057d11f07b26a:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: StarViper Attack Squadron
+        <MaxCount>k__BackingField: 10
+        <AvailableLevel>k__BackingField: 3
+        <Price>k__BackingField: 750
+        <BuildTime>k__BackingField: 19
+        <UnitCapacity>k__BackingField: 1
+        <Icon>k__BackingField: {fileID: 21300000, guid: 8e21c6dfc0f588d41ba057d11f07b26a,
+          type: 3}
+    - key: 401
+      value:
+        displayName: Skipray Blastboat
+        description: 
+        role: Heavy bomber / Anti-ship
+        iconKey: ee22aa84b22283c4d8e6ef958261e2ce:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: Skipray Blastboat Squadron
+        <MaxCount>k__BackingField: 10
+        <AvailableLevel>k__BackingField: 3
+        <Price>k__BackingField: 775
+        <BuildTime>k__BackingField: 19
+        <UnitCapacity>k__BackingField: 1
+        <Icon>k__BackingField: {fileID: 21300000, guid: ee22aa84b22283c4d8e6ef958261e2ce,
+          type: 3}
+    - key: 402
+      value:
+        displayName: Assault Fighter
+        description: 
+        role: Fighter / Budget early fighter
+        iconKey: 5c3b26b0369450c4ea5acd4a95c40e98:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: Black Sun Assault Fighter Squadron
+        <MaxCount>k__BackingField: 10
+        <AvailableLevel>k__BackingField: 1
+        <Price>k__BackingField: 300
+        <BuildTime>k__BackingField: 9
+        <UnitCapacity>k__BackingField: 1
+        <Icon>k__BackingField: {fileID: 21300000, guid: 5c3b26b0369450c4ea5acd4a95c40e98,
+          type: 3}
+  research:
+    keyValue:
+    - key: 0
+      value:
+        tiers:
+        - factionData:
+            displayName: Production I
+            description: Research this upgrade for your faction. Completed research
+              improves the affected units.
+            role: Research
+            iconKey: 1ef035bcae2fad145ab8ce8fa5776004:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Increased Production I
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 1
+            <Price>k__BackingField: 400
+            <BuildTime>k__BackingField: 30
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: 1ef035bcae2fad145ab8ce8fa5776004,
+              type: 3}
+          effects:
+          - shipClasses: 
+            stat: 0
+            multiplier: 1.2
+        - factionData:
+            displayName: Production II
+            description: Research this upgrade for your faction. Completed research
+              improves the affected units.
+            role: Research
+            iconKey: 1ef035bcae2fad145ab8ce8fa5776004:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Increased Production II
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 3
+            <Price>k__BackingField: 1200
+            <BuildTime>k__BackingField: 90
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: 1ef035bcae2fad145ab8ce8fa5776004,
+              type: 3}
+          effects:
+          - shipClasses: 
+            stat: 0
+            multiplier: 1.4
+    - key: 1
+      value:
+        tiers:
+        - factionData:
+            displayName: Weapons I
+            description: Research this upgrade for your faction. Completed research
+              improves the affected units.
+            role: Research
+            iconKey: 84c93b9211168f64bb4f04d91c77bf0a:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Improved Weapons I
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 2
+            <Price>k__BackingField: 1500
+            <BuildTime>k__BackingField: 45
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: 84c93b9211168f64bb4f04d91c77bf0a,
+              type: 3}
+          effects:
+          - shipClasses: 0200000003000000
+            stat: 1
+            multiplier: 1.25
+        - factionData:
+            displayName: Weapons II
+            description: Research this upgrade for your faction. Completed research
+              improves the affected units.
+            role: Research
+            iconKey: 84c93b9211168f64bb4f04d91c77bf0a:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Improved Weapons II
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 3
+            <Price>k__BackingField: 2500
+            <BuildTime>k__BackingField: 90
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: 84c93b9211168f64bb4f04d91c77bf0a,
+              type: 3}
+          effects:
+          - shipClasses: 0200000003000000080000000a00000004000000
+            stat: 1
+            multiplier: 1.25
+        - factionData:
+            displayName: Weapons III
+            description: Research this upgrade for your faction. Completed research
+              improves the affected units.
+            role: Research
+            iconKey: 84c93b9211168f64bb4f04d91c77bf0a:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Improved Weapons III
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 5
+            <Price>k__BackingField: 4500
+            <BuildTime>k__BackingField: 180
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: 84c93b9211168f64bb4f04d91c77bf0a,
+              type: 3}
+          effects:
+          - shipClasses: 0200000003000000080000000a00000004000000050000000b000000
+            stat: 1
+            multiplier: 1.25
+    - key: 2
+      value:
+        tiers:
+        - factionData:
+            displayName: Shields I
+            description: Research this upgrade for your faction. Completed research
+              improves the affected units.
+            role: Research
+            iconKey: 46e861879378cc441bb7260e899b7559:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Enhanced Shields I
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 2
+            <Price>k__BackingField: 1500
+            <BuildTime>k__BackingField: 45
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: 46e861879378cc441bb7260e899b7559,
+              type: 3}
+          effects:
+          - shipClasses: 0200000003000000
+            stat: 4
+            multiplier: 1.25
+        - factionData:
+            displayName: Shields II
+            description: Research this upgrade for your faction. Completed research
+              improves the affected units.
+            role: Research
+            iconKey: 46e861879378cc441bb7260e899b7559:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Enhanced Shields II
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 3
+            <Price>k__BackingField: 2500
+            <BuildTime>k__BackingField: 90
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: 46e861879378cc441bb7260e899b7559,
+              type: 3}
+          effects:
+          - shipClasses: 0200000003000000080000000a00000004000000
+            stat: 4
+            multiplier: 1.25
+        - factionData:
+            displayName: Shields III
+            description: Research this upgrade for your faction. Completed research
+              improves the affected units.
+            role: Research
+            iconKey: 46e861879378cc441bb7260e899b7559:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Enhanced Shields III
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 5
+            <Price>k__BackingField: 4500
+            <BuildTime>k__BackingField: 180
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: 46e861879378cc441bb7260e899b7559,
+              type: 3}
+          effects:
+          - shipClasses: 0200000003000000080000000a00000004000000050000000b000000
+            stat: 4
+            multiplier: 1.25
+    - key: 3
+      value:
+        tiers:
+        - factionData:
+            displayName: Engines I
+            description: Research this upgrade for your faction. Completed research
+              improves the affected units.
+            role: Research
+            iconKey: 129f6cb74bcbfd146abb8dcd483d2864:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Enhanced Engines I
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 2
+            <Price>k__BackingField: 1200
+            <BuildTime>k__BackingField: 40
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: 129f6cb74bcbfd146abb8dcd483d2864,
+              type: 3}
+          effects:
+          - shipClasses: 0200000003000000
+            stat: 2
+            multiplier: 1.15
+        - factionData:
+            displayName: Engines II
+            description: Research this upgrade for your faction. Completed research
+              improves the affected units.
+            role: Research
+            iconKey: 129f6cb74bcbfd146abb8dcd483d2864:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Enhanced Engines II
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 3
+            <Price>k__BackingField: 2000
+            <BuildTime>k__BackingField: 75
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: 129f6cb74bcbfd146abb8dcd483d2864,
+              type: 3}
+          effects:
+          - shipClasses: 0200000003000000080000000a00000004000000
+            stat: 2
+            multiplier: 1.15
+        - factionData:
+            displayName: Engines III
+            description: Research this upgrade for your faction. Completed research
+              improves the affected units.
+            role: Research
+            iconKey: 129f6cb74bcbfd146abb8dcd483d2864:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Enhanced Engines III
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 5
+            <Price>k__BackingField: 3500
+            <BuildTime>k__BackingField: 150
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: 129f6cb74bcbfd146abb8dcd483d2864,
+              type: 3}
+          effects:
+          - shipClasses: 0200000003000000080000000a00000004000000050000000b000000
+            stat: 2
+            multiplier: 1.15
+    - key: 4
+      value:
+        tiers:
+        - factionData:
+            displayName: Defenses I
+            description: Research this upgrade for your faction. Completed research
+              improves the affected units.
+            role: Research
+            iconKey: fd2f2005d81ff1545af20e1feec39c0e:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Improved Defenses I
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 1
+            <Price>k__BackingField: 1200
+            <BuildTime>k__BackingField: 40
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: fd2f2005d81ff1545af20e1feec39c0e,
+              type: 3}
+          effects:
+          - shipClasses: 06000000
+            stat: 1
+            multiplier: 1.15
+        - factionData:
+            displayName: Defenses II
+            description: Research this upgrade for your faction. Completed research
+              improves the affected units.
+            role: Research
+            iconKey: fd2f2005d81ff1545af20e1feec39c0e:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Improved Defenses II
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 3
+            <Price>k__BackingField: 2500
+            <BuildTime>k__BackingField: 90
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: fd2f2005d81ff1545af20e1feec39c0e,
+              type: 3}
+          effects:
+          - shipClasses: 06000000
+            stat: 1
+            multiplier: 1.3
+        - factionData:
+            displayName: Defenses III
+            description: Research this upgrade for your faction. Completed research
+              improves the affected units.
+            role: Research
+            iconKey: fd2f2005d81ff1545af20e1feec39c0e:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Improved Defenses III
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 5
+            <Price>k__BackingField: 4500
+            <BuildTime>k__BackingField: 180
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: fd2f2005d81ff1545af20e1feec39c0e,
+              type: 3}
+          effects:
+          - shipClasses: 06000000
+            stat: 1
+            multiplier: 1.5
+    - key: 5
+      value:
+        tiers:
+        - factionData:
+            displayName: Structures
+            description: Research this upgrade for your faction. Completed research
+              improves the affected units.
+            role: Research
+            iconKey: b73f9718576eb694bb3badc9b47afc43:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Reinforced Structures
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 2
+            <Price>k__BackingField: 1500
+            <BuildTime>k__BackingField: 60
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: b73f9718576eb694bb3badc9b47afc43,
+              type: 3}
+          effects:
+          - shipClasses: 06000000
+            stat: 3
+            multiplier: 0.85
+    - key: 6
+      value:
+        tiers:
+        - factionData:
+            displayName: Income I
+            description: Increases station income. Replaces the previous tier.
+            role: Research
+            iconKey: 5555e458b6d140f9aeeee10a133cb94b:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Increased Station Income I
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 3
+            <Price>k__BackingField: 600
+            <BuildTime>k__BackingField: 45
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: 5555e458b6d140f9aeeee10a133cb94b,
+              type: 3}
+          effects:
+          - shipClasses: 
+            stat: 5
+            multiplier: 1.2
+        - factionData:
+            displayName: Income II
+            description: Increases station income. Replaces the previous tier.
+            role: Research
+            iconKey: 5555e458b6d140f9aeeee10a133cb94b:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Increased Station Income II
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 4
+            <Price>k__BackingField: 1500
+            <BuildTime>k__BackingField: 90
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: 5555e458b6d140f9aeeee10a133cb94b,
+              type: 3}
+          effects:
+          - shipClasses: 
+            stat: 5
+            multiplier: 1.4
+    - key: 7
+      value:
+        tiers:
+        - factionData:
+            displayName: Orbital I
+            description: 
+            role: Research
+            iconKey: 632f1f446bdb46678c7eeeced2c6917d:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Orbital Weapons I
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 2
+            <Price>k__BackingField: 2000
+            <BuildTime>k__BackingField: 45
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: 632f1f446bdb46678c7eeeced2c6917d,
+              type: 3}
+          effects: []
+        - factionData:
+            displayName: Orbital II
+            description: 
+            role: Research
+            iconKey: 632f1f446bdb46678c7eeeced2c6917d:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Orbital Weapons II
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 4
+            <Price>k__BackingField: 5000
+            <BuildTime>k__BackingField: 105
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: 632f1f446bdb46678c7eeeced2c6917d,
+              type: 3}
+          effects: []
+        - factionData:
+            displayName: Orbital III
+            description: 
+            role: Research
+            iconKey: 632f1f446bdb46678c7eeeced2c6917d:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Orbital Weapons III
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 5
+            <Price>k__BackingField: 12000
+            <BuildTime>k__BackingField: 210
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: 632f1f446bdb46678c7eeeced2c6917d,
+              type: 3}
+          effects: []
+    - key: 8
+      value:
+        tiers:
+        - factionData:
+            displayName: Field Repairs
+            description: Ships slowly repair their hull (1% per second) after 10
+              seconds without taking damage or engaging a target. Stacks with other
+              repairs.
+            role: Research
+            iconKey: 38de4e8d48bc5ef40a05bce0a73b598e:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Field Repairs
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 4
+            <Price>k__BackingField: 18000
+            <BuildTime>k__BackingField: 180
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: 38de4e8d48bc5ef40a05bce0a73b598e,
+              type: 3}
+          effects: []
+    - key: 9
+      value:
+        tiers:
+        - factionData:
+            displayName: Fortification I
+            description: Raises the hull and shields of all your structures. Replaces
+              the previous tier.
+            role: Research
+            iconKey: 3ff66a9c1b175d843b4d7f0d774d8742:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Fortified Structures I
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 1
+            <Price>k__BackingField: 800
+            <BuildTime>k__BackingField: 45
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: 3ff66a9c1b175d843b4d7f0d774d8742,
+              type: 3}
+          effects:
+          - shipClasses: 06000000
+            stat: 6
+            multiplier: 1.05
+          - shipClasses: 06000000
+            stat: 4
+            multiplier: 1.05
+        - factionData:
+            displayName: Fortification II
+            description: Raises the hull and shields of all your structures. Replaces
+              the previous tier.
+            role: Research
+            iconKey: 3ff66a9c1b175d843b4d7f0d774d8742:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Fortified Structures II
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 3
+            <Price>k__BackingField: 3000
+            <BuildTime>k__BackingField: 105
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: 3ff66a9c1b175d843b4d7f0d774d8742,
+              type: 3}
+          effects:
+          - shipClasses: 06000000
+            stat: 6
+            multiplier: 1.25
+          - shipClasses: 06000000
+            stat: 4
+            multiplier: 1.25
+        - factionData:
+            displayName: Fortification III
+            description: Raises the hull and shields of all your structures. Replaces
+              the previous tier.
+            role: Research
+            iconKey: 3ff66a9c1b175d843b4d7f0d774d8742:21300000
+            isHero: 0
+            isUnique: 0
+            <Name>k__BackingField: Fortified Structures III
+            <MaxCount>k__BackingField: 1
+            <AvailableLevel>k__BackingField: 5
+            <Price>k__BackingField: 8000
+            <BuildTime>k__BackingField: 210
+            <UnitCapacity>k__BackingField: 0
+            <Icon>k__BackingField: {fileID: 21300000, guid: 3ff66a9c1b175d843b4d7f0d774d8742,
+              type: 3}
+          effects:
+          - shipClasses: 06000000
+            stat: 6
+            multiplier: 2
+          - shipClasses: 06000000
+            stat: 4
+            multiplier: 2
+  miningFacilities: 03000000
+  defendPlatforms: 0000000002000000030000000a000000
+  superWeapons: 000000000100000002000000
+  shipMarks: 0
+  fleetJobs: {fileID: 11400000, guid: ed7a49988a96dc346b028167b716ec34, type: 2}

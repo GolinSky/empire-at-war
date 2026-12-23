@@ -111,6 +111,8 @@ MonoBehaviour:
       iconKey: ea53c8c126651444aaedb6d6761e02b3:21300000
     - faction: 3
       iconKey: 7c8d76c748665eb4f8c008d83b753703:21300000
+    - faction: 4
+      iconKey: 5c3b26b0369450c4ea5acd4a95c40e98:21300000
     neutralIconKey: 
   - label: Interceptors
     members:
@@ -125,6 +127,8 @@ MonoBehaviour:
       iconKey: 524d65b06058f0a428ee3d2a9b9b78e9:21300000
     - faction: 3
       iconKey: 64e95301a26b2ca498bc930f9eae7727:21300000
+    - faction: 4
+      iconKey: 8e21c6dfc0f588d41ba057d11f07b26a:21300000
     neutralIconKey: 
   - label: Bombers
     members:
@@ -139,6 +143,8 @@ MonoBehaviour:
       iconKey: 793233063a2c3d241ab5dbc0af1a35d4:21300000
     - faction: 3
       iconKey: 6deef1e660f9c3a41b4d343f91418382:21300000
+    - faction: 4
+      iconKey: ee22aa84b22283c4d8e6ef958261e2ce:21300000
     neutralIconKey: 
   - label: Corvettes
     members:
@@ -153,6 +159,8 @@ MonoBehaviour:
       iconKey: 68a48dec07691c448a7ed517f75c5a1a:21300000
     - faction: 3
       iconKey: 19c7fd1609d6359439e7fb94cbbc0065:21300000
+    - faction: 4
+      iconKey: 6e10677854a80344f923a1466e294eec:21300000
     neutralIconKey: 
   - label: Frigates
     members:
@@ -167,6 +175,8 @@ MonoBehaviour:
       iconKey: a5d07dd53c680c6408f3e98f4ce75765:21300000
     - faction: 3
       iconKey: e54026c071416a845b2d23e814c1e8d5:21300000
+    - faction: 4
+      iconKey: 8ecce41cf2f59424c9c68d150416a264:21300000
     neutralIconKey: 
   - label: Cruisers
     members:
@@ -181,6 +191,8 @@ MonoBehaviour:
       iconKey: 66c1ea9cf4e49774d99aff299b8237ca:21300000
     - faction: 3
       iconKey: 552ac5636e4f65c44994f1337d051b8a:21300000
+    - faction: 4
+      iconKey: 1da1cb9b615c8314e80bbda1f9ecab87:21300000
     neutralIconKey: 
   - label: Capital ships
     members:
@@ -195,6 +207,8 @@ MonoBehaviour:
       iconKey: b95f55f2e2f204f42a94f0c44c5baa85:21300000
     - faction: 3
       iconKey: b8f66d736a9c0a841b8957320119ca55:21300000
+    - faction: 4
+      iconKey: 3d18bf2fdf9ddd040acbed8ec06aa498:21300000
     neutralIconKey: 
   - label: Battlecruisers and dreadnoughts
     members:
@@ -243,6 +257,8 @@ MonoBehaviour:
       iconKey: 68a48dec07691c448a7ed517f75c5a1a:21300000
     - faction: 3
       iconKey: 19c7fd1609d6359439e7fb94cbbc0065:21300000
+    - faction: 4
+      iconKey: 6e10677854a80344f923a1466e294eec:21300000
     neutralIconKey: 
   - label: Anti-capital ships
     members:
@@ -257,6 +273,8 @@ MonoBehaviour:
       iconKey: 68a48dec07691c448a7ed517f75c5a1a:21300000
     - faction: 3
       iconKey: e54026c071416a845b2d23e814c1e8d5:21300000
+    - faction: 4
+      iconKey: 1da1cb9b615c8314e80bbda1f9ecab87:21300000
     neutralIconKey: 
   strongBonus: 0.5
   weakPenalty: 0.5

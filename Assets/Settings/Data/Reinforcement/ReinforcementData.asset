@@ -574,6 +574,55 @@ MonoBehaviour:
         m_SubObjectType: 
         m_SubObjectGUID: 
         m_EditorAssetChanged: 0
+    - key: 401
+      value:
+        m_AssetGUID: a4ddf929df62ce64e8746cf478acab57
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: 403
+      value:
+        m_AssetGUID: cf0a5315121a6a54a9e108d23ae2b602
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: 404
+      value:
+        m_AssetGUID: aecc03cb3a5e4144ba31e5cc25fe0356
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: 501
+      value:
+        m_AssetGUID: 51b17dd47fddcf8429ed4700489a5e3a
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: 500
+      value:
+        m_AssetGUID: a0697d1193e7dae438513eb7671ec564
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: 402
+      value:
+        m_AssetGUID: 2e5446566bfa9244c9f4c848ba6f90dd
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: 400
+      value:
+        m_AssetGUID: b6ba6329b14d5cd48b384959f5309462
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
   spawnSquadronWrapper:
     keyValue:
     - key: 0
@@ -863,6 +912,27 @@ MonoBehaviour:
         m_SubObjectType: 
         m_SubObjectGUID: 
         m_EditorAssetChanged: 0
+    - key: 400
+      value:
+        m_AssetGUID: 7689a42b49d8f054c86d654e230b811a
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: 401
+      value:
+        m_AssetGUID: fac962d94086e87479977522a53a3bd9
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: 402
+      value:
+        m_AssetGUID: 158b8af592b8bb24ea3a0b7775f26b0e
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
   spawnFacilityWrapper:
     keyValue:
     - key: 3
@@ -935,6 +1005,13 @@ MonoBehaviour:
     - key: 3
       value:
         m_AssetGUID: 734e0235fb537ce4386c5ee0cda179c6
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: 4
+      value:
+        m_AssetGUID: c6aa923b02fd6ee4bb6a51a5644c9cdd
         m_SubObjectName: 
         m_SubObjectType: 
         m_SubObjectGUID: 

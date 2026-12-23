@@ -447,6 +447,8 @@ MonoBehaviour:
     color: {r: 1, g: 0.04, b: 0, a: 1}
   - faction: 3
     color: {r: 0.2, g: 1, b: 0.25, a: 1}
+  - faction: 4
+    color: {r: 0.45, g: 1, b: 0.1, a: 1}
   weapons:
   - weaponType: 86
     displayName: Medium Triple Turbolaser
@@ -461,6 +463,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: Procursator requested eight triple support batteries; medium like every
       cruiser and capital gun.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -480,6 +486,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -499,6 +509,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -518,6 +532,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -537,6 +555,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -556,6 +578,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -575,6 +601,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -594,6 +624,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -613,6 +647,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -634,6 +672,10 @@ MonoBehaviour:
     reason: 'Shared Venator main battery: raised from 1.17 to 1.5 (2026-11-25) when
       Venator I/II traded Boost Weapon Power for Power to Main Batteries. Raised
       to 1.75 globally to strengthen DBY-827 batteries.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 1
     shotPrefab: {fileID: 7321861820164456527, guid: 319c2b84ba285084286ce78e1b8932ad,
       type: 3}
@@ -654,6 +696,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -673,6 +719,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -694,6 +744,10 @@ MonoBehaviour:
     reason: 'Shared heavy laser beam damage raised 4x (0.5 to 2), then halved to
       1 (2026-11-24): Venator-class beam did 2/3 of ISD I hull loss once its shields
       dropped. Executor uses its separate ability profile.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -713,6 +767,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -732,6 +790,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -751,6 +813,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -771,6 +837,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: Consolidated fighter weapon channel; damage per shot includes the former
       battery (2x).
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -790,6 +860,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -811,6 +885,10 @@ MonoBehaviour:
     reason: 'Previous battery: Two independently firing Slave I cannons deliver a
       combined 425 raw DPS. Consolidated fighter weapon channel; damage per shot
       includes the former battery (2x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -830,6 +908,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -850,6 +932,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Malevolence main battery (2026-12-15): heavy quad mass drivers instead
       of heavy quad turbolasers.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -870,6 +956,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: Squadron damage unchanged when the ship caliber multipliers rose (medium
       1.35, heavy 2.2).
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -889,6 +979,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -908,6 +1002,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -928,6 +1026,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Previous battery: XWing squadron rebalance damage target. Consolidated
       fighter weapon channel; damage per shot includes the former battery (4x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -947,6 +1049,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -966,6 +1072,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -985,6 +1095,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1004,6 +1118,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1024,6 +1142,10 @@ MonoBehaviour:
     rangeMultiplier: 1.5
     reason: 'Executor stays overpowered: keeps its former long-range reach and expected
       damage (accuracy folded into damage).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 1
     shotPrefab: {fileID: 4988471887356409813, guid: 8c6fbf9f84c8f0c40830f503215d55f4,
       type: 3}
@@ -1044,6 +1166,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: MC30c cluster bomb launcher; dedicated mount and ability profile.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 1
     shotPrefab: {fileID: 4988471887356409813, guid: 8c6fbf9f84c8f0c40830f503215d55f4,
       type: 3}
@@ -1064,6 +1190,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1083,6 +1213,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1102,6 +1236,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1121,6 +1259,10 @@ MonoBehaviour:
     reloadMultiplier: 1.5
     rangeMultiplier: 0.625
     reason: 'Composite Beam ability: one huge, slow shot.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 1
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 383474084171235543, guid: 3c7eb2540db56a04a9448f731881de79,
@@ -1141,6 +1283,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1161,6 +1307,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: Squadron damage unchanged when the ship caliber multipliers rose (medium
       1.35, heavy 2.2).
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1180,6 +1330,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1200,6 +1354,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: Republic torpedoes pierce shields that CIS ships depend on; 30% less
       damage keeps Republic launchers from outclassing CIS warships.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1220,6 +1378,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: Republic torpedoes pierce shields that CIS ships depend on; 30% less
       damage keeps Republic launchers from outclassing CIS warships.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1241,6 +1403,10 @@ MonoBehaviour:
     reason: 'Previous battery: Jango''s two cannons each fire two 90-damage pulses
       per 0.9-second salvo. Consolidated fighter weapon channel; damage per shot
       includes the former battery (2x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1260,6 +1426,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Squadron class rebalance damage target.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1282,6 +1452,10 @@ MonoBehaviour:
       folded into damage). Range x2.5: its 1059 navigation radius holds targets about
       1150 from its centre, so shorter guns left about 1 in 4 mounts in reach; x2.5
       lets about 60% fire.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 1
     shotPrefab: {fileID: 5542285853262679020, guid: d90ad13c075512a478c24f41fbf7c0b6,
       type: 3}
@@ -1305,6 +1479,10 @@ MonoBehaviour:
       folded into damage; x2/1.6 offsets the dual mount rule). Range x2.5: its 1059
       navigation radius holds targets about 1150 from its centre, so shorter guns
       left about 1 in 4 mounts in reach; x2.5 lets about 60% fire.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 1
     shotPrefab: {fileID: 4723455029226909166, guid: d08e869a202dee742b31818cc8c5b23b,
       type: 3}
@@ -1328,6 +1506,10 @@ MonoBehaviour:
       folded into damage; x2/1.6 offsets the dual mount rule). Range x2.5: its 1059
       navigation radius holds targets about 1150 from its centre, so shorter guns
       left about 1 in 4 mounts in reach; x2.5 lets about 60% fire.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 1
     shotPrefab: {fileID: 4723455029226909166, guid: d08e869a202dee742b31818cc8c5b23b,
       type: 3}
@@ -1351,6 +1533,10 @@ MonoBehaviour:
       folded into damage; x2/1.6 offsets the dual mount rule). Range x2.5: its 1059
       navigation radius holds targets about 1150 from its centre, so shorter guns
       left about 1 in 4 mounts in reach; x2.5 lets about 60% fire.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 1
     shotPrefab: {fileID: 4723455029226909166, guid: d08e869a202dee742b31818cc8c5b23b,
       type: 3}
@@ -1371,6 +1557,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 'MC80 Independence battery: archetype stats under its own name.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1390,6 +1580,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 'MC80 Independence battery: archetype stats under its own name.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1409,6 +1603,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 1
     shotPrefab: {fileID: 4723455029226909166, guid: d08e869a202dee742b31818cc8c5b23b,
       type: 3}
@@ -1429,6 +1627,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1448,6 +1650,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1467,6 +1673,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1486,6 +1696,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 1
     shotPrefab: {fileID: 4723455029226909166, guid: d08e869a202dee742b31818cc8c5b23b,
       type: 3}
@@ -1506,6 +1720,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1526,6 +1744,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: ISD II main battery; shared by the ISD II-based Chimaera and Devastator
       heroes.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1546,6 +1768,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: ISD II ion battery; shared by the ISD II-based Chimaera and Devastator
       heroes.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1566,6 +1792,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: Squadron damage unchanged when the ship caliber multipliers rose (medium
       1.35, heavy 2.2).
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1586,6 +1816,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: Fighter-class torpedo. Half damage and 1.5x reload so fighters stay below
       dedicated bombers.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1606,6 +1840,10 @@ MonoBehaviour:
     rangeMultiplier: 1.15
     reason: 'Executor stays overpowered: keeps its former medium point defense damage
       and range now that point defense has no caliber.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1625,6 +1863,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1645,6 +1887,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Allegiance battleship main battery: each mount is a pair of heavy quad
       turrets; double damage puts the ship at about 1.65x ISD II DPS.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1665,6 +1911,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Allegiance heavy batteries: double damage puts the ship at about 1.65x
       ISD II DPS.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1685,6 +1935,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Titan main battery: x2.2 damage puts the ship at about 2x ISD II DPS;
       long reach comes from the Titan WeaponComponent range multiplier.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1704,6 +1958,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 'Titan shield breaker: heavy dual ion cannon at x3 damage.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1723,6 +1981,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1742,6 +2004,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1761,6 +2027,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1780,6 +2050,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1799,6 +2073,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1818,6 +2096,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1837,6 +2119,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1856,6 +2142,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1876,6 +2166,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Executor stays overpowered: keeps its heavy laser damage and reload
       after the heavy caliber and laser reload changes.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1897,6 +2191,10 @@ MonoBehaviour:
     reason: 'Previous battery: Dorsal and ventral quad turrets deliver 375 raw DPS
       together. Consolidated fighter weapon channel; damage per shot includes the
       former battery (2x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1916,6 +2214,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1936,6 +2238,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Previous battery: Vulture squadron rebalance damage target. Consolidated
       fighter weapon channel; damage per shot includes the former battery (4x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1956,6 +2262,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Previous battery: TIEFighter squadron rebalance damage target. Consolidated
       fighter weapon channel; damage per shot includes the former battery (2x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1976,6 +2286,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Previous battery: TIEBrute squadron rebalance damage target. Consolidated
       fighter weapon channel; damage per shot includes the former battery (2x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -1995,6 +2309,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Squadron class rebalance damage target.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2015,6 +2333,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Previous battery: TIEAvenger squadron rebalance damage target. Consolidated
       fighter weapon channel; damage per shot includes the former battery (2x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2035,6 +2357,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Previous battery: ARC170 squadron rebalance damage target. Consolidated
       fighter weapon channel; damage per shot includes the former battery (2.49230766x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2054,6 +2380,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: ARC170 squadron rebalance damage target.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2073,6 +2403,10 @@ MonoBehaviour:
     reloadMultiplier: 1.5
     rangeMultiplier: 1
     reason: ARC170 squadron rebalance damage target.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2093,6 +2427,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Previous battery: V19Torrent squadron rebalance damage target. Consolidated
       fighter weapon channel; damage per shot includes the former battery (2x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2113,6 +2451,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Previous battery: TIEInterceptor squadron rebalance damage target. Consolidated
       fighter weapon channel; damage per shot includes the former battery (4x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2133,6 +2475,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Previous battery: VWing squadron rebalance damage target. Consolidated
       fighter weapon channel; damage per shot includes the former battery (4x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2153,6 +2499,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Previous battery: AWing squadron rebalance damage target. Consolidated
       fighter weapon channel; damage per shot includes the former battery (4x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2173,6 +2523,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Previous battery: DroidBomber squadron rebalance damage target. Consolidated
       fighter weapon channel; damage per shot includes the former battery (2x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2192,6 +2546,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Separatist bomber torpedo buff (2026-11-27), was 0.3083.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2211,6 +2569,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: TIEBomber squadron rebalance damage target.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2231,6 +2593,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'TIEBomber torpedo +30% (2026-11-23): Empire bombers too weak against
       capitals.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2250,6 +2616,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: TIEPunisher squadron rebalance damage target.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2271,6 +2641,10 @@ MonoBehaviour:
     reason: 'TIEPunisher torpedo +30% (2026-11-23): Empire bombers too weak against
       capitals. Consolidated fighter weapon channel; damage per shot includes the
       former battery (2x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2291,6 +2665,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Previous battery: TIEPunisher squadron rebalance damage target. Consolidated
       fighter weapon channel; damage per shot includes the former battery (2x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2311,6 +2689,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Previous battery: YWing squadron rebalance damage target. Consolidated
       fighter weapon channel; damage per shot includes the former battery (2x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2330,6 +2712,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: YWing squadron rebalance damage target.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2350,6 +2736,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Previous battery: NTB630 squadron rebalance damage target. Consolidated
       fighter weapon channel; damage per shot includes the former battery (2x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2369,6 +2759,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: NTB630 squadron rebalance damage target.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2388,6 +2782,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: YWingBomber squadron rebalance damage target.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2407,6 +2805,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: YWingBomber squadron rebalance damage target.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2426,6 +2828,10 @@ MonoBehaviour:
     reloadMultiplier: 1.25
     rangeMultiplier: 1
     reason: X-Wing fighter torpedo damage and reload targets.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2445,6 +2851,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: 
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2465,6 +2875,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Previous battery: YWingBomber squadron unit amount damage target. Consolidated
       fighter weapon channel; damage per shot includes the former battery (2x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2485,6 +2899,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Previous battery: TIE Defender dogfight damage per cannon. Consolidated
       fighter weapon channel; damage per shot includes the former battery (4x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2504,6 +2922,10 @@ MonoBehaviour:
     reloadMultiplier: 1.375
     rangeMultiplier: 1
     reason: TIE Defender ship-only torpedo per attack run.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2525,6 +2947,10 @@ MonoBehaviour:
     reason: 'Previous battery: Two source-mounted laser cannons deliver 265 raw DPS.
       Consolidated fighter weapon channel; damage per shot includes the former battery
       (2x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2546,6 +2972,10 @@ MonoBehaviour:
     reason: 'Previous battery: Two source-mounted laser cannons deliver 275 raw DPS.
       Consolidated fighter weapon channel; damage per shot includes the former battery
       (2x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2567,6 +2997,10 @@ MonoBehaviour:
     reason: 'Previous battery: Two source-mounted laser cannons deliver 325 raw DPS.
       Consolidated fighter weapon channel; damage per shot includes the former battery
       (2x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2588,6 +3022,10 @@ MonoBehaviour:
     reason: 'Previous battery: Two source-mounted laser cannons deliver 365 raw DPS.
       Consolidated fighter weapon channel; damage per shot includes the former battery
       (2x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2609,6 +3047,10 @@ MonoBehaviour:
     reason: 'Previous battery: Two hero fighter cannons, matched to Jango Fett''s
       primary gun output. Consolidated fighter weapon channel; damage per shot includes
       the former battery (2x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2630,6 +3072,10 @@ MonoBehaviour:
     reason: 'Previous battery: Two hero fighter cannons, matched to Jango Fett''s
       primary gun output. Consolidated fighter weapon channel; damage per shot includes
       the former battery (2x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2651,6 +3097,10 @@ MonoBehaviour:
     reason: 'Previous battery: Two lasers deliver 400 raw DPS, above Republic hero
       fighters. Consolidated fighter weapon channel; damage per shot includes the
       former battery (2x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2672,6 +3122,10 @@ MonoBehaviour:
     reason: 'Previous battery: Standard TIE laser tuning with explicit Vader squadron
       ownership. Consolidated fighter weapon channel; damage per shot includes the
       former battery (2x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2693,6 +3147,10 @@ MonoBehaviour:
     reason: 'Previous battery: Four source-mounted lasers deliver 450 raw DPS; five
       escorts add 200 for 650 total. Consolidated fighter weapon channel; damage
       per shot includes the former battery (4x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2714,6 +3172,10 @@ MonoBehaviour:
     reason: 'Previous battery: Twenty escort lasers deliver 200 raw DPS; Luke''s
       four lasers add 450 for 650 total. Consolidated fighter weapon channel; damage
       per shot includes the former battery (4x).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2736,6 +3198,10 @@ MonoBehaviour:
       its centre on a 1690-long hull, so stock guns left about 1 in 3 mounts in reach
       and none at broadside; x2.25 range lets about 70% fire. Damage and reload stay
       stock.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2758,6 +3224,10 @@ MonoBehaviour:
       its centre on a 1690-long hull, so stock guns left about 1 in 3 mounts in reach
       and none at broadside; x2.25 range lets about 70% fire. Damage and reload stay
       stock.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2780,6 +3250,10 @@ MonoBehaviour:
       its centre on a 1690-long hull, so stock guns left about 1 in 3 mounts in reach
       and none at broadside; x2.25 range lets about 70% fire. Damage and reload stay
       stock.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2802,6 +3276,10 @@ MonoBehaviour:
       its centre on a 1690-long hull, so stock guns left about 1 in 3 mounts in reach
       and none at broadside; x2.25 range lets about 70% fire. Damage and reload stay
       stock.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2824,6 +3302,10 @@ MonoBehaviour:
       its centre on a 1690-long hull, so stock guns left about 1 in 3 mounts in reach
       and none at broadside; x2.25 range lets about 70% fire. Damage and reload stay
       stock.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2843,6 +3325,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from V19TorrentLaser.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2862,6 +3348,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from XWingLaser.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2881,6 +3371,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from TIEAvengerMissile.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2900,6 +3394,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from V19TorrentLaser.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2919,6 +3417,10 @@ MonoBehaviour:
     reloadMultiplier: 1.5
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from ARC170Torpedo.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2938,6 +3440,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from TIEInterceptorInterceptorLaser.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2957,6 +3463,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from VWingInterceptorLaser.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2976,6 +3486,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from DroidBomberLaser.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -2995,6 +3509,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from DroidBomberTorpedo.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -3014,6 +3532,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from AWingInterceptorLaser.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -3033,6 +3555,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from XWingLaser.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -3052,6 +3578,10 @@ MonoBehaviour:
     reloadMultiplier: 1.5
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from ARC170Torpedo.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -3071,6 +3601,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from YWingBomberDualLaser.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -3090,6 +3624,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from YWingBomberIonCannon.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -3109,6 +3647,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from YWingBomberProtonTorpedo.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -3128,6 +3670,10 @@ MonoBehaviour:
     reloadMultiplier: 1
     rangeMultiplier: 1
     reason: Roster expansion provisional profile copied from ARC170HeavyLaser.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -3148,6 +3694,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Space station battery (user 2026-12-08): x4 damage so 7 level-1 mounts
       match the 36-weapon loadout (~1280 dps).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -3168,6 +3718,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Space station battery (user 2026-12-08): x4 damage so 7 level-1 mounts
       match the 36-weapon loadout (~1280 dps).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -3188,6 +3742,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Space station battery (user 2026-12-08): x4 damage so 7 level-1 mounts
       match the 36-weapon loadout (~1280 dps).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -3208,6 +3766,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Space station battery (user 2026-12-08): x4 damage so 7 level-1 mounts
       match the 36-weapon loadout (~1280 dps).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -3228,6 +3790,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Space station battery (user 2026-12-08): x4 damage so 7 level-1 mounts
       match the 36-weapon loadout (~1280 dps).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -3248,6 +3814,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Space station battery (user 2026-12-08): x4 damage so 7 level-1 mounts
       match the 36-weapon loadout (~1280 dps).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -3268,6 +3838,10 @@ MonoBehaviour:
     rangeMultiplier: 1
     reason: 'Space station battery (user 2026-12-08): x4 damage so 7 level-1 mounts
       match the 36-weapon loadout (~1280 dps).'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
     overrideVisual: 0
     shotPrefab: {fileID: 0}
     beamPrefab: {fileID: 0}
@@ -3275,3 +3849,171 @@ MonoBehaviour:
     size: {x: 1, y: 1, z: 1}
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 400
+    displayName: Light Interceptor Laser Cannon
+    family: 24
+    caliber: 0
+    mount: 1
+    scope: 2
+    faction: 4
+    unit: StarViper
+    damageMultiplier: 8
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: Advanced-layer squadron damage target; one channel fires both cannons.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 411
+    displayName: Light Dual Fighter Laser Cannon
+    family: 20
+    caliber: 0
+    mount: 2
+    scope: 2
+    faction: 4
+    unit: SkiprayBlastboat
+    damageMultiplier: 1.125
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: 'Advanced bomber layer: squadron laser DPS between TIE Punisher and B-Wing.
+      Green bolts from the source unit.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 1
+    color: {r: 0.2, g: 1, b: 0.25, a: 1}
+  - weaponType: 412
+    displayName: Medium Dual Fighter Ion Cannon
+    family: 21
+    caliber: 1
+    mount: 2
+    scope: 2
+    faction: 4
+    unit: SkiprayBlastboat
+    damageMultiplier: 26.8
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: 'Advanced bomber layer: secondary ion battery at about 60% of the ion-led
+      B-Wing.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 413
+    displayName: Light Dual Fighter Proton Torpedo
+    family: 23
+    caliber: 0
+    mount: 2
+    scope: 2
+    faction: 4
+    unit: SkiprayBlastboat
+    damageMultiplier: 1
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: Two source launchers fire as one mount.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 220
+    displayName: Light Fighter Laser Cannon
+    family: 20
+    caliber: 0
+    mount: 1
+    scope: 2
+    faction: 4
+    unit: AssaultFighter
+    damageMultiplier: 4.1
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: 'Cheap squadron layer: five craft reach the damage of the T-Wing, A-6
+      and Clone Z-95 squadrons. Red bolts as in the source game.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 1
+    color: {r: 1, g: 0.04, b: 0, a: 1}
+  - weaponType: 430
+    displayName: Ion Mega-Cannon
+    family: 2
+    caliber: 1
+    mount: 1
+    scope: 2
+    faction: 0
+    unit: Aggressor
+    damageMultiplier: 92.59259
+    reloadMultiplier: 2.5
+    rangeMultiplier: 1.0173913
+    reason: 'Aggressor superweapon: one shield-only shot (15,000) every 30 s, at
+      heavy turbolaser range. Leads the plasma mega-cannon.'
+    overrideDamageType: 1
+    damageType: 8
+    blastDamage: 0
+    blastRadius: 0
+    overrideVisual: 1
+    shotPrefab: {fileID: 4236977079676118448, guid: ac79a52f5e9501e42ae04d889fb5a607,
+      type: 3}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 12, y: 3, z: 3}
+    overrideColor: 1
+    color: {r: 0.35, g: 0.85, b: 1, a: 1}
+  - weaponType: 431
+    displayName: Plasma Mega-Cannon
+    family: 3
+    caliber: 1
+    mount: 1
+    scope: 2
+    faction: 0
+    unit: Aggressor
+    damageMultiplier: 42.32804
+    reloadMultiplier: 3
+    rangeMultiplier: 0.9763832
+    reason: 'Aggressor superweapon: one shield-piercing shot (12,000) with a 4,000
+      blast every 30 s, at heavy turbolaser range. Follows the ion mega-cannon.'
+    overrideDamageType: 1
+    damageType: 10
+    blastDamage: 4000
+    blastRadius: 80
+    overrideVisual: 1
+    shotPrefab: {fileID: 7024622963710226239, guid: 482c282e2e1cf0c4482a04dcbcf91f9f,
+      type: 3}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 400
+    size: {x: 45, y: 45, z: 45}
+    overrideColor: 1
+    color: {r: 0.45, g: 1, b: 0.25, a: 1}

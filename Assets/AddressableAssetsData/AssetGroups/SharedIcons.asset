@@ -35,6 +35,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0a7555e6c15d476428100d5302b5d4e5
+    m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Pirate/IPV1Icon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 106240983beaf6b4e87c2b4ed41fd259
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/AllegianceIcon.png
     m_ReadOnly: 0
@@ -57,6 +62,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 19c7fd1609d6359439e7fb94cbbc0065
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/RaiderCorvetteIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1da1cb9b615c8314e80bbda1f9ecab87
+    m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Underworld/VengeanceIcon.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -165,6 +175,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3d18bf2fdf9ddd040acbed8ec06aa498
+    m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Underworld/KeldabeIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3d8c2c187dbb7c149b2b91ea81cc45fd
     m_Address: Assets/Art/Textures/Ui/Icons/MiniMap/SpaceStationWhite.png
     m_ReadOnly: 0
@@ -262,6 +277,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5c33cff1e56f4c246956a7183bb94b02
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Empire/ISD2Icon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5c3b26b0369450c4ea5acd4a95c40e98
+    m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/Underworld/AssaultFighterIcon.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -365,6 +385,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6e10677854a80344f923a1466e294eec
+    m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Underworld/CrusaderIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6e198037c7c44a55ac3bd6f8dae7f8f7
     m_Address: Assets/Art/Textures/Ui/Icons/Ui/DefenseRepairPlatformIcon.png
     m_ReadOnly: 0
@@ -455,6 +480,16 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8e21c6dfc0f588d41ba057d11f07b26a
+    m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/Underworld/StarViperIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8ecce41cf2f59424c9c68d150416a264
+    m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Underworld/InterceptorIVIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8ed5c98fc325a8d4c9c82c74f72e7bd0
     m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/Empire/BobaFettSlaveIIcon.png
     m_ReadOnly: 0
@@ -505,6 +540,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9b2f77924f94e184dad32bf485edecb0
+    m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Underworld/UnderworldSpaceStationIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9b7bc1b42c2cdac42904d0cafd617d2e
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Republic/RepublicSpaceStationIcon.png
     m_ReadOnly: 0
@@ -527,6 +567,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a1f8bfa9146242d981a63136ff2190b3
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Separatist/DHOmniIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a4ffa98b8fc196e4286a97535bb10a8e
+    m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Underworld/AggressorIcon.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -567,6 +612,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b73f9718576eb694bb3badc9b47afc43
     m_Address: Assets/Art/Textures/Ui/Icons/Research/ReinforcedStructuresIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b748d98dc1d95e640a4bd2ffc2bdfc37
+    m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Pirate/InterceptorFrigateIcon.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -707,6 +757,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ebec4f97ee2c2454883747a62531d2c9
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/ExecutorIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ee22aa84b22283c4d8e6ef958261e2ce
+    m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/Underworld/SkiprayBlastboatIcon.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

@@ -280,6 +280,13 @@ MonoBehaviour:
         m_SubObjectType: 
         m_SubObjectGUID: 
         m_EditorAssetChanged: 0
+    - key: UnderworldSpaceStationView
+      value:
+        m_AssetGUID: ef84e5df62c08664bb1fa47a247e0f87
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
     - key: RebellionSpaceStationView
       value:
         m_AssetGUID: fcc3274cbaf8b934aad8621c60702a8f
@@ -2117,6 +2124,146 @@ MonoBehaviour:
     - key: UWingSquadronData
       value:
         m_AssetGUID: b31a20370c535374aa1b9da9cc54debc
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: StarViperSquadronView
+      value:
+        m_AssetGUID: 3ee93bb46a0df9e4b8519f6a6ab891c1
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: StarViperSquadronData
+      value:
+        m_AssetGUID: 98dbc28ca9845f949ac7c8a2ba1911b5
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: SkiprayBlastboatSquadronView
+      value:
+        m_AssetGUID: 9e9208fd18822d04c9b3b0b8cb5d4486
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: SkiprayBlastboatSquadronData
+      value:
+        m_AssetGUID: bf99b60046084b24da83b9252b9d5738
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: AssaultFighterSquadronView
+      value:
+        m_AssetGUID: 491831cc2c194f74aa7b9c4382e0c209
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: AssaultFighterSquadronData
+      value:
+        m_AssetGUID: 9980d4a50a5265841b16b17a00d93152
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: InterceptorIVShipView
+      value:
+        m_AssetGUID: d448398800e18a4438ac3bb8917dee5b
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: InterceptorIVShipData
+      value:
+        m_AssetGUID: 0d4dbd3a7610f684095728f4a6051374
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: AggressorShipView
+      value:
+        m_AssetGUID: 00f6508ea7248a04399d74b1ea3b53e2
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: AggressorShipData
+      value:
+        m_AssetGUID: be7105a9d7a3d264ab4d3c103c2d061c
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: KeldabeShipView
+      value:
+        m_AssetGUID: f219642b46ae8584a809d2c467ddd70e
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: KeldabeShipData
+      value:
+        m_AssetGUID: ae523991222696d4982a9e1a8ebfd90f
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: IPV1ShipView
+      value:
+        m_AssetGUID: 8479f12eaba92c24db254be9bb058198
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: IPV1ShipData
+      value:
+        m_AssetGUID: fb3c629a6acac9b4da47d13bb49770f8
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: InterceptorFrigateShipView
+      value:
+        m_AssetGUID: 09b737ffe68561647ad383ea33891c7c
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: InterceptorFrigateShipData
+      value:
+        m_AssetGUID: 245115cdbfe73c14e82aca772d72b025
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: VengeanceShipView
+      value:
+        m_AssetGUID: 78582b84f70e0ac49917d096335e1c7b
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: VengeanceShipData
+      value:
+        m_AssetGUID: 39bd5d8bfd5dc3b418d25e62225c8290
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: CrusaderShipView
+      value:
+        m_AssetGUID: 3cfcec18df518694a82dcc444cca941c
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: CrusaderShipData
+      value:
+        m_AssetGUID: 4102035efde975949bdc68d617211b26
         m_SubObjectName: 
         m_SubObjectType: 
         m_SubObjectGUID: 

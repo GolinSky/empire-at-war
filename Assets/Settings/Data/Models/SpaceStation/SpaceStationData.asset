@@ -66,6 +66,14 @@ MonoBehaviour:
         - {fileID: 11400000, guid: c12a79ef4c9d5df4c959fef5e7145f46, type: 2}
         - {fileID: 11400000, guid: 49ea9dae2cf0d9c49b58443fdc01228e, type: 2}
         - {fileID: 11400000, guid: 9e3b332bc655fc2438a9fff6bcd01971, type: 2}
+    - key: 4
+      value:
+        levels:
+        - {fileID: 11400000, guid: 55df127608f1c6d429514c4baa9171ee, type: 2}
+        - {fileID: 11400000, guid: 82cf9f64c52afd542bb7641528e2841f, type: 2}
+        - {fileID: 11400000, guid: 9e22ed98fab02174a901e598b92b42c0, type: 2}
+        - {fileID: 11400000, guid: 24bcad31118a609449750b58e5add3bc, type: 2}
+        - {fileID: 11400000, guid: 8e43561baf25e23438ff3d3a57c0785f, type: 2}
   hangarBays:
     keyValue:
     - key: 2
@@ -87,6 +95,11 @@ MonoBehaviour:
       value:
         squadronType: 102
         reserve: 14
+        maxActive: 3
+    - key: 4
+      value:
+        squadronType: 402
+        reserve: 12
         maxActive: 3
   <HangarInitialDelay>k__BackingField: 1
   <HangarLaunchInterval>k__BackingField: 3

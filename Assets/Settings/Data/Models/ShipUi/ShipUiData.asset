@@ -174,6 +174,20 @@ MonoBehaviour:
       value: {fileID: 21300000, guid: 7483d8b1ea7011e4a9c5384489f3f150, type: 3}
     - key: 119
       value: {fileID: 21300000, guid: 60d91c69afc54ad4fa9b45f6990ff8af, type: 3}
+    - key: 401
+      value: {fileID: 21300000, guid: 8ecce41cf2f59424c9c68d150416a264, type: 3}
+    - key: 403
+      value: {fileID: 21300000, guid: a4ffa98b8fc196e4286a97535bb10a8e, type: 3}
+    - key: 404
+      value: {fileID: 21300000, guid: 3d18bf2fdf9ddd040acbed8ec06aa498, type: 3}
+    - key: 501
+      value: {fileID: 21300000, guid: 0a7555e6c15d476428100d5302b5d4e5, type: 3}
+    - key: 500
+      value: {fileID: 21300000, guid: b748d98dc1d95e640a4bd2ffc2bdfc37, type: 3}
+    - key: 402
+      value: {fileID: 21300000, guid: 1da1cb9b615c8314e80bbda1f9ecab87, type: 3}
+    - key: 400
+      value: {fileID: 21300000, guid: 6e10677854a80344f923a1466e294eec, type: 3}
   squadronIconWrapper:
     keyValue:
     - key: 0
@@ -258,3 +272,9 @@ MonoBehaviour:
       value: {fileID: 21300000, guid: 92956b3628c9a204096b6524ee1217e6, type: 3}
     - key: 307
       value: {fileID: 21300000, guid: d57ba2a9c45adf44ebecfbb9347fa1b0, type: 3}
+    - key: 400
+      value: {fileID: 21300000, guid: 8e21c6dfc0f588d41ba057d11f07b26a, type: 3}
+    - key: 401
+      value: {fileID: 21300000, guid: ee22aa84b22283c4d8e6ef958261e2ce, type: 3}
+    - key: 402
+      value: {fileID: 21300000, guid: 5c3b26b0369450c4ea5acd4a95c40e98, type: 3}

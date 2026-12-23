@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c354866ea7be43f42ac644813dd3a545, type: 3}
+  m_Name: UnderworldFleetJobs
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Battle.EnemyAi.FleetJobsData
+  faction: 4
+  templates: {fileID: 11400000, guid: e290fbe7493f47f4f9c9a9fc754d186e, type: 2}
+  doctrine:
+    anchor: 1
+    capitalCarrier: 1
+    lightCarrier: 1
+    line: 1
+    artillery: 1
+    screen: 1
+    bomberStrike: 1
+    fighterCover: 1
+    superHeavy: 1
+    support: 1
+  entries:
+  - job: 6
+    grade: 0
+    ship: 0
+    squadron: 401
+  - job: 7
+    grade: 0
+    ship: 0
+    squadron: 400
+  - job: 3
+    grade: 0
+    ship: 402
+    squadron: 0
+  - job: 5
+    grade: 0
+    ship: 400
+    squadron: 0
+  - job: 0
+    grade: 0
+    ship: 403
+    squadron: 0
+  - job: 0
+    grade: 1
+    ship: 404
+    squadron: 0
+  - job: 3
+    grade: 2
+    ship: 401
+    squadron: 0
+  - job: 7
+    grade: 2
+    ship: 0
+    squadron: 402
+  - job: 4
+    grade: 3
+    ship: 401
+    squadron: 0
+  - job: 0
+    grade: 3
+    ship: 402
+    squadron: 0
+  hasStealthScout: 0
+  stealthScout: 0

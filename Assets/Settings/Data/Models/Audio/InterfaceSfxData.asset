@@ -207,5 +207,50 @@ MonoBehaviour:
           type: 3}
         buildingStarted: {fileID: 8300000, guid: 3c7d45a1a31da8447949d67f5b216c68,
           type: 3}
+    - key: 4
+      value:
+        upgradeProgress: {fileID: 8300000, guid: 9c5423ac948244f8ad50d764a8b2b298,
+          type: 3}
+        upgradeCanceled: {fileID: 8300000, guid: 980c86fc8ce048a98eb87b64bcb3eb0d,
+          type: 3}
+        techUpgradeProgress: {fileID: 8300000, guid: bedf9095cdfa4d1f8ba9ab10bc9ae15c,
+          type: 3}
+        techUpgradeCanceled: {fileID: 8300000, guid: 870e4077b7574baa8d49c347f6823deb,
+          type: 3}
+        stationUpgraded: {fileID: 8300000, guid: 847454a320344cf6b1a80a6e99127d50,
+          type: 3}
+        enemyStationUpgraded: {fileID: 8300000, guid: 9382f05765864994ac9aedac2ac259ba,
+          type: 3}
+        unitCapReached: {fileID: 8300000, guid: 12fc48e5f25f4a65bc1b1e8eaee35f54,
+          type: 3}
+        upgradeComplete: {fileID: 8300000, guid: afda615d50a8441fbf8199d10c3f0053,
+          type: 3}
+        newConstruction: {fileID: 8300000, guid: d29f5b21931345f9b310a0f153fc988f,
+          type: 3}
+        stationUnderAttack:
+          array:
+          - {fileID: 8300000, guid: 7871d3ca478d428da1b5c952b2296c76, type: 3}
+          - {fileID: 8300000, guid: 1831f096e53e49c888f761a8ff103e54, type: 3}
+          - {fileID: 8300000, guid: 07d574559afa4c5183312546c124d387, type: 3}
+        miningUnderAttack: {fileID: 8300000, guid: 67f8773db4a24cb280f5778ff64cccff,
+          type: 3}
+        miningDestroyed: {fileID: 8300000, guid: ab83601e2a804794b222963af7d7cb19,
+          type: 3}
+        miningCaptured:
+          array:
+          - {fileID: 8300000, guid: fc2cc8ee1d05426682c65124043d3410, type: 3}
+          - {fileID: 8300000, guid: 54bac71a8b0943d58fe3f81333150a1e, type: 3}
+        reinforcementsEnRoute: {fileID: 8300000, guid: 6b5b6de5d39544e8b92c7573c60be4a9,
+          type: 3}
+        unitDestroyed: {fileID: 8300000, guid: 83b04c23a1c94f66b9db06b7ad5aaae3, type: 3}
+        defeated: {fileID: 8300000, guid: 741afd4f57be492dab27aadd55231a4a, type: 3}
+        enemyFleetApproaching: {fileID: 8300000, guid: e6c99be264d546c0b6482b303730b042,
+          type: 3}
+        constructionComplete: {fileID: 8300000, guid: 7347ac2b4b7b4a7dbb1a2474dc702675,
+          type: 3}
+        unitProduction: {fileID: 8300000, guid: 5d5e989b14172f1418072a6da3a5835c,
+          type: 3}
+        buildingStarted: {fileID: 8300000, guid: eefc192ead5f87b4898c51832231aafc,
+          type: 3}
   empireSelected: {fileID: 8300000, guid: a517c7fe38914bb9bc1092c5e25711da, type: 3}
   rebellionSelected: {fileID: 8300000, guid: 1562dc272770493dae1fedfad71c3453, type: 3}
