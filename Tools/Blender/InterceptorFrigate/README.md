@@ -22,7 +22,8 @@
 
 ## Choices
 - Donor of view, data, wreck and placement preview: CD-273. Radar 900 = turbolaser range 776.25 x 1.16, as Nebulon-B and Pelta.
-- Turbolasers: medium quad, as on the Interceptor IV, because `WeaponTaxonomyTests` bans heavy turbolasers on frigates (user, 2026-12-22). Damage 110/s; the source-like heavy dual turbolasers gave 142.
+- Turbolasers: medium quad, as on the Interceptor IV, because `WeaponTaxonomyTests` bans heavy turbolasers on frigates (user, 2026-12-22). Base damage 110/s; the source-like heavy dual turbolasers gave 142.
+- Hull 6,000, shields 3,000, damage x2 (`ShipData.WeaponDamageMultiplier`): the user's values of 2026-12-23, not the vanilla 3,200 / 700. Effective damage 220/s. `ShipRoleRules.TotalDamage` and the role flags leave the multiplier out.
 - Shield regeneration: Carrack's tiers (Republic asset, 65/s for a frigate; the Rebellion asset gives 80).
 - Sounds: Nebulon-B rows. The source unit uses the Nebulon-B engine loops; no frigate-class ship has its own voices.
 - Team color: source alpha is a painted mask (2.7 % of the atlas) → `_TeamMaskMap`, strength 1. No hue livery: the red in the albedo is rust.
@@ -34,7 +35,7 @@
 2. `blender.exe -b --python Tools/Blender/InterceptorFrigate/Convert.py` (portable 3.6.23, own background process)
 3. `unity command script run --file Tools/Blender/InterceptorFrigate/<file> --entry <entry> --timeout 200 --json`: `Build.cs` `InterceptorFrigateBuilder.BuildArt` → `.Build` → `Render.cs` `RenderInterceptorFrigate.Main` → `Build.cs` `InterceptorFrigateBuilder.Register` → `Verify.cs` `InterceptorFrigateVerify.Run`
 - `.Build` recreates the view, data and preview with new GUIDs → always run `.Register` after it, then `PirateShipRosters.Apply` for the role flags.
-- Only the guns, loadout or radar changed → `InterceptorFrigateBuilder.ApplyArmament`; it keeps the GUIDs.
+- Only the guns, loadout or radar changed → `InterceptorFrigateBuilder.ApplyArmament`; only hull, shields, speed or damage multiplier → `.ApplyStats`. Both keep the GUIDs; then `PirateShipRosters.Apply` for the role flags.
 
 ## Not verified
 - No Unity tests and no Play Mode run: firing, ability, wreck and fog in battle are unchecked.

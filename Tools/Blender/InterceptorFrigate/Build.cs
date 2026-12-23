@@ -20,7 +20,8 @@ using Object = UnityEngine.Object;
 /// <summary>
 /// Builds and registers the Pirate Interceptor Frigate (ShipType 500) from the converted FBX and textures.
 /// Entries, in order: InterceptorFrigateBuilder.BuildArt, .Build, .Register. All of them can run again. See README.md.
-/// .ApplyArmament writes only the guns, loadout and radar into the saved view and data, and keeps their GUIDs.
+/// .ApplyArmament writes only the guns, loadout and radar into the saved view and data, and keeps their GUIDs;
+/// .ApplyStats does the same for hull, shields, speed and the damage multiplier.
 /// </summary>
 public static class InterceptorFrigateBuilder
 {
@@ -51,7 +52,8 @@ public static class InterceptorFrigateBuilder
     private const float RING_VISIBLE_FRACTION = 1038f / 1254f;
     private const float RING_MARGIN = 1.15f;
 
-    private const float HULL = 3200f, SHIELDS = 700f, SPEED = 45f;
+    // Hull, shields and damage are the user's values (2026-12-23); vanilla has 3,200 / 700.
+    private const float HULL = 6000f, SHIELDS = 3000f, SPEED = 45f, WEAPON_DAMAGE_MULTIPLIER = 2f;
     // Medium guns: WeaponTaxonomyTests bans heavy turbolasers on frigates. Same gun as on the Interceptor IV.
     private const WeaponType TURBOLASER = WeaponType.MediumQuadTurbolaser;
     // Longest weapon range (Medium Quad Turbolaser, 776.25) x 1.16, as Nebulon-B and Pelta with the same reach.
@@ -412,9 +414,7 @@ public static class InterceptorFrigateBuilder
         GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
         var data = Load(DATA);
         data.FindProperty("<ShipClass>k__BackingField").intValue = (int)ShipClass.Frigate;
-        data.FindProperty("<Hull>k__BackingField").floatValue = HULL;
-        data.FindProperty("<Shields>k__BackingField").floatValue = SHIELDS;
-        data.FindProperty("<Speed>k__BackingField").floatValue = SPEED;
+        WriteStats(data);
         data.FindProperty("<Wreck>k__BackingField").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ScriptableObject>(WRECK_DATA);
         data.FindProperty("<Range>k__BackingField").floatValue = RADAR_RANGE;
         // Carrack's tiers (65/s for a frigate, as in every faction but the Rebellion's 80), so all buyers get the same ship.
@@ -451,6 +451,25 @@ public static class InterceptorFrigateBuilder
             loadout.GetArrayElementAtIndex(i).FindPropertyRelative("weaponType").intValue = (int)entries[i].WeaponType;
             loadout.GetArrayElementAtIndex(i).FindPropertyRelative("count").intValue = entries[i].Count;
         }
+    }
+
+    private static void WriteStats(SerializedObject data)
+    {
+        data.FindProperty("<Hull>k__BackingField").floatValue = HULL;
+        data.FindProperty("<Shields>k__BackingField").floatValue = SHIELDS;
+        data.FindProperty("<Speed>k__BackingField").floatValue = SPEED;
+        data.FindProperty("<WeaponDamageMultiplier>k__BackingField").floatValue = WEAPON_DAMAGE_MULTIPLIER;
+    }
+
+    public static string ApplyStats()
+    {
+        RequireEditMode();
+        var data = Load(DATA);
+        WriteStats(data);
+        Save(data);
+        AssetDatabase.SaveAssetIfDirty(data.targetObject);
+        var ship = (ShipData)data.targetObject;
+        return $"hull {ship.Hull}; shields {ship.Shields}; speed {ship.Speed}; damage x{ship.WeaponDamageMultiplier}";
     }
 
     public static string ApplyArmament()

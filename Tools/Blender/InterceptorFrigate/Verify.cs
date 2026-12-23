@@ -104,7 +104,8 @@ public static class InterceptorFrigateVerify
             Expect(donor.Length == 0, path + " depends on " + string.Join(",", donor));
         }
 
-        Expect(data.ShipClass == ShipClass.Frigate && data.Hull == 3200f && data.Shields == 700f && data.Speed == 45f, "class, hull, shields, speed");
+        Expect(data.ShipClass == ShipClass.Frigate && data.Hull == 6000f && data.Shields == 3000f && data.Speed == 45f &&
+               data.WeaponDamageMultiplier == 2f, "class, hull, shields, speed, damage multiplier");
         Expect(data.Abilities.SequenceEqual(new[] { ShipAbilityId.BoostWeaponPower }) && data.HangarBays.Count == 0, "abilities, hangar");
         Expect(AssetDatabase.GUIDToAssetPath(data.Wreck.PrefabKey) == WRECK, "wreck");
 
@@ -157,7 +158,7 @@ public static class InterceptorFrigateVerify
             ShipReinforcementPreviewSync.MeasureModel(view.transform)), "placement size");
 
         return $"size={bounds.size} triangles={hull.Where(r => !r.name.StartsWith("Beacon")).Sum(r => r.GetComponent<MeshFilter>().sharedMesh.triangles.Length / 3)} ShipUnits={units.Count} span={data.HullBottom:F1}..{data.HullTop:F1} radius={data.NavigationRadius:F1} roles={data.Roles} " +
-               $"damage/s={ShipRoleRules.TotalDamage(data, weaponsData):F1} " +
+               $"damage/s={ShipRoleRules.TotalDamage(data, weaponsData):F1} x{data.WeaponDamageMultiplier} " +
                string.Join(" ", points.Select(p => $"{p.Id}:{p.name}/{p.HardPointType}{p.transform.position:F1}")) + "\n" +
                (failures.Count == 0 ? "ALL CHECKS PASSED" : "FAILURES:\n  " + string.Join("\n  ", failures));
     }

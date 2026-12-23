@@ -14,7 +14,7 @@ using UnityEngine;
 
 /// <summary>
 /// Puts the two pirate ships into the four faction rosters and fleet job lists with one shared entry each, then proposes
-/// their role flags and corrects the two class mates they shift. Run with `unity command script run --file Tools/DockShop/PirateShipRosters.cs --entry PirateShipRosters.X`:
+/// their role flags and corrects the one class mate they shift. Run with `unity command script run --file Tools/DockShop/PirateShipRosters.cs --entry PirateShipRosters.X`:
 /// Apply (absolute values, can run again; then DockShopUiBuilder.SetDockShips), Verify (reload and compare).
 /// </summary>
 public static class PirateShipRosters
@@ -85,18 +85,16 @@ public static class PirateShipRosters
             Save(serialized);
         }
 
-        // The IPV-1 makes the Raider the median Empire corvette in damage, and the frigate makes the Carrack the median
-        // Republic frigate in durability per credit: their old flags would fail ShipRoleValidationTests.
-        ReplaceRole("Empire/RaiderCorvette", UnitRole.Dps, UnitRole.None);
-        ReplaceRole("Republic/Carrack", UnitRole.Fragile, UnitRole.Balanced);
+        // The IPV-1 makes the Raider the median Empire corvette in damage: its Dps flag would fail ShipRoleValidationTests.
+        RemoveRole("Empire/RaiderCorvette", UnitRole.Dps);
         return Verify();
     }
 
-    private static void ReplaceRole(string ship, UnitRole removed, UnitRole added)
+    private static void RemoveRole(string ship, UnitRole removed)
     {
         var serialized = new SerializedObject(AssetDatabase.LoadAssetAtPath<ShipData>($"Assets/Settings/Data/Ship/{ship}ShipData.asset"));
         SerializedProperty roles = serialized.FindProperty("roles");
-        roles.intValue = (int)(((UnitRole)roles.intValue & ~removed) | added);
+        roles.intValue = (int)((UnitRole)roles.intValue & ~removed);
         Save(serialized);
     }
 
