@@ -30,8 +30,8 @@ public static class RenderInterceptorIV
         var camera = cameraObject.AddComponent<Camera>(); camera.scene = scene; camera.enabled = false;
         camera.clearFlags = CameraClearFlags.SolidColor; camera.backgroundColor = Color.clear;
         camera.cullingMask = 1 << 30; camera.orthographic = true;
-        // ISD I icon framing (size 100 for 168 units) scaled to the 63-unit hull, 15% closer.
-        camera.orthographicSize = 85f * 63f / 168f;
+        // ISD I icon framing (size 100 for 168 units) scaled to the 78-unit hull, 15% closer.
+        camera.orthographicSize = 85f * 78f / 168f;
         camera.nearClipPlane = 0.01f; camera.farClipPlane = 1000;
         var lightObject = new GameObject("InterceptorIVPreviewLight"); UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(lightObject, scene);
         var light = lightObject.AddComponent<Light>(); light.type = LightType.Directional; light.intensity = 1.6f; light.cullingMask = 1 << 30;

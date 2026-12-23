@@ -14,19 +14,21 @@ Plan: [[TODOs/Features/Underworld_And_Black_Sun_Import]]. Guide: [[AssetPipeline
 
 ## Important Values
 
-- `ShipType.InterceptorIV = 401`, class Frigate, hull `4,500`, shields `1,400`, speed `45`, price `2,400`, build `25 s`, population `3`.
+- `ShipType.InterceptorIV = 401`, class Frigate, hull `5,000`, shields `2,000`, speed `45`, price `2,400`, build `25 s`, population `3`.
 - Level `2`, max count `3`, turn `45`, bank `39°`, shield regeneration tier `1` → copied from CD-273.
-- 2× `MediumQuadTurbolaser` (main batteries, 38.9 damage/s each, range `776`) + 1× `MediumDualMissileLauncher` (55.3 damage/s, range `948.75`) → `133` damage/s.
+- 4× `MediumQuadTurbolaser` (38.9 damage/s each, range `776`), 2× `MediumDualMissileLauncher` (55.3, range `948.75`), 2× `MediumDualLaser` (19.4, range `517.5`) → `305` damage/s, 72 shots per minute.
 - Radar `975`; CD-273's `855` is shorter than the missile range.
-- 5 hardpoints, all health units: 3 weapons, `Engines`, `ShieldGenerator`. No hangar.
-- Visible hull `18.99 × 17.34 × 63.00` units; banked height range `-11.1 .. 12.3`; tier Highest.
+- 10 hardpoints, all health units: 8 weapons, `Engines`, `ShieldGenerator`. No hangar. Added mounts are ids 5–9.
+- Visible hull `23.52 × 21.47 × 78.00` units; banked height range `-13.7 .. 15.2`; tier Highest.
 - AI fleet jobs: Line, Cheap (peers Centax, MC50, Munificent); Artillery, LastResort (its missile launcher; the faction has no true artillery). CD-273's Screen job needs a ship that targets strikecraft.
 - Shield regeneration tiers: `UnderworldShipShieldRegenTiersData`.
-- Roles from `ShipRoleRules.Propose`: Fragile, Ordnance.
+- Roles from `ShipRoleRules.Propose`: Dps, Fragile, AntiCapital, Ordnance.
 
 ## Decision
 
-- Length `600 m × 0.105 = 63` units. Why: the source gives no length in meters; vanilla size ratio to the Nebulon-B is `239 / 209`, and the Nebulon-B is `63` here.
+- Length `78` units (user 2026-12-23, was `63`). Why: looked too small. Avoid: rerunning `BuildArt` for a resize → it reimports the FBX that carries the AO UV2.
+- Buff 2026-12-23: +500 hull, +600 shields, +5 mounts, price unchanged. Why: weakest damage per credit in the game at 133 damage/s.
+- New turbolasers use half-size copies of the wing pods; the added launcher and lasers sit on grille hatches the hull already shows. The hull mesh is unchanged.
 - One FBX from four ALOs. Why: the hull mesh `brokenship` has holes that the three `UV_InterceptorIV_HP00_*` weapon parts fill.
 - Shield generator on the aft dorsal block. Why: no source bone.
 - Medium instead of the planned heavy turbolasers (user 2026-12-22). Why: `WeaponTaxonomyTests` bans heavy turbolasers on frigates.
@@ -40,7 +42,7 @@ Plan: [[TODOs/Features/Underworld_And_Black_Sun_Import]]. Guide: [[AssetPipeline
 
 ## TODO
 
-- [ ] `FullSalvo` barely changes total damage: launcher rate ×2, guns to a third → about `137` instead of `133` damage/s (calculated).
+- [ ] `FullSalvo` lowers total damage while active: launchers 111 → 221 damage/s, guns 194 → 65, total 305 → 286 (calculated, `-6%`). It trades gun damage for missile damage and reach.
 - [x] AO baked 2026-12-23: `InterceptorIV_Hull_AO.png` on UV2 ([[AssetPipeline/Guides/SHIP_AO_BAKE]]).
 - [ ] In-game check: firing arcs, engine glow, shields, wreck, placement.
 

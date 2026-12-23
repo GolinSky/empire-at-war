@@ -30,10 +30,10 @@ Material:
     m_Ints: []
     m_Floats:
     - _Cull: 2
-    - _HullDamageMarkScale: 1.9988917
+    - _HullDamageMarkScale: 2.2208734
     - _HullDamageOpacityScale: 1
     - _MipBias: -1
-    - _SurfaceOffset: 0.13456444
+    - _SurfaceOffset: 0.14950813
     - _UseTextureAlpha: 0
     - _ViewPull: 0.00002
     m_Colors:

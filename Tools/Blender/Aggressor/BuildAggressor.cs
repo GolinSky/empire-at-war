@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
@@ -47,8 +48,11 @@ public static class AggressorBuilder
     private const string DONOR_PREVIEW = "Assets/Prefabs/Ui/Reinforcement/ISDIReinforcementView.prefab";
     private const int DONOR_SHIP_TYPE = 201;
 
-    // Vanilla hull 564.6 against the vanilla ISD 642.5 (both scale 1.0) x the project's 168-unit ISD I.
-    public const float LENGTH = 168f * 564.633f / 642.5f;
+    // "Similar in size to an Imperial-class Star Destroyer": between the ISD I (168) and the Tector (180).
+    public const float LENGTH = 175f;
+    // Positions below were measured on the hull at this length; SCALE carries them to LENGTH.
+    private const float MEASURED_LENGTH = 147.6432f;
+    private const float SCALE = LENGTH / MEASURED_LENGTH;
     private const string SHIP_LIT = "EmpireAtWar/Ship Lit";
     private const float RING_VISIBLE_FRACTION = 1038f / 1254f;
     private const float RING_MARGIN = 1.15f;
@@ -60,7 +64,7 @@ public static class AggressorBuilder
     private const float HULL = 32000f, SHIELDS = 12000f, SPEED = 25f;
     private const int PRICE = 7500, BUILD_TIME = 65, CAPACITY = 10, LEVEL = 4, MAX_COUNT = 3;
 
-    // Order = ShipUnits index = hardpoint id. The superweapon cannons stay last.
+    // Order = ShipUnits index = hardpoint id: add new mounts at the end (damage is routed by index).
     private static readonly Mount[] MOUNTS =
     {
         new Mount("TurbolaserLeft", "MuzzleB_01", WeaponType.HeavyOctupleTurbolaser, -135f, 20f),
@@ -70,9 +74,19 @@ public static class AggressorBuilder
         // One combo: the ion salvo leads the plasma salvo (salvoFollower), so both arcs stay equal. 40 degrees is the source value.
         new Mount("IonMegaCannon", "MuzzleA_00", WeaponType.AggressorIonMegaCannon, -20f, 20f),
         new Mount("PlasmaMegaCannon", "MuzzleA_01", WeaponType.AggressorPlasmaMegaCannon, -20f, 20f),
+        // Launchers sit on the slotted ports painted on the hull flanks: upper forward pair, lower midship pair.
+        new Mount("MissileLauncherForwardLeft", new Vector3(-5.63f, 3.88f, 14.37f), WeaponType.HeavyDualMissileLauncher, -160f, 15f),
+        new Mount("MissileLauncherForwardRight", new Vector3(5.63f, 3.88f, 14.37f), WeaponType.HeavyDualMissileLauncher, -15f, 160f),
+        new Mount("MissileLauncherAftLeft", new Vector3(-10.27f, -7.43f, -19.92f), WeaponType.HeavyDualMissileLauncher, -160f, 15f),
+        new Mount("MissileLauncherAftRight", new Vector3(10.27f, -7.43f, -19.92f), WeaponType.HeavyDualMissileLauncher, -15f, 160f),
+        // Point defense: bow deck and wing decks.
+        new Mount("PointDefenseBowLeft", new Vector3(-3f, 11.4f, 50f), WeaponType.PointDefense, -180f, 180f),
+        new Mount("PointDefenseBowRight", new Vector3(3f, 11.4f, 50f), WeaponType.PointDefense, -180f, 180f),
+        new Mount("PointDefenseWingLeft", new Vector3(-24f, -2.2f, -10f), WeaponType.PointDefense, -180f, 180f),
+        new Mount("PointDefenseWingRight", new Vector3(24f, -2.2f, -10f), WeaponType.PointDefense, -180f, 180f),
     };
 
-    // Nozzle exits measured on the hull mesh (root space, 147.64-unit hull): the cone rims of the four main engines
+    // Nozzle exits measured on the hull mesh (root space, MEASURED_LENGTH hull): the cone rims of the four main engines
     // and the four small ones. The source has particle exhausts only, so the glow uses the project's shared disc.
     private static readonly Vector3[] MAIN_NOZZLES =
     {
@@ -91,8 +105,8 @@ public static class AggressorBuilder
     private const string GLOW_MATERIAL = "Assets/Art/Materials/Models/EngineGlow_Yellow.mat";
 
     private static IEnumerable<(Vector3 Position, float Diameter)> ExhaustDiscs() =>
-        MAIN_NOZZLES.Select(n => (n + Vector3.forward * DISC_INSET, MAIN_DIAMETER * 0.9f))
-            .Concat(SMALL_NOZZLES.Select(n => (n + Vector3.forward * DISC_INSET, SMALL_DIAMETER * 0.9f)));
+        MAIN_NOZZLES.Select(n => ((n + Vector3.forward * DISC_INSET) * SCALE, MAIN_DIAMETER * SCALE * 0.9f))
+            .Concat(SMALL_NOZZLES.Select(n => ((n + Vector3.forward * DISC_INSET) * SCALE, SMALL_DIAMETER * SCALE * 0.9f)));
 
     private readonly struct Mount
     {
@@ -100,16 +114,22 @@ public static class AggressorBuilder
         public readonly HardPointType Type;
         public readonly WeaponType Weapon;
         public readonly float Min, Max;
+        public readonly Vector3 Point;
 
         public Mount(string name, string socket, HardPointType type)
         {
-            Name = name; Socket = socket; Type = type; Weapon = default; Min = Max = 0f;
+            Name = name; Socket = socket; Type = type; Weapon = default; Min = Max = 0f; Point = default;
         }
 
         public Mount(string name, string socket, WeaponType weapon, float min, float max)
         {
             Name = name; Socket = socket; Type = HardPointType.Weapon; Weapon = weapon; Min = min; Max = max;
+            Point = default;
         }
+
+        /// <summary>A mount without source socket, at a measured hull-surface point.</summary>
+        public Mount(string name, Vector3 point, WeaponType weapon, float min, float max)
+            : this(name, (string)null, weapon, min, max) => Point = point * SCALE;
 
         public bool IsWeapon => Type == HardPointType.Weapon;
     }
@@ -153,7 +173,6 @@ public static class AggressorBuilder
         lights.SetTexture("_BaseMap", Texture(textures, "Aggressor_Lights"));
         lights.SetFloat("_UseTextureAlpha", 0f);
         lights.SetColor("_BaseColor", new Color(LIGHT_COLOR, LIGHT_COLOR, LIGHT_COLOR, 1f));
-        lights.SetFloat("_SurfaceOffset", LENGTH * 0.5f * LIGHT_OFFSET_PER_RADIUS);
         lights.SetFloat("_HullDamageMarkScale", hull.GetFloat("_HullDamageMarkScale"));
         lights.SetFloat("_HullDamageOpacityScale", hull.GetFloat("_HullDamageOpacityScale"));
         EditorUtility.SetDirty(lights);
@@ -171,7 +190,17 @@ public static class AggressorBuilder
         model.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), "Aggressor_Lights"), lights);
         AssetDatabase.SaveAssets();
         model.SaveAndReimport();
+        return Visual();
+    }
 
+    /// <summary>The scaled geometry prefab alone. Enough after a length change: textures and FBX stay untouched.</summary>
+    public static string Visual()
+    {
+        RequireEditMode();
+        string fbx = string.Format(ART, "Models/") + "/Aggressor.fbx";
+        var lights = AssetDatabase.LoadAssetAtPath<Material>(string.Format(ART, "Materials/Models/") + "/Aggressor_Lights.mat");
+        lights.SetFloat("_SurfaceOffset", LENGTH * 0.5f * LIGHT_OFFSET_PER_RADIUS);
+        EditorUtility.SetDirty(lights);
         EnsureFolder(Path.GetDirectoryName(VISUAL).Replace('\\', '/'));
         var root = new GameObject(NAME);
         try
@@ -207,13 +236,37 @@ public static class AggressorBuilder
             bounds = BoundsOf(Points(root.transform, HullRenderers(root)));
             PrefabUtility.SaveAsPrefabAsset(root, VISUAL);
             AssetDatabase.SaveAssets();
-            return $"Aggressor visual: size {bounds.size} center {bounds.center}; " + string.Join("; ", MOUNTS.Select(m =>
+            return $"Aggressor visual: size {bounds.size} center {bounds.center}; " + string.Join("; ", MOUNTS.Where(m => m.Socket != null).Select(m =>
                 m.Name + " " + Local(root, sockets, m.Socket)));
         }
         finally
         {
             Object.DestroyImmediate(root);
         }
+    }
+
+    /// <summary>Gives both mega-cannons the range of the Heavy Dual Missile Launcher. Damage and reload stay.</summary>
+    public static string Cannons()
+    {
+        RequireEditMode();
+        const string WEAPONS = "Assets/Settings/Data/Models/Weapon/WeaponsData.asset";
+        var asset = AssetDatabase.LoadAssetAtPath<WeaponsData>(WEAPONS);
+        float target = asset.GetProfile(WeaponType.HeavyDualMissileLauncher).Range;
+        var data = new SerializedObject(asset);
+        SerializedProperty rows = data.FindProperty("weapons");
+        foreach (WeaponType type in new[] { WeaponType.AggressorIonMegaCannon, WeaponType.AggressorPlasmaMegaCannon })
+        {
+            SerializedProperty row = Enumerable.Range(0, rows.arraySize).Select(rows.GetArrayElementAtIndex)
+                .Single(r => r.FindPropertyRelative("weaponType").intValue == (int)type);
+            SerializedProperty multiplier = row.FindPropertyRelative("rangeMultiplier");
+            float current = asset.GetProfile(type).Range;
+            if (Mathf.Abs(current - target) > 0.01f) multiplier.floatValue *= target / current;
+            SerializedProperty reason = row.FindPropertyRelative("reason");
+            reason.stringValue = reason.stringValue.Replace("at heavy turbolaser range", "at heavy missile launcher range");
+        }
+        Save(data);
+        AssetDatabase.SaveAssets();
+        return $"Mega-cannon range set to {target}";
     }
 
     // ---------- Gameplay view, data, wreck, placement preview ----------
@@ -225,7 +278,8 @@ public static class AggressorBuilder
         EnsureFolder(Path.GetDirectoryName(DATA).Replace('\\', '/'));
         EnsureFolder(Path.GetDirectoryName(WRECK_DATA).Replace('\\', '/'));
         Fit fit = BuildView();
-        ShipEnginePlumeSetup.Apply(VIEW, MAIN_NOZZLES, MAIN_NOZZLES.Select(_ => MAIN_DIAMETER * CAPITAL_PLUME_WIDTH).ToArray());
+        ShipEnginePlumeSetup.Apply(VIEW, MAIN_NOZZLES.Select(n => n * SCALE).ToArray(),
+            MAIN_NOZZLES.Select(_ => MAIN_DIAMETER * SCALE * CAPITAL_PLUME_WIDTH).ToArray());
         string glow = ShipEngineGlowSetup.Apply(VIEW);
         BuildData(fit);
         BuildPreview(fit.Bounds);
@@ -285,7 +339,8 @@ public static class AggressorBuilder
                     : donorPoints.First(p => !(p is WeaponHardPoint) && p.HardPointType == mount.Type);
                 HardPoint point = Object.Instantiate(template, body);
                 point.name = mount.Name;
-                Vector3 muzzle = root.transform.InverseTransformPoint(sockets.Single(t => t.name == mount.Socket).position);
+                Vector3 muzzle = mount.Socket == null ? mount.Point
+                    : root.transform.InverseTransformPoint(sockets.Single(t => t.name == mount.Socket).position);
                 // Source bow-cannon muzzle bones sit 3-4 units inside the barrel; shots start at the hardpoint transform.
                 if (mount.Name.EndsWith("MegaCannon", StringComparison.Ordinal))
                     muzzle.z = Points(root.transform, hull.Where(r => r.name == mount.Name).ToArray()).Max(p => p.z);
@@ -398,7 +453,11 @@ public static class AggressorBuilder
         data.FindProperty("<Wreck>k__BackingField").objectReferenceValue = wreck.targetObject;
         data.FindProperty("<HangarMaxActive>k__BackingField").intValue = 0;
         data.FindProperty("hangarBays").arraySize = 0;
-        data.FindProperty("abilities").arraySize = 0;
+        // Artillery: holds at launcher range. Every standoff ship carries Full Salvo (ShipAbilityCatalogTests).
+        data.FindProperty("usesArtilleryStandoff").boolValue = true;
+        SerializedProperty abilities = data.FindProperty("abilities");
+        abilities.arraySize = 1;
+        abilities.GetArrayElementAtIndex(0).intValue = (int)ShipAbilityId.FullSalvo;
         Vector2[] outline = ShipVisionHullBaker.MeasureHull(view);
         SerializedProperty vision = data.FindProperty("visionHull");
         vision.arraySize = outline.Length;
@@ -512,7 +571,7 @@ public static class AggressorBuilder
         unit.FindPropertyRelative("displayName").stringValue = "Aggressor";
         unit.FindPropertyRelative("<Name>k__BackingField").stringValue = "Aggressor-class Star Destroyer";
         unit.FindPropertyRelative("description").stringValue = string.Empty;
-        unit.FindPropertyRelative("role").stringValue = "Capital ship / Superweapon destroyer";
+        unit.FindPropertyRelative("role").stringValue = "Capital ship / Long-range artillery";
         unit.FindPropertyRelative("iconKey").stringValue = iconKey;
         unit.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue = icon;
         unit.FindPropertyRelative("isHero").boolValue = false;
@@ -524,16 +583,25 @@ public static class AggressorBuilder
         unit.FindPropertyRelative("<UnitCapacity>k__BackingField").intValue = CAPACITY;
         Save(faction);
 
-        // The AI buys only ships its faction's job list names. Anchor = the fleet's core; Quality = the dearest entry.
+        // The AI buys only ships its faction's job list names. A standoff ship is Artillery only: no faction's
+        // artillery ship is an Anchor (the Keldabe anchors the Underworld fleet).
         var jobs = Load("Assets/Settings/Data/AI/FleetJobs/UnderworldFleetJobs.asset");
         SerializedProperty entries = jobs.FindProperty("entries");
-        if (!Enumerable.Range(0, entries.arraySize).Any(i => entries.GetArrayElementAtIndex(i).FindPropertyRelative("ship").intValue == SHIP_TYPE))
+        for (int i = entries.arraySize - 1; i >= 0; i--)
         {
-            SerializedProperty row = entries.GetArrayElementAtIndex(entries.arraySize++);
-            row.FindPropertyRelative("job").intValue = (int)FleetJob.Anchor;
-            row.FindPropertyRelative("grade").intValue = (int)FleetJobGrade.Quality;
-            row.FindPropertyRelative("ship").intValue = SHIP_TYPE;
-            row.FindPropertyRelative("squadron").intValue = 0;
+            SerializedProperty row = entries.GetArrayElementAtIndex(i);
+            if (row.FindPropertyRelative("ship").intValue == SHIP_TYPE &&
+                row.FindPropertyRelative("job").intValue == (int)FleetJob.Anchor) entries.DeleteArrayElementAtIndex(i);
+        }
+        foreach (FleetJob job in new[] { FleetJob.Artillery })
+        {
+            if (Enumerable.Range(0, entries.arraySize).Select(entries.GetArrayElementAtIndex).Any(row =>
+                    row.FindPropertyRelative("ship").intValue == SHIP_TYPE && row.FindPropertyRelative("job").intValue == (int)job)) continue;
+            SerializedProperty added = entries.GetArrayElementAtIndex(entries.arraySize++);
+            added.FindPropertyRelative("job").intValue = (int)job;
+            added.FindPropertyRelative("grade").intValue = (int)FleetJobGrade.Quality;
+            added.FindPropertyRelative("ship").intValue = SHIP_TYPE;
+            added.FindPropertyRelative("squadron").intValue = 0;
         }
         Save(jobs);
         AssetDatabase.SaveAssets();

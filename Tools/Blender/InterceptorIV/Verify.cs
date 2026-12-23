@@ -42,17 +42,18 @@ public static class InterceptorIVVerify
         WeaponHardPoint[] weapons = points.OfType<WeaponHardPoint>().ToArray();
         List<Object> units = Refs(Find("HealthComponent"), "<ShipUnits>k__BackingField");
         List<Object> injectables = Refs(Find("EntityBindings"), "<Injectables>k__BackingField");
-        Expect(points.Length == 5 && units.Count == 5 && points.All(units.Contains), "ShipUnits != every hardpoint");
+        Expect(points.Length == 10 && units.Count == 10 && points.All(units.Contains), "ShipUnits != every hardpoint");
         Expect(points.All(injectables.Contains) && injectables.All(o => o != null) && injectables.Distinct().Count() == injectables.Count, "Injectables");
         Expect(points.All(p => units.IndexOf(p) == p.Id), "hardpoint ids follow ShipUnits order");
         Expect(points.All(p => p.HealthOverride == 0f && p.HealthWeight > 0f && p.UnlockLevel == 1), "hardpoint health settings");
         Expect(points.Count(p => p.HardPointType == HardPointType.Engines) == 1 &&
                points.Count(p => p.HardPointType == HardPointType.ShieldGenerator) == 1, "engine and shield generator");
         Expect(Refs(Find("WeaponComponent"), "hardPoints").ToHashSet().SetEquals(weapons), "WeaponComponent mounts");
-        Expect(weapons.Count(w => w.WeaponType == WeaponType.MediumQuadTurbolaser) == 2 &&
-               weapons.Count(w => w.WeaponType == WeaponType.MediumDualMissileLauncher) == 1 && weapons.Length == 3, "weapon types");
+        Expect(weapons.Count(w => w.WeaponType == WeaponType.MediumQuadTurbolaser) == 4 &&
+               weapons.Count(w => w.WeaponType == WeaponType.MediumDualMissileLauncher) == 2 &&
+               weapons.Count(w => w.WeaponType == WeaponType.MediumDualLaser) == 2 && weapons.Length == 8, "weapon types");
         Transform[] anchors = points.Select(p => (Transform)new SerializedObject(p).FindProperty("destroyedVfxAnchor").objectReferenceValue).ToArray();
-        Expect(anchors.All(a => a != null && a.IsChildOf(view.transform)) && anchors.Distinct().Count() == 5, "destruction anchors");
+        Expect(anchors.All(a => a != null && a.IsChildOf(view.transform)) && anchors.Distinct().Count() == 10, "destruction anchors");
         Expect(data.WeaponLoadout.Select(e => (e.WeaponType, e.Count))
             .SequenceEqual(WeaponLoadoutBaker.DeriveLoadout(view).Select(e => (e.WeaponType, e.Count))), "baked loadout");
 
@@ -64,9 +65,9 @@ public static class InterceptorIVVerify
         MeshRenderer[] hull = view.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.enabled &&
             r.GetComponent<Shield>() == null && !ShipEngineGlowSetup.UsesEngineGlow(r)).ToArray();
         Bounds bounds = hull.Select(r => r.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; });
-        Expect(Mathf.Abs(bounds.size.z - 63f) < 0.05f, "hull length " + bounds.size.z);
+        Expect(Mathf.Abs(bounds.size.z - 78f) < 0.05f, "hull length " + bounds.size.z);
         Expect(points.Where(p => p.HardPointType == HardPointType.Engines).All(p => p.transform.position.z < -25f) &&
-               weapons.Single(w => w.WeaponType == WeaponType.MediumDualMissileLauncher).transform.position.z > 25f, "bow +Z");
+               weapons.Single(w => w.name == "MissileLauncher").transform.position.z > 25f, "bow +Z");
         foreach (WeaponHardPoint mount in weapons)
             Expect(WeaponTargetSelector.TryCalculateAim(Vector3.forward * 300f, mount.Position, mount.transform.parent.rotation,
                 weaponsData.GetProfile(mount.WeaponType).Range, mount.MinYaw, mount.MaxYaw, out _, out _), mount.name + " cannot fire ahead");
@@ -87,7 +88,7 @@ public static class InterceptorIVVerify
             Expect(donor.Length == 0, path + " depends on " + string.Join(",", donor));
         }
 
-        Expect(data.ShipClass == ShipClass.Frigate && data.Hull == 4500f && data.Shields == 1400f && data.Speed == 45f, "class, hull, shields, speed");
+        Expect(data.ShipClass == ShipClass.Frigate && data.Hull == 5000f && data.Shields == 2000f && data.Speed == 45f, "class, hull, shields, speed");
         Expect(data.Abilities.SequenceEqual(new[] { ShipAbilityId.FullSalvo }) && data.HangarBays.Count == 0, "abilities, hangar");
         Expect(AssetDatabase.GUIDToAssetPath(data.Wreck.PrefabKey) == WRECK, "wreck");
 
@@ -100,6 +101,14 @@ public static class InterceptorIVVerify
         Expect(jobRows.Length == 2 && jobRows[0].FindPropertyRelative("job").intValue == 3 &&
                jobRows[0].FindPropertyRelative("grade").intValue == 2 && jobRows[1].FindPropertyRelative("job").intValue == 4 &&
                jobRows[1].FindPropertyRelative("grade").intValue == 3, "fleet jobs Line / Cheap and Artillery / LastResort");
+
+        foreach (string path in new[] { "Assets/Art/Materials/Models/UnderworldShips/InterceptorIV/InterceptorIV_Hull.mat",
+                     "Assets/Art/Materials/Wrecks/Underworld/InterceptorIV/InterceptorIV_Hull_Wreck.mat" })
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            Expect(material.GetTexture("_OcclusionMap") != null && material.GetTexture("_OcclusionMap").name == "InterceptorIV_Hull_AO" &&
+                   material.GetFloat("_OcclusionUV") == 1f, "AO map on " + path);
+        }
 
         // Highest hulls must clear every ship at another height (ShipHeightTierTests).
         foreach (string guid in AssetDatabase.FindAssets("t:ShipData"))

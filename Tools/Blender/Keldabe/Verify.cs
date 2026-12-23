@@ -9,7 +9,6 @@ using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Editor.Rendering;
 using EmpireAtWar.Editor.Ship;
-using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;
@@ -40,26 +39,32 @@ public static class KeldabeVerify
         WeaponHardPoint[] weapons = points.OfType<WeaponHardPoint>().ToArray();
         Object[] units = Refs(Find(view, "HealthComponent"), "<ShipUnits>k__BackingField");
         Object[] injectables = Refs(Find(view, "EntityBindings"), "<Injectables>k__BackingField");
-        Expect(points.Length == 11 && units.Length == 11 && points.All(units.Contains), "ShipUnits != 11 hardpoints");
+        Expect(points.Length == 19 && units.Length == 19 && points.All(units.Contains), "ShipUnits != 19 hardpoints");
         Expect(points.All(injectables.Contains) && injectables.All(o => o != null) && injectables.Distinct().Count() == injectables.Length, "Injectables");
-        Expect(units.Cast<HardPoint>().Select(p => p.Id).SequenceEqual(Enumerable.Range(0, 11)), "ids follow ShipUnits order");
-        Expect(Refs(Find(view, "WeaponComponent"), "hardPoints").SequenceEqual(units.Take(8)), "WeaponComponent.hardPoints");
+        Expect(units.Cast<HardPoint>().Select(p => p.Id).SequenceEqual(Enumerable.Range(0, 19)), "ids follow ShipUnits order");
+        Expect(Refs(Find(view, "WeaponComponent"), "hardPoints").SequenceEqual(units.OfType<WeaponHardPoint>()), "WeaponComponent.hardPoints");
         Expect(points.All(p => p.HealthOverride == 0f && p.HealthWeight > 0f && p.UnlockLevel == 1), "health weight/override/unlock");
         Transform[] anchors = points.Select(p => (Transform)new SerializedObject(p).FindProperty("destroyedVfxAnchor").objectReferenceValue).ToArray();
-        Expect(anchors.All(a => a != null && a.root == view.transform) && anchors.Distinct().Count() == 11, "destroyed VFX anchors");
+        Expect(anchors.All(a => a != null && a.root == view.transform) && anchors.Distinct().Count() == 19, "destroyed VFX anchors");
 
         int Weapons(WeaponType type) => weapons.Count(w => w.WeaponType == type);
-        Expect(weapons.Length == 8 && Weapons(WeaponType.HeavyOctupleTurbolaser) == 4 && Weapons(WeaponType.HeavyDualIonCannon) == 2 &&
-               Weapons(WeaponType.HeavyQuadMassDriver) == 2, "weapons differ from the plan");
+        Expect(weapons.Length == 16 && Weapons(WeaponType.HeavyOctupleTurbolaser) == 4 && Weapons(WeaponType.HeavyDualIonCannon) == 2 &&
+               Weapons(WeaponType.HeavyQuadMassDriver) == 2 && Weapons(WeaponType.DualHeavyTurboLaser) == 4 &&
+               Weapons(WeaponType.PointDefense) == 4, "weapons differ from the plan");
         Expect(points.Count(p => p.HardPointType == HardPointType.Engines) == 2 && points.Count(p => p.HardPointType == HardPointType.ShieldGenerator) == 1, "systems");
-        Expect(data.WeaponLoadout.Sum(e => e.Count) == 8 && data.WeaponLoadout.All(e => Weapons(e.WeaponType) == e.Count), "loadout != mounts");
+        Expect(data.WeaponLoadout.Sum(e => e.Count) == 16 && data.WeaponLoadout.All(e => Weapons(e.WeaponType) == e.Count), "loadout != mounts");
+        // Every heavy gun that can fire forward keeps the bow on the target.
+        Expect(weapons.All(w => new SerializedObject(w).FindProperty("mainBattery").boolValue ==
+            (w.WeaponType != WeaponType.PointDefense && w.name != "MassDriver_Stern")), "main battery flags");
+        Expect(weapons.Where(w => w.name.EndsWith("Port", StringComparison.Ordinal)).All(w => w.transform.position.x < 0f) &&
+               weapons.Where(w => w.name.EndsWith("Starboard", StringComparison.Ordinal)).All(w => w.transform.position.x > 0f), "port/starboard");
         foreach (float bearing in new[] { 0f, 90f, 180f, -90f })
-            Expect(weapons.Count(w => Mathf.Abs(Mathf.DeltaAngle(w.transform.parent.localEulerAngles.y, bearing)) <= w.MaxYaw) >= 3, "few weapons bear " + bearing);
+            Expect(weapons.Count(w => Mathf.Abs(Mathf.DeltaAngle(w.transform.parent.localEulerAngles.y, bearing)) <= w.MaxYaw) >= 7, "few weapons bear " + bearing);
 
         var bindings = view.GetComponent<EntityBindings>();
         Expect(bindings.Hangar == null && bindings.WeaponPowerBeacons == null && view.GetComponentsInChildren<HangarComponent>(true).Length == 0, "donor hangar/beacons left");
         Expect(view.GetComponentsInChildren<Component>(true).All(c => c != null), "missing script");
-        Expect(data.Hull == 32000f && data.Shields == 15000f && data.Speed == 30f && data.ShipClass == ShipClass.Capital, "plan values");
+        Expect(data.Hull == 42000f && data.Shields == 26000f && data.WeaponDamageMultiplier == 1.3f && data.HeightTier == ShipHeightTier.Low && data.Speed == 30f && data.ShipClass == ShipClass.Capital, "plan values");
         Expect(data.Abilities.Count == 0 && data.HangarBays.Count == 0 && data.Roles != UnitRole.None, "abilities/bays/roles");
 
         Expect(data.name == "KeldabeShipData" && data.Wreck.name == "KeldabeWreckData" && view.name == "KeldabeShipView", "asset names");
@@ -67,15 +72,20 @@ public static class KeldabeVerify
             "Assets/Settings/Data/AI/FleetJobs/UnderworldFleetJobs.asset")).FindProperty("entries");
         SerializedProperty[] own = Enumerable.Range(0, jobs.arraySize).Select(i => jobs.GetArrayElementAtIndex(i))
             .Where(row => row.FindPropertyRelative("ship").intValue == TYPE).ToArray();
-        Expect(own.Length == 1 && own[0].FindPropertyRelative("job").intValue == 0 && own[0].FindPropertyRelative("grade").intValue == 1 &&
+        Expect(own.Length == 1 && own[0].FindPropertyRelative("job").intValue == 0 && own[0].FindPropertyRelative("grade").intValue == 0 &&
                own[0].FindPropertyRelative("squadron").intValue == 0, "fleet job row");
 
-        JObject mounts = JObject.Parse(File.ReadAllText("Tools/Blender/Keldabe/Mounts.json"));
-        float length = (float)mounts["sourceSize"][1] * (float)mounts["unitsPerSourceUnit"];
+        const float LENGTH = 165f;
+        foreach (string guid in AssetDatabase.FindAssets("t:ShipData", new[] { "Assets/Settings/Data/Ship" }))
+        {
+            var other = AssetDatabase.LoadAssetAtPath<ShipData>(AssetDatabase.GUIDToAssetPath(guid));
+            Expect(other.Height == data.Height || other.Height + other.HullBottom >= data.Height + data.HullTop ||
+                   other.Height + other.HullTop <= data.Height + data.HullBottom, "height span overlaps " + other.name);
+        }
         MeshRenderer hull = view.GetComponentsInChildren<MeshRenderer>(true).Single(r => r.name == "Keldabe_Hull");
         var box = view.GetComponent<BoxCollider>();
-        Expect(Mathf.Abs(hull.bounds.size.z - length) < 0.02f && Vector3.Distance(box.size, hull.bounds.size) < 0.02f && box.enabled, "hull length/box");
-        Expect(Mathf.Abs(data.HullHalfLength * 2f - length) < 0.05f && data.HullBottom < -20f && data.HullTop > 20f, "baked hull extents");
+        Expect(Mathf.Abs(hull.bounds.size.z - LENGTH) < 0.02f && Vector3.Distance(box.size, hull.bounds.size) < 0.02f && box.enabled, "hull length/box");
+        Expect(Mathf.Abs(data.HullHalfLength * 2f - LENGTH) < 0.05f && data.HullBottom < -20f && data.HullTop > 20f, "baked hull extents");
         Expect(points.Where(p => p.HardPointType == HardPointType.Engines).All(p => p.transform.position.z < 0f), "engines not aft");
 
         MeshRenderer light = UnitLightsSetup.LightRenderers(view).Single();
@@ -91,6 +101,10 @@ public static class KeldabeVerify
                view.GetComponentsInChildren<TrailRenderer>(true).Length == 4 && view.GetComponentsInChildren<TrailRenderer>(true).All(fog.Contains), "fog renderers/plumes");
         Material wreckMaterial = AssetDatabase.LoadAssetAtPath<GameObject>(WRECK).GetComponentsInChildren<MeshRenderer>(true).Single().sharedMaterial;
         Expect(wreckMaterial.GetTexture("_TeamMaskMap") == hull.sharedMaterial.GetTexture("_TeamMaskMap") && wreckMaterial.GetFloat("_TeamMaskStrength") == 1f, "wreck team mask");
+        foreach (Material material in new[] { hull.sharedMaterial, wreckMaterial })
+            Expect(AssetDatabase.GetAssetPath(material.GetTexture("_OcclusionMap")).EndsWith("Keldabe_Hull_AO.png", StringComparison.Ordinal) &&
+                   material.GetFloat("_OcclusionUV") == 1f, "baked AO lost on " + material.name);
+        Expect(hull.GetComponent<MeshFilter>().sharedMesh.uv2.Length > 0, "hull UV2 missing");
         Expect(AssetDatabase.GUIDToAssetPath(data.Wreck.PrefabKey) == WRECK, "wreck data");
 
         foreach (string asset in new[] { VIEW, PREVIEW, WRECK, DATA })
@@ -121,16 +135,23 @@ public static class KeldabeVerify
         Expect(Row(Load("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset"), "shipIconWrapper.keyValue", TYPE).objectReferenceValue == sprite, "ShipUiData");
         SerializedProperty unit = Row(Load("Assets/Settings/Data/Factions/Underworld/UnderworldFaction.asset"), "ships.keyValue", TYPE);
         Expect(unit.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue == sprite &&
-               unit.FindPropertyRelative("<Price>k__BackingField").intValue == 6800 && unit.FindPropertyRelative("<BuildTime>k__BackingField").intValue == 60 &&
+               unit.FindPropertyRelative("<Price>k__BackingField").intValue == 7000 && unit.FindPropertyRelative("<BuildTime>k__BackingField").intValue == 60 &&
                unit.FindPropertyRelative("<UnitCapacity>k__BackingField").intValue == 8, "faction roster");
         SerializedProperty icons = Load("Assets/Settings/Data/Tooltip/TooltipIconData.asset").FindProperty("icons");
         Expect(Enumerable.Range(0, icons.arraySize).Select(i => icons.GetArrayElementAtIndex(i)).Count(i =>
             i.FindPropertyRelative("key").stringValue == unit.FindPropertyRelative("iconKey").stringValue &&
             i.FindPropertyRelative("sprite").objectReferenceValue == sprite) == 1, "TooltipIconData");
-        Row(Load("Assets/Settings/Data/Models/Audio/ShipSfxData.asset"), "ships.keyValue", TYPE);
+        SerializedObject audio = Load("Assets/Settings/Data/Models/Audio/ShipSfxData.asset");
+        Row(audio, "ships.keyValue", TYPE);
+        Row(audio, "shipVoices.keyValue", TYPE);
+        var guns = AssetDatabase.LoadAssetAtPath<WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
+        float damage = data.WeaponLoadout.Sum(e => guns.GetProfile(e.WeaponType).DamagePerSecond * e.Count);
+        float shots = data.WeaponLoadout.Sum(e => 60f / guns.GetProfile(e.WeaponType).CycleSeconds * guns.GetProfile(e.WeaponType).ShotsPerSalvo * e.Count);
+        Expect(data.WeaponLoadout.All(e => guns.GetProfile(e.WeaponType).Range <= data.Range), "radar shorter than a gun");
 
         return failures.Count > 0 ? "FAILURES: " + string.Join(" | ", failures)
-            : $"ALL CHECKS PASSED: size {hull.bounds.size}, radius {data.NavigationRadius}, height {data.HullBottom:F1}..{data.HullTop:F1}, roles {data.Roles}";
+            : $"ALL CHECKS PASSED: size {hull.bounds.size}, radius {data.NavigationRadius}, height {data.HullBottom:F1}..{data.HullTop:F1}, roles {data.Roles}, " +
+              $"{damage:F1} x {data.WeaponDamageMultiplier} = {damage * data.WeaponDamageMultiplier:F0} damage/s, {shots:F0} shots/min";
     }
 
     private static SerializedProperty Row(SerializedObject registry, string array, object key)

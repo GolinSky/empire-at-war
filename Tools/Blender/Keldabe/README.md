@@ -3,7 +3,7 @@
 - Underworld `ShipType.Keldabe = 404`, capital. Source: Forces of Corruption `models.meg` `uv_kedalbebattleship.alo` (spelled that way) plus 8 `_hp_*` attachments, `textures.meg` `uv_kedalbebattleship(_b).dds`, `w_buildinglights_2.dds`. Original rights stay with their owners.
 - Assembly: attachments sit on their `Attachment_Bone` (all identity rotation) and are joined with the hull into `Keldabe_Hull` (1,734 triangles, one material). Lights join into `Keldabe_Lights` (130). The hidden source mesh `engine` (four nozzle faces) becomes `Keldabe_EngineGlow_Port/_Starboard` (2 × 64), one per engine hardpoint.
 - Left out: `W_blast*` damage overlays, `Collision`, `shadow`, `Plane01`. In `hp_shl_00` the visible mesh is the one named `HP_SHL_00_shadow`; `HP_SHL_00` is the shadow volume.
-- Scale: 168 / 643 units per source unit (our Imperial star destroyer length / vanilla `EV_StarDestroyer.ALO` length, both at scale factor 1). Hull 86.2 × 52.0 × 148.5. Final size and centering are baked in the FBX.
+- Scale: 168 / 643 units per source unit (our Imperial star destroyer length / vanilla `EV_StarDestroyer.ALO` length, both at scale factor 1). The FBX holds 86.2 × 52.0 × 148.5, centered. `BuildKeldabe.cs` scales the visual's model transform to `LENGTH` 165 → 95.8 × 57.8 × 165.0; the mesh stays untouched because its AO map is baked on UV2.
 - Team color: the authored alpha of the `MeshBumpColorize` albedo, not inverted.
 - Light color 1.52: average 0.0102 light per hull pixel with `Tools/ShipLights/FarNear.cs` (target 0.010).
 
@@ -16,6 +16,12 @@
 | 7 | MassDriver_Stern | `HeavyQuadMassDriver` | `FP_MDB_BCK_00 + 01` | 180°, 135° |
 | 8 | ShieldGenerator | | `HP_SHL_00_Bone` (vanilla shield leech) | |
 | 9, 10 | Engine_Starboard, Engine_Port | | `HP_E_00_Bone`, `HP_E_01_Bone` | |
+| 11, 12 | DualTurbolaser_Fore* | `DualHeavyTurboLaser` | none: wing deck (∓14, 3.5, −10) | ∓72.5°, 87.5° |
+| 13, 14 | DualTurbolaser_Fin* | `DualHeavyTurboLaser` | none: top of the engine fins (∓28, 16.7, −54) | ∓72.5°, 87.5° |
+| 15, 16 | PointDefense_Neck* | `PointDefense` | none: top of the neck (∓4.5, 19.2, 52) | full circle |
+| 17, 18 | PointDefense_Keel* | `PointDefense` | none: bottom of the engine fins (∓28, −25.1, −54) | full circle |
+
+Ids 11–18 were added 2026-12-23, after the systems, because damage is routed by index. They have no turret art: the vanilla attachments are hull sections, not turrets. Positions are ship units at `LENGTH`. Main batteries = every heavy gun that can fire forward (all except the stern mass driver).
 
 A socket inside the hull moves out along its pivot direction to the surface.
 

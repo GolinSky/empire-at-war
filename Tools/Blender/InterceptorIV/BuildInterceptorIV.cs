@@ -48,13 +48,13 @@ public static class InterceptorIVBuilder
     private const string DONOR_PREVIEW = "Assets/Prefabs/Ui/Reinforcement/CD273ReinforcementView.prefab";
     // The source unit uses the Nebulon-B engine loops; CD-273 has no sound rows of its own.
     private const int SOUND_DONOR = (int)ShipType.NebulonB;
-    // Vanilla gives no length: 239 vanilla units against 209 for the Nebulon-B (63 project units). 600 m x 0.105 units/m.
-    private const float LENGTH = 600f * 0.105f;
+    // User 2026-12-23: 78 units (first import: 600 m x 0.105 = 63). Peers: Interceptor Frigate 58, Quasar Fire 70.
+    private const float LENGTH = 78f;
     private const string SHIP_LIT = "EmpireAtWar/Ship Lit";
     private const float RING_VISIBLE_FRACTION = 1038f / 1254f;
     private const float RING_MARGIN = 1.15f;
 
-    private const float HULL = 4500f, SHIELDS = 1400f, SPEED = 45f;
+    private const float HULL = 5000f, SHIELDS = 2000f, SPEED = 45f;
     private const int PRICE = 2400, BUILD_TIME = 25, CAPACITY = 3;
     // Radar must reach the longest gun (missiles 948.75); 975 as on the Assault Frigate Mk II with the same reach.
     private const float RADAR_RANGE = 975f;
@@ -162,7 +162,8 @@ public static class InterceptorIVBuilder
         return texture;
     }
 
-    private static string BuildVisual()
+    /// <summary>Resizes the visual from the imported FBX without touching textures, materials or the model import.</summary>
+    public static string BuildVisual()
     {
         var root = new GameObject(NAME);
         try
@@ -181,6 +182,14 @@ public static class InterceptorIVBuilder
             geometry.transform.localPosition = -bounds.center;
             bounds = BoundsOf(Points(root.transform, HullRenderers(root)));
             if (NozzleZ() > 0f || bounds.size.y > bounds.size.z) throw new InvalidOperationException("Bow must face +Z.");
+            // The added turbolasers are half-size copies of the source wing pods, set into the aft shoulders.
+            Transform[] parts = instance.GetComponentsInChildren<Transform>(true);
+            AddPod(root.transform, parts, "TurbolaserLeft", "L", SHOULDER_MUZZLE);
+            AddPod(root.transform, parts, "TurbolaserRight", "R", Vector3.Scale(SHOULDER_MUZZLE, new Vector3(-1f, 1f, 1f)));
+            // Hatches that the hull already shows: the dorsal spine cell block and the bow flank bays.
+            AddMount(root.transform, "Mount_DorsalLauncher", new Vector3(0f, 5.2f, 1.2f));
+            AddMount(root.transform, "Mount_FlankLaserLeft", new Vector3(-5.4f, -4.3f, 20.5f));
+            AddMount(root.transform, "Mount_FlankLaserRight", new Vector3(5.4f, -4.3f, 20.5f));
             PrefabUtility.SaveAsPrefabAsset(root, VISUAL);
             return $"visual size={bounds.size} scale={scale} mounts: " + string.Join(" ", mounts.Where(t => t.name.StartsWith("Mount_"))
                 .Select(t => t.name + root.transform.InverseTransformPoint(t.position).ToString("F2")));
@@ -191,10 +200,32 @@ public static class InterceptorIVBuilder
         }
     }
 
+    private const float POD_SCALE = 0.5f;
+    // Port muzzle of the added pair, in ship units on the 78-unit hull.
+    private static readonly Vector3 SHOULDER_MUZZLE = new Vector3(-8.9f, 2.4f, -5.4f);
+
+    private static void AddPod(Transform root, Transform[] parts, string part, string side, Vector3 muzzle)
+    {
+        Transform source = parts.Single(t => t.name == part && t.GetComponent<MeshRenderer>() != null);
+        Vector3 sourceMuzzle = (Bone(parts, $"Mount_FP_B-{side}_00").position + Bone(parts, $"Mount_FP_B-{side}_01").position) * 0.5f;
+        Transform pod = Object.Instantiate(source, source.parent);
+        pod.name = "Shoulder" + part;
+        pod.localScale = source.localScale * POD_SCALE;
+        pod.position = root.TransformPoint(muzzle) - (sourceMuzzle - source.position) * POD_SCALE;
+        AddMount(root, "Mount_Shoulder" + part, muzzle);
+    }
+
+    private static void AddMount(Transform root, string name, Vector3 position)
+    {
+        var mount = new GameObject(name).transform;
+        mount.SetParent(root, false);
+        mount.localPosition = position;
+    }
+
     // ---------- Gameplay view ----------
 
     private const string ROLE = "Line frigate / Medium turbolasers";
-    private const float NOZZLE_GLOW_DIAMETER = 2.6f;
+    private const float NOZZLE_GLOW_DIAMETER = 3.2f;
 
     public static string Build()
     {
@@ -213,8 +244,8 @@ public static class InterceptorIVBuilder
 
     private static Bounds BuildView()
     {
-        CopyAsset(DONOR_VIEW, VIEW);
-        GameObject root = PrefabUtility.LoadPrefabContents(VIEW);
+        // Saving the edited donor over the existing view keeps its GUID and every reference to it.
+        GameObject root = PrefabUtility.LoadPrefabContents(DONOR_VIEW);
         Vector3[] nozzles;
         Bounds bounds;
         try
@@ -267,10 +298,24 @@ public static class InterceptorIVBuilder
             Vector3 engineCenter = nozzles.Aggregate(Vector3.zero, (sum, p) => sum + p) / nozzles.Length;
             Place(engine.transform, root.transform.TransformPoint(engineCenter), root.transform);
             // The source has no shield generator bone: it sits on the raised dorsal block over the engines.
+            var added = new List<WeaponHardPoint>();
+            void Add(string name, WeaponType type, float minYaw, float maxYaw, bool mainBattery)
+            {
+                WeaponHardPoint point = Object.Instantiate(missile, container);
+                ConfigureWeapon(point, name, type, minYaw, maxYaw, mainBattery);
+                Place(point.transform, root.transform.TransformPoint(Mount(name)), root.transform);
+                added.Add(point);
+            }
+            Add("ShoulderTurbolaserLeft", WeaponType.MediumQuadTurbolaser, -135f, 30f, true);
+            Add("ShoulderTurbolaserRight", WeaponType.MediumQuadTurbolaser, -30f, 135f, true);
+            Add("DorsalLauncher", WeaponType.MediumDualMissileLauncher, -142f, 142f, false);
+            Add("FlankLaserLeft", WeaponType.MediumDualLaser, -165f, 15f, false);
+            Add("FlankLaserRight", WeaponType.MediumDualLaser, -15f, 165f, false);
             Vector3[] dorsal = points.Where(p => p.y > bounds.max.y - 0.5f).ToArray();
             Place(generator.transform, root.transform.TransformPoint(new Vector3(0f, bounds.max.y, dorsal.Average(p => p.z))), root.transform);
 
-            HardPoint[] all = { missile, left, right, engine, generator };
+            // Damage is routed by index: new mounts go at the end.
+            HardPoint[] all = new HardPoint[] { missile, left, right, engine, generator }.Concat(added).ToArray();
             for (int i = 0; i < all.Length; i++) ConfigurePoint(root.transform, all[i], points, i, all[i].HardPointType);
 
             // One pair of glow discs per nozzle, as on the donor.
@@ -287,7 +332,7 @@ public static class InterceptorIVBuilder
 
             MonoBehaviour health = Component(root, "HealthComponent");
             SetReferences(health, "<ShipUnits>k__BackingField", all);
-            SetReferences(Component(root, "WeaponComponent"), "hardPoints", new Object[] { missile, left, right });
+            SetReferences(Component(root, "WeaponComponent"), "hardPoints", all.OfType<WeaponHardPoint>().ToArray<Object>());
             MonoBehaviour bindings = Component(root, "EntityBindings");
             Object[] kept = Refs(bindings, "<Injectables>k__BackingField").Where(o => o != null && !(o is HardPoint)).ToArray();
             SetReferences(bindings, "<Injectables>k__BackingField", kept.Concat(all).ToArray());
@@ -324,7 +369,7 @@ public static class InterceptorIVBuilder
             PrefabUtility.UnloadPrefabContents(root);
         }
         GameObject donor = AssetDatabase.LoadAssetAtPath<GameObject>(DONOR_VIEW);
-        float plume = donor.GetComponentsInChildren<TrailRenderer>(true).Average(t => t.widthMultiplier);
+        float plume = donor.GetComponentsInChildren<TrailRenderer>(true).Average(t => t.widthMultiplier) * LENGTH / 63f;
         ShipEnginePlumeSetup.Apply(VIEW, nozzles, nozzles.Select(_ => plume).ToArray());
         return bounds;
     }
@@ -368,7 +413,7 @@ public static class InterceptorIVBuilder
 
     private static void BuildWreckData(UnitWreckVfx wreckView)
     {
-        CopyAsset(DONOR_WRECK, WRECK_DATA);
+        if (!File.Exists(WRECK_DATA)) CopyAsset(DONOR_WRECK, WRECK_DATA);
         var wreck = Load(WRECK_DATA);
         wreck.FindProperty("prefab.m_AssetGUID").stringValue = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(wreckView));
         Save(wreck);
@@ -380,7 +425,7 @@ public static class InterceptorIVBuilder
 
     private static void BuildData()
     {
-        CopyAsset(DONOR_DATA, DATA);
+        if (!File.Exists(DATA)) CopyAsset(DONOR_DATA, DATA);
         GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
         var data = Load(DATA);
         data.FindProperty("<ShipClass>k__BackingField").intValue = (int)ShipClass.Frigate;
@@ -427,8 +472,7 @@ public static class InterceptorIVBuilder
 
     private static void BuildPreview(Bounds bounds)
     {
-        CopyAsset(DONOR_PREVIEW, PREVIEW);
-        GameObject root = PrefabUtility.LoadPrefabContents(PREVIEW);
+        GameObject root = PrefabUtility.LoadPrefabContents(DONOR_PREVIEW);
         try
         {
             root.name = NAME + "ReinforcementView";

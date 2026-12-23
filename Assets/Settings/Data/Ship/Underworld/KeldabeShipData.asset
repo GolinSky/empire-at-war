@@ -16,40 +16,40 @@ MonoBehaviour:
   usesArtilleryStandoff: 0
   <ShowBattleMarker>k__BackingField: 0
   visionHull:
-  - {x: -43.10538, y: -40.83406}
-  - {x: -31.91027, y: -67.10338}
-  - {x: -2.734457, y: -74.25393}
-  - {x: 2.7344513, y: -74.25393}
-  - {x: 31.910267, y: -67.10338}
-  - {x: 43.105373, y: -40.83406}
-  - {x: 43.10538, y: -36.00895}
-  - {x: 43.10538, y: -33.595562}
-  - {x: 38.865093, y: -12.709688}
-  - {x: 7.516356, y: 70.312004}
-  - {x: 3.6190338, y: 74.25393}
-  - {x: -3.6190398, y: 74.25393}
-  - {x: -7.5163627, y: 70.312004}
-  - {x: -38.8651, y: -12.709688}
-  - {x: -43.10538, y: -33.595562}
+  - {x: -47.89233, y: -45.368774}
+  - {x: -35.45398, y: -74.55536}
+  - {x: -3.0381248, y: -82.5}
+  - {x: 3.0381184, y: -82.5}
+  - {x: 35.453976, y: -74.55536}
+  - {x: 47.892323, y: -45.368774}
+  - {x: 47.89233, y: -40.007824}
+  - {x: 47.89233, y: -37.326427}
+  - {x: 43.18115, y: -14.121128}
+  - {x: 8.351065, y: 78.120316}
+  - {x: 4.0209355, y: 82.5}
+  - {x: -4.020942, y: 82.5}
+  - {x: -8.351072, y: 78.120316}
+  - {x: -43.18116, y: -14.121128}
+  - {x: -47.89233, y: -37.326427}
   <Speed>k__BackingField: 30
   heightTiers: {fileID: 11400000, guid: f4dc0cc9c112ddb4d8209fb4b8d1d9de, type: 2}
   <HeightTier>k__BackingField: 2
-  <HullBottom>k__BackingField: -40.982544
-  <HullTop>k__BackingField: 40.982544
-  <HullHalfLength>k__BackingField: 74.25393
-  <HullHalfWidth>k__BackingField: 43.10538
+  <HullBottom>k__BackingField: -45.53375
+  <HullTop>k__BackingField: 45.53375
+  <HullHalfLength>k__BackingField: 82.5
+  <HullHalfWidth>k__BackingField: 47.89233
   <RotationSpeed>k__BackingField: 15
   <TurnAcceleration>k__BackingField: 7.5
   <HyperSpaceDuration>k__BackingField: 0.6
   <BodyRotationMaxAngle>k__BackingField: 23.4
-  <NavigationRadius>k__BackingField: 77
+  <NavigationRadius>k__BackingField: 85
   <IgnoresMapObstacles>k__BackingField: 0
   <DestroyDelay>k__BackingField: 0.35
   <Wreck>k__BackingField: {fileID: 11400000, guid: 66cf309cecae13a4082e5c78433e0348,
     type: 2}
   <ShipClass>k__BackingField: 4
-  <Hull>k__BackingField: 32000
-  <Shields>k__BackingField: 15000
+  <Hull>k__BackingField: 42000
+  <Shields>k__BackingField: 26000
   shieldRegenTiers: {fileID: 11400000, guid: b3bb4ff6a0d9bec4bb25fea75e48aa48, type: 2}
   <ShieldRegenTier>k__BackingField: 3
   <ShieldRegenMultiplier>k__BackingField: 1
@@ -61,7 +61,7 @@ MonoBehaviour:
   <HangarMaxActive>k__BackingField: -1
   <HangarInitialDelay>k__BackingField: 4
   <HangarLaunchInterval>k__BackingField: 1
-  <WeaponDamageMultiplier>k__BackingField: 1
+  <WeaponDamageMultiplier>k__BackingField: 1.3
   weaponLoadout:
   - weaponType: 85
     count: 4
@@ -69,4 +69,8 @@ MonoBehaviour:
     count: 2
   - weaponType: 204
     count: 2
-  roles: 1
+  - weaponType: 3
+    count: 4
+  - weaponType: 14
+    count: 4
+  roles: 2

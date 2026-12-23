@@ -42,27 +42,39 @@ public static class VerifyVengeance
         HardPoint[] points = root.GetComponentsInChildren<HardPoint>(true);
         var units = root.GetComponentInChildren<HealthComponent>(true).ShipUnits;
         var bindings = root.GetComponent<EntityBindings>();
-        Check(points.Length == 5 && units.Count == 5 && points.All(units.Contains), "Every hardpoint is a health unit");
-        Check(units.Select(p => p.Id).SequenceEqual(Enumerable.Range(0, 5)), "Ids follow ShipUnits order");
+        Check(points.Length == 9 && units.Count == 9 && points.All(units.Contains), "Every hardpoint is a health unit");
+        Check(units.Select(p => p.Id).SequenceEqual(Enumerable.Range(0, 9)), "Ids follow ShipUnits order");
         Check(points.All(p => bindings.Injectables.Contains(p)), "Every hardpoint is injected");
         Check(bindings.Injectables.All(o => o != null), "No empty injectable");
         Check(points.Count(p => p.HardPointType == HardPointType.Engines) == 1 && points.All(p => p.HardPointType != HardPointType.ShieldGenerator), "One engine, no shield generator");
         Check(points.All(p => p.HealthOverride == 0f && p.HealthWeight == 1f), "Budget health");
         WeaponHardPoint[] weapons = points.OfType<WeaponHardPoint>().ToArray();
-        Check(weapons.Count(w => w.WeaponType == WeaponType.HeavyQuadMassDriver) == 2 && weapons.Count(w => w.WeaponType == WeaponType.DualHeavyTurboLaser) == 2 && weapons.Length == 4, "Weapons");
+        Check(weapons.Count(w => w.WeaponType == WeaponType.HeavyQuadMassDriver) == 2 && weapons.Count(w => w.WeaponType == WeaponType.DualHeavyTurboLaser) == 2 &&
+              weapons.Count(w => w.WeaponType == WeaponType.MediumQuadTurbolaser) == 4 && weapons.Length == 8, "Weapons");
+        Check(units[4].HardPointType == HardPointType.Engines, "Engines keep index 4");
+        var fired = References(new SerializedObject(root.GetComponentInChildren<WeaponComponent>(true)).FindProperty("hardPoints"));
+        Check(fired.Length == 8 && weapons.All(fired.Contains), "Every weapon fires");
+        Check(points.Select(p => new SerializedObject(p).FindProperty("destroyedVfxAnchor").objectReferenceValue).Distinct().Count(a => a != null) == 9, "Own wreck fire anchors");
+        foreach (WeaponHardPoint weapon in weapons)
+            Check(new SerializedObject(weapon).FindProperty("mainBattery").boolValue == (weapon.WeaponType == WeaponType.HeavyQuadMassDriver), "Main battery " + weapon.name);
         foreach (HardPoint point in units)
         {
             Vector3 p = root.transform.InverseTransformPoint(point.transform.position);
-            _report.AppendLine($"  {point.Id} {point.name} {point.HardPointType} {(point as WeaponHardPoint)?.WeaponType} at {p.ToString("F1")}");
+            _report.AppendLine($"  {point.Id} {point.name} {point.HardPointType} {(point as WeaponHardPoint)?.WeaponType} at {p.ToString("F1")}" +
+                (point is WeaponHardPoint w ? $" yaw {new SerializedObject(w).FindProperty("yAxisRange.<Min>k__BackingField").floatValue}..{new SerializedObject(w).FindProperty("yAxisRange.<Max>k__BackingField").floatValue}" : ""));
         }
         Check(string.Join(",", WeaponLoadoutBaker.DeriveLoadout(root).Select(e => (int)e.WeaponType + "x" + e.Count)) ==
               string.Join(",", data.WeaponLoadout.Select(e => (int)e.WeaponType + "x" + e.Count)), "Baked loadout");
         float dps = data.WeaponLoadout.Sum(e => { WeaponProfile w = weaponsData.GetProfile(e.WeaponType); return e.Count * w.Damage * w.ShotsPerSalvo / w.Reload; });
         float reach = data.WeaponLoadout.Max(e => weaponsData.GetProfile(e.WeaponType).Range);
+        float shots = data.WeaponLoadout.Sum(e => { WeaponProfile w = weaponsData.GetProfile(e.WeaponType); return e.Count * w.ShotsPerSalvo * 60f / w.Reload; });
+        _report.AppendLine($"  shots per minute {shots:0.#}");
+        foreach (float yaw in new[] { 0f, 15f, 45f, 90f, 135f, 180f })
+            _report.AppendLine($"  guns bearing at yaw {yaw}: {weapons.Count(w => Bears(w, yaw))} / {weapons.Count(w => Bears(w, -yaw))}");
         _report.AppendLine($"  damage/s {dps:0.#}; weapon ranges {string.Join("/", data.WeaponLoadout.Select(e => weaponsData.GetProfile(e.WeaponType).Range))}; radar {data.Range}");
         Check(data.Range >= reach, "Radar reaches the longest weapon");
 
-        Check(data.ShipClass == ShipClass.Cruiser && data.Hull == 14000f && data.Shields == 0f && data.Speed == 45f, "Plan stats");
+        Check(data.ShipClass == ShipClass.Cruiser && data.Hull == 17000f && data.Shields == 0f && data.Speed == 45f, "Plan stats");
         Check(data.ShieldRegenerateValue == 0f, "No regeneration without shields");
         Check(AssetDatabase.GetAssetPath(new SerializedObject(data).FindProperty("shieldRegenTiers").objectReferenceValue) ==
               "Assets/Settings/Data/Ship/Underworld/UnderworldShipShieldRegenTiersData.asset", "Faction shield regen tiers");
@@ -137,6 +149,18 @@ public static class VerifyVengeance
         }
         Check(data.Wreck != null && AssetDatabase.GetAssetPath(data.Wreck) == WRECK_DATA && AssetDatabase.GUIDToAssetPath(data.Wreck.PrefabKey) == WRECK, "Wreck chain");
 
+        foreach (string material in new[] { "Models/UnderworldShips/Vengeance/Vengeance_Hull", "Wrecks/Underworld/Vengeance/Vengeance_Hull_Wreck" })
+        {
+            var baked = AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Materials/" + material + ".mat");
+            Check(baked.GetTexture("_OcclusionMap") != null && baked.GetTexture("_OcclusionMap").name == "Vengeance_Hull_AO" && baked.GetFloat("_OcclusionUV") == 1f, "AO on " + material);
+        }
+        Check(hull.GetComponent<MeshFilter>().sharedMesh.uv2.Length == hull.GetComponent<MeshFilter>().sharedMesh.vertexCount, "UV2 for the AO map");
+        var voices = new SerializedObject(AssetDatabase.LoadMainAssetAtPath("Assets/Settings/Data/Models/Audio/ShipSfxData.asset")).FindProperty("shipVoices.keyValue");
+        Check(Enumerable.Range(0, voices.arraySize).Count(i => voices.GetArrayElementAtIndex(i).FindPropertyRelative("key").intValue == 402) == 1, "Own voices");
+        var jobs = new SerializedObject(AssetDatabase.LoadMainAssetAtPath("Assets/Settings/Data/AI/FleetJobs/UnderworldFleetJobs.asset")).FindProperty("entries");
+        Check(string.Join(",", Enumerable.Range(0, jobs.arraySize).Select(i => jobs.GetArrayElementAtIndex(i)).Where(e => e.FindPropertyRelative("ship").intValue == 402)
+            .Select(e => e.FindPropertyRelative("job").intValue + ":" + e.FindPropertyRelative("grade").intValue)) == "3:0,0:3", "Fleet jobs");
+
         // Donor and missing references.
         foreach (string path in new[] { VIEW, PREVIEW, WRECK, DATA, WRECK_DATA })
         {
@@ -165,6 +189,11 @@ public static class VerifyVengeance
         return "All checks passed\n" + _report;
     }
 
+    static bool Bears(WeaponHardPoint weapon, float yaw)
+    {
+        var config = new SerializedObject(weapon);
+        return yaw >= config.FindProperty("yAxisRange.<Min>k__BackingField").floatValue && yaw <= config.FindProperty("yAxisRange.<Max>k__BackingField").floatValue;
+    }
     static string Guid(string path) => AssetDatabase.AssetPathToGUID(path);
     static Object[] References(SerializedProperty array) => Enumerable.Range(0, array.arraySize).Select(i => array.GetArrayElementAtIndex(i).objectReferenceValue).ToArray();
     static Bounds Measure(GameObject root, MeshRenderer renderer)

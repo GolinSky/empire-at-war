@@ -13,34 +13,35 @@ MonoBehaviour:
   m_Name: AggressorShipData
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Entities.Ship.ShipData
   <MinMoveCoefficient>k__BackingField: 0.4
-  usesArtilleryStandoff: 0
+  usesArtilleryStandoff: 1
   <ShowBattleMarker>k__BackingField: 0
   visionHull:
-  - {x: -30.864212, y: 2.3499677}
-  - {x: -16.29305, y: -58.213802}
-  - {x: -3.3415804, y: -73.81972}
-  - {x: -3.3339927, y: -73.819725}
-  - {x: 3.3338726, y: -73.819725}
-  - {x: 16.292912, y: -58.213802}
-  - {x: 30.86421, y: 2.3499696}
-  - {x: 30.86421, y: 2.3499699}
-  - {x: 6.9063716, y: 71.58513}
-  - {x: 3.9714599, y: 73.81972}
-  - {x: 2.9959545, y: 73.819725}
-  - {x: -3.9867601, y: 73.819725}
-  - {x: -6.906483, y: 71.58513}
+  - {x: -36.58397, y: 2.7854598}
+  - {x: -33.74582, y: -9.011074}
+  - {x: -19.312479, y: -69.00198}
+  - {x: -3.960842, y: -87.49999}
+  - {x: -3.9518478, y: -87.5}
+  - {x: 3.951707, y: -87.5}
+  - {x: 19.312315, y: -69.00198}
+  - {x: 33.21171, y: -11.230902}
+  - {x: 36.58397, y: 2.7854624}
+  - {x: 8.186261, y: 84.85128}
+  - {x: 4.707452, y: 87.499985}
+  - {x: 3.5511656, y: 87.49999}
+  - {x: -4.7255864, y: 87.49999}
+  - {x: -8.186393, y: 84.85128}
   <Speed>k__BackingField: 25
   heightTiers: {fileID: 11400000, guid: f4dc0cc9c112ddb4d8209fb4b8d1d9de, type: 2}
   <HeightTier>k__BackingField: 2
-  <HullBottom>k__BackingField: -18.74181
-  <HullTop>k__BackingField: 18.755001
-  <HullHalfLength>k__BackingField: 73.819725
-  <HullHalfWidth>k__BackingField: 30.864212
+  <HullBottom>k__BackingField: -22.215044
+  <HullTop>k__BackingField: 22.230677
+  <HullHalfLength>k__BackingField: 87.5
+  <HullHalfWidth>k__BackingField: 36.58397
   <RotationSpeed>k__BackingField: 10
   <TurnAcceleration>k__BackingField: 5
   <HyperSpaceDuration>k__BackingField: 0.6
   <BodyRotationMaxAngle>k__BackingField: 23.4
-  <NavigationRadius>k__BackingField: 76
+  <NavigationRadius>k__BackingField: 90
   <IgnoresMapObstacles>k__BackingField: 0
   <DestroyDelay>k__BackingField: 0.35
   <Wreck>k__BackingField: {fileID: 11400000, guid: d76a2426da09ca748a70f3c9d0fdd421,
@@ -54,17 +55,21 @@ MonoBehaviour:
   <ShieldRegenerateDelay>k__BackingField: 1
   <Range>k__BackingField: 1125
   <Delay>k__BackingField: 0.25
-  abilities: 
+  abilities: 13000000
   hangarBays: []
   <HangarMaxActive>k__BackingField: 0
   <HangarInitialDelay>k__BackingField: 4
   <HangarLaunchInterval>k__BackingField: 1
   <WeaponDamageMultiplier>k__BackingField: 1
   weaponLoadout:
+  - weaponType: 14
+    count: 4
   - weaponType: 85
     count: 2
+  - weaponType: 128
+    count: 4
   - weaponType: 430
     count: 1
   - weaponType: 431
     count: 1
-  roles: 40
+  roles: 5292

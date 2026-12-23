@@ -20,6 +20,9 @@ Underworld capital ship, `ShipType.Aggressor = 403`. Import note: vault `AssetPi
 6. `BuildAggressor.cs --entry AggressorBuilder.Register`, then `.Roles` (rerun `.Roles` after any weapon change).
 7. `Verify.cs --entry VerifyAggressor.Main` — throws on the first run with a wrong asset or registration.
 
+- Length change only: `.Visual` instead of `.Art`, so textures, FBX and the baked AO stay untouched.
+- Mega-cannon range: `.Cannons` sets `WeaponsData` rows 430 and 431 to the Heavy Dual Missile Launcher's range.
+
 Steps can run again: they keep asset GUIDs and touch only the Aggressor rows of shared registries. `Build` resets the view and data to the values in the script.
 
 ## Mapping
@@ -32,6 +35,10 @@ Steps can run again: they keep asset GUIDs and touch only the Aggressor rows of 
 | 3 | `Engines` | `HP_E_MainEngines` | - | - |
 | 4 | `IonMegaCannon` | `MuzzleA_00` | `AggressorIonMegaCannon` | -20..20 |
 | 5 | `PlasmaMegaCannon` | `MuzzleA_01` | `AggressorPlasmaMegaCannon` | -20..20 |
+| 6 / 7 | `MissileLauncherForwardLeft` / `Right` | slotted port, upper forward flank | `HeavyDualMissileLauncher` | -160..15 / -15..160 |
+| 8 / 9 | `MissileLauncherAftLeft` / `Right` | slotted port, lower midship flank | `HeavyDualMissileLauncher` | -160..15 / -15..160 |
+| 10 / 11 | `PointDefenseBowLeft` / `Right` | bow deck | `PointDefense` | 360 |
+| 12 / 13 | `PointDefenseWingLeft` / `Right` | wing deck | `PointDefense` | 360 |
 
 - Shots start at the hardpoint transform; there is no separate muzzle object. The two cannons were moved from the source bone (3-4 units inside the barrel) to the barrel end.
 - The ion mount's `salvoFollower` is the plasma mount; it is empty on every other mount. Both cannon arcs must stay equal.
@@ -40,7 +47,8 @@ Steps can run again: they keep asset GUIDs and touch only the Aggressor rows of 
 
 ## Choices
 
-- Length 147.64 units = vanilla hull 564.6 / vanilla ISD 642.5 (both scale 1.0) × the project's 168-unit ISD I.
+- Length 175 units: "similar in size to an Imperial-class Star Destroyer" (ISD I 168, Tector 180). Mount and nozzle points are measured on a 147.64-unit hull and scaled.
+- Artillery: `usesArtilleryStandoff` on, Full Salvo ability (every standoff ship needs it). The launchers have no turret art; they use the ports painted on the hull.
 - Donor of the prefab wiring and data defaults: `ISDIShipView`, `ISDIShipData`. Shield regeneration: `UnderworldShipShieldRegenTiersData`. Hangar, beacons, exhaust particles and the 1.3 damage multiplier are removed.
 - Team color: the source albedo alpha is the authored mask (2.8% of the texture) → `_TeamMaskMap`, strength 1.
 - Lights: alpha baked into color; `_BaseColor` 1.8 → about 0.0094 light per hull pixel (12 `FarNear` views; target 0.010).

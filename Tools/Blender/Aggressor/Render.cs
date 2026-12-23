@@ -15,6 +15,7 @@ using Object = UnityEngine.Object;
 public static class RenderAggressor
 {
     private const string VISUAL = "Assets/Prefabs/Models/Ships/Underworld/Models/Aggressor.prefab";
+    private const string VIEW = "Assets/Prefabs/Models/Ships/Underworld/View/AggressorShipView.prefab";
     private const string PREVIEW = "Assets/Prefabs/Ui/Reinforcement/AggressorReinforcementView.prefab";
     private const string WRECK = "Assets/Prefabs/Models/Wrecks/AggressorWreckView.prefab";
     private const string ICON = "Assets/Art/Textures/Ui/Icons/ShipIcon/Underworld/AggressorIcon.png";
@@ -27,7 +28,7 @@ public static class RenderAggressor
         {
             stage.Add(VISUAL);
             // ISD I icon angle, framed tighter because the hull is narrow.
-            stage.Shoot(ICON, new Vector3(240, 280, 330), Vector3.zero, 60f);
+            stage.Shoot(ICON, new Vector3(240, 280, 330), Vector3.zero, 71f);
         }
         AssetDatabase.Refresh();
         var importer = (TextureImporter)AssetImporter.GetAtPath(ICON);
@@ -46,25 +47,32 @@ public static class RenderAggressor
         using (var stage = new Stage(900))
         {
             GameObject ship = stage.Add(VISUAL);
-            stage.Shoot(folder + "/Hero.png", new Vector3(240, 200, 330), Vector3.zero, 72f);
-            stage.Shoot(folder + "/Below.png", new Vector3(240, -200, 330), Vector3.zero, 72f);
-            stage.Shoot(folder + "/Top.png", new Vector3(0, 400, 0.01f), Vector3.zero, 78f);
-            stage.Shoot(folder + "/Side.png", new Vector3(400, 0, 0), Vector3.zero, 78f);
-            stage.Shoot(folder + "/Stern.png", new Vector3(0, 0, -400), Vector3.zero, 34f);
-            stage.Shoot(folder + "/SternAngle.png", new Vector3(120, 90, -300), new Vector3(0, 0, -50), 36f);
-            stage.Shoot(folder + "/Bow.png", new Vector3(120, 40, 300), new Vector3(0, -2, 62), 24f);
-            stage.Shoot(folder + "/BowFront.png", new Vector3(0, 0, 400), Vector3.zero, 34f);
+            stage.Shoot(folder + "/Hero.png", new Vector3(240, 200, 330), Vector3.zero, 85f);
+            stage.Shoot(folder + "/Below.png", new Vector3(240, -200, 330), Vector3.zero, 85f);
+            stage.Shoot(folder + "/Top.png", new Vector3(0, 400, 0.01f), Vector3.zero, 92f);
+            stage.Shoot(folder + "/Side.png", new Vector3(400, 0, 0), Vector3.zero, 92f);
+            stage.Shoot(folder + "/Stern.png", new Vector3(0, 0, -400), Vector3.zero, 40f);
+            stage.Shoot(folder + "/SternAngle.png", new Vector3(120, 90, -300), new Vector3(0, 0, -59), 43f);
+            // New mounts: red spheres mark launchers, cyan spheres point defense.
+            stage.Mark(VIEW);
+            stage.Shoot(folder + "/MountsTop.png", new Vector3(0, 400, 0.01f), Vector3.zero, 92f);
+            stage.Shoot(folder + "/MountsSide.png", new Vector3(400, 0, 0), Vector3.zero, 92f);
+            stage.Shoot(folder + "/MountsClose.png", new Vector3(300, 60, 160), new Vector3(6, 0, 2), 30f);
+            stage.Shoot(folder + "/MountsBelow.png", new Vector3(260, -160, 160), new Vector3(6, -4, -10), 40f);
+            stage.ClearMarks();
+            stage.Shoot(folder + "/Bow.png", new Vector3(120, 40, 300), new Vector3(0, -2, 73), 29f);
+            stage.Shoot(folder + "/BowFront.png", new Vector3(0, 0, 400), Vector3.zero, 40f);
             for (int i = 0; i < 2; i++)
             {
                 Own(ship, i);
-                stage.Shoot($"{folder}/Team{i}.png", new Vector3(240, 280, 330), Vector3.zero, 78f);
-                stage.Shoot($"{folder}/TeamBelow{i}.png", new Vector3(-240, -280, 330), Vector3.zero, 78f);
+                stage.Shoot($"{folder}/Team{i}.png", new Vector3(240, 280, 330), Vector3.zero, 92f);
+                stage.Shoot($"{folder}/TeamBelow{i}.png", new Vector3(-240, -280, 330), Vector3.zero, 92f);
             }
             ship.SetActive(false);
             if (AssetDatabase.LoadAssetAtPath<GameObject>(PREVIEW) != null)
             {
                 GameObject placement = stage.Add(PREVIEW);
-                stage.Shoot(folder + "/Placement.png", new Vector3(240, 280, 330), Vector3.zero, 78f);
+                stage.Shoot(folder + "/Placement.png", new Vector3(240, 280, 330), Vector3.zero, 92f);
                 placement.SetActive(false);
             }
             if (AssetDatabase.LoadAssetAtPath<GameObject>(WRECK) != null)
@@ -72,7 +80,7 @@ public static class RenderAggressor
                 GameObject wreck = stage.Add(WRECK);
                 stage.HoldWreckTogether(wreck);
                 Own(wreck, 1);
-                stage.Shoot(folder + "/Wreck.png", new Vector3(240, 280, 330), Vector3.zero, 78f);
+                stage.Shoot(folder + "/Wreck.png", new Vector3(240, 280, 330), Vector3.zero, 92f);
             }
         }
         return "Rendered to " + folder;
@@ -92,6 +100,7 @@ public static class RenderAggressor
         private readonly Color _ambient = RenderSettings.ambientLight;
         private readonly AmbientMode _mode = RenderSettings.ambientMode;
         private readonly List<Material> _materials = new List<Material>();
+        private readonly List<GameObject> _marks = new List<GameObject>();
         private readonly Camera _camera;
         private readonly RenderTexture _target;
         private readonly Texture2D _image;
@@ -125,6 +134,32 @@ public static class RenderAggressor
             var unit = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path), _scene);
             foreach (Transform part in unit.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = LAYER;
             return unit;
+        }
+
+        public void Mark(string view)
+        {
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(view);
+            foreach (var point in prefab.GetComponentsInChildren<EmpireAtWar.Battle.Combat.WeaponHardPoint>(true))
+            {
+                bool launcher = point.name.StartsWith("MissileLauncher"), defense = point.name.StartsWith("PointDefense");
+                if (!launcher && !defense) continue;
+                var mark = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(mark, _scene);
+                mark.layer = LAYER;
+                mark.transform.position = point.transform.position;
+                mark.transform.localScale = Vector3.one * 2f;
+                var material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+                material.SetColor("_BaseColor", launcher ? Color.red : Color.cyan);
+                _materials.Add(material);
+                mark.GetComponent<MeshRenderer>().sharedMaterial = material;
+                _marks.Add(mark);
+            }
+        }
+
+        public void ClearMarks()
+        {
+            foreach (GameObject mark in _marks) Object.DestroyImmediate(mark);
+            _marks.Clear();
         }
 
         public void HoldWreckTogether(GameObject wreck)

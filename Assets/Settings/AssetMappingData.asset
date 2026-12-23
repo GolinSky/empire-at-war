@@ -2172,14 +2172,14 @@ MonoBehaviour:
         m_EditorAssetChanged: 0
     - key: InterceptorIVShipView
       value:
-        m_AssetGUID: d448398800e18a4438ac3bb8917dee5b
+        m_AssetGUID: 822ad7d893fd12e49adc7e4998366521
         m_SubObjectName: 
         m_SubObjectType: 
         m_SubObjectGUID: 
         m_EditorAssetChanged: 0
     - key: InterceptorIVShipData
       value:
-        m_AssetGUID: 0d4dbd3a7610f684095728f4a6051374
+        m_AssetGUID: c206f89b3532fb6479a05a07d0ac9138
         m_SubObjectName: 
         m_SubObjectType: 
         m_SubObjectGUID: 

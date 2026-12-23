@@ -62,10 +62,14 @@ public static class KeldabeBuilder
     private const string MARK_REFERENCE_VIEW = "Assets/Prefabs/Models/Ships/Empire/View/VictoryShipView.prefab";
     private const float MARK_REFERENCE_SCALE = 1.3f;
 
-    private const float HULL = 32000f, SHIELDS = 15000f, SPEED = 30f;
+    private const float HULL = 42000f, SHIELDS = 26000f, SPEED = 30f, WEAPON_DAMAGE_MULTIPLIER = 1.3f;
+    // Enlarged from the converted 148.5 units on the model transform, so the mesh keeps its UV2 and baked AO map.
+    private const float LENGTH = 165f;
+    // The banked hull fits between the Lowest (Lucrehulk) and LowMid (Captor) spans only at Low.
+    private const ShipHeightTier HEIGHT_TIER = ShipHeightTier.Low;
     // The Bulwark II banks 31.2 degrees at 54 units of width; every capital as wide as the Keldabe (86) banks 23.4.
     private const float BANK_ANGLE = 23.4f;
-    private const int PRICE = 6800, BUILD_TIME = 60, CAPACITY = 8;
+    private const int PRICE = 7000, BUILD_TIME = 60, CAPACITY = 8;
     // Not in the plan: copied from the Bulwark II roster entry.
     private const int LEVEL = 4, MAX_COUNT = 10;
     private const string DISPLAY_NAME = "Keldabe";
@@ -77,8 +81,9 @@ public static class KeldabeBuilder
         public readonly string Name, SocketA, SocketB;
         public readonly WeaponType Type;
         public readonly float PivotYaw, HalfArc;
+        public readonly bool MainBattery;
 
-        public Mount(string name, WeaponType type, string socketA, string socketB, float pivotYaw, float halfArc)
+        public Mount(string name, WeaponType type, string socketA, string socketB, float pivotYaw, float halfArc, bool mainBattery = true)
         {
             Name = name;
             Type = type;
@@ -86,11 +91,13 @@ public static class KeldabeBuilder
             SocketB = socketB;
             PivotYaw = pivotYaw;
             HalfArc = halfArc;
+            MainBattery = mainBattery;
         }
     }
 
     // One mount per vanilla hardpoint, between its two fire bones. The pivot points along the source fire bones; arcs are
     // wider than vanilla (100/180/160/170 degrees) so broadsides reach across the bow like the Bulwark II mounts.
+    // Main batteries: every heavy gun that can fire forward, so the ship keeps its bow on the target.
     private static readonly Mount[] WEAPONS =
     {
         new Mount("Turbolaser_ForePort", WeaponType.HeavyOctupleTurbolaser, "FP_TB_LFT_00", "FP_TB_LFT_01", -35f, 100f),
@@ -100,7 +107,40 @@ public static class KeldabeBuilder
         new Mount("IonCannon_Port", WeaponType.HeavyDualIonCannon, "FP_ION_LFT_00", "FP_ION_LFT_01", -90f, 105f),
         new Mount("IonCannon_Starboard", WeaponType.HeavyDualIonCannon, "FP_ION_RGT_00", "FP_ION_RGT_01", 90f, 105f),
         new Mount("MassDriver_Bow", WeaponType.HeavyQuadMassDriver, "FP_MDB_FRNT_00", "FP_MDB_FRNT_01", 0f, 135f),
-        new Mount("MassDriver_Stern", WeaponType.HeavyQuadMassDriver, "FP_MDB_BCK_00", "FP_MDB_BCK_01", 180f, 135f),
+        new Mount("MassDriver_Stern", WeaponType.HeavyQuadMassDriver, "FP_MDB_BCK_00", "FP_MDB_BCK_01", 180f, 135f, false),
+    };
+
+    /// <summary>A mount without a vanilla socket: the outermost hull point above or below <see cref="Inside"/>.</summary>
+    private readonly struct AddedMount
+    {
+        public readonly string Name;
+        public readonly WeaponType Type;
+        public readonly Vector3 Inside, Outward;
+        public readonly float PivotYaw, HalfArc;
+
+        public AddedMount(string name, WeaponType type, Vector3 inside, Vector3 outward, float pivotYaw, float halfArc)
+        {
+            Name = name;
+            Type = type;
+            Inside = inside;
+            Outward = outward;
+            PivotYaw = pivotYaw;
+            HalfArc = halfArc;
+        }
+    }
+
+    // Appended after the systems (damage is routed by index). Ship units at LENGTH. The dual turbolasers have the ISD I
+    // broadside arc, 15 degrees across the bow to 160 aft; point defense covers the full circle in game.
+    private static readonly AddedMount[] ADDED_WEAPONS =
+    {
+        new AddedMount("DualTurbolaser_ForePort", WeaponType.DualHeavyTurboLaser, new Vector3(-14f, 0f, -10f), Vector3.up, -72.5f, 87.5f),
+        new AddedMount("DualTurbolaser_ForeStarboard", WeaponType.DualHeavyTurboLaser, new Vector3(14f, 0f, -10f), Vector3.up, 72.5f, 87.5f),
+        new AddedMount("DualTurbolaser_FinPort", WeaponType.DualHeavyTurboLaser, new Vector3(-28f, 0f, -54f), Vector3.up, -72.5f, 87.5f),
+        new AddedMount("DualTurbolaser_FinStarboard", WeaponType.DualHeavyTurboLaser, new Vector3(28f, 0f, -54f), Vector3.up, 72.5f, 87.5f),
+        new AddedMount("PointDefense_NeckPort", WeaponType.PointDefense, new Vector3(-4.5f, 0f, 52f), Vector3.up, 0f, 180f),
+        new AddedMount("PointDefense_NeckStarboard", WeaponType.PointDefense, new Vector3(4.5f, 0f, 52f), Vector3.up, 0f, 180f),
+        new AddedMount("PointDefense_KeelPort", WeaponType.PointDefense, new Vector3(-28f, -12f, -54f), Vector3.down, 0f, 180f),
+        new AddedMount("PointDefense_KeelStarboard", WeaponType.PointDefense, new Vector3(28f, -12f, -54f), Vector3.down, 0f, 180f),
     };
 
     private static readonly (string Name, HardPointType Type, string Socket)[] SYSTEMS =
@@ -225,6 +265,9 @@ public static class KeldabeBuilder
             if (Mathf.Abs(bounds.size.z - expected) > 0.01f || bounds.center.magnitude > 0.01f)
                 throw new InvalidOperationException($"Hull bounds {bounds}, expected length {expected}");
 
+            model.transform.localScale *= LENGTH / bounds.size.z;
+            bounds = BoundsOf(Points(root.transform, new[] { hull }));
+
             float radius = bounds.extents.magnitude;
             float reference = HullRadius(AssetDatabase.LoadAssetAtPath<GameObject>(MARK_REFERENCE_VIEW));
             float mark = MARK_REFERENCE_SCALE * radius / reference;
@@ -291,30 +334,25 @@ public static class KeldabeBuilder
             var all = new List<HardPoint>();
             foreach (Mount mount in WEAPONS)
             {
-                var pivot = new GameObject(mount.Name + "_Arc").transform;
-                pivot.SetParent(weaponRoot, false);
-                pivot.localRotation = Quaternion.Euler(0f, mount.PivotYaw, 0f);
-                WeaponHardPoint point = Object.Instantiate(weaponTemplate, pivot);
-                Vector3 socket = (Socket(sockets, mount.SocketA) + Socket(sockets, mount.SocketB)) * 0.5f;
-                Configure(point, mount.Name, all.Count, HardPointType.Weapon, Surface(socket, pivot.forward, triangles), points);
-                var config = new SerializedObject(point);
-                config.FindProperty("<WeaponType>k__BackingField").intValue = (int)mount.Type;
-                config.FindProperty("yAxisRange.<Min>k__BackingField").floatValue = -mount.HalfArc;
-                config.FindProperty("yAxisRange.<Max>k__BackingField").floatValue = mount.HalfArc;
-                config.FindProperty("mainBattery").boolValue = false;
-                Save(config);
-                all.Add(point);
+                Vector3 socket = (Socket(sockets, mount.SocketA) + Socket(sockets, mount.SocketB)) * (0.5f * SocketScale());
+                Vector3 position = Surface(socket, Quaternion.Euler(0f, mount.PivotYaw, 0f) * Vector3.forward, triangles);
+                all.Add(AddWeapon(weaponTemplate, weaponRoot, mount.Name, mount.Type, all.Count, position, points,
+                    mount.PivotYaw, mount.HalfArc, mount.MainBattery));
             }
-            WeaponHardPoint[] weapons = all.Cast<WeaponHardPoint>().ToArray();
 
             foreach (var system in SYSTEMS)
             {
                 HardPoint template = donorPoints.First(p => !(p is WeaponHardPoint) && p.HardPointType == system.Type);
                 HardPoint point = Object.Instantiate(template, body);
                 Vector3 outward = system.Type == HardPointType.Engines ? Vector3.back : Vector3.up;
-                Configure(point, system.Name, all.Count, system.Type, Surface(Socket(sockets, system.Socket), outward, triangles), points);
+                Configure(point, system.Name, all.Count, system.Type, Surface(Socket(sockets, system.Socket) * SocketScale(), outward, triangles), points);
                 all.Add(point);
             }
+            foreach (AddedMount mount in ADDED_WEAPONS)
+                all.Add(AddWeapon(weaponTemplate, weaponRoot, mount.Name, mount.Type, all.Count,
+                    Surface(mount.Inside, mount.Outward, triangles), points, mount.PivotYaw, mount.HalfArc,
+                    mount.Type == WeaponType.DualHeavyTurboLaser));
+            WeaponHardPoint[] weapons = all.OfType<WeaponHardPoint>().ToArray();
             foreach (HardPoint old in donorPoints)
             {
                 Transform parent = old.transform.parent;
@@ -354,8 +392,8 @@ public static class KeldabeBuilder
             Save(selection);
 
             JArray faces = (JArray)Mounts()["nozzles"];
-            nozzles = faces.Select(face => Vector(face["center"])).ToArray();
-            widths = faces.Select(face => (float)face["width"]).ToArray();
+            nozzles = faces.Select(face => Vector(face["center"]) * SocketScale()).ToArray();
+            widths = faces.Select(face => (float)face["width"] * SocketScale()).ToArray();
             summary = string.Join("; ", all.Select(p => $"{p.Id} {p.name} {root.transform.InverseTransformPoint(p.transform.position):F1}"));
             PrefabUtility.SaveAsPrefabAsset(root, VIEW);
         }
@@ -365,6 +403,23 @@ public static class KeldabeBuilder
         }
         ShipEnginePlumeSetup.Apply(VIEW, nozzles, widths);
         return summary + " |" + ShipEngineGlowSetup.Apply(VIEW);
+    }
+
+    private static WeaponHardPoint AddWeapon(WeaponHardPoint template, Transform weaponRoot, string name, WeaponType type, int id,
+        Vector3 position, Vector3[] hull, float pivotYaw, float halfArc, bool mainBattery)
+    {
+        var pivot = new GameObject(name + "_Arc").transform;
+        pivot.SetParent(weaponRoot, false);
+        pivot.localRotation = Quaternion.Euler(0f, pivotYaw, 0f);
+        WeaponHardPoint point = Object.Instantiate(template, pivot);
+        Configure(point, name, id, HardPointType.Weapon, position, hull);
+        var config = new SerializedObject(point);
+        config.FindProperty("<WeaponType>k__BackingField").intValue = (int)type;
+        config.FindProperty("yAxisRange.<Min>k__BackingField").floatValue = -halfArc;
+        config.FindProperty("yAxisRange.<Max>k__BackingField").floatValue = halfArc;
+        config.FindProperty("mainBattery").boolValue = mainBattery;
+        Save(config);
+        return point;
     }
 
     private static void Configure(HardPoint point, string name, int id, HardPointType type, Vector3 position, Vector3[] hull)
@@ -429,6 +484,8 @@ public static class KeldabeBuilder
         Set(data, "Shields", SHIELDS);
         Set(data, "Speed", SPEED);
         Set(data, "BodyRotationMaxAngle", BANK_ANGLE);
+        Set(data, "WeaponDamageMultiplier", WEAPON_DAMAGE_MULTIPLIER);
+        data.FindProperty("<HeightTier>k__BackingField").intValue = (int)HEIGHT_TIER;
         data.FindProperty("<ShipClass>k__BackingField").intValue = (int)ShipClass.Capital;
         // The hull is twice as thick as the donor's: LowMid overlaps ships of the tiers above and below (ShipHeightTierTests).
         data.FindProperty("<HeightTier>k__BackingField").intValue = (int)ShipHeightTier.Low;
@@ -438,7 +495,8 @@ public static class KeldabeBuilder
         data.FindProperty("hangarBays").arraySize = 0;
         data.FindProperty("<HangarMaxActive>k__BackingField").intValue = -1; // no cap, as the other ships without bays
         SerializedProperty loadout = data.FindProperty("weaponLoadout");
-        var groups = WEAPONS.GroupBy(mount => mount.Type).ToArray();
+        var groups = WEAPONS.Select(mount => mount.Type).Concat(ADDED_WEAPONS.Select(mount => mount.Type))
+            .GroupBy(type => type).ToArray();
         loadout.arraySize = groups.Length;
         for (int i = 0; i < groups.Length; i++)
         {
@@ -630,7 +688,8 @@ public static class KeldabeBuilder
         unit.FindPropertyRelative("<UnitCapacity>k__BackingField").intValue = CAPACITY;
         Save(faction);
 
-        // Same AI job and grade as the Bulwark II in SeparatistFleetJobs: Anchor, Standard (below the dearer Aggressor).
+        // Anchor, Quality: since the 2026-12-23 buff it has the faction's best hull and damage together (the Aggressor
+        // is a standoff ship and holds the Artillery job).
         var jobs = Load("Assets/Settings/Data/AI/FleetJobs/UnderworldFleetJobs.asset");
         SerializedProperty entries = jobs.FindProperty("entries");
         int job = Enumerable.Range(0, entries.arraySize)
@@ -638,7 +697,7 @@ public static class KeldabeBuilder
         if (job < 0) job = entries.arraySize++;
         SerializedProperty fleetJob = entries.GetArrayElementAtIndex(job);
         fleetJob.FindPropertyRelative("job").intValue = (int)FleetJob.Anchor;
-        fleetJob.FindPropertyRelative("grade").intValue = (int)FleetJobGrade.Standard;
+        fleetJob.FindPropertyRelative("grade").intValue = (int)FleetJobGrade.Quality;
         fleetJob.FindPropertyRelative("ship").intValue = TYPE;
         fleetJob.FindPropertyRelative("squadron").intValue = 0;
         Save(jobs);
@@ -668,6 +727,13 @@ public static class KeldabeBuilder
 
     private static JObject Mounts() => JObject.Parse(File.ReadAllText(MOUNTS));
     private static Vector3 Vector(JToken row) => new Vector3((float)row[0], (float)row[1], (float)row[2]);
+
+    /// <summary>Mounts.json holds the converted size; the visual is scaled from there to <see cref="LENGTH"/>.</summary>
+    private static float SocketScale()
+    {
+        JObject mounts = Mounts();
+        return LENGTH / ((float)mounts["sourceSize"][1] * (float)mounts["unitsPerSourceUnit"]);
+    }
 
     private static Vector3 Socket(JObject sockets, string name) => Vector(sockets.Properties()
         .Single(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)).Value);

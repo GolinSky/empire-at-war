@@ -45,6 +45,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 35979f02c869d214790d352afab49a28
+    m_Address: InterceptorIVReinforcementView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3cfcec18df518694a82dcc444cca941c
     m_Address: CrusaderShipView
     m_ReadOnly: 0
@@ -85,6 +90,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 822ad7d893fd12e49adc7e4998366521
+    m_Address: InterceptorIVShipView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9dc07cd135c4058499b6e03a40eaed2d
     m_Address: UnderworldSpaceStationLevel4WreckView
     m_ReadOnly: 0
@@ -92,11 +102,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9e9208fd18822d04c9b3b0b8cb5d4486
     m_Address: SkiprayBlastboatSquadronView
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: a4ddf929df62ce64e8746cf478acab57
-    m_Address: InterceptorIVReinforcementView
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -122,11 +127,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: cf0a5315121a6a54a9e108d23ae2b602
     m_Address: AggressorReinforcementView
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: d448398800e18a4438ac3bb8917dee5b
-    m_Address: InterceptorIVShipView
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

@@ -32,7 +32,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8232041454241605588}
+  - {fileID: 234714948452278219}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &484096460124362054
@@ -48,7 +48,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Views.Reinforcement.UnitSpawnView
   meshRenderers:
-  - {fileID: 77498663138950109}
+  - {fileID: 8101028541095887810}
   hologramMaterial: {fileID: 2100000, guid: 4a28dce88e7c1ee4a97e1b87b8b54550, type: 2}
   height: 0
 --- !u!54 &5151764846392136191
@@ -99,7 +99,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 31.878132, y: 49.491344, z: 44.36125}
   m_Center: {x: 0, y: 7.000002, z: 0}
---- !u!1001 &2831832302576054262
+--- !u!1001 &6211385755225364457
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -177,15 +177,15 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4e65885eb90c3d94e8180c77d6daa249, type: 3}
---- !u!23 &77498663138950109 stripped
-MeshRenderer:
-  m_CorrespondingSourceObject: {fileID: 2765180373333922859, guid: 4e65885eb90c3d94e8180c77d6daa249,
-    type: 3}
-  m_PrefabInstance: {fileID: 2831832302576054262}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &8232041454241605588 stripped
+--- !u!4 &234714948452278219 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6157166639912175650, guid: 4e65885eb90c3d94e8180c77d6daa249,
     type: 3}
-  m_PrefabInstance: {fileID: 2831832302576054262}
+  m_PrefabInstance: {fileID: 6211385755225364457}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &8101028541095887810 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2765180373333922859, guid: 4e65885eb90c3d94e8180c77d6daa249,
+    type: 3}
+  m_PrefabInstance: {fileID: 6211385755225364457}
   m_PrefabAsset: {fileID: 0}

@@ -3,7 +3,7 @@
 - Source: Forces of Corruption, `corruption/Data/models.meg` → `UV_InterceptorIV.alo` + `_HP00_F`, `_HP00_B-L`, `_HP00_B-R`; XML `Interceptor4_Frigate`, `HP_Interceptor_Frigate_00..02` in `config.meg`. Textures: `UV_InterceptorIV`, and from the base game `NV_pirate_frigate_BUMP`, `NV_Girders00`, `NV_sandcrawler_glow`.
 - The hull ALO has holes where the weapons sit. The three `HP00` parts fill them at their source attachment bones, so `Convert.py` merges all four ALOs into one FBX.
 - Left out: `HP_*_Blast` damage decals, shadow volume, collision.
-- Length `63` units: `600 m × 0.105`. The source has no length in meters; it is 239 vanilla units long against 209 for the Nebulon-B, which is `63` here.
+- Length `78` units (user 2026-12-23; the first import used `600 m × 0.105 = 63`). `BuildVisual` alone resizes the ship; it leaves the FBX, its UV2 and the AO map untouched.
 - Radar `975`: covers the missile range `948.75`; CD-273's `855` does not.
 - `ShipType.InterceptorIV = 401`. Donor for the view, data, wreck data and placement preview: CD-273. Engine and explosion sounds: Nebulon-B row. Voices: own vanilla set (`Tools/Audio/UnitDialogue.md` → `Underworld`).
 
@@ -16,6 +16,11 @@
 | 2 | `TurbolaserRight` | `FP_B-R_00/01` | `MediumQuadTurbolaser`, main battery | -30..135 |
 | 3 | `Engines` | center of the four `Pe_pirateglow` nozzles | — | — |
 | 4 | `ShieldGenerator` | derived: top of the aft dorsal block | — | — |
+| 5 | `ShoulderTurbolaserLeft` | added, aft shoulder; half-size copy of the wing pod | `MediumQuadTurbolaser`, main battery | -135..30 |
+| 6 | `ShoulderTurbolaserRight` | added, mirror of 5 | `MediumQuadTurbolaser`, main battery | -30..135 |
+| 7 | `DorsalLauncher` | added, grille hatch on the dorsal spine; no extra art | `MediumDualMissileLauncher` | -142..142 |
+| 8 | `FlankLaserLeft` | added, grille bay on the bow flank; no extra art | `MediumDualLaser` | -165..15 |
+| 9 | `FlankLaserRight` | added, mirror of 8 | `MediumDualLaser` | -15..165 |
 
 ## Materials
 
@@ -30,5 +35,7 @@
 2. `blender.exe -b --python Tools/Blender/InterceptorIV/Convert.py -- <work>` (portable 3.6.23)
 3. Copy `<work>/InterceptorIV.fbx` to `Assets/Art/Models/UnderworldShips/InterceptorIV/` and `<work>/Textures/*.png` to `Assets/Art/Textures/Models/UnderworldShips/InterceptorIV/`.
 4. `unity command script run --file Tools/Blender/InterceptorIV/<File>.cs --entry <Entry> --timeout 240 --json`, in order: `BuildInterceptorIV.cs` `InterceptorIVBuilder.BuildArt`, `InterceptorIVBuilder.Build`; `Render.cs` `RenderInterceptorIV.Main`; `BuildInterceptorIV.cs` `InterceptorIVBuilder.Register`; `Verify.cs` `InterceptorIVVerify.Run`.
+
+To change size or mounts, skip steps 1-3 and `BuildArt`: run `BuildVisual`, `Build`, `Render`, `Register`, `Verify`. `Build` keeps the GUIDs of existing assets.
 
 `Build` and `Register` overwrite later tuning of the view, ship data and roster row.

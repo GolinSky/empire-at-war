@@ -770,21 +770,23 @@ namespace EmpireAtWar.Tests.Editor
                 Is.EqualTo(damage.Concat(Enumerable.Repeat(1f, hardPoints.Count - sensorIndex))));
         }
 
-        [Test]
-        public void Validator_AddsReadyAbilitiesToLegacySecutor()
+        [TestCase(ShipType.Secutor, FactionType.Republic, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostWeaponPower)]
+        [TestCase(ShipType.Aggressor, FactionType.Underworld, ShipAbilityId.FullSalvo)]
+        public void Validator_AddsReadyAbilitiesToShipsSavedWithoutAny(ShipType shipType, FactionType faction,
+            params ShipAbilityId[] expected)
         {
             using var assets = new CachedAssetService(new AddressableHandleLoader());
             BattleDefinition defaults = SkirmishPreset.Default();
-            var human = new PlayerSlot(TestPlayers.Human, new TeamId(0), FactionType.Republic,
+            var human = new PlayerSlot(TestPlayers.Human, new TeamId(0), faction,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { human, defaults.Slots[1] }, defaults.Map.Planet,
                 defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, hasDock: true).Build();
-            int hardPointCount = assets.LoadComponent<ShipEntity>("SecutorShipView").Bindings.Health[0].ShipUnits.Count;
-            ShipData secutor = assets.Load<ShipData>(
-                assets.Load<ShipsData>(nameof(ShipsData)).GetShipDataPath(ShipType.Secutor));
-            HangarSave hangar = HangarSave.Create(secutor.HangarBays.Select(bay => bay.Reserve).ToArray(), 1f,
+            int hardPointCount = assets.LoadComponent<ShipEntity>(shipType + "ShipView").Bindings.Health[0].ShipUnits.Count;
+            ShipData data = assets.Load<ShipData>(
+                assets.Load<ShipsData>(nameof(ShipsData)).GetShipDataPath(shipType));
+            HangarSave hangar = data.HangarBays.Count == 0 ? null : HangarSave.Create(data.HangarBays.Select(bay => bay.Reserve).ToArray(), 1f,
                 Array.Empty<LaunchedSquadronSave>());
-            UnitSave ship = UnitSave.Create(1, human.Id, UnitTypeId.Ship(ShipType.Secutor), Vector3.zero,
+            UnitSave ship = UnitSave.Create(1, human.Id, UnitTypeId.Ship(shipType), Vector3.zero,
                 Quaternion.identity, UnitHealthSave.ForShip(1f, 1f, Enumerable.Repeat(1f, hardPointCount).ToArray()),
                 null).WithHangar(hangar);
             BattleSaveHeader header = BattleSaveHeader.Create(GameMode.Skirmish, BattleSaveSlot.Quicksave,
@@ -797,8 +799,7 @@ namespace EmpireAtWar.Tests.Editor
             validator.Validate(save, battle);
 
             AbilitySlotSave[] slots = ship.Abilities;
-            Assert.That(slots.Select(slot => slot.Id), Is.EqualTo(new[]
-                { ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostWeaponPower }));
+            Assert.That(slots.Select(slot => slot.Id), Is.EqualTo(expected));
             Assert.That(slots.Select(slot => slot.State), Is.All.EqualTo(ShipAbilityState.Ready));
             Assert.That(ship.Hangar, Is.SameAs(hangar));
             validator.Validate(save, battle);

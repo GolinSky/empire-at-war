@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
@@ -29,7 +30,7 @@ public static class VerifyAggressor
     private const string ICON = "Assets/Art/Textures/Ui/Icons/ShipIcon/Underworld/AggressorIcon.png";
     private const string FACTION = "Assets/Settings/Data/Factions/Underworld/UnderworldFaction.asset";
     private const string SETTINGS = "Assets/Settings/Data/";
-    private const float LENGTH = 147.64f;
+    private const float LENGTH = 175f;
 
     public static string Main()
     {
@@ -41,16 +42,19 @@ public static class VerifyAggressor
         HardPoint[] points = view.GetComponentsInChildren<HardPoint>(true);
         HardPoint[] units = view.GetComponentInChildren<HealthComponent>(true).ShipUnits.ToArray();
         var bindings = view.GetComponent<EntityBindings>();
-        Expect(points.Length == 6 && units.Length == 6 && points.All(units.Contains), "every hardpoint is a ship unit");
+        Expect(points.Length == 14 && units.Length == 14 && points.All(units.Contains), "every hardpoint is a ship unit");
         Expect(points.All(p => bindings.Injectables.Contains(p)) && bindings.Injectables.All(i => i != null), "injectables");
         Expect(units.Select((p, i) => p.Id == i).All(ok => ok), "hardpoint id == ShipUnits index");
         Expect(units.All(p => p.HealthOverride == 0f && p.HealthWeight > 0f && p.UnlockLevel == 1), "health settings");
         Expect(units.Select(p => p.name).SequenceEqual(new[]
-            { "TurbolaserLeft", "TurbolaserRight", "ShieldGenerator", "Engines", "IonMegaCannon", "PlasmaMegaCannon" }), "order");
+            { "TurbolaserLeft", "TurbolaserRight", "ShieldGenerator", "Engines", "IonMegaCannon", "PlasmaMegaCannon",
+              "MissileLauncherForwardLeft", "MissileLauncherForwardRight", "MissileLauncherAftLeft", "MissileLauncherAftRight",
+              "PointDefenseBowLeft", "PointDefenseBowRight", "PointDefenseWingLeft", "PointDefenseWingRight" }), "order");
         WeaponHardPoint[] weapons = units.OfType<WeaponHardPoint>().ToArray();
         Expect(References(view, "WeaponComponent", "hardPoints").SequenceEqual(weapons), "WeaponComponent mounts");
         Expect(weapons.Take(2).All(w => w.WeaponType == WeaponType.HeavyOctupleTurbolaser), "turbolaser type");
-        Expect(weapons.Length == 4 && weapons[2].WeaponType == WeaponType.AggressorIonMegaCannon &&
+        Expect(weapons.Length == 12 && weapons.Skip(4).Take(4).All(w => w.WeaponType == WeaponType.HeavyDualMissileLauncher) &&
+               weapons.Skip(8).All(w => w.WeaponType == WeaponType.PointDefense && w.MinYaw == -180f && w.MaxYaw == 180f) && weapons[2].WeaponType == WeaponType.AggressorIonMegaCannon &&
                weapons[3].WeaponType == WeaponType.AggressorPlasmaMegaCannon, "superweapon types");
         Object Serialized(WeaponHardPoint w, string field) => new SerializedObject(w).FindProperty(field).objectReferenceValue;
         Expect(Serialized(weapons[2], "salvoFollower") == weapons[3] &&
@@ -58,10 +62,13 @@ public static class VerifyAggressor
         Expect(weapons.All(w => !new SerializedObject(w).FindProperty("mainBattery").boolValue), "no main batteries");
         var profiles = AssetDatabase.LoadAssetAtPath<WeaponsData>(SETTINGS + "Models/Weapon/WeaponsData.asset");
         float reach = weapons.Max(w => profiles.GetProfile(w.WeaponType).Range);
+        WeaponProfile ionShot = profiles.GetProfile(WeaponType.AggressorIonMegaCannon), plasmaShot = profiles.GetProfile(WeaponType.AggressorPlasmaMegaCannon);
+        Expect(ionShot.Range == plasmaShot.Range && Mathf.Abs(ionShot.Range - profiles.GetProfile(WeaponType.HeavyDualMissileLauncher).Range) < 0.01f &&
+               ionShot.Reload == plasmaShot.Reload, $"cannon pair range {ionShot.Range:R}/{plasmaShot.Range:R} reload {ionShot.Reload:R}/{plasmaShot.Reload:R}");
         Expect(data.name == "AggressorShipData" && data.Range >= 878f && data.Range >= reach, $"radar {data.Range} covers gun range {reach}");
         Expect(AssetDatabase.GetAssetPath(new SerializedObject(data).FindProperty("shieldRegenTiers").objectReferenceValue) ==
                SETTINGS + "Ship/Underworld/UnderworldShipShieldRegenTiersData.asset" && data.ShieldRegenerateValue > 0f, "underworld shield regen");
-        Expect(weapons.Skip(2).All(w => w.MinYaw == -20f && w.MaxYaw == 20f), "40 degree cannon arcs");
+        Expect(weapons.Skip(2).Take(2).All(w => w.MinYaw == -20f && w.MaxYaw == 20f), "40 degree cannon arcs");
         foreach (var group in weapons.GroupBy(w => w.WeaponType))
             Expect(data.WeaponLoadout.Any(e => e.WeaponType == group.Key && e.Count == group.Count()), "loadout " + group.Key);
         Expect(data.WeaponLoadout.Sum(e => e.Count) == weapons.Length, "loadout total");
@@ -69,8 +76,26 @@ public static class VerifyAggressor
                units.Count(p => p.HardPointType == HardPointType.ShieldGenerator) == 1, "engines and shield generator");
         Expect(bindings.Hangar == null && bindings.WeaponPowerBeacons == null && data.HangarBays.Count == 0 &&
                view.GetComponentsInChildren<HangarComponent>(true).Length == 0, "no hangar, no beacons");
-        Expect(data.Abilities.Count == 0, "no abilities");
-        foreach (WeaponHardPoint cannon in weapons.Skip(2))
+        Expect(data.UsesArtilleryStandoff && data.Abilities.SequenceEqual(new[] { ShipAbilityId.FullSalvo }) &&
+               data.Roles.HasFlag(UnitRole.Artillery), "artillery: standoff, Full Salvo, role");
+        Vector3[] surface = view.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.sharedMaterials.All(m => m.shader.name == "EmpireAtWar/Ship Lit"))
+            .SelectMany(r =>
+            {
+                Mesh mesh = r.GetComponent<MeshFilter>().sharedMesh;
+                Vector3[] vertices = mesh.vertices;
+                return mesh.triangles.Select(i => r.transform.TransformPoint(vertices[i]));
+            }).ToArray();
+        foreach (WeaponHardPoint mount in weapons.Skip(4))
+            Expect(SurfaceDistance(surface, mount.transform.position) < 0.3f, mount.name + " on the hull surface");
+        for (int i = 4; i < 12; i += 2)
+        {
+            Vector3 left = weapons[i].transform.position, right = weapons[i + 1].transform.position;
+            Expect(Vector3.Distance(new Vector3(-left.x, left.y, left.z), right) < 0.01f && weapons[i].MinYaw == -weapons[i + 1].MaxYaw, "mirrored pair " + i);
+        }
+        var hullMaterials = new[] { "Assets/Art/Materials/Models/UnderworldShips/Aggressor/Aggressor_Hull.mat",
+            "Assets/Art/Materials/Wrecks/Underworld/Aggressor/Aggressor_Hull_Wreck.mat" }.Select(AssetDatabase.LoadAssetAtPath<Material>);
+        Expect(hullMaterials.All(m => m.GetTexture("_OcclusionMap") != null && m.GetFloat("_OcclusionUV") == 1f), "baked AO kept");
+        foreach (WeaponHardPoint cannon in weapons.Skip(2).Take(2))
         {
             MeshRenderer barrel = view.GetComponentsInChildren<MeshRenderer>(true).Single(r => r.name == cannon.name);
             Expect(Mathf.Abs(cannon.transform.position.z - barrel.bounds.max.z) < 0.01f, cannon.name + " muzzle at the barrel end");
@@ -149,9 +174,26 @@ public static class VerifyAggressor
                ShipReinforcementPreviewSync.IsMatch(hologram, ShipReinforcementPreviewSync.MeasureModel(view.transform)), "preview size");
 
         if (failures.Count > 0) throw new InvalidOperationException("FAILED:\n" + string.Join("\n", failures));
-        return $"PASSED. {type} hull {hull.size}, radar {data.Range}, longest gun {reach}, shield regen {data.ShieldRegenerateValue}, roles {data.Roles}, mounts " + string.Join("; ", units.Select(p =>
+        return $"PASSED. {type} hull {hull.size}, radar {data.Range}, longest gun {reach}, damage {ShipRoleRules.TotalDamage(data, profiles):F0}/s, plasma {plasmaShot.Damage}+{plasmaShot.BlastDamage}, " +
+            "shots per minute " + weapons.Sum(w => 60f * profiles.GetProfile(w.WeaponType).ShotsPerSalvo / profiles.GetProfile(w.WeaponType).Reload).ToString("F0") + $", shield regen {data.ShieldRegenerateValue}, roles {data.Roles}, mounts " + string.Join("; ", units.Select(p =>
             $"{p.Id} {AnimationUtility.CalculateTransformPath(p.transform, view.transform)} {p.transform.position}" +
             (p is WeaponHardPoint w ? $" {w.WeaponType} {w.MinYaw}..{w.MaxYaw}" : "")));
+    }
+
+    private static float SurfaceDistance(Vector3[] triangles, Vector3 point)
+    {
+        float best = float.MaxValue;
+        for (int i = 0; i < triangles.Length; i += 3)
+        {
+            Vector3 a = triangles[i], b = triangles[i + 1], c = triangles[i + 2];
+            var plane = new Plane(a, b, c);
+            Vector3 foot = plane.ClosestPointOnPlane(point);
+            bool inside = Vector3.Dot(Vector3.Cross(b - a, foot - a), plane.normal) >= -1e-4f &&
+                          Vector3.Dot(Vector3.Cross(c - b, foot - b), plane.normal) >= -1e-4f &&
+                          Vector3.Dot(Vector3.Cross(a - c, foot - c), plane.normal) >= -1e-4f;
+            if (inside) best = Mathf.Min(best, Vector3.Distance(foot, point));
+        }
+        return best;
     }
 
     private static Object[] References(GameObject root, string component, string field)

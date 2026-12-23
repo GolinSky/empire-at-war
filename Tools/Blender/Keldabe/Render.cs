@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Combat;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -11,6 +12,7 @@ public static class KeldabeRender
 {
     private const int WIDTH = 900, HEIGHT = 640;
     private const string VISUAL = "Assets/Prefabs/Models/Ships/Underworld/Models/Keldabe.prefab";
+    private const string VIEW = "Assets/Prefabs/Models/Ships/Underworld/View/KeldabeShipView.prefab";
     private const string PREVIEW = "Assets/Prefabs/Ui/Reinforcement/KeldabeReinforcementView.prefab";
     private const string WRECK = "Assets/Prefabs/Models/Wrecks/KeldabeWreckView.prefab";
     private static readonly Color[] PALETTE =
@@ -58,19 +60,26 @@ public static class KeldabeRender
             }
 
             GameObject ship = Place(VISUAL, scene);
-            Shot("Bow", new Vector3(-.8f, .6f, 1f), 62f);
-            Shot("Stern", new Vector3(.6f, .35f, -1f), 62f);
-            Shot("Top", Vector3.up, 80f);
-            Shot("Below", new Vector3(.7f, -.7f, .8f), 62f);
+            Shot("Bow", new Vector3(-.8f, .6f, 1f), 68f);
+            Shot("Stern", new Vector3(.6f, .35f, -1f), 68f);
+            Shot("Top", Vector3.up, 92f);
+            Shot("Below", new Vector3(.7f, -.7f, .8f), 68f);
+            Shot("Side", Vector3.right, 68f);
+            GameObject markers = MountMarkers(scene);
+            Shot("MountsTop", Vector3.up, 92f);
+            Shot("MountsSide", Vector3.right, 68f);
+            Shot("MountsBow", new Vector3(-.8f, .6f, 1f), 66f);
+            Shot("MountsBelow", new Vector3(.7f, -.7f, .8f), 66f);
+            UnityEngine.Object.DestroyImmediate(markers);
             MeshRenderer hull = ship.GetComponentsInChildren<MeshRenderer>().Single(r => r.name == "Keldabe_Hull");
             for (int team = 0; team < PALETTE.Length; team++)
             {
                 hull.SetShaderUserValue((uint)(team + 1));
-                Shot("Team" + team, new Vector3(-.8f, .6f, 1f), 62f);
+                Shot("Team" + team, new Vector3(-.8f, .6f, 1f), 68f);
             }
             ship.SetActive(false);
             GameObject preview = Place(PREVIEW, scene);
-            Shot("Placement", new Vector3(-.8f, .6f, 1f), 62f);
+            Shot("Placement", new Vector3(-.8f, .6f, 1f), 68f);
             preview.SetActive(false);
             foreach (MeshRenderer renderer in Place(WRECK, scene).GetComponentsInChildren<MeshRenderer>())
             {
@@ -83,7 +92,7 @@ public static class KeldabeRender
                 renderer.sharedMaterial = wreckMaterial;
                 renderer.SetShaderUserValue(1u);
             }
-            Shot("Wreck", new Vector3(-.8f, .6f, 1f), 62f);
+            Shot("Wreck", new Vector3(-.8f, .6f, 1f), 68f);
             return folder;
         }
         finally
@@ -95,6 +104,34 @@ public static class KeldabeRender
             UnityEngine.Object.DestroyImmediate(wreckMaterial);
             if (palette != null && palette.Length > 0) Shader.SetGlobalVectorArray("_TeamColors", palette);
         }
+    }
+
+    /// <summary>A dot per weapon hardpoint: orange octuple, blue ion, white mass driver, red dual, green point defense.</summary>
+    private static GameObject MountMarkers(UnityEngine.SceneManagement.Scene scene)
+    {
+        var root = new GameObject("Markers");
+        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root, scene);
+        Shader unlit = Shader.Find("Universal Render Pipeline/Unlit");
+        foreach (WeaponHardPoint point in AssetDatabase.LoadAssetAtPath<GameObject>(VIEW).GetComponentsInChildren<WeaponHardPoint>(true))
+        {
+            GameObject dot = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            dot.transform.SetParent(root.transform, false);
+            dot.transform.position = point.transform.position;
+            dot.transform.localScale = Vector3.one * 2.5f;
+            dot.GetComponent<MeshRenderer>().sharedMaterial = new Material(unlit)
+            {
+                hideFlags = HideFlags.HideAndDontSave,
+                color = point.WeaponType switch
+                {
+                    WeaponType.HeavyOctupleTurbolaser => new Color(1f, .6f, 0f),
+                    WeaponType.HeavyDualIonCannon => Color.blue,
+                    WeaponType.DualHeavyTurboLaser => Color.red,
+                    WeaponType.PointDefense => Color.green,
+                    _ => Color.white,
+                },
+            };
+        }
+        return root;
     }
 
     private static GameObject Place(string path, UnityEngine.SceneManagement.Scene scene) =>

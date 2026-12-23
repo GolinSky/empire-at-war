@@ -3977,9 +3977,9 @@ MonoBehaviour:
     unit: Aggressor
     damageMultiplier: 92.59259
     reloadMultiplier: 2.5
-    rangeMultiplier: 1.0173913
+    rangeMultiplier: 1.2434783
     reason: 'Aggressor superweapon: one shield-only shot (15,000) every 30 s, at
-      heavy turbolaser range. Leads the plasma mega-cannon.'
+      heavy missile launcher range. Leads the plasma mega-cannon.'
     overrideDamageType: 1
     damageType: 8
     blastDamage: 0
@@ -4002,9 +4002,9 @@ MonoBehaviour:
     unit: Aggressor
     damageMultiplier: 42.32804
     reloadMultiplier: 3
-    rangeMultiplier: 0.9763832
+    rangeMultiplier: 1.1933572
     reason: 'Aggressor superweapon: one shield-piercing shot (12,000) with a 4,000
-      blast every 30 s, at heavy turbolaser range. Follows the ion mega-cannon.'
+      blast every 30 s, at heavy missile launcher range. Follows the ion mega-cannon.'
     overrideDamageType: 1
     damageType: 10
     blastDamage: 4000

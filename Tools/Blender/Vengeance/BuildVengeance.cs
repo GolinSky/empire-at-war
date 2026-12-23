@@ -65,15 +65,21 @@ public static class VengeanceBuilder
     const string SHIP_LIT = "EmpireAtWar/Ship Lit";
 
     // Plan values; level and max count are the Arquitens'.
-    const float HULL = 14000f, SPEED = 45f;
+    const float HULL = 17000f, SPEED = 45f;
     const int PRICE = 3500, BUILD_TIME = 32, POPULATION = 4, LEVEL = 3, MAX_COUNT = 20;
 
     readonly struct Mount
     {
         public readonly string Name; public readonly string[] Sockets; public readonly HardPointType Type;
         public readonly WeaponType Weapon; public readonly float Min, Max;
+        // Set = a mount without a source gun bone, on the hull surface (root space).
+        public readonly Vector3? Position;
+        public readonly bool MainBattery;
+        public Mount(string name, WeaponType weapon, float min, float max, Vector3 position)
+        { Name = name; Type = HardPointType.Weapon; Weapon = weapon; Min = min; Max = max; Sockets = new string[0]; Position = position; MainBattery = false; }
         public Mount(string name, HardPointType type, WeaponType weapon, float min, float max, params string[] sockets)
-        { Name = name; Type = type; Weapon = weapon; Min = min; Max = max; Sockets = sockets; }
+        { Name = name; Type = type; Weapon = weapon; Min = min; Max = max; Sockets = sockets; Position = null;
+          MainBattery = weapon == WeaponType.HeavyQuadMassDriver; }
     }
 
     // Index = ShipUnits index = hardpoint id. Yaw 0 = bow, positive = starboard. Cone widths are the source's 45 and 180.
@@ -85,6 +91,12 @@ public static class VengeanceBuilder
         new Mount("TurbolaserStarboard", HardPointType.Weapon, WeaponType.DualHeavyTurboLaser, -45f, 135f, "MuzzleB_01"),
         // The source engine bone floats above the pod; the pod nozzle marker is the visible engine.
         new Mount("Engines", HardPointType.Engines, default, 0f, 0f, "engine2"),
+        // Added after the engines so older indices keep their damage routing. Dorsal: the two empty turret rings on the
+        // wing; cheek: outer faces of the gun pods. The hull has no turret model for them.
+        new Mount("MediumTurbolaserDorsalPort", WeaponType.MediumQuadTurbolaser, -135f, 45f, new Vector3(-8.35f, 17.1f, 0f)),
+        new Mount("MediumTurbolaserDorsalStarboard", WeaponType.MediumQuadTurbolaser, -45f, 135f, new Vector3(8.35f, 17.1f, 0f)),
+        new Mount("MediumTurbolaserCheekPort", WeaponType.MediumQuadTurbolaser, -165f, 15f, new Vector3(-16f, 14.8f, 4f)),
+        new Mount("MediumTurbolaserCheekStarboard", WeaponType.MediumQuadTurbolaser, -15f, 165f, new Vector3(16f, 14.8f, 4f)),
     };
 
     // Nozzle exits measured on the hull mesh (source units, x left, y aft, z up) and their diameters.
@@ -196,8 +208,13 @@ public static class VengeanceBuilder
 
             HardPoint[] old2 = root.GetComponentsInChildren<HardPoint>(true).OrderBy(p => p.Id).ToArray();
             foreach (HardPoint point in old2.Where(p => p.HardPointType == HardPointType.ShieldGenerator)) Object.DestroyImmediate(point.gameObject);
-            HardPoint[] points = old2.Where(p => p != null).OrderBy(p => p is WeaponHardPoint ? 0 : 1).ThenBy(p => p.Id).ToArray();
-            if (points.Length != MOUNTS.Length) throw new InvalidOperationException("Donor has " + points.Length + " hardpoints.");
+            // Donor ids already run weapons first, engines fifth; a rebuild finds its own ids.
+            List<HardPoint> pointList = old2.Where(p => p != null).OrderBy(p => p.Id).ToList();
+            while (pointList.Count < MOUNTS.Length) pointList.Add(Object.Instantiate(pointList[2], body));
+            HardPoint[] points = pointList.ToArray();
+            for (int i = 0; i < points.Length; i++)
+                if (i >= MOUNTS.Length || points[i] is WeaponHardPoint != (MOUNTS[i].Type == HardPointType.Weapon))
+                    throw new InvalidOperationException($"Hardpoint {i} {points[i].name} does not match the mount list.");
             for (int i = 0; i < MOUNTS.Length; i++)
             {
                 Mount mount = MOUNTS[i];
@@ -206,7 +223,7 @@ public static class VengeanceBuilder
                 point.transform.SetParent(body, false);
                 point.transform.localScale = Vector3.one;
                 point.transform.localRotation = Quaternion.identity;
-                point.transform.position = mount.Sockets.Select(s => Bone(root, s).position).Aggregate(Vector3.zero, (a, b) => a + b) / mount.Sockets.Length;
+                point.transform.position = mount.Position.HasValue ? root.transform.TransformPoint(mount.Position.Value) : mount.Sockets.Select(s => Bone(root, s).position).Aggregate(Vector3.zero, (a, b) => a + b) / mount.Sockets.Length;
                 var config = new SerializedObject(point);
                 config.FindProperty("<Id>k__BackingField").intValue = i;
                 config.FindProperty("<HardPointType>k__BackingField").intValue = (int)mount.Type;
@@ -221,7 +238,7 @@ public static class VengeanceBuilder
                 if (mount.Type == HardPointType.Weapon)
                 {
                     config.FindProperty("<WeaponType>k__BackingField").intValue = (int)mount.Weapon;
-                    config.FindProperty("mainBattery").boolValue = false;
+                    config.FindProperty("mainBattery").boolValue = mount.MainBattery;
                     config.FindProperty("yAxisRange.<Min>k__BackingField").floatValue = mount.Min;
                     config.FindProperty("yAxisRange.<Max>k__BackingField").floatValue = mount.Max;
                 }
@@ -445,16 +462,20 @@ public static class VengeanceBuilder
         Field(unit, "Icon").objectReferenceValue = icon;
         Save(faction);
 
-        // Line, Quality: the job and grade of the Arquitens at the same price.
+        // Line, Quality: the job and grade of the Arquitens. Anchor, LastResort: stands in until the capitals unlock.
         SerializedObject jobs = Load(FLEET_JOBS);
         SerializedProperty entries = jobs.FindProperty("entries");
-        int job = Enumerable.Range(0, entries.arraySize).Where(i => entries.GetArrayElementAtIndex(i).FindPropertyRelative("ship").intValue == SHIP_TYPE).DefaultIfEmpty(-1).First();
-        if (job < 0) job = entries.arraySize++;
-        SerializedProperty entry = entries.GetArrayElementAtIndex(job);
-        entry.FindPropertyRelative("job").intValue = (int)FleetJob.Line;
-        entry.FindPropertyRelative("grade").intValue = (int)FleetJobGrade.Quality;
-        entry.FindPropertyRelative("ship").intValue = SHIP_TYPE;
-        entry.FindPropertyRelative("squadron").intValue = 0;
+        foreach (var (job, grade) in new[] { (FleetJob.Line, FleetJobGrade.Quality), (FleetJob.Anchor, FleetJobGrade.LastResort) })
+        {
+            int index2 = Enumerable.Range(0, entries.arraySize).Where(i => entries.GetArrayElementAtIndex(i).FindPropertyRelative("ship").intValue == SHIP_TYPE &&
+                entries.GetArrayElementAtIndex(i).FindPropertyRelative("job").intValue == (int)job).DefaultIfEmpty(-1).First();
+            if (index2 < 0) index2 = entries.arraySize++;
+            SerializedProperty entry = entries.GetArrayElementAtIndex(index2);
+            entry.FindPropertyRelative("job").intValue = (int)job;
+            entry.FindPropertyRelative("grade").intValue = (int)grade;
+            entry.FindPropertyRelative("ship").intValue = SHIP_TYPE;
+            entry.FindPropertyRelative("squadron").intValue = 0;
+        }
         Save(jobs);
         AssetDatabase.SaveAssets();
         return "Registered " + iconKey;

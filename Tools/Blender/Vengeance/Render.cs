@@ -114,6 +114,47 @@ public static class RenderVengeance
         return "Rendered Vengeance icon/silhouette, top/stern/placement and eight live/wreck team palettes.";
     }
 
+    /// <summary>Hull with a marker per hardpoint: red mass drivers, orange heavy and cyan medium turbolasers, white engines.</summary>
+    public static string Mounts()
+    {
+        Directory.CreateDirectory(PREVIEWS);
+        var scene = EditorSceneManager.NewPreviewScene();
+        var previousActive = RenderTexture.active;
+        var owned = new List<Material>();
+        var target = RenderTexture.GetTemporary(SIZE, SIZE, 24, RenderTextureFormat.ARGB32);
+        var texture = new Texture2D(SIZE, SIZE, TextureFormat.RGBA32, false);
+        try
+        {
+            var root = Geometry(VISUAL, scene);
+            var cameraObject = new GameObject("VengeanceMountCamera"); SceneManager.MoveGameObjectToScene(cameraObject, scene);
+            var camera = cameraObject.AddComponent<Camera>(); camera.scene = scene; camera.enabled = false;
+            camera.clearFlags = CameraClearFlags.SolidColor; camera.backgroundColor = new Color(.1f, .1f, .13f, 1);
+            camera.cullingMask = 1 << LAYER; camera.orthographic = true; camera.nearClipPlane = .01f; camera.farClipPlane = 1000; camera.targetTexture = target;
+            Light(scene, "VengeanceKey", 1.6f, new Vector3(35, 30, 0)); Light(scene, "VengeanceFill", .7f, new Vector3(-20, -130, 0));
+            var view = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Models/Ships/Underworld/View/VengeanceShipView.prefab");
+            var sphere = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
+            foreach (var point in view.GetComponentsInChildren<EmpireAtWar.Battle.Health.HardPoint>(true))
+            {
+                var material = new Material(Shader.Find("Universal Render Pipeline/Unlit")); owned.Add(material);
+                var weapon = point as EmpireAtWar.Battle.Combat.WeaponHardPoint;
+                material.SetColor("_BaseColor", weapon == null ? Color.white : weapon.WeaponType == EmpireAtWar.Battle.Combat.WeaponType.HeavyQuadMassDriver ? Color.red :
+                    weapon.WeaponType == EmpireAtWar.Battle.Combat.WeaponType.DualHeavyTurboLaser ? new Color(1, .5f, 0) : Color.cyan);
+                var marker = new GameObject(point.name); marker.layer = LAYER; marker.transform.SetParent(root.transform, false);
+                marker.transform.localPosition = view.transform.InverseTransformPoint(point.transform.position); marker.transform.localScale = Vector3.one * 1.2f;
+                marker.AddComponent<MeshFilter>().sharedMesh = sphere; marker.AddComponent<MeshRenderer>().sharedMaterial = material;
+            }
+            foreach (var (name, direction) in new[] { ("MountsTop", new Vector3(0, 200, .001f)), ("MountsSide", Vector3.right), ("MountsFront", Vector3.forward), ("MountsView", VIEW_DIRECTION) })
+            { Frame(camera, root, direction); Render(camera, target, texture, PREVIEWS + name + ".png"); }
+            return "Rendered mounts to " + PREVIEWS;
+        }
+        finally
+        {
+            RenderTexture.active = previousActive; EditorSceneManager.ClosePreviewScene(scene);
+            RenderTexture.ReleaseTemporary(target); UnityEngine.Object.DestroyImmediate(texture);
+            foreach (var material in owned) UnityEngine.Object.DestroyImmediate(material);
+        }
+    }
+
     static GameObject Geometry(string path, Scene scene)
     {
         var source = AssetDatabase.LoadAssetAtPath<GameObject>(path);

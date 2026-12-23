@@ -363,6 +363,8 @@ namespace EmpireAtWar.Platform.Saves
                         AbilitySlotSave.Ready(ShipAbilityId.BoostShieldPower),
                         AbilitySlotSave.Ready(ShipAbilityId.BoostWeaponPower)
                     };
+                if (shipType == ShipType.Aggressor)
+                    return new[] { AbilitySlotSave.Ready(ShipAbilityId.FullSalvo) };
                 return slots;
             }
             return shipType switch
