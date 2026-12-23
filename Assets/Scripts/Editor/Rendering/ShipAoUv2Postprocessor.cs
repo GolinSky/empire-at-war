@@ -17,16 +17,16 @@ namespace EmpireAtWar.Editor.Rendering
 
         public override uint GetVersion()
         {
-            return 1;
+            // 2: every model depends on the layout file; the bump drops cached imports made without the dependency.
+            return 2;
         }
 
         private void OnPreprocessModel()
         {
-            // Only listed models depend on the layout; ShipAoUv2LayoutBuilder reimports models it adds or drops.
-            if (ShipAoUv2Layout.Load().Find(assetPath) != null)
-            {
-                context.DependsOnSourceAsset(ShipAoUv2Layout.PATH);
-            }
+            // Every model depends on the layout, listed or not. A model imported without this dependency leaves a
+            // cached import with no UV2 that matches any later layout: Unity then picks it after a layout change
+            // instead of importing again (measured 2026-12-23: 537 of 543 listed meshes lost UV2).
+            context.DependsOnSourceAsset(ShipAoUv2Layout.PATH);
         }
 
         private void OnPostprocessModel(GameObject root)
