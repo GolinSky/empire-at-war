@@ -193,6 +193,38 @@ MonoBehaviour:
         <UnitCapacity>k__BackingField: 1
         <Icon>k__BackingField: {fileID: 21300000, guid: 5c3b26b0369450c4ea5acd4a95c40e98,
           type: 3}
+    - key: 403
+      value:
+        displayName: Hound's Tooth
+        description: 
+        role: Hero freighter / Missile attack runs
+        iconKey: 995c696380dd77546be2ea06f8bcf5ca:21300000
+        isHero: 1
+        isUnique: 0
+        <Name>k__BackingField: "Bossk \u2014 Hound's Tooth"
+        <MaxCount>k__BackingField: 1
+        <AvailableLevel>k__BackingField: 2
+        <Price>k__BackingField: 1200
+        <BuildTime>k__BackingField: 22
+        <UnitCapacity>k__BackingField: 2
+        <Icon>k__BackingField: {fileID: 21300000, guid: 995c696380dd77546be2ea06f8bcf5ca,
+          type: 3}
+    - key: 404
+      value:
+        displayName: IG-2000
+        description: 
+        role: Hero / Fighter hunter
+        iconKey: 28bbf6a232eb0e14b80010a33e710c05:21300000
+        isHero: 1
+        isUnique: 0
+        <Name>k__BackingField: "IG-88 \u2014 IG-2000"
+        <MaxCount>k__BackingField: 1
+        <AvailableLevel>k__BackingField: 3
+        <Price>k__BackingField: 1700
+        <BuildTime>k__BackingField: 22
+        <UnitCapacity>k__BackingField: 2
+        <Icon>k__BackingField: {fileID: 21300000, guid: 28bbf6a232eb0e14b80010a33e710c05,
+          type: 3}
   research:
     keyValue:
     - key: 0

@@ -55,5 +55,7 @@ namespace EmpireAtWar.Battle.Entities
         StarViper = 400,
         AssaultFighter = 402,
         SkiprayBlastboat = 401,
+        BosskHoundsTooth = 403,
+        IG88IG2000 = 404,
     }
 }

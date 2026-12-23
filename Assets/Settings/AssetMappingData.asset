@@ -2289,3 +2289,31 @@ MonoBehaviour:
         m_SubObjectType: 
         m_SubObjectGUID: 
         m_EditorAssetChanged: 0
+    - key: BosskHoundsToothSquadronView
+      value:
+        m_AssetGUID: 3b8e735357f1d0a468e0da4e5d1d5827
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: BosskHoundsToothSquadronData
+      value:
+        m_AssetGUID: db4fc46d97324eb4cab22e47e58892d0
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: IG88IG2000SquadronView
+      value:
+        m_AssetGUID: 88b2f49fd6a5e9941841cccdf0c7c26a
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: IG88IG2000SquadronData
+      value:
+        m_AssetGUID: b1873c32ebc9ae74d9c9b288e61a6a9f
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0

@@ -4018,3 +4018,75 @@ MonoBehaviour:
     size: {x: 45, y: 45, z: 45}
     overrideColor: 1
     color: {r: 0.45, g: 1, b: 0.25, a: 1}
+  - weaponType: 420
+    displayName: Hound's Tooth Laser Cannon
+    family: 25
+    caliber: 0
+    mount: 1
+    scope: 2
+    faction: 4
+    unit: BosskHoundsTooth
+    damageMultiplier: 20.25
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: Two source-mounted laser cannons deliver 225 raw DPS; with the missile
+      mount the craft matches Plo Koon's 265. Red bolts from the source unit.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 1
+    color: {r: 1, g: 0.19, b: 0.16, a: 1}
+  - weaponType: 421
+    displayName: Hound's Tooth Concussion Missile Launcher
+    family: 22
+    caliber: 0
+    mount: 1
+    scope: 2
+    faction: 4
+    unit: BosskHoundsTooth
+    damageMultiplier: 9.375
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: 'Two source launchers fire as one run-only mount: 300 damage per attack
+      run, 40 nominal DPS.'
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - weaponType: 422
+    displayName: IG-2000 Laser Cannon
+    family: 25
+    caliber: 0
+    mount: 1
+    scope: 2
+    faction: 4
+    unit: IG88IG2000
+    damageMultiplier: 36
+    reloadMultiplier: 1
+    rangeMultiplier: 1
+    reason: Two source-mounted laser cannons deliver 400 raw DPS, the Slave I level.
+      Red bolts from the source unit.
+    overrideDamageType: 0
+    damageType: 0
+    blastDamage: 0
+    blastRadius: 0
+    overrideVisual: 0
+    shotPrefab: {fileID: 0}
+    beamPrefab: {fileID: 0}
+    projectileSpeed: 0
+    size: {x: 1, y: 1, z: 1}
+    overrideColor: 1
+    color: {r: 1, g: 0.19, b: 0.16, a: 1}

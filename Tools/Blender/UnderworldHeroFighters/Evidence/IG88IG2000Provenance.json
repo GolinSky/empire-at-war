@@ -1,0 +1,34 @@
+[
+  {
+    "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\corruption\\Data\\models.meg",
+    "archiveSha256": "3f10b9f977fce67eca7d33efb6560c93cfd726232e46a206d6bcceaa7c428ed2",
+    "member": "DATA\\ART\\MODELS\\UV_IG2000.ALO",
+    "offset": 30260810,
+    "size": 792141,
+    "sha256": "0f3ec1fdd24b3f45286cb68cc461c3e715ec33fd031020c972ef4201a1dc3717"
+  },
+  {
+    "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\corruption\\Data\\textures.meg",
+    "archiveSha256": "9c852e205d6737694ec8e568eae62d771d1d80633a224b35e21da2d4860517a3",
+    "member": "DATA\\ART\\TEXTURES\\UV_IG2000.DDS",
+    "offset": 90756533,
+    "size": 87536,
+    "sha256": "3b157810a2b2ce8ff8675d9f177c1750826f85fc631d6657ce0fd1a3139438cd"
+  },
+  {
+    "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\corruption\\Data\\textures.meg",
+    "archiveSha256": "9c852e205d6737694ec8e568eae62d771d1d80633a224b35e21da2d4860517a3",
+    "member": "DATA\\ART\\TEXTURES\\UV_IG2000_BUMP.DDS",
+    "offset": 125612485,
+    "size": 87536,
+    "sha256": "69017b2132f1a73e0f7bbdda36cea90c17cb027f4533efcf7f18e3b32e7ff5f9"
+  },
+  {
+    "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\GameData\\Data\\textures.meg",
+    "archiveSha256": "718f5cd337d043d4f1d064c500b55d4299f546cf8d3ead8eaf4e21a2634eb029",
+    "member": "DATA\\ART\\TEXTURES\\W_LASER_SMALL.DDS",
+    "offset": 175883201,
+    "size": 11064,
+    "sha256": "a9155409b02447972c484b94264c97675a5a95c8adf9e1c5a610debdd4b3bd62"
+  }
+]

@@ -621,6 +621,109 @@
         "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0304_ENG.wav",
         "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0306_ENG.wav"
       ]
+    },
+    {
+      "name": "Bossk",
+      "kind": "squadron",
+      "key": 403,
+      "ready": "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Select_01.wav",
+      "selection": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Select_01.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Select_02.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Select_03.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Select_04.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Select_05.wav"
+      ],
+      "move": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Move_01.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Move_02.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Move_03.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Move_04.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Move_05.wav"
+      ],
+      "attack": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Attack_01.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Attack_02.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Attack_03.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Attack_04.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Attack_05.wav"
+      ],
+      "alarm": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0304_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0306_ENG.wav"
+      ]
+    },
+    {
+      "name": "IG88",
+      "kind": "squadron",
+      "key": 404,
+      "ready": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80101_ENG.wav",
+      "selection": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80101_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80102_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80103_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80104_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80105_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80106_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80107_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80108_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80109_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80110_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80111_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80112_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80113_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80114_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80115_ENG.wav"
+      ],
+      "move": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80201_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80202_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80203_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80204_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80205_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80206_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80207_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80208_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80209_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80210_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80211_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80212_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80213_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80215_ENG.wav"
+      ],
+      "attack": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80303_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80304_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80305_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80307_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80308_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80309_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80310_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80311_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80312_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80313_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80314_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80315_ENG.wav"
+      ],
+      "alarm": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0304_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0306_ENG.wav"
+      ]
     }
   ],
   "announcer": [
@@ -3620,6 +3723,419 @@
       "source": "corruption\\Data\\Audio\\SFX\\sfx3d_non_localized.meg::EGL_STAR_VIPER_1.WAV",
       "sha256": "b61a3ffb7ab7ee6daf648757eb1fddddf7b92f08d65b88283e75b8a825b2d9ef",
       "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Select_01.wav",
+      "event": "Unit_Select_Bossk",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_non_localized.meg::BSK_SELECT_01.WAV",
+      "sha256": "3923396125f86aeca1cc3c587f0a593a554bcb562ebdeb2ec6989c94222090ed",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Select_02.wav",
+      "event": "Unit_Select_Bossk",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_non_localized.meg::BSK_SELECT_02.WAV",
+      "sha256": "ff390c76ee76e531ef6656c11b7cbf6af1f104af808f7c8c6aed4ed2afc416ea",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Select_03.wav",
+      "event": "Unit_Select_Bossk",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_non_localized.meg::BSK_SELECT_03.WAV",
+      "sha256": "e5db556fc7cec73d31e7abc26492d3ae257127e89ec633f90dd73a0d51a24ec0",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Select_04.wav",
+      "event": "Unit_Select_Bossk",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_non_localized.meg::BSK_SELECT_04.WAV",
+      "sha256": "7adcc540b05a35342ea4fe94c538affb7e4b253f9ed7c0d5f7fb1bc8d9fbbb63",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Select_05.wav",
+      "event": "Unit_Select_Bossk",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_non_localized.meg::BSK_SELECT_05.WAV",
+      "sha256": "efc460ff516d9418d193b0ce44053516ae0be74c922835cfc557bda9dcc23527",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Move_01.wav",
+      "event": "Unit_Move_Bossk",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_non_localized.meg::BSK_MOVE_01.WAV",
+      "sha256": "166f72b22ed8ada77e2e5aeb9d6802510af31fe792a031a008da53da89201869",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Move_02.wav",
+      "event": "Unit_Move_Bossk",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_non_localized.meg::BSK_MOVE_02.WAV",
+      "sha256": "b967da77e0c5dc063ebb9bda9143baa7a2552335fbec7755cb6aa15f9f92fde9",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Move_03.wav",
+      "event": "Unit_Move_Bossk",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_non_localized.meg::BSK_MOVE_03.WAV",
+      "sha256": "0a63246379c6bc54629726c5cf21e6f9b02bc245b2eceba6dc7a2037e3d68f3a",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Move_04.wav",
+      "event": "Unit_Move_Bossk",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_non_localized.meg::BSK_MOVE_04.WAV",
+      "sha256": "2cc07bb69ac56c05c7622ac91f788613472ebda414facdd074b017ed808fab2c",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Move_05.wav",
+      "event": "Unit_Move_Bossk",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_non_localized.meg::BSK_MOVE_05.WAV",
+      "sha256": "bfec784a5eee47c8bf49d117a4f96516e3fd8ba392fb636a433c8fd9a5f3d603",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Attack_01.wav",
+      "event": "Unit_Attack_Bossk",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_non_localized.meg::BSK_ATTACK_01.WAV",
+      "sha256": "cc58986015b5220e2ec68ca5b5f2292251559b1e037cc7ab2252e8667963537b",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Attack_02.wav",
+      "event": "Unit_Attack_Bossk",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_non_localized.meg::BSK_ATTACK_02.WAV",
+      "sha256": "adc376b15bae0ea8fffbcd7edb690db466acaaf0271cd809a206a290b089c3c7",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Attack_03.wav",
+      "event": "Unit_Attack_Bossk",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_non_localized.meg::BSK_ATTACK_03.WAV",
+      "sha256": "2722f26d892a391f0d96c3428e30a1e108cf8576a4bfbf6b23e6d6356e6fbc36",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Attack_04.wav",
+      "event": "Unit_Attack_Bossk",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_non_localized.meg::BSK_ATTACK_04.WAV",
+      "sha256": "b6351dd2e84e5453c1e32784a870151191b8763912949740edb4c6f9125a7c71",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bossk/BSK_Attack_05.wav",
+      "event": "Unit_Attack_Bossk",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_non_localized.meg::BSK_ATTACK_05.WAV",
+      "sha256": "0426c59b169514a74b8870e4aa12ae89dd4f931df6369b8959cdd059ebc6349c",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80101_ENG.wav",
+      "event": "Unit_Select_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80101_ENG.WAV",
+      "sha256": "ac39c6ff3dfc3d1b24ad712a52545e0697a01fbdd9a9a1031f0c3157429d5421",
+      "subtitle": "IG-88 Responding."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80102_ENG.wav",
+      "event": "Unit_Select_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80102_ENG.WAV",
+      "sha256": "d46d84d9750175bdd209dfdb7e9f33b76ed79022773791dd0c4798580608ecf7",
+      "subtitle": "When may I expect payment?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80103_ENG.wav",
+      "event": "Unit_Select_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80103_ENG.WAV",
+      "sha256": "08f0e85e6c5cd928b8ae178c743c08a473438f9d524b7e1c7b6cc008dafabfd3",
+      "subtitle": "Do you wish to utilize my services?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80104_ENG.wav",
+      "event": "Unit_Select_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80104_ENG.WAV",
+      "sha256": "886918d524cc49c72eae8931059329359d9ed0198f22cdc9046b78086064644d",
+      "subtitle": "Where is the objective?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80105_ENG.wav",
+      "event": "Unit_Select_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80105_ENG.WAV",
+      "sha256": "af8e88dba3ae5b94ec1e253e89194cd038f6b9d55c7da97835221b941aa278fe",
+      "subtitle": "What is the directive?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80106_ENG.wav",
+      "event": "Unit_Select_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80106_ENG.WAV",
+      "sha256": "743636d2a446f4eb83f1d162f6b8789479b8a4ded601c45b9c0921bc6316a7cd",
+      "subtitle": "At a price."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80107_ENG.wav",
+      "event": "Unit_Select_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80107_ENG.WAV",
+      "sha256": "bb7adb81417850cc22b672e09a61c908c83ceacc2536674f8159a8d431327497",
+      "subtitle": "Your requirements?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80108_ENG.wav",
+      "event": "Unit_Select_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80108_ENG.WAV",
+      "sha256": "d9676790c5c94ec33d67b9299580a896eb89caea68555d577f5c826437be26d1",
+      "subtitle": "IG-88 available."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80109_ENG.wav",
+      "event": "Unit_Select_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80109_ENG.WAV",
+      "sha256": "1a9aeaeeb16f4c4974af3c38d4a788d090acaca4572ad2c819f3eb2b04bda51f",
+      "subtitle": "What is your concern?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80110_ENG.wav",
+      "event": "Unit_Select_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80110_ENG.WAV",
+      "sha256": "7aad27eb9cdd855027d1722272c04e7ef5db387f950d25abf3a00827e505f0ba",
+      "subtitle": "Where are your credits?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80111_ENG.wav",
+      "event": "Unit_Select_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80111_ENG.WAV",
+      "sha256": "8b3ac76710e09b477385f32a1b9bdd6976a738637f46a715eea74340706e9873",
+      "subtitle": "Full payment required."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80112_ENG.wav",
+      "event": "Unit_Select_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80112_ENG.WAV",
+      "sha256": "0689db018cafdf4c8b0c9f0c2d1c670b0c5e79b35a61502b5543400f0b330461",
+      "subtitle": "Need someone exterminated?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80113_ENG.wav",
+      "event": "Unit_Select_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80113_ENG.WAV",
+      "sha256": "87e6f73911cd9a80d740c7d2a2b268d3744f95b2cdd1dd738b17a0a1a080e19a",
+      "subtitle": "Transmit the Operation."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80114_ENG.wav",
+      "event": "Unit_Select_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80114_ENG.WAV",
+      "sha256": "8cfe5a75a3c874e55cb8114e536848a394d8ff4a345ef72c5385d13661f6f194",
+      "subtitle": "At your service."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80115_ENG.wav",
+      "event": "Unit_Select_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80115_ENG.WAV",
+      "sha256": "b1e72d684de6feb8bbadc398b62dcc8595699b400778525606819294fef7ff26",
+      "subtitle": "Where is the target?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80201_ENG.wav",
+      "event": "Unit_Move_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80201_ENG.WAV",
+      "sha256": "4c67770aba83d1566500a510b45d1fe3ae359b01e17aadfe73e38eb896a6fb53",
+      "subtitle": "Commencing."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80202_ENG.wav",
+      "event": "Unit_Move_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80202_ENG.WAV",
+      "sha256": "3ef6b35bd62acb11236a12d3969a9f5fef46a3f55a862e5386b135308202a92b",
+      "subtitle": "Signal received."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80203_ENG.wav",
+      "event": "Unit_Move_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80203_ENG.WAV",
+      "sha256": "abe654ffe8d5569f3e7b110f5fc7e4e5628e89c486de81155029e6971097c6d5",
+      "subtitle": "Location established."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80204_ENG.wav",
+      "event": "Unit_Move_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80204_ENG.WAV",
+      "sha256": "06a367526e19ef6ce3e39152e044ff52e3cd12f8dcf31ab67ce1ce221864cbf1",
+      "subtitle": "Affirmative."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80205_ENG.wav",
+      "event": "Unit_Move_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80205_ENG.WAV",
+      "sha256": "db423360ec07fc5ad5fa000e0efc1dc9da29d3d800b280c0e0f3abbbdff1e71c",
+      "subtitle": "In progress."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80206_ENG.wav",
+      "event": "Unit_Move_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80206_ENG.WAV",
+      "sha256": "31de3e9010031f972c26392c6610c61f015230c452230d7e6421769986b74485",
+      "subtitle": "Destination confimed."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80207_ENG.wav",
+      "event": "Unit_Move_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80207_ENG.WAV",
+      "sha256": "341d68a2fa12066109c376471af89b0160e2ad59e6bcef64e5bd844cd8bc75d1",
+      "subtitle": "Moving."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80208_ENG.wav",
+      "event": "Unit_Move_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80208_ENG.WAV",
+      "sha256": "042442cad990a7f8869c1d6075568ed215a9d6a3d7e524d0d6bd4433af216b1d",
+      "subtitle": "Transmission received."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80209_ENG.wav",
+      "event": "Unit_Move_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80209_ENG.WAV",
+      "sha256": "ea9150a2cc592e4a814f0bef09b0e2d03aacf5d39baee91ff1058af30be0dcb1",
+      "subtitle": "I have the coordinates."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80210_ENG.wav",
+      "event": "Unit_Move_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80210_ENG.WAV",
+      "sha256": "24e0ca3334c92772949b8fa3772c9136e88ec7faf73b303f391f95b6625c5815",
+      "subtitle": "Navigating."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80211_ENG.wav",
+      "event": "Unit_Move_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80211_ENG.WAV",
+      "sha256": "36ab550d3cd7ae557bd3d41c1648591b8776c8a54f3007881c8aa8268df07477",
+      "subtitle": "Received."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80212_ENG.wav",
+      "event": "Unit_Move_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80212_ENG.WAV",
+      "sha256": "1f6a76965c20f3cada4488858b6a5bcf77ba453b168323cb93c4bce64f18d3c3",
+      "subtitle": "Done."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80213_ENG.wav",
+      "event": "Unit_Move_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80213_ENG.WAV",
+      "sha256": "07a5c836f67658caebc47b3482debe390e567c55263aa1db0b2645df76ffac88",
+      "subtitle": "Performing request."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80215_ENG.wav",
+      "event": "Unit_Move_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80215_ENG.WAV",
+      "sha256": "714f68aeef327ef24025427ac96f80dfaf2d10d31388347988a90ac83e218351",
+      "subtitle": "Preparing thrusters."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80301_ENG.wav",
+      "event": "Unit_Attack_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80301_ENG.WAV",
+      "sha256": "30d36f6165559fae90f88e8572ed6dc3f56c0aa3a10d092e3a02589c9fc85ace",
+      "subtitle": "It will cost you."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80302_ENG.wav",
+      "event": "Unit_Attack_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80302_ENG.WAV",
+      "sha256": "ccc1b8d27477565817705101f18180c5b7542856d6970b76a70665a648ff585c",
+      "subtitle": "As you wish."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80303_ENG.wav",
+      "event": "Unit_Attack_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80303_ENG.WAV",
+      "sha256": "ba21b4f3b19f024e8e1eb5a0010066c2c830fb057b860d6b82bb4f24a3d9b0b6",
+      "subtitle": "Executing attack."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80304_ENG.wav",
+      "event": "Unit_Attack_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80304_ENG.WAV",
+      "sha256": "d45a73c2966710b485183ce174851296f2ee1ee14dae8adf299772dd083588a5",
+      "subtitle": "Operation oblivion."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80305_ENG.wav",
+      "event": "Unit_Attack_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80305_ENG.WAV",
+      "sha256": "15973e4146750954f49d378975891fa1c8f7e16cf5bea2e9452a55ff18645e1f",
+      "subtitle": "They will not survive."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80306_ENG.wav",
+      "event": "Unit_Attack_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80306_ENG.WAV",
+      "sha256": "4c8f0ee64adc1c3d0dafa38a3869254fe194ca87a5bd3f97e7fe0928ea88d864",
+      "subtitle": "Elimination commencing."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80307_ENG.wav",
+      "event": "Unit_Attack_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80307_ENG.WAV",
+      "sha256": "356ddbae4ea1945ed1cb61f2d9951fa09e96a064d86fe3b73b1fe7f1801ee9db",
+      "subtitle": "They won't escape."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80308_ENG.wav",
+      "event": "Unit_Attack_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80308_ENG.WAV",
+      "sha256": "d6e7b8a514b5077498a53186bbeb471285e662b77bbd9107d7df5c19cb71a765",
+      "subtitle": "Payment is expected."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80309_ENG.wav",
+      "event": "Unit_Attack_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80309_ENG.WAV",
+      "sha256": "40bde01b276838600e8655f2dccb952056175aa0ad8003b0b1625c4aa6c9a77e",
+      "subtitle": "Attacking."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80310_ENG.wav",
+      "event": "Unit_Attack_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80310_ENG.WAV",
+      "sha256": "175caad17d29dbf565bd67773b2893cce9e0444aeb1701fad1fdec9f14f0b127",
+      "subtitle": "Eradicating enemy."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80311_ENG.wav",
+      "event": "Unit_Attack_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80311_ENG.WAV",
+      "sha256": "80831e4253c625e7b7e2875bb7a099791d72a7108b050577c72adf7cb17b2af2",
+      "subtitle": "They will be destroyed."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80312_ENG.wav",
+      "event": "Unit_Attack_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80312_ENG.WAV",
+      "sha256": "1d3dd8ecf2d9e6e1ecdbf3261b835b82420d4e20a823ffc8302c68054884407b",
+      "subtitle": "They shall be obliterated."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80313_ENG.wav",
+      "event": "Unit_Attack_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80313_ENG.WAV",
+      "sha256": "e70e08f950975e5769420a0944ec6b17c4b1ef986d25e316e1e741e54afe9e4a",
+      "subtitle": "The enemy is mine to destroy."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80314_ENG.wav",
+      "event": "Unit_Attack_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80314_ENG.WAV",
+      "sha256": "e8689e5fd357d1ebcb888f59d652aeb774ef80a98bf4f6ce07b920b95c342bae",
+      "subtitle": "It will be done quickly."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/IG88/U000_IG80315_ENG.wav",
+      "event": "Unit_Attack_IG88",
+      "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80315_ENG.WAV",
+      "sha256": "687bfb39acf0e027b6cc685b43a89bab80685ec2cb0ce234154ddee56a5d9124",
+      "subtitle": "They will cease to exist."
     }
   ]
 }

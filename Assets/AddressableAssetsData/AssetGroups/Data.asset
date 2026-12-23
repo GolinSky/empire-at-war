@@ -485,6 +485,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b1873c32ebc9ae74d9c9b288e61a6a9f
+    m_Address: IG88IG2000SquadronData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b31a20370c535374aa1b9da9cc54debc
     m_Address: UWingSquadronData
     m_ReadOnly: 0
@@ -567,6 +572,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d9c6ceb036f3c4e41801f2d75dcc4a44
     m_Address: DroidBomberSquadronData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: db4fc46d97324eb4cab22e47e58892d0
+    m_Address: BosskHoundsToothSquadronData
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

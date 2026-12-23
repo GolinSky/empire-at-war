@@ -110,6 +110,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 28bbf6a232eb0e14b80010a33e710c05
+    m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/Underworld/IG88IG2000Icon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2ad40480f52fcfd4ba5458a7fe8aee1a
     m_Address: SevranceTannGinivexIcon
     m_ReadOnly: 0
@@ -537,6 +542,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 98a9def4b3404d5a843243b37768b618
     m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/Republic/MaceWinduEta2Icon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 995c696380dd77546be2ea06f8bcf5ca
+    m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/Underworld/BosskHoundsToothIcon.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

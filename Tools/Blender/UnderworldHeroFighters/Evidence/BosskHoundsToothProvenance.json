@@ -1,0 +1,34 @@
+[
+  {
+    "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\corruption\\Data\\models.meg",
+    "archiveSha256": "3f10b9f977fce67eca7d33efb6560c93cfd726232e46a206d6bcceaa7c428ed2",
+    "member": "DATA\\ART\\MODELS\\UV_HOUNDSTOOTH.ALO",
+    "offset": 131364156,
+    "size": 809070,
+    "sha256": "807344660b6727322d8dd5566233de5e282ffbe59052b1f45e44e89452c3dd5d"
+  },
+  {
+    "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\corruption\\Data\\textures.meg",
+    "archiveSha256": "9c852e205d6737694ec8e568eae62d771d1d80633a224b35e21da2d4860517a3",
+    "member": "DATA\\ART\\TEXTURES\\UV_HOUNDSTOOTH.DDS",
+    "offset": 54071037,
+    "size": 349680,
+    "sha256": "1c28654fa286cd7d6e73e16b886591d7a81a10854d037de8a8bbe527314109e4"
+  },
+  {
+    "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\corruption\\Data\\textures.meg",
+    "archiveSha256": "9c852e205d6737694ec8e568eae62d771d1d80633a224b35e21da2d4860517a3",
+    "member": "DATA\\ART\\TEXTURES\\UV_HOUNDSTOOTH_BUMP.DDS",
+    "offset": 196411644,
+    "size": 349680,
+    "sha256": "a0ea9f5e48b51b40d6e18c96d2827c9bfb803e822c723e87683282da9fdc0021"
+  },
+  {
+    "archive": "D:\\SteamLibrary\\steamapps\\common\\Star Wars Empire at War\\GameData\\Data\\textures.meg",
+    "archiveSha256": "718f5cd337d043d4f1d064c500b55d4299f546cf8d3ead8eaf4e21a2634eb029",
+    "member": "DATA\\ART\\TEXTURES\\W_LASER_SMALL.DDS",
+    "offset": 175883201,
+    "size": 11064,
+    "sha256": "a9155409b02447972c484b94264c97675a5a95c8adf9e1c5a610debdd4b3bd62"
+  }
+]

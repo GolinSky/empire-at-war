@@ -153,6 +153,9 @@ namespace EmpireAtWar.Battle.Combat
         SkiprayLaser = 411,
         SkiprayIonCannon = 412,
         SkiprayTorpedo = 413,
+        BosskLaser = 420,
+        BosskConcussionMissile = 421,
+        IG88Laser = 422,
         AggressorIonMegaCannon = 430,
         AggressorPlasmaMegaCannon = 431,
     }
