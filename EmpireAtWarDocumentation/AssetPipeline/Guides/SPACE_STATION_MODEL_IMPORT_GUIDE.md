@@ -17,6 +17,8 @@ reviewed: 2026-10-20
 > [!info] Asset workflow
 > This note documents import procedures and dated execution evidence. Gameplay values in recorded examples are not a maintained balance specification; see [[GameDesign/00_GameDesign]].
 
+- Forces of Corruption Underworld stations (no ALAMO step, per-faction weapon loadout): [[AssetPipeline/Imports/Underworld Space Station Import]].
+
 ## Goal
 
 - Import each station level from its own ALO; preserve source geometry, UVs, hierarchy and attachment names.

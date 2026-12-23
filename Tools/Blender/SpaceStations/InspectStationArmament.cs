@@ -15,8 +15,8 @@ public static class InspectStationArmament
 {
     private const string OUTPUT = "Temp/StationArmament/";
     private static readonly int[] _levelFactor = { 1, 2, 4, 6, 8 };
-    // Same level 1 loadout as BuildStationArmament.
-    private static readonly (WeaponType Type, int Count)[] _levelOne =
+    // Same level 1 loadout as BuildStationArmament, replaced by the faction's JSON "loadout" the same way.
+    private static (WeaponType Type, int Count)[] _levelOne =
     {
         (WeaponType.StationHeavyQuadTurboLaser, 1), (WeaponType.StationMediumQuadTurboLaser, 1),
         (WeaponType.StationHeavyMissileLauncher, 1), (WeaponType.StationMediumProtonTorpedo, 1),
@@ -32,6 +32,9 @@ public static class InspectStationArmament
     {
         Directory.CreateDirectory(OUTPUT);
         var config = JObject.Parse(File.ReadAllText("Tools/Blender/SpaceStations/" + faction + ".json"));
+        if (config["loadout"] != null)
+            _levelOne = ((JObject)config["loadout"]).Properties().Select(p => (Enum.Parse<WeaponType>(p.Name), (int)p.Value)).ToArray();
+        int firstClone = config["mounts"].Max(m => (int)m["hardPoint"]) + 1;
         var view = AssetDatabase.LoadAssetAtPath<GameObject>((string)config["view"]);
         var points = view.GetComponentsInChildren<HardPoint>(true).OrderBy(h => h.Id).ToArray();
         var weapons = points.OfType<WeaponHardPoint>().ToArray();
@@ -45,7 +48,7 @@ public static class InspectStationArmament
         RequireArray(view.GetComponent<StationLevelComponent>(), "hardPoints", points);
         var injection = new SerializedObject(components.Single(c => c.GetType().Name == "EntityBindings")).FindProperty("<Injectables>k__BackingField");
         Require(points.All(h => Enumerable.Range(0, injection.arraySize).Any(i => injection.GetArrayElementAtIndex(i).objectReferenceValue == h)), "injected hardpoints");
-        foreach (var hardPoint in points.Where(h => h.Id >= 17))
+        foreach (var hardPoint in points.Where(h => h.Id >= firstClone))
         {
             var anchor = (Transform)new SerializedObject(hardPoint).FindProperty("destroyedVfxAnchor").objectReferenceValue;
             Require(anchor != null && anchor.IsChildOf(hardPoint.transform) && anchor.localPosition.sqrMagnitude < .000001f, "local destruction anchor " + hardPoint.Id);
@@ -70,7 +73,7 @@ public static class InspectStationArmament
                     entry.Type + " count at level " + level);
             Transform generated = model.transform.Find("AdditionalWeaponMounts");
             var occluders = model.HullRenderers.OfType<MeshRenderer>().Where(r => r.enabled && !r.transform.IsChildOf(generated)).ToArray();
-            var originalArt = model.Mounts.Where(m => m.HardPointId < 17 && m.Art != null && !m.Art.transform.IsChildOf(generated))
+            var originalArt = model.Mounts.Where(m => m.HardPointId < firstClone && m.Art != null && !m.Art.transform.IsChildOf(generated))
                 .Select(m => m.Art.transform).ToArray();
             var hull = occluders.Where(r => !originalArt.Any(art => r.transform.IsChildOf(art))).ToArray();
             float maximumDistance = 0f;

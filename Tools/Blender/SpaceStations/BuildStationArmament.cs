@@ -21,8 +21,9 @@ public static class BuildStationArmament
     private const int MAX_PLACEMENT_ATTEMPTS = 64;
     private const float MIN_SPACING = 1.5f;
     private static readonly int[] _levelFactor = { 1, 2, 4, 6, 8 };
-    // Level 1 armament; level N installs this count times _levelFactor[N - 1] of every type.
-    private static readonly (WeaponType Type, int Count)[] _levelOne =
+    // Level 1 armament; level N installs this count times _levelFactor[N - 1] of every type. A "loadout" in the
+    // faction's JSON (weapon type → count) replaces it.
+    private static (WeaponType Type, int Count)[] _levelOne =
     {
         (WeaponType.StationHeavyQuadTurboLaser, 1), (WeaponType.StationMediumQuadTurboLaser, 1),
         (WeaponType.StationHeavyMissileLauncher, 1), (WeaponType.StationMediumProtonTorpedo, 1),
@@ -45,13 +46,17 @@ public static class BuildStationArmament
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Station construction requires Edit Mode.");
         var config = JObject.Parse(File.ReadAllText(CONFIGS + faction + ".json"));
+        if (config["loadout"] != null)
+            _levelOne = ((JObject)config["loadout"]).Properties().Select(p => (Enum.Parse<WeaponType>(p.Name), (int)p.Value)).ToArray();
+        // Ids below this belong to source mounts, ids from it on to generated ones.
+        int firstClone = config["mounts"].Max(m => (int)m["hardPoint"]) + 1;
         string viewPath = (string)config["view"];
         string[] levels = config["levels"].Select(p => (string)p).ToArray();
         var view = PrefabUtility.LoadPrefabContents(viewPath);
         var report = new JArray();
         try
         {
-            var originals = view.GetComponentsInChildren<WeaponHardPoint>(true).Where(h => h.Id < 17).OrderBy(h => h.Id).ToArray();
+            var originals = view.GetComponentsInChildren<WeaponHardPoint>(true).Where(h => h.Id < firstClone).OrderBy(h => h.Id).ToArray();
             foreach (var original in originals)
             {
                 var retype = _originalRetype.Where(pair => pair.From == original.WeaponType).ToArray();
@@ -64,7 +69,7 @@ public static class BuildStationArmament
             var authoredUnlocks = config["mounts"].ToDictionary(m => (int)m["hardPoint"],
                 m => ((JObject)m["anchors"]).Properties().Min(p => int.Parse(p.Name)));
             // Earlier clones are reused (same id) before new ones are made, so saved ids stay stable.
-            var spareClones = new Queue<WeaponHardPoint>(view.GetComponentsInChildren<WeaponHardPoint>(true).Where(h => h.Id >= 17).OrderBy(h => h.Id));
+            var spareClones = new Queue<WeaponHardPoint>(view.GetComponentsInChildren<WeaponHardPoint>(true).Where(h => h.Id >= firstClone).OrderBy(h => h.Id));
             var byType = _levelOne.ToDictionary(entry => entry.Type, entry => originals.Where(h => h.WeaponType == entry.Type).ToList());
             var takenClones = new HashSet<WeaponHardPoint>();
             foreach (var entry in _levelOne)
@@ -91,14 +96,14 @@ public static class BuildStationArmament
                     hardPoint.gameObject.name = entry.Type + "_" + hardPoint.Id;
                     existing.Add(hardPoint);
                 }
-                var group = existing.Where(h => h.Id < 17).ToArray();
+                var group = existing.Where(h => h.Id < firstClone).ToArray();
                 // Originals unlock with their source anchor; clones fill each level up to the installed count.
                 foreach (var original in group) SetUnlockLevel(original, authoredUnlocks[original.Id]);
-                var clones = new Queue<WeaponHardPoint>(existing.Where(h => h.Id >= 17).OrderBy(h => h.Id));
+                var clones = new Queue<WeaponHardPoint>(existing.Where(h => h.Id >= firstClone).OrderBy(h => h.Id));
                 for (int level = 1; level <= _levelFactor.Length; level++)
                 {
                     int missing = entry.Count * _levelFactor[level - 1] - group.Count(h => authoredUnlocks[h.Id] <= level)
-                        - existing.Count(h => h.Id >= 17 && !clones.Contains(h));
+                        - existing.Count(h => h.Id >= firstClone && !clones.Contains(h));
                     if (missing < 0) throw new InvalidOperationException($"{faction} authors more {entry.Type} mounts than level {level} installs.");
                     for (int index = 0; index < missing; index++) SetUnlockLevel(clones.Dequeue(), level);
                 }
@@ -109,7 +114,7 @@ public static class BuildStationArmament
             var points = view.GetComponentsInChildren<HardPoint>(true).OrderBy(h => h.Id).ToArray();
             var weaponById = weapons.ToDictionary(h => h.Id);
             var donorModel = AssetDatabase.LoadAssetAtPath<GameObject>(levels[4]).GetComponent<StationLevelArt>();
-            var donorMounts = donorModel.Mounts.Where(m => m.HardPointId > 0 && m.HardPointId < 17).ToArray();
+            var donorMounts = donorModel.Mounts.Where(m => m.HardPointId > 0 && m.HardPointId < firstClone).ToArray();
             string ArtClass(WeaponType type) => MountCode(type) == "PD" ? "LC" : MountCode(type);
             var placed = new Dictionary<int, Vector3>();
             // Every level is open at once: a new mount must sit on the hull of its unlock level and of every later level.
@@ -222,7 +227,7 @@ public static class BuildStationArmament
             SetArray(components.Single(c => c.GetType().Name == "HealthComponent"), "<ShipUnits>k__BackingField", points);
             SetArray(components.Single(c => c.GetType().Name == "WeaponComponent"), "hardPoints", weapons.OrderBy(h => h.Id).ToArray());
             SetArray(view.GetComponent<StationLevelComponent>(), "hardPoints", points);
-            foreach (var hardPoint in points.Where(h => h.Id >= 17))
+            foreach (var hardPoint in points.Where(h => h.Id >= firstClone))
             {
                 var anchor = (Transform)new SerializedObject(hardPoint).FindProperty("destroyedVfxAnchor").objectReferenceValue;
                 anchor.localPosition = Vector3.zero;
@@ -280,6 +285,7 @@ public static class BuildStationArmament
         if (name.Contains("PointDefense")) return "PD";
         if (name.Contains("Missile")) return "MIS";
         if (name.Contains("ProtonTorpedo")) return "PRT";
+        if (name.Contains("MassDriver")) return "MD";
         return "LC";
     }
 

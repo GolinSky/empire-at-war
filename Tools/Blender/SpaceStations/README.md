@@ -18,9 +18,10 @@ After `BuildStationLevels`, apply the expanded armament and inspect the saved pr
 ./Tools/Blender/SpaceStations/Update-StationArmament.ps1 -Faction Empire -Inspect
 ```
 
-- Repeat for `Rebellion`, `Republic`, and `Separatist`.
+- Repeat for `Rebellion`, `Republic`, `Separatist` and `Underworld`.
 - Level 1 loadout (`_levelOne` in both scripts): one each of the seven station-only `x4` weapons (`WeaponsData`, scope Unit `SpaceStation`): Heavy Quad Turbolaser, Medium Quad Turbolaser, Heavy Missile Launcher, Medium Proton Torpedo, Quad Ion Cannon, Point Defense, Light Laser = 7 weapons, ~1280 dps.
 - Level N installs the level 1 count × `1 / 2 / 4 / 6 / 8` of every type: 7 / 14 / 28 / 42 / 56 weapons; shield generator remains one.
+- A `loadout` object in `<Faction>.json` (weapon type → level 1 count) replaces the shared loadout; Underworld uses it. Keep its total damage equal to the shared one.
 - Original IDs, source art bindings and authored unlock levels remain; source mounts take the station type of their class (`_originalRetype`). Earlier clones keep their ids and are retyped first; clones beyond the loadout are deleted, so ids stay contiguous from 0.
 - Generated anchor codes: `TBL` turbolaser, `LC` laser, `PD` point defense, `MIS` missile, `PRT` proton torpedo, `IC` ion. Point defense copies laser art.
 - A crowded hull lowers mount clearance by 25% steps down to `1.5` units before failing.
@@ -34,7 +35,7 @@ After `BuildStationLevels`, apply the expanded armament and inspect the saved pr
 - `view`: gameplay prefab; `levels`: visual prefabs for levels 1–5; `artPrefix`: attached source artwork name prefix.
 - `mounts`: one row per gameplay hardpoint id. `anchors` maps the level where an anchor takes effect → source anchor name; the first key must equal the hardpoint's `unlockLevel`.
 - Artwork for `FPnn_TYPE_00` is the `artPrefix` child of `HPnn_TYPE_BONE`; an `HP…` anchor is its own bone.
-- Anchor type must match the hardpoint: `SHG` shield generator, `TBL`/`TBL2` turbolaser, `LC` laser, `CCM`/`CM` concussion missile, `PRT` proton torpedo, `IC` ion cannon.
+- Anchor type must match the hardpoint: `SHG` shield generator, `TBL`/`TBL2` turbolaser, `LC` laser, `CCM`/`CM` concussion missile, `PRT` proton torpedo, `IC` ion cannon, `MD`/`PC` mass driver, `PT` proton torpedo.
 
 ## What it enforces
 

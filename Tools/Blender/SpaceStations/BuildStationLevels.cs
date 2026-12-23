@@ -140,9 +140,6 @@ public static class BuildStationLevels
             var fog = new SerializedObject(view.GetComponents<MonoBehaviour>().Single(c => c.GetType().Name == "FogVisibilityComponent"));
             fog.FindProperty("revealRadius").floatValue = models.Max(m => FarthestXZ(m.HullBounds));
             Save(fog);
-            var health = new SerializedObject(view.GetComponents<MonoBehaviour>().Single(c => c.GetType().Name == "HealthComponent"));
-            health.FindProperty("ionFieldBounds").boundsValue = models[0].HullBounds;
-            Save(health);
             levelView.ApplyLevel(1);
             PrefabUtility.SaveAsPrefabAsset(view, viewPath);
         }
@@ -177,8 +174,10 @@ public static class BuildStationLevels
             "SHG" or "SHIELD" => hardPoint.HardPointType == HardPointType.ShieldGenerator,
             "TBL" or "TL" => name.Contains("TurboLaser"),
             "LC" => name.EndsWith("Laser") && !name.Contains("TurboLaser"),
-            "CCM" or "CM" or "MIS" => weapon == WeaponType.ConcussionMissile,
-            "PRT" or "TRP" => weapon == WeaponType.ProtonTorpedo,
+            "CCM" or "CM" or "MIS" => name.Contains("Missile"),
+            "PRT" or "TRP" or "PT" => name.Contains("ProtonTorpedo"),
+            // PC: the Underworld plasma turrets mount mass drivers.
+            "MD" or "PC" => name.Contains("MassDriver"),
             "IC" => name.Contains("IonCannon"),
             _ => throw new InvalidOperationException($"{faction}: unknown station anchor type {token} in {anchorName}.")
         };
