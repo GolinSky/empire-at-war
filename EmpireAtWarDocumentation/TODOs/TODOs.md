@@ -60,7 +60,7 @@
   - Status: in progress 2026-11-02; Phases 0–3 code done (packages, `IAnalyticsService`, UGS adapter, consent popup + Settings toggle, match/abandon/survival-wave tracking, per-minute performance samples; `BattleSimulation` excluded). Next: user links UGS project + checks popup in-game; Phase 4 schemas/dashboards/dev-build verification.
 
 - [ ] **Merchant Space Dock: one capturable, indestructible dock per Skirmish map; sells 2 pirate ships plus 11 faction ships moved out of the station shop** → [[TODOs/Features/Merchant_Space_Dock|Merchant Space Dock]]
-  - 2026-12-22: plan written; free space for the dock measured on current map layouts. Model is in the project, unused (`ConstructionPod.prefab`). All questions settled. Next: Phase 1 (dock on the map).
+  - Status: in progress 2026-12-23; Phases 1–5 coded and committed (`309b826ef` dock on the map, `86875aabf` shop, `b536e8c3d` + `7b195c4a8` AI, `02f0f66d4` 11 ships moved, `97a713974` + `07ff4bbfe` pirate ships). Compile 0 errors; **no tests run, not played**. Next: run the related test categories, user decisions (frigate damage, limit 10, Underworld stock, IPV-1 team color), Phase 6 in-game check.
 
 - [ ] **Underworld faction: 5 station levels, 7 units and the Assault Fighter; existing weapons, 2 new Aggressor superweapons** → [[TODOs/Features/Underworld_And_Black_Sun_Import|Underworld and Black Sun Import]]
   - 2026-12-23: faction (`FactionType.Underworld = 4`), 5 ships, 3 squadrons, 2 superweapons and 5 station levels imported; compile clean; tests not run. Next: user decisions (balance proposals, point defense, auto-cloak), in-game acceptance, AO bake.

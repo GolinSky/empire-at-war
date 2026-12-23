@@ -26,7 +26,18 @@ verification: "Satellite pad expansion: Unity compile 0 errors; scripted
 - Home sites prefer the corner behind the station, then front only when behind candidates do not fit. `IsHomeSite` excludes asteroid pockets; bounds use footprint only. Field clearing includes one raster cell of spill margin.
 - Home sites: 1 mine + `HomeSatelliteCount` (4) pads on the station ring `station.Radius + 60 + 15`. Pads fan from the old pad angle away from the mine in `max(20°, chord ≥ 2 × 60)` steps (Rebel radius `261` → ≈`21.6°`); first clear candidates win, else next side/orientation. All share `PointId` = station index, `IsHomeSite`.
 - Additional relay groups: mirrored edge-band candidates, station exclusion, main-distance exclusion, `AdditionalZoneSpacing` from every other outer relay (mirror partner included), opposite nearest-team halves. Best of `24` valid candidates by largest minimum distance to nodes/stations. Unmirrored rosters (2v1, odd FFA) place single groups with the same main and spacing rules. Group members share a `PointId`. Pads: `AdditionalZoneSatelliteCount` (4) evenly on a `200` ring → outer edge `260` < `270`.
-- Site count (`BattleSaveValidator.ValidateMapCounts`): `Slots × (1 + HomeSatelliteCount) + MainMining + MainSatellite + 2 × pairs × (1 + AdditionalSatellite) + size.FreeSatelliteCount`. Count changes make old Full saves fail to load (accepted 2026-11-21).
+- Site count (`BattleSaveValidator.ValidateMapCounts`): `Slots × (1 + HomeSatelliteCount) + MainMining + MainSatellite + 2 × pairs × (1 + AdditionalSatellite) + size.FreeSatelliteCount + (Map.HasDock ? 1 : 0)`. Count changes make old Full saves fail to load (accepted 2026-11-21); the dock avoids that with `hasDock` (below).
+
+### Merchant Space Dock (2026-12-22, commit `309b826ef`)
+
+- `DockPlacer`; one `MapNodeKind.DockSite` per Skirmish map (`MapSpec.HasDock`); no asteroid pocket; own `PointId`; `CreateSites` appends it **last** → older site indices keep their meaning.
+- Order: after hazards, before `FreeSatellitePlacer` and `AsteroidFieldBuilder.Build`. Own RNG `hazardSeed ^ 0x444F434B` → stations, relays, lanes and hazards of a seed stay the same.
+- All valid spots of a 100-unit grid are collected, then one is drawn; spots where every team's nearest station is within ×1.2 of the closest team's are preferred. No spot → the attempt fails (`dock=` in the failure message).
+- Checks: ≥ `MapSizeSettings.DockStationDistance` (1,100 / 1,400 / 1,800) from every station; lane distance `MinLaneWidth / 2 + hull` … `+ 400` (510–910); outside relay circles; 150 clear of other sites; planet obstacle and structural walls + hull + `MinLaneWidth / 2`; reserved walls + `ZoneClearance`; hazard `SignedDistance > hull + CellSize`; no reserved or structural wall between dock and lane.
+- Hull radius 150 from the prefab (`CaptureSiteComponent.HullRadius` → `MapFeatureRadii.Dock`); capture radius 600 is separate. Dock-to-lane is passed to the field builder as an extra lane, so fields keep the approach open; `layout.Lanes` does not contain it.
+- `SkirmishSetupSave.hasDock` (missing in old JSON → false) → `MapLayoutGenerator` skips `DockPlacer` → layout hash-equal to before the dock (105 layouts checked). Survival, Tutorial and the Simulator have no dock.
+- Sweep tool: `Tools/MapLayout/DockLayoutSweep.cs` (917 layouts, 0 failures). Tightest: Open Field, Small, 4 players → 1 spot; Twin Pass, Small, 4 players → never a fair spot.
+- Plan: [[TODOs/Features/Merchant_Space_Dock]].
 
 ### Free satellite pads
 
