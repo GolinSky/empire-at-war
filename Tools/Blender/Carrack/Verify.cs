@@ -107,7 +107,7 @@ public static class VerifyCarrack
     {
         var roster = Entry(Load("Assets/Settings/Data/Factions/Republic/RepublicFaction.asset").FindProperty("ships.keyValue"), SHIP_ID);
         Check(roster.FindPropertyRelative("<Name>k__BackingField").stringValue == "Carrack-class Cruiser", "Republic roster name");
-        foreach (var field in new[] {new {name = "AvailableLevel", value = 2}, new {name = "Price", value = 1600}, new {name = "UnitCapacity", value = 1}, new {name = "BuildTime", value = 20}})
+        foreach (var field in new[] {new {name = "AvailableLevel", value = 3}, new {name = "Price", value = 1600}, new {name = "UnitCapacity", value = 1}, new {name = "BuildTime", value = 20}})
             Check(roster.FindPropertyRelative("<" + field.name + ">k__BackingField").intValue == field.value, "Roster " + field.name);
         var icon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Textures/Ui/Icons/ShipIcon/Republic/CarrackIcon.png");
         Check(icon != null && roster.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue == icon

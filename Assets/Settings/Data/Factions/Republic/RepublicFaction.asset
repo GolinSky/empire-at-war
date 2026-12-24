@@ -57,7 +57,7 @@ MonoBehaviour:
         isUnique: 0
         <Name>k__BackingField: Arquitens
         <MaxCount>k__BackingField: 20
-        <AvailableLevel>k__BackingField: 3
+        <AvailableLevel>k__BackingField: 2
         <Price>k__BackingField: 3500
         <BuildTime>k__BackingField: 30
         <UnitCapacity>k__BackingField: 4
@@ -169,7 +169,7 @@ MonoBehaviour:
         isUnique: 0
         <Name>k__BackingField: IPV-2C Stealth Corvette
         <MaxCount>k__BackingField: 1
-        <AvailableLevel>k__BackingField: 2
+        <AvailableLevel>k__BackingField: 4
         <Price>k__BackingField: 2150
         <BuildTime>k__BackingField: 18
         <UnitCapacity>k__BackingField: 3
@@ -185,7 +185,7 @@ MonoBehaviour:
         isUnique: 0
         <Name>k__BackingField: Victory-class Star Destroyer
         <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 2
+        <AvailableLevel>k__BackingField: 3
         <Price>k__BackingField: 4700
         <BuildTime>k__BackingField: 40
         <UnitCapacity>k__BackingField: 5
@@ -233,7 +233,7 @@ MonoBehaviour:
         isUnique: 0
         <Name>k__BackingField: Carrack-class Cruiser
         <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 2
+        <AvailableLevel>k__BackingField: 3
         <Price>k__BackingField: 1600
         <BuildTime>k__BackingField: 25
         <UnitCapacity>k__BackingField: 4

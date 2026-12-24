@@ -52,7 +52,7 @@ public static class RegisterCarrack
         unit.FindPropertyRelative("description").stringValue = "1,600 hull, 1,000 shields. Twelve dual laser cannons screen the fleet against fighters and bombers. Power to Weapons doubles firing rate for 10 seconds, reduces speed by 25% and increases incoming damage by 50%; 60-second recovery.";
         unit.FindPropertyRelative("iconKey").stringValue = iconKey; unit.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue = icon;
         unit.FindPropertyRelative("matchups").objectReferenceValue = matchups.targetObject; unit.FindPropertyRelative("isHero").boolValue = false;
-        foreach (var field in new[] {new {key = "MaxCount", value = 10}, new {key = "AvailableLevel", value = 2}, new {key = "Price", value = 1600}, new {key = "BuildTime", value = 20}, new {key = "UnitCapacity", value = 1}})
+        foreach (var field in new[] {new {key = "MaxCount", value = 10}, new {key = "AvailableLevel", value = 3}, new {key = "Price", value = 1600}, new {key = "BuildTime", value = 20}, new {key = "UnitCapacity", value = 1}})
             unit.FindPropertyRelative("<" + field.key + ">k__BackingField").intValue = field.value;
         Save(faction); AssetDatabase.SaveAssets();
         return "Registered Republic Carrack (15): own data/view/icon/placement and existing Power to Weapons (20); cost1600, population1.";

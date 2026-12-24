@@ -29,7 +29,7 @@ tags:
 
 ## Important Values
 
-- Requested: hull `1,600`, shields `1,000`, `12` dual laser mounts, cost `1,600`, population `1`, available level `2`.
+- Requested: hull `1,600`, shields `1,000`, `12` dual laser mounts, cost `1,600`, population `1`, available level `2` (level `3` since 2026-12-24).
 - Existing Power to Weapons ID `20`: active `10 s`, recovery `60 s`, weapon delay ×`0.5`, speed ×`0.75`, incoming damage ×`1.5`. Reuses project ability; RaW's source modifiers differ.
 - Project defaults: gameplay length `24 units`, speed `40 units/s`, turn/acceleration `60/60`, full-circle weapon arcs, range `300`, bank `15°`, height tier `7`, shield regeneration `1000/120 = 8.333333/s` after `1 s`. Build `20 s`, roster cap `10`, no hangar.
 
