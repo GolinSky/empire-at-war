@@ -99,7 +99,8 @@ namespace EmpireAtWar.Tests.Weapon
 
             Assert.That(_flights.Count, Is.EqualTo(1));
             BoltFlight flight = Flight(prefab);
-            Assert.That(Vector3.Distance(BoltTestRig.Position(flight), Vector3.forward * 50f), Is.LessThan(0.01f));
+            Assert.That(Vector3.Distance(BoltTestRig.Position(flight), _target.position * BoltTestRig.PathCovered(0.5f)),
+                Is.LessThan(0.01f));
             Assert.That(Vector3.Angle((Vector3)flight.Pose.Path, Vector3.forward), Is.LessThan(0.01f));
 
             _flights.Advance(launch + 2f, 0f);
@@ -122,12 +123,15 @@ namespace EmpireAtWar.Tests.Weapon
             _target.position = new Vector3(40f, 0f, 100f);
             _flights.Advance(launch + 0.6f, 0f);
 
-            Assert.That(Vector3.Distance(BoltTestRig.Position(Flight(prefab)), Vector3.forward * 60f), Is.LessThan(0.01f));
+            float coveredAtClip = BoltTestRig.PathCovered(0.6f);
+            Vector3 clipPosition = Vector3.forward * (100f * coveredAtClip);
+            Assert.That(Vector3.Distance(BoltTestRig.Position(Flight(prefab)), clipPosition), Is.LessThan(0.01f));
 
             _flights.Advance(launch + 0.8f, 0f);
 
-            Assert.That(Vector3.Distance(BoltTestRig.Position(Flight(prefab)), new Vector3(20f, 0f, 80f)),
-                Is.LessThan(0.01f));
+            float coveredSinceClip = (BoltTestRig.PathCovered(0.8f) - coveredAtClip) / (1f - coveredAtClip);
+            Assert.That(Vector3.Distance(BoltTestRig.Position(Flight(prefab)),
+                Vector3.Lerp(clipPosition, _target.position, coveredSinceClip)), Is.LessThan(0.01f));
 
             _flights.Advance(launch + 2f, 0f);
 
@@ -143,7 +147,8 @@ namespace EmpireAtWar.Tests.Weapon
             BoltTestRig.Launch(_flights, prefab, BoltTestRig.SpeedProfile(100f), _muzzle, _target, _health, _impacts,
                 isHit: true);
             _flights.Advance(launch + 0.6f, 0f);
-            Assert.That(BoltTestRig.Position(Flight(prefab)).z, Is.EqualTo(60f).Within(0.01f));
+            float reached = BoltTestRig.Position(Flight(prefab)).z;
+            Assert.That(reached, Is.EqualTo(100f * BoltTestRig.PathCovered(0.6f)).Within(0.01f));
             if (targetDies)
             {
                 _health.IsDestroyed = true;
@@ -152,9 +157,9 @@ namespace EmpireAtWar.Tests.Weapon
             else _health.HasShields = true;
             _flights.Advance(launch + 0.7f, 0f);
             _flights.Advance(launch + 0.8f, 0f);
-            Assert.That(BoltTestRig.Position(Flight(prefab)).z, Is.GreaterThanOrEqualTo(60f));
+            Assert.That(BoltTestRig.Position(Flight(prefab)).z, Is.GreaterThanOrEqualTo(reached));
             _flights.Advance(launch + 0.95f, 0f);
-            Assert.That(BoltTestRig.Position(Flight(prefab)).z, Is.GreaterThanOrEqualTo(60f));
+            Assert.That(BoltTestRig.Position(Flight(prefab)).z, Is.GreaterThanOrEqualTo(reached));
         }
 
         [Test]

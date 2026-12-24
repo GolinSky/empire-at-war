@@ -51,6 +51,9 @@ namespace EmpireAtWar.Tests.Weapon
             return pose.Start + pose.Path * pose.Progress;
         }
 
+        /// <summary>Share of the path an accelerating bolt has covered after a share of its flight time.</summary>
+        internal static float PathCovered(float timeShare) => 1f - BoltFlight.GetPathLeft(1f - timeShare);
+
         internal sealed class RecordingImpactView : IImpactVfx
         {
             public readonly List<Vector3> Positions = new List<Vector3>();

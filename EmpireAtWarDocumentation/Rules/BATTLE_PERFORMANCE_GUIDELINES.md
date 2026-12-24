@@ -249,6 +249,7 @@ Binding for any move, rename or split that touches an optimized unit. Copied 202
 - Pooled visuals (missiles, beams, ion pulses): `ShotEffectCache.TryAcquire` leases an idle visual or skips the draw → `SkippedVisuals`, `PendingDemand` (cap 256). `ShotPoolPrewarmer.Tick` budget: 2 ms while demand is pending, else 0.5 ms; never instantiate while firing.
 - Bolts (`BoltShot` prefabs: Projectile, Dual, Quad, Octuple, Dby827, HypervelocitySlug) are authoring-only. `BoltFlightBatch` holds pure-C# `BoltFlight`s; one `BoltLayer` per prefab draws all its bolts as particles of one shared copy of the prefab's particle system (barrel offsets read from the authored burst). No per-bolt GameObject, so bolts never run out.
 - Particles are written by `BoltParticleJob` in `PostTick` (after every Update, before Unity simulates/bounds particle systems). Muzzle flashes come from a per-layer pool (16 prewarmed, ≤1 created/frame on demand, cap 256); no idle flash → no flash.
+- Bolts accelerate (2026-12-24): drawn speed starts at 0.35× `ProjectileSpeed` and rises evenly to 1.65× at impact (`BoltFlight.LAUNCH_SPEED_SHARE`). Flight time is unchanged → damage timing is unchanged. Missiles and `IonPulseShot` stay linear; a drawn missile's position is what point defense aims at.
 - Network CSV pool columns: `pool_pending_visuals`, `pool_skipped_visuals_s`, `pool_starving`; the wait columns are gone.
 - Source + Unity compile and an edit-mode layer build (6 prefabs, barrels 1/2/4/8) were verified. Tests were not run; visual parity and FPS need user acceptance in-game.
 

@@ -70,8 +70,27 @@ namespace EmpireAtWar.Tests.Weapon
 
             Assert.That(remaining, Is.EqualTo(travel - 0.25f).Within(0.0001f));
             _flights.Advance(launch, 0f);
-            Assert.That(Vector3.Distance(BoltTestRig.Position(Flight(0)), _target.position * (0.25f / travel)),
-                Is.LessThan(0.01f));
+            Assert.That(Vector3.Distance(BoltTestRig.Position(Flight(0)),
+                _target.position * BoltTestRig.PathCovered(0.25f / travel)), Is.LessThan(0.01f));
+        }
+
+        [Test]
+        public void Bolt_StartsSlowAndSpeedsUpUntilItLands()
+        {
+            float launch = Time.time;
+            float remaining = Fire();
+            float previousPosition = 0f;
+            float previousStep = 0f;
+            for (int i = 1; i < 10; i++)
+            {
+                _flights.Advance(launch + remaining * i / 10f, 0f);
+                float position = BoltTestRig.Position(Flight(0)).z;
+                float step = position - previousPosition;
+                Assert.That(step, Is.GreaterThan(previousStep));
+                previousPosition = position;
+                previousStep = step;
+            }
+            Assert.That(_target.position.z - previousPosition, Is.GreaterThan(previousStep));
         }
 
         [Test]
@@ -107,7 +126,8 @@ namespace EmpireAtWar.Tests.Weapon
             _flights.Advance(launch + 0.5f, 0f);
             Assert.That(layer.DrawnParticles, Is.EqualTo(2 * layer.Barrels));
             Assert.That(BoltTestRig.Particles(layer).particleCount, Is.EqualTo(2 * layer.Barrels));
-            Assert.That(Vector3.Distance(BoltTestRig.Position(Flight(0)), Vector3.forward * 50f), Is.LessThan(0.01f));
+            Assert.That(Vector3.Distance(BoltTestRig.Position(Flight(0)),
+                _target.position * BoltTestRig.PathCovered(0.5f)), Is.LessThan(0.01f));
         }
 
         [Test]

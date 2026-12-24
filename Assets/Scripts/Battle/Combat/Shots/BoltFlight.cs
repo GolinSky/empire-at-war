@@ -23,6 +23,9 @@ namespace EmpireAtWar.Battle.Combat
         // Seconds between shield-surface clips of a tracked aim point. In between, the clipped point moves with
         // the target; the landing frame always clips again, so impacts sit exactly on the shield.
         private const float SURFACE_REFRESH_INTERVAL = 0.1f;
+        // Drawn speed at the muzzle as a share of the weapon's projectile speed. The bolt accelerates evenly from
+        // there to (2 - this) at impact, so it is easy to see leaving the gun and still lands on time.
+        private const float LAUNCH_SPEED_SHARE = 0.35f;
 
         private readonly Action _onIntercepted;
 
@@ -49,8 +52,8 @@ namespace EmpireAtWar.Battle.Combat
 
         private float _arrivalTime;
         private float _travelTime;
-        // Flight time left when the bolt was last anchored.
-        private float _anchorDuration;
+        // Share of the flight path left when the bolt was last anchored.
+        private float _anchorPathLeft;
         private float _progress;
         private float _nextSurfaceRefresh;
 
@@ -99,9 +102,9 @@ namespace EmpireAtWar.Battle.Combat
             _travelTime = prefab.GetFlightSeconds(muzzle, _lastAimPoint, profile, 0f);
             float remaining = prefab.GetFlightSeconds(muzzle, _lastAimPoint, profile, lateSeconds);
             _anchor = muzzle;
-            _anchorDuration = _travelTime;
+            _anchorPathLeft = 1f;
             _arrivalTime = Time.time + remaining;
-            _progress = _travelTime > 0f ? (_travelTime - remaining) / _travelTime : 0f;
+            _progress = _travelTime > 0f ? GetProgress(remaining) : 0f;
             Size = profile.Size * prefab.SizeScale;
             Color = profile.Color;
             IsFlying = true;
@@ -131,9 +134,16 @@ namespace EmpireAtWar.Battle.Combat
 
             // Between shield clips any aim correction moves the bolt by correction * progress,
             // so the path bends gently instead of the heading snapping.
-            _progress = 1f - remaining / _anchorDuration;
+            _progress = GetProgress(remaining);
             return true;
         }
+
+        /// <summary>Share of the flight path still ahead when <paramref name="timeLeft"/> (1 to 0) of the flight is left.</summary>
+        internal static float GetPathLeft(float timeLeft) =>
+            timeLeft * (2f - LAUNCH_SPEED_SHARE - (1f - LAUNCH_SPEED_SHARE) * timeLeft);
+
+        // How far the bolt is from its anchor to the impact point, 0 to 1.
+        private float GetProgress(float remaining) => 1f - GetPathLeft(remaining / _travelTime) / _anchorPathLeft;
 
         /// <summary>Drops the bolt without an impact, e.g. when the battle resets.</summary>
         internal void Stop()
@@ -172,8 +182,8 @@ namespace EmpireAtWar.Battle.Combat
                 // current position first, so the jump bends the rest of the flight instead of teleporting the bolt.
                 if (remaining > 0f)
                 {
-                    _anchor += (_flightAimPoint - _anchor) * (1f - remaining / _anchorDuration);
-                    _anchorDuration = remaining;
+                    _anchor += (_flightAimPoint - _anchor) * GetProgress(remaining);
+                    _anchorPathLeft = GetPathLeft(remaining / _travelTime);
                 }
                 _surfaceOffset = ResolveAimPoint(_anchor, targetPoint) - targetPoint;
                 _nextSurfaceRefresh = now + SURFACE_REFRESH_INTERVAL;
