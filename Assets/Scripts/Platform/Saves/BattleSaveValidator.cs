@@ -47,17 +47,17 @@ namespace EmpireAtWar.Platform.Saves
         public IReadOnlyList<string> Validate(BattleSave save, BattleDefinition definition)
         {
             FactionCatalog factions = _assets.Load<FactionCatalog>(nameof(FactionCatalog));
+            UnitCatalog units = _assets.Load<UnitCatalog>(nameof(UnitCatalog));
             ValidateMapCounts(save, definition);
             ValidateSurvival(save, definition, factions);
             ValidateControlGroups(save.ControlGroups);
-            ValidateLosses(save.PlayerLosses);
-            ValidateLosses(save.EnemyLosses);
+            ValidateLosses(save.PlayerLosses, units);
+            ValidateLosses(save.EnemyLosses, units);
 
             MiningFacilityCatalog mines = _assets.Load<MiningFacilityCatalog>(nameof(MiningFacilityCatalog));
             DefendPlatformCatalog platforms = _assets.Load<DefendPlatformCatalog>(nameof(DefendPlatformCatalog));
             SuperWeaponCatalog superWeapons = _assets.Load<SuperWeaponCatalog>(nameof(SuperWeaponCatalog));
             StationLevelData levels = _assets.Load<StationLevelData>(nameof(StationLevelData));
-            UnitCatalog units = _assets.Load<UnitCatalog>(nameof(UnitCatalog));
             BattleRules rules = _assets.Load<BattleRulesCatalog>(nameof(BattleRulesCatalog)).Get(definition.Ruleset);
 
             var rosters = new Dictionary<PlayerId, FactionRoster>();
@@ -94,7 +94,7 @@ namespace EmpireAtWar.Platform.Saves
             foreach (UnitSave unit in save.Units)
                 ValidateUnit(unit, players, rosters, factions, units, squadrons, adoptedSquadrons, save.Header.Version,
                     changes);
-            ValidatePlayers(save.Players, players, rosters, levels, squadrons);
+            ValidatePlayers(save.Players, players, rosters, levels, squadrons, units);
             ValidateCombatAndVictory(save, players, entityIds);
 
             // Commit only after all checks pass, so a rejected or retried load keeps the saved values.
@@ -121,7 +121,7 @@ namespace EmpireAtWar.Platform.Saves
             }
         }
 
-        private static void ValidateLosses(IReadOnlyList<BattleUnitLoss> losses)
+        private static void ValidateLosses(IReadOnlyList<BattleUnitLoss> losses, UnitCatalog units)
         {
             var types = new HashSet<(BattleLossKind, int, int)>();
             foreach (BattleUnitLoss loss in losses)
@@ -130,8 +130,8 @@ namespace EmpireAtWar.Platform.Saves
                     throw new InvalidDataException("Saved battle losses must have positive counts.");
                 bool validType = loss.Kind switch
                 {
-                    BattleLossKind.Ship => Enum.IsDefined(typeof(ShipType), loss.UnitType.ShipType),
-                    BattleLossKind.Squadron => Enum.IsDefined(typeof(SquadronType), loss.UnitType.SquadronType),
+                    BattleLossKind.Ship => units.TryGetShip(loss.TypeId, out _),
+                    BattleLossKind.Squadron => units.TryGetSquadron(loss.TypeId, out _),
                     BattleLossKind.SpaceStation => Enum.IsDefined(typeof(FactionType), loss.StationFaction),
                     BattleLossKind.DefendPlatform => Enum.IsDefined(typeof(DefendPlatformType), loss.DefendPlatformType),
                     BattleLossKind.MiningFacility => Enum.IsDefined(typeof(MiningFacilityType), loss.MiningFacilityType),
@@ -492,7 +492,7 @@ namespace EmpireAtWar.Platform.Saves
 
         private static void ValidatePlayers(PlayerSave[] saves, IReadOnlyDictionary<PlayerId, BattlePlayer> players,
             IReadOnlyDictionary<PlayerId, FactionRoster> rosters, StationLevelData levels,
-            IReadOnlyDictionary<long, UnitSave> squadrons)
+            IReadOnlyDictionary<long, UnitSave> squadrons, UnitCatalog units)
         {
             var seen = new HashSet<PlayerId>();
             foreach (PlayerSave save in saves)
@@ -505,9 +505,9 @@ namespace EmpireAtWar.Platform.Saves
                     if (!Enum.IsDefined(typeof(ResearchType), research.Type) ||
                         !roster.ResearchLines.ContainsKey(research.Type) || research.CompletedTiers < 0)
                         throw new InvalidDataException($"Saved research {research.Type} is not valid for {save.Player}.");
-                ValidateRequests(save.Production, roster, levels);
-                ValidateRequests(save.Reserve, roster, levels);
-                ValidateRequests(save.PendingBuilds, roster, levels);
+                ValidateRequests(save.Production, roster, levels, units);
+                ValidateRequests(save.Reserve, roster, levels, units);
+                ValidateRequests(save.PendingBuilds, roster, levels, units);
                 foreach (long id in save.PaidSquadrons)
                     if (!squadrons.TryGetValue(id, out UnitSave unit) || unit.Owner != save.Player ||
                         !roster.Squadrons.ContainsKey(unit.UnitType.SquadronType))
@@ -521,15 +521,16 @@ namespace EmpireAtWar.Platform.Saves
             }
         }
 
-        private static void ValidateRequests(UnitRequestSave[] requests, FactionRoster roster, StationLevelData levels)
+        private static void ValidateRequests(UnitRequestSave[] requests, FactionRoster roster, StationLevelData levels,
+            UnitCatalog units)
         {
             foreach (UnitRequestSave request in requests)
             {
                 bool valid = request.Kind switch
                 {
-                    UnitRequestKind.Ship => Enum.IsDefined(typeof(ShipType), (ShipType)request.Key) &&
+                    UnitRequestKind.Ship => units.TryGetShip(request.Key, out _) &&
                         ShipRequestRestore.CanRestoreShip(roster, (ShipType)request.Key),
-                    UnitRequestKind.Squadron => Enum.IsDefined(typeof(SquadronType), (SquadronType)request.Key) &&
+                    UnitRequestKind.Squadron => units.TryGetSquadron(request.Key, out _) &&
                         roster.Squadrons.ContainsKey((SquadronType)request.Key),
                     UnitRequestKind.Level => request.Key >= 1 && levels.GetLevelFactionData(request.Key) != null,
                     UnitRequestKind.MiningFacility => Enum.IsDefined(typeof(MiningFacilityType), (MiningFacilityType)request.Key) &&

@@ -42,7 +42,7 @@ Counts are fixture source files carrying a category on the class or on one of it
 | `Economy` | 16 |
 | `EditorPlayMode` | 6 |
 | `EnemyAi` | 47 |
-| `GameFlow` | 20 |
+| `GameFlow` | 21 |
 | `Health` | 15 |
 | `Map` | 20 |
 | `MapExhaustive` | 2 |
@@ -340,7 +340,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [TeamAssaultPlanTests.cs](../../Assets/Scripts/Tests/Editor/EnemyAi/TeamAssaultPlanTests.cs)
 - [WithdrawRouteTests.cs](../../Assets/Scripts/Tests/Editor/EnemyAi/WithdrawRouteTests.cs)
 
-### GameFlow (20)
+### GameFlow (21)
 
 - [AutosaveScheduleTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/AutosaveScheduleTests.cs)
 - [BattleDefinitionTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/BattleDefinitionTests.cs)
@@ -361,6 +361,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [SurvivalCoopTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/SurvivalCoopTests.cs)
 - [SurvivalGameplayTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/SurvivalGameplayTests.cs)
 - [SurvivalSpawnTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/SurvivalSpawnTests.cs)
+- [UnitSaveFormatTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/UnitSaveFormatTests.cs)
 - [UnitSaveTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/UnitSaveTests.cs)
 
 ### Health (15)

@@ -16,8 +16,8 @@ namespace EmpireAtWar.Battle.Entities
         [SerializeField] private long id;
         [SerializeField] private int owner;
         [SerializeField] private bool isShip;
-        [SerializeField] private ShipType shipType;
-        [SerializeField] private SquadronType squadronType;
+        [SerializeField] private int shipType;
+        [SerializeField] private int squadronType;
         [SerializeField] private Vector3 position;
         [SerializeField] private Quaternion rotation;
         [SerializeField] private UnitHealthSave health;
@@ -29,7 +29,7 @@ namespace EmpireAtWar.Battle.Entities
 
         public long Id => id;
         public PlayerId Owner => new PlayerId(owner);
-        public UnitTypeId UnitType => isShip ? UnitTypeId.Ship(shipType) : UnitTypeId.Squadron(squadronType);
+        public UnitTypeId UnitType => isShip ? UnitTypeId.FromShipId(shipType) : UnitTypeId.FromSquadronId(squadronType);
         public Vector3 Position => position;
         public Quaternion Rotation => rotation;
         public UnitHealthSave Health => health;
@@ -51,8 +51,8 @@ namespace EmpireAtWar.Battle.Entities
             id = id,
             owner = owner.Index,
             isShip = unitType.IsShip,
-            shipType = unitType.IsShip ? unitType.ShipType : default,
-            squadronType = unitType.IsSquadron ? unitType.SquadronType : default,
+            shipType = unitType.IsShip ? unitType.Id : 0,
+            squadronType = unitType.IsSquadron ? unitType.Id : 0,
             position = position,
             rotation = rotation,
             health = health,
