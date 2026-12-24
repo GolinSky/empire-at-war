@@ -81,24 +81,24 @@ public static class VengeanceBuilder
         { Name = name; Type = HardPointType.Weapon; Weapon = weapon; Min = min; Max = max; Sockets = new string[0]; Position = position; MainBattery = false; }
         public Mount(string name, HardPointType type, WeaponType weapon, float min, float max, params string[] sockets)
         { Name = name; Type = type; Weapon = weapon; Min = min; Max = max; Sockets = sockets; Position = null;
-          MainBattery = weapon == WeaponType.HeavyQuadMassDriver; }
+          MainBattery = weapon == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyQuadMassDriver"); }
     }
 
     // Index = ShipUnits index = hardpoint id. Yaw 0 = bow, positive = starboard. Cone widths are the source's 45 and 180.
     static readonly Mount[] MOUNTS =
     {
-        new Mount("MassDriverPort", HardPointType.Weapon, WeaponType.HeavyQuadMassDriver, -22.5f, 22.5f, "MuzzleA_00", "MuzzleA_01"),
-        new Mount("MassDriverStarboard", HardPointType.Weapon, WeaponType.HeavyQuadMassDriver, -22.5f, 22.5f, "MuzzleA_02", "MuzzleA_03"),
-        new Mount("TurbolaserPort", HardPointType.Weapon, WeaponType.DualHeavyTurboLaser, -135f, 45f, "MuzzleB_00"),
-        new Mount("TurbolaserStarboard", HardPointType.Weapon, WeaponType.DualHeavyTurboLaser, -45f, 135f, "MuzzleB_01"),
+        new Mount("MassDriverPort", HardPointType.Weapon, EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyQuadMassDriver"), -22.5f, 22.5f, "MuzzleA_00", "MuzzleA_01"),
+        new Mount("MassDriverStarboard", HardPointType.Weapon, EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyQuadMassDriver"), -22.5f, 22.5f, "MuzzleA_02", "MuzzleA_03"),
+        new Mount("TurbolaserPort", HardPointType.Weapon, EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualHeavyTurboLaser"), -135f, 45f, "MuzzleB_00"),
+        new Mount("TurbolaserStarboard", HardPointType.Weapon, EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualHeavyTurboLaser"), -45f, 135f, "MuzzleB_01"),
         // The source engine bone floats above the pod; the pod nozzle marker is the visible engine.
         new Mount("Engines", HardPointType.Engines, default, 0f, 0f, "engine2"),
         // Added after the engines so older indices keep their damage routing. Dorsal: the two empty turret rings on the
         // wing; cheek: outer faces of the gun pods. The hull has no turret model for them.
-        new Mount("MediumTurbolaserDorsalPort", WeaponType.MediumQuadTurbolaser, -135f, 45f, new Vector3(-8.35f, 17.1f, 0f)),
-        new Mount("MediumTurbolaserDorsalStarboard", WeaponType.MediumQuadTurbolaser, -45f, 135f, new Vector3(8.35f, 17.1f, 0f)),
-        new Mount("MediumTurbolaserCheekPort", WeaponType.MediumQuadTurbolaser, -165f, 15f, new Vector3(-16f, 14.8f, 4f)),
-        new Mount("MediumTurbolaserCheekStarboard", WeaponType.MediumQuadTurbolaser, -15f, 165f, new Vector3(16f, 14.8f, 4f)),
+        new Mount("MediumTurbolaserDorsalPort", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumQuadTurbolaser"), -135f, 45f, new Vector3(-8.35f, 17.1f, 0f)),
+        new Mount("MediumTurbolaserDorsalStarboard", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumQuadTurbolaser"), -45f, 135f, new Vector3(8.35f, 17.1f, 0f)),
+        new Mount("MediumTurbolaserCheekPort", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumQuadTurbolaser"), -165f, 15f, new Vector3(-16f, 14.8f, 4f)),
+        new Mount("MediumTurbolaserCheekStarboard", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumQuadTurbolaser"), -15f, 165f, new Vector3(16f, 14.8f, 4f)),
     };
 
     // Nozzle exits measured on the hull mesh (source units, x left, y aft, z up) and their diameters.

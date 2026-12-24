@@ -18,9 +18,9 @@ public static class InspectStationArmament
     // Same level 1 loadout as BuildStationArmament.
     private static readonly (WeaponType Type, int Count)[] _levelOne =
     {
-        (WeaponType.StationHeavyQuadTurboLaser, 1), (WeaponType.StationMediumQuadTurboLaser, 1),
-        (WeaponType.StationHeavyMissileLauncher, 1), (WeaponType.StationMediumProtonTorpedo, 1),
-        (WeaponType.StationQuadIonCannon, 1), (WeaponType.StationPointDefense, 1), (WeaponType.StationLaser, 1),
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationHeavyQuadTurboLaser"), 1), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationMediumQuadTurboLaser"), 1),
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationHeavyMissileLauncher"), 1), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationMediumProtonTorpedo"), 1),
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationQuadIonCannon"), 1), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationPointDefense"), 1), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationLaser"), 1),
     };
     private static readonly Color[] _markers =
     {

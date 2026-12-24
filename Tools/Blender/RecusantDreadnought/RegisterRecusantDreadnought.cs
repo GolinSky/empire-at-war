@@ -35,9 +35,9 @@ public static class RegisterRecusantDreadnought
         var loadout = WeaponLoadoutBaker.DeriveLoadout(Load<GameObject>(VIEW));
         var expected = new[]
         {
-            (WeaponType.DualHeavyTurboLaser, 12), (WeaponType.HeavyOctupleTurbolaser, 1),
-            (WeaponType.MediumQuadTurbolaser, 12), (WeaponType.HeavyDualIonCannon, 2),
-            (WeaponType.MediumDualLaser, 2)
+            (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualHeavyTurboLaser"), 12), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyOctupleTurbolaser"), 1),
+            (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumQuadTurbolaser"), 12), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualIonCannon"), 2),
+            (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumDualLaser"), 2)
         };
         if (!loadout.Select(x => (x.WeaponType, x.Count)).SequenceEqual(expected))
             throw new InvalidOperationException("The saved weapon component does not have the approved 29-mount loadout.");

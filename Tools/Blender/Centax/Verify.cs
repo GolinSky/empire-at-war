@@ -33,9 +33,9 @@ public static class VerifyCentax
         var hardpoints = view.GetComponentsInChildren<HardPoint>(true).OrderBy(p => p.Id).ToArray();
         Check(hardpoints.Length == 13 && hardpoints.Select(p => p.Id).SequenceEqual(Enumerable.Range(0, 13)), "Thirteen ordered unique hardpoint IDs");
         var weapons = hardpoints.OfType<WeaponHardPoint>().ToArray();
-        Check(weapons.Length == 11 && weapons.Count(p => p.WeaponType == WeaponType.Laser) == 8
-            && weapons.Count(p => p.WeaponType == WeaponType.ProtonTorpedo) == 2
-            && weapons.Count(p => p.WeaponType == WeaponType.DualMediumTurboLaser) == 1, "Eight lasers, two proton launchers and one dual turbolaser battery");
+        Check(weapons.Length == 11 && weapons.Count(p => p.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("Laser")) == 8
+            && weapons.Count(p => p.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("ProtonTorpedo")) == 2
+            && weapons.Count(p => p.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualMediumTurboLaser")) == 1, "Eight lasers, two proton launchers and one dual turbolaser battery");
         Check(hardpoints[11].HardPointType == HardPointType.Engines && hardpoints[12].HardPointType == HardPointType.ShieldGenerator, "Engine and shield generator");
         var sockets = view.GetComponentsInChildren<Transform>(true).ToArray();
         var socketNames = Enumerable.Range(1, 10).Select(i => "HP" + i.ToString("00")).Concat(new[] {"HP11 midpoint", "HP_E", "HP_S"}).ToArray();

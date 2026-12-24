@@ -44,7 +44,7 @@ public static class YWingBomberVerify
             ability=new{ability.DisplayName,ability.RecoveryDelay,ability.Range},
             roster=new{roster.Name,roster.Price,roster.AvailableLevel,icon=AssetDatabase.GetAssetPath(roster.Icon)},preview=AssetDatabase.GetAssetPath(preview),
             addressables=new[]{VIEW,DATA}.Select(p=>new{path=p,address=AddressableAssetSettingsDefaultObject.Settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(p)).address}).ToArray(),
-            profiles=new[]{WeaponType.LightDualLaser,WeaponType.HeavyDualIonStunner,WeaponType.MediumProtonTorpedo}.Select(t=>new{type=t.ToString(),shots=weapons.GetProfile(t).ShotsPerSalvo,damage=weapons.GetProfile(t).Damage}).ToArray(),
+            profiles=new[]{EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("LightDualLaser"),EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualIonStunner"),EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumProtonTorpedo")}.Select(t=>new{type=t.ToString(),shots=weapons.GetProfile(t).ShotsPerSalvo,damage=weapons.GetProfile(t).Damage}).ToArray(),
             existingRepublicYWingHull=AssetDatabase.LoadAssetAtPath<SquadronData>("Assets/Settings/Data/Squadron/YWingSquadronData.asset").MemberHull
         };
         System.IO.File.WriteAllText("Temp/YWingBomberImport/Verification.json",Newtonsoft.Json.JsonConvert.SerializeObject(result,Newtonsoft.Json.Formatting.Indented));

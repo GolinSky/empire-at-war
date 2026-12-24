@@ -69,7 +69,7 @@ public static class RenderInterceptorIV
             // The point defense mounts have no art either: green dots.
             var defenseMaterial = new Material(dotMaterial) { color = Color.green }; wreckMaterials.Add(defenseMaterial);
             GameObject[] defense = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Models/Ships/Underworld/View/InterceptorIVShipView.prefab")
-                .GetComponentsInChildren<WeaponHardPoint>(true).Where(p => p.WeaponType == WeaponType.PointDefense).Select(p =>
+                .GetComponentsInChildren<WeaponHardPoint>(true).Where(p => p.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense")).Select(p =>
                 {
                     var mark = GameObject.CreatePrimitive(PrimitiveType.Sphere); UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(mark, scene);
                     mark.layer = 30; mark.transform.localScale = Vector3.one * 1.2f; mark.transform.position = p.transform.position;

@@ -44,7 +44,7 @@ public static class MankvimIntegration
         Field(data, "MemberCount").intValue = MEMBERS;
         var loadout = data.FindProperty("weaponLoadout");
         loadout.arraySize = 1;
-        loadout.GetArrayElementAtIndex(0).FindPropertyRelative("weaponType").intValue = (int)WeaponType.MankvimLaser;
+        loadout.GetArrayElementAtIndex(0).FindPropertyRelative("weaponType").intValue = (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MankvimLaser");
         loadout.GetArrayElementAtIndex(0).FindPropertyRelative("count").intValue = MEMBERS;
         data.FindProperty("roles").intValue = (1 << 3) | (1 << 4) | (1 << 9); // Fragile | Fast | AntiStrikecraft (provisional)
         Save(data);
@@ -81,7 +81,7 @@ public static class MankvimIntegration
                 gun.transform.SetPositionAndRotation((left.position + right.position) * 0.5f, fighter.Body.rotation);
                 var gunData = new SerializedObject(gun);
                 Field(gunData, "Id").intValue = i;
-                Field(gunData, "WeaponType").intValue = (int)WeaponType.MankvimLaser;
+                Field(gunData, "WeaponType").intValue = (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MankvimLaser");
                 Save(gunData);
                 var fighterData = new SerializedObject(fighter);
                 fighterData.FindProperty("id").intValue = i;

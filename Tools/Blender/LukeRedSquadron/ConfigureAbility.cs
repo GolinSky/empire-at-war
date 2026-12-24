@@ -34,8 +34,8 @@ public static class LukeAbilityConfiguration
         settings.FindPropertyRelative("damage").floatValue = 4000f;
         settings.FindPropertyRelative("windup").floatValue = 1.25f;
         var projectile = settings.FindPropertyRelative("projectile");
-        projectile.boxedValue = JsonUtility.FromJson<WeaponProfile>(JsonUtility.ToJson(weapons.GetProfile(WeaponType.XWingProtonTorpedo)));
-        projectile.FindPropertyRelative("damageType").intValue = (int)DamageType.PrecisionStrike;
+        projectile.boxedValue = JsonUtility.FromJson<WeaponProfile>(JsonUtility.ToJson(weapons.GetProfile(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("XWingProtonTorpedo"))));
+        projectile.FindPropertyRelative("damageType").intValue = (int)EmpireAtWar.Editor.EditorWeaponCatalog.Damage("PrecisionStrike");
         projectile.FindPropertyRelative("damage").floatValue = 4000f;
         projectile.FindPropertyRelative("shotsPerSalvo").intValue = 1;
         projectile.FindPropertyRelative("shotInterval").floatValue = 0f;
@@ -49,10 +49,10 @@ public static class LukeAbilityConfiguration
         var types = matrix.FindProperty("damageTypes");
         SerializedProperty precision = null;
         for (int i = 0; i < types.arraySize; i++)
-            if (types.GetArrayElementAtIndex(i).FindPropertyRelative("damageType").intValue == (int)DamageType.PrecisionStrike)
+            if (types.GetArrayElementAtIndex(i).FindPropertyRelative("damageType").intValue == (int)EmpireAtWar.Editor.EditorWeaponCatalog.Damage("PrecisionStrike"))
                 precision = types.GetArrayElementAtIndex(i);
         if (precision == null) { int index = types.arraySize++; precision = types.GetArrayElementAtIndex(index); }
-        precision.FindPropertyRelative("damageType").intValue = (int)DamageType.PrecisionStrike;
+        precision.FindPropertyRelative("damageType").intValue = (int)EmpireAtWar.Editor.EditorWeaponCatalog.Damage("PrecisionStrike");
         foreach (string group in new[] { "damage", "accuracy" })
             foreach (string shipClass in new[] { "fighter", "bomber", "interceptor", "corvette", "frigate", "cruiser", "capital", "heavyCapital", "structure", "heroStrikecraft" })
                 precision.FindPropertyRelative(group + "." + shipClass).floatValue = new[] { "capital", "heavyCapital", "structure" }.Contains(shipClass) ? 1f : 0f;

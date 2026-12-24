@@ -130,8 +130,8 @@ public static class ConsolidateFighterGuns
 
     private static IEnumerable<IGrouping<int, WeaponHardPoint>> Channels(FighterHardPoint fighter, WeaponsData weapons) =>
         fighter.GetComponentsInChildren<WeaponHardPoint>(true).GroupBy(gun =>
-            weapons.GetProfile(gun.WeaponType).Family is WeaponFamily.FighterLaser or
-                WeaponFamily.InterceptorLaser or WeaponFamily.HeroLaser ? -1 : (int)gun.WeaponType);
+            weapons.GetProfile(gun.WeaponType).Family is var family && (family == EmpireAtWar.Editor.EditorWeaponCatalog.Family("FighterLaser") ||
+                family == EmpireAtWar.Editor.EditorWeaponCatalog.Family("InterceptorLaser") || family == EmpireAtWar.Editor.EditorWeaponCatalog.Family("HeroLaser")) ? -1 : (int)gun.WeaponType);
 
     private static WeaponHardPoint Retained(FighterHardPoint fighter, IEnumerable<WeaponHardPoint> channel) =>
         channel.Contains(fighter.Gun) ? fighter.Gun : channel.First();

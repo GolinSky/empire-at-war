@@ -185,7 +185,7 @@ public static class SunderedHeartBuilder
             var health = root.GetComponentsInChildren<HealthComponent>(true).Single();
             HardPoint[] units = health.ShipUnits.ToArray();
             WeaponHardPoint[] weapons = units.OfType<WeaponHardPoint>().ToArray();
-            WeaponHardPoint[] defense = weapons.Where(w => w.WeaponType == WeaponType.PointDefense).ToArray();
+            WeaponHardPoint[] defense = weapons.Where(w => w.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense")).ToArray();
             if (units.Length != 12 || weapons.Length != 10 || defense.Length != 2)
                 throw new InvalidOperationException("The corvette donor changed: expected 8 lasers, 2 point defense, engine, generator.");
             foreach (int index in SIDE_LASERS)

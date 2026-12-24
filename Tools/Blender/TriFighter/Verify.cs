@@ -35,10 +35,10 @@ var fighters = view.GetComponentsInChildren<FighterHardPoint>(true);
 var guns = view.GetComponentsInChildren<WeaponHardPoint>(true);
 Check(fighters.Length == data.MemberCount && data.MemberCount == 8, "view: 8 members == data.MemberCount");
 Check(fighters.Select(f => f.Id).OrderBy(i => i).SequenceEqual(Enumerable.Range(0, 8)), "view: fighter ids 0..7");
-Check(guns.Length == 8 && guns.All(g => g.WeaponType == WeaponType.TriFighterLaser), "view: 8 TriFighterLaser hardpoints");
+Check(guns.Length == 8 && guns.All(g => g.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("TriFighterLaser")), "view: 8 TriFighterLaser hardpoints");
 Check(guns.Select(g => g.Id).Distinct().Count() == 8, "view: unique gun ids");
 var loadout = new SerializedObject(data).FindProperty("weaponLoadout");
-Check(loadout.arraySize == 1 && loadout.GetArrayElementAtIndex(0).FindPropertyRelative("weaponType").intValue == (int)WeaponType.TriFighterLaser
+Check(loadout.arraySize == 1 && loadout.GetArrayElementAtIndex(0).FindPropertyRelative("weaponType").intValue == (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("TriFighterLaser")
     && loadout.GetArrayElementAtIndex(0).FindPropertyRelative("count").intValue == guns.Length, "data: loadout count == mounts (8)");
 var root = view.GetComponents<MonoBehaviour>();
 Check(Items(view.GetComponent<EmpireAtWar.Battle.Entities.Squadrons.SquadronFlightComponent>(), "fighters").SequenceEqual(fighters.OrderBy(f => f.Id)), "view: flight fighters list");

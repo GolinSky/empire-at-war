@@ -30,8 +30,8 @@ public static class HeroFighterVerify
     {
         _passed.Clear();
         object bossk = Check("BosskHoundsTooth", KnownSquadrons.BOSSK_HOUNDS_TOOTH,
-            new[] { WeaponType.BosskLaser, WeaponType.BosskConcussionMissile }, new ShipAbilityId[0]);
-        object ig88 = Check("IG88IG2000", KnownSquadrons.IG88_IG2000, new[] { WeaponType.IG88Laser }, new[] { ShipAbilityId.IonShot });
+            new[] { EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("BosskLaser"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("BosskConcussionMissile") }, new ShipAbilityId[0]);
+        object ig88 = Check("IG88IG2000", KnownSquadrons.IG88_IG2000, new[] { EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("IG88Laser") }, new[] { ShipAbilityId.IonShot });
         Render();
         return new { passed = _passed.Count, bossk, ig88, render = OUTPUT + "Peers.png" };
     }
@@ -58,7 +58,7 @@ public static class HeroFighterVerify
         Expect("mounts", guns.Select(g => g.WeaponType).SequenceEqual(weaponTypes) && guns.Select(g => g.Id).SequenceEqual(Enumerable.Range(0, guns.Length)));
         Expect("craft owns every mount", fighters[0].Gun == guns[0] &&
             BalancePrefabBindings.References(fighters[0], "additionalGuns").Cast<Object>().SequenceEqual(guns.Skip(1)));
-        Expect("missiles are run-only mounts", guns.All(g => g is FighterTorpedoHardPoint == (g.WeaponType == WeaponType.BosskConcussionMissile)));
+        Expect("missiles are run-only mounts", guns.All(g => g is FighterTorpedoHardPoint == (g.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("BosskConcussionMissile"))));
         Expect("weapon component lists every mount", BalancePrefabBindings.References(bindings.Weapons.Single(), "hardPoints").Cast<Object>().SequenceEqual(guns));
         Expect("mounts ahead of the center", guns.All(g => view.transform.InverseTransformPoint(g.transform.position).z > 0f));
         Expect("no colliders, trails", !parts.OfType<Collider>().Any() && !parts.OfType<TrailRenderer>().Any());

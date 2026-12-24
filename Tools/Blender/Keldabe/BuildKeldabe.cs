@@ -115,14 +115,14 @@ public static class KeldabeBuilder
     // Main batteries: every heavy gun that can fire forward, so the ship keeps its bow on the target.
     private static readonly Mount[] WEAPONS =
     {
-        new Mount("Turbolaser_ForePort", WeaponType.HeavyOctupleTurbolaser, "FP_TB_LFT_00", "FP_TB_LFT_01", -35f, 100f),
-        new Mount("Turbolaser_ForeStarboard", WeaponType.HeavyOctupleTurbolaser, "FP_TB_RGT_00", "FP_TB_RGT_01", 35f, 100f),
-        new Mount("Turbolaser_AftPort", WeaponType.HeavyOctupleTurbolaser, "FP_TB_LFT_02", "FP_TB_LFT_03", -90f, 105f),
-        new Mount("Turbolaser_AftStarboard", WeaponType.HeavyOctupleTurbolaser, "FP_TB_RGT_02", "FP_TB_RGT_03", 90f, 105f),
-        new Mount("IonCannon_Port", WeaponType.HeavyDualIonCannon, "FP_ION_LFT_00", "FP_ION_LFT_01", -90f, 105f),
-        new Mount("IonCannon_Starboard", WeaponType.HeavyDualIonCannon, "FP_ION_RGT_00", "FP_ION_RGT_01", 90f, 105f),
-        new Mount("MassDriver_Bow", WeaponType.HeavyQuadMassDriver, "FP_MDB_FRNT_00", "FP_MDB_FRNT_01", 0f, 135f),
-        new Mount("MassDriver_Stern", WeaponType.HeavyQuadMassDriver, "FP_MDB_BCK_00", "FP_MDB_BCK_01", 180f, 135f, false),
+        new Mount("Turbolaser_ForePort", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyOctupleTurbolaser"), "FP_TB_LFT_00", "FP_TB_LFT_01", -35f, 100f),
+        new Mount("Turbolaser_ForeStarboard", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyOctupleTurbolaser"), "FP_TB_RGT_00", "FP_TB_RGT_01", 35f, 100f),
+        new Mount("Turbolaser_AftPort", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyOctupleTurbolaser"), "FP_TB_LFT_02", "FP_TB_LFT_03", -90f, 105f),
+        new Mount("Turbolaser_AftStarboard", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyOctupleTurbolaser"), "FP_TB_RGT_02", "FP_TB_RGT_03", 90f, 105f),
+        new Mount("IonCannon_Port", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualIonCannon"), "FP_ION_LFT_00", "FP_ION_LFT_01", -90f, 105f),
+        new Mount("IonCannon_Starboard", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualIonCannon"), "FP_ION_RGT_00", "FP_ION_RGT_01", 90f, 105f),
+        new Mount("MassDriver_Bow", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyQuadMassDriver"), "FP_MDB_FRNT_00", "FP_MDB_FRNT_01", 0f, 135f),
+        new Mount("MassDriver_Stern", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyQuadMassDriver"), "FP_MDB_BCK_00", "FP_MDB_BCK_01", 180f, 135f, false),
     };
 
     /// <summary>A mount without a vanilla socket: the outermost hull point above or below <see cref="Inside"/>.</summary>
@@ -148,24 +148,24 @@ public static class KeldabeBuilder
     // broadside arc, 15 degrees across the bow to 160 aft; point defense covers the full circle in game.
     private static readonly AddedMount[] ADDED_WEAPONS =
     {
-        new AddedMount("DualTurbolaser_ForePort", WeaponType.DualHeavyTurboLaser, new Vector3(-14f, 0f, -10f), Vector3.up, -72.5f, 87.5f),
-        new AddedMount("DualTurbolaser_ForeStarboard", WeaponType.DualHeavyTurboLaser, new Vector3(14f, 0f, -10f), Vector3.up, 72.5f, 87.5f),
-        new AddedMount("DualTurbolaser_FinPort", WeaponType.DualHeavyTurboLaser, new Vector3(-28f, 0f, -54f), Vector3.up, -72.5f, 87.5f),
-        new AddedMount("DualTurbolaser_FinStarboard", WeaponType.DualHeavyTurboLaser, new Vector3(28f, 0f, -54f), Vector3.up, 72.5f, 87.5f),
-        new AddedMount("PointDefense_NeckPort", WeaponType.PointDefense, new Vector3(-4.5f, 0f, 52f), Vector3.up, 0f, 180f),
-        new AddedMount("PointDefense_NeckStarboard", WeaponType.PointDefense, new Vector3(4.5f, 0f, 52f), Vector3.up, 0f, 180f),
-        new AddedMount("PointDefense_KeelPort", WeaponType.PointDefense, new Vector3(-28f, -12f, -54f), Vector3.down, 0f, 180f),
-        new AddedMount("PointDefense_KeelStarboard", WeaponType.PointDefense, new Vector3(28f, -12f, -54f), Vector3.down, 0f, 180f),
+        new AddedMount("DualTurbolaser_ForePort", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualHeavyTurboLaser"), new Vector3(-14f, 0f, -10f), Vector3.up, -72.5f, 87.5f),
+        new AddedMount("DualTurbolaser_ForeStarboard", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualHeavyTurboLaser"), new Vector3(14f, 0f, -10f), Vector3.up, 72.5f, 87.5f),
+        new AddedMount("DualTurbolaser_FinPort", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualHeavyTurboLaser"), new Vector3(-28f, 0f, -54f), Vector3.up, -72.5f, 87.5f),
+        new AddedMount("DualTurbolaser_FinStarboard", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualHeavyTurboLaser"), new Vector3(28f, 0f, -54f), Vector3.up, 72.5f, 87.5f),
+        new AddedMount("PointDefense_NeckPort", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense"), new Vector3(-4.5f, 0f, 52f), Vector3.up, 0f, 180f),
+        new AddedMount("PointDefense_NeckStarboard", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense"), new Vector3(4.5f, 0f, 52f), Vector3.up, 0f, 180f),
+        new AddedMount("PointDefense_KeelPort", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense"), new Vector3(-28f, -12f, -54f), Vector3.down, 0f, 180f),
+        new AddedMount("PointDefense_KeelStarboard", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense"), new Vector3(28f, -12f, -54f), Vector3.down, 0f, 180f),
     };
 
     // Appended after the hangar, which keeps its index: the bow underside and the top of the stern wings, the two
     // sides without point defense above.
     private static readonly AddedMount[] ADDED_AFTER_HANGAR =
     {
-        new AddedMount("PointDefense_ChinPort", WeaponType.PointDefense, new Vector3(-3f, -20f, 62f), Vector3.down, 0f, 180f),
-        new AddedMount("PointDefense_ChinStarboard", WeaponType.PointDefense, new Vector3(3f, -20f, 62f), Vector3.down, 0f, 180f),
-        new AddedMount("PointDefense_WingPort", WeaponType.PointDefense, new Vector3(-41f, -4f, -38f), Vector3.up, 0f, 180f),
-        new AddedMount("PointDefense_WingStarboard", WeaponType.PointDefense, new Vector3(41f, -4f, -38f), Vector3.up, 0f, 180f),
+        new AddedMount("PointDefense_ChinPort", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense"), new Vector3(-3f, -20f, 62f), Vector3.down, 0f, 180f),
+        new AddedMount("PointDefense_ChinStarboard", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense"), new Vector3(3f, -20f, 62f), Vector3.down, 0f, 180f),
+        new AddedMount("PointDefense_WingPort", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense"), new Vector3(-41f, -4f, -38f), Vector3.up, 0f, 180f),
+        new AddedMount("PointDefense_WingStarboard", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense"), new Vector3(41f, -4f, -38f), Vector3.up, 0f, 180f),
     };
 
     private static readonly (string Name, HardPointType Type, string Socket)[] SYSTEMS =
@@ -376,7 +376,7 @@ public static class KeldabeBuilder
                 foreach (AddedMount mount in mounts)
                     all.Add(AddWeapon(weaponTemplate, weaponRoot, mount.Name, mount.Type, all.Count,
                         Surface(mount.Inside, mount.Outward, triangles), points, mount.PivotYaw, mount.HalfArc,
-                        mount.Type == WeaponType.DualHeavyTurboLaser));
+                        mount.Type == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualHeavyTurboLaser")));
             }
             AddMounts(ADDED_WEAPONS);
             HardPoint hangar = Object.Instantiate(donorPoints.First(p => p.HardPointType == HardPointType.Hangar), body);

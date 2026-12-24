@@ -24,21 +24,21 @@ public static class BuildStationArmament
     // Level 1 armament; level N installs this count times _levelFactor[N - 1] of every type.
     private static readonly (WeaponType Type, int Count)[] _levelOne =
     {
-        (WeaponType.StationHeavyQuadTurboLaser, 1), (WeaponType.StationMediumQuadTurboLaser, 1),
-        (WeaponType.StationHeavyMissileLauncher, 1), (WeaponType.StationMediumProtonTorpedo, 1),
-        (WeaponType.StationQuadIonCannon, 1), (WeaponType.StationPointDefense, 1), (WeaponType.StationLaser, 1),
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationHeavyQuadTurboLaser"), 1), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationMediumQuadTurboLaser"), 1),
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationHeavyMissileLauncher"), 1), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationMediumProtonTorpedo"), 1),
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationQuadIonCannon"), 1), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationPointDefense"), 1), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationLaser"), 1),
     };
     // Source mounts keep their art class: each source (or earlier loadout) type moves to the station type of the same class.
     private static readonly (WeaponType From, WeaponType To)[] _originalRetype =
     {
-        (WeaponType.DualHeavyTurboLaser, WeaponType.StationHeavyQuadTurboLaser),
-        (WeaponType.Laser, WeaponType.StationLaser),
-        (WeaponType.ConcussionMissile, WeaponType.StationHeavyMissileLauncher),
-        (WeaponType.MediumMissileLauncher, WeaponType.StationHeavyMissileLauncher),
-        (WeaponType.ProtonTorpedo, WeaponType.StationMediumProtonTorpedo),
-        (WeaponType.MediumProtonTorpedo, WeaponType.StationMediumProtonTorpedo),
-        (WeaponType.IonCannon, WeaponType.StationQuadIonCannon),
-        (WeaponType.MediumDualIonCannon, WeaponType.StationQuadIonCannon),
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualHeavyTurboLaser"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationHeavyQuadTurboLaser")),
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("Laser"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationLaser")),
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("ConcussionMissile"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationHeavyMissileLauncher")),
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumMissileLauncher"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationHeavyMissileLauncher")),
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("ProtonTorpedo"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationMediumProtonTorpedo")),
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumProtonTorpedo"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationMediumProtonTorpedo")),
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("IonCannon"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationQuadIonCannon")),
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumDualIonCannon"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationQuadIonCannon")),
     };
 
     public static string Main(string faction)
@@ -73,7 +73,7 @@ public static class BuildStationArmament
                 foreach (var clone in spareClones.Where(h => h.WeaponType == entry.Type && !takenClones.Contains(h)).ToArray())
                     if (byType[entry.Type].Count < entry.Count * _levelFactor[_levelFactor.Length - 1]) { byType[entry.Type].Add(clone); takenClones.Add(clone); }
             spareClones = new Queue<WeaponHardPoint>(spareClones.Where(h => !takenClones.Contains(h)));
-            var template = originals.First(h => h.WeaponType == WeaponType.StationHeavyQuadTurboLaser);
+            var template = originals.First(h => h.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationHeavyQuadTurboLaser"));
             foreach (var entry in _levelOne)
             {
                 var existing = byType[entry.Type];

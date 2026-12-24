@@ -45,7 +45,7 @@ public static class UWingIntegration
         Field(data, "MemberCount").intValue = MEMBERS;
         var loadout = data.FindProperty("weaponLoadout");
         loadout.arraySize = 1;
-        loadout.GetArrayElementAtIndex(0).FindPropertyRelative("weaponType").intValue = (int)WeaponType.UWingLaser;
+        loadout.GetArrayElementAtIndex(0).FindPropertyRelative("weaponType").intValue = (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("UWingLaser");
         loadout.GetArrayElementAtIndex(0).FindPropertyRelative("count").intValue = MEMBERS;
         data.FindProperty("roles").intValue = (int)UnitRole.Brawler; // provisional
         data.FindProperty("<Abilities>k__BackingField").arraySize = 0; // no ability now (later user decision)
@@ -84,7 +84,7 @@ public static class UWingIntegration
                 gun.transform.SetPositionAndRotation((left.position + right.position) * 0.5f, fighter.Body.rotation);
                 var gunData = new SerializedObject(gun);
                 Field(gunData, "Id").intValue = i;
-                Field(gunData, "WeaponType").intValue = (int)WeaponType.UWingLaser;
+                Field(gunData, "WeaponType").intValue = (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("UWingLaser");
                 Save(gunData);
                 var fighterData = new SerializedObject(fighter);
                 fighterData.FindProperty("id").intValue = i;

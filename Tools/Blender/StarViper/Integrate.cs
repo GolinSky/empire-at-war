@@ -51,7 +51,7 @@ public static class StarViperIntegration
         Field(data, "MemberCount").intValue = MEMBERS;
         var loadout = data.FindProperty("weaponLoadout");
         loadout.arraySize = 1;
-        loadout.GetArrayElementAtIndex(0).FindPropertyRelative("weaponType").intValue = (int)WeaponType.StarViperLaser;
+        loadout.GetArrayElementAtIndex(0).FindPropertyRelative("weaponType").intValue = (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StarViperLaser");
         loadout.GetArrayElementAtIndex(0).FindPropertyRelative("count").intValue = MEMBERS;
         data.FindProperty("roles").intValue = 0; // same as the A-Wing; only ship AI reads roles
         Save(data);
@@ -87,7 +87,7 @@ public static class StarViperIntegration
                 gun.transform.SetPositionAndRotation(muzzles.Aggregate(Vector3.zero, (sum, t) => sum + t.position) / muzzles.Length, fighter.Body.rotation);
                 var gunData = new SerializedObject(gun);
                 Field(gunData, "Id").intValue = i;
-                Field(gunData, "WeaponType").intValue = (int)WeaponType.StarViperLaser;
+                Field(gunData, "WeaponType").intValue = (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StarViperLaser");
                 Save(gunData);
                 var fighterData = new SerializedObject(fighter);
                 fighterData.FindProperty("id").intValue = i;
@@ -185,10 +185,10 @@ public static class StarViperIntegration
             else property.intValue = item.Item2;
         }
 
-        var source = ((WeaponsData)weapons.targetObject).GetDefinition(WeaponType.AWingInterceptorLaser);
-        var weapon = Row(weapons.FindProperty("weapons"), "weaponType", (int)WeaponType.StarViperLaser);
+        var source = ((WeaponsData)weapons.targetObject).GetDefinition(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AWingInterceptorLaser"));
+        var weapon = Row(weapons.FindProperty("weapons"), "weaponType", (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StarViperLaser"));
         weapon.boxedValue = JsonUtility.FromJson<WeaponDefinition>(JsonUtility.ToJson(source));
-        weapon.FindPropertyRelative("weaponType").intValue = (int)WeaponType.StarViperLaser;
+        weapon.FindPropertyRelative("weaponType").intValue = (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StarViperLaser");
         weapon.FindPropertyRelative("unit").stringValue = STEM;
         weapon.FindPropertyRelative("faction").intValue = (int)KnownFactions.UNDERWORLD;
         weapon.FindPropertyRelative("damageMultiplier").floatValue = LASER_DAMAGE;

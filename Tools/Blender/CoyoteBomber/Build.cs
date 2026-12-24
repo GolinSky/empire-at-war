@@ -221,8 +221,8 @@ public static class CoyoteBuild
                 torpedo.name = "ProtonTorpedoLauncher";
                 torpedo.transform.localPosition = model.transform.Find(TORPEDO_MUZZLE).localPosition;
                 torpedo.transform.localRotation = Quaternion.identity;
-                Set(laser, so => { so.FindProperty("<Id>k__BackingField").intValue = i * 2; so.FindProperty("<WeaponType>k__BackingField").intValue = (int)WeaponType.CoyoteLaser; });
-                Set(torpedo, so => { so.FindProperty("<Id>k__BackingField").intValue = i * 2 + 1; so.FindProperty("<WeaponType>k__BackingField").intValue = (int)WeaponType.CoyoteTorpedo; so.FindProperty("fighterIndex").intValue = i; });
+                Set(laser, so => { so.FindProperty("<Id>k__BackingField").intValue = i * 2; so.FindProperty("<WeaponType>k__BackingField").intValue = (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("CoyoteLaser"); });
+                Set(torpedo, so => { so.FindProperty("<Id>k__BackingField").intValue = i * 2 + 1; so.FindProperty("<WeaponType>k__BackingField").intValue = (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("CoyoteTorpedo"); so.FindProperty("fighterIndex").intValue = i; });
                 Set(fighter, so =>
                 {
                     so.FindProperty("id").intValue = i;
@@ -296,9 +296,9 @@ public static class CoyoteBuild
         data.FindProperty("<MemberCount>k__BackingField").intValue = MEMBER_COUNT;
         var loadout = data.FindProperty("weaponLoadout");
         loadout.arraySize = 2;
-        loadout.GetArrayElementAtIndex(0).FindPropertyRelative("weaponType").intValue = (int)WeaponType.CoyoteLaser;
+        loadout.GetArrayElementAtIndex(0).FindPropertyRelative("weaponType").intValue = (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("CoyoteLaser");
         loadout.GetArrayElementAtIndex(0).FindPropertyRelative("count").intValue = MEMBER_COUNT;
-        loadout.GetArrayElementAtIndex(1).FindPropertyRelative("weaponType").intValue = (int)WeaponType.CoyoteTorpedo;
+        loadout.GetArrayElementAtIndex(1).FindPropertyRelative("weaponType").intValue = (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("CoyoteTorpedo");
         loadout.GetArrayElementAtIndex(1).FindPropertyRelative("count").intValue = MEMBER_COUNT;
         data.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(data.targetObject);

@@ -47,7 +47,7 @@ public static class AssaultFighterSquadron
         data.FindProperty("roles").intValue = (int)(UnitRole.Balanced | UnitRole.AntiStrikecraft);
         var loadout = data.FindProperty("weaponLoadout");
         loadout.arraySize = 1;
-        loadout.GetArrayElementAtIndex(0).FindPropertyRelative("weaponType").intValue = (int)WeaponType.AssaultFighterLaser;
+        loadout.GetArrayElementAtIndex(0).FindPropertyRelative("weaponType").intValue = (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AssaultFighterLaser");
         loadout.GetArrayElementAtIndex(0).FindPropertyRelative("count").intValue = MEMBERS;
         Save(data);
         AssetDatabase.SaveAssets();
@@ -81,7 +81,7 @@ public static class AssaultFighterSquadron
                 gun.transform.SetPositionAndRotation(muzzles.Aggregate(Vector3.zero, (sum, t) => sum + t.position) / muzzles.Length, fighter.Body.rotation);
                 var gunData = new SerializedObject(gun);
                 Field(gunData, "Id").intValue = i;
-                Field(gunData, "WeaponType").intValue = (int)WeaponType.AssaultFighterLaser;
+                Field(gunData, "WeaponType").intValue = (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AssaultFighterLaser");
                 Save(gunData);
                 var fighterData = new SerializedObject(fighter);
                 fighterData.FindProperty("id").intValue = i;

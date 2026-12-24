@@ -49,24 +49,24 @@ public static class KeldabeVerify
         Expect(anchors.All(a => a != null && a.root == view.transform) && anchors.Distinct().Count() == 24, "destroyed VFX anchors");
 
         int Weapons(WeaponType type) => weapons.Count(w => w.WeaponType == type);
-        Expect(weapons.Length == 20 && Weapons(WeaponType.HeavyOctupleTurbolaser) == 4 && Weapons(WeaponType.HeavyDualIonCannon) == 2 &&
-               Weapons(WeaponType.HeavyQuadMassDriver) == 2 && Weapons(WeaponType.DualHeavyTurboLaser) == 4 &&
-               Weapons(WeaponType.PointDefense) == 8, "weapons differ from the plan");
+        Expect(weapons.Length == 20 && Weapons(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyOctupleTurbolaser")) == 4 && Weapons(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualIonCannon")) == 2 &&
+               Weapons(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyQuadMassDriver")) == 2 && Weapons(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualHeavyTurboLaser")) == 4 &&
+               Weapons(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense")) == 8, "weapons differ from the plan");
         Expect(points.Count(p => p.HardPointType == HardPointType.Engines) == 2 && points.Count(p => p.HardPointType == HardPointType.ShieldGenerator) == 1, "systems");
         Expect(data.WeaponLoadout.Sum(e => e.Count) == 20 && data.WeaponLoadout.All(e => Weapons(e.WeaponType) == e.Count), "loadout != mounts");
         // Every heavy gun that can fire forward keeps the bow on the target.
         Expect(weapons.All(w => new SerializedObject(w).FindProperty("mainBattery").boolValue ==
-            (w.WeaponType != WeaponType.PointDefense && w.name != "MassDriver_Stern")), "main battery flags");
+            (w.WeaponType != EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense") && w.name != "MassDriver_Stern")), "main battery flags");
         Expect(weapons.Where(w => w.name.EndsWith("Port", StringComparison.Ordinal)).All(w => w.transform.position.x < 0f) &&
                weapons.Where(w => w.name.EndsWith("Starboard", StringComparison.Ordinal)).All(w => w.transform.position.x > 0f), "port/starboard");
         foreach (float bearing in new[] { 0f, 90f, 180f, -90f })
             Expect(weapons.Count(w => Mathf.Abs(Mathf.DeltaAngle(w.transform.parent.localEulerAngles.y, bearing)) <= w.MaxYaw) >= 7, "few weapons bear " + bearing);
 
-        Expect(units.Skip(20).All(u => u is WeaponHardPoint w && w.WeaponType == WeaponType.PointDefense), "point defense after the hangar");
+        Expect(units.Skip(20).All(u => u is WeaponHardPoint w && w.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense")), "point defense after the hangar");
         foreach (WeaponHardPoint mount in weapons.Where(w => w.name.EndsWith("Port", StringComparison.Ordinal)))
         {
             Vector3 mirror = weapons.Single(w => w.name == mount.name.Replace("Port", "Starboard")).transform.position;
-            Expect(mount.WeaponType != WeaponType.PointDefense || Vector3.Distance(Vector3.Scale(mirror, new Vector3(-1f, 1f, 1f)), mount.transform.position) < 1f, mount.name + " not mirrored");
+            Expect(mount.WeaponType != EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense") || Vector3.Distance(Vector3.Scale(mirror, new Vector3(-1f, 1f, 1f)), mount.transform.position) < 1f, mount.name + " not mirrored");
         }
 
         var bindings = view.GetComponent<EntityBindings>();

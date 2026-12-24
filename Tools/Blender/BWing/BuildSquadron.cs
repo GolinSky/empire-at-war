@@ -27,7 +27,7 @@ public static class BWingSquadron
     // B-Wing is 3.15 wide with wings deployed; donor spacing 4 left ~1 unit between wingtips.
     private const float SPACING = 5f;
     // Gun order per craft: main foil laser, cockpit-pod ion cannon, cockpit torpedo launcher.
-    private static readonly WeaponType[] WEAPONS = { WeaponType.BWingLaser, WeaponType.BWingIonCannon, WeaponType.BWingTorpedo };
+    private static readonly WeaponType[] WEAPONS = { EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("BWingLaser"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("BWingIonCannon"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("BWingTorpedo") };
     private static readonly string[] MUZZLES = { "MuzzleA_00", "MuzzleB_00", "MuzzleC_00" };
     private static readonly string[] NAMES = { "LaserCannon0", "IonCannon1", "ProtonTorpedo2" };
 
@@ -60,9 +60,9 @@ public static class BWingSquadron
                 var fighter = fighters[i];
                 fighter.name = "Fighter" + i;
                 var donorGuns = BalancePrefabBindings.Components(fighter.gameObject).OfType<WeaponHardPoint>().ToArray();
-                var laser = donorGuns.Single(g => g.WeaponType == WeaponType.YWingBomberDualLaser);
-                var ion = donorGuns.Single(g => g.WeaponType == WeaponType.YWingBomberIonCannon);
-                var torpedo = donorGuns.Single(g => g.WeaponType == WeaponType.YWingBomberProtonTorpedo);
+                var laser = donorGuns.Single(g => g.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("YWingBomberDualLaser"));
+                var ion = donorGuns.Single(g => g.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("YWingBomberIonCannon"));
+                var torpedo = donorGuns.Single(g => g.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("YWingBomberProtonTorpedo"));
                 var fighterGuns = new[] { laser, ion, torpedo };
                 // Drop the donor model and leftover empty mounts; keep only the three bound guns.
                 foreach (Transform child in fighter.Body.Cast<Transform>().ToArray())

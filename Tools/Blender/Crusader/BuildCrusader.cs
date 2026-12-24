@@ -66,11 +66,11 @@ public static class CrusaderBuilder
     // Source bone -> weapon. The bow pair and three broadside lasers per side stay dual lasers; two per side are point defense.
     private static readonly (string Bone, WeaponType Type)[] WEAPONS =
     {
-        ("MuzzleA_00", WeaponType.DualLaser), ("MuzzleA_01", WeaponType.DualLaser),
-        ("MuzzleA_02", WeaponType.DualLaser), ("MuzzleA_03", WeaponType.PointDefense), ("MuzzleA_04", WeaponType.DualLaser),
-        ("MuzzleA_05", WeaponType.DualLaser), ("MuzzleA_06", WeaponType.PointDefense),
-        ("MuzzleA_07", WeaponType.DualLaser), ("MuzzleA_08", WeaponType.PointDefense), ("MuzzleA_09", WeaponType.DualLaser),
-        ("MuzzleA_10", WeaponType.DualLaser), ("MuzzleA_11", WeaponType.PointDefense),
+        ("MuzzleA_00", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualLaser")), ("MuzzleA_01", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualLaser")),
+        ("MuzzleA_02", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualLaser")), ("MuzzleA_03", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense")), ("MuzzleA_04", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualLaser")),
+        ("MuzzleA_05", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualLaser")), ("MuzzleA_06", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense")),
+        ("MuzzleA_07", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualLaser")), ("MuzzleA_08", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense")), ("MuzzleA_09", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualLaser")),
+        ("MuzzleA_10", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualLaser")), ("MuzzleA_11", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense")),
     };
 
     private static void RequireEditMode()

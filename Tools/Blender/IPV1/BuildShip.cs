@@ -186,7 +186,7 @@ public static class BuildIPV1Ship
         data.FindProperty("<NavigationRadius>k__BackingField").floatValue = 10.6f; // CR70 10.4 x length ratio 13.9 / 13.65
         var loadout = data.FindProperty("weaponLoadout");
         loadout.arraySize = 1;
-        loadout.GetArrayElementAtIndex(0).FindPropertyRelative("weaponType").intValue = (int)WeaponType.Laser;
+        loadout.GetArrayElementAtIndex(0).FindPropertyRelative("weaponType").intValue = (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("Laser");
         loadout.GetArrayElementAtIndex(0).FindPropertyRelative("count").intValue = 7;
         // The project bakers run over every ship; measure only this one with their own code.
         var hull = ShipVisionHullBaker.MeasureHull(view);

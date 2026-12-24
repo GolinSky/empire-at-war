@@ -79,7 +79,7 @@ public static class VerifyEmpress
         var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
         var points=prefab.GetComponentsInChildren<WeaponHardPoint>(true);
         Check(points.Length==30,"Weapon count");
-        foreach(var group in new[]{new{type=WeaponType.HeavyLongRangeTripleTurbolaser,count=3},new{type=WeaponType.HeavyLongRangeTripleIonCannon,count=3},new{type=WeaponType.MediumLongRangeDualTurbolaser,count=6},new{type=WeaponType.LightDualTurbolaser,count=12},new{type=WeaponType.HeavyDualLaser,count=6}})
+        foreach(var group in new[]{new{type=EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyLongRangeTripleTurbolaser"),count=3},new{type=EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyLongRangeTripleIonCannon"),count=3},new{type=EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumLongRangeDualTurbolaser"),count=6},new{type=EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("LightDualTurbolaser"),count=12},new{type=EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualLaser"),count=6}})
             Check(points.Count(p=>p.WeaponType==group.type)==group.count,"Weapon composition: "+group.type);
         var health=prefab.GetComponent<HealthComponent>();
         Check(health.ShipUnits.Count==33&&health.ShipUnits.Select(p=>p.Id).Distinct().Count()==33,"Targetable hardpoints/ids");
@@ -112,9 +112,9 @@ public static class VerifyEmpress
         Check(Mathf.Approximately(data.ComponentData.Hull,golanData.ComponentData.Hull*.6f)&&data.ComponentData.Shields==golanData.ComponentData.Shields*2,"Requested health");
         var weapons=AssetDatabase.LoadAssetAtPath<EmpireAtWar.Battle.Combat.WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
         foreach(var point in points) Check(weapons.GetProfile(point.WeaponType)!=null,"Weapon profile");
-        Check(weapons.GetProfile(WeaponType.HeavyLongRangeTripleTurbolaser).ShotsPerSalvo==3,"Three-shot turbolasers");
-        Check(weapons.GetProfile(WeaponType.HeavyLongRangeTripleIonCannon).ShotsPerSalvo==3,"Three-shot turbo-ions");
-        Check(weapons.GetProfile(WeaponType.HeavyDualLaser).ShotsPerSalvo==2,"Dual heavy lasers");
+        Check(weapons.GetProfile(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyLongRangeTripleTurbolaser")).ShotsPerSalvo==3,"Three-shot turbolasers");
+        Check(weapons.GetProfile(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyLongRangeTripleIonCannon")).ShotsPerSalvo==3,"Three-shot turbo-ions");
+        Check(weapons.GetProfile(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualLaser")).ShotsPerSalvo==2,"Dual heavy lasers");
         var catalog=AssetDatabase.LoadAssetAtPath<DefendPlatformCatalog>("Assets/Settings/Data/Factions/Shared/DefendPlatformCatalog.asset");
         Check(catalog.Get(DefendPlatformType.Empress).Name=="XQ-3 Empress","Catalog entry");
         Check(catalog.Get(DefendPlatformType.GolanIII).Name=="Golan III","Existing Golan III");

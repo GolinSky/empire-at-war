@@ -30,7 +30,7 @@ public static class VerifyPelta
         var hardpoints = view.GetComponentsInChildren<HardPoint>(true).OrderBy(p => p.Id).ToArray();
         Check(hardpoints.Length == 12 && hardpoints.Select(p => p.Id).SequenceEqual(Enumerable.Range(0, 12)), "Twelve ordered unique hardpoint IDs");
         var weapons = hardpoints.OfType<WeaponHardPoint>().ToArray();
-        Check(weapons.Length == 10 && weapons.Count(p => p.WeaponType == WeaponType.TurboLaser) == 4 && weapons.Count(p => p.WeaponType == WeaponType.Laser) == 4 && weapons.Count(p => p.WeaponType == WeaponType.IonCannon) == 2, "Four turbolasers, four lasers and two ion cannons");
+        Check(weapons.Length == 10 && weapons.Count(p => p.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("TurboLaser")) == 4 && weapons.Count(p => p.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("Laser")) == 4 && weapons.Count(p => p.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("IonCannon")) == 2, "Four turbolasers, four lasers and two ion cannons");
         Check(hardpoints[10].HardPointType == HardPointType.Engines && hardpoints[11].HardPointType == HardPointType.ShieldGenerator, "Engine and shield generator hardpoints");
         var health = Config(view, "HealthComponent");
         Check(References(health.FindProperty("<ShipUnits>k__BackingField")).OrderBy(o => ((HardPoint)o).Id).SequenceEqual(hardpoints.Cast<UnityEngine.Object>()), "All hardpoints bound to health");

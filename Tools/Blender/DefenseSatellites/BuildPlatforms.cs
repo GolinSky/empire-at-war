@@ -14,7 +14,7 @@ public static class BuildSatellitePlatforms
     public static string Main()
     {
         string[] names={"QuadLaserSatellite","TurbolaserSatellite","IonSatellite","MassDriverSatellite","MissileSatellite"};
-        WeaponType[] types={WeaponType.DualRepeatingPointDefense,WeaponType.DualMediumTurboLaser,WeaponType.MediumIonCannon,WeaponType.MassDriver,WeaponType.HeavyAssaultMissile};
+        WeaponType[] types={EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualRepeatingPointDefense"),EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualMediumTurboLaser"),EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumIonCannon"),EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MassDriver"),EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyAssaultMissile")};
         for(int n=0;n<names.Length;n++) Build(names[n],types[n]);
         AssetDatabase.SaveAssets();
         return "Saved five satellite prefabs and data with six targetable weapon mounts each.";
@@ -73,7 +73,7 @@ public static class BuildSatellitePlatforms
                 var point=new SerializedObject(weapon);
                 point.FindProperty("<Id>k__BackingField").intValue=i;
                 point.FindProperty("destroyedVfxAnchor").objectReferenceValue=go.transform;
-                point.FindProperty("<HardPointType>k__BackingField").intValue=type==WeaponType.DualRepeatingPointDefense?(int)HardPointType.PointDefense:(int)HardPointType.Weapon;
+                point.FindProperty("<HardPointType>k__BackingField").intValue=type==EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualRepeatingPointDefense")?(int)HardPointType.PointDefense:(int)HardPointType.Weapon;
                 point.FindProperty("yAxisRange.<Min>k__BackingField").floatValue=-180;
                 point.FindProperty("yAxisRange.<Max>k__BackingField").floatValue=180;
                 point.ApplyModifiedPropertiesWithoutUndo();

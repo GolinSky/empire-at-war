@@ -24,27 +24,27 @@ public static class UnitBoltColors
     private static readonly Color MASS_DRIVER_ORANGE = new Color(1f, 0.5f, 0.25f);
     private static readonly Color MASS_DRIVER_BLUE = new Color(0.29f, 0.77f, 1f);
 
-    private static readonly WeaponFamily[] GUNS = { WeaponFamily.Laser, WeaponFamily.Turbolaser, WeaponFamily.PointDefense };
+    private static readonly WeaponFamily[] GUNS = { EmpireAtWar.Editor.EditorWeaponCatalog.Family("Laser"), EmpireAtWar.Editor.EditorWeaponCatalog.Family("Turbolaser"), EmpireAtWar.Editor.EditorWeaponCatalog.Family("PointDefense") };
 
     // The Aggressor and Merciless never get a mass driver color: their plasma mega-cannon is in that family.
     private static readonly Dictionary<string, (WeaponFamily Family, Color Color)[]> UNITS =
         new Dictionary<string, (WeaponFamily, Color)[]>
         {
             ["Ships/Underworld/View/CrusaderShipView"] = Guns(RED),
-            ["Ships/Underworld/View/KeldabeShipView"] = Guns(RED, (WeaponFamily.MassDriver, MASS_DRIVER_ORANGE)),
+            ["Ships/Underworld/View/KeldabeShipView"] = Guns(RED, (EmpireAtWar.Editor.EditorWeaponCatalog.Family("MassDriver"), MASS_DRIVER_ORANGE)),
             ["Ships/Underworld/View/BloodstarShipView"] = Guns(RED),
             ["Ships/Underworld/View/KandosiiShipView"] = Guns(ORANGE),
             ["Ships/Underworld/View/TaggeBattlecruiserShipView"] = Guns(BLUE),
             ["Ships/Underworld/View/AggressorShipView"] = Guns(GREEN),
             ["Ships/Underworld/View/MercilessShipView"] = Guns(GREEN),
-            ["Ships/Underworld/View/VengeanceShipView"] = new[] { (WeaponFamily.MassDriver, MASS_DRIVER_ORANGE) },
+            ["Ships/Underworld/View/VengeanceShipView"] = new[] { (EmpireAtWar.Editor.EditorWeaponCatalog.Family("MassDriver"), MASS_DRIVER_ORANGE) },
             ["Ships/Pirate/View/IPV1ShipView"] = Guns(GREEN),
-            ["Ships/Pirate/View/InterceptorFrigateShipView"] = Guns(GREEN, (WeaponFamily.Torpedo, RED)),
-            ["Ships/Pirate/View/MandalorianKeldabeShipView"] = Guns(RED, (WeaponFamily.MassDriver, MASS_DRIVER_BLUE)),
-            ["Ships/Rebellion/View/BothanAssaultCruiserShipView"] = new[] { (WeaponFamily.Torpedo, RED) },
-            ["Squadrons/StarViperSquadronView"] = new[] { (WeaponFamily.InterceptorLaser, GREEN) },
-            ["Squadrons/SkiprayBlastboatSquadronView"] = new[] { (WeaponFamily.FighterTorpedo, RED) },
-            ["Stations/Underworld/UnderworldSpaceStationView"] = Guns(RED, (WeaponFamily.Torpedo, RED)),
+            ["Ships/Pirate/View/InterceptorFrigateShipView"] = Guns(GREEN, (EmpireAtWar.Editor.EditorWeaponCatalog.Family("Torpedo"), RED)),
+            ["Ships/Pirate/View/MandalorianKeldabeShipView"] = Guns(RED, (EmpireAtWar.Editor.EditorWeaponCatalog.Family("MassDriver"), MASS_DRIVER_BLUE)),
+            ["Ships/Rebellion/View/BothanAssaultCruiserShipView"] = new[] { (EmpireAtWar.Editor.EditorWeaponCatalog.Family("Torpedo"), RED) },
+            ["Squadrons/StarViperSquadronView"] = new[] { (EmpireAtWar.Editor.EditorWeaponCatalog.Family("InterceptorLaser"), GREEN) },
+            ["Squadrons/SkiprayBlastboatSquadronView"] = new[] { (EmpireAtWar.Editor.EditorWeaponCatalog.Family("FighterTorpedo"), RED) },
+            ["Stations/Underworld/UnderworldSpaceStationView"] = Guns(RED, (EmpireAtWar.Editor.EditorWeaponCatalog.Family("Torpedo"), RED)),
         };
 
     public static object Apply()

@@ -41,7 +41,7 @@ public static class CoyoteVerify
         foreach (var fighter in fighters)
         {
             var own = fighter.GetComponentsInChildren<WeaponHardPoint>(true);
-            var guns = own.Where(m => weapons.GetProfile(m.WeaponType).Family is WeaponFamily.FighterLaser or WeaponFamily.InterceptorLaser or WeaponFamily.HeroLaser).ToArray();
+            var guns = own.Where(m => weapons.GetProfile(m.WeaponType).Family is var family && (family == EmpireAtWar.Editor.EditorWeaponCatalog.Family("FighterLaser") || family == EmpireAtWar.Editor.EditorWeaponCatalog.Family("InterceptorLaser") || family == EmpireAtWar.Editor.EditorWeaponCatalog.Family("HeroLaser"))).ToArray();
             if (guns.Length != 1 || guns[0] != fighter.Gun) problems.Add(fighter.name + ": gun");
             if (own.Select(m => m.WeaponType).Distinct().Count() != own.Length) problems.Add(fighter.name + ": duplicate channel");
             var extra = new SerializedObject(fighter).FindProperty("additionalGuns");

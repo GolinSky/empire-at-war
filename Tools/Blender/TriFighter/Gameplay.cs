@@ -101,7 +101,7 @@ so.FindProperty("<MemberCount>k__BackingField").intValue = MEMBERS;
 so.FindProperty("<Abilities>k__BackingField").arraySize = 0;
 var loadout = so.FindProperty("weaponLoadout");
 loadout.arraySize = 1;
-loadout.GetArrayElementAtIndex(0).FindPropertyRelative("weaponType").intValue = (int)WeaponType.TriFighterLaser;
+loadout.GetArrayElementAtIndex(0).FindPropertyRelative("weaponType").intValue = (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("TriFighterLaser");
 loadout.GetArrayElementAtIndex(0).FindPropertyRelative("count").intValue = MEMBERS;
 so.FindProperty("roles").intValue = (int)(UnitRole.AntiStrikecraft | UnitRole.Dps);
 so.ApplyModifiedPropertiesWithoutUndo();
@@ -131,7 +131,7 @@ try
         gun.name = "Laser0";
         gun.transform.localPosition = noseLocal;
         var gunData = new SerializedObject(gun);
-        gunData.FindProperty("<WeaponType>k__BackingField").intValue = (int)WeaponType.TriFighterLaser;
+        gunData.FindProperty("<WeaponType>k__BackingField").intValue = (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("TriFighterLaser");
         gunData.FindProperty("<Id>k__BackingField").intValue = fighter.Id;
         gunData.ApplyModifiedPropertiesWithoutUndo();
         fighterData.FindProperty("additionalGuns").arraySize = 0;

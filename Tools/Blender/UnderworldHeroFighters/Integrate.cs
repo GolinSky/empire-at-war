@@ -60,10 +60,10 @@ public static class HeroFighterIntegration
         Abilities = new ShipAbilityId[0],
         Weapons = new[]
         {
-            new Weapon { Type = WeaponType.BosskLaser, Donor = WeaponType.PloKoonLaser, Name = "Hound's Tooth Laser Cannon",
+            new Weapon { Type = EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("BosskLaser"), Donor = EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PloKoonLaser"), Name = "Hound's Tooth Laser Cannon",
                 Muzzles = new[] { "MuzzleA_00", "MuzzleA_01" }, Damage = 20.25f,
                 Reason = "Two source-mounted laser cannons deliver 225 raw DPS; with the missile mount the craft matches Plo Koon's 265. Red bolts from the source unit." },
-            new Weapon { Type = WeaponType.BosskConcussionMissile, Donor = WeaponType.CloneZ95Missile, Name = "Hound's Tooth Concussion Missile Launcher",
+            new Weapon { Type = EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("BosskConcussionMissile"), Donor = EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("CloneZ95Missile"), Name = "Hound's Tooth Concussion Missile Launcher",
                 Muzzles = new[] { "MuzzleB_00", "MuzzleB_01" }, Damage = 9.375f, Missile = true,
                 Reason = "Two source launchers fire as one run-only mount: 300 damage per attack run, 40 nominal DPS." },
         }
@@ -80,7 +80,7 @@ public static class HeroFighterIntegration
         Abilities = new[] { ShipAbilityId.IonShot },
         Weapons = new[]
         {
-            new Weapon { Type = WeaponType.IG88Laser, Donor = WeaponType.JangoFettLaser, Name = "IG-2000 Laser Cannon",
+            new Weapon { Type = EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("IG88Laser"), Donor = EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("JangoFettLaser"), Name = "IG-2000 Laser Cannon",
                 Muzzles = new[] { "MuzzleA_00", "MuzzleA_01" }, Damage = 36f,
                 Reason = "Two source-mounted laser cannons deliver 400 raw DPS, the Slave I level. Red bolts from the source unit." },
         }

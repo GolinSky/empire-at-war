@@ -55,7 +55,7 @@ public static class InterceptorFrigateBuilder
     // Hull, shields and damage are the user's values (2026-12-23); vanilla has 3,200 / 700.
     private const float HULL = 6000f, SHIELDS = 3000f, SPEED = 45f, WEAPON_DAMAGE_MULTIPLIER = 2f;
     // Medium guns: WeaponTaxonomyTests bans heavy turbolasers on frigates. Same gun as on the Interceptor IV.
-    private const WeaponType TURBOLASER = WeaponType.MediumQuadTurbolaser;
+    private static readonly WeaponType TURBOLASER = EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumQuadTurbolaser");
     // Two point defense lasers (user, 2026-12-23) on the flat shoulders beside the engine block: the other guns sit at the
     // bow and on the wings. They follow torpedo, turbolasers, engines and generator in ShipUnits.
     private const int FIRST_POINT_DEFENSE_ID = 5;
@@ -293,7 +293,7 @@ public static class InterceptorFrigateBuilder
 
             // The bow launcher covers a little more than the source 130-degree cone. The wing turbolasers fire ahead together and each
             // covers its own side; as main batteries they keep the bow on the target.
-            ConfigureWeapon(torpedo, "TorpedoLauncher", WeaponType.MediumProtonTorpedo, -90f, 90f, false);
+            ConfigureWeapon(torpedo, "TorpedoLauncher", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumProtonTorpedo"), -90f, 90f, false);
             ConfigureWeapon(left, "TurbolaserLeft", TURBOLASER, -135f, 30f, true);
             ConfigureWeapon(right, "TurbolaserRight", TURBOLASER, -30f, 135f, true);
             engine.name = "Engines";
@@ -382,7 +382,7 @@ public static class InterceptorFrigateBuilder
         {
             WeaponHardPoint point = saved.SingleOrDefault(p => p.name == name);
             if (point == null) point = Object.Instantiate(template, template.transform.parent);
-            ConfigureWeapon(point, name, WeaponType.PointDefense, -180f, 180f, false);
+            ConfigureWeapon(point, name, EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense"), -180f, 180f, false);
             Place(point.transform, root.transform.TransformPoint(position), root.transform);
             ConfigurePoint(root.transform, point, hull, FIRST_POINT_DEFENSE_ID + mounts.Count, HardPointType.Weapon);
             mounts.Add(point);

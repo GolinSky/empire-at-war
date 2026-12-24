@@ -380,7 +380,7 @@ public static class MercilessBuilder
     {
         var weapons = Load("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
         SerializedProperty rows = weapons.FindProperty("weapons");
-        foreach (WeaponType type in new[] { WeaponType.AggressorIonMegaCannon, WeaponType.AggressorPlasmaMegaCannon })
+        foreach (WeaponType type in new[] { EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AggressorIonMegaCannon"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AggressorPlasmaMegaCannon") })
         {
             SerializedProperty row = Enumerable.Range(0, rows.arraySize).Select(rows.GetArrayElementAtIndex)
                 .Single(r => r.FindPropertyRelative("weaponType").intValue == (int)type);

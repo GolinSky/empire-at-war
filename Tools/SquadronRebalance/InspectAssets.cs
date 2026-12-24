@@ -35,7 +35,7 @@ public static class InspectAssets
                 mounts = mounts.Length, data.MemberHull, data.MemberShields,
                 shieldHpPerSecond = data.ShieldRegenerateValue / data.ShieldRegenerateDelay,
                 data.HullRepairPerSecond, familyDps, totalDps = familyDps.Values.Sum(),
-                torpedoVolley = mounts.Where(m => weapons.GetProfile(m.WeaponType).Family == WeaponFamily.FighterTorpedo)
+                torpedoVolley = mounts.Where(m => weapons.GetProfile(m.WeaponType).Family == EmpireAtWar.Editor.EditorWeaponCatalog.Family("FighterTorpedo"))
                     .Sum(m => { var p = weapons.GetProfile(m.WeaponType); return (double)p.Damage * p.ShotsPerSalvo * data.WarheadDamageMultiplier; })
             });
         }

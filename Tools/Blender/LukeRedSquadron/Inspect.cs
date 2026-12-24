@@ -32,7 +32,7 @@ public static class LukeInspect
         Render(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Ui/Reinforcement/LukeRedSquadronReinforcementView.prefab"),"Placement");
         var result=new {data.MemberCount,data.TotalHull,data.TotalShields,data.LeaderHull,data.LeaderShields,data.CruiseSpeed,data.CombatSpeed,
             dps=data.WeaponLoadout.Sum(w=>weapons.GetProfile(w.WeaponType).DamagePerSecond*w.Count),
-            leaderDamageType=weapons.GetProfile(WeaponType.LukeSkywalkerLaser).DamageType.ToString(),
+            leaderDamageType=weapons.GetProfile(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("LukeSkywalkerLaser")).DamageType.ToString(),
             otherMaxDps=others.Max(d=>d.WeaponLoadout.Sum(w=>weapons.GetProfile(w.WeaponType).DamagePerSecond*w.Count)),
             otherMaxHull=others.Max(d=>d.TotalHull),otherMaxShields=others.Max(d=>d.TotalShields),
             bindings=new {health=BalancePrefabBindings.References(bindings.SquadronHealth,"fighters").Count,flight=BalancePrefabBindings.References(bindings.SquadronFlight,"fighters").Count,guns=BalancePrefabBindings.References(bindings.Weapons.Single(),"hardPoints").Count,injectables=bindings.Injectables.Length},

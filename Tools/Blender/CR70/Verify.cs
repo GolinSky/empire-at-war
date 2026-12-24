@@ -26,7 +26,7 @@ public static class VerifyCR70
         var hardpoints = view.GetComponentsInChildren<HardPoint>(true).OrderBy(p => p.Id).ToArray();
         Check(hardpoints.Length == 12 && hardpoints.Select(p => p.Id).SequenceEqual(Enumerable.Range(0, 12)), "Twelve unique ordered hardpoint IDs");
         var weapons = hardpoints.OfType<WeaponHardPoint>().ToArray();
-        Check(weapons.Count(p => p.WeaponType == WeaponType.Laser) == 8 && weapons.Count(p => p.WeaponType == WeaponType.PointDefense) == 2, "Eight lasers and two point defense");
+        Check(weapons.Count(p => p.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("Laser")) == 8 && weapons.Count(p => p.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense")) == 2, "Eight lasers and two point defense");
         Check(hardpoints[10].HardPointType == HardPointType.Engines && hardpoints[11].HardPointType == HardPointType.ShieldGenerator, "Engine and shield generator");
         var health = Config(view, "HealthComponent");
         Check(References(health.FindProperty("<ShipUnits>k__BackingField")).OrderBy(o => ((HardPoint)o).Id).SequenceEqual(hardpoints.Cast<UnityEngine.Object>()), "All hardpoints bound to health");

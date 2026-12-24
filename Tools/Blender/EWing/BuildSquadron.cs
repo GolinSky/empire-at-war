@@ -58,7 +58,7 @@ public static class EWingSquadron
                 var fighter = fighters[i];
                 fighter.name = "Fighter" + i;
                 var fighterGuns = BalancePrefabBindings.Components(fighter.gameObject).OfType<WeaponHardPoint>().ToArray();
-                var laser = fighterGuns.Single(g => g.WeaponType == WeaponType.XWingLaser);
+                var laser = fighterGuns.Single(g => g.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("XWingLaser"));
                 var torpedo = fighterGuns.OfType<FighterTorpedoHardPoint>().Single();
                 laser.transform.SetParent(fighter.Body, false);
                 torpedo.transform.SetParent(fighter.Body, false);
@@ -75,8 +75,8 @@ public static class EWingSquadron
                 torpedo.transform.SetPositionAndRotation(muzzleB.position, fighter.Body.rotation);
                 laser.name = "LaserCannon0";
                 torpedo.name = "ProtonTorpedoLauncher";
-                SetWeapon(laser, i, WeaponType.EWingLaser);
-                SetWeapon(torpedo, 20 + i, WeaponType.EWingTorpedo);
+                SetWeapon(laser, i, EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("EWingLaser"));
+                SetWeapon(torpedo, 20 + i, EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("EWingTorpedo"));
                 var torpedoData = new SerializedObject(torpedo);
                 torpedoData.FindProperty("fighterIndex").intValue = i;
                 Save(torpedoData);
@@ -158,7 +158,7 @@ public static class EWingSquadron
         Field(data, "Abilities").arraySize = 0;
         var loadout = data.FindProperty("weaponLoadout");
         loadout.arraySize = 2;
-        var weapons = new[] { WeaponType.EWingLaser, WeaponType.EWingTorpedo };
+        var weapons = new[] { EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("EWingLaser"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("EWingTorpedo") };
         for (int i = 0; i < weapons.Length; i++)
         {
             var row = loadout.GetArrayElementAtIndex(i);

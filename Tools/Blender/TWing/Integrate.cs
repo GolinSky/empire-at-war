@@ -45,7 +45,7 @@ public static class TWingIntegration
         Field(data, "MemberCount").intValue = MEMBERS;
         var loadout = data.FindProperty("weaponLoadout");
         loadout.arraySize = 1;
-        loadout.GetArrayElementAtIndex(0).FindPropertyRelative("weaponType").intValue = (int)WeaponType.TWingLaser;
+        loadout.GetArrayElementAtIndex(0).FindPropertyRelative("weaponType").intValue = (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("TWingLaser");
         loadout.GetArrayElementAtIndex(0).FindPropertyRelative("count").intValue = MEMBERS;
         Save(data);
         AssetDatabase.SaveAssets();
@@ -89,7 +89,7 @@ public static class TWingIntegration
                 gun.transform.SetPositionAndRotation(muzzles.Aggregate(Vector3.zero, (sum, t) => sum + t.position) / muzzles.Length, fighter.Body.rotation);
                 var gunData = new SerializedObject(gun);
                 Field(gunData, "Id").intValue = i;
-                Field(gunData, "WeaponType").intValue = (int)WeaponType.TWingLaser;
+                Field(gunData, "WeaponType").intValue = (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("TWingLaser");
                 Save(gunData);
                 var fighterData = new SerializedObject(fighter);
                 fighterData.FindProperty("id").intValue = i;

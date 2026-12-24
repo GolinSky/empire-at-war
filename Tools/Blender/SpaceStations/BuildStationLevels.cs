@@ -165,7 +165,7 @@ public static class BuildStationLevels
         string name = weapon.ToString();
         if (missileSubstitution)
         {
-            if (token != "CCM" || weapon != WeaponType.ProtonTorpedo)
+            if (token != "CCM" || weapon != EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("ProtonTorpedo"))
                 throw new InvalidOperationException($"{faction}: only proton torpedoes may use an explicit CCM mount substitution.");
             return;
         }

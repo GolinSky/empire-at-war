@@ -30,7 +30,7 @@ public static class SkiprayVerify
     private const string OUTPUT = "Temp/SquadronImport/" + STEM + "/Previews/";
     private const int UNIT_ID = (int)KnownSquadrons.SKIPRAY_BLASTBOAT;
     private const int RENDER_LAYER = 31;
-    private static readonly WeaponType[] WEAPONS = { WeaponType.SkiprayLaser, WeaponType.SkiprayIonCannon, WeaponType.SkiprayTorpedo };
+    private static readonly WeaponType[] WEAPONS = { EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("SkiprayLaser"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("SkiprayIonCannon"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("SkiprayTorpedo") };
 
     public static object Assets()
     {
@@ -73,7 +73,7 @@ public static class SkiprayVerify
 
         var weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
         Check(weapons.Weapons.Select(w => w.WeaponType).Distinct().Count() == weapons.Weapons.Count, "weapon rows are unique");
-        foreach (var station in new[] { WeaponType.StationQuadIonCannon, WeaponType.StationPointDefense, WeaponType.StationLaser })
+        foreach (var station in new[] { EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationQuadIonCannon"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationPointDefense"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationLaser") })
             Check(weapons.GetDefinition(station).Unit != STEM, station + " untouched");
         Check(!weapons.Weapons.GroupBy(d => (d.Family, d.Caliber, d.Mount, d.Scope, d.Faction, d.Unit, d.DamageMultiplier, d.ReloadMultiplier, d.RangeMultiplier))
             .Any(g => g.Count() > 1), "no shared taxonomy");

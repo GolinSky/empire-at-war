@@ -137,8 +137,8 @@ public static class RenderVengeance
             {
                 var material = new Material(Shader.Find("Universal Render Pipeline/Unlit")); owned.Add(material);
                 var weapon = point as EmpireAtWar.Battle.Combat.WeaponHardPoint;
-                material.SetColor("_BaseColor", weapon == null ? Color.white : weapon.WeaponType == EmpireAtWar.Battle.Combat.WeaponType.HeavyQuadMassDriver ? Color.red :
-                    weapon.WeaponType == EmpireAtWar.Battle.Combat.WeaponType.DualHeavyTurboLaser ? new Color(1, .5f, 0) : Color.cyan);
+                material.SetColor("_BaseColor", weapon == null ? Color.white : weapon.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyQuadMassDriver") ? Color.red :
+                    weapon.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualHeavyTurboLaser") ? new Color(1, .5f, 0) : Color.cyan);
                 var marker = new GameObject(point.name); marker.layer = LAYER; marker.transform.SetParent(root.transform, false);
                 marker.transform.localPosition = view.transform.InverseTransformPoint(point.transform.position); marker.transform.localScale = Vector3.one * 1.2f;
                 marker.AddComponent<MeshFilter>().sharedMesh = sphere; marker.AddComponent<MeshRenderer>().sharedMaterial = material;

@@ -72,7 +72,7 @@ public static class VerifyIPV1
         Check(!points.Except(bindings.Injectables.OfType<HardPoint>()).Any() && bindings.Injectables.All(i => i != null), "Injectables hold every hardpoint, none empty");
         Check(health.ShipUnits.Select((p, i) => p.Id == i).All(x => x), "hardpoint ids 0..8 in health order");
         Check(bindings.Hangar == null && bindings.WeaponPowerBeacons != null, "no hangar; weapon power lamps bound");
-        Check(WeaponLoadoutBaker.DeriveLoadout(view).Single().Count == 7 && data.WeaponLoadout.Single().Count == 7 && data.WeaponLoadout.Single().WeaponType == WeaponType.Laser, "loadout 7 x Laser = mounts");
+        Check(WeaponLoadoutBaker.DeriveLoadout(view).Single().Count == 7 && data.WeaponLoadout.Single().Count == 7 && data.WeaponLoadout.Single().WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("Laser"), "loadout 7 x Laser = mounts");
         foreach (var point in health.ShipUnits)
             log.Add("   " + point.Id + " " + point.name + " " + point.HardPointType + " " + point.transform.position.ToString("F2") + (point is WeaponHardPoint w ? " " + w.WeaponType + " " + w.MinYaw + ".." + w.MaxYaw : ""));
 

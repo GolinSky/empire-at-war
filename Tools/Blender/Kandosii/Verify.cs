@@ -34,8 +34,8 @@ public static class KandosiiVerify
     // Weapon type → mount count, in ShipUnits order.
     private static readonly (WeaponType Type, int Count)[] LOADOUT =
     {
-        (WeaponType.DualHeavyTurboLaser, 2), (WeaponType.MediumQuadTurbolaser, 5), (WeaponType.LightQuadTurbolaser, 4),
-        (WeaponType.HeavyDualLaser, 4), (WeaponType.HeavyDualMissileLauncher, 2), (WeaponType.PointDefense, 4),
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualHeavyTurboLaser"), 2), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumQuadTurbolaser"), 5), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("LightQuadTurbolaser"), 4),
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualLaser"), 4), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualMissileLauncher"), 2), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense"), 4),
     };
 
     public static string Run()
@@ -66,7 +66,7 @@ public static class KandosiiVerify
             float side = weapon.name.EndsWith("Port", StringComparison.Ordinal) ? -1f : 1f;
             Expect(Mathf.Sign(weapon.transform.position.x) == side, weapon.name + " side");
             float pivot = Mathf.DeltaAngle(0f, weapon.transform.parent.localEulerAngles.y);
-            Expect(weapon.WeaponType == WeaponType.PointDefense || Mathf.Sign(pivot) == side, weapon.name + " pivot");
+            Expect(weapon.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense") || Mathf.Sign(pivot) == side, weapon.name + " pivot");
         }
         // ForwardMainBatteryTests rule: every main battery can aim at a target dead ahead.
         WeaponHardPoint[] main = weapons.Where(w => new SerializedObject(w).FindProperty("mainBattery").boolValue).ToArray();

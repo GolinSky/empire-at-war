@@ -44,7 +44,7 @@ public static class StarViperVerify
         Check("every hardpoint is injected", hardPoints.All(h => bindings.Injectables.Contains(h)));
         Check("every craft is injected", fighters.All(f => bindings.Injectables.Contains(f)));
         Check("injectables have no nulls", bindings.Injectables.All(i => i != null));
-        Check("one StarViper laser per craft", guns.Length == 5 && guns.All(g => g.WeaponType == WeaponType.StarViperLaser) && fighters.All(f => guns.Contains(f.Gun)));
+        Check("one StarViper laser per craft", guns.Length == 5 && guns.All(g => g.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StarViperLaser")) && fighters.All(f => guns.Contains(f.Gun)));
         Check("weapon component lists every gun", BalancePrefabBindings.References(bindings.Weapons.Single(), "hardPoints").Cast<Object>().OrderBy(o => o.GetHashCode()).SequenceEqual(guns.Cast<Object>().OrderBy(o => o.GetHashCode())));
         Check("no colliders, trails", !parts.OfType<Collider>().Any() && !parts.OfType<TrailRenderer>().Any());
         Check("no missing scripts", parts.OfType<Transform>().All(t => GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject) == 0));
@@ -57,11 +57,11 @@ public static class StarViperVerify
         Check("no helper meshes", UnitHelperMeshStripper.FindHelpers(new[] { VIEW, VISUAL, PREVIEW }, new string[0]).Count == 0);
 
         var data = AssetDatabase.LoadAssetAtPath<SquadronData>(DATA);
-        Check("loadout matches mounts", data.WeaponLoadout.Single().WeaponType == WeaponType.StarViperLaser && data.WeaponLoadout.Single().Count == guns.Length && data.MemberCount == fighters.Length);
+        Check("loadout matches mounts", data.WeaponLoadout.Single().WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StarViperLaser") && data.WeaponLoadout.Single().Count == guns.Length && data.MemberCount == fighters.Length);
         Check("no abilities", data.Abilities.Length == 0);
         var weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
-        Check("one weapon definition", weapons.Weapons.Count(w => w.WeaponType == WeaponType.StarViperLaser) == 1);
-        var profile = weapons.GetProfile(WeaponType.StarViperLaser);
+        Check("one weapon definition", weapons.Weapons.Count(w => w.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StarViperLaser")) == 1);
+        var profile = weapons.GetProfile(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StarViperLaser"));
         Color bolt = weapons.GetFactionColor(KnownFactions.UNDERWORLD);
         Check("green bolts", bolt.g > bolt.r && bolt.g > bolt.b);
 

@@ -49,10 +49,10 @@ public static class BuildGolanPlatform
                 string name = (string)hp["name"];
                 WeaponType type;
                 bool generator = name.StartsWith("HP_Golan3_Shield_");
-                if (name.StartsWith("HP_Golan3_HTL_Turret_")) type = WeaponType.HeavyLongRangeDualTurbolaser;
-                else if (name.StartsWith("HP_Golan3_Torpedo_")) type = WeaponType.HeavyProtonTorpedo;
-                else if (name.StartsWith("HP_Golan3_Missile_")) type = WeaponType.HeavyAssaultMissile;
-                else if (name.StartsWith("HP_Golan3_HLC_")) type = WeaponType.Laser;
+                if (name.StartsWith("HP_Golan3_HTL_Turret_")) type = EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyLongRangeDualTurbolaser");
+                else if (name.StartsWith("HP_Golan3_Torpedo_")) type = EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyProtonTorpedo");
+                else if (name.StartsWith("HP_Golan3_Missile_")) type = EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyAssaultMissile");
+                else if (name.StartsWith("HP_Golan3_HLC_")) type = EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("Laser");
                 else if (generator) type = default;
                 else continue;
                 string anchorName = (string)(hp["Fire_Bone_A"] ?? hp["Attachment_Bone"]);

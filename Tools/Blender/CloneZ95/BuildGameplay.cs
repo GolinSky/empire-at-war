@@ -70,8 +70,8 @@ public static class CloneZ95Gameplay
                 missile.name = "MissileLauncher";
                 laser.transform.SetPositionAndRotation(modelTransforms.Single(t => t.name == LASER_MUZZLE).position, fighter.Body.rotation);
                 missile.transform.SetPositionAndRotation(modelTransforms.Single(t => t.name == MISSILE_MUZZLE).position, fighter.Body.rotation);
-                SetGun(laser, WeaponType.CloneZ95Laser, i * 2);
-                SetGun(missile, WeaponType.CloneZ95Missile, i * 2 + 1);
+                SetGun(laser, EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("CloneZ95Laser"), i * 2);
+                SetGun(missile, EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("CloneZ95Missile"), i * 2 + 1);
                 var missileData = new SerializedObject(missile);
                 missileData.FindProperty("fighterIndex").intValue = i;
                 Save(missileData);
@@ -170,7 +170,7 @@ public static class CloneZ95Gameplay
         Field(data, "MemberCount").intValue = MEMBER_COUNT;
         var loadout = data.FindProperty("weaponLoadout");
         loadout.arraySize = 2;
-        var weapons = new[] { WeaponType.CloneZ95Laser, WeaponType.CloneZ95Missile };
+        var weapons = new[] { EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("CloneZ95Laser"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("CloneZ95Missile") };
         for (int i = 0; i < weapons.Length; i++)
         {
             loadout.GetArrayElementAtIndex(i).FindPropertyRelative("weaponType").intValue = (int)weapons[i];

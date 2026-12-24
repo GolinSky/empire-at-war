@@ -32,8 +32,8 @@ public static class NabooN1Build
     private const float TARGET_LENGTH = 4f; // ARC-170 / V-19 / NTB-630 visual length.
     private const float FORMATION_SPACING = 4.5f;
     private const float GUN_HALF_ARC = 15f;
-    private const WeaponType LASER = WeaponType.NabooN1Laser;
-    private const WeaponType TORPEDO = WeaponType.NabooN1Torpedo;
+    private static readonly WeaponType LASER = EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("NabooN1Laser");
+    private static readonly WeaponType TORPEDO = EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("NabooN1Torpedo");
 
     public static object Main()
     {

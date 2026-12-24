@@ -50,13 +50,13 @@ public static class InterceptorIVVerify
         Expect(points.Count(p => p.HardPointType == HardPointType.Engines) == 1 &&
                points.Count(p => p.HardPointType == HardPointType.ShieldGenerator) == 1, "engine and shield generator");
         Expect(Refs(Find("WeaponComponent"), "hardPoints").ToHashSet().SetEquals(weapons), "WeaponComponent mounts");
-        Expect(weapons.Count(w => w.WeaponType == WeaponType.MediumQuadTurbolaser) == 4 &&
-               weapons.Count(w => w.WeaponType == WeaponType.MediumDualMissileLauncher) == 2 &&
-               weapons.Count(w => w.WeaponType == WeaponType.MediumDualLaser) == 2 &&
-               weapons.Count(w => w.WeaponType == WeaponType.PointDefense) == 2 && weapons.Length == 10, "weapon types");
+        Expect(weapons.Count(w => w.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumQuadTurbolaser")) == 4 &&
+               weapons.Count(w => w.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumDualMissileLauncher")) == 2 &&
+               weapons.Count(w => w.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumDualLaser")) == 2 &&
+               weapons.Count(w => w.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense")) == 2 && weapons.Length == 10, "weapon types");
         HardPoint[] defense = units.Skip(11).Cast<HardPoint>().ToArray();
         Expect(defense.Select(p => p.name).SequenceEqual(new[] { "PointDefenseLeft", "PointDefenseRight" }) &&
-               defense.Cast<WeaponHardPoint>().All(w => w.WeaponType == WeaponType.PointDefense && w.MinYaw == -180f && w.MaxYaw == 180f) &&
+               defense.Cast<WeaponHardPoint>().All(w => w.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense") && w.MinYaw == -180f && w.MaxYaw == 180f) &&
                Vector3.Distance(Vector3.Scale(defense[0].transform.position, new Vector3(-1f, 1f, 1f)), defense[1].transform.position) < 0.01f,
             "point defense pair: last two health units, full circle, mirrored");
         Transform[] anchors = points.Select(p => (Transform)new SerializedObject(p).FindProperty("destroyedVfxAnchor").objectReferenceValue).ToArray();
@@ -80,7 +80,7 @@ public static class InterceptorIVVerify
             .SequenceEqual(WeaponLoadoutBaker.DeriveLoadout(view).Select(e => (e.WeaponType, e.Count))), "baked loadout");
 
         // Frigate caliber rule and radar reach, as WeaponTaxonomyTests checks them.
-        Expect(weapons.All(w => weaponsData.GetDefinition(w.WeaponType).Family != WeaponFamily.Turbolaser ||
+        Expect(weapons.All(w => weaponsData.GetDefinition(w.WeaponType).Family != EmpireAtWar.Editor.EditorWeaponCatalog.Family("Turbolaser") ||
                                 weaponsData.GetDefinition(w.WeaponType).Caliber != WeaponCaliber.Heavy), "heavy turbolaser on a frigate");
         Expect(data.Range >= weapons.Max(w => weaponsData.GetProfile(w.WeaponType).Range), "radar shorter than the longest gun");
 
@@ -92,7 +92,7 @@ public static class InterceptorIVVerify
                weapons.Single(w => w.name == "MissileLauncher").transform.position.z > 25f, "bow +Z");
         // Point defense reaches 300 units, so its target stands closer.
         foreach (WeaponHardPoint mount in weapons)
-            Expect(WeaponTargetSelector.TryCalculateAim(Vector3.forward * (mount.WeaponType == WeaponType.PointDefense ? 200f : 300f),
+            Expect(WeaponTargetSelector.TryCalculateAim(Vector3.forward * (mount.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense") ? 200f : 300f),
                 mount.Position, mount.transform.parent.rotation,
                 weaponsData.GetProfile(mount.WeaponType).Range, mount.MinYaw, mount.MaxYaw, out _, out _), mount.name + " cannot fire ahead");
         List<Object> fog = Refs(Find("FogVisibilityComponent"), "renderers");

@@ -74,7 +74,7 @@ public static class AotrCapitalsBuilder
         }
 
         public static Guns PointDefense(params string[] sockets) =>
-            new Guns("PointDefense", WeaponType.PointDefense, Yaw.Fore, Push.Up, 180f, false, sockets);
+            new Guns("PointDefense", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense"), Yaw.Fore, Push.Up, 180f, false, sockets);
     }
 
     private sealed class Definition
@@ -116,17 +116,17 @@ public static class AotrCapitalsBuilder
             AudioDonor = KnownShips.AGGRESSOR, Job = FleetJob.Anchor, Grade = FleetJobGrade.Quality,
             Guns = new[]
             {
-                new Guns("QuadTurbolaser", WeaponType.HeavyQuadTurbolaser, Yaw.Side, Push.None, 105f, true,
+                new Guns("QuadTurbolaser", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyQuadTurbolaser"), Yaw.Side, Push.None, 105f, true,
                     "Main_01.FP_01", "Main_02.FP_01", "Main_03.FP_01", "Main_04.FP_01", "Main_05.FP_01",
                     "Main_08.FP_01", "Main_09.FP_01", "Main_10.FP_01", "Main_11.FP_01", "Main_12.FP_01"),
-                new Guns("HeavyTurbolaser", WeaponType.DualHeavyTurboLaser, Yaw.Fore, Push.None, 150f, true,
+                new Guns("HeavyTurbolaser", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualHeavyTurboLaser"), Yaw.Fore, Push.None, 150f, true,
                     "Center_01.MUZZLEA_00", "Center_02.MUZZLEA_00", "Center_03.MUZZLEA_00"),
-                new Guns("HeavyTurbolaser", WeaponType.DualHeavyTurboLaser, Yaw.Side, Push.None, 105f, true,
+                new Guns("HeavyTurbolaser", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualHeavyTurboLaser"), Yaw.Side, Push.None, 105f, true,
                     "Main_06.MUZZLEA_00", "Main_07.MUZZLEA_00"),
-                new Guns("MediumTurbolaser", WeaponType.MediumQuadTurbolaser, Yaw.Side, Push.Side, 105f, true,
+                new Guns("MediumTurbolaser", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumQuadTurbolaser"), Yaw.Side, Push.Side, 105f, true,
                     "MuzzleA_00", "MuzzleA_01", "MuzzleA_02", "MuzzleA_03", "MuzzleA_04", "MuzzleA_05", "MuzzleB_08", "MuzzleB_09"),
-                new Guns("FlakLaser", WeaponType.HeavyDualLaser, Yaw.Aft, Push.None, 150f, false, "Aft_01.MuzzleA_00", "Aft_02.MuzzleA_00"),
-                new Guns("PointDefense", WeaponType.PointDefense, Yaw.Fore, Push.Side, 180f, false,
+                new Guns("FlakLaser", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualLaser"), Yaw.Aft, Push.None, 150f, false, "Aft_01.MuzzleA_00", "Aft_02.MuzzleA_00"),
+                new Guns("PointDefense", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense"), Yaw.Fore, Push.Side, 180f, false,
                     "MuzzleB_00", "MuzzleB_01", "MuzzleB_02", "MuzzleB_03", "MuzzleB_04", "MuzzleB_05", "MuzzleB_06", "MuzzleB_07"),
             },
             Systems = new[]
@@ -151,17 +151,17 @@ public static class AotrCapitalsBuilder
             AudioDonor = KnownShips.AGGRESSOR, Job = FleetJob.CapitalCarrier, Grade = FleetJobGrade.Standard,
             Guns = new[]
             {
-                new Guns("HeavyTurbolaser", WeaponType.DualHeavyTurboLaser, Yaw.Fore, Push.None, 90f, true,
+                new Guns("HeavyTurbolaser", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualHeavyTurboLaser"), Yaw.Fore, Push.None, 90f, true,
                     "HP_01_FP_01+HP_01_FP_02", "HP_02_FP_01+HP_02_FP_02", "HP_03_FP_01+HP_03_FP_02"),
-                new Guns("MediumTurbolaser", WeaponType.MediumQuadTurbolaser, Yaw.Side, Push.Side, 105f, true,
+                new Guns("MediumTurbolaser", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumQuadTurbolaser"), Yaw.Side, Push.Side, 105f, true,
                     "IC_01_FP_01", "IC_02_FP_01", "IC_03_FP_01", "IC_04_FP_01", "TL_01_FP_02", "TL_02_FP_02", "IC_03_FP_02", "IC_04_FP_02"),
-                new Guns("LightTurbolaser", WeaponType.LightQuadTurbolaser, Yaw.Side, Push.Side, 105f, true,
+                new Guns("LightTurbolaser", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("LightQuadTurbolaser"), Yaw.Side, Push.Side, 105f, true,
                     "IC_01_FP_02", "IC_02_FP_02", "TL_01_FP_01", "TL_02_FP_01", "IC_07_FP_01", "IC_08_FP_01",
                     "TL_03_FP_01+TL_03_FP_02", "TL_04_FP_01+TL_04_FP_02", "IC_05_FP_01+IC_05_FP_02", "IC_06_FP_01+IC_06_FP_02"),
-                new Guns("LaserCannon", WeaponType.HeavyDualLaser, Yaw.Side, Push.None, 120f, false,
+                new Guns("LaserCannon", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualLaser"), Yaw.Side, Push.None, 120f, false,
                     "QTL_01.FP_01", "QTL_02.FP_01", "QTL_03.FP_01", "QTL_04.FP_01"),
-                new Guns("KeelLauncher", WeaponType.HeavyDualMissileLauncher, Yaw.Fore, Push.None, 90f, true, "MSL_01_FP_01+MSL_01_FP_02"),
-                new Guns("DeckLauncher", WeaponType.HeavyDualMissileLauncher, Yaw.Fore, Push.None, 90f, true, "MSL_02_FP_01+MSL_02_FP_02"),
+                new Guns("KeelLauncher", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualMissileLauncher"), Yaw.Fore, Push.None, 90f, true, "MSL_01_FP_01+MSL_01_FP_02"),
+                new Guns("DeckLauncher", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualMissileLauncher"), Yaw.Fore, Push.None, 90f, true, "MSL_02_FP_01+MSL_02_FP_02"),
                 // No source hardpoint: the faction's capitals carry point defense.
                 Guns.PointDefense("deck:-6,50", "deck:6,50", "deck:-9,-55", "deck:9,-55", "keel:0,25", "keel:0,-50"),
             },
@@ -183,13 +183,13 @@ public static class AotrCapitalsBuilder
             AudioDonor = KnownShips.KELDABE, Job = FleetJob.Line, Grade = FleetJobGrade.Quality,
             Guns = new[]
             {
-                new Guns("HeavyTurbolaser", WeaponType.DualHeavyTurboLaser, Yaw.Side, Push.None, 105f, true,
+                new Guns("HeavyTurbolaser", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualHeavyTurboLaser"), Yaw.Side, Push.None, 105f, true,
                     "DTL_01.FP_01", "DTL_02.FP_01", "DTL_03.FP_01", "DTL_04.FP_01", "DTL_05.FP_01", "DTL_06.FP_01", "DTL_07.FP_01", "DTL_08.FP_01"),
-                new Guns("MediumTurbolaser", WeaponType.MediumQuadTurbolaser, Yaw.Fore, Push.None, 90f, true,
+                new Guns("MediumTurbolaser", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumQuadTurbolaser"), Yaw.Fore, Push.None, 90f, true,
                     "TT_01_FP_01+TT_01_FP_02", "TT_02_FP_01+TT_02_FP_02", "TT_03_FP_01+TT_03_FP_02"),
-                new Guns("LaserCannon", WeaponType.HeavyDualLaser, Yaw.Fore, Push.None, 150f, false, "QTL_01.FP_01"),
-                new Guns("LaserCannon", WeaponType.HeavyDualLaser, Yaw.Aft, Push.None, 150f, false, "QTL_02.FP_01"),
-                new Guns("LaserCannon", WeaponType.HeavyDualLaser, Yaw.Side, Push.None, 120f, false, "QTL_03.FP_01", "QTL_04.FP_01"),
+                new Guns("LaserCannon", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualLaser"), Yaw.Fore, Push.None, 150f, false, "QTL_01.FP_01"),
+                new Guns("LaserCannon", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualLaser"), Yaw.Aft, Push.None, 150f, false, "QTL_02.FP_01"),
+                new Guns("LaserCannon", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualLaser"), Yaw.Side, Push.None, 120f, false, "QTL_03.FP_01", "QTL_04.FP_01"),
                 // No source hardpoint: the faction's capitals carry point defense.
                 Guns.PointDefense("deck:0,40", "deck:-5,-24", "deck:5,-24", "keel:0,35", "keel:0,10", "keel:0,-28"),
             },
@@ -214,13 +214,13 @@ public static class AotrCapitalsBuilder
             LightIntensity = 1.6f,
             Guns = new[]
             {
-                new Guns("SiegeTurbolaser", WeaponType.DualHeavyTurboLaserDby827, Yaw.Fore, Push.None, 120f, true,
+                new Guns("SiegeTurbolaser", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualHeavyTurboLaserDby827"), Yaw.Fore, Push.None, 120f, true,
                     "T_01.FP_01", "T_02.FP_01", "T_03.FP_01", "T_04.FP_01"),
-                new Guns("QuadTurbolaser", WeaponType.HeavyQuadTurbolaser, Yaw.Side, Push.Side, 105f, true,
+                new Guns("QuadTurbolaser", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyQuadTurbolaser"), Yaw.Side, Push.Side, 105f, true,
                     "MuzzleA_07", "MuzzleA_08", "MuzzleA_09", "MuzzleA_10", "MuzzleA_11", "MuzzleA_12"),
-                new Guns("HeavyTurbolaser", WeaponType.DualHeavyTurboLaser, Yaw.Side, Push.Side, 105f, true,
+                new Guns("HeavyTurbolaser", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualHeavyTurboLaser"), Yaw.Side, Push.Side, 105f, true,
                     "MuzzleA_01", "MuzzleA_02", "MuzzleA_03", "MuzzleA_04", "MuzzleA_05", "MuzzleA_06"),
-                new Guns("MediumTurbolaser", WeaponType.MediumQuadTurbolaser, Yaw.Side, Push.Side, 105f, true,
+                new Guns("MediumTurbolaser", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumQuadTurbolaser"), Yaw.Side, Push.Side, 105f, true,
                     "MuzzleB_01", "MuzzleB_02", "MuzzleB_03", "MuzzleB_04", "MuzzleB_05", "MuzzleB_06", "MuzzleB_07", "MuzzleB_08"),
                 // The mod arms the first four of its eight point-defense mounts.
                 Guns.PointDefense("MuzzleC_01", "MuzzleC_02", "MuzzleC_03", "MuzzleC_04", "MuzzleC_05", "MuzzleC_06", "MuzzleC_07", "MuzzleC_08"),
@@ -239,16 +239,16 @@ public static class AotrCapitalsBuilder
             HardPointBudget = 1f, Abilities = new[] { ShipAbilityId.BoostWeaponPower }, AudioDonor = KnownShips.KELDABE,
             Guns = new[]
             {
-                new Guns("HeavyTurbolaser", WeaponType.DualHeavyTurboLaser, Yaw.Side, Push.None, 105f, true,
+                new Guns("HeavyTurbolaser", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualHeavyTurboLaser"), Yaw.Side, Push.None, 105f, true,
                     "TLT_01.FP_01", "TLT_02.FP_01", "TLT_03.FP_01", "TLT_04.FP_01", "TLT_05.FP_01", "TLT_06.FP_01"),
-                new Guns("IonCannon", WeaponType.HeavyDualIonCannon, Yaw.Side, Push.None, 105f, true,
+                new Guns("IonCannon", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualIonCannon"), Yaw.Side, Push.None, 105f, true,
                     "ICT_01.FP_01", "ICT_02.FP_01", "ICT_03.FP_01", "ICT_04.FP_01"),
-                new Guns("MassDriver", WeaponType.HeavyQuadMassDriver, Yaw.Side, Push.Side, 105f, true, "Blast_01", "Blast_02"),
-                new Guns("QuadTurbolaser", WeaponType.MediumQuadTurbolaser, Yaw.Fore, Push.None, 90f, true, "MD_03+MD_02", "MD_04+MD_01"),
-                new Guns("BowIonCannon", WeaponType.MediumIonCannon, Yaw.Fore, Push.None, 90f, true, "MD_05+MD_06"),
-                new Guns("LightTurbolaser", WeaponType.LightQuadTurbolaser, Yaw.Side, Push.Side, 105f, true,
+                new Guns("MassDriver", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyQuadMassDriver"), Yaw.Side, Push.Side, 105f, true, "Blast_01", "Blast_02"),
+                new Guns("QuadTurbolaser", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumQuadTurbolaser"), Yaw.Fore, Push.None, 90f, true, "MD_03+MD_02", "MD_04+MD_01"),
+                new Guns("BowIonCannon", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumIonCannon"), Yaw.Fore, Push.None, 90f, true, "MD_05+MD_06"),
+                new Guns("LightTurbolaser", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("LightQuadTurbolaser"), Yaw.Side, Push.Side, 105f, true,
                     "TL_03_FP_01+TL_03_FP_02", "TL_04_FP_01+TL_04_FP_02", "TL_05_FP_01+TL_05_FP_02", "TL_06_FP_01+TL_06_FP_02"),
-                new Guns("LaserCannon", WeaponType.HeavyLaser, Yaw.Side, Push.Side, 120f, false,
+                new Guns("LaserCannon", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyLaser"), Yaw.Side, Push.Side, 120f, false,
                     "TL_01_FP_01+TL_01_FP_02", "TL_02_FP_01+TL_02_FP_02"),
                 // No source hardpoint: the faction's capitals carry point defense.
                 Guns.PointDefense("deck:0,40", "deck:-14,-45", "deck:14,-45", "keel:0,45", "keel:-14,-45", "keel:14,-45"),

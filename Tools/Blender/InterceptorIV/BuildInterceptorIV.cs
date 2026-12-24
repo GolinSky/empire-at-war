@@ -301,9 +301,9 @@ public static class InterceptorIVBuilder
 
             // The bow launcher covers the source 180-degree cone. The wing turbolasers fire ahead together and each
             // covers its own side; as main batteries they keep the bow on the target.
-            ConfigureWeapon(missile, "MissileLauncher", WeaponType.MediumDualMissileLauncher, -90f, 90f, false);
-            ConfigureWeapon(left, "TurbolaserLeft", WeaponType.MediumQuadTurbolaser, -135f, 30f, true);
-            ConfigureWeapon(right, "TurbolaserRight", WeaponType.MediumQuadTurbolaser, -30f, 135f, true);
+            ConfigureWeapon(missile, "MissileLauncher", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumDualMissileLauncher"), -90f, 90f, false);
+            ConfigureWeapon(left, "TurbolaserLeft", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumQuadTurbolaser"), -135f, 30f, true);
+            ConfigureWeapon(right, "TurbolaserRight", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumQuadTurbolaser"), -30f, 135f, true);
             engine.name = "Engines";
             generator.name = "ShieldGenerator";
             Place(missile.transform, root.transform.TransformPoint(Between("FP_F-L_00", "FP_F-R_00")), root.transform);
@@ -320,11 +320,11 @@ public static class InterceptorIVBuilder
                 Place(point.transform, root.transform.TransformPoint(position), root.transform);
                 added.Add(point);
             }
-            Add("ShoulderTurbolaserLeft", WeaponType.MediumQuadTurbolaser, -135f, 30f, true, Mount("ShoulderTurbolaserLeft"));
-            Add("ShoulderTurbolaserRight", WeaponType.MediumQuadTurbolaser, -30f, 135f, true, Mount("ShoulderTurbolaserRight"));
-            Add("DorsalLauncher", WeaponType.MediumDualMissileLauncher, -142f, 142f, false, Mount("DorsalLauncher"));
-            Add("FlankLaserLeft", WeaponType.MediumDualLaser, -165f, 15f, false, Mount("FlankLaserLeft"));
-            Add("FlankLaserRight", WeaponType.MediumDualLaser, -15f, 165f, false, Mount("FlankLaserRight"));
+            Add("ShoulderTurbolaserLeft", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumQuadTurbolaser"), -135f, 30f, true, Mount("ShoulderTurbolaserLeft"));
+            Add("ShoulderTurbolaserRight", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumQuadTurbolaser"), -30f, 135f, true, Mount("ShoulderTurbolaserRight"));
+            Add("DorsalLauncher", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumDualMissileLauncher"), -142f, 142f, false, Mount("DorsalLauncher"));
+            Add("FlankLaserLeft", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumDualLaser"), -165f, 15f, false, Mount("FlankLaserLeft"));
+            Add("FlankLaserRight", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumDualLaser"), -15f, 165f, false, Mount("FlankLaserRight"));
             Vector3[] dorsal = points.Where(p => p.y > bounds.max.y - 0.5f).ToArray();
             Place(generator.transform, root.transform.TransformPoint(new Vector3(0f, bounds.max.y, dorsal.Average(p => p.z))), root.transform);
 
@@ -337,8 +337,8 @@ public static class InterceptorIVBuilder
             all.AddRange(added);
             all.Add(hangar);
             added.Clear();
-            Add("PointDefenseLeft", WeaponType.PointDefense, -180f, 180f, false, Vector3.Scale(POINT_DEFENSE_POSITION, new Vector3(-1f, 1f, 1f)));
-            Add("PointDefenseRight", WeaponType.PointDefense, -180f, 180f, false, POINT_DEFENSE_POSITION);
+            Add("PointDefenseLeft", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense"), -180f, 180f, false, Vector3.Scale(POINT_DEFENSE_POSITION, new Vector3(-1f, 1f, 1f)));
+            Add("PointDefenseRight", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense"), -180f, 180f, false, POINT_DEFENSE_POSITION);
             all.AddRange(added);
             for (int i = 0; i < all.Count; i++)
                 ConfigurePoint(root.transform, all[i], points, i, all[i] == hangar ? HardPointType.Hangar : all[i].HardPointType);

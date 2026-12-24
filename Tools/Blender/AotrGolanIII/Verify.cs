@@ -80,7 +80,7 @@ public static class VerifyGolan
         var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
         var points=prefab.GetComponentsInChildren<WeaponHardPoint>(true);
         Check(points.Length==36,"Weapon count");
-        foreach(var group in new[]{new{type=WeaponType.HeavyLongRangeDualTurbolaser,count=12},new{type=WeaponType.HeavyAssaultMissile,count=4},new{type=WeaponType.HeavyProtonTorpedo,count=12},new{type=WeaponType.Laser,count=8}})
+        foreach(var group in new[]{new{type=EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyLongRangeDualTurbolaser"),count=12},new{type=EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyAssaultMissile"),count=4},new{type=EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyProtonTorpedo"),count=12},new{type=EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("Laser"),count=8}})
             Check(points.Count(p=>p.WeaponType==group.type)==group.count,"Weapon composition: "+group.type);
         var health=prefab.GetComponent<HealthComponent>();
         Check(health.ShipUnits.Count==39&&health.ShipUnits.Select(p=>p.Id).Distinct().Count()==39,"Targetable hardpoints/ids");

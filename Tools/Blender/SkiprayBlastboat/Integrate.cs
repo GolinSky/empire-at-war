@@ -32,7 +32,7 @@ public static class SkiprayIntegration
     private const float SPACING = 6f;
     // Lore size against the ARC-170: 25 m / 12.71 m. The visual prefab is already 4.02 units long.
     private const float BODY_SCALE = 1.967f;
-    private static readonly WeaponType[] WEAPONS = { WeaponType.SkiprayLaser, WeaponType.SkiprayIonCannon, WeaponType.SkiprayTorpedo };
+    private static readonly WeaponType[] WEAPONS = { EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("SkiprayLaser"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("SkiprayIonCannon"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("SkiprayTorpedo") };
     // Source fire bones: HP_SKIPRAY_LASER_00, HP_SKIPRAY_ION_00, HP_SKIPRAY_TORP_00/01.
     private static readonly string[][] MUZZLES = { new[] { "MuzzleA_00" }, new[] { "MuzzleA_01" }, new[] { "MuzzleB_00", "MuzzleB_01" } };
     private static readonly string[] NAMES = { "LaserCannon0", "IonCannon1", "ProtonTorpedo2" };
@@ -57,13 +57,13 @@ public static class SkiprayIntegration
         var weapons = Serialized("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
         var rows = weapons.FindProperty("weapons");
         // Small green laser: two-barrel turret battery at the B-Wing/TIE Punisher bolt level.
-        Weapon(rows, WeaponType.SkiprayLaser, WeaponType.BWingLaser, "Light Dual Fighter Laser Cannon",
+        Weapon(rows, EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("SkiprayLaser"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("BWingLaser"), "Light Dual Fighter Laser Cannon",
             WeaponCaliber.Light, WeaponMount.Dual, 1.125f, true,
             "Advanced bomber layer: squadron laser DPS between TIE Punisher and B-Wing. Green bolts from the source unit.");
-        Weapon(rows, WeaponType.SkiprayIonCannon, WeaponType.BWingIonCannon, "Medium Dual Fighter Ion Cannon",
+        Weapon(rows, EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("SkiprayIonCannon"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("BWingIonCannon"), "Medium Dual Fighter Ion Cannon",
             WeaponCaliber.Medium, WeaponMount.Dual, 26.8f, false,
             "Advanced bomber layer: secondary ion battery at about 60% of the ion-led B-Wing.");
-        Weapon(rows, WeaponType.SkiprayTorpedo, WeaponType.BWingTorpedo, "Light Dual Fighter Proton Torpedo",
+        Weapon(rows, EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("SkiprayTorpedo"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("BWingTorpedo"), "Light Dual Fighter Proton Torpedo",
             WeaponCaliber.Light, WeaponMount.Dual, 1f, false,
             "Two source launchers fire as one mount.");
         Save(weapons);
@@ -143,7 +143,7 @@ public static class SkiprayIntegration
             var bindings = BalancePrefabBindings.Components(root).OfType<EntityBindings>().Single();
             var fighters = BalancePrefabBindings.References(bindings.SquadronHealth, "fighters").Cast<FighterHardPoint>().ToList();
             if (fighters.Count != MEMBERS) throw new InvalidOperationException("Donor member count changed: " + fighters.Count);
-            var donorWeapons = new[] { WeaponType.BWingLaser, WeaponType.BWingIonCannon, WeaponType.BWingTorpedo };
+            var donorWeapons = new[] { EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("BWingLaser"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("BWingIonCannon"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("BWingTorpedo") };
             var guns = new List<WeaponHardPoint>();
             var report = new List<string>();
             for (int i = 0; i < fighters.Count; i++)

@@ -45,15 +45,15 @@ public static class UnderworldStationBuilder
     // Source mount id → weapon and unlock level (anchors: Tools/Blender/SpaceStations/Underworld.json).
     private static readonly (WeaponType Type, int Level)[] SOURCE_WEAPONS =
     {
-        (WeaponType.StationHeavyQuadTurboLaser, 1), (WeaponType.StationHeavyQuadTurboLaser, 2),
-        (WeaponType.StationHeavyQuadTurboLaser, 4), (WeaponType.StationHeavyQuadTurboLaser, 5),
-        (WeaponType.StationLaser, 1), (WeaponType.StationLaser, 2),
-        (WeaponType.StationMediumProtonTorpedo, 2), (WeaponType.StationMediumProtonTorpedo, 3), (WeaponType.StationMediumProtonTorpedo, 5),
-        (WeaponType.StationQuadIonCannon, 3), (WeaponType.StationQuadIonCannon, 4), (WeaponType.StationQuadIonCannon, 5),
-        (WeaponType.StationMediumQuadTurboLaser, 1), (WeaponType.StationMediumQuadTurboLaser, 3), // vanilla mass drivers
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationHeavyQuadTurboLaser"), 1), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationHeavyQuadTurboLaser"), 2),
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationHeavyQuadTurboLaser"), 4), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationHeavyQuadTurboLaser"), 5),
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationLaser"), 1), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationLaser"), 2),
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationMediumProtonTorpedo"), 2), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationMediumProtonTorpedo"), 3), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationMediumProtonTorpedo"), 5),
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationQuadIonCannon"), 3), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationQuadIonCannon"), 4), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationQuadIonCannon"), 5),
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationMediumQuadTurboLaser"), 1), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationMediumQuadTurboLaser"), 3), // vanilla mass drivers
         // Vanilla plasma turrets. The embedded one comes first: BuildStationArmament copies the first missile mount's art.
-        (WeaponType.StationHeavyMissileLauncher, 5), (WeaponType.StationHeavyMissileLauncher, 4),
-        (WeaponType.StationMediumQuadTurboLaser, 5), // vanilla mass driver
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationHeavyMissileLauncher"), 5), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationHeavyMissileLauncher"), 4),
+        (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("StationMediumQuadTurboLaser"), 5), // vanilla mass driver
     };
 
     public static string Build()

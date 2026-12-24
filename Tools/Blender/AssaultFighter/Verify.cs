@@ -38,13 +38,13 @@ public static class AssaultFighterVerify
         var fighters = components.OfType<FighterHardPoint>().OrderBy(f => f.Id).ToArray();
         var guns = components.OfType<WeaponHardPoint>().ToArray();
         Check(fighters.Length == 5 && data.MemberCount == 5 && fighters.Select(f => f.Id).SequenceEqual(Enumerable.Range(0, 5)), "5 members, ids 0-4");
-        Check(guns.Length == 5 && guns.All(g => g.WeaponType == WeaponType.AssaultFighterLaser), "5 AssaultFighterLaser guns");
+        Check(guns.Length == 5 && guns.All(g => g.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AssaultFighterLaser")), "5 AssaultFighterLaser guns");
         Check(fighters.All(f => f.Gun != null && BalancePrefabBindings.Components(f.gameObject).OfType<WeaponHardPoint>().Single() == f.Gun), "each craft owns its gun");
         Check(BalancePrefabBindings.References(bindings.SquadronHealth, "fighters").ToHashSet().SetEquals(fighters), "all craft in health");
         Check(BalancePrefabBindings.References(bindings.SquadronFlight, "fighters").ToHashSet().SetEquals(fighters), "all craft in flight");
         Check(BalancePrefabBindings.References(bindings.Weapons.Single(), "hardPoints").ToHashSet().SetEquals(guns), "all guns registered");
         Check(bindings.Injectables.ToHashSet().SetEquals(fighters.Cast<MonoBehaviour>().Concat(guns)), "injectables = craft + guns");
-        Check(data.WeaponLoadout.Single().WeaponType == WeaponType.AssaultFighterLaser && data.WeaponLoadout.Single().Count == guns.Length, "loadout = mounts");
+        Check(data.WeaponLoadout.Single().WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AssaultFighterLaser") && data.WeaponLoadout.Single().Count == guns.Length, "loadout = mounts");
         Check(data.ShipClass == ShipClass.Fighter && data.Abilities.Count() == 0, "fighter without abilities");
         Check(!components.Any(c => c is Collider || c is TrailRenderer), "no colliders or trails");
         var meshes = components.OfType<MeshRenderer>().ToArray();
@@ -55,10 +55,10 @@ public static class AssaultFighterVerify
         foreach (string path in new[] { VIEW, PREVIEW, DATA })
             Check(!AssetDatabase.GetDependencies(path, true).Any(p => p.Contains("TWing") || p.Contains("AWing") || p.Contains("/A6")), "no donor dependency: " + path);
 
-        var definition = weapons.GetDefinition(WeaponType.AssaultFighterLaser);
+        var definition = weapons.GetDefinition(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AssaultFighterLaser"));
         Check(definition.Scope == WeaponScope.Unit && definition.Unit == "AssaultFighter" && definition.Faction == KnownFactions.UNDERWORLD, "unit-scoped weapon");
-        Check(weapons.Weapons.Count(w => w.WeaponType == WeaponType.AssaultFighterLaser) == 1 && weapons.GetDefinition(WeaponType.HeavyQuadMassDriver).DisplayName.Contains("Mass Driver"), "one weapon row, id 204 intact");
-        var profile = weapons.GetProfile(WeaponType.AssaultFighterLaser, KnownFactions.UNDERWORLD);
+        Check(weapons.Weapons.Count(w => w.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AssaultFighterLaser")) == 1 && weapons.GetDefinition(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyQuadMassDriver")).DisplayName.Contains("Mass Driver"), "one weapon row, id 204 intact");
+        var profile = weapons.GetProfile(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AssaultFighterLaser"), KnownFactions.UNDERWORLD);
         Check(profile.Color.r > .9f && profile.Color.g < .1f, "red bolt");
         var roster = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/Settings/Data/Factions/Underworld/UnderworldFaction.asset")).FindProperty("squadrons.keyValue");
         var unit = Value(roster, (int)KnownSquadrons.ASSAULT_FIGHTER);

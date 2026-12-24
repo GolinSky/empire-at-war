@@ -55,7 +55,7 @@ public static class YWingBomberGameplay
                 var transforms = visual.GetComponentsInChildren<Transform>(true);
                 foreach(var gun in fighter.GetComponentsInChildren<WeaponHardPoint>(true)) Object.DestroyImmediate(gun.gameObject);
                 var names = new[]{"MuzzleA_00","MuzzleB_00","MuzzleC_00","MuzzleC_01"};
-                var types = new[]{WeaponType.LightDualLaser,WeaponType.HeavyDualIonStunner,WeaponType.MediumProtonTorpedo,WeaponType.MediumProtonTorpedo};
+                var types = new[]{EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("LightDualLaser"),EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualIonStunner"),EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumProtonTorpedo"),EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumProtonTorpedo")};
                 var guns = new WeaponHardPoint[4];
                 for(int i=0;i<4;i++)
                 {

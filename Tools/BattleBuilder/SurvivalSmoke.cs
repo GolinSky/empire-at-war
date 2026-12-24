@@ -49,8 +49,8 @@ public static class SurvivalSmoke
                 var health = (EmpireAtWar.Battle.Entities.Squadrons.SquadronHealthComponent)entity.Status;
                 foreach (var member in health.HardPointModels)
                 {
-                    health.ApplyDamage(1000000000, EmpireAtWar.Battle.Combat.DamageType.PointDefense, member.Id);
-                    health.ApplyDamage(1000000000, EmpireAtWar.Battle.Combat.DamageType.PointDefense, member.Id);
+                    health.ApplyDamage(1000000000, EmpireAtWar.Editor.EditorWeaponCatalog.Damage("PointDefense"), member.Id);
+                    health.ApplyDamage(1000000000, EmpireAtWar.Editor.EditorWeaponCatalog.Damage("PointDefense"), member.Id);
                 }
             }
         }

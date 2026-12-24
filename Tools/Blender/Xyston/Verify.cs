@@ -100,7 +100,7 @@ public static class XystonVerify
         Expect(data.HangarBays.Count == 0 && data.Wreck != null, "bays/wreck");
         var catalog = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>("Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset");
         ShipAbilityDefinition superlaser = catalog.Get(ShipAbilityId.XystonSuperlaser);
-        Expect(superlaser != null && superlaser.Settings is SuperlaserSettings s && s.Damage == 46800f && s.BeamColor.r > s.BeamColor.g && s.BeamColor.r > s.BeamColor.b && s.DamageType == DamageType.Beam &&
+        Expect(superlaser != null && superlaser.Settings is SuperlaserSettings s && s.Damage == 46800f && s.BeamColor.r > s.BeamColor.g && s.BeamColor.r > s.BeamColor.b && s.DamageType == EmpireAtWar.Editor.EditorWeaponCatalog.Damage("Beam") &&
                superlaser.Duration == 6f && superlaser.RecoveryDelay == 60f && superlaser.Range == 1000f && superlaser.RequiresEnemyTarget &&
                superlaser.AutoPower == AutoPowerRole.Target && superlaser.Icon != null, "superlaser catalog entry");
 

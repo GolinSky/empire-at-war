@@ -67,25 +67,25 @@ public static class AggressorBuilder
     // Order = ShipUnits index = hardpoint id: add new mounts at the end (damage is routed by index).
     private static readonly Mount[] MOUNTS =
     {
-        new Mount("TurbolaserLeft", "MuzzleB_01", WeaponType.HeavyOctupleTurbolaser, -135f, 20f),
-        new Mount("TurbolaserRight", "MuzzleB_00", WeaponType.HeavyOctupleTurbolaser, -20f, 135f),
+        new Mount("TurbolaserLeft", "MuzzleB_01", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyOctupleTurbolaser"), -135f, 20f),
+        new Mount("TurbolaserRight", "MuzzleB_00", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyOctupleTurbolaser"), -20f, 135f),
         new Mount("ShieldGenerator", "HP_Shld_00_Bone", HardPointType.ShieldGenerator),
         new Mount("Engines", "HP_E_MainEngines", HardPointType.Engines),
         // One combo: the ion salvo leads the plasma salvo (salvoFollower), so both arcs stay equal. 40 degrees is the source value.
-        new Mount("IonMegaCannon", "MuzzleA_00", WeaponType.AggressorIonMegaCannon, -20f, 20f),
-        new Mount("PlasmaMegaCannon", "MuzzleA_01", WeaponType.AggressorPlasmaMegaCannon, -20f, 20f),
+        new Mount("IonMegaCannon", "MuzzleA_00", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AggressorIonMegaCannon"), -20f, 20f),
+        new Mount("PlasmaMegaCannon", "MuzzleA_01", EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AggressorPlasmaMegaCannon"), -20f, 20f),
         // Launchers sit on the slotted ports painted on the hull flanks: upper forward pair, lower midship pair.
-        new Mount("MissileLauncherForwardLeft", new Vector3(-5.63f, 3.88f, 14.37f), WeaponType.HeavyDualMissileLauncher, -160f, 15f),
-        new Mount("MissileLauncherForwardRight", new Vector3(5.63f, 3.88f, 14.37f), WeaponType.HeavyDualMissileLauncher, -15f, 160f),
-        new Mount("MissileLauncherAftLeft", new Vector3(-10.27f, -7.43f, -19.92f), WeaponType.HeavyDualMissileLauncher, -160f, 15f),
-        new Mount("MissileLauncherAftRight", new Vector3(10.27f, -7.43f, -19.92f), WeaponType.HeavyDualMissileLauncher, -15f, 160f),
+        new Mount("MissileLauncherForwardLeft", new Vector3(-5.63f, 3.88f, 14.37f), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualMissileLauncher"), -160f, 15f),
+        new Mount("MissileLauncherForwardRight", new Vector3(5.63f, 3.88f, 14.37f), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualMissileLauncher"), -15f, 160f),
+        new Mount("MissileLauncherAftLeft", new Vector3(-10.27f, -7.43f, -19.92f), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualMissileLauncher"), -160f, 15f),
+        new Mount("MissileLauncherAftRight", new Vector3(10.27f, -7.43f, -19.92f), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualMissileLauncher"), -15f, 160f),
         // Point defense: bow deck, wing decks and the belly of the lower engine boom (aft and ventral side).
-        new Mount("PointDefenseBowLeft", new Vector3(-3f, 11.4f, 50f), WeaponType.PointDefense, -180f, 180f),
-        new Mount("PointDefenseBowRight", new Vector3(3f, 11.4f, 50f), WeaponType.PointDefense, -180f, 180f),
-        new Mount("PointDefenseWingLeft", new Vector3(-24f, -2.2f, -10f), WeaponType.PointDefense, -180f, 180f),
-        new Mount("PointDefenseWingRight", new Vector3(24f, -2.2f, -10f), WeaponType.PointDefense, -180f, 180f),
-        new Mount("PointDefenseAftLeft", new Vector3(-3.6f, -17.37f, -44f), WeaponType.PointDefense, -180f, 180f),
-        new Mount("PointDefenseAftRight", new Vector3(3.6f, -17.37f, -44f), WeaponType.PointDefense, -180f, 180f),
+        new Mount("PointDefenseBowLeft", new Vector3(-3f, 11.4f, 50f), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense"), -180f, 180f),
+        new Mount("PointDefenseBowRight", new Vector3(3f, 11.4f, 50f), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense"), -180f, 180f),
+        new Mount("PointDefenseWingLeft", new Vector3(-24f, -2.2f, -10f), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense"), -180f, 180f),
+        new Mount("PointDefenseWingRight", new Vector3(24f, -2.2f, -10f), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense"), -180f, 180f),
+        new Mount("PointDefenseAftLeft", new Vector3(-3.6f, -17.37f, -44f), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense"), -180f, 180f),
+        new Mount("PointDefenseAftRight", new Vector3(3.6f, -17.37f, -44f), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense"), -180f, 180f),
     };
 
     // Nozzle exits measured on the hull mesh (root space, MEASURED_LENGTH hull): the cone rims of the four main engines
@@ -253,10 +253,10 @@ public static class AggressorBuilder
         RequireEditMode();
         const string WEAPONS = "Assets/Settings/Data/Models/Weapon/WeaponsData.asset";
         var asset = AssetDatabase.LoadAssetAtPath<WeaponsData>(WEAPONS);
-        float target = asset.GetProfile(WeaponType.HeavyDualMissileLauncher).Range;
+        float target = asset.GetProfile(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualMissileLauncher")).Range;
         var data = new SerializedObject(asset);
         SerializedProperty rows = data.FindProperty("weapons");
-        foreach (WeaponType type in new[] { WeaponType.AggressorIonMegaCannon, WeaponType.AggressorPlasmaMegaCannon })
+        foreach (WeaponType type in new[] { EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AggressorIonMegaCannon"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AggressorPlasmaMegaCannon") })
         {
             SerializedProperty row = Enumerable.Range(0, rows.arraySize).Select(rows.GetArrayElementAtIndex)
                 .Single(r => r.FindPropertyRelative("weaponType").intValue == (int)type);
@@ -353,8 +353,8 @@ public static class AggressorBuilder
             }
             foreach (HardPoint old in donorPoints) Object.DestroyImmediate(old.gameObject);
             WeaponHardPoint Cannon(WeaponType type) => units.OfType<WeaponHardPoint>().Single(w => w.WeaponType == type);
-            var ion = new SerializedObject(Cannon(WeaponType.AggressorIonMegaCannon));
-            ion.FindProperty("salvoFollower").objectReferenceValue = Cannon(WeaponType.AggressorPlasmaMegaCannon);
+            var ion = new SerializedObject(Cannon(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AggressorIonMegaCannon")));
+            ion.FindProperty("salvoFollower").objectReferenceValue = Cannon(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AggressorPlasmaMegaCannon"));
             Save(ion);
 
             MonoBehaviour health = Component(root, "HealthComponent");

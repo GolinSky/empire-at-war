@@ -71,7 +71,7 @@ public static class VerifyEndurance
         Check(data.Hull==9000 && data.Shields==7000 && data.Speed==18,"Balance stats");
         var weapons=root.GetComponentsInChildren<WeaponHardPoint>(true);
         Check(weapons.Length==12,"12 weapons");
-        foreach(var pair in new[]{(WeaponType.MediumTurboLaser,4),(WeaponType.MediumIonCannon,2),(WeaponType.PointDefense,6)})
+        foreach(var pair in new[]{(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumTurboLaser"),4),(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumIonCannon"),2),(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense"),6)})
             Check(weapons.Count(w=>w.WeaponType==pair.Item1)==pair.Item2,pair.Item1+" composition");
         var health=new SerializedObject(Component(root,"HealthComponent"));
         var units=health.FindProperty("<ShipUnits>k__BackingField");

@@ -54,18 +54,18 @@ public static class VerifyMerciless
               "PointDefenseAftLeft", "PointDefenseAftRight" }), "order");
         WeaponHardPoint[] weapons = units.OfType<WeaponHardPoint>().ToArray();
         Expect(References(view, "WeaponComponent", "hardPoints").SequenceEqual(weapons), "WeaponComponent mounts");
-        Expect(weapons.Take(2).All(w => w.WeaponType == WeaponType.HeavyOctupleTurbolaser), "turbolaser type");
-        Expect(weapons.Length == 14 && weapons.Skip(4).Take(4).All(w => w.WeaponType == WeaponType.HeavyDualMissileLauncher) &&
-               weapons.Skip(8).All(w => w.WeaponType == WeaponType.PointDefense && w.MinYaw == -180f && w.MaxYaw == 180f) && weapons[2].WeaponType == WeaponType.AggressorIonMegaCannon &&
-               weapons[3].WeaponType == WeaponType.AggressorPlasmaMegaCannon, "superweapon types");
+        Expect(weapons.Take(2).All(w => w.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyOctupleTurbolaser")), "turbolaser type");
+        Expect(weapons.Length == 14 && weapons.Skip(4).Take(4).All(w => w.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualMissileLauncher")) &&
+               weapons.Skip(8).All(w => w.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense") && w.MinYaw == -180f && w.MaxYaw == 180f) && weapons[2].WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AggressorIonMegaCannon") &&
+               weapons[3].WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AggressorPlasmaMegaCannon"), "superweapon types");
         Object Serialized(WeaponHardPoint w, string field) => new SerializedObject(w).FindProperty(field).objectReferenceValue;
         Expect(Serialized(weapons[2], "salvoFollower") == weapons[3] &&
                weapons.Where((w, i) => i != 2).All(w => Serialized(w, "salvoFollower") == null), "ion mount leads the plasma mount only");
         Expect(weapons.All(w => !new SerializedObject(w).FindProperty("mainBattery").boolValue), "no main batteries");
         var profiles = AssetDatabase.LoadAssetAtPath<WeaponsData>(SETTINGS + "Models/Weapon/WeaponsData.asset");
         float reach = weapons.Max(w => profiles.GetProfile(w.WeaponType).Range);
-        WeaponProfile ionShot = profiles.GetProfile(WeaponType.AggressorIonMegaCannon), plasmaShot = profiles.GetProfile(WeaponType.AggressorPlasmaMegaCannon);
-        Expect(ionShot.Range == plasmaShot.Range && Mathf.Abs(ionShot.Range - profiles.GetProfile(WeaponType.HeavyDualMissileLauncher).Range) < 0.01f &&
+        WeaponProfile ionShot = profiles.GetProfile(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AggressorIonMegaCannon")), plasmaShot = profiles.GetProfile(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AggressorPlasmaMegaCannon"));
+        Expect(ionShot.Range == plasmaShot.Range && Mathf.Abs(ionShot.Range - profiles.GetProfile(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualMissileLauncher")).Range) < 0.01f &&
                ionShot.Reload == plasmaShot.Reload, $"cannon pair range {ionShot.Range:R}/{plasmaShot.Range:R} reload {ionShot.Reload:R}/{plasmaShot.Reload:R}");
         Expect(data.name == "MercilessShipData" && data.Range >= 878f && data.Range >= reach, $"radar {data.Range} covers gun range {reach}");
         Expect(AssetDatabase.GetAssetPath(new SerializedObject(data).FindProperty("shieldRegenTiers").objectReferenceValue) ==
@@ -222,7 +222,7 @@ public static class VerifyMerciless
                AssetDatabase.GetAssetPath(hull.GetTexture("_TeamMaskMap")).EndsWith("Merciless_Hull_TeamMask.png"), "hero paint");
 
         var weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>(SETTINGS + "Models/Weapon/WeaponsData.asset");
-        foreach (WeaponType type in new[] { WeaponType.AggressorIonMegaCannon, WeaponType.AggressorPlasmaMegaCannon })
+        foreach (WeaponType type in new[] { EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AggressorIonMegaCannon"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AggressorPlasmaMegaCannon") })
         {
             WeaponDefinition definition = weapons.GetDefinition(type);
             expect(definition.Scope == WeaponScope.Faction && definition.Faction == KnownFactions.UNDERWORLD && definition.Unit == "", type + " scope");

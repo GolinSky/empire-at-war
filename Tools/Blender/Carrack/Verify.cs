@@ -41,7 +41,7 @@ public static class VerifyCarrack
         var hardpoints = view.GetComponentsInChildren<HardPoint>(true).OrderBy(p => p.Id).ToArray();
         Check(hardpoints.Length == 14 && hardpoints.Select(p => p.Id).SequenceEqual(Enumerable.Range(0, 14)), "Fourteen ordered unique hardpoint IDs");
         var weapons = hardpoints.OfType<WeaponHardPoint>().ToArray();
-        Check(weapons.Length == 12 && weapons.All(p => p.WeaponType == WeaponType.DualLaser), "Twelve dual laser mounts");
+        Check(weapons.Length == 12 && weapons.All(p => p.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualLaser")), "Twelve dual laser mounts");
         Check(hardpoints[12].HardPointType == HardPointType.Engines && hardpoints[13].HardPointType == HardPointType.ShieldGenerator, "Engine and shield generator");
         var sockets = view.GetComponentsInChildren<Transform>(true).Where(t => t.parent != null && t.parent.name == "Root").ToArray();
         var socketNames = Enumerable.Range(0, 12).Select(i => "MuzzleA_" + i.ToString("00")).Concat(new[] {"Thruster", "Shieldgen"}).ToArray();

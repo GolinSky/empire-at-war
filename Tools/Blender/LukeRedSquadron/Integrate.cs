@@ -45,7 +45,7 @@ public static class LukeIntegration
         for (int i = 0; i < 2; i++)
         {
             var row = loadout.GetArrayElementAtIndex(i);
-            row.FindPropertyRelative("weaponType").intValue = i == 0 ? (int)WeaponType.LukeSkywalkerLaser : (int)WeaponType.RedSquadronEscortLaser;
+            row.FindPropertyRelative("weaponType").intValue = i == 0 ? (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("LukeSkywalkerLaser") : (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("RedSquadronEscortLaser");
             row.FindPropertyRelative("count").intValue = i == 0 ? 4 : 20;
         }
         Save(data);
@@ -74,12 +74,12 @@ public static class LukeIntegration
                 var fighter = fighters[i];
                 fighter.name = names[i];
                 var components = BalancePrefabBindings.Components(fighter.gameObject).OfType<Component>().ToArray();
-                var guns = components.OfType<WeaponHardPoint>().Where(g => g.WeaponType == WeaponType.XWingLaser).OrderBy(g => g.name).ToArray();
+                var guns = components.OfType<WeaponHardPoint>().Where(g => g.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("XWingLaser")).OrderBy(g => g.name).ToArray();
                 if (guns.Length != 4) throw new InvalidOperationException("X-Wing donor must have four laser mounts.");
                 var trails = BalancePrefabBindings.References(fighter, "engineTrails").Cast<TrailRenderer>().ToArray();
                 foreach (var gun in guns) gun.transform.SetParent(fighter.Body, true);
                 foreach (var trail in trails) trail.transform.SetParent(fighter.Body, true);
-                foreach (var torpedo in components.OfType<WeaponHardPoint>().Where(g => g.WeaponType != WeaponType.XWingLaser))
+                foreach (var torpedo in components.OfType<WeaponHardPoint>().Where(g => g.WeaponType != EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("XWingLaser")))
                     Object.DestroyImmediate(torpedo.gameObject);
                 Object.DestroyImmediate(fighter.Body.Cast<Transform>().Single(t => t.name == "XWing").gameObject);
                 var model = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PREFABS + STEM + ".prefab"), fighter.Body);
@@ -91,7 +91,7 @@ public static class LukeIntegration
                     guns[j].transform.SetPositionAndRotation(muzzle.position, fighter.Body.rotation);
                     var gunData = new SerializedObject(guns[j]);
                     Field(gunData, "Id").intValue = i * 4 + j;
-                    Field(gunData, "WeaponType").intValue = i == 0 ? (int)WeaponType.LukeSkywalkerLaser : (int)WeaponType.RedSquadronEscortLaser;
+                    Field(gunData, "WeaponType").intValue = i == 0 ? (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("LukeSkywalkerLaser") : (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("RedSquadronEscortLaser");
                     Save(gunData);
                 }
                 var fighterData = new SerializedObject(fighter);
@@ -193,9 +193,9 @@ public static class LukeIntegration
         foreach (var item in new[] { ("MaxCount",1), ("AvailableLevel",4), ("Price",6000), ("BuildTime",40), ("UnitCapacity",3) })
             entry.FindPropertyRelative("<" + item.Item1 + ">k__BackingField").intValue = item.Item2;
         var weaponData = (WeaponsData)weapons.targetObject;
-        foreach (var item in new[] { (WeaponType.LukeSkywalkerLaser,112.5f), (WeaponType.RedSquadronEscortLaser,10f) })
+        foreach (var item in new[] { (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("LukeSkywalkerLaser"),112.5f), (EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("RedSquadronEscortLaser"),10f) })
         {
-            var donorType = item.Item1 == WeaponType.LukeSkywalkerLaser ? WeaponType.DarthVaderLaser : WeaponType.XWingLaser;
+            var donorType = item.Item1 == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("LukeSkywalkerLaser") ? EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DarthVaderLaser") : EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("XWingLaser");
             var source = weaponData.GetDefinition(donorType);
             float donorDps = weaponData.GetProfile(donorType).DamagePerSecond;
             var row = Row(weapons.FindProperty("weapons"), (int)item.Item1, "weaponType");
@@ -204,9 +204,9 @@ public static class LukeIntegration
             row.FindPropertyRelative("unit").stringValue = STEM;
             row.FindPropertyRelative("faction").intValue = (int)KnownFactions.REBELLION;
             row.FindPropertyRelative("overrideColor").boolValue = false;
-            row.FindPropertyRelative("displayName").stringValue = item.Item1 == WeaponType.LukeSkywalkerLaser ? "Luke's Precision Laser Cannon" : "Red Squadron Laser Cannon";
+            row.FindPropertyRelative("displayName").stringValue = item.Item1 == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("LukeSkywalkerLaser") ? "Luke's Precision Laser Cannon" : "Red Squadron Laser Cannon";
             row.FindPropertyRelative("damageMultiplier").floatValue = source.DamageMultiplier * item.Item2 / donorDps;
-            row.FindPropertyRelative("reason").stringValue = item.Item1 == WeaponType.LukeSkywalkerLaser
+            row.FindPropertyRelative("reason").stringValue = item.Item1 == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("LukeSkywalkerLaser")
                 ? "Four source-mounted lasers deliver 450 raw DPS; five escorts add 200 for 650 total."
                 : "Twenty escort lasers deliver 200 raw DPS; Luke's four lasers add 450 for 650 total.";
         }

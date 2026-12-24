@@ -44,7 +44,7 @@ public static class CrusaderVerify
         Expect(points.All(p => p.HealthOverride == 0f && p.HealthWeight > 0f && p.UnlockLevel == 1), "hardpoint health fields");
         Expect(points.Count(p => p.HardPointType == HardPointType.Engines) == 1 && points.Count(p => p.HardPointType == HardPointType.ShieldGenerator) == 1, "engine/shield generator");
         Expect(points.All(p => ((Transform)new SerializedObject(p).FindProperty("destroyedVfxAnchor").objectReferenceValue).IsChildOf(p.transform)), "VFX anchors");
-        Expect(weapons.Count(w => w.WeaponType == WeaponType.DualLaser) == 8 && weapons.Count(w => w.WeaponType == WeaponType.PointDefense) == 4 && weapons.Length == 12, "plan loadout 8 + 4");
+        Expect(weapons.Count(w => w.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualLaser")) == 8 && weapons.Count(w => w.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense")) == 4 && weapons.Length == 12, "plan loadout 8 + 4");
         Expect(weapons.All(w => w.MinYaw == -180f && w.MaxYaw == 180f), "full-circle arcs");
         foreach (WeaponHardPoint weapon in weapons)
         {

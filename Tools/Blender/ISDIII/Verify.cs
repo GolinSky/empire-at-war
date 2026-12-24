@@ -61,7 +61,7 @@ public static class VerifyISDIII
         var tractor=(TractorBeamSettings)catalog.Get((ShipAbilityId)22).Settings;
         Check(tractor.SpeedMultiplier>0 && tractor.SpeedMultiplier<1 && tractor.Beam.ShotPrefab is EmpireAtWar.Battle.Combat.BeamShot,"Tractor Beam");
         var beamMuzzle=(Transform)Config(root,"Ship").FindProperty("compositeBeamMuzzle").objectReferenceValue;
-        Check(beamMuzzle!=null && beamMuzzle.GetComponents<WeaponHardPoint>().Single().WeaponType==WeaponType.CompositeBeam && !guns.Contains(beamMuzzle.GetComponents<WeaponHardPoint>().Single()),"Ability-only composite muzzle");
+        Check(beamMuzzle!=null && beamMuzzle.GetComponents<WeaponHardPoint>().Single().WeaponType==EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("CompositeBeam") && !guns.Contains(beamMuzzle.GetComponents<WeaponHardPoint>().Single()),"Ability-only composite muzzle");
         var composite=catalog.Get((ShipAbilityId)25);Check(composite.Duration==6 && composite.RecoveryDelay==45,"Composite timing");
         var damageArray=new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/Settings/Data/Models/Weapon/DamageMatrixData.asset")).FindProperty("damageTypes");
         var damage=Enumerable.Range(0,damageArray.arraySize).Select(i=>damageArray.GetArrayElementAtIndex(i)).Single(p=>p.FindPropertyRelative("damageType").intValue==12);

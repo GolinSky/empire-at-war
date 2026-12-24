@@ -73,9 +73,9 @@ public static class InterceptorFrigateVerify
         Expect(points.Count(p => p.HardPointType == HardPointType.Engines) == 1 &&
                points.Count(p => p.HardPointType == HardPointType.ShieldGenerator) == 1, "engine and shield generator");
         Expect(Refs(Find("WeaponComponent"), "hardPoints").ToHashSet().SetEquals(weapons), "WeaponComponent mounts");
-        Expect(weapons.Count(w => w.WeaponType == WeaponType.MediumQuadTurbolaser) == 2 &&
-               weapons.Count(w => w.WeaponType == WeaponType.MediumProtonTorpedo) == 1 && weapons.Length == 5, "weapon types");
-        WeaponHardPoint[] defense = weapons.Where(w => w.WeaponType == WeaponType.PointDefense).ToArray();
+        Expect(weapons.Count(w => w.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumQuadTurbolaser")) == 2 &&
+               weapons.Count(w => w.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumProtonTorpedo")) == 1 && weapons.Length == 5, "weapon types");
+        WeaponHardPoint[] defense = weapons.Where(w => w.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense")).ToArray();
         Expect(defense.Length == 2 && defense.All(w => w.MinYaw == -180f && w.MaxYaw == 180f &&
                !new SerializedObject(w).FindProperty("mainBattery").boolValue), "point defense arc or flag");
         Expect(defense.Length == 2 && Vector3.Distance(Vector3.Scale(defense[0].Position, new Vector3(-1f, 1f, 1f)), defense[1].Position) < 0.01f,
@@ -93,7 +93,7 @@ public static class InterceptorFrigateVerify
         Bounds bounds = hull.Select(r => r.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; });
         Expect(Mathf.Abs(bounds.size.z - 58f) < 0.05f, "hull length " + bounds.size.z);
         Expect(points.Where(p => p.HardPointType == HardPointType.Engines).All(p => p.transform.position.z < -25f) &&
-               weapons.Single(w => w.WeaponType == WeaponType.MediumProtonTorpedo).transform.position.z > 25f, "bow +Z");
+               weapons.Single(w => w.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumProtonTorpedo")).transform.position.z > 25f, "bow +Z");
         // Inside the point defense range of 300, measured from the aft mounts.
         foreach (WeaponHardPoint mount in weapons)
             Expect(WeaponTargetSelector.TryCalculateAim(Vector3.forward * 250f, mount.Position, mount.transform.parent.rotation,

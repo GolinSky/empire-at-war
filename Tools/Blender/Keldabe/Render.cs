@@ -129,10 +129,10 @@ public static class KeldabeRender
                 color = (point as WeaponHardPoint)?.WeaponType switch
                 {
                     null => Color.magenta,
-                    WeaponType.HeavyOctupleTurbolaser => new Color(1f, .6f, 0f),
-                    WeaponType.HeavyDualIonCannon => Color.blue,
-                    WeaponType.DualHeavyTurboLaser => Color.red,
-                    WeaponType.PointDefense => Color.green,
+                    var type when type == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyOctupleTurbolaser") => new Color(1f, .6f, 0f),
+                    var type when type == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualIonCannon") => Color.blue,
+                    var type when type == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualHeavyTurboLaser") => Color.red,
+                    var type when type == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("PointDefense") => Color.green,
                     _ => Color.white,
                 },
             };

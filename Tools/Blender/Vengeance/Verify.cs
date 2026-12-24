@@ -49,14 +49,14 @@ public static class VerifyVengeance
         Check(points.Count(p => p.HardPointType == HardPointType.Engines) == 1 && points.All(p => p.HardPointType != HardPointType.ShieldGenerator), "One engine, no shield generator");
         Check(points.All(p => p.HealthOverride == 0f && p.HealthWeight == 1f), "Budget health");
         WeaponHardPoint[] weapons = points.OfType<WeaponHardPoint>().ToArray();
-        Check(weapons.Count(w => w.WeaponType == WeaponType.HeavyQuadMassDriver) == 2 && weapons.Count(w => w.WeaponType == WeaponType.DualHeavyTurboLaser) == 2 &&
-              weapons.Count(w => w.WeaponType == WeaponType.MediumQuadTurbolaser) == 4 && weapons.Length == 8, "Weapons");
+        Check(weapons.Count(w => w.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyQuadMassDriver")) == 2 && weapons.Count(w => w.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("DualHeavyTurboLaser")) == 2 &&
+              weapons.Count(w => w.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("MediumQuadTurbolaser")) == 4 && weapons.Length == 8, "Weapons");
         Check(units[4].HardPointType == HardPointType.Engines, "Engines keep index 4");
         var fired = References(new SerializedObject(root.GetComponentInChildren<WeaponComponent>(true)).FindProperty("hardPoints"));
         Check(fired.Length == 8 && weapons.All(fired.Contains), "Every weapon fires");
         Check(points.Select(p => new SerializedObject(p).FindProperty("destroyedVfxAnchor").objectReferenceValue).Distinct().Count(a => a != null) == 9, "Own wreck fire anchors");
         foreach (WeaponHardPoint weapon in weapons)
-            Check(new SerializedObject(weapon).FindProperty("mainBattery").boolValue == (weapon.WeaponType == WeaponType.HeavyQuadMassDriver), "Main battery " + weapon.name);
+            Check(new SerializedObject(weapon).FindProperty("mainBattery").boolValue == (weapon.WeaponType == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyQuadMassDriver")), "Main battery " + weapon.name);
         foreach (HardPoint point in units)
         {
             Vector3 p = root.transform.InverseTransformPoint(point.transform.position);

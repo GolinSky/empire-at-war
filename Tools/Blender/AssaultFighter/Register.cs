@@ -29,9 +29,9 @@ public static class AssaultFighterRegister
         string iconKey = iconGuid + ":" + iconId;
 
         var weapons = Load("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
-        var weapon = Row(weapons.FindProperty("weapons"), "weaponType", (int)WeaponType.AssaultFighterLaser);
+        var weapon = Row(weapons.FindProperty("weapons"), "weaponType", (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AssaultFighterLaser"));
         weapon.FindPropertyRelative("displayName").stringValue = "Light Fighter Laser Cannon";
-        weapon.FindPropertyRelative("family").intValue = (int)WeaponFamily.FighterLaser;
+        weapon.FindPropertyRelative("family").intValue = (int)EmpireAtWar.Editor.EditorWeaponCatalog.Family("FighterLaser");
         weapon.FindPropertyRelative("caliber").intValue = (int)WeaponCaliber.Light;
         weapon.FindPropertyRelative("mount").intValue = 1;
         weapon.FindPropertyRelative("scope").intValue = (int)WeaponScope.Unit;
@@ -111,7 +111,7 @@ public static class AssaultFighterRegister
             EditorUtility.SetDirty(entry.parentGroup);
         }
         AssetDatabase.SaveAssets();
-        return "Registered squadron " + SQUADRON + " with weapon " + (int)WeaponType.AssaultFighterLaser;
+        return "Registered squadron " + SQUADRON + " with weapon " + (int)EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("AssaultFighterLaser");
     }
 
     private static void SetReference(SerializedProperty row, string path) =>

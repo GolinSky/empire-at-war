@@ -167,7 +167,7 @@ public static class BuildRecusantDreadnoughtShip
         var range = config.FindProperty("yAxisRange");
         range.FindPropertyRelative("<Min>k__BackingField").floatValue = (float)row["minYaw"];
         range.FindPropertyRelative("<Max>k__BackingField").floatValue = (float)row["maxYaw"];
-        config.FindProperty("mainBattery").boolValue = type == WeaponType.HeavyOctupleTurbolaser;
+        config.FindProperty("mainBattery").boolValue = type == EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyOctupleTurbolaser");
         Save(config);
         return point;
     }
