@@ -18,7 +18,11 @@ MonoBehaviour:
       value:
         maxUnitCapacity: 120
         bannedShipClasses: 
+        researchTierLimits: []
     - key: 1
       value:
-        maxUnitCapacity: 60
+        maxUnitCapacity: 90
         bannedShipClasses: 050000000b000000
+        researchTierLimits:
+        - type: 9
+          maxTier: 2

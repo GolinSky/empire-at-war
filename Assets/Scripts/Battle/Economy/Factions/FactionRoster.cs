@@ -19,7 +19,7 @@ namespace EmpireAtWar.Battle.Economy
         /// <summary>The definition's ships without the classes the battle's rules ban.</summary>
         public Dictionary<ShipType, FactionData> Ships { get; }
         public Dictionary<SquadronType, FactionData> Squadrons => Definition.Squadrons;
-        /// <summary>The definition's lines without the last tiers that improve only banned classes.</summary>
+        /// <summary>The definition's lines without the tiers the battle's rules drop (<see cref="ResearchLineData.TrimFor"/>).</summary>
         public Dictionary<ResearchType, ResearchLineData> ResearchLines { get; }
         public Dictionary<MiningFacilityType, FactionData> MiningFacilities { get; } = new();
         public Dictionary<DefendPlatformType, FactionData> DefendPlatforms { get; } = new();
@@ -37,8 +37,8 @@ namespace EmpireAtWar.Battle.Economy
         {
             Definition = definition;
             Ships = rules.BansShips ? GetAllowedShips(definition, rules, assets, shipsData) : definition.Ships;
-            ResearchLines = rules.BansShips
-                ? definition.ResearchLines.ToDictionary(line => line.Key, line => line.Value.TrimFor(rules))
+            ResearchLines = rules.TrimsResearch
+                ? definition.ResearchLines.ToDictionary(line => line.Key, line => line.Value.TrimFor(line.Key, rules))
                 : definition.ResearchLines;
             if ((features & BattleFeatures.MiningSites) != 0)
                 foreach (MiningFacilityType type in definition.MiningFacilities)

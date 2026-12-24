@@ -7,11 +7,13 @@ using UnityEngine;
 
 namespace EmpireAtWar.Tests.Editor
 {
-    /// <summary>Which last tiers a research line loses when the rules ban ship classes.</summary>
+    /// <summary>Which last tiers a research line loses when the rules ban ship classes or limit its tiers.</summary>
     [Category("Economy")]
     public sealed class ResearchLineTrimTests
     {
-        private readonly BattleRules _rules = new BattleRules(10, ShipClass.BattleCruiser, ShipClass.Dreadnought);
+        private const ResearchType LINE = ResearchType.ImprovedWeapons;
+
+        private readonly BattleRules _rules =new BattleRules(10, ShipClass.BattleCruiser, ShipClass.Dreadnought);
 
         [Test]
         public void LastTiersThatOnlyAddBannedClasses_AreDropped_AndTheSourceLineIsKept()
@@ -23,7 +25,7 @@ namespace EmpireAtWar.Tests.Editor
                 ShipClass.BattleCruiser, ShipClass.Dreadnought));
             var line = new ResearchLineData(new[] { first, second, third });
 
-            Assert.That(line.TrimFor(_rules).Tiers, Is.EqualTo(new[] { first }));
+            Assert.That(line.TrimFor(LINE, _rules).Tiers, Is.EqualTo(new[] { first }));
             Assert.That(line.Tiers, Is.EqualTo(new[] { first, second, third }));
         }
 
@@ -77,12 +79,26 @@ namespace EmpireAtWar.Tests.Editor
             AssertKept(Tier(Effect(ResearchStat.WeaponDamage, 1.2f, ShipClass.Dreadnought)));
         }
 
+        [Test]
+        public void TierLimit_DropsUsefulTiersOfItsOwnLineOnly()
+        {
+            ResearchTierData first = Tier(Effect(ResearchStat.HullCapacity, 1.1f, ShipClass.Structure));
+            ResearchTierData second = Tier(Effect(ResearchStat.HullCapacity, 1.2f, ShipClass.Structure));
+            ResearchTierData third = Tier(Effect(ResearchStat.HullCapacity, 1.3f, ShipClass.Structure));
+            var line = new ResearchLineData(new[] { first, second, third });
+            var rules = new BattleRules(10, new ShipClass[0], new[] { new ResearchTierLimit(LINE, 2) });
+
+            Assert.That(rules.TrimsResearch, Is.True);
+            Assert.That(line.TrimFor(LINE, rules).Tiers, Is.EqualTo(new[] { first, second }));
+            Assert.That(line.TrimFor(ResearchType.EnhancedShields, rules).Tiers, Is.EqualTo(line.Tiers));
+        }
+
         private void AssertTrimmed(ResearchTierData first, ResearchTierData dropped) =>
-            Assert.That(new ResearchLineData(new[] { first, dropped }).TrimFor(_rules).Tiers,
+            Assert.That(new ResearchLineData(new[] { first, dropped }).TrimFor(LINE, _rules).Tiers,
                 Is.EqualTo(new[] { first }));
 
         private void AssertKept(params ResearchTierData[] tiers) =>
-            Assert.That(new ResearchLineData(tiers).TrimFor(_rules).Tiers, Is.EqualTo(tiers));
+            Assert.That(new ResearchLineData(tiers).TrimFor(LINE, _rules).Tiers, Is.EqualTo(tiers));
 
         private static ResearchTierData Tier(params string[] effects) =>
             JsonUtility.FromJson<ResearchTierData>($"{{\"effects\":[{string.Join(",", effects)}]}}");

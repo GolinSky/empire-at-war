@@ -2,12 +2,12 @@
 category: Features
 status: in-progress
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 # Skirmish Classic Ruleset
 
 ## Goal
-- Skirmish gets a second ruleset, **Classic**: fleet capacity 60 (tunable in data), no battlecruisers, no dreadnoughts.
+- Skirmish gets a second ruleset, **Classic**: fleet capacity 90 (tunable in data; 60 until 2026-12-24), no battlecruisers, no dreadnoughts, no Fortification III.
 - Same screen, same battle scene, same saves and online flow as Skirmish. Reuse the Super Weapons option path.
 - AI plays under the same rules with no special-case code.
 
@@ -123,8 +123,28 @@ Read `UI_UX_GUIDELINES` and `UI_CODE_BUILD_GUIDE` first.
 - Test run 2026-12-22 (EditMode, quick, explicit off, at `22c1c63e6`), all passed: `Economy` 168/168, `GameFlow` 282/282, `Networking` 141/141, `Audio` 140/140, `Abilities` 335/335, `EnemyAi` 1333/1333, `Ui` 480/480, `Core` 199/199 (includes `DependencyDirectionTests`), `Composition` 52/52. Not run: `Map`, explicit and `EditorPlayMode` tests.
 - Remaining before `Review/`:
   - Owner decisions (Open Questions) and Phase 6 after a playtest.
-  - User in-game gates: Classic battle shows 60 capacity and no battlecruiser/dreadnought cards; AI builds and attacks; Rules tooltip and open dropdown; online lobby host switch reaches the client; Standard battle unchanged.
+  - User in-game gates: Classic battle shows 90 capacity, no Fortification III and no battlecruiser/dreadnought cards; AI builds and attacks; Rules tooltip and open dropdown; online lobby host switch reaches the client; Standard battle unchanged.
 - Found, not fixed: `Tools/BattleBuilder/PreviewMapArchetypeUi.cs` calls `new SkirmishModel()`, which no longer exists (stale tool); starting-money slider label says `$10,000` while `$12 000` is selectable.
+
+## First Playtest and Tuning (2026-12-24)
+- Telemetry: `Loading_20261223_204629` (28 min) and `Loading_20261224_112133` (18 min; same map seed, looks like the same match resumed). Medium, 2v2, human + 3 AI, cap 60.
+  - No AI main station's hull fell below 99 %.
+  - The two Empire AIs lost 62 ships in the 18 min, yet their logged live population was 52–60 of 60 after the first minutes (43 at the start); purchase capacity ~240/240; bank ends at 389k and 496k.
+- Cause: fleets were halved, stations were not. Level 5 + Fortification III = 2,592k hull + 1,613k shields, regen 2,280/s.
+- Calculated time to kill that station (best Rebellion fleet, every gun firing, no defenders):
+
+| Setup | Minutes |
+|---|---|
+| Classic 60 | 8.8 |
+| Classic 90 | 5.7 |
+| Classic 90, Fortification II | ~3.6 |
+| Standard 120 | 3.5 |
+
+- Decision (user): cap 60 → 90; Fortification III removed in Classic; AI reserve unchanged.
+- Implementation: `BattleRules.researchTierLimits` (`ResearchTierLimit`: line + last tier); Classic = `FortifiedStructures` 2. `ResearchLineData.TrimFor(type, rules)` applies the limit, then the banned-class trim. Applies to human and AI.
+- Existing Classic saves with Fortification III load at Fortification II (`BattleSaveValidator`: more tiers than the line has is valid). A save made while Fortification III is in production is rejected.
+- Verification: `unity recompile` 0 errors; Editor check of all 5 factions: Classic Fortification 2/3, Standard 3/3. New tests in `FactionRosterTests` and `ResearchLineTrimTests` **not run**.
+- Next playtest: do stations fall? If enemies still refill too fast → AI reserve in Classic is the next candidate.
 
 ## Edge Cases
 - Old save or lobby JSON without `ruleset` → Standard.
@@ -139,7 +159,8 @@ Read `UI_UX_GUIDELINES` and `UI_CODE_BUILD_GUIDE` first.
 ## Open Questions (owner)
 | Question | Default in this plan |
 |---|---|
-| Cap number | 60, in `BattleRulesCatalog` |
+| Cap number | Decided 2026-12-24: 90, in `BattleRulesCatalog` (was 60) |
+| AI paid reserve (`RESERVE_FLEETS` 3) in Classic | Decided 2026-12-24: unchanged |
 | Home One (Rebellion's only hero ship, class BattleCruiser) | Banned with its class |
 | Separatist level 5 unlocks no unit | Accepted: station + research only |
 | AI fields 75 % or 100 % of the cap in Classic | Decide after the first playtest (Phase 6) |

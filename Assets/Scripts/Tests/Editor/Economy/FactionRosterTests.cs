@@ -135,7 +135,7 @@ namespace EmpireAtWar.Tests.Editor
                         AssertNotOnlyForBannedClasses(tiers[tiers.Length - 1], tiers[tiers.Length - 2], rules, label);
                     }
 
-                    if (tiers.Length < original[type].Length)
+                    if (tiers.Length < rules.LimitTiers(type, original[type].Length))
                     {
                         ShipClass[] changed = GetChangedClasses(original[type][tiers.Length], tiers[tiers.Length - 1]);
                         Assert.That(changed, Is.Not.Empty.And.SubsetOf(rules.BannedShipClasses), $"{label} lost a useful tier");
@@ -144,6 +144,22 @@ namespace EmpireAtWar.Tests.Editor
 
                 Assert.That(roster.ResearchLines.Any(line => line.Value.Tiers.Length < original[line.Key].Length), Is.True,
                     $"{definition.name}: no shipped line was trimmed");
+            }
+        }
+
+        [Test]
+        public void ClassicRoster_DropsTheLastFortificationTier_StandardKeepsIt()
+        {
+            BattleRules classic = GetRules(BattleRuleset.Classic);
+            BattleRules standard = GetRules(BattleRuleset.Standard);
+            foreach (FactionDefinition definition in _factions.Factions)
+            {
+                ResearchTierData[] original = definition.ResearchLines[ResearchType.FortifiedStructures].Tiers;
+
+                Assert.That(CreateRoster(definition, classic).ResearchLines[ResearchType.FortifiedStructures].Tiers,
+                    Is.EqualTo(original.Take(original.Length - 1)), definition.name);
+                Assert.That(CreateRoster(definition, standard).ResearchLines[ResearchType.FortifiedStructures].Tiers,
+                    Is.EqualTo(original), definition.name);
             }
         }
 

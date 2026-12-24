@@ -18,10 +18,13 @@ namespace EmpireAtWar.Battle.Economy
             this.tiers = tiers;
         }
 
-        /// <summary>A copy without the last tiers that improve only classes the rules ban. The first tier always stays.</summary>
-        public ResearchLineData TrimFor(BattleRules rules)
+        /// <summary>
+        /// A copy without the tiers above the rules' limit and the last tiers that improve only classes the rules ban.
+        /// The first tier always stays.
+        /// </summary>
+        public ResearchLineData TrimFor(ResearchType type, BattleRules rules)
         {
-            int count = tiers.Length;
+            int count = rules.LimitTiers(type, tiers.Length);
             while (count > 1 && ChangesOnlyBannedClasses(tiers[count - 1], tiers[count - 2], rules))
             {
                 count--;
