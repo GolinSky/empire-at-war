@@ -81,14 +81,14 @@ MonoBehaviour:
   <Speed>k__BackingField: 25
   heightTiers: {fileID: 11400000, guid: f4dc0cc9c112ddb4d8209fb4b8d1d9de, type: 2}
   <HeightTier>k__BackingField: 2
-  <HullBottom>k__BackingField: -52.37813
-  <HullTop>k__BackingField: 55.66351
+  <HullBottom>k__BackingField: -49.84
+  <HullTop>k__BackingField: 53.57
   <HullHalfLength>k__BackingField: 53.12336
   <HullHalfWidth>k__BackingField: 72.4433
   <RotationSpeed>k__BackingField: 10
   <TurnAcceleration>k__BackingField: 5
   <HyperSpaceDuration>k__BackingField: 0.6
-  <BodyRotationMaxAngle>k__BackingField: 31.2
+  <BodyRotationMaxAngle>k__BackingField: 4
   <NavigationRadius>k__BackingField: 75
   <IgnoresMapObstacles>k__BackingField: 0
   <DestroyDelay>k__BackingField: 0.35
@@ -100,6 +100,7 @@ MonoBehaviour:
   <ShieldRegenTier>k__BackingField: 6
   <ShieldRegenMultiplier>k__BackingField: 1
   <ShieldRegenerateDelay>k__BackingField: 1
+  <HardPointBudgetMultiplier>k__BackingField: 1
   <Range>k__BackingField: 1500
   <Delay>k__BackingField: 0.25
   abilities: 

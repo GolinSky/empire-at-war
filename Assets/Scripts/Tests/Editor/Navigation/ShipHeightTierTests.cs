@@ -12,16 +12,12 @@ namespace EmpireAtWar.Tests.Editor
     public sealed class ShipHeightTierTests
     {
         private const string SHIP_DATA_FOLDER = "Assets/Settings/Data/Ship";
-        private const string DEEPEST_PAIR = "ExecutorShipData x MandatorShipData";
 
         // Allow-lists of the overlap guard. They only shrink: a new ship gets a tier it fits in, not an entry here.
         private static readonly string[] _hullsTooThickForTheirTier =
         {
             "ViscountDreadnoughtShipData", "DiamondShipData", "WavecrestShipData"
         };
-
-        // No room for both between the hazard floor and the Deep tier.
-        private static readonly string[] _deepestPair = { "ExecutorShipData", "MandatorShipData" };
 
         [Test]
         public void TierOrder_RunsFromDeepToHighest()
@@ -117,7 +113,7 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             Assert.That(unexpected, Is.Empty, "Hull spans of ships at different heights overlap.");
-            Assert.That(excused, Is.EquivalentTo(_hullsTooThickForTheirTier.Append(DEEPEST_PAIR)),
+            Assert.That(excused, Is.EquivalentTo(_hullsTooThickForTheirTier),
                 "These hulls fit now: remove them from the allow-list.");
         }
 
@@ -131,10 +127,7 @@ namespace EmpireAtWar.Tests.Editor
                 isExcused = true;
             }
 
-            if (isExcused) return true;
-            if (!_deepestPair.Contains(a.name) || !_deepestPair.Contains(b.name)) return false;
-            excused.Add(DEEPEST_PAIR);
-            return true;
+            return isExcused;
         }
 
         private static ShipHullSpan Span(ShipData ship) =>

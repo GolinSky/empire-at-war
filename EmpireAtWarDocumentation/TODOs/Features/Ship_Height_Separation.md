@@ -65,7 +65,7 @@ created: 2026-12-15
 - Climb rate: one value on `ShipHeightTiersData` (user decision 1). Network limit `EntityKeyframeCodec.CLIMB_STEP` 0.25 × sbyte → 31.75 units/s; above it clients lag behind.
 - Margin: `SEPARATION_MARGIN` 2 units (the audits used 2). A data value if it needs tuning.
 - Map limits (`MapGenerationSettings`): asteroid fields −150…110, hazards −651…180, planet ceiling −701, station height −40.
-  - −241 ship climbing 130 → enters the field band. Executor (−576) or Mandator (−520) diving 130 → reaches the planet ceiling.
+  - −241 ship climbing 130 → enters the field band. Executor, Mandator or Praetor (all −560 since 2026-12-24) diving 130 → reaches the planet ceiling.
 - Planning tick at 4× speed: 0.21–0.27 s.
 
 ## What Reads Ship Height (code survey 2026-12-15, spot-checked)

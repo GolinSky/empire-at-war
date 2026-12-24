@@ -328,7 +328,8 @@ public static class LucrehulkBuilder
             var shieldView = (Shield)new SerializedObject(Component(root, "HealthComponent")).FindProperty("shieldView").objectReferenceValue;
             EmpireAtWar.Editor.ShieldHullBaker.Bake(root.transform, shieldView);
 
-            banked = BoundsOf(new[] { -15f, 0f, 15f }.SelectMany(angle => points.Select(p => Quaternion.Euler(0, 0, angle) * p)).ToArray());
+            // 8 degrees = BodyRotationMaxAngle in the ship data; more reaches the Deep tier's hulls (Malevolence).
+            banked = BoundsOf(new[] { -8f, 0f, 8f }.SelectMany(angle => points.Select(p => Quaternion.Euler(0, 0, angle) * p)).ToArray());
             radius = Mathf.Ceil(points.Max(p => new Vector2(p.x, p.z).magnitude)) + 2f;
             BoxCollider box = root.GetComponent<BoxCollider>();
             box.center = bounds.center;

@@ -16,7 +16,11 @@ system:
 ## Implementation
 
 - `ShipType.Praetor = 19` → Republic station level 5, 18,000 credits, 90 s, 15 population, limit 1.
-- Heavy capital. Length 425 project units, navigation radius 236, speed 6, bank ±5°, heavy-capital shield regeneration and Full Salvo.
+- Heavy capital. Length 425 project units, navigation radius 236, speed 6, bank ±12° (23.4° until 2026-12-24), heavy-capital shield regeneration and Full Salvo.
+- Flight Y −560 (−395 until 2026-12-24) through `PraetorHeightTiersData` (`deep` −610). Hull span at 12° bank: −80.68..87.39.
+- Decision: Praetor, Mandator and Executor share Y −560 → same height, they steer around each other. Keep the three `deep` values equal.
+  - Why: the Praetor needs 168 units; the gap between Mandator (−520) and Lucrehulk was about 125. Shared heights that clear every other ship: −570..−548.
+  - Still overlaps the Viscount (exempt in `ShipHeightTierTests`).
 - 130 weapon mounts + 4 engines + 3 hangars. All 137 are targetable and use the shared hull health budget.
 - Weapon loadout: 66 medium dual turbolasers, 16 heavy quad turbolasers, 38 medium ion cannons, 4 heavy dual missile launchers, 3 heavy lasers, 3 heavy proton torpedo launchers.
 - ARC-170 and V-wing → 8 launches per type including initial launch capacity, maximum 2 active per type. Each bay has a separate destruction binding and launch exit.

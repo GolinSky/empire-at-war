@@ -17,7 +17,7 @@ namespace EmpireAtWar.Platform.Graphics
         private const float DEPTH_MARGIN_SCALE = 1.25f;
         private const float DEPTH_MARGIN = 150f;
         private const float MIN_SHADOW_DISTANCE = 300f;
-        // Ships fly well below the camera's y = 0 ground: the Deep height tier reaches -626 (Executor), and
+        // Ships fly well below the camera's y = 0 ground: the deepest ships fly at -560 (Executor), and
         // hulls extend below their pivot. Fitting to y = 0 left low ships past the shadow distance.
         private const float GROUND_HEIGHT = -700f;
         // A top-edge ray this flat or above the horizon sees past any fitted distance.

@@ -23,7 +23,7 @@ reviewed: 2026-10-20
 - User hull / shields / shield regeneration: **9,000 / 8,000 / 100**; regeneration delay **3 s** inherited.
 - Local RaW cost / build / population / maximum / level: **70,000 / 90 s / 5 / 1 / 4**.
 - Provisional movement: speed **3 units/s**, yaw / acceleration **1.5**, navigation radius **550**, banking **±3°**.
-- Flight Y **−520**, using dedicated `MandatorHeightTiersData`; banked hull range **−63.314 .. 63.441**.
+- Flight Y **−560** (−520 until 2026-12-24; same height as Executor and Praetor → they steer around each other), using dedicated `MandatorHeightTiersData`; banked hull range **−63.314 .. 63.441**.
 - User SSD armor → existing `HeavyCapital` ship class; no separate SSD armor profile exists.
 
 ### Existing Unity units — live readback 2026-10-04
