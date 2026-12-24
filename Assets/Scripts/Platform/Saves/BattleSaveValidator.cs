@@ -159,7 +159,7 @@ namespace EmpireAtWar.Platform.Saves
                 throw new InvalidDataException($"Saved {save.ReinforcementZones.Length} reinforcement zones; the map has {expectedZones}.");
             int expectedSites = 0;
             int optionalDocks = 0;
-            if (definition.HasFeature(BattleFeatures.CaptureSites) && definition.HasFeature(BattleFeatures.MiningSites))
+            if (definition.HasCaptureSites)
             {
                 if (definition.Map.Type == MapType.Survival)
                 {

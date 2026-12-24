@@ -21,6 +21,7 @@ namespace EmpireAtWar.Battle.Flow
 
         public void StartBattle(BattleDefinition definition)
         {
+            definition = definition.LimitedTo(Model.GameFeatures);
             BattleDefinitionRules.Validate(definition);
             Model.PendingBattleSave = null;
             Model.PendingLoadError = null;
@@ -33,7 +34,8 @@ namespace EmpireAtWar.Battle.Flow
         {
             if (!save.Header.IsCompatible)
                 throw new System.IO.InvalidDataException("This save version is not supported.");
-            BattleDefinition definition = save.Setup.Rebuild();
+            // Limited before the check, so a save that uses a switched-off feature is refused, not half restored.
+            BattleDefinition definition = save.Setup.Rebuild().LimitedTo(Model.GameFeatures);
             BattleDefinitionRules.Validate(definition);
             if (definition.Mode != save.Header.Mode)
                 throw new System.IO.InvalidDataException("The save header and battle mode do not match.");

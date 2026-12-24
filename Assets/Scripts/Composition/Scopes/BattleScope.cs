@@ -126,7 +126,7 @@ namespace EmpireAtWar.Composition
             HudRegistrations.RegisterSettingsAndPauseMenu(builder);
             AbilityRegistrations.Register(builder, Assets, cameraService.SceneCamera, Battle.IsPlayerMatch);
             HudRegistrations.RegisterShipUi(builder);
-            EntityRegistrations.RegisterSpawning(builder, Assets);
+            EntityRegistrations.RegisterSpawning(builder, Assets, Battle);
             _miniMapData = HudRegistrations.RegisterMiniMapAndMarkers(builder, Assets, Battle.IsPlayerMatch);
             builder.Register<BattleStartupSequence>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<BattleAssetWarmup>(Lifetime.Singleton).AsImplementedInterfaces().WithParameter(assets);

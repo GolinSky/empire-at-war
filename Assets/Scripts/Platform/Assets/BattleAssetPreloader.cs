@@ -33,14 +33,16 @@ namespace EmpireAtWar.Platform.Assets
         private readonly IBattlePreloadContribution _ui;
         private readonly PlanetCatalog _planets;
         private readonly float _settleSeconds;
+        private readonly BattleFeatures _gameFeatures;
         private Preload _preload;
         // The battle is starting: the preload belongs to the scene load, setup screens can no longer change it.
         private bool _isClaimed;
         private BattlePreloadKey _claimedKey;
 
         public BattleAssetPreloader(IAssetHandleLoader loader, IBattlePreloadContribution ui, PlanetCatalog planets,
-            float settleSeconds = REQUEST_SETTLE_SECONDS)
+            float settleSeconds = REQUEST_SETTLE_SECONDS, BattleFeatures gameFeatures = BattleFeatures.All)
         {
+            _gameFeatures = gameFeatures;
             _loader = loader;
             _ui = ui;
             _planets = planets;
@@ -50,6 +52,8 @@ namespace EmpireAtWar.Platform.Assets
         public void Request(BattleDefinition battle)
         {
             if (_isClaimed || !IsMenuPrewarmEnabled) return;
+            // GameFlow limits the battle the same way when it starts, so both have the same key.
+            battle = battle.LimitedTo(_gameFeatures);
             var key = new BattlePreloadKey(battle, false);
             if (_preload != null && _preload.Key.Equals(key)) return;
             Release();

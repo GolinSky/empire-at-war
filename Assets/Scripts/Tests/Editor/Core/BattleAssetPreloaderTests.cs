@@ -40,10 +40,11 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(GameMode.BattleSimulation, TestFactions.EMPIRE, TestFactions.REBELLION)]
         public void Prepare_TransfersTypedCacheAndItsHandleOwnership(GameMode mode, FactionType first, FactionType second)
         {
+            BattleDefinition battle = CreateBattle(mode, first, second);
             using (var loader = new EditorAssetLoader())
             using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), PlanetTestAssets.LoadCatalog()))
             {
-                preloader.PrepareAsync(CreateBattle(mode, first, second), true, CancellationToken.None).GetAwaiter().GetResult();
+                preloader.PrepareAsync(battle, true, CancellationToken.None).GetAwaiter().GetResult();
                 int loadedCount = loader.Handles.Count;
                 using (CachedAssetService assets = preloader.TakeAssets())
                 {
@@ -57,6 +58,7 @@ namespace EmpireAtWar.Tests.Editor
                         FactionDefinition faction = factions.Get(factionType);
                         foreach (MiningFacilityType mining in faction.MiningFacilities)
                         {
+                            if (!battle.HasFeature(BattleFeatures.MiningSites)) break;
                             string assetName = MiningFacilityAssets.GetName(mining);
                             assets.LoadComponent<MiningFacilityEntity>(assetName + "View");
                             assets.Load<MiningFacilityData>(assetName + "Data");
@@ -81,6 +83,7 @@ namespace EmpireAtWar.Tests.Editor
                     assets.Load<GameObject>("ControlGroupUi");
                     foreach (DefendPlatformType platform in Enum.GetValues(typeof(DefendPlatformType)))
                     {
+                        if (!battle.HasFeature(BattleFeatures.DefendPlatforms)) break;
                         DefendPlatformData data = assets.Load<DefendPlatformData>(DefendPlatformAssets.GetDataName(platform));
                         assets.LoadComponent<DefendPlatform>(DefendPlatformAssets.GetViewName(platform));
                         if (data.Wreck != null) assets.LoadComponent<UnitWreckVfx>(data.Wreck.PrefabKey);
@@ -147,6 +150,64 @@ namespace EmpireAtWar.Tests.Editor
                     Assert.That(loader.Handles.Count, Is.EqualTo(warmedCount), "Factory keys must hit the warmed cache.");
                 }
                 Assert.That(loader.Handles.All(handle => !handle.IsValid()), Is.True);
+            }
+        }
+
+        // Restoring loads every prefab up front, so nothing of a switched-off feature may appear in the whole set.
+        [Test]
+        public void Prepare_WithoutPlatformsAndMining_LoadsNothingOfThem()
+        {
+            BattleDefinition battle = CreateBattle(GameMode.Skirmish, TestFactions.EMPIRE, TestFactions.REBELLION)
+                .LimitedTo(BattleFeatures.All & ~(BattleFeatures.DefendPlatforms | BattleFeatures.MiningSites));
+            using (var loader = new EditorAssetLoader())
+            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), PlanetTestAssets.LoadCatalog()))
+            {
+                preloader.PrepareAsync(battle, true, CancellationToken.None).GetAwaiter().GetResult();
+                using (preloader.TakeAssets())
+                {
+                    Object[] loaded = loader.Handles.Select(handle => (Object)handle.Result).ToArray();
+                    Assert.That(loaded.OfType<DefendPlatformData>(), Is.Empty);
+                    Assert.That(loaded.OfType<MiningFacilityData>(), Is.Empty);
+                    foreach (GameObject prefab in loaded.OfType<GameObject>())
+                    {
+                        Assert.That(prefab.GetComponent<DefendPlatform>(), Is.Null, prefab.name);
+                        Assert.That(prefab.GetComponent<MiningFacilityEntity>(), Is.Null, prefab.name);
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void PreloadKey_DiffersOnlyForFeaturesThatChangeTheAssets()
+        {
+            BattleDefinition battle = CreateBattle(GameMode.Skirmish, TestFactions.EMPIRE, TestFactions.REBELLION);
+            var key = new BattlePreloadKey(battle, false);
+            foreach (BattleFeatures feature in new[] { BattleFeatures.DefendPlatforms, BattleFeatures.MiningSites })
+                Assert.That(new BattlePreloadKey(battle.LimitedTo(BattleFeatures.All & ~feature), false),
+                    Is.Not.EqualTo(key), feature.ToString());
+            Assert.That(new BattlePreloadKey(battle.LimitedTo(BattleFeatures.All & ~BattleFeatures.SuperWeapons), false),
+                Is.EqualTo(key), "The super weapons toggle must not load the battle's assets again.");
+        }
+
+        // The setup screen knows nothing of the game's features; the battle it starts is limited to them.
+        [Test]
+        public void Request_IsLimitedToTheGameFeatures_AndMatchesTheStartedBattle()
+        {
+            const BattleFeatures GAME_FEATURES = BattleFeatures.All & ~BattleFeatures.DefendPlatforms;
+            BattleDefinition battle = SkirmishPreset.Default();
+            using (var loader = new EditorAssetLoader())
+            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), PlanetTestAssets.LoadCatalog(),
+                       settleSeconds: 0f, gameFeatures: GAME_FEATURES))
+            {
+                preloader.Request(battle);
+                int requested = loader.Handles.Count;
+
+                BattleDefinition started = battle.LimitedTo(GAME_FEATURES);
+                preloader.Claim(started, false);
+                preloader.PrepareAsync(started, false, CancellationToken.None).GetAwaiter().GetResult();
+
+                // The start adds only the map's planet prefab.
+                Assert.That(loader.Handles.Count, Is.EqualTo(requested + 1));
             }
         }
 

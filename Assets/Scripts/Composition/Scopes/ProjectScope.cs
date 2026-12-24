@@ -35,6 +35,7 @@ namespace EmpireAtWar.Composition
         [SerializeField] private UiSfxData uiSfxData;
         [SerializeField] private MapGenerationSettings mapGenerationSettings;
         [SerializeField] private HardPointHealthSettings hardPointHealthSettings;
+        [SerializeField] private GameFeaturesData gameFeatures;
 
         private ProjectAssetBootstrap _bootstrap;
 
@@ -47,6 +48,8 @@ namespace EmpireAtWar.Composition
         {
             autoRun = false;
             base.Awake();
+            Session.GameFeatures = gameFeatures.Enabled;
+            Session.Battle = Session.Battle.LimitedTo(gameFeatures.Enabled);
             Install(new ProjectAssetBootstrap(Session, mapGenerationSettings.PlanetCatalog));
             BuildAfterBootstrapAsync(destroyCancellationToken);
         }

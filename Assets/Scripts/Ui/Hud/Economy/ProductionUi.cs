@@ -140,6 +140,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
             foreach (ResearchType researchType in _research.ResearchTypes)
                 CreateResearchUnit(researchType);
 
+            if (_research.ResearchTypes.Count == 0) _productionMenus.HideResearch();
             tooltipHover.Register(_productionMenus.ResearchTooltip);
             foreach (ResearchType researchType in _research.ResearchTypes.OrderByDescending(ResearchGroup.IsEconomy))
             {

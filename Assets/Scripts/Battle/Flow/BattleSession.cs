@@ -15,6 +15,8 @@ namespace EmpireAtWar.Battle.Flow
     public sealed class BattleSession : IModel, IGameModelObserver
     {
         public BattleDefinition Battle { get; set; } = SkirmishPreset.Default();
+        /// <summary>What this game uses at all; every started or loaded battle is limited to it.</summary>
+        public BattleFeatures GameFeatures { get; set; } = BattleFeatures.All;
         public BattleSave PendingBattleSave { get; set; }
         public string PendingLoadError { get; set; }
         /// <summary>What loading changed to fit the save to current unit data; the battle HUD shows it once.</summary>

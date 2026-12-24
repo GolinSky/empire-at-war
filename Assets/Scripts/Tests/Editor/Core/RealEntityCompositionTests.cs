@@ -1251,6 +1251,9 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(BattleFeatures.All & ~BattleFeatures.MiningSites, PlayerRole.AiOpponent)]
         [TestCase(BattleFeatures.All & ~BattleFeatures.Economy, PlayerRole.AiOpponent)]
         [TestCase(BattleFeatures.All & ~BattleFeatures.Fog, PlayerRole.AiOpponent)]
+        [TestCase(BattleFeatures.All & ~BattleFeatures.DefendPlatforms, PlayerRole.AiOpponent)]
+        [TestCase(BattleFeatures.All & ~BattleFeatures.Research, PlayerRole.AiOpponent)]
+        [TestCase(BattleFeatures.Economy | BattleFeatures.Fog | BattleFeatures.Research, PlayerRole.AiOpponent)]
         [TestCase(BattleFeatures.None, PlayerRole.AiOpponent)]
         [TestCase(BattleFeatures.None, PlayerRole.WaveAttacker)]
         public void ActualScopes_AllSevenUnitFactoriesBuildForLocalAndAiOwnersAndPoolWithoutRebuilding(BattleFeatures features, PlayerRole opponentRole)
@@ -1345,6 +1348,12 @@ namespace EmpireAtWar.Tests.Editor
                 foreach (AssetLifetimeScope player in players)
                 {
                     PlayerSlot slot = player.Container.Resolve<PlayerSlot>();
+                    if (opponentRole != PlayerRole.WaveAttacker)
+                    {
+                        FactionRoster roster = player.Container.Resolve<FactionRoster>();
+                        Assert.That(roster.DefendPlatforms.Count > 0, Is.EqualTo((features & BattleFeatures.DefendPlatforms) != 0));
+                        Assert.That(roster.ResearchLines.Count > 0, Is.EqualTo((features & BattleFeatures.Research) != 0));
+                    }
                     if (_project.Session.Battle.GetPlayer(slot.Id).OwnsStation)
                         Assert.That(_battle.Container.Resolve<IPlayerRegistry>().GetStationSpawner(slot.Id), Is.Not.Null);
                     if (opponentRole == PlayerRole.WaveAttacker && slot.IsAi)

@@ -34,7 +34,8 @@ namespace EmpireAtWar.Composition
             _planets = planets;
             Loader = new AddressableHandleLoader();
             Assets = new CachedAssetService(Loader);
-            BattlePreloader = new BattleAssetPreloader(Loader, new UiBattlePreload(), planets);
+            BattlePreloader = new BattleAssetPreloader(Loader, new UiBattlePreload(), planets,
+                gameFeatures: session.GameFeatures);
         }
 
         public AddressableHandleLoader Loader { get; }

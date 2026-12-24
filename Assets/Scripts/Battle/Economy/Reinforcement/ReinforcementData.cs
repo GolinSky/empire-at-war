@@ -1,5 +1,6 @@
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using System.Collections.Generic;
 using System.Linq;
@@ -42,13 +43,15 @@ namespace EmpireAtWar.Battle.Economy
         public string GetSecondStationPrefabKey(FactionType faction) =>
             secondStationWrapper.Dictionary[faction].AssetGUID;
 
-        /// <summary>Previews of every structure a player of this faction can place.</summary>
-        public IEnumerable<string> GetStructurePreviewKeys(FactionType faction)
+        /// <summary>Previews of every structure a player of this faction can place in a battle with these features.</summary>
+        public IEnumerable<string> GetStructurePreviewKeys(FactionType faction, BattleFeatures features)
         {
-            foreach (AssetReferenceGameObject preview in spawnFacilityWrapper.Dictionary.Values)
-                yield return preview.AssetGUID;
-            foreach (AssetReferenceGameObject preview in defendPlatformWrapper.Dictionary.Values)
-                yield return preview.AssetGUID;
+            if ((features & BattleFeatures.MiningSites) != 0)
+                foreach (AssetReferenceGameObject preview in spawnFacilityWrapper.Dictionary.Values)
+                    yield return preview.AssetGUID;
+            if ((features & BattleFeatures.DefendPlatforms) != 0)
+                foreach (AssetReferenceGameObject preview in defendPlatformWrapper.Dictionary.Values)
+                    yield return preview.AssetGUID;
             yield return GetSecondStationPrefabKey(faction);
         }
     }

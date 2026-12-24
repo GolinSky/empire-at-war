@@ -33,6 +33,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
         private readonly MenuAttention _structures = new();
         private float _popupChromeHeight;
         private float _originalPopupWidth;
+        private bool _hasResearch = true;
 
         public RectTransform ResearchCards => researchCards;
         public TooltipTrigger ResearchTooltip => researchTooltip;
@@ -83,9 +84,16 @@ namespace EmpireAtWar.Ui.Hud.Economy
 
         public void SetAvailable(bool available)
         {
-            researchButton.gameObject.SetActive(available);
+            researchButton.gameObject.SetActive(available && _hasResearch);
             structuresButton.gameObject.SetActive(available);
             if (!available) Close();
+        }
+
+        /// <summary>The battle has no research lines; the station level upgrade stays on the unit panel.</summary>
+        public void HideResearch()
+        {
+            _hasResearch = false;
+            researchButton.gameObject.SetActive(false);
         }
 
         public void RefreshAvailableCards(IReadOnlyList<FactionUnitView> cards)

@@ -51,5 +51,15 @@ namespace EmpireAtWar.Battle.Flow
         /// <summary>The player whose production bases <paramref name="player"/> buys from.</summary>
         public BattlePlayer GetProductionHost(BattlePlayer player) => GetPlayer(player.ProductionHostId);
         public bool HasFeature(BattleFeatures feature) => (Features & feature) == feature;
+
+        /// <summary>The map keeps its capture sites. Players build mines and platforms on them, so both must be on.</summary>
+        public bool HasCaptureSites => HasFeature(
+            BattleFeatures.CaptureSites | BattleFeatures.MiningSites | BattleFeatures.DefendPlatforms);
+
+        /// <summary>The same battle without the features the game does not use (<see cref="GameFeaturesData"/>).</summary>
+        public BattleDefinition LimitedTo(BattleFeatures available) => (Features & ~available) == 0
+            ? this
+            : new BattleDefinition(Mode, Map, Players, Features & available, VictoryCondition, StartingMoney, Survival,
+                Simulation, InitialStationLevel, Ruleset);
     }
 }

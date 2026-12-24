@@ -11,6 +11,8 @@ namespace EmpireAtWar.Battle.Flow
         MiningSites = 4,
         Economy = 8,
         Fog = 16,
-        All = SuperWeapons | CaptureSites | MiningSites | Economy | Fog
+        DefendPlatforms = 32,
+        Research = 64,
+        All = SuperWeapons | CaptureSites | MiningSites | Economy | Fog | DefendPlatforms | Research
     }
 }

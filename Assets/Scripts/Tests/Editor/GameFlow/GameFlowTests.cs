@@ -2,11 +2,14 @@ using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Health;
 using System;
 using System.IO;
+using System.Linq;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Composition;
 using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Platform.Saves;
 using EmpireAtWar.Platform.Scenes;
@@ -75,6 +78,54 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(_model.Players, Is.EqualTo(players));
             Assert.That(sceneService.LoadRequestCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void StartBattle_IsLimitedToTheGameFeatures()
+        {
+            _model.GameFeatures = BattleFeatures.All & ~BattleFeatures.DefendPlatforms;
+
+            new GameFlow(new TrackingSceneService(), _model).StartBattle(SkirmishPreset.Default());
+
+            Assert.That(_model.Battle.Features, Is.EqualTo(_model.GameFeatures));
+        }
+
+        [TestCase(BattleFeatures.All, false)]
+        [TestCase(BattleFeatures.All & ~BattleFeatures.Research, true)]
+        public void LoadBattle_WithAFeatureTheGameSwitchedOff_IsRefusedBeforeTheScene(BattleFeatures gameFeatures, bool refused)
+        {
+            var scenes = new TrackingSceneService();
+            using var assets = new CachedAssetService(new AddressableHandleLoader());
+            _model.GameFeatures = gameFeatures;
+            var controller = new GameFlow(scenes, _model, new BattleSaveValidator(assets));
+            BattleDefinition definition = SkirmishPreset.Default();
+            ResearchType line = assets.Load<FactionCatalog>(nameof(FactionCatalog)).Get(definition.Slots[0].Faction)
+                .ResearchLines.Keys.First();
+            BattleSave save = BattleSave.Create(
+                BattleSaveHeader.Create(GameMode.Skirmish, BattleSaveSlot.Quicksave, DateTime.UtcNow, 10f, GameSpeed.Normal),
+                BattleSetupSave.From(definition),
+                CameraPoseSave.Create(Vector3.zero, Quaternion.identity, 600f),
+                Array.Empty<UnitSave>(), Array.Empty<StructureSave>());
+            PlayerSave player = PlayerSave.Create(definition.Slots[0].Id);
+            player.Research = new[] { ResearchSave.Create(line, 1) };
+            save.Players = new[] { player };
+
+            if (refused) Assert.Throws<InvalidDataException>(() => controller.LoadBattle(save));
+            else controller.LoadBattle(save);
+
+            Assert.That(scenes.LoadRequestCount, Is.EqualTo(refused ? 0 : 1));
+        }
+
+        [Test]
+        public void ProjectScope_HasAGameFeaturesAsset_ThatKeepsEveryFeatureOn()
+        {
+            var project = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/ProjectContext.prefab");
+            var data = (GameFeaturesData)new SerializedObject(project.GetComponent<ProjectScope>())
+                .FindProperty("gameFeatures").objectReferenceValue;
+
+            Assert.That(data, Is.Not.Null);
+            Assert.That(data.Enabled & BattleFeatures.All, Is.EqualTo(BattleFeatures.All),
+                "A new feature must also be switched on in the asset.");
         }
 
         [Test]

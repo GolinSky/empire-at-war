@@ -69,6 +69,30 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        [TestCase(BattleRuleset.Standard)]
+        [TestCase(BattleRuleset.Classic)]
+        public void Roster_LeavesOutOnlyWhatTheBattleSwitchesOff(BattleRuleset ruleset)
+        {
+            foreach (FactionDefinition definition in _factions.Factions)
+            {
+                foreach (BattleFeatures removed in new[]
+                         {
+                             BattleFeatures.None, BattleFeatures.DefendPlatforms, BattleFeatures.Research,
+                             BattleFeatures.MiningSites, BattleFeatures.SuperWeapons
+                         })
+                {
+                    FactionRoster roster = CreateRoster(definition, GetRules(ruleset), BattleFeatures.All & ~removed);
+                    string label = $"{definition.name} without {removed}";
+                    Assert.That(roster.DefendPlatforms.Count == 0, Is.EqualTo(removed == BattleFeatures.DefendPlatforms), label);
+                    Assert.That(roster.ResearchLines.Count == 0, Is.EqualTo(removed == BattleFeatures.Research), label);
+                    Assert.That(roster.MiningFacilities.Count == 0, Is.EqualTo(removed == BattleFeatures.MiningSites), label);
+                    Assert.That(roster.SuperWeapons.Count == 0, Is.EqualTo(removed == BattleFeatures.SuperWeapons), label);
+                }
+
+                Assert.That(definition.ResearchLines, Is.Not.Empty, definition.name);
+            }
+        }
+
         [Test]
         public void EveryRosterRow_NamesAnotherUnitOfTheCatalog()
         {
@@ -230,11 +254,12 @@ namespace EmpireAtWar.Tests.Editor
         private ShipClass GetShipClass(ShipType ship) =>
             _assets.Load<ShipData>(_units.GetShip(ship).Data.AssetGUID).ShipClass;
 
-        private FactionRoster CreateRoster(FactionDefinition definition, BattleRules rules) => new FactionRoster(
+        private FactionRoster CreateRoster(FactionDefinition definition, BattleRules rules,
+            BattleFeatures features = BattleFeatures.All) => new FactionRoster(
             definition,
             _assets.Load<MiningFacilityCatalog>(nameof(MiningFacilityCatalog)),
             _assets.Load<DefendPlatformCatalog>(nameof(DefendPlatformCatalog)),
             _assets.Load<SuperWeaponCatalog>(nameof(SuperWeaponCatalog)),
-            rules, _assets, _units);
+            rules, _assets, _units, features);
     }
 }

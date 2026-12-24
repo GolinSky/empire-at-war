@@ -107,6 +107,31 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
+        public void LimitedTo_RemovesTheFeatureFromTheBattleAndItsPlayers_AndKeepsTheRest()
+        {
+            BattleDefinition battle = new SurvivalModel().CreateBattle();
+            BattleDefinition limited = battle.LimitedTo(BattleFeatures.All & ~BattleFeatures.Research);
+
+            Assert.That(battle.HasFeature(BattleFeatures.Research), Is.True);
+            Assert.That(limited.Features, Is.EqualTo(battle.Features & ~BattleFeatures.Research));
+            Assert.That(limited.Players.Any(player => player.Has(BattleFeatures.Research)), Is.False);
+            Assert.That(limited.Players.Select(player => player.Role), Is.EqualTo(battle.Players.Select(player => player.Role)));
+            Assert.That(limited.Map, Is.SameAs(battle.Map));
+            Assert.That(limited.Survival, Is.SameAs(battle.Survival));
+            Assert.That(limited.LimitedTo(BattleFeatures.All), Is.SameAs(limited));
+        }
+
+        [TestCase(BattleFeatures.None, true)]
+        [TestCase(BattleFeatures.CaptureSites, false)]
+        [TestCase(BattleFeatures.MiningSites, false)]
+        [TestCase(BattleFeatures.DefendPlatforms, false)]
+        [TestCase(BattleFeatures.Research, true)]
+        public void HasCaptureSites_NeedsTheStructuresPlayersBuildOnThem(BattleFeatures removed, bool expected)
+        {
+            Assert.That(SkirmishPreset.Default().LimitedTo(BattleFeatures.All & ~removed).HasCaptureSites, Is.EqualTo(expected));
+        }
+
+        [Test]
         public void RoleAndControllerMismatch_IsRejected()
         {
             var preset = SkirmishPreset.Default();

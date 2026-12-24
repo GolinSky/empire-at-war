@@ -11,9 +11,11 @@ namespace EmpireAtWar.Battle.Economy
 
         public float Radius { get; }
 
-        public StructureSpawnClearance(ILayerService layerService, BoxCollider[] structurePrefabs)
+        /// <param name="minRadius">Kept when the battle has no or only smaller structure prefabs.</param>
+        public StructureSpawnClearance(ILayerService layerService, BoxCollider[] structurePrefabs, float minRadius)
         {
             _obstacleMask = layerService.GetMask(LayerKey.Unit, LayerKey.Obstacle);
+            Radius = minRadius;
             foreach (BoxCollider prefab in structurePrefabs)
             {
                 Bounds bounds = PrefabSpawnBounds.GetSpawnBounds(prefab);

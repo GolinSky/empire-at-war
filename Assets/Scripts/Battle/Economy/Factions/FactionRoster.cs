@@ -37,14 +37,18 @@ namespace EmpireAtWar.Battle.Economy
         {
             Definition = definition;
             Ships = rules.BansShips ? GetAllowedShips(definition, rules, assets, units) : definition.Ships;
-            ResearchLines = rules.TrimsResearch
-                ? definition.ResearchLines.ToDictionary(line => line.Key, line => line.Value.TrimFor(line.Key, rules))
-                : definition.ResearchLines;
+            if ((features & BattleFeatures.Research) == 0)
+                ResearchLines = new Dictionary<ResearchType, ResearchLineData>();
+            else
+                ResearchLines = rules.TrimsResearch
+                    ? definition.ResearchLines.ToDictionary(line => line.Key, line => line.Value.TrimFor(line.Key, rules))
+                    : definition.ResearchLines;
             if ((features & BattleFeatures.MiningSites) != 0)
                 foreach (MiningFacilityType type in definition.MiningFacilities)
                     MiningFacilities.Add(type, miningFacilities.Get(type));
-            foreach (DefendPlatformType type in definition.DefendPlatforms)
-                DefendPlatforms.Add(type, defendPlatforms.Get(type));
+            if ((features & BattleFeatures.DefendPlatforms) != 0)
+                foreach (DefendPlatformType type in definition.DefendPlatforms)
+                    DefendPlatforms.Add(type, defendPlatforms.Get(type));
             if ((features & BattleFeatures.SuperWeapons) != 0)
                 foreach (SuperWeaponType type in definition.SuperWeapons)
                     SuperWeapons.Add(type, superWeapons.Get(type));

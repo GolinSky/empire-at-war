@@ -63,8 +63,7 @@ namespace EmpireAtWar.Battle.Map
                 : generator.Generate(mapSize, players, new Random(_battle.Map.Seed), _battle.Map.Seed,
                     _battle.Map.Planet, _battle.Map.DockLimit);
             layout = new MapLayout(players.ToDictionary(player => player.Id, player => layout.GetStationPosition(player.Id)),
-                layout.Zones, layout.Sites.Where(site => _battle.HasFeature(BattleFeatures.CaptureSites) &&
-                    _battle.HasFeature(BattleFeatures.MiningSites)).ToArray(),
+                layout.Zones, layout.Sites.Where(site => _battle.HasCaptureSites).ToArray(),
                 layout.Lanes, layout.Fields, layout.SizeRange, layout.PlanetPosition, layout.Hazards,
                 layout.DecorRocks, layout.EdgeMargin, layout.PlanetObstacleRadius, layout.Decorations);
             await Awaitable.MainThreadAsync();

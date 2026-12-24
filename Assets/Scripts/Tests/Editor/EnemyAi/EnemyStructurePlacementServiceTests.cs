@@ -77,7 +77,7 @@ namespace EmpireAtWar.Tests.Editor
             VisionService vision = new VisionService(roster, true, () => 0f);
             vision.Register(TestPlayers.Enemy, _root.transform, 100000f);
             StructureSpawnClearance structureClearance =
-                new StructureSpawnClearance(new LayersStub(), new[] { _structurePrefab });
+                new StructureSpawnClearance(new LayersStub(), new[] { _structurePrefab }, 0f);
             _areas = new BattleAreaService(roster);
             ReinforcementSpawnRule spawnRule = new ReinforcementSpawnRule(vision, _areas,
                 new OpenShipClearance(), new OpenShipReachability(), structureClearance, _map, _hazards);
