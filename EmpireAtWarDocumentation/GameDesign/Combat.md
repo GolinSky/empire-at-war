@@ -50,6 +50,17 @@ verification: Reviewed affected source and regression fixtures. Unity 6000.4.7f1
 - The longest surviving missile or torpedo determines distance, capped at the longest surviving main-battery reach (2026-11-16). Shorter launchers and secondary guns may be out of range. All usable launchers gone → ordinary pursuit; all main batteries gone → launcher reach only.
 - The cap keeps the approach goal within main-battery reach. In-range holds keep the attack target in the ship's forward half-plane.
 
+### Stop and leave distance
+
+- Measured from the ship's center to the target's nearest standing hardpoint, as a share of engagement range.
+- Ship target: hold from `1.0×`, close in again beyond `1.1×` (`HELD_REACH_FACTOR`; the target can drift back).
+- Structure (`IStructureKindFacade`: station, platform, mining facility): a flying ship stops at `0.8×`, closes in again beyond `1.0×`. Artillery launcher ring: `0.9×` / `1.0×`. Attack, AttackMove, Guard and Hunt share it (`ShipEngagement.IsCloseEnough`, `CanHoldOn`, `CanEngage(isHolding)`).
+- A ship whose leg ends between `0.8×` and `1.0×` (crowded ring) holds there; it does not keep retrying.
+- Why (2026-12-23): at `1.0×` most guns sit behind the ship's center and fall short; when the near hardpoints die, the `1.1×` margin kept ships holding with no gun in reach.
+- Simulated on Golan III + Empress, all ships, no avoidance or turning: average firepower in reach over the fight 35% → 85%; ships stuck with nothing in reach 35% → 0%.
+- Avoid: applying the `1.1×` margin to anything that cannot move.
+- Guard: `ShipPursuitTests` (`Attack_StructureAtTheEdgeOfReach…`, `Attack_HeldShipClosesInOnce…`, `AttackMove_StoppedShipClosesOnAStructure…`).
+
 ### Attack target destroyed
 
 - Direct Attack can replace a destroyed target with a contact already inside this ship’s weapon reach. The ship holds position and drops that automatic target if it leaves reach.
@@ -60,7 +71,8 @@ verification: Reviewed affected source and regression fixtures. Unity 6000.4.7f1
 - `Dreadnought` mounted weapons deal ×5 damage, `BattleCruiser` ×4 and `Capital` ×3 against the main station, second station and every defense platform (`SiegeDamage.GetMultiplier`). `HeavyCruiser` and smaller classes deal ×1.0. Mining facilities, other targets and direct-damage abilities retain their existing damage rules.
 - Apply the factor before the shield/hull calculation and the damage tick split. Caliber, research, mitigation, shield piercing and hardpoint overflow still apply.
 - Stationary attacking ships favor the smallest sampled turn with the most usable main-battery mounts, using live mount and hardpoint positions. Eligible headings keep the attack target ahead. When no main battery has a solution, score surviving secondaries, then point the bow at the target if no mount can fire. Navigation controls heading during travel.
-- Main batteries keep the target within 15° of the bow; secondaries only within 90°. A hull with no `mainBattery` mount (or whose flagged guns are outranged by its unflagged ones) turns up to 90° side-on at the edge of range → flag every heavy-caliber mount that can fire forward, long-range missile launchers included. Leave side-only mounts unflagged: a ship left with only those must still turn to use them. Flagged 2026-12-22: Nebula 18, Mediator 20, Endurance 12, Bothan Assault Cruiser 4 (2 forward heavies + 2 ion cannons; its other 2 heavies are side-only). Cost: Endurance fires ~30% less at 900+ units, Bothan ~5% less. The Nebula broke again after the reach rule that covered it (`6a1fcecf4`) was removed by `2b25d7747`. Guard: `ForwardMainBatteryTests.SavedShipKeepsItsBowOnATargetOutToItsLongestGunRange`.
+- Main batteries keep the target within 15° of the bow; secondaries only within 90°. A hull with no `mainBattery` mount (or whose flagged guns are outranged by its unflagged ones) turns up to 90° side-on at the edge of range → flag every heavy-caliber mount that can fire forward, long-range missile launchers included. Leave side-only mounts unflagged: a ship left with only those must still turn to use them. Flagged 2026-12-22: Nebula 18, Mediator 20, Endurance 12, Bothan Assault Cruiser 4 (2 forward heavies + 2 ion cannons; its other 2 heavies are side-only). Cost: Endurance fires ~30% less at 900+ units, Bothan ~5% less. Flagged 2026-12-23: Munificent 4 (2 forward heavy turbolasers + 2 heavy ions); simulated firepower −25–30% inside 850 units, −6% beyond, because its broadside guns only open 20° off the bow. Titan +4 siege ions (16), Tector +4 heavy dual ions (12): their flagged turbolasers (877 units) were outranged by unflagged ions (975); Keldabe every heavy but the stern mass driver (7; 11 after the same-day rebuild added 4 dual turbolasers, firepower measured before it). Simulated firepower at 400–850 / 850–1,100 units: Titan −12% / −23%, Tector 0% / −9%, Keldabe +2% / −21%. The Nebula broke again after the reach rule that covered it (`6a1fcecf4`) was removed by `2b25d7747`. Guard: `ForwardMainBatteryTests.SavedShipKeepsItsBowOnATargetOutToItsLongestGunRange`.
+- Every gun on a `Corvette`-class ship has a full-circle yaw arc, −180..180 (user 2026-12-23). Hull occlusion is ignored. New corvettes follow it. Guard: `CorvetteLoadoutTests`.
 - Contact-limited `BattleCruiser` and `Dreadnought` ships approach eligible structures to navigation hull contact plus 1 unit. The station uses its live hull envelope and the hold gate adds a further 1-unit tolerance.
 
 ### Target selection

@@ -22,7 +22,10 @@ cache is not patched. No administrator rights are required for Serena.
 
 The sign-in shortcut runs `Start-Serena.ps1`. That launcher checks its recorded
 process identity and uses a mutex to avoid duplicate starts. A foreign listener
-on port 9122 is an error; the launcher does not terminate it. To start manually:
+on port 9122 is an error; the launcher does not terminate it. If its own service
+is alive, older than 60 s and not listening on port 9122 (Python's Windows event
+loop closes the listening socket after `WinError 64`; clients then get
+`ECONNREFUSED`), the launcher stops it and starts a new one. To start manually:
 
 ```powershell
 ./Tools/Serena/Start-Serena.ps1

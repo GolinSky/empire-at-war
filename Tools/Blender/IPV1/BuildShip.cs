@@ -106,7 +106,7 @@ public static class BuildIPV1Ship
                 var probe = HardPointArcProbe.Probe(weapon);
                 log.Add(weapon.name + " " + weapon.transform.position.ToString("F2") + " clear: " +
                     string.Join(" ", Arcs(probe).Select(a => a.Min + ".." + a.Max + (a.Max < a.Min ? " (rear)" : ""))));
-                SetArc(weapon, WeaponArc(points.ToList().IndexOf(weapon)));
+                SetArc(weapon, FULL_CIRCLE);
             }
             HardPointArcProbe.Reset();
 
@@ -134,12 +134,8 @@ public static class BuildIPV1Ship
         finally { PrefabUtility.UnloadPrefabContents(root); }
     }
 
-    /// <summary>Firing arcs in degrees from the bow (+ = starboard), from the hull probe (see README).</summary>
-    static Vector2 WeaponArc(int weapon) => WEAPON_ARCS[weapon];
-
-    // Outer edges of the clear probe spans; gaps of 4-10 degrees inside them are the gun's own cowl.
-    static readonly Vector2[] WEAPON_ARCS = { new Vector2(-74, 168), new Vector2(-166, 75), new Vector2(-170, 23), new Vector2(-171, 20),
-        new Vector2(-21, 171), new Vector2(-18, 172), new Vector2(-180, 180) };
+    // Every corvette gun fires in the full circle (user 2026-12-23); the probe spans are only logged.
+    static readonly Vector2 FULL_CIRCLE = new Vector2(-180, 180);
 
     static IEnumerable<YawArc> Arcs(HardPointArcProbeResult result) =>
         (IEnumerable<YawArc>)typeof(HardPointArcProbeResult).GetProperties().Single(p => typeof(IEnumerable<YawArc>).IsAssignableFrom(p.PropertyType)).GetValue(result);

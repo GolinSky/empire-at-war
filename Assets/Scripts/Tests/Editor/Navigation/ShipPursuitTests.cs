@@ -6,6 +6,7 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.SpaceStations;
+using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
@@ -38,6 +39,7 @@ namespace EmpireAtWar.Tests.Movement
             _target = new Target(_targetObject.transform);
             _movement = new Movement();
             _weapon = new Weapon();
+            _clock.Restore(0f);
         }
 
         [TearDown]
@@ -824,9 +826,10 @@ namespace EmpireAtWar.Tests.Movement
         [Test]
         public void Attack_StationIsMeasuredToItsNearestStandingHardPoint()
         {
-            // The station center is 500 away and the guns reach 100. Hardpoints nearer than the standing one are
-            // destroyed or not installed yet, so only the one at x = 150 counts.
+            // The station center is 500 away; the guns reach 100 and a flying ship stops at 80. Hardpoints nearer than
+            // the standing one are destroyed or not installed yet, so only the one at x = 150 counts.
             AttackTargetState state = new AttackTargetState(null, _weapon, _movement, FreeFocusFireClaim.Instance);
+            _target.IsStructure = true;
             _target.HardPoints = new StationHardPoints(
                 new StationHardPoint(new Vector3(90f, 0f, 0f)) { IsDestroyed = true },
                 new StationHardPoint(new Vector3(95f, 0f, 0f)) { IsInstalled = false },
@@ -839,9 +842,124 @@ namespace EmpireAtWar.Tests.Movement
 
             _movement.CurrentPosition = new Vector3(50f, 0f, 0f);
             state.Tick(0.1f);
+            Assert.That(_movement.HeldTarget, Is.Null, "100 from the hardpoint, the edge of reach: it flies on.");
 
-            Assert.That(_movement.HeldTarget, Is.SameAs(_target), "100 from the hardpoint, 450 from the center.");
+            _movement.CurrentPosition = new Vector3(70f, 0f, 0f);
+            state.Tick(0.1f);
+
+            Assert.That(_movement.HeldTarget, Is.SameAs(_target), "80 from the hardpoint, 430 from the center.");
             Assert.That(_movement.LookTarget, Is.SameAs(_target));
+        }
+
+        // Battle 2026-12-23: ships ordered onto a Golan III held where 0-1 of its hardpoints were in reach.
+        [Test]
+        public void Attack_StructureAtTheEdgeOfReach_ClosesInOnceAndHoldsWhereItsLegEnds()
+        {
+            AttackTargetState state = new AttackTargetState(null, _weapon, _movement, FreeFocusFireClaim.Instance);
+            _target.IsStructure = true;
+            _movement.CurrentPosition = new Vector3(405f, 0f, 0f);
+            state.SetData(_target);
+
+            state.Tick(0.1f);
+            Assert.That(_movement.MoveCount, Is.EqualTo(1), "95 from it: in reach, still not at firing distance.");
+            Assert.That(_movement.HeldTarget, Is.Null);
+
+            // The ring is crowded: the leg ends at 90, short of firing distance.
+            _movement.CurrentPosition = new Vector3(410f, 0f, 0f);
+            _movement.Stop();
+            for (int i = 0; i < 50; i++) state.Tick(0.1f);
+
+            Assert.That(_movement.HeldTarget, Is.SameAs(_target));
+            Assert.That(_movement.MoveCount, Is.EqualTo(1), "Its guns reach: no more tries.");
+        }
+
+        [Test]
+        public void Attack_HeldShipClosesInOnceTheNearHardPointsOfAStructureAreDestroyed()
+        {
+            AttackTargetState state = new AttackTargetState(null, _weapon, _movement, FreeFocusFireClaim.Instance);
+            StationHardPoint near = new StationHardPoint(new Vector3(450f, 0f, 0f));
+            _target.IsStructure = true;
+            _target.HardPoints = new StationHardPoints(near, new StationHardPoint(new Vector3(475f, 0f, 0f)));
+            _movement.CurrentPosition = new Vector3(370f, 0f, 0f);
+            state.SetData(_target);
+            state.Tick(0.1f);
+            Assert.That(_movement.HeldTarget, Is.SameAs(_target));
+            Assert.That(_movement.MoveCount, Is.Zero);
+
+            near.IsDestroyed = true;
+            state.Tick(0.1f);
+
+            Assert.That(_movement.IsMoving, Is.True, "105 from the next hardpoint: out of reach, inside the leave margin.");
+            Assert.That(Vector3.Distance(_movement.Destination, _target.Transform.position), Is.LessThan(80f));
+        }
+
+        [Test]
+        public void AttackMove_StoppedShipClosesOnAStructureOnceItsNearHardPointsAreDestroyed()
+        {
+            StationHardPoint near = new StationHardPoint(new Vector3(450f, 0f, 0f));
+            _target.IsStructure = true;
+            _target.HardPoints = new StationHardPoints(near, new StationHardPoint(new Vector3(475f, 0f, 0f)));
+            _movement.CurrentPosition = new Vector3(370f, 0f, 0f);
+            Radar radar = new Radar();
+            radar.Enemies.Add(_target);
+            AttackMoveState state = new AttackMoveState(_movement, _weapon, radar, new FakeShipThreats(), _clock);
+            // The slot lies behind the ship, farther from the structure.
+            state.SetData(Vector3.zero, new AttackMoveEngagement());
+            state.Enter();
+            Assert.That(_movement.IsMoving, Is.False, "At firing distance: it fights from here.");
+            _clock.Restore(1f);
+            state.Tick(0.1f);
+            Assert.That(_movement.MoveCount, Is.Zero);
+
+            near.IsDestroyed = true;
+            _clock.Restore(2f);
+            state.Tick(0.1f);
+
+            Assert.That(_movement.IsMoving, Is.True);
+            Assert.That(Vector3.Distance(_movement.Destination, _target.Transform.position), Is.LessThan(80f),
+                "On to the structure, not back to the slot.");
+            state.Exit();
+        }
+
+        [Test]
+        public void AttackMove_ArrivedAtTheEdgeOfReachOfAStructure_ClosesInOnce()
+        {
+            _target.IsStructure = true;
+            _movement.CurrentPosition = new Vector3(405f, 0f, 0f);
+            Radar radar = new Radar();
+            radar.Enemies.Add(_target);
+            AttackMoveState state = new AttackMoveState(_movement, _weapon, radar, new FakeShipThreats(), _clock);
+            state.SetData(_movement.CurrentPosition, new AttackMoveEngagement());
+            state.Enter();
+
+            // The first try does not move the ship: the way is blocked.
+            for (int i = 1; i <= 30; i++)
+            {
+                _clock.Restore(i);
+                state.Tick(1f);
+                if (_movement.IsMoving) _movement.Stop();
+            }
+
+            Assert.That(_movement.MoveCount, Is.GreaterThan(0), "95 from it: in reach, not at firing distance.");
+            Assert.That(_movement.MoveCount, Is.LessThan(5), "A blocked ship whose guns reach does not keep trying.");
+            state.Exit();
+        }
+
+        [Test]
+        public void HoldRule_MarginAndFiringDistanceDependOnWhetherTheEnemyCanMove()
+        {
+            _movement.CurrentPosition = new Vector3(395f, 0f, 0f);
+            Assert.That(ShipEngagement.CanEngage(_target, _movement, _weapon, isHolding: true), Is.True,
+                "A ship 105 away may drift back: the leave margin holds.");
+            _target.IsStructure = true;
+            Assert.That(ShipEngagement.CanEngage(_target, _movement, _weapon, isHolding: true), Is.False,
+                "A structure never comes back into reach.");
+
+            _movement.CurrentPosition = new Vector3(405f, 0f, 0f);
+            _movement.MoveToPosition(_target.Transform.position);
+            Assert.That(ShipEngagement.CanHoldOn(_target, _movement, _weapon, isHolding: false), Is.False);
+            _target.IsStructure = false;
+            Assert.That(ShipEngagement.CanHoldOn(_target, _movement, _weapon, isHolding: false), Is.True);
         }
 
         // User 2026-12-17: the gap to the target depended on its size and layout. Every target is measured the same way.
@@ -2375,8 +2493,12 @@ namespace EmpireAtWar.Tests.Movement
         }
 
         private sealed class Target : IEntity, IEntityTransformFacade, INavigationFootprintFacade, IStationHullFacade,
-            IDamageableFacade, IUnitOrderObserverFacade
+            IDamageableFacade, IUnitOrderObserverFacade, IStructureKindFacade
         {
+            /// <summary>A station, platform or mining facility: it never moves.</summary>
+            public bool IsStructure { get; set; }
+            public StructureKind Kind => StructureKind.DefendPlatform;
+            public int TypeId => 0;
             public long Id { get; set; } = 1;
             public Health Health { get; } = new Health();
             public IEntityStatus Status => Health;
@@ -2408,7 +2530,8 @@ namespace EmpireAtWar.Tests.Movement
                 { facade = hardPoints; return true; }
                 if ((HasStationHull || typeof(T) != typeof(IStationHullFacade)) &&
                     (HasHealthFacade || typeof(T) != typeof(IDamageableFacade)) &&
-                    (HasOrders || typeof(T) != typeof(IUnitOrderObserverFacade)) && this is T found)
+                    (HasOrders || typeof(T) != typeof(IUnitOrderObserverFacade)) &&
+                    (IsStructure || typeof(T) != typeof(IStructureKindFacade)) && this is T found)
                 { facade = found; return true; }
                 facade = default;
                 return false;

@@ -300,7 +300,8 @@
     - U2b `db51fdfdb`: hangar saves and tutorial rows use their own plain data types; JSON byte-identical.
     - F1: `FactionId` + `key` / `displayName` on the 5 faction definitions (additive).
     - Tests 2026-12-24 (user request): `Composition` 53/53, `Core` 214/214, `GameFlow` 299/299. Other categories not run.
-    - Next: U2a-ii delete old registries → U2c asset fields (needs other sessions' `ShipData` edits committed) → U3 type swap → U4 delete enums; factions F2–F8.
+    - U2c-1 `0bb776f98`: rosters, dock ships, AI fleet jobs, tutorial rows reference unit definitions (accessor dump identical before/after). Tests updated, not run.
+    - Next: U3a ids in saves/network/requests, F2 names and dropdowns from the catalog; blocked by other sessions' uncommitted files: U2a-ii (old registries), U2c-2 (hangar bays).
     - Pending user: one skirmish, one simulation setup screen, load one save.
 
 - [ ] **Clean Architecture review: structure, contracts, naming (analysis → synthesis → refactor waves)** → [[TODOs/Refactoring/Clean_Architecture_Review|Clean Architecture Review]]; module plans in `TODOs/Refactoring/Clean_Architecture_Review/` (22); guidance [[Rules/CLEAN_ARCHITECTURE_RULES]], [[Rules/CLEAN_ARCHITECTURE_AGENT_CHECKLIST]]

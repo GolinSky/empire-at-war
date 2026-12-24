@@ -72,7 +72,6 @@ public static class CrusaderBuilder
         ("MuzzleA_07", WeaponType.DualLaser), ("MuzzleA_08", WeaponType.PointDefense), ("MuzzleA_09", WeaponType.DualLaser),
         ("MuzzleA_10", WeaponType.DualLaser), ("MuzzleA_11", WeaponType.PointDefense),
     };
-    private static readonly string[] BOW_BONES = { "MuzzleA_00", "MuzzleA_01" };
 
     private static void RequireEditMode()
     {
@@ -271,13 +270,11 @@ public static class CrusaderBuilder
                 point.name = $"{type}_{bone}";
                 Place(point.transform, socket, root.transform);
                 ConfigurePoint(root.transform, point, points, weapons.Count, HardPointType.Weapon);
-                bool starboard = root.transform.InverseTransformPoint(socket).x > 0f;
-                (float min, float max) = type == WeaponType.PointDefense ? (-180f, 180f)
-                    : BOW_BONES.Contains(bone) ? (-20f, 160f) : (-10f, 170f);
                 var config = new SerializedObject(point);
                 config.FindProperty("<WeaponType>k__BackingField").intValue = (int)type;
-                config.FindProperty("yAxisRange.<Min>k__BackingField").floatValue = starboard ? min : -max;
-                config.FindProperty("yAxisRange.<Max>k__BackingField").floatValue = starboard ? max : -min;
+                // Every corvette gun fires in the full circle (user 2026-12-23).
+                config.FindProperty("yAxisRange.<Min>k__BackingField").floatValue = -180f;
+                config.FindProperty("yAxisRange.<Max>k__BackingField").floatValue = 180f;
                 config.FindProperty("mainBattery").boolValue = false;
                 Save(config);
                 weapons.Add(point);

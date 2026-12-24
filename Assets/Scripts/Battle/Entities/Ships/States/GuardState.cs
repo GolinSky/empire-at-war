@@ -122,7 +122,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                     _focusFire.TryClaim(enemy);
                     _isTeamTarget = !_radar.Enemies.Contains(enemy);
                     _weapon.AddTarget(_attackDataFactory.ConstructData(enemy), AttackType.MainTarget);
-                    if (!ShipEngagement.CanEngage(enemy, _movement, _weapon))
+                    if (!ShipEngagement.IsCloseEnough(enemy, _movement, _weapon))
                         ShipEngagement.Pursue(_movement, _weapon, enemy, newTarget: true);
                 }
             }
@@ -131,7 +131,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             {
                 // Any chase move replaces the follow course, so the next Follow must re-path.
                 _isFollowing = false;
-                if (ShipEngagement.CanEngage(_engagementTarget, _movement, _weapon, _isHolding))
+                if (ShipEngagement.CanHoldOn(_engagementTarget, _movement, _weapon, _isHolding))
                 {
                     _isHolding = true;
                     _movement.HoldPosition(_engagementTarget);

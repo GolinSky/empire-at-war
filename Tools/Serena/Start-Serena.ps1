@@ -4,6 +4,7 @@ $serverExe = Join-Path $projectRoot '.serena/runtime/Scripts/serena.exe'
 $serviceDirectory = Join-Path $projectRoot '.serena/service'
 $statePath = Join-Path $serviceDirectory 'process.json'
 $endpoint = 'http://127.0.0.1:9122/mcp'
+$startupGraceSeconds = 60
 $mutex = [Threading.Mutex]::new($false, 'Local\empire-at-war-Serena-9122')
 $locked = $false
 
@@ -18,8 +19,15 @@ try {
         $existing = Get-CimInstance Win32_Process -Filter "ProcessId = $([int]$state.ProcessId)"
         if ($existing -and $existing.ExecutablePath -ieq $serverExe -and
             $existing.CreationDate.ToUniversalTime() -eq ([datetime]$state.CreatedUtc).ToUniversalTime()) {
-            [pscustomobject]@{ Status = 'AlreadyRunning'; ProcessId = $existing.ProcessId; Endpoint = $endpoint }
-            return
+            $listening = Get-NetTCPConnection -State Listen -LocalPort 9122 -ErrorAction SilentlyContinue
+            $ageSeconds = ((Get-Date) - $existing.CreationDate).TotalSeconds
+            if ($listening -or $ageSeconds -lt $startupGraceSeconds) {
+                [pscustomobject]@{ Status = 'AlreadyRunning'; ProcessId = $existing.ProcessId; Endpoint = $endpoint }
+                return
+            }
+            # Alive but not listening: asyncio closes the listening socket after an accept
+            # error (WinError 64) and the process never reopens it. Only a restart recovers.
+            & (Join-Path $PSScriptRoot 'Stop-Serena.ps1') | Out-Null
         }
     }
 

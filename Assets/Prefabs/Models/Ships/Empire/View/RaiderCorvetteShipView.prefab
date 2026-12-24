@@ -54,9 +54,10 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 7
   yAxisRange:
-    <Min>k__BackingField: -161
-    <Max>k__BackingField: 173
+    <Min>k__BackingField: -180
+    <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 10
 --- !u!1 &505230893033046692
 GameObject:
@@ -272,9 +273,10 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 3
   yAxisRange:
-    <Min>k__BackingField: -126
-    <Max>k__BackingField: 158
+    <Min>k__BackingField: -180
+    <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 62
 --- !u!1 &1878118256692196028
 GameObject:
@@ -361,9 +363,10 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 1
   yAxisRange:
-    <Min>k__BackingField: -161
-    <Max>k__BackingField: 174
+    <Min>k__BackingField: -180
+    <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 8
 --- !u!1 &2074078871911805537
 GameObject:
@@ -450,9 +453,10 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 5
   yAxisRange:
-    <Min>k__BackingField: -155
-    <Max>k__BackingField: 178
+    <Min>k__BackingField: -180
+    <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 8
 --- !u!1 &2437911031030163335
 GameObject:
@@ -508,9 +512,10 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 6
   yAxisRange:
-    <Min>k__BackingField: -172
-    <Max>k__BackingField: 162
+    <Min>k__BackingField: -180
+    <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 10
 --- !u!1 &2487984167748433034
 GameObject:
@@ -1399,9 +1404,10 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 2
   yAxisRange:
-    <Min>k__BackingField: -157
-    <Max>k__BackingField: 127
+    <Min>k__BackingField: -180
+    <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 62
 --- !u!1 &7223841387871097498
 GameObject:
@@ -1457,9 +1463,10 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 4
   yAxisRange:
-    <Min>k__BackingField: -177
-    <Max>k__BackingField: 156
+    <Min>k__BackingField: -180
+    <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 8
 --- !u!1 &7290964567724939097
 GameObject:
@@ -1624,9 +1631,10 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 9
   yAxisRange:
-    <Min>k__BackingField: -132
-    <Max>k__BackingField: 163
+    <Min>k__BackingField: -180
+    <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 8
 --- !u!1 &8327578505235340560
 GameObject:
@@ -2814,9 +2822,10 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 8
   yAxisRange:
-    <Min>k__BackingField: -162
-    <Max>k__BackingField: 133
+    <Min>k__BackingField: -180
+    <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 8
 --- !u!1 &8963373816227380779
 GameObject:
@@ -2872,9 +2881,10 @@ MonoBehaviour:
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 0
   yAxisRange:
-    <Min>k__BackingField: -173
-    <Max>k__BackingField: 162
+    <Min>k__BackingField: -180
+    <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 8
 --- !u!1001 &4533113771646427512
 PrefabInstance:

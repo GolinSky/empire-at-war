@@ -212,6 +212,7 @@ MonoBehaviour:
     <Min>k__BackingField: -22.5
     <Max>k__BackingField: 22.5
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 412
 --- !u!1 &1419041098778961010
 GameObject:
@@ -457,6 +458,7 @@ MonoBehaviour:
     <Min>k__BackingField: -22.5
     <Max>k__BackingField: 22.5
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 413
 --- !u!1 &2794126749409519462
 GameObject:
@@ -514,6 +516,7 @@ MonoBehaviour:
     <Min>k__BackingField: -22.5
     <Max>k__BackingField: 22.5
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 413
 --- !u!1 &4348195540635888780
 GameObject:
@@ -842,6 +845,7 @@ MonoBehaviour:
     <Min>k__BackingField: -22.5
     <Max>k__BackingField: 22.5
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 411
 --- !u!1 &4808550521687517225
 GameObject:
@@ -934,6 +938,7 @@ MonoBehaviour:
     <Min>k__BackingField: -22.5
     <Max>k__BackingField: 22.5
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 411
 --- !u!1 &7293622227734945574
 GameObject:
@@ -991,6 +996,7 @@ MonoBehaviour:
     <Min>k__BackingField: -22.5
     <Max>k__BackingField: 22.5
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 412
 --- !u!1 &7569244667179933381
 GameObject:
@@ -1083,6 +1089,7 @@ MonoBehaviour:
     <Min>k__BackingField: -22.5
     <Max>k__BackingField: 22.5
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 412
 --- !u!1 &7715944161674500195
 GameObject:
@@ -1140,6 +1147,7 @@ MonoBehaviour:
     <Min>k__BackingField: -22.5
     <Max>k__BackingField: 22.5
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 413
 --- !u!1 &7780960273781090653
 GameObject:
@@ -1235,6 +1243,7 @@ MonoBehaviour:
     <Min>k__BackingField: -22.5
     <Max>k__BackingField: 22.5
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 411
 --- !u!1 &8677113977494929022
 GameObject:
@@ -1291,6 +1300,9 @@ MonoBehaviour:
   - {fileID: 7898108664410718543}
   - {fileID: 6010281888889966165}
   rangeMultiplier: 1
+  boltColors:
+  - family: 23
+    color: {r: 1, g: 0.19, b: 0.16, a: 1}
 --- !u!1 &9029378118659823009
 GameObject:
   m_ObjectHideFlags: 0

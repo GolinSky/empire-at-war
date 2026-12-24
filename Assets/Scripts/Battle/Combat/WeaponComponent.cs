@@ -47,6 +47,8 @@ namespace EmpireAtWar.Battle.Combat
 
         [SerializeField] private List<WeaponHardPoint> hardPoints;
         [SerializeField] private float rangeMultiplier = 1f;
+        [Tooltip("This unit's own bolt color per weapon family, whoever owns it. Families not listed keep the weapon or faction color.")]
+        [SerializeField] private FamilyBoltColor[] boltColors = Array.Empty<FamilyBoltColor>();
         private CombatAttackCoordinator _attackCoordinator;
         private CombatModifiers _modifiers;
         private WeaponsData _weaponsData;
@@ -149,6 +151,20 @@ namespace EmpireAtWar.Battle.Combat
 
         public void ConfigureUnitFaction(FactionType faction) => _unitFaction = faction;
 
+        /// <summary>The profile in this unit's own bolt color, or unchanged when the unit sets none for its family.</summary>
+        public WeaponProfile WithUnitBoltColor(WeaponProfile profile)
+        {
+            foreach (FamilyBoltColor entry in boltColors)
+            {
+                if (entry.Family == profile.Family)
+                {
+                    return profile.WithColor(entry.Color);
+                }
+            }
+
+            return profile;
+        }
+
         public void ConfigureDamageMultiplier(float multiplier) => _unitDamageMultiplier = multiplier;
 
         public void ConfigureArtillery(bool enabled) =>
@@ -173,7 +189,7 @@ namespace EmpireAtWar.Battle.Combat
             for (int i = 0; i < hardPoints.Count; i++)
             {
                 WeaponHardPoint hardPoint = hardPoints[i];
-                WeaponProfile profile = _weaponsData.GetProfile(hardPoint.WeaponType, boltFaction)
+                WeaponProfile profile = WithUnitBoltColor(_weaponsData.GetProfile(hardPoint.WeaponType, boltFaction))
                     .WithRangeMultiplier(rangeMultiplier)
                     .WithWarheadMultipliers(_warheadDamageMultiplier, _warheadReloadMultiplier)
                     .WithDamageMultiplier(_unitDamageMultiplier);

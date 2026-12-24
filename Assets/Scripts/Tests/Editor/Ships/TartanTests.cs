@@ -32,7 +32,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void Weapons_AreTargetableAndFaceAwayFromTheHull()
+        public void Weapons_AreTargetableAndBound()
         {
             var view = AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
             var weapons = view.GetComponentsInChildren<WeaponHardPoint>(true);
@@ -49,12 +49,8 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(profiles.GetProfile(WeaponType.PointDefense).StrikecraftOnly, Is.True);
             Assert.That(weapons.Single(w => w.Id == 7).name, Is.EqualTo("Tartan_Laser_HP_05"));
             Assert.That(weapons.Single(w => w.Id == 8).name, Is.EqualTo("Tartan_Laser_HP_06"));
-            foreach (var weapon in weapons.OrderBy(w => w.Id))
-            {
+            foreach (var weapon in weapons)
                 Assert.That(weapon.HardPointType, Is.EqualTo(HardPointType.Weapon));
-                if (weapon.Id is >= 1 and <= 4)
-                    Assert.That(Mathf.Sign((weapon.MinYaw + weapon.MaxYaw) * .5f), Is.EqualTo(Mathf.Sign(weapon.transform.localPosition.x)), weapon.name + " must face away from the hull");
-            }
         }
 
         [Test]

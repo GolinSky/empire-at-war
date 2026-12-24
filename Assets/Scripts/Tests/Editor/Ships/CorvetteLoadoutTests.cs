@@ -67,11 +67,9 @@ namespace EmpireAtWar.Tests.Editor
                         Assert.That(definition.Family, Is.Not.EqualTo(WeaponFamily.Missile), context);
                     Assert.That(definition.Family, Is.Not.EqualTo(WeaponFamily.Torpedo), context);
                     Assert.That(definition.Family, Is.Not.EqualTo(WeaponFamily.IonTorpedo), context);
-                    if (definition.Family == WeaponFamily.PointDefense)
-                    {
-                        Assert.That(mount.MinYaw, Is.GreaterThanOrEqualTo(-180f), context);
-                        Assert.That(mount.MaxYaw, Is.GreaterThan(mount.MinYaw).And.LessThanOrEqualTo(180f), context);
-                    }
+                    // Every corvette gun fires in the full circle (user 2026-12-23).
+                    Assert.That(mount.MinYaw, Is.EqualTo(-180f), context);
+                    Assert.That(mount.MaxYaw, Is.EqualTo(180f), context);
                 }
             }
         }

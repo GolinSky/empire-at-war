@@ -42,6 +42,12 @@ Price / build time / population / station level / limit, as in the faction asset
 - All 11 ships **leave the station shop in every mode**: Skirmish, Survival, Tutorial (user, 2026-12-22). The station sells the same ships everywhere. No dock in the battle → nobody can buy them.
 - Only the station panel sells ships today (`SelectionType.Base` in `ProductionUi`). Defend platforms sell none → nothing to remove there.
 
+### Bolt colors (user 2026-12-24)
+- Fixed per ship, same for every buyer: IPV-1 and Interceptor Frigate green, Mandalorian Keldabe red with blue mass drivers.
+- Torpedoes red: Interceptor Frigate, Bothan Assault Cruiser.
+- Other dock ships keep the faction color.
+- How it works: [[TODOs/Features/Underworld_And_Black_Sun_Import]] → `Bolt colors per unit`. Not checked in game.
+
 ## Skirmish Classic
 - Classic bans BattleCruiser and Dreadnought → **Allegiance and Titan are both hidden** at the dock. In Classic the Empire dock sells only the two pirate ships.
 - Rothana and all Rebellion and Separatist dock ships stay.

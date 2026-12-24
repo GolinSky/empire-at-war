@@ -188,6 +188,7 @@ MonoBehaviour:
     <Min>k__BackingField: -22.5
     <Max>k__BackingField: 22.5
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 400
 --- !u!1 &2476545864263548793
 GameObject:
@@ -447,6 +448,7 @@ MonoBehaviour:
     <Min>k__BackingField: -22.5
     <Max>k__BackingField: 22.5
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 400
 --- !u!1 &3038055826770851040
 GameObject:
@@ -586,6 +588,7 @@ MonoBehaviour:
     <Min>k__BackingField: -22.5
     <Max>k__BackingField: 22.5
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 400
 --- !u!1 &4403545245908663631
 GameObject:
@@ -800,6 +803,7 @@ MonoBehaviour:
     <Min>k__BackingField: -22.5
     <Max>k__BackingField: 22.5
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 400
 --- !u!1 &5706344931452207715
 GameObject:
@@ -922,6 +926,9 @@ MonoBehaviour:
   - {fileID: 4294296866420906221}
   - {fileID: 8968254334394386288}
   rangeMultiplier: 1
+  boltColors:
+  - family: 24
+    color: {r: 0.2, g: 1, b: 0.25, a: 1}
 --- !u!1 &6583518993792670856
 GameObject:
   m_ObjectHideFlags: 0
@@ -1304,6 +1311,7 @@ MonoBehaviour:
     <Min>k__BackingField: -22.5
     <Max>k__BackingField: 22.5
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 400
 --- !u!1001 &848020145538733857
 PrefabInstance:

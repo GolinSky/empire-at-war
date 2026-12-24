@@ -9,8 +9,8 @@
 
 | Source bone | Hardpoint | Arc (own side positive) |
 |---|---|---|
-| `MuzzleA_00`, `_01` (bow) | 2 dual lasers | -20 .. 160 |
-| `MuzzleA_02`, `_04`, `_05` / `_07`, `_09`, `_10` | 6 dual lasers | -10 .. 170 |
+| `MuzzleA_00`, `_01` (bow) | 2 dual lasers | -180 .. 180 |
+| `MuzzleA_02`, `_04`, `_05` / `_07`, `_09`, `_10` | 6 dual lasers | -180 .. 180 |
 | `MuzzleA_03`, `_06` / `_08`, `_11` | 4 point defense | -180 .. 180 |
 | `p_CrusaderEngines` (moved onto the stern) | engines | |
 | dorsal emitter dome | shield generator | |

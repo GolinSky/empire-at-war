@@ -2,6 +2,7 @@ using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
+using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Vision;
@@ -38,14 +39,41 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         /// <summary>
         /// <see cref="CanEngage(IEntity, IShipMovement, IWeaponComponent)"/> with the leave margin when the ship
-        /// already holds on the enemy.
+        /// already holds on the enemy and that enemy can move.
         /// </summary>
         public static bool CanEngage(IEntity enemy, IShipMovement movement, IWeaponComponent weapon, bool isHolding)
         {
+            // No margin on a structure: it never drifts across the edge, but each destroyed hardpoint moves the nearest
+            // standing one away, and inside the margin no gun may reach any (battle 2026-12-23, silent ships at a Golan).
+            bool hasMargin = isHolding && (!IsStructure(enemy) || UsesCloseSiegeApproach(movement, weapon, enemy));
             return !enemy.Status.IsDestroyed && enemy.Status.HasUnits &&
                    IsInReach(movement, weapon, enemy, enemy.GetFacade<IEntityTransformFacade>().Transform.position,
-                       isHolding ? HELD_REACH_FACTOR : 1f);
+                       hasMargin ? HELD_REACH_FACTOR : 1f);
         }
+
+        /// <summary>
+        /// Whether a ship that picks this enemy may fight from where it is instead of flying closer. A structure never
+        /// comes closer, so it takes the firing distance (<see cref="IsInRange"/>), not the edge of reach: battle
+        /// 2026-12-23, ships stopped at the edge had 0-1 hardpoints of a Golan III or an Empress in reach.
+        /// </summary>
+        public static bool IsCloseEnough(IEntity enemy, IShipMovement movement, IWeaponComponent weapon) =>
+            IsStructure(enemy) ? IsAtFiringDistance(enemy, movement, weapon) : CanEngage(enemy, movement, weapon);
+
+        /// <summary>
+        /// Whether an attacking ship holds here. Against a structure a flying ship stops at firing distance; a ship at
+        /// rest (holding, or its leg ended short on a crowded ring) stays while its guns reach.
+        /// </summary>
+        public static bool CanHoldOn(IEntity enemy, IShipMovement movement, IWeaponComponent weapon, bool isHolding) =>
+            isHolding || !movement.IsMoving || !IsStructure(enemy) || UsesCloseSiegeApproach(movement, weapon, enemy)
+                ? CanEngage(enemy, movement, weapon, isHolding)
+                : IsAtFiringDistance(enemy, movement, weapon);
+
+        /// <summary>A station, defense platform or mining facility: it never moves.</summary>
+        public static bool IsStructure(IEntity entity) => entity.TryGetFacade(out IStructureKindFacade _);
+
+        private static bool IsAtFiringDistance(IEntity enemy, IShipMovement movement, IWeaponComponent weapon) =>
+            !enemy.Status.IsDestroyed && enemy.Status.HasUnits &&
+            IsInRange(movement, weapon, enemy, enemy.GetFacade<IEntityTransformFacade>().Transform.position);
 
         /// <summary>
         /// Only anti-strikecraft escorts (corvettes and frigates with the anti-strikecraft role, not carriers: CR90,

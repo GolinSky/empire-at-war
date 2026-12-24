@@ -32,14 +32,14 @@
 
 | Id | Name | Source bone | Arc (° from bow, + starboard) |
 |---|---|---|---|
-| 0, 1 | `Laser_0`, `Laser_1` (dorsal) | `MuzzleA_00`, `MuzzleA_01` | -74..168, -166..75 |
-| 2, 3 | `Laser_2`, `Laser_3` (port) | `MuzzleA_02`, `MuzzleA_03` | -170..23, -171..20 |
-| 4, 5 | `Laser_4`, `Laser_5` (starboard) | `MuzzleA_04`, `MuzzleA_05` | -21..171, -18..172 |
+| 0, 1 | `Laser_0`, `Laser_1` (dorsal) | `MuzzleA_00`, `MuzzleA_01` | -180..180 |
+| 2, 3 | `Laser_2`, `Laser_3` (port) | `MuzzleA_02`, `MuzzleA_03` | -180..180 |
+| 4, 5 | `Laser_4`, `Laser_5` (starboard) | `MuzzleA_04`, `MuzzleA_05` | -180..180 |
 | 6 | `Laser_6` (ventral) | `MuzzleA_06` | -180..180 |
 | 7 | `EnginesUnit` | `engines` | |
 | 8 | `ShieldGenerator` | none: hull surface at z = -4.6 | |
 
-- Arcs: `HardPointArcProbe`, outer edges of the clear spans; gaps of 4–10° inside them are the gun's own cowl.
+- Arcs: full circle on every corvette gun (user, 2026-12-23); the build only logs the `HardPointArcProbe` clear spans.
 - `ShieldGenerator` is not in the plan. `CorvetteLoadoutTests` requires one on every corvette, and CR70 has one.
 - Three engine plumes, width 0.9, at the three nozzles. The source glow is a particle system → no glow mesh.
 

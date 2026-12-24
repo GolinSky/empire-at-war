@@ -75,7 +75,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 if (_movement.IsMoving) _movement.Stop();
                 return;
             }
-            if (ShipEngagement.CanEngage(_target, _movement, _weapon, _isHolding))
+            if (ShipEngagement.CanHoldOn(_target, _movement, _weapon, _isHolding))
             {
                 _isHolding = true;
                 _movement.HoldPosition(_target);
@@ -135,7 +135,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             {
                 _weapon.AddTarget(_attackDataFactory.ConstructData(_target),
                     AttackType.MainTarget);
-                if (!ShipEngagement.CanEngage(_target, _movement, _weapon))
+                if (!ShipEngagement.IsCloseEnough(_target, _movement, _weapon))
                     ShipEngagement.Pursue(_movement, _weapon, _target, newTarget: true);
             }
         }

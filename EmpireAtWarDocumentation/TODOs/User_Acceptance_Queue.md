@@ -14,6 +14,11 @@ created: "2026-10-29\r"
 - [ ] [[AssetPipeline/Imports/AotR Capitals Import]] — Underworld battle: buy Tagge, Dor'bulla, Qunaalac and Bloodstar; check size, gun positions, hangar launch under the keel, engine glow, sails, icons, wrecks, voices (Bloodstar and Dor'bulla volume), Bloodstar's hero marker.
 - [ ] [[AssetPipeline/Imports/AotR Capitals Import]] — Any faction: buy the Mandalorian Keldabe at a merchant dock; check looks, price 9,000 and voices.
 
+## Bolt Colors
+
+- [ ] [[TODOs/Features/Underworld_And_Black_Sun_Import]] — Underworld battle: Crusader, Keldabe, Bloodstar and station fire red, Kandosii orange (tells apart from red), Tagge blue, Aggressor, Merciless and StarViper green; mass drivers orange; station and Skipray torpedoes red, trail not muddy.
+- [ ] [[TODOs/Features/Merchant_Space_Dock]] — Any non-Underworld faction: a bought IPV-1 and Interceptor Frigate fire green, Mandalorian Keldabe red with blue mass drivers.
+
 ## Profundity
 
 - [ ] [[AssetPipeline/Imports/MC75 Profundity Import]] — Rebel battle: buy the hero at station level 4; check placement, hero marker, both abilities, voices, strength for 9,000 credits, and that the normal ship reads `MC75`.

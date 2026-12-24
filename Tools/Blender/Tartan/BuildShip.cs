@@ -78,7 +78,6 @@ public static class BuildTartanShip
                     var matrix = audit["models"]["Tartan"]["bones"].Single(b => (string)b["name"] == attachment)["matrix"];
                     forward = new Vector3(-(float)matrix[0], 0, -(float)matrix[4]);
                 }
-                float yaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
                 var weapon = new GameObject((string)hp["name"]).AddComponent<WeaponHardPoint>();
                 weapon.gameObject.layer = weaponLayer;
                 weapon.transform.SetParent(body, false);
@@ -87,9 +86,9 @@ public static class BuildTartanShip
                 config.FindProperty("<HardPointType>k__BackingField").intValue = 0;
                 config.FindProperty("<Id>k__BackingField").intValue = weapons.Count;
                 config.FindProperty("<WeaponType>k__BackingField").intValue = type;
-                float halfWidth = float.Parse((string)hp["Fire_Cone_Width"], System.Globalization.CultureInfo.InvariantCulture) * .5f;
-                config.FindProperty("yAxisRange.<Min>k__BackingField").floatValue = yaw - halfWidth;
-                config.FindProperty("yAxisRange.<Max>k__BackingField").floatValue = yaw + halfWidth;
+                // Every corvette gun fires in the full circle (user 2026-12-23).
+                config.FindProperty("yAxisRange.<Min>k__BackingField").floatValue = -180f;
+                config.FindProperty("yAxisRange.<Max>k__BackingField").floatValue = 180f;
                 config.ApplyModifiedPropertiesWithoutUndo();
                 weapons.Add(weapon);
                 mappings.Add(new {attachment, id = weapon.Id, weaponType = (int)weapon.WeaponType,

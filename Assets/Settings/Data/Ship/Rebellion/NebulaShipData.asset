@@ -51,12 +51,13 @@ MonoBehaviour:
   <Wreck>k__BackingField: {fileID: 11400000, guid: 3f1e2e7017bbe2e498dd87a71c004502,
     type: 2}
   <ShipClass>k__BackingField: 4
-  <Hull>k__BackingField: 36000
+  <Hull>k__BackingField: 45000
   <Shields>k__BackingField: 40000
   shieldRegenTiers: {fileID: 11400000, guid: 44b427ab8d3b478397680d1181fc7fea, type: 2}
   <ShieldRegenTier>k__BackingField: 3
   <ShieldRegenMultiplier>k__BackingField: 1
   <ShieldRegenerateDelay>k__BackingField: 1
+  <HardPointBudgetMultiplier>k__BackingField: 1
   <Range>k__BackingField: 1237.5
   <Delay>k__BackingField: 0.25
   abilities: 05000000

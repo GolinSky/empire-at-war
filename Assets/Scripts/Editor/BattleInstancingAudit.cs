@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
@@ -16,6 +18,10 @@ namespace EmpireAtWar.Editor
         private const string STATION_FOLDER = "Assets/Prefabs/Models/Stations";
         private const string PROJECTILE_FOLDER = "Assets/Prefabs/Vfx";
         private const string REPORT_PATH = "Library/BattleInstancingAudit.tsv";
+        private const string SRP_COMPATIBLE = "Compatible";
+        private const string ACTIVE_SUBSHADER_METHOD = "GetShaderActiveSubshaderIndex";
+        private const string SRP_CODE_METHOD = "GetSRPBatcherCompatibilityCode";
+        private const string SRP_REASON_METHOD = "GetSRPBatcherCompatibilityIssueReason";
 
         [MenuItem(MENU_PATH)]
         public static void Run()
@@ -24,24 +30,26 @@ namespace EmpireAtWar.Editor
             report.AppendLine("Prefab\tRenderer\tType\tMesh\tSubmesh\tMaterial\tShader\tMaterial instancing\tParticle mode\tBlocker\tRepeated renderer references\tSRP Batcher compatibility\tStatic candidate\tInstanced draw evidence");
             var rows = new List<string>();
             var groups = new Dictionary<string, int>();
-            AppendFolder(SHIP_FOLDER, null, rows, groups);
-            AppendFolder(DEFEND_PLATFORM_FOLDER, null, rows, groups);
-            AppendFolder(MINING_FACILITY_FOLDER, null, rows, groups);
-            AppendFolder(STATION_FOLDER, null, rows, groups);
-            AppendFolder(PROJECTILE_FOLDER, "Projectile", rows, groups);
+            var srpStatusByShader = new Dictionary<string, string>();
+            AppendFolder(SHIP_FOLDER, null, rows, groups, srpStatusByShader);
+            AppendFolder(DEFEND_PLATFORM_FOLDER, null, rows, groups, srpStatusByShader);
+            AppendFolder(MINING_FACILITY_FOLDER, null, rows, groups, srpStatusByShader);
+            AppendFolder(STATION_FOLDER, null, rows, groups, srpStatusByShader);
+            AppendFolder(PROJECTILE_FOLDER, "Projectile", rows, groups, srpStatusByShader);
 
             foreach (string row in rows)
             {
                 string[] fields = row.Split('\t');
                 string key = fields[2] + "\t" + fields[3] + "\t" + fields[4] + "\t" + fields[5];
-                bool expectedSrpCompatible = fields[6] == "Universal Render Pipeline/Lit"
-                    || fields[6] == "Universal Render Pipeline/Unlit"
-                    || fields[6] == "Universal Render Pipeline/Complex Lit";
-                string srpStatus = expectedSrpCompatible
-                    ? "Expected; SRP Batcher takes priority when compatible; actual pass unverified"
-                    : "Unverified; inspect shader and Frame Debugger";
+                bool srpCompatible = srpStatusByShader.TryGetValue(fields[6], out string shaderStatus)
+                    && shaderStatus == SRP_COMPATIBLE;
+                string srpStatus = shaderStatus == null
+                    ? "No shader"
+                    : srpCompatible
+                        ? "Shader compatible; a runtime MaterialPropertyBlock still drops the renderer out of the batcher"
+                        : shaderStatus;
                 bool candidate = fields[2] == "MeshRenderer" && fields[3] != "None"
-                    && fields[5] != "None" && expectedSrpCompatible
+                    && fields[5] != "None" && srpCompatible
                     && !fields[5].StartsWith("Packages/") && fields[9] == "None";
                 string candidateStatus = candidate ? "Possible when unit is repeated; needs scoped comparison" : "No verified candidate";
                 string drawEvidence = fields[2] == "MeshRenderer"
@@ -56,7 +64,8 @@ namespace EmpireAtWar.Editor
             Debug.Log($"Battle instancing audit: {rows.Count} renderer/material rows written to {path}. Repetition is prefab-reference evidence only; no instanced draws or speedup are claimed.");
         }
 
-        private static void AppendFolder(string folder, string nameFilter, List<string> rows, Dictionary<string, int> groups)
+        private static void AppendFolder(string folder, string nameFilter, List<string> rows, Dictionary<string, int> groups,
+            Dictionary<string, string> srpStatusByShader)
         {
             foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { folder }))
             {
@@ -83,6 +92,7 @@ namespace EmpireAtWar.Editor
                         }
 
                         Material material = laserMaterial.objectReferenceValue as Material;
+                        RecordSrpStatus(material, srpStatusByShader);
                         string identity = GetAssetIdentity(material);
                         string key = "Runtime LineRenderer\tNone\tN/A\t" + identity;
                         groups.TryGetValue(key, out int count);
@@ -130,6 +140,7 @@ namespace EmpireAtWar.Editor
                     for (int submesh = 0; submesh < materials.Length; submesh++)
                     {
                         Material material = materials[submesh];
+                        RecordSrpStatus(material, srpStatusByShader);
                         string meshIdentity = GetAssetIdentity(mesh);
                         string materialIdentity = GetAssetIdentity(material);
                         string actualSubmesh = mesh == null || mesh.subMeshCount == 0
@@ -150,6 +161,37 @@ namespace EmpireAtWar.Editor
                     }
                 }
             }
+        }
+
+        private static void RecordSrpStatus(Material material, Dictionary<string, string> srpStatusByShader)
+        {
+            if (material == null || material.shader == null || srpStatusByShader.ContainsKey(material.shader.name))
+            {
+                return;
+            }
+
+            srpStatusByShader[material.shader.name] = GetSrpBatcherStatus(material.shader);
+        }
+
+        // Unity has no public SRP Batcher compatibility API; these are the internal calls the Shader Inspector uses.
+        private static string GetSrpBatcherStatus(Shader shader)
+        {
+            int subShader = (int)InvokeShaderUtil(ACTIVE_SUBSHADER_METHOD, shader);
+            int code = (int)InvokeShaderUtil(SRP_CODE_METHOD, shader, subShader);
+            return code == 0
+                ? SRP_COMPATIBLE
+                : "Not compatible: " + (string)InvokeShaderUtil(SRP_REASON_METHOD, shader, subShader, code);
+        }
+
+        private static object InvokeShaderUtil(string methodName, params object[] arguments)
+        {
+            MethodInfo method = typeof(ShaderUtil).GetMethod(methodName, BindingFlags.Static | BindingFlags.NonPublic);
+            if (method == null)
+            {
+                throw new MissingMethodException($"Internal ShaderUtil.{methodName} is gone in this Unity version; update {nameof(BattleInstancingAudit)}.");
+            }
+
+            return method.Invoke(null, arguments);
         }
 
         private static string GetAssetIdentity(UnityEngine.Object asset)

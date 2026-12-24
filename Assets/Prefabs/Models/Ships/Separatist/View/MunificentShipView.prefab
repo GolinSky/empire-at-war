@@ -929,7 +929,8 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 10
-  mainBattery: 0
+  mainBattery: 1
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 2
 --- !u!1 &1688984602246989979
 GameObject:
@@ -1170,7 +1171,8 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -12
     <Max>k__BackingField: 180
-  mainBattery: 0
+  mainBattery: 1
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 11
 --- !u!1 &2399948611010859533
 GameObject:
@@ -1350,6 +1352,7 @@ MonoBehaviour:
     <Min>k__BackingField: 20
     <Max>k__BackingField: 160
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 2
 --- !u!1 &2738461266395713811
 GameObject:
@@ -1649,7 +1652,8 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -179
     <Max>k__BackingField: 12
-  mainBattery: 0
+  mainBattery: 1
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 11
 --- !u!1 &3547677607207876355
 GameObject:
@@ -3241,7 +3245,8 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -9
     <Max>k__BackingField: 180
-  mainBattery: 0
+  mainBattery: 1
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 2
 --- !u!1 &5313313202031803145
 GameObject:
@@ -4133,6 +4138,7 @@ MonoBehaviour:
     <Min>k__BackingField: -8
     <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 23
 --- !u!1 &5838565593843039729
 GameObject:
@@ -4253,6 +4259,7 @@ MonoBehaviour:
     <Min>k__BackingField: -6
     <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 62
 --- !u!1 &6609452807948165583
 GameObject:
@@ -5617,6 +5624,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 7
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 62
 --- !u!1 &7961858299998561771
 GameObject:
@@ -6202,6 +6210,7 @@ MonoBehaviour:
     <Min>k__BackingField: -1
     <Max>k__BackingField: 175
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 23
 --- !u!1001 &164042683854221225
 PrefabInstance:

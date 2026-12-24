@@ -67,6 +67,7 @@ MonoBehaviour:
   <ShieldRegenTier>k__BackingField: 3
   <ShieldRegenMultiplier>k__BackingField: 1
   <ShieldRegenerateDelay>k__BackingField: 1
+  <HardPointBudgetMultiplier>k__BackingField: 1
   <Range>k__BackingField: 1125
   <Delay>k__BackingField: 0.25
   abilities: 0300000005000000
@@ -91,4 +92,4 @@ MonoBehaviour:
     count: 2
   - weaponType: 3
     count: 8
-  roles: 8193
+  roles: 8200

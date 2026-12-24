@@ -89,6 +89,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 14
 --- !u!135 &4438103541592034752
 SphereCollider:
@@ -413,7 +414,8 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
-  mainBattery: 0
+  mainBattery: 1
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 174
 --- !u!135 &5666436878437149467
 SphereCollider:
@@ -525,6 +527,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 1
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 173
 --- !u!135 &6279587716569703702
 SphereCollider:
@@ -636,6 +639,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 1
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 173
 --- !u!135 &6610379288912188026
 SphereCollider:
@@ -868,6 +872,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 1
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 173
 --- !u!135 &5786901966274065705
 SphereCollider:
@@ -948,6 +953,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 1
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 173
 --- !u!135 &4881293252563046412
 SphereCollider:
@@ -1320,6 +1326,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 14
 --- !u!135 &8678181003211873255
 SphereCollider:
@@ -1400,6 +1407,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 14
 --- !u!135 &8758335172355456176
 SphereCollider:
@@ -1480,6 +1488,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 14
 --- !u!135 &72229515356474493
 SphereCollider:
@@ -3046,7 +3055,8 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
-  mainBattery: 0
+  mainBattery: 1
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 174
 --- !u!135 &3639885046636488669
 SphereCollider:
@@ -3158,6 +3168,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 1
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 173
 --- !u!135 &8109623267775179441
 SphereCollider:
@@ -3238,6 +3249,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 1
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 173
 --- !u!135 &6227888467592531308
 SphereCollider:
@@ -3318,6 +3330,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 1
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 173
 --- !u!135 &6446600972056436759
 SphereCollider:
@@ -4854,6 +4867,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 5
 --- !u!135 &6211960140673804502
 SphereCollider:
@@ -4934,6 +4948,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 5
 --- !u!135 &6462611854354231090
 SphereCollider:
@@ -5014,6 +5029,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 14
 --- !u!135 &4007754964553749907
 SphereCollider:
@@ -5125,6 +5141,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 5
 --- !u!135 &1397343956171185749
 SphereCollider:
@@ -5204,7 +5221,8 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
-  mainBattery: 0
+  mainBattery: 1
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 174
 --- !u!135 &3497678891977003297
 SphereCollider:
@@ -5285,6 +5303,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 5
 --- !u!135 &6054813201434650123
 SphereCollider:
@@ -5401,6 +5420,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 1
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 173
 --- !u!135 &2380667899462251281
 SphereCollider:
@@ -5512,6 +5532,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 1
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 173
 --- !u!135 &5430477159807776883
 SphereCollider:
@@ -5852,6 +5873,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 1
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 173
 --- !u!135 &2446009843435867840
 SphereCollider:
@@ -5932,6 +5954,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 5
 --- !u!135 &4835719628352013551
 SphereCollider:
@@ -6105,6 +6128,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 5
 --- !u!135 &5237135322595142470
 SphereCollider:
@@ -6185,6 +6209,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 5
 --- !u!135 &3142062519529999084
 SphereCollider:
@@ -6265,6 +6290,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 14
 --- !u!135 &6543117056892970391
 SphereCollider:
@@ -6344,7 +6370,8 @@ MonoBehaviour:
   yAxisRange:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
-  mainBattery: 0
+  mainBattery: 1
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 174
 --- !u!135 &2725965378829437030
 SphereCollider:
@@ -6456,6 +6483,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 5
 --- !u!135 &2825692872232018864
 SphereCollider:
@@ -6885,6 +6913,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 14
 --- !u!135 &2928201269264991369
 SphereCollider:
@@ -7102,6 +7131,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 1
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 173
 --- !u!135 &8763415731774777983
 SphereCollider:
@@ -7213,6 +7243,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 1
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 173
 --- !u!135 &4257876753371912604
 SphereCollider:
@@ -7567,6 +7598,7 @@ MonoBehaviour:
     <Min>k__BackingField: -180
     <Max>k__BackingField: 180
   mainBattery: 0
+  salvoFollower: {fileID: 0}
   <WeaponType>k__BackingField: 14
 --- !u!135 &377819327078217075
 SphereCollider:

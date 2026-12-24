@@ -134,7 +134,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _clock = clock;
             _rangeTo = enemy => _movement.GetRange(enemy.GetFacade<IEntityTransformFacade>().Transform.position);
             _isInHeldReach = enemy => ShipEngagement.CanEngage(enemy, _movement, _weapon, isHolding: true);
-            _hasEnemyInHeldReach = HasEnemyInHeldReach;
+            _hasEnemyInHeldReach = () => HasEnemyInHeldReach();
             _priority = enemy => AttackMoveRules.ShipFacingRank(
                 ShipEngagement.CanEngage(enemy, _movement, _weapon), ShipEngagement.IsAhead(enemy, _movement),
                 ShipEngagement.IsPreferred(enemy, _weapon),
@@ -168,7 +168,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _member = _engagement.Join();
             _weapon.SetSpreadFire(true);
             _goal = _destination;
-            bool shouldHold = ShouldHold();
+            bool shouldHold = InTransit() ? IsRouteBlocked(isHolding: true) : CanFightFromHere();
             if (shouldHold && (!_movement.IsMoving || _movement.CanStopHere()))
             {
                 // Already in reach of an enemy: it fights from here, even when its slot is behind it (a new order
@@ -253,6 +253,13 @@ namespace EmpireAtWar.Battle.Entities.Ships
             }
             else if (_isStoppedShort && isSearchDue && !ShouldHold())
             {
+                // The near side of a structure is shot away and its guns fall short: it goes on closing on the structure
+                // instead of flying back to a slot that may lie farther off.
+                if (_facingTarget != null && !_facingTarget.Status.IsDestroyed &&
+                    ShipEngagement.IsStructure(_facingTarget) && !_movement.IsAnchored && !InTransit() && CloseIn())
+                {
+                    return;
+                }
                 // The enemies in range are gone or out of it: close in toward the slot again, never past it.
                 _isStoppedShort = false;
                 _isSeekingStopSpot = false;
@@ -307,8 +314,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _isFacingWithGuns = ShipEngagement.CanEngage(_facingTarget, _movement, _weapon,
                 isHolding: _isFacingWithGuns && _gunFacingTarget == _facingTarget);
             _gunFacingTarget = _facingTarget;
-            bool facingInReach = _isFacingWithGuns;
-            if (ShouldCloseIn(facingInReach, deltaTime, isSearchDue))
+            if (ShouldCloseIn(deltaTime, isSearchDue))
             {
                 CloseIn();
                 return;
@@ -341,31 +347,40 @@ namespace EmpireAtWar.Battle.Entities.Ships
 
         // An arrived ship that has faced only enemies beyond its own reach for CLOSE_IN_DELAY_SECONDS closes in.
         // Transit and anchored ships never do: one flies on, the other cannot leave.
-        private bool ShouldCloseIn(bool facingInReach, float deltaTime, bool isSearchDue)
+        private bool ShouldCloseIn(float deltaTime, bool isSearchDue)
         {
-            if (!_hasArrived || facingInReach || _movement.IsMoving || _movement.IsAnchored || InTransit())
+            bool isStructure = ShipEngagement.IsStructure(_facingTarget);
+            // A structure at the edge of reach is worth one close-in; after it, the ship stays while its guns reach.
+            bool canFight = !isStructure ? _isFacingWithGuns :
+                _closeInTarget == _facingTarget
+                    ? ShipEngagement.CanEngage(_facingTarget, _movement, _weapon)
+                    : ShipEngagement.IsCloseEnough(_facingTarget, _movement, _weapon);
+            if (!_hasArrived || canFight || _movement.IsMoving || _movement.IsAnchored || InTransit())
             {
                 _outOfReachAge = 0f;
                 return false;
             }
             _outOfReachAge += deltaTime;
-            return _outOfReachAge >= CLOSE_IN_DELAY_SECONDS && isSearchDue && !HasEnemyInHeldReach();
+            return _outOfReachAge >= CLOSE_IN_DELAY_SECONDS && isSearchDue &&
+                   !HasEnemyInHeldReach(except: isStructure ? _facingTarget : null);
         }
 
         // Flies to firing range of the facing target on the line from it to the ship; the next enemy in range on the
         // way stops it (stop:enemyInRange) like any approach.
-        private void CloseIn()
+        private bool CloseIn()
         {
             Vector3 target = _facingTarget.GetFacade<IEntityTransformFacade>().Transform.position;
             Vector3 position = _movement.CurrentPosition;
             Vector3 offset = PlanarGeometry.Flatten(position - target);
             float distance = offset.magnitude;
             float range = _weapon.GetEngagementRange(_facingTarget.Status.ShipClass);
+            // The hardpoints left standing on a structure may be the ones on its far side.
+            if (ShipEngagement.IsStructure(_facingTarget)) range *= ShipEngagement.STANDOFF_RANGE_FACTOR;
             _outOfReachAge = 0f;
-            if (distance <= range) return;
+            if (distance <= range) return false;
             // Battle 2026-12-01 18:04: a Gladiator re-sent the same refused close-in every 4 s without moving.
             if (_facingTarget == _closeInTarget &&
-                PlanarGeometry.Distance(position, _closeInStart) < _movement.NavigationRadius) return;
+                PlanarGeometry.Distance(position, _closeInStart) < _movement.NavigationRadius) return false;
             _closeInTarget = _facingTarget;
             _closeInStart = position;
             _goal = target + offset * (range / distance);
@@ -376,6 +391,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _movement.CancelCombatHold();
             _movement.MoveToPosition(_goal);
             Note("move:closeToRange");
+            return true;
         }
 
         // Nothing left to face after closing in: back to the slot.
@@ -461,14 +477,31 @@ namespace EmpireAtWar.Battle.Entities.Ships
         }
 
         // Reach with the leave margin: the ship keeps its stop while any enemy stays this close.
-        private bool HasEnemyInHeldReach()
+        private bool HasEnemyInHeldReach(IEntity except = null)
         {
             var enemies = _radar.Enemies;
             for (int i = 0; i < enemies.Count; i++)
             {
                 IEntity enemy = enemies[i];
-                if (!enemy.Status.ShipClass.IsStrikecraft() &&
+                if (enemy != except && !enemy.Status.ShipClass.IsStrikecraft() &&
                     ShipEngagement.CanEngage(enemy, _movement, _weapon, isHolding: true)) return true;
+            }
+
+            return false;
+        }
+
+        // A new order keeps the ship where it is: an enemy ship in held reach, or a structure at firing distance.
+        private bool CanFightFromHere()
+        {
+            var enemies = _radar.Enemies;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                IEntity enemy = enemies[i];
+                if (enemy.Status.ShipClass.IsStrikecraft()) continue;
+                bool canFight = ShipEngagement.IsStructure(enemy)
+                    ? ShipEngagement.IsCloseEnough(enemy, _movement, _weapon)
+                    : ShipEngagement.CanEngage(enemy, _movement, _weapon, isHolding: true);
+                if (canFight) return true;
             }
 
             return false;

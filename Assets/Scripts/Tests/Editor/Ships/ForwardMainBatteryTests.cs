@@ -145,7 +145,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [TestCase("Empire/ISDII", 8)]
-        [TestCase("Empire/Tector", 8)]
+        [TestCase("Empire/Tector", 12)]
         [TestCase("Empire/ImperialVenator", 8)]
         [TestCase("Empire/Victory", 6)]
         [TestCase("Empire/VictoryI", 6)]
@@ -185,6 +185,10 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase("Rebellion/MediatorBattlecruiser")]
         [TestCase("Rebellion/BothanAssaultCruiser")]
         [TestCase("Rebellion/Endurance")]
+        [TestCase("Separatist/Munificent")]
+        [TestCase("Empire/Titan")]
+        [TestCase("Empire/Tector")]
+        [TestCase("Underworld/Keldabe")]
         public void SavedShipKeepsItsBowOnATargetOutToItsLongestGunRange(string layout)
         {
             string[] parts = layout.Split('/');

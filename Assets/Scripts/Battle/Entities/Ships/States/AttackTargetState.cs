@@ -80,8 +80,28 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private bool IsInReach => ShipEngagement.IsInReach(_shipMoveComponent, _weaponComponent,
             _mainTargetEntity, TargetPosition);
         // Reach with the leave margin: a ship holding on its target only re-approaches beyond this.
-        private bool IsInHeldReach => ShipEngagement.IsInReach(_shipMoveComponent, _weaponComponent,
-            _mainTargetEntity, TargetPosition, ShipEngagement.HELD_REACH_FACTOR);
+        private bool IsInHeldReach => ShipEngagement.CanEngage(_mainTargetEntity, _shipMoveComponent, _weaponComponent,
+            isHolding: true);
+        // No hold and no leg yet: the ship just got this target and has not tried to fly closer.
+        private bool IsFreshTarget => !_isHolding && !_hasPursuitDestination;
+        private bool CanHoldHere => IsFreshTarget
+            ? ShipEngagement.IsCloseEnough(_mainTargetEntity, _shipMoveComponent, _weaponComponent)
+            : ShipEngagement.CanHoldOn(_mainTargetEntity, _shipMoveComponent, _weaponComponent, _isHolding);
+        // The launcher ring under the same rule: a flying ship enters a structure's ring to the approach distance, a
+        // ship at rest leaves it once the launchers fall short.
+        private float ArtilleryHoldReach
+        {
+            get
+            {
+                if (!ShipEngagement.IsStructure(_mainTargetEntity))
+                {
+                    return _isHolding ? _artilleryReach * ShipEngagement.HELD_REACH_FACTOR : _artilleryReach;
+                }
+
+                bool isFlyingIn = IsFreshTarget || !_isHolding && _shipMoveComponent.IsMoving;
+                return isFlyingIn ? _artilleryReach * ARTILLERY_APPROACH_FACTOR : _artilleryReach;
+            }
+        }
         private float PursuitDestinationUpdateDistance => Mathf.Max(
             _shipMoveComponent.NavigationRadius,
             EngagementRange * 0.1f);
@@ -281,7 +301,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 TryUpdateHardPointApproach(deltaTime)) return;
 
             if (_artilleryCapability != null && TryUpdateArtilleryMove(deltaTime)) return;
-            if (_isHolding ? IsInHeldReach : IsInReach)
+            if (CanHoldHere)
             {
                 HoldAndLookAtTarget("inReach");
                 return;
@@ -428,8 +448,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             Vector3 position = _shipMoveComponent.CurrentPosition;
             float distance = ShipEngagement.GunDistance(PlanarGeometry.Distance(position, targetPosition), position,
                 _mainTargetEntity);
-            float holdReach = _isHolding ? _artilleryReach * ShipEngagement.HELD_REACH_FACTOR : _artilleryReach;
-            if ((_isHolding ? IsInHeldReach : IsInReach) || distance <= holdReach)
+            if (CanHoldHere || distance <= ArtilleryHoldReach)
             {
                 HoldAndLookAtTarget("artilleryInReach");
                 return true;

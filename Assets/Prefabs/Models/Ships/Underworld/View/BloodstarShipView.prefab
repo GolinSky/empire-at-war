@@ -1791,6 +1791,13 @@ MonoBehaviour:
   - {fileID: 7915415303141781334}
   - {fileID: 1386239826335354669}
   rangeMultiplier: 1
+  boltColors:
+  - family: 0
+    color: {r: 1, g: 0.19, b: 0.16, a: 1}
+  - family: 1
+    color: {r: 1, g: 0.19, b: 0.16, a: 1}
+  - family: 7
+    color: {r: 1, g: 0.19, b: 0.16, a: 1}
 --- !u!1 &3158461694691040945
 GameObject:
   m_ObjectHideFlags: 0

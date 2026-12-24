@@ -45,8 +45,7 @@ public static class CrusaderVerify
         Expect(points.Count(p => p.HardPointType == HardPointType.Engines) == 1 && points.Count(p => p.HardPointType == HardPointType.ShieldGenerator) == 1, "engine/shield generator");
         Expect(points.All(p => ((Transform)new SerializedObject(p).FindProperty("destroyedVfxAnchor").objectReferenceValue).IsChildOf(p.transform)), "VFX anchors");
         Expect(weapons.Count(w => w.WeaponType == WeaponType.DualLaser) == 8 && weapons.Count(w => w.WeaponType == WeaponType.PointDefense) == 4 && weapons.Length == 12, "plan loadout 8 + 4");
-        Expect(weapons.Where(w => w.WeaponType == WeaponType.PointDefense).All(w => w.MinYaw == -180f && w.MaxYaw == 180f), "point defense arc");
-        Expect(weapons.Where(w => w.WeaponType == WeaponType.DualLaser).All(w => Mathf.Sign(w.MinYaw + w.MaxYaw) == Mathf.Sign(w.transform.position.x)), "dual laser faces its side");
+        Expect(weapons.All(w => w.MinYaw == -180f && w.MaxYaw == 180f), "full-circle arcs");
         foreach (WeaponHardPoint weapon in weapons)
         {
             Transform bone = root.GetComponentsInChildren<Transform>(true).Single(t => t.name == weapon.name.Substring(weapon.name.IndexOf('_') + 1));
