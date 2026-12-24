@@ -64,14 +64,14 @@ public static class KeldabeBuilder
     private const string MARK_REFERENCE_VIEW = "Assets/Prefabs/Models/Ships/Empire/View/VictoryShipView.prefab";
     private const float MARK_REFERENCE_SCALE = 1.3f;
 
-    private const float HULL = 46000f, SHIELDS = 28000f,SPEED = 30f, WEAPON_DAMAGE_MULTIPLIER = 1.3f;
+    private const float HULL = 48000f, SHIELDS = 36000f,SPEED = 30f, WEAPON_DAMAGE_MULTIPLIER = 1.8f;
     // Enlarged from the converted 148.5 units on the model transform, so the mesh keeps its UV2 and baked AO map.
     private const float LENGTH = 165f;
     // The banked hull fits between the Lowest (Lucrehulk) and LowMid (Captor) spans only at Low.
     private const ShipHeightTier HEIGHT_TIER = ShipHeightTier.Low;
     // The Bulwark II banks 31.2 degrees at 54 units of width; every capital as wide as the Keldabe (86) banks 23.4.
     private const float BANK_ANGLE = 23.4f;
-    private const int PRICE = 7000, BUILD_TIME = 54, CAPACITY = 8;
+    private const int PRICE = 8500, BUILD_TIME = 54, CAPACITY = 8;
     // User 2026-12-23: Power to Shields and Power to Weapons, in the slot order of the other capitals.
     private static readonly ShipAbilityId[] ABILITIES = { ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostWeaponPower };
     // Not in the plan: copied from the Bulwark II roster entry.

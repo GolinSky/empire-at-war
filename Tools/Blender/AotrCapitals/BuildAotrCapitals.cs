@@ -231,7 +231,7 @@ public static class AotrCapitalsBuilder
         ["MandalorianKeldabe"] = new Definition
         {
             LightIntensity = 1.33f,
-            Type = ShipType.MandalorianKeldabe, Hull = 50000f, Shields = 26000f, Speed = 28f, Turn = 15f, Damage = 1.3f,
+            Type = ShipType.MandalorianKeldabe, Hull = 56000f, Shields = 32000f, Speed = 28f, Turn = 15f, Damage = 2f,
             HardPointBudget = 1f, Abilities = new[] { ShipAbilityId.BoostWeaponPower }, AudioDonor = ShipType.Keldabe,
             Guns = new[]
             {

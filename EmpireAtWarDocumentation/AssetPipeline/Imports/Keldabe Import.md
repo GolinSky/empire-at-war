@@ -28,8 +28,9 @@ Plan: [[TODOs/Features/Underworld_And_Black_Sun_Import]]. Tooling, socket mappin
 
 - User buff 2026-12-23 (close to ISD I): hull 32,000 → 42,000, shields 15,000 → 26,000, price 6,800 → 7,000, damage multiplier 1 → 1.3, +4 `DualHeavyTurboLaser`, +4 `PointDefense`.
 - Second user buff 2026-12-23: hull 42,000 → 46,000, shields 26,000 → 28,000, squadrons; price unchanged.
-- Hull 46,000, shields 28,000, speed 30, price 7,000, build 54 s (user 2026-12-23: Underworld units build 10% faster; was 60), population 8. Level 4 and max count 10 from Bulwark II.
-- 4 `HeavyOctupleTurbolaser`, 2 `HeavyDualIonCannon`, 2 `HeavyQuadMassDriver`, 4 `DualHeavyTurboLaser`, 8 `PointDefense` → 1,277 × 1.3 = 1,660 damage/s. 1 shield generator, 2 engines, 1 hangar: 24 hardpoints.
+- Third user buff 2026-12-24 (user asked for a buff and a higher price without numbers): hull 46,000 → 48,000, shields 28,000 → 36,000, damage multiplier 1.3 → 1.8, price 7,000 → 8,500. Why: lore puts it about a third above the Aggressor (1,739 damage/s) and dearer; priced at the ISD II's value per credit. Role Brawler → Balanced.
+- Hull 48,000, shields 36,000, speed 30, price 8,500, build 54 s (user 2026-12-23: Underworld units build 10% faster; was 60), population 8. Level 4 and max count 10 from Bulwark II.
+- 4 `HeavyOctupleTurbolaser`, 2 `HeavyDualIonCannon`, 2 `HeavyQuadMassDriver`, 4 `DualHeavyTurboLaser`, 8 `PointDefense` → 1,277 × 1.8 = 2,298 damage/s. 1 shield generator, 2 engines, 1 hangar: 24 hardpoints.
 - User 2026-12-23: point defense 4 → 8 (base damage 1,213 → 1,277). Ids 20–23, after the hangar: 2 under the bow keel (∓3, −29.2, 62), 2 on the stern wing decks (∓41, −1.6, −38).
 - Hangar, bays as on the ISD I: Assault Fighter reserve 5, StarViper 3, Skipray Blastboat 4, 1 active each; `HangarMaxActive` 3, first launch 4 s, interval 1 s. `HangarBay` is id 19 on the sloped front face of the ventral keel (x 0, z 17); launch point 12 units below. Hangar destroyed → launches stop.
 - First buff's mounts: 2 on the wing deck, 2 on top of the engine fins, point defense 2 on the neck and 2 under the fins. No turret art exists to copy.

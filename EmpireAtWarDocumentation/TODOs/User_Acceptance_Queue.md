@@ -12,7 +12,7 @@ created: "2026-10-29\r"
 ## AotR Capitals
 
 - [ ] [[AssetPipeline/Imports/AotR Capitals Import]] — Underworld battle: buy Tagge, Dor'bulla, Qunaalac and Bloodstar; check size, gun positions, hangar launch under the keel, engine glow, sails, icons, wrecks, voices (Bloodstar and Dor'bulla volume), Bloodstar's hero marker.
-- [ ] [[AssetPipeline/Imports/AotR Capitals Import]] — Any faction: buy the Mandalorian Keldabe at a merchant dock; check looks, price 7,500 and voices.
+- [ ] [[AssetPipeline/Imports/AotR Capitals Import]] — Any faction: buy the Mandalorian Keldabe at a merchant dock; check looks, price 9,000 and voices.
 
 ## Profundity
 

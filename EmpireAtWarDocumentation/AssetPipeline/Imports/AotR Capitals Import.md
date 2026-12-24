@@ -21,7 +21,9 @@ Balance values are provisional. Tagge hull, shields, damage ×1.8 and price are 
 | Dor'bulla | Capital | 180 | 32,000 + 24,000 | 1,259 | 28 | 5,500 / 45 s / 8 / L3 / 10 |
 | Qunaalac | Capital | 140 | 25,000 + 22,000 | 1,388 | 38 | 6,000 / 50 s / 8 / L4 / 10 |
 | Bloodstar | Capital, hero | 138 | 55,000 + 35,000 | 2,471 | 26 | 12,000 / 63 s / 10 / L4 / 1 |
-| Mandalorian Keldabe | Capital | 165 | 50,000 + 26,000 | 1,501 | 28 | 7,500 / 58 s / 8 / L4 / 3 |
+| Mandalorian Keldabe | Capital | 165 | 56,000 + 32,000 | 2,309 | 28 | 9,000 / 58 s / 8 / L4 / 3 |
+
+- Mandalorian Keldabe buffed 2026-12-24 with the station Keldabe (user; first import 50,000 + 26,000, ×1.3, 7,500; now ×2). Numbers chosen by the agent: ISD II strength and value per credit.
 
 - Abilities: Tagge `BoostWeaponPower` + `TractorBeam`; Dor'bulla `BoostShieldPower`; Qunaalac `Pursuit`; Bloodstar `ConcentrateFire` + `BoostShieldPower`; Mandalorian Keldabe `BoostWeaponPower`.
 - Hangars: Tagge 3 bays, Dor'bulla 2, Bloodstar 2; Qunaalac and Mandalorian Keldabe none.

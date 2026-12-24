@@ -87,7 +87,7 @@ public static class KeldabeVerify
         Expect(HangarCapacity.MaxLaunched(data) == 3 && data.HangarInitialDelay == 4f && data.HangarLaunchInterval == 1f, "hangar cap and timers");
         Expect(data.Roles.HasFlag(UnitRole.Carrier), "carrier role");
         Expect(view.GetComponentsInChildren<Component>(true).All(c => c != null), "missing script");
-        Expect(data.Hull == 46000f && data.Shields == 28000f && data.WeaponDamageMultiplier == 1.3f && data.HeightTier == ShipHeightTier.Low && data.Speed == 30f && data.ShipClass == ShipClass.Capital, "plan values");
+        Expect(data.Hull == 48000f && data.Shields == 36000f && data.WeaponDamageMultiplier == 1.8f && data.HeightTier == ShipHeightTier.Low && data.Speed == 30f && data.ShipClass == ShipClass.Capital, "plan values");
         Expect(data.Abilities.SequenceEqual(new[] { ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostWeaponPower }), "abilities");
 
         Expect(data.name == "KeldabeShipData" && data.Wreck.name == "KeldabeWreckData" && view.name == "KeldabeShipView", "asset names");
@@ -158,7 +158,7 @@ public static class KeldabeVerify
         Expect(Row(Load("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset"), "shipIconWrapper.keyValue", TYPE).objectReferenceValue == sprite, "ShipUiData");
         SerializedProperty unit = Row(Load("Assets/Settings/Data/Factions/Underworld/UnderworldFaction.asset"), "ships.keyValue", TYPE);
         Expect(unit.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue == sprite &&
-               unit.FindPropertyRelative("<Price>k__BackingField").intValue == 7000 && unit.FindPropertyRelative("<BuildTime>k__BackingField").intValue == 54 &&
+               unit.FindPropertyRelative("<Price>k__BackingField").intValue == 8500 && unit.FindPropertyRelative("<BuildTime>k__BackingField").intValue == 54 &&
                unit.FindPropertyRelative("<UnitCapacity>k__BackingField").intValue == 8, "faction roster");
         SerializedProperty icons = Load("Assets/Settings/Data/Tooltip/TooltipIconData.asset").FindProperty("icons");
         Expect(Enumerable.Range(0, icons.arraySize).Select(i => icons.GetArrayElementAtIndex(i)).Count(i =>
