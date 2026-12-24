@@ -30,10 +30,15 @@ namespace EmpireAtWar.Battle.Flow
         /// <summary>Loading tours only: false builds every squadron behind the loading cover.</summary>
         internal static bool IsFleetPrewarmDeferred { get; set; } = true;
 
+        /// <summary>Loading tours only: false builds the shot pools after the map is loaded.</summary>
+        internal static bool BuildsShotsWithMap { get; set; } = true;
+
         private static double SquadronPrewarmBudgetMilliseconds =>
             SquadronPrewarmBudgetOverride ?? SQUADRON_PREWARM_BUDGET_MILLISECONDS;
 #else
         private static bool IsFleetPrewarmDeferred => true;
+
+        private static bool BuildsShotsWithMap => true;
 
         private static double SquadronPrewarmBudgetMilliseconds => SQUADRON_PREWARM_BUDGET_MILLISECONDS;
 #endif
@@ -89,10 +94,12 @@ namespace EmpireAtWar.Battle.Flow
             _fadeService.Cover();
             // Player contexts register their station spawners in their own kernels' Start this frame.
             await Awaitable.NextFrameAsync(cancellationToken);
-            await _mapLoader.LoadAsync(cancellationToken);
-            LoadingCheckpoints.Mark(LoadingCheckpoint.MapLoaded);
+            // The map layout is generated on a worker thread; this thread builds the shot pools meanwhile.
+            Awaitable mapLoading = LoadMapAsync(cancellationToken);
+            if (!BuildsShotsWithMap) await mapLoading;
             await _shots.PrewarmRosterAsync(_assets, _battle, cancellationToken);
             LoadingCheckpoints.Mark(LoadingCheckpoint.ShotsPrewarmed);
+            if (BuildsShotsWithMap) await mapLoading;
             // Online clients get the host's stations as replicated spawns.
             bool isRestored = _restore.TryRestore();
             if (!isRestored)
@@ -138,6 +145,12 @@ namespace EmpireAtWar.Battle.Flow
             await Awaitable.NextFrameAsync(cancellationToken);
             LoadingCheckpoints.MarkRevealStarted();
             await _fadeService.FadeOutAsync(FADE_OUT_DURATION, cancellationToken);
+        }
+
+        private async Awaitable LoadMapAsync(CancellationToken cancellationToken)
+        {
+            await _mapLoader.LoadAsync(cancellationToken);
+            LoadingCheckpoints.Mark(LoadingCheckpoint.MapLoaded);
         }
 
         public async Awaitable FinishInBattleAsync(CancellationToken cancellationToken)

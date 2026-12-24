@@ -37,6 +37,8 @@ namespace EmpireAtWar.Composition
         public const string RESTART_REUSE_ARGUMENT = "--eaw-restart-reuse";
         /// <summary><c>0</c> builds every squadron behind the loading cover instead of most in the battle.</summary>
         public const string FLEET_PREWARM_LATE_ARGUMENT = "--eaw-fleet-prewarm-late";
+        /// <summary><c>0</c> builds the shot pools after the map is loaded instead of while it is generated.</summary>
+        public const string SHOTS_WITH_MAP_ARGUMENT = "--eaw-shots-with-map";
         public const int UNCAPPED = 0;
 
         private const string SWITCH_PREFIX = "--eaw-";
@@ -47,6 +49,7 @@ namespace EmpireAtWar.Composition
         private const int NO_RESTARTS = 0;
         private const int RESTART_REUSE_ON = 1;
         private const int FLEET_PREWARM_LATE_ON = 1;
+        private const int SHOTS_WITH_MAP_ON = 1;
 
         private ScenarioArguments(string[] commandLine)
         {
@@ -59,6 +62,7 @@ namespace EmpireAtWar.Composition
             Restarts = (int)NumberOf(commandLine, RESTARTS_ARGUMENT, NO_RESTARTS);
             IsRestartReuseEnabled = NumberOf(commandLine, RESTART_REUSE_ARGUMENT, RESTART_REUSE_ON) != 0;
             IsFleetPrewarmDeferred = NumberOf(commandLine, FLEET_PREWARM_LATE_ARGUMENT, FLEET_PREWARM_LATE_ON) != 0;
+            BuildsShotsWithMap = NumberOf(commandLine, SHOTS_WITH_MAP_ARGUMENT, SHOTS_WITH_MAP_ON) != 0;
             SquadronBudgetMs = OptionalNumberOf(commandLine, SQUADRON_BUDGET_ARGUMENT);
             LoadingFrameCap = OptionalNumberOf(commandLine, LOADING_FRAME_CAP_ARGUMENT);
             UploadSliceMs = OptionalNumberOf(commandLine, UPLOAD_SLICE_ARGUMENT);
@@ -92,6 +96,7 @@ namespace EmpireAtWar.Composition
         public int Restarts { get; }
         public bool IsRestartReuseEnabled { get; }
         public bool IsFleetPrewarmDeferred { get; }
+        public bool BuildsShotsWithMap { get; }
         /// <summary>Null = the game's own value.</summary>
         public int? SquadronBudgetMs { get; }
         /// <summary>Null = the game's own loading frame rate.</summary>

@@ -42,6 +42,7 @@ Launch → main menu → Play → Single Player → Skirmish → scenario choice
 | `--eaw-squadron-budget-ms <ms>` | squadron building per frame while the battle loads; `0` = one squadron per frame (the behaviour before December 2026) | game value, 8 |
 | `--eaw-loading-frame-cap <fps>` | frame rate of loading screens; `0` = uncapped; `60` = the pacing before December 2026 | game value, 240 |
 | `--eaw-fleet-prewarm-late 0` | every squadron is built behind the loading cover (the behaviour before 25 December 2026); default builds only the stations' squadrons there and the rest one per frame in the battle | on |
+| `--eaw-shots-with-map 0` | the shot pools are built after the map is loaded (the behaviour before 25 December 2026); default builds them while the map layout is generated | on |
 | `--eaw-menu-prewarm 0` | setup screens do not load the battle's assets early | on |
 | `--eaw-restarts <n>` | after each battle start, press Restart Battle n times (10 s apart) | 0 |
 | `--eaw-restart-reuse 0` | a restart releases the battle's assets and loads them again | on |

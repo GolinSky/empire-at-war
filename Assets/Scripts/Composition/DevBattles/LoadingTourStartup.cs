@@ -29,6 +29,7 @@ namespace EmpireAtWar.Composition
                 BattlePerformanceCapture.IsHitchMonitoringEnabled = arguments.IsBattleCaptureEnabled;
                 BattleStartupSequence.SquadronPrewarmBudgetOverride = arguments.SquadronBudgetMs;
                 BattleStartupSequence.IsFleetPrewarmDeferred = arguments.IsFleetPrewarmDeferred;
+                BattleStartupSequence.BuildsShotsWithMap = arguments.BuildsShotsWithMap;
                 GraphicsSettingsApplier.LoadingFrameRateOverride = arguments.LoadingFrameCap;
                 BattleAssetPreloader.IsMenuPrewarmEnabled = arguments.IsMenuPrewarmEnabled;
                 BattleAssetPreloader.IsRestartReuseEnabled = arguments.IsRestartReuseEnabled;
