@@ -69,23 +69,31 @@ namespace EmpireAtWar.Platform.Assets
         public async Awaitable PrepareAsync(BattleDefinition battle, bool restoresSave, CancellationToken cancellationToken)
         {
             var key = new BattlePreloadKey(battle, restoresSave);
-            if (_preload != null && _preload.Key.Equals(key))
+            Preload preload = _preload;
+            if (preload != null && preload.Key.Equals(key))
             {
-                Preload requested = _preload;
-                requested.IsUrgent = true;
-                while (!requested.Loading.IsCompleted) await Awaitable.NextFrameAsync(cancellationToken);
+                preload.IsUrgent = true;
+                while (!preload.Loading.IsCompleted) await Awaitable.NextFrameAsync(cancellationToken);
                 cancellationToken.ThrowIfCancellationRequested();
-                if (requested.IsReady && ReferenceEquals(_preload, requested)) return;
             }
 
-            // No matching request, or it failed: load here, where a failure reaches the caller.
-            Release();
-            var preload = new Preload(key, new CachedAssetService(_loader));
-            _preload = preload;
-            preload.Loading = Task.CompletedTask;
+            if (preload == null || !preload.IsReady || !ReferenceEquals(_preload, preload))
+            {
+                // No matching request, or it failed: load here, where a failure reaches the caller.
+                Release();
+                preload = new Preload(key, new CachedAssetService(_loader));
+                _preload = preload;
+                preload.Loading = Task.CompletedTask;
+            }
+
+            // Not ready again until the map's planet is in: a setup screen's request never loads a planet.
+            bool hasAssets = preload.IsReady;
+            preload.IsReady = false;
             try
             {
-                await BattleAssetPreload.LoadAsync(preload.Assets, battle, restoresSave, _ui, cancellationToken);
+                if (!hasAssets)
+                    await BattleAssetPreload.LoadAsync(preload.Assets, battle, restoresSave, _ui, cancellationToken);
+                await BattleAssetPreload.LoadPlanetAsync(preload.Assets, battle, cancellationToken);
                 cancellationToken.ThrowIfCancellationRequested();
                 preload.IsReady = true;
             }

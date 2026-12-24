@@ -1,4 +1,5 @@
 using EmpireAtWar.Battle.Map;
+using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Platform.Saves;
 using global::VContainer;
@@ -8,12 +9,12 @@ namespace EmpireAtWar.Composition
 {
     public static class MapRegistrations
     {
-        public static void Register(IContainerBuilder builder, MapGenerationSettings settings, PlanetCatalog planets,
+        public static void Register(IContainerBuilder builder, MapGenerationSettings settings, IAssetService assets,
             BattleMapBuilder mapLayoutView, ReinforcementZonesSystem reinforcementZonesSystem,
             BattleAtmosphere atmosphereView)
         {
             builder.RegisterInstance(settings);
-            builder.RegisterInstance(planets);
+            AssetRegistrations.RegisterShared<PlanetCatalog>(builder, assets);
             builder.RegisterComponent(mapLayoutView).AsImplementedInterfaces().AsSelf();
             builder.Register<MapModel>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<BattleMapLoader>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();

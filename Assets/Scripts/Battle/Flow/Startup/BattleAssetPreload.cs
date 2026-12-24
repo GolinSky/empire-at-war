@@ -69,6 +69,16 @@ namespace EmpireAtWar.Battle.Flow
             LoadingCheckpoints.Mark(LoadingCheckpoint.PreloadBatch3Done);
         }
 
+        // The planet depends on the map, not on the players: it loads when the battle starts, after LoadAsync, so a
+        // setup screen can change the planet without loading the battle's assets again.
+        public static async Awaitable LoadPlanetAsync(CachedAssetService assets, BattleDefinition battle,
+            CancellationToken cancellationToken)
+        {
+            PlanetCatalog planets = assets.Load<PlanetCatalog>(nameof(PlanetCatalog));
+            assets.BeginPreloadPrefab(planets.GetPrefabKey(battle.Map.Planet));
+            await assets.CompletePreloadsAsync(cancellationToken);
+        }
+
         // Prefabs first instantiated after startup: ship and structure views, then every wreck. Needs the data
         // loaded by LoadAsync.
         public static List<string> DeferredPrefabKeys(CachedAssetService assets, BattleDefinition battle)
@@ -174,6 +184,7 @@ namespace EmpireAtWar.Battle.Flow
             assets.BeginPreload<ReinforcementData>(nameof(ReinforcementData));
             assets.BeginPreload<BattleRulesCatalog>(nameof(BattleRulesCatalog));
             assets.BeginPreload<MatchupRules>(nameof(MatchupRules));
+            assets.BeginPreload<PlanetCatalog>(nameof(PlanetCatalog));
             // Same batch as before; MiniMapData now starts one slot earlier (loads in a batch run concurrently).
             ui.BeginShared(assets, battle.Mode);
             assets.BeginPreload<ShipAbilityCatalog>(nameof(ShipAbilityCatalog));

@@ -300,6 +300,25 @@ Adds the menu preload (lever A). Machine quiet; ranges are ±10 ms. Data: `Logs/
 
 - Remaining phases, Small / Worst, battle 1: scene load + activation 414 / 432, map + shots + stations 262 / 664, squadron prewarm 177 / 645, start gate + reveal ~65.
 
+#### Lever results (build `20261224-215201`, commit `3c0ed7c2a` + P2, 2026-12-24)
+
+**P2, one planet per battle: kept.** Compared with the stored runs of the previous build (menu preload on in both, machine quiet, 3 runs each).
+
+| | Before P2 | After P2 |
+|---|---|---|
+| Start → battle visible, Small, battle 1 / 2+ | 922 / 746 | **865** (857–867) / **692** (691–695) |
+| Start → battle visible, Worst, battle 1 / 2+ | 1,816 / 1,662 | **1,777** (1,770–1,791) / **1,613** (1,608–1,619) |
+| Scene load + activation, Small, battle 1 / 2+ | 414 / 302 | 323 / 206 |
+| Graphics memory at +5 s, Small / Worst | 2,337 / 4,576 MB | 2,129 / 4,368 MB (−208) |
+| Graphics memory in the menu after 2 battles | 983 MB | 716 MB (−267) |
+
+- The +277 MB that stayed in the menu after the first battle (baseline note) was the planet set of the battle scene. Gone.
+- Layout `buildlayout_2026.12.24.21.52.02.json`: 79 bundles, 1,593 MB, **0 duplicated assets**. Player `sharedassets2.assets.resS` 743 → 463 MB. Bundles +144 MB, player data −280 MB.
+- First layout with separate planet bundles had 30 shared assets duplicated (140.6 MB): sphere mesh, 3 planet shaders, cloud and generic surface textures and their materials → new packed-together group `SharedPlanetArt` (29) and `SharedVfx` (the SRP default lens flare).
+- Reveal → +5 s: 0 frames > 33 ms in 12 battles; blocking waits unchanged (7, 4–8 ms).
+
+**Where the wait stands** (60 FPS game cap, 3 s on the setup screen, median, ms): Small 2,725 → **865** (battle 1), 2,512 → **692** (later battles); Worst 7,420 → **1,777**, 7,229 → **1,613**.
+
 **Launch attribution, second pass.** 5 longest frames of a launch, end:length in ms: `3598:2722 | 5748:2154 | 5990:174 | 6089:99`.
 
 - Frame 1 (2.7 s, ends at 3.6 s) is engine startup.
@@ -313,7 +332,7 @@ Adds the menu preload (lever A). Machine quiet; ranges are ±10 ms. Data: `Logs/
 
 ### Step 2: rank, then one lever per commit
 
-Ranked from the 2026-12-24 Player baseline. Done since: B, C, P1, U2 (loading frame rate), A. E decided not needed. Open: launch (render pipeline creation), P2, R, online lobby preload.
+Ranked from the 2026-12-24 Player baseline. Done since: B, C, P1, U2 (loading frame rate), A, P2. E decided not needed. Open: launch (render pipeline creation, engine-side), R, online lobby and tutorial preload, trap T6 feel check, true cold-disk runs.
 
 | # | Lever | Attacks (measured) | Expected gain | Memory | Risk |
 |---|---|---|---|---|---|
@@ -388,11 +407,15 @@ Ranked from the 2026-12-24 Player baseline. Done since: B, C, P1, U2 (loading fr
 - Check first: `RestartFromMenu` path and trap T1 (release point during the loading scene's Single load).
 - Verify: transition 6 rows, cycle 2 vs cycle 1; memory in the menu between battles.
 
-#### P2: one planet per battle
+#### P2: one planet per battle (done 2026-12-24, result above)
 
-- [ ] `PlanetCatalog` entries → `AssetReferenceGameObject`; group `Planets` through the Addressables API; packing decided from the layout (separate bundles are a candidate; needs dependency evidence).
-- [ ] Battle preload adds the planet of `BattleDefinition.Map`; `PlanetFactory` reads it from the battle cache; the key joins lever A's preload key.
-- Risk: save restore and online clients must resolve the same planet key.
+- [x] `PlanetCatalog` moved to `Battle/Map/Planets`; rows are `AssetReferenceGameObject`; `GetPrefabKey(PlanetType)` returns the GUID. Asset is an Addressables entry in `Model`, address `PlanetCatalog`, loaded with the battle's shared data.
+- [x] Group `Planets`: 57 planet prefabs, pack separately (one bundle per planet), schemas copied from `View` (CRC off). Group `SharedPlanetArt`: the art several planets share, packed together.
+- [x] The planet is not part of `BattlePreloadKey`: `BattleAssetPreloader.PrepareAsync` loads the map's planet (`BattleAssetPreload.LoadPlanetAsync`) after the asset set, also when it reuses a setup-screen request. Changing the planet on the setup screen reloads nothing.
+- [x] `PlanetFactory` reads the prefab from the battle's asset service. `BattleScope` lost its `planets` field.
+- Tests updated (`PlanetCatalogTests`, `PlanetObstaclePresentationTests`, `EntityFactoryLifecycleTests`, `BattleAssetPreloaderTests`; helper `PlanetTestAssets`), tools updated (`Tools/PlanetTextures`). Not run after this change.
+- A new planet needs: its prefab entry in `Planets`, its row in `PlanetCatalog`; art shared with other planets goes to `SharedPlanetArt`. Check with `python Tools/AddressablesAudit/check_layout.py`.
+- Saves and online lobbies still carry `PlanetType`; nothing changed there.
 
 #### D: warm-up after the reveal
 

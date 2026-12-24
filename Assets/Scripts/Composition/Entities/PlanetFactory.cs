@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Assets;
 using UnityEngine;
 using Object = UnityEngine.Object;
 using LifetimeScope = global::VContainer.Unity.LifetimeScope;
@@ -14,18 +15,22 @@ namespace EmpireAtWar.Composition
         private readonly LifetimeScope _owner;
         private readonly MapGenerationSettings _settings;
         private readonly PlanetCatalog _catalog;
+        private readonly IAssetService _assets;
         private readonly List<PlanetScope> _planets = new List<PlanetScope>();
 
-        public PlanetFactory(LifetimeScope owner, MapGenerationSettings settings, PlanetCatalog catalog)
+        public PlanetFactory(LifetimeScope owner, MapGenerationSettings settings, PlanetCatalog catalog,
+            IAssetService assets)
         {
             _owner = owner;
             _settings = settings;
             _catalog = catalog;
+            _assets = assets;
         }
 
         public PlanetComponent Create(PlanetType type, MapSize size, Vector3 position, float obstacleRadius = 0f)
         {
-            PlanetScope prefab = _catalog.GetPrefab(type);
+            // The battle preload loaded the map's planet; any other planet loads here.
+            PlanetScope prefab = _assets.LoadComponent<PlanetScope>(_catalog.GetPrefabKey(type));
             float scale = _settings.GetSize(size).PlanetScale;
             GameObject inactiveParent = new GameObject("PlanetCreation");
             inactiveParent.SetActive(false);

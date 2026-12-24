@@ -18,9 +18,6 @@ namespace EmpireAtWar.Tests.Editor
     public sealed class PlanetObstaclePresentationTests
     {
         private const string SETTINGS_PATH = "Assets/Settings/Data/Models/Map/MapGenerationSettings.asset";
-        private const string CATALOG_PATH = "Assets/Settings/Data/Models/Map/PlanetCatalog.asset";
-
-        private static PlanetCatalog LoadPlanets() => AssetDatabase.LoadAssetAtPath<PlanetCatalog>(CATALOG_PATH);
         private const float OBSTACLE_RADIUS = 720f;
         private const float TOLERANCE = 0.1f;
 
@@ -44,7 +41,8 @@ namespace EmpireAtWar.Tests.Editor
                 root.SetActive(true);
                 foreach (PlanetType type in Enum.GetValues(typeof(PlanetType)))
                 {
-                    var factory = new PlanetFactory(owner, settings, LoadPlanets());
+                    var factory = new PlanetFactory(owner, settings, PlanetTestAssets.LoadCatalog(),
+                        new PlanetTestAssets.PrefabAssets());
                     try
                     {
                         PlanetComponent planet = factory.Create(type, size, new Vector3(123f, 0f, -456f), obstacleRadius);
@@ -70,7 +68,7 @@ namespace EmpireAtWar.Tests.Editor
                         }
                         if (type == PlanetType.Kamino && obstacleRadius == 0f)
                             Assert.That(planet.transform.position.y,
-                                Is.EqualTo(LoadPlanets().GetPrefab(type).transform.position.y * settings.GetSize(size).PlanetScale)
+                                Is.EqualTo(PlanetTestAssets.LoadPrefab(type).transform.position.y * settings.GetSize(size).PlanetScale)
                                     .Within(TOLERANCE), "A planet already below the ceiling must retain its authored depth.");
                     }
                     finally { factory.Dispose(); }
@@ -106,7 +104,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 if (entry.Archetype.Kind != MapArchetypeKind.OrbitalRing) continue;
                 checkedPlanets++;
-                PlanetScope prefab = LoadPlanets().GetPrefab(entry.Planet);
+                PlanetScope prefab = PlanetTestAssets.LoadPrefab(entry.Planet);
                 Vector3 prefabPosition = prefab.transform.position;
                 Vector3 prefabScale = prefab.transform.localScale;
                 GameObject parent = new GameObject("Inactive Planet Fit Test");
@@ -172,7 +170,7 @@ namespace EmpireAtWar.Tests.Editor
             parent.SetActive(false);
             try
             {
-                PlanetScope instance = Object.Instantiate(LoadPlanets().GetPrefab(PlanetType.Bespin), parent.transform, false);
+                PlanetScope instance = Object.Instantiate(PlanetTestAssets.LoadPrefab(PlanetType.Bespin), parent.transform, false);
                 using SerializedObject view = new SerializedObject(instance.View);
                 view.FindProperty("planetRenderers").GetArrayElementAtIndex(0).objectReferenceValue = null;
                 view.ApplyModifiedPropertiesWithoutUndo();

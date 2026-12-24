@@ -147,7 +147,8 @@ public static class BuildOriginalPlanets
         {
             var row = entries.GetArrayElementAtIndex(i);
             row.FindPropertyRelative("key").intValue = (int)values[i];
-            row.FindPropertyRelative("value").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(PREFABS + values[i] + "Planet.prefab").GetComponent<PlanetScope>();
+            // The catalog holds a reference by GUID; a new planet prefab also needs its entry in the Planets Addressables group.
+            row.FindPropertyRelative("value.m_AssetGUID").stringValue = AssetDatabase.AssetPathToGUID(PREFABS + values[i] + "Planet.prefab");
         }
         data.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(catalog);
         const string UI = "Assets/Prefabs/Ui/MainMenu/SkirmishUi.prefab";

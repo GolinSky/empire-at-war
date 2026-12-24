@@ -148,9 +148,8 @@ namespace EmpireAtWar.Tests.Editor
             TestScope parent = CreateParent();
             var settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(
                 "Assets/Settings/Data/Models/Map/MapGenerationSettings.asset");
-            var planets = AssetDatabase.LoadAssetAtPath<PlanetCatalog>(
-                "Assets/Settings/Data/Models/Map/PlanetCatalog.asset");
-            var factory = new PlanetFactory(parent, settings, planets);
+            var factory = new PlanetFactory(parent, settings, PlanetTestAssets.LoadCatalog(),
+                new PlanetTestAssets.PrefabAssets());
 
             // The test scope's asset service rejects the PlanetData load during Configure.
             Assert.Throws<NotSupportedException>(() =>

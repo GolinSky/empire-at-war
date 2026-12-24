@@ -1,0 +1,168 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: SharedPlanetArt
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: SharedPlanetArt
+  m_GUID: 535a5a01d3db0a8498eeff9d2b2b0300
+  m_SerializeEntries:
+  - m_GUID: 1445c3ba63166644fa8ee1fb119731b2
+    m_Address: Assets/Art/Textures/Models/Planets/Original/w_planet_forest_Albedo.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 308bcdb9dc82c264b809244b3f3f778d
+    m_Address: Assets/Art/Textures/Models/Planets/Original/w_planetclouds_med_Clouds.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 38025d920453a4248ba3e7717c77fe24
+    m_Address: Assets/Art/Materials/Models/Planets/Original/w_planet_endor_Surface.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3e2a98f72a0570e4ab8615e1c8942de5
+    m_Address: Assets/Art/Textures/Models/Planets/Original/w_planet_ocean_Albedo.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3fdaebcec8a0da64ebf73593f45d0547
+    m_Address: Assets/Art/Materials/Models/Planets/Original/w_planet_desert_Surface.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4d4fedc83b831bb4f8f9e9c38e6bbc17
+    m_Address: Assets/Art/Textures/Models/Planets/Original/w_planetclouds_thickist_Clouds.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4ee5df7b2d18c0242a67364fc1b43614
+    m_Address: Assets/Art/Shaders/PlanetLit.shader
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 57a520142b5958c459f48c158b91b08f
+    m_Address: Assets/Art/Models/Planets/Shared/PlanetSphere.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 59ee077edb568f642994f2645bfa4c9e
+    m_Address: Assets/Art/Textures/Models/Planets/Original/w_planet_ice_Albedo.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5c0873701f3365a46b17ecc5b2aa134c
+    m_Address: Assets/Art/Materials/Models/Planets/Original/w_planetclouds_tiled_Clouds.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 64438dc5275a59e4991844f737b455e8
+    m_Address: Assets/Art/Materials/Models/Planets/Original/w_planet_ice_Surface.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 64cff60e34bbf334c9cb497ee8a4e695
+    m_Address: Assets/Art/Materials/Models/Planets/Original/w_planet_forest_Surface.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 66fd577833b1f6d4098ad65f831a4d5b
+    m_Address: Assets/Art/Shaders/PlanetAtmosphere.shader
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 67d221d58882e8a47a8912e7e6ed8711
+    m_Address: Assets/Art/Materials/Models/Planets/Original/w_planetclouds_thick_Clouds.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 69c2fb07f557e18468a875ed8be19b57
+    m_Address: Assets/Art/Materials/Models/Planets/Original/w_planet_ocean_Surface.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6bfe73ee7e0a606479b1a917d9628fd6
+    m_Address: Assets/Art/Materials/Models/Planets/PlanetAtmosphere.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 76cc56ceffe91744cbcf538b40096a16
+    m_Address: Assets/Art/Textures/Models/Planets/Original/w_planet_volcanic_Albedo.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7e3000a9a6775954485d76c7c387d6c7
+    m_Address: Assets/Art/Textures/Models/Planets/Original/w_planet_desert_Albedo.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8930a97530986c140a9d22050f22e3a7
+    m_Address: Assets/Art/Materials/Models/Planets/Original/w_planet_temperate_Surface.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bdade9dc2bbbd2a439718269ba3fcd81
+    m_Address: Assets/Art/Materials/Models/Planets/Original/w_planet_swamp_Surface.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c1d87ba909c6cf1468ac794f0d00d77a
+    m_Address: Assets/Art/Shaders/PlanetClouds.shader
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c84a78ebe18d0a248806301687550a76
+    m_Address: Assets/Art/Materials/Models/Planets/Original/w_planetclouds_med_Clouds.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cf362a1f6804d304da2d75a65586a068
+    m_Address: Assets/Art/Textures/Models/Planets/Original/w_planetclouds_thick_Clouds.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d202a11cd16c109429ad9cdcae095508
+    m_Address: Assets/Art/Materials/Models/Planets/Original/w_planet_volcanic_Surface.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e37321474ce5f83438bd9bb1bee0c3a4
+    m_Address: Assets/Art/Textures/Models/Planets/Original/w_planet_swamp_Albedo.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e9c0a5cbf26b1a148801263f3450e4f8
+    m_Address: Assets/Art/Materials/Models/Planets/Original/w_planetclouds_thickist_Clouds.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: eb09aaa9b6601a9418c0f23f69e03f0c
+    m_Address: Assets/Art/Textures/Models/Planets/Original/w_planet_temperate_Albedo.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f23c2ea2e12765045a70f1fbaaed1638
+    m_Address: Assets/Art/Textures/Models/Planets/Original/w_planet_endor_Albedo.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ff5cdaf3e372c6c4ab27ea82aec08854
+    m_Address: Assets/Art/Textures/Models/Planets/Original/w_planetclouds_tiled_Clouds.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 047fa9cc3c5486249abbfc6c5974195d, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 12ff11b409f83804e920bdfadd3baf25, type: 2}
+    - {fileID: 11400000, guid: f52e9919756474e4e925efe5b4998f2a, type: 2}

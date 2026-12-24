@@ -188,7 +188,8 @@ namespace EmpireAtWar.Tests.Editor
                 preloader.Cancel();
                 preloader.PrepareAsync(battle, false, CancellationToken.None).GetAwaiter().GetResult();
 
-                Assert.That(loader.Handles.Count, Is.EqualTo(requested), "The battle start must not load the set again.");
+                // The start adds only the map's planet prefab.
+                Assert.That(loader.Handles.Count, Is.EqualTo(requested + 1), "The battle start must not load the set again.");
                 using (preloader.TakeAssets())
                     Assert.That(loader.Handles.All(handle => handle.IsValid()), Is.True);
             }

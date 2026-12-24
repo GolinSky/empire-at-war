@@ -130,6 +130,12 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bd7eaf3bd49c39f4cb77bd809459aa72
+    m_Address: Packages/com.unity.render-pipelines.core/Runtime/RenderPipelineResources/Default
+      Lens Flare (SRP).asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: da6ab67fb263d84488a215de26ce0c58
     m_Address: Assets/Art/Textures/Vfx/ShipEngineTrailProfile.png
     m_ReadOnly: 0

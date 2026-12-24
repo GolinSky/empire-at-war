@@ -994,7 +994,6 @@ MonoBehaviour:
     type: 3}
   cameraService: {fileID: 4348158288540546956}
   settings: {fileID: 11400000, guid: 37f2004615e33a24eb8c4f1fb75c5a3f, type: 2}
-  planets: {fileID: 11400000, guid: e0805e9f1b34c0a4cbe1ff676599134a, type: 2}
   mapLayoutView: {fileID: 716290310832380853}
   hazardEffectsView: {fileID: 2752712332648071711}
   reinforcementZonesSystem: {fileID: 1561019271551565166}

@@ -1,0 +1,308 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Planets
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Planets
+  m_GUID: d5a8e9b42fca01a4d9b7f9836293292b
+  m_SerializeEntries:
+  - m_GUID: 09efd019791cba4429d0f2fc58da9321
+    m_Address: ThyferraPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0c4d9fcd6beb8664aa1f8d478852a588
+    m_Address: TarisPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0f62dbfa1ab7ac240978d655077664d6
+    m_Address: JabiimPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1174868079aa5074291be4c79265f4ea
+    m_Address: RylothPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1cd15b696e01bf04aa243a73aa091961
+    m_Address: SaleucamiPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 258306a9b96b9284ba6a3f4c75767f34
+    m_Address: GeonosisPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2979e6b7c396d21449d30c3b8383908a
+    m_Address: AetenIIPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 381b2a567d86b264283d1de8a6ba0d7f
+    m_Address: MandalorePlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3c58e8e55f9403f4891feede33f6f284
+    m_Address: BespinPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3cc0dada01d0fe04b9d60a660173cce1
+    m_Address: AbregadoRaePlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 402aac791bdf08d4c811005e5f9d4594
+    m_Address: UtapauPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4047a5173e284d746b2db5beb588736d
+    m_Address: TatooinePlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 45264f7c1607e67438cce77b700decf6
+    m_Address: RalltiirPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4ac99078faaf2b0479b0b7970e8e839d
+    m_Address: AnaxesPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4ebe884de70b5244bafb759964444457
+    m_Address: ByssPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 61216c3971ec2934f948bc74bf9d7e84
+    m_Address: DantooinePlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6c2aaf5fee18f854f89fae6033b89f3f
+    m_Address: KaminoPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 739e45de86a85ab439b41b7b363b57bf
+    m_Address: HapesPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 74b324f623322ed4ea54301d764fc5d0
+    m_Address: BalmorraPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 752898af3667c674182e6d2febe583fd
+    m_Address: AlzocIIIPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7f294de48667d77499231c1d36a43c51
+    m_Address: FeluciaPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 83c68a0ff097a9b4a963ad05ff31163e
+    m_Address: BestinePlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8c681bccaa601b549a4d98a090c98499
+    m_Address: HonoghrPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 915536290c42eec449dd8b329265e54e
+    m_Address: EndorPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 962f346145ca3774cb5a820d5b22f92c
+    m_Address: ManaanPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 963a806c848c87f479c777e07c4f0642
+    m_Address: SholaPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9cfd5b16534c645438604d787e57e310
+    m_Address: SullustPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9e2ae17c2ce7b0843ae9a2becc7e9b54
+    m_Address: MuunilinstPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a6a8478eac626fd4ebdf4b14603af457
+    m_Address: MyrkrPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ab5fee39a7153d445844dd230bef9065
+    m_Address: PolusPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: afedc5c29669fe947b80b12ec25289b8
+    m_Address: YavinPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b416911f3112d134b838b02da4391b41
+    m_Address: FresiaPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b6cad820be61ee44f9040553d187636a
+    m_Address: CorulagPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b7ba11d49cddbba4e90f6492a0c1a6f9
+    m_Address: KuatPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: be9c9aede16fe6948b541201715355fa
+    m_Address: AlderaanPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bf905b5abdd981144b27cc9385adcdf5
+    m_Address: MonCalamariPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bf9e6c3ffb7b06043bb65eb3f750ec63
+    m_Address: NabooPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c05ecd043036e514ab7250dc6beb6c29
+    m_Address: MustafarPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c976d342328624b4fba632462a06ff9d
+    m_Address: DathomirPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cda18ea013e692549bf9234242ac71bd
+    m_Address: LwhekkPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d5e37b6a34b7b894c97e662a4c2294aa
+    m_Address: KesselPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d9f7fd8114a24824fab9c2f1bace6248
+    m_Address: KashyyykPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: da536e5078a36d547a269dda8393ea01
+    m_Address: NalHuttaPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: da6493a01e79e324cb45f7a5397ac40a
+    m_Address: HyporiPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: df07939821b7f8c42aefe5813035a036
+    m_Address: CoruscantPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: df0c7cceb89f0b44cb656ddb745f305e
+    m_Address: KorribanPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e26390ee8bbb05646ab96a0d6cac8d1d
+    m_Address: DagobahPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e96aa781c5f9cdb4abca47ee158be9ca
+    m_Address: EriaduPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ec4b263d728d04940b62a3de3b3d564f
+    m_Address: FondorPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ed3862a146e952f498de61ef7b607c5a
+    m_Address: IlumPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f1806bd5021ca5144bea7d55b5576b9f
+    m_Address: CorelliaPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f28faca07475844499335a5c28ca85c4
+    m_Address: CaridaPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f3d10b9b6f622c54fa1d9367da34fb54
+    m_Address: BothawuiPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f681747dbe1eb5445a2ed207918cb059
+    m_Address: BonadanPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fc131ca5ff176b84d9046b8d9d1eabee
+    m_Address: AtzerriPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fd59fdedcc6f5de40b2fa2bb8af7e73a
+    m_Address: HothPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fdd2ab4a2d29d5049bd2d452a2e50e80
+    m_Address: WaylandPlanet
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 047fa9cc3c5486249abbfc6c5974195d, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: a3e8a612135b2d143bcf8be8cd2d3b81, type: 2}
+    - {fileID: 11400000, guid: e7bed787ce23b6e40a6896e4893526ce, type: 2}
