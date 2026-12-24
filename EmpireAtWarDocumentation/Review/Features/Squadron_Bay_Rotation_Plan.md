@@ -44,6 +44,7 @@ updated: 2026-11-18
 - Rotation for every hangar ship EXCEPT: `Venator`, `VenatorII`, `Lucrehulk`, `Secutor`, `MC80Independence`, `HomeOne`, `ImperialVenator`, `ISDI`, `ISDII`.
 - [x] Excepted carriers: `HangarMaxActive = -1` and every bay `maxActive = 1` (reserve unchanged) → one squadron per bay launches in parallel, no rotation. Applied 2026-11-18 via SerializedObject.
 - [x] Ships with `HangarMaxActive = 0` have nothing to rotate; unaffected.
+- [x] 2026-12-24 (user request): `Venator`, `VenatorII`, `Resolute`, `ImperialVenator` doubled → `maxActive` 1 → 2 per bay, `HangarMaxActive` 3 → 6; reserve 4/3/3 → 8/6/6 (Imperial Venator 10/10/10 → 20/20/20).
 
 ## Edge Cases
 - Replacement launches ≈ immediately after loss (launch interval elapses while the squadron lives; no loss-triggered reset per [[Review/Bugs/Carrier_and_Squadron_Rebalance]]).
