@@ -12,6 +12,7 @@ namespace EmpireAtWar.Tests.Editor
     public sealed class PlanetCatalogTests
     {
         private const string SETTINGS_PATH = "Assets/Settings/Data/Models/Map/MapGenerationSettings.asset";
+        private const string CATALOG_PATH = "Assets/Settings/Data/Models/Map/PlanetCatalog.asset";
         private const string SHARED_MESH_FOLDER = "Assets/Art/Models/Planets/Shared/";
         private const string MATERIAL_FOLDER = "Assets/Art/Materials/Models/Planets/Original/";
         private const string TEXTURE_FOLDER = "Assets/Art/Textures/Models/Planets/Original/";
@@ -26,13 +27,15 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That((int)values.GetValue(index), Is.EqualTo(index));
         }
 
+        private static PlanetCatalog LoadPlanets() => AssetDatabase.LoadAssetAtPath<PlanetCatalog>(CATALOG_PATH);
+
         [Test]
         public void EverySelectablePlanet_HasBoundPrefabAndSurfaceRenderers()
         {
             var settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(SETTINGS_PATH);
             foreach (PlanetType type in Enum.GetValues(typeof(PlanetType)))
             {
-                PlanetScope prefab = settings.GetPlanetPrefab(type);
+                PlanetScope prefab = LoadPlanets().GetPrefab(type);
                 Assert.That(prefab, Is.Not.Null, $"{type} has no prefab.");
                 Assert.That(prefab.View, Is.Not.Null, $"{type} has no view.");
                 using (var scope = new SerializedObject(prefab))
@@ -63,7 +66,7 @@ namespace EmpireAtWar.Tests.Editor
             var settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(SETTINGS_PATH);
             foreach (PlanetType type in Enum.GetValues(typeof(PlanetType)))
             {
-                using (var view = new SerializedObject(settings.GetPlanetPrefab(type).View))
+                using (var view = new SerializedObject(LoadPlanets().GetPrefab(type).View))
                 {
                     SerializedProperty surfaces = view.FindProperty("planetRenderers");
                     for (int index = 0; index < surfaces.arraySize; index++)
@@ -92,7 +95,7 @@ namespace EmpireAtWar.Tests.Editor
             PlanetType type, string part, string texture, float minimumRadiusRatio, float maximumRadiusRatio)
         {
             var settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(SETTINGS_PATH);
-            PlanetScope prefab = settings.GetPlanetPrefab(type);
+            PlanetScope prefab = LoadPlanets().GetPrefab(type);
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(SHARED_MESH_FOLDER + type + "_" + part + ".asset");
             Assert.That(mesh, Is.Not.Null);
             Assert.That(mesh.isReadable, Is.False);

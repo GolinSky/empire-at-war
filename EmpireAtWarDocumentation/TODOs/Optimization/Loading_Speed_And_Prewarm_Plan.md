@@ -243,6 +243,39 @@ Same build, switches only, 60 FPS cap unless stated. Median (min–max), ms. Dat
 - Launch = **~3.0 s before any game code** + **~2.2 s root asset bootstrap** + 0.2 s. The recorders show only ~45 ms of object reads and awakes in the bootstrap → next: checkpoint after Addressables init, the 5 longest frames with their times, shader recorders.
 - P1 tests the first part: the planet set is reachable from `preloadedAssets`.
 
+#### Lever results (build `20261224-202705-2d88ae7ee`, 2026-12-24)
+
+Contains B, C, P1 and the loading frame rate. Data: `Logs/LoadingAudit/b3-*`.
+
+**C, bundle ownership: kept.** Layout of this build: **0 duplicated assets** (126 / 215.6 MB before), bundles 1,659 → 1,449 MB. Detail → [[TODOs/Optimization/Addressables_Bundle_Remediation_Plan#December 24 regression|Addressables plan]].
+
+**P1, planet catalog: kept for memory, not for time.**
+
+- `Ui` bundle 177.0 → 33.4 MB. Graphics memory in the menu 975 → **707 MB** (−268 MB), in every run.
+- Launch did not get faster: first game code at 3,045 ms (2,915–3,081 before), menu usable at 5,664 (5,339–5,559 before).
+- Side effect: the 57 planets now load with the battle scene (`sharedassets2.assets.resS` 743 MB) instead of at the player start. Battle scene load + activation at a 60 FPS cap: 577 → 936 ms (Small, battle 1), 394 → 660 ms (battle 2+). Without a cap it is unchanged (502 / 282 vs 431 / 242).
+- → P2 (one planet per battle) now also removes ~0.3 s at 60 FPS and the 743 MB scene payload.
+
+**U2, loading screens run at 240 FPS without vertical sync: kept.** `ILoadingFramePacing` on `GraphicsSettingsApplier`; `SceneLoader` begins it, a non-battle target and `BattleStartupSequence` (before the start gate) end it. 60 (`--eaw-loading-frame-cap 60`, the old pacing) and 240 alternated, 3 runs each; no cap 2 runs.
+
+| Start → battle visible | 60 FPS | 240 FPS (default) | No cap |
+|---|---|---|---|
+| Small, battle 1 | 2,321 (2,177–2,518) | 1,561 (1,517–1,862) | 1,528 |
+| Small, battle 2+ | 1,817 (1,757–1,852) | 1,404 (1,164–1,531) | 1,260 |
+| Worst, battle 1 | 3,757 (3,753–3,807) | 2,937 (2,826–3,420) | 2,668 |
+| Worst, battle 2+ | 3,262 (3,244–3,463) | 2,547 (2,494–2,584) | 2,422 |
+
+- Reveal → +5 s at 240: 0 frames > 33 ms in 12 battles.
+- 240, not uncapped: the last 0.1–0.3 s is not worth an empty loading screen rendering thousands of frames per second.
+
+**Where the wait stands** (60 FPS game cap, median): Small 2,725 → **1,561** (battle 1), 2,512 → **1,404** (later battles); Worst 7,420 → **2,937**, 7,229 → **2,547**.
+
+**Launch attribution, second pass.** 5 longest frames of a launch, end:length in ms: `3598:2722 | 5748:2154 | 5990:174 | 6089:99`.
+
+- Frame 1 (2.7 s, ends at 3.6 s) is engine startup.
+- Frame 2 is a **2.15 s** main-thread block that ends when the first Addressables load (`AssetMappingData`, which also initializes Addressables) completes: 3,067 → 5,368 ms. The root preloads after it take 45 ms; the catalog is 211 KB; recorders show 23 ms of object reads and 3 ms of shader work in the whole launch.
+- A 300-frame Profiler capture of the launch is saved (`D:\EawCaptures\LoadingAudit\launch.raw`, 46 MB); not analysed yet.
+
 ### Step 2: rank, then one lever per commit
 
 Ranked from the 2026-12-24 Player baseline.
@@ -263,8 +296,9 @@ Ranked from the 2026-12-24 Player baseline.
 
 #### P1: planets out of the root and the menu
 
-- [ ] Move `planetPrefabs` from `MapGenerationSettings` into its own data asset (`PlanetCatalog`), referenced only by the battle `SceneContext.prefab`. New field + migration through `SerializedObject`; no hand edits of prefabs.
-- [ ] `PlanetFactory` takes the catalog; `MapGenerationSettings` keeps `Profiles` and the rest for the root scope and both UI prefabs.
+- [x] `planetPrefabs` moved from `MapGenerationSettings` into `PlanetCatalog` (`Composition/Entities`, asset `Assets/Settings/Data/Models/Map/PlanetCatalog.asset`, 57 rows), referenced only by `BattleScope` on `SceneContext.prefab`. Migrated by an Editor script through `SerializedObject`; the settings asset reserialized.
+- [x] `PlanetFactory` takes the catalog; `MapGenerationSettings` keeps `Profiles` and the rest. `DependencyExceptions.txt` lost its `MapGenerationSettings -> PlanetScope` line.
+- Tests updated (`PlanetCatalogTests`, `PlanetObstaclePresentationTests`, `EntityFactoryLifecycleTests`), tools updated (`Tools/PlanetTextures`). Not run.
 - Result expected: no planet in `preloadedAssets` reach, none in the `Ui` bundle. The battle scene still loads all 57 (one copy) until P2.
 - Files: `MapGenerationSettings` class and asset, `PlanetFactory`, battle scope registration, `SceneContext.prefab`.
 - Tests to review: map generation fixtures (`Map`), `RealEntityCompositionTests`, save restore of the planet choice.

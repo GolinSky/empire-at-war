@@ -138,9 +138,9 @@ public static class BuildOriginalPlanets
 
     private static void BindCatalog()
     {
-        var settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>("Assets/Settings/Data/Models/Map/MapGenerationSettings.asset");
-        var data = new SerializedObject(settings);
-        var entries = data.FindProperty("planetPrefabs.keyValue");
+        var catalog = AssetDatabase.LoadAssetAtPath<PlanetCatalog>("Assets/Settings/Data/Models/Map/PlanetCatalog.asset");
+        var data = new SerializedObject(catalog);
+        var entries = data.FindProperty("planets.keyValue");
         var values = (PlanetType[])Enum.GetValues(typeof(PlanetType));
         entries.arraySize = values.Length;
         for (int i = 0; i < values.Length; i++)
@@ -149,7 +149,7 @@ public static class BuildOriginalPlanets
             row.FindPropertyRelative("key").intValue = (int)values[i];
             row.FindPropertyRelative("value").objectReferenceValue = AssetDatabase.LoadAssetAtPath<GameObject>(PREFABS + values[i] + "Planet.prefab").GetComponent<PlanetScope>();
         }
-        data.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(settings);
+        data.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(catalog);
         const string UI = "Assets/Prefabs/Ui/MainMenu/SkirmishUi.prefab";
         File.Copy(UI, "Temp/PlanetImport/SkirmishUi.before-import.prefab", true);
         var root = PrefabUtility.LoadPrefabContents(UI);

@@ -8,11 +8,12 @@ namespace EmpireAtWar.Composition
 {
     public static class MapRegistrations
     {
-        public static void Register(IContainerBuilder builder, MapGenerationSettings settings,
+        public static void Register(IContainerBuilder builder, MapGenerationSettings settings, PlanetCatalog planets,
             BattleMapBuilder mapLayoutView, ReinforcementZonesSystem reinforcementZonesSystem,
             BattleAtmosphere atmosphereView)
         {
             builder.RegisterInstance(settings);
+            builder.RegisterInstance(planets);
             builder.RegisterComponent(mapLayoutView).AsImplementedInterfaces().AsSelf();
             builder.Register<MapModel>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<BattleMapLoader>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();

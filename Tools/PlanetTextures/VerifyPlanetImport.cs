@@ -24,11 +24,11 @@ public static class VerifyPlanetImport
                 ["mips"] = texture.mipmapCount, ["format"] = texture.format.ToString(),
                 ["editorMemoryBytes"] = Profiler.GetRuntimeMemorySizeLong(texture) });
         }
-        var settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>("Assets/Settings/Data/Models/Map/MapGenerationSettings.asset");
+        var catalog = AssetDatabase.LoadAssetAtPath<EmpireAtWar.Composition.PlanetCatalog>("Assets/Settings/Data/Models/Map/PlanetCatalog.asset");
         var planets = new JArray();
         foreach (PlanetType type in Enum.GetValues(typeof(PlanetType)))
         {
-            var prefab = settings.GetPlanetPrefab(type);
+            var prefab = catalog.GetPrefab(type);
             using (var view = new SerializedObject(prefab.View))
             {
                 var surface = (MeshRenderer)view.FindProperty("planetRenderers").GetArrayElementAtIndex(0).objectReferenceValue;

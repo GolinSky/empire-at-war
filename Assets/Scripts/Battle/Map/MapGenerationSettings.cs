@@ -1,6 +1,5 @@
 using EmpireAtWar.Battle.Players;
 using System.Collections.Generic;
-using EmpireAtWar.Composition;
 using UnityEngine;
 using UnityEngine.Serialization;
 using EmpireAtWar.Core;
@@ -14,7 +13,6 @@ namespace EmpireAtWar.Battle.Map
         [SerializeField] private DictionaryWrapper<MapSize, MapSizeSettings> sizes;
         [SerializeField, Tooltip("XZ footprint radius about each station's pivot, including its model offset.")]
         private DictionaryWrapper<FactionType, float> stationRadii;
-        [SerializeField] private DictionaryWrapper<PlanetType, PlanetScope> planetPrefabs;
         [SerializeField, Tooltip("Visual rock layers; shares are relative weights of the rock count.")]
         private DictionaryWrapper<AsteroidSize, RockLayerSettings> rockLayers;
         [SerializeField] private SpaceHazardData[] hazards = System.Array.Empty<SpaceHazardData>();
@@ -66,11 +64,6 @@ namespace EmpireAtWar.Battle.Map
         public float GetStationRadius(FactionType factionType)
         {
             return stationRadii.Dictionary[factionType];
-        }
-
-        public PlanetScope GetPlanetPrefab(PlanetType planetType)
-        {
-            return planetPrefabs.Dictionary[planetType];
         }
 
         public RockLayerSettings GetRockLayer(AsteroidSize size)

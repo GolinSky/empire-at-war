@@ -13,17 +13,19 @@ namespace EmpireAtWar.Composition
     {
         private readonly LifetimeScope _owner;
         private readonly MapGenerationSettings _settings;
+        private readonly PlanetCatalog _catalog;
         private readonly List<PlanetScope> _planets = new List<PlanetScope>();
 
-        public PlanetFactory(LifetimeScope owner, MapGenerationSettings settings)
+        public PlanetFactory(LifetimeScope owner, MapGenerationSettings settings, PlanetCatalog catalog)
         {
             _owner = owner;
             _settings = settings;
+            _catalog = catalog;
         }
 
         public PlanetComponent Create(PlanetType type, MapSize size, Vector3 position, float obstacleRadius = 0f)
         {
-            PlanetScope prefab = _settings.GetPlanetPrefab(type);
+            PlanetScope prefab = _catalog.GetPrefab(type);
             float scale = _settings.GetSize(size).PlanetScale;
             GameObject inactiveParent = new GameObject("PlanetCreation");
             inactiveParent.SetActive(false);

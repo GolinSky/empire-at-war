@@ -71,6 +71,7 @@ namespace EmpireAtWar.Composition
         [SerializeField] private ShipSfxSources shipSfxSourcesPrefab;
         [SerializeField] private CameraService cameraService;
         [SerializeField] private MapGenerationSettings settings;
+        [SerializeField] private PlanetCatalog planets;
         [SerializeField] private BattleMapBuilder mapLayoutView;
         [SerializeField] private HazardEntryCueSpawner hazardEffectsView;
         [SerializeField] private ReinforcementZonesSystem reinforcementZonesSystem;
@@ -152,7 +153,7 @@ namespace EmpireAtWar.Composition
             SkirmishServiceRegistrations.Register(builder, Assets, transform, impactEffectPrefab,
                 unitExplosionPrefab, orbitalHitExplosionPrefab, unitShockwavePrefab, rangeDebugLineMaterial, shipSfxData, interfaceSfxData, shipAmbienceData,
                 shipSfxSourcesPrefab, cameraService, battleMarkerIconMaterial, battleMarkerFrameMaterial);
-            MapRegistrations.Register(builder, settings, mapLayoutView, reinforcementZonesSystem, atmosphereView);
+            MapRegistrations.Register(builder, settings, planets, mapLayoutView, reinforcementZonesSystem, atmosphereView);
             builder.RegisterComponent(hazardEffectsView).AsImplementedInterfaces();
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
             ScenarioRegistrations.RegisterBattle(builder);

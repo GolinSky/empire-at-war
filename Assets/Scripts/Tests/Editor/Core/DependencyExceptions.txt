@@ -54,7 +54,6 @@ EmpireAtWar.Battle.Flow.GameFlow -> EmpireAtWar.Platform.Saves.BattleSaveHeader 
 EmpireAtWar.Battle.Flow.GameFlow -> EmpireAtWar.Platform.Saves.BattleSaveValidator  # R3; Battle/Flow -> Platform/Saves
 EmpireAtWar.Battle.Flow.IGameFlow -> EmpireAtWar.Platform.Saves.BattleSave  # R3; Battle/Flow -> Platform/Saves
 EmpireAtWar.Battle.Map.BattleMapLoader -> EmpireAtWar.Platform.Saves.BattleSave  # R3; Battle/Map -> Platform/Saves
-EmpireAtWar.Battle.Map.MapGenerationSettings -> EmpireAtWar.Composition.PlanetScope  # R2; Battle/Map -> Composition
 EmpireAtWar.Battle.Map.PlanetSpawner -> EmpireAtWar.Composition.PlanetFactory  # R2; Battle/Map -> Composition
 EmpireAtWar.Battle.Orders.ControlGroupAssignmentFlow -> EmpireAtWar.Ui.Base.Popups.AcceptPopupContent  # R3; Battle/Orders -> Ui/Base; standing; Q5 control-group popup
 EmpireAtWar.Battle.Orders.ControlGroupAssignmentFlow -> EmpireAtWar.Ui.Base.Popups.ConfirmPopupResult  # R3; Battle/Orders -> Ui/Base; standing; Q5 control-group popup
