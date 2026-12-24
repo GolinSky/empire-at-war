@@ -12,6 +12,7 @@ namespace EmpireAtWar.Battle.Combat
     {
         [SerializeField] private List<DamageTypeProfile> damageTypes = new List<DamageTypeProfile>();
         private Dictionary<DamageType, DamageTypeProfile> _profiles;
+        private Dictionary<(DamageType, ShipClass), float> _accuracy;
 
         [Tooltip("Radius around the target that missed shots fly to.")]
         [SerializeField] private float missSpread = 6f;
@@ -46,14 +47,23 @@ namespace EmpireAtWar.Battle.Combat
             return fromStrikecraft ? strikecraftStructureDamageScale : structureDamageScale;
         }
 
-        public IReadOnlyDictionary<(DamageType, ShipClass), float> CopyAccuracy()
+        /// <summary>Hit chance per damage type and target class as plain data; built once and shared by every unit.</summary>
+        public IReadOnlyDictionary<(DamageType, ShipClass), float> GetAccuracyTable()
         {
-            var accuracy = new Dictionary<(DamageType, ShipClass), float>();
+            if (_accuracy != null) return _accuracy;
+            ShipClass[] shipClasses = (ShipClass[])Enum.GetValues(typeof(ShipClass));
+            var accuracy = new Dictionary<(DamageType, ShipClass), float>(damageTypes.Count * shipClasses.Length);
             foreach (DamageTypeProfile profile in damageTypes)
-                foreach (ShipClass shipClass in Enum.GetValues(typeof(ShipClass)))
+                foreach (ShipClass shipClass in shipClasses)
                     accuracy.Add((profile.DamageType, shipClass), profile.Accuracy[shipClass]);
+            _accuracy = accuracy;
             return accuracy;
         }
+
+#if UNITY_EDITOR
+        // An accuracy edited in the Inspector reaches the units spawned after it.
+        private void OnValidate() => _accuracy = null;
+#endif
 
         public float GetDamageMultiplier(DamageType damageType, ShipClass shipClass) =>
             GetProfile(damageType).Damage[shipClass];

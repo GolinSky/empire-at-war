@@ -29,7 +29,7 @@ namespace EmpireAtWar.Editor.BattleSimulator
         {
             _setup = setup;
             _random = new Random(seed);
-            _weapons = new WeaponModel(matrix.CopyAccuracy());
+            _weapons = new WeaponModel(matrix.GetAccuracyTable());
             _matrix = matrix;
             _detailed = detailed;
             Result = new BattleResult { Seed = seed };

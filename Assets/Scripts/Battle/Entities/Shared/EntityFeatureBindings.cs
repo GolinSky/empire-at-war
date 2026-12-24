@@ -99,8 +99,8 @@ namespace EmpireAtWar.Battle.Entities
         public static void RegisterWeapons(IContainerBuilder builder, EntityBindings bindings, ShipClass shipClass)
         {
             builder.RegisterInstance(shipClass);
-            // Each entity gets its own copy of the accuracy table, as before.
-            builder.Register(resolver => new WeaponModel(resolver.Resolve<DamageMatrixData>().CopyAccuracy()),
+            // Every entity reads the one accuracy table of the matrix.
+            builder.Register(resolver => new WeaponModel(resolver.Resolve<DamageMatrixData>().GetAccuracyTable()),
                 Lifetime.Singleton);
             RegisterComponents(builder, bindings.Weapons);
             builder.Register<WeaponTargetReplicaFacade>(Lifetime.Singleton).AsImplementedInterfaces();
