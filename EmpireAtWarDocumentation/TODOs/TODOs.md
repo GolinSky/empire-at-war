@@ -290,6 +290,16 @@
 
 ### Refactoring
 
+- [ ] **RTS Core SDK: one package with all gameplay code; a new game adds only content (factions, ships, weapon types, weapons, damage matrix, planets)** → [[TODOs/Refactoring/RTS_Core_SDK|RTS Core SDK]]; [[TODOs/Refactoring/RTS_Core_SDK - Research|Survey]]; small plans in `TODOs/Refactoring/RTS_Core_SDK/` (10)
+  - 2026-12-24: plan only, no source edits. Survey by 5 agents, key claims rechecked in source. User rejected shipped templates → package = all gameplay code (~2,400 files) + shared prefabs at `Assets/RtsCore/`; content identity moves from enums to definition assets.
+  - Order: 01 units and factions (= [[TODOs/Refactoring/Faction_Scalability|Faction Scalability]] Phases 2–3), 02 weapons and damage matrix, 03 planets in parallel → 04 optional modules → 05 game-only code out → 06 package layout and assembly → 07 setup + validator → 09 publish → 10 proof project; 08 feature override after 06.
+  - Blocked on user: 5 open questions in the plan (namespace rename; package id/repo; fixed 12 size classes; networking optional; hand-made levels dropped). None blocks plans 01–05.
+  - 2026-12-24: plan 01 started (user: "do it") → [[TODOs/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data|plan 01]] with two inventory companions.
+    - U1 `8d0b939f8`: 142 unit definitions + `UnitCatalog` + sync tool + parity test (additive).
+    - U2a-i `eb044d0ca`: runtime loads unit data, views, icons, previews through the catalog (41 files). Compile clean; tests updated, not run; not yet played.
+    - Next: U2a-ii delete old registries → U2b split hangar save DTO → U2c asset fields → U3 type swap → U4 delete enums; then factions F1–F8.
+    - Pending user: one skirmish, one simulation setup screen, load one save.
+
 - [ ] **Clean Architecture review: structure, contracts, naming (analysis → synthesis → refactor waves)** → [[TODOs/Refactoring/Clean_Architecture_Review|Clean Architecture Review]]; module plans in `TODOs/Refactoring/Clean_Architecture_Review/` (22); guidance [[Rules/CLEAN_ARCHITECTURE_RULES]], [[Rules/CLEAN_ARCHITECTURE_AGENT_CHECKLIST]]
   - Phase 4 active. 21 of 22 module notes at `review`; Tests and Editor pending. Before synthesis, [[TODOs/Refactoring/Clean_Architecture_Review#User decisions and follow-up (2026-12-02)|rewrite open questions with evidence and tradeoffs]] and [[TODOs/Refactoring/Clean_Architecture_Review#HUD proposal audit (2026-12-02)|recheck HUD scope]].
   - 2026-12-02: first pass done (2,126 files scanned; 119 of 133 folders in one dependency cycle; 12 guidance conflicts listed). No source edits.

@@ -1,0 +1,126 @@
+---
+category: Refactoring
+status: in-progress
+created: 2026-12-24
+updated: 2026-12-24
+tags:
+  - sdk
+  - package
+  - architecture
+  - reuse
+---
+# RTS Core SDK
+
+Evidence and counts → [[TODOs/Refactoring/RTS_Core_SDK - Research]]. Small plans → `TODOs/Refactoring/RTS_Core_SDK/` (10).
+
+## Goal
+
+- Install the package in an empty Unity project → build a new RTS by adding content only.
+- Content a new game adds: factions, ships, squadrons, weapon types, weapons, damage matrix, planets (level design).
+- No package edit per game. No templates, no starter project (user, 2026-12-24).
+
+## Target flow (new game)
+
+1. Empty Unity project → add the package by git URL + the listed third-party packages.
+2. `RTS Core → Setup Project`: layers, Addressables groups, build scenes, input, empty catalogs.
+3. `Create → RTS → Faction | Ship | Squadron | Weapon Type | Weapon | Damage Type | Planet`.
+4. `RTS Core → Validate Content` → Play.
+
+## Decision
+
+- **D1 Two layers.** Package = all gameplay code + shared prefabs, shaders, scenes. Game = content assets + project settings. (User: no templates ship.)
+  - Consequence: the package is ~2,400 runtime files, not thin by size. "Thin" = holds no content and needs no per-game edit.
+  - It keeps changing while Empire at War develops (EnemyAi: 225 commits in 30 days). A new game pins a version.
+- **D2 Content identity = definition assets.** No content enum in the package for units, factions, weapons, weapon types, damage types, planets.
+- **D3 Fixed genre rules stay code** (same for every game): `ShipClass` (12 size classes, 231 literal uses in 76 files), `HardPointType`, calibers, mounts, shot kinds (bolt, missile, beam, ion pulse), map archetype kinds (7), order types. Display names are data.
+- **D4 One runtime assembly `RtsCore`** (+ `RtsCore.Editor`). Why: Combat ↔ Health ↔ Entities are one cycle; module direction stays enforced by `DependencyDirectionTests`. Avoid: many small asmdefs now.
+- **D5 Source of truth stays in this repo** at `Assets/RtsCore/` (same `?path=` pattern as `ScriptUtilities`). A publish script mirrors the folder to the package repo at tagged versions. Why: daily work on Empire at War edits package code; two repos for one change is friction.
+- **D6 Features are optional modules.** Platforms, mining, superweapons, capture sites, research, reinforcement, tutorial can be off for a game.
+- **D7 Different behaviour for one game** → data and extension points first; else copy the feature folder out of the package into the game and register the copy (plan 08). Nothing ships as a template.
+- **D8 Private package.** Vendor code and art it uses (Mirror, DOTween, MPUIKit, UI pack) are installed by each game; setup lists what is missing. Star Wars content never enters the package.
+
+```mermaid
+graph TD
+    G1["Empire at War: content + game-only code (migrations, dev battles, ALO import)"] --> P
+    G2["New game: content only"] --> P
+    P["Package rts-core: Core, Composition, Battle, Platform, Ui, Tutorial, editor tools, shared prefabs"] --> D["VContainer, Addressables, Burst, Mirror, DOTween, script-utils"]
+```
+
+## Universal vs specific
+
+| Package (code, same for every game) | Game (content, data only) |
+|---|---|
+| Entities, combat, health, hardpoints, shields, abilities library, orders, navigation, vision | Factions: roster, station, colors, music, voices, AI fleet jobs |
+| Map generation: 7 archetype kinds, hazards, capture sites, zones | Ships, squadrons, stations: data + view prefab + icon + wreck |
+| Economy, production, research, reinforcement, enemy AI | Weapon types (families), weapons, damage types, damage matrix |
+| Networking, saves, audio/input/camera/settings services | Planets: prefab, archetype, biome, preview, seed |
+| HUD, menus, tutorial framework, UI base | Balance values, tooltips text, display names |
+| Editor tools: hardpoint placement, bakers, balance, simulator, validator | Art, audio, VFX skins |
+| Size classes, hardpoint types, shot kinds, order types | Game-only code: save migrations, dev battles, importers |
+
+## Blocking today (verified 2026-12-24)
+
+- Content enums with literal uses in production code: `ShipType` 96 values (55 uses / 9 files), `SquadronType` 46 (7 / 7), `FactionType` 5 (27 / 11), `PlanetType` 57 (12 / 7), `WeaponType` ~156 (3 / 3), `WeaponFamily` 15 (14 / 5), `DamageType` 18 (13 / 11).
+- Addresses built from enum names: `<ShipType>ShipView`, `<SquadronType>SquadronData|View`, `<Faction>SpaceStationView`.
+- `BattleAssetPreload` loads every platform, mining and superweapon asset for every battle.
+- 0 runtime asmdefs; game-only code (save migrations, dev battles, importers, defaults like Coruscant/Kamino) sits among package code.
+
+## Small plans
+
+| # | Plan | Depends on | Done when |
+|---|---|---|---|
+| 01 | [[TODOs/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data\|Units and factions as data]] | – | New faction, ship, squadron = assets only |
+| 02 | [[TODOs/Refactoring/RTS_Core_SDK/02_Weapons_And_Damage_As_Data\|Weapons, weapon types, damage matrix as data]] | – | New weapon type, weapon, damage type, matrix row = assets only |
+| 03 | [[TODOs/Refactoring/RTS_Core_SDK/03_Planets_As_Data\|Planets as data]] | – | New planet = 1 asset + 1 prefab; existing maps unchanged |
+| 04 | [[TODOs/Refactoring/RTS_Core_SDK/04_Optional_Battle_Modules\|Optional modules and secondary content]] | 01 | A battle runs with platforms, mining, superweapons, capture sites off and unloaded |
+| 05 | [[TODOs/Refactoring/RTS_Core_SDK/05_Game_Only_Code_Out\|Game-only code out]] | 01–04 | Package set names no game-only type (rule R8, 0 exceptions) |
+| 06 | [[TODOs/Refactoring/RTS_Core_SDK/06_Package_Layout_And_Assembly\|Package layout and assembly]] | 05 | `RtsCore` compiles alone; Empire at War plays unchanged |
+| 07 | [[TODOs/Refactoring/RTS_Core_SDK/07_Project_Setup_And_Validator\|Project setup, create commands, validator]] | 06 | Empty project + package → setup → validator green |
+| 08 | [[TODOs/Refactoring/RTS_Core_SDK/08_Feature_Override\|Feature override]] | 04, 06 | One feature replaced in a game without a package edit |
+| 09 | [[TODOs/Refactoring/RTS_Core_SDK/09_Publish_And_Versioning\|Publish and versioning]] | 06 | Tagged package repo; a project installs it by git URL |
+| 10 | [[TODOs/Refactoring/RTS_Core_SDK/10_Proof_Project\|Proof project]] | 07, 09 | New faction, 2 ships, weapon type, weapon, matrix row, 2 planets → one skirmish, 0 package edits |
+
+- Order: 01, 02, 03 in parallel → 04 → 05 → 06 → 07 → 09 → 10; 08 after 06.
+- 01–04 are plain improvements to Empire at War; each can ship alone.
+
+## Rules for every plan
+
+- One commit = move/rename only, or one behaviour change (`AGENTS.md` → Change Safety).
+- Hot paths keep layout, schedule site and call frequency; definitions are resolved to ints/flags at registration, never read per shot.
+- Saves and wire: every definition carries a stable id. Empire at War seeds it from the old enum int (and enum name for `UnitRequest.Id`) → old saves keep loading.
+- Wire-visible changes → `OnlineMatchService.LOBBY_PROTOCOL_VERSION` + app version bump.
+- `DependencyExceptions.txt` only shrinks.
+- Tests assert wiring (definition ↔ data ↔ prefab), never tuned values.
+
+## Edge Cases
+
+- `[SerializeReference]` data stores namespace + `asm: Assembly-CSharp` (28 entries in `ShipAbilityCatalog.asset`) → plan 06 migrates with `[MovedFrom]`, once.
+- Mirror id = `typeof(T).FullName` hash (`Assets/Plugins/Mirror/Core/NetworkMessages.cs:27`) → namespace rename changes ids; assembly move alone does not.
+- UPM `package.json` cannot declare git dependencies → each game's `manifest.json` lists VContainer, script-utils, BurstTriangulator; Mirror/DOTween/MPUIKit come from their own installers. Recheck the UPM rule in the Unity manual in plan 06.
+- Shared prefabs reference vendor art by GUID → the new project needs the same vendor imports, or re-skins those prefabs through `AssetMappingData` (plan 08).
+- A new size class, hardpoint type, shot kind or archetype kind = package code change, by design (D3).
+
+## Open questions (user)
+
+1. Root namespace: rename `EmpireAtWar` → `RtsCore` in plan 06 (recommended; costs one protocol bump and one `[SerializeReference]` migration), or keep `EmpireAtWar` inside the package?
+2. Package id and repo. Proposed: `com.golinsky.rts-core`, own private repo fed by the publish script.
+3. D3: are the 12 fixed size classes acceptable for the next game, with only names changed?
+4. D8: must a new game be able to drop networking (no Mirror/Steam install)? If yes, plan 06 adds a second assembly `RtsCore.Networking`.
+5. Hand-made levels are dropped (planets + generated maps only). Confirm.
+
+## Verification
+
+- Per plan: `unity recompile --json` 0 errors; `DependencyDirectionTests`; the plan's categories only on user request.
+- Whole SDK: plan 10.
+
+## History
+
+- 2026-12-24 morning: first version proposed a thin package (~150–190 files) + copied templates + starter project.
+- 2026-12-24: user rejected templates → package holds all gameplay code; games add content. Dropped: seam cuts for a thin core, UI base split, starter project, template exports, hand-made levels.
+
+## Files
+
+- [[TODOs/Refactoring/RTS_Core_SDK - Research]] — survey 2026-12-24 (5 Opus 5.6 agents, reviewed against source).
+- [[TODOs/Refactoring/Faction_Scalability]] — owner of unit and faction definitions (plan 01).
+- [[TODOs/Refactoring/Clean_Architecture_Review]] — feature tree and dependency test this plan builds on.
+- [[Architecture/PROJECT_ORGANIZATION]], [[Architecture/Map_Generation]], [[Architecture/Map_Archetypes]].

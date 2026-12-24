@@ -1,0 +1,70 @@
+---
+category: Refactoring
+status: todo
+created: 2026-12-24
+tags:
+  - sdk
+  - tooling
+  - content
+---
+# 07 Project Setup, Create Commands, Validator
+
+Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[TODOs/Refactoring/RTS_Core_SDK/06_Package_Layout_And_Assembly]]. Overlaps [[TODOs/Refactoring/Faction_Scalability]] Phase 4 (`Tools/Validate Faction Content`): build one validator.
+
+## Goal
+
+- Empty project + package → one command makes it runnable. Content is created by menu commands. A validator names every missing piece before Play.
+- No template is shipped: setup generates project state; it copies no game.
+
+## Setup command (`RTS Core → Setup Project`, also a `[CliCommand]`)
+
+- Checks required third-party (VContainer, script-utils, BurstTriangulator, Mirror, DOTween, MPUIKit…) and lists what is missing with the install source. Stops if any is missing.
+- Layers and tags the package expects (`LayerData`).
+- Addressables: groups + entries for package prefabs and data (addresses = class names), from a manifest inside the package.
+- Build scenes; input actions; render pipeline asset; audio mixer.
+- Empty root data in `Assets/Settings/Data/`: `FactionCatalog`, unit catalogs, `WeaponsData`, `DamageMatrixData`, `PlanetCatalog`, `EconomyData`, `BattleRulesCatalog`, `MatchupRules`, audio data sets, `AssetMappingData`, game defaults, platform config, module list.
+- Absolute and re-runnable: a second run changes nothing.
+
+## Create commands (`Create → RTS → …`)
+
+| Command | Creates and registers |
+|---|---|
+| Faction | `FactionDefinition` + catalog entry + station slots + AI fleet jobs asset |
+| Ship | definition + `ShipData` + roster entry; `Ship From Model` builds the view prefab contract from a mesh, then the hardpoint window and bakers finish it |
+| Squadron | definition + data + view through `SquadronViewPrefabBuilder` |
+| Weapon Type | `WeaponFamilyDefinition` |
+| Weapon | `WeaponDefinition` under a type |
+| Damage Type | `DamageTypeDefinition` with a default matrix row |
+| Planet | `PlanetDefinition` + catalog entry |
+
+## Validator rules (`RTS Core → Validate Content`, `[CliCommand]`, non-zero exit on errors)
+
+- Definition ↔ data ↔ view prefab ↔ icon ↔ preview present; address unique; asset addressable.
+- Unit prefab contract: required components; every `HardPoint` in `HealthComponent.ShipUnits` and `EntityBindings.Injectables`; bays > 0 ↔ `HangarComponent` + Hangar hardpoint.
+- Weapon on a mount: type has a rule, caliber allowed for the class, damage type has a matrix row for every size class.
+- Faction: roster not empty, station view, AI data when the faction can be AI, bolt color; missing optional audio = warning.
+- Planet: prefab, archetype, preview, unique id.
+- Stable ids unique across each catalog.
+- Enabled modules have their catalogs filled.
+
+## Steps
+
+- [ ] 1. Setup command, with a dry-run that prints the change list.
+- [ ] 2. Verify in an empty project whether package scenes can be build scenes; if not, setup copies the three scenes into `Assets/Scenes`.
+- [ ] 3. Create commands (thin: create assets, link, register; no wizard UI beyond a name field).
+- [ ] 4. `Ship From Model`: audit what `Editor/AloImport` recipes do after the model exists, lift the generic part (components, `EntityBindings`, health units, collider, bakers).
+- [ ] 5. Validator + the same rules as EditMode fixtures (wiring only).
+- [ ] 6. `Documentation~/`: setup, one page per content kind, fixed rules a game cannot change (parent D3).
+
+## Edge Cases
+
+- Rules report, never auto-fix.
+- Setup must not touch an existing project's unrelated layers or Addressables groups → it adds, never removes; conflicts are reported.
+- Empire at War runs the validator too: each error is a real content defect or a wrong rule.
+- No Star Wars asset is a default: default projectile and explosion prefabs in the package must be checked for borrowed art before publishing (plan 09).
+
+## Verification
+
+- Validator on Empire at War → 0 errors, or each error listed as a defect.
+- Remove one registry entry on purpose → the validator names it.
+- Setup on an empty project → 0 compile errors, 0 missing scripts, validator reports only "no content yet".
