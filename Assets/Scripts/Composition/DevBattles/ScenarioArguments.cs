@@ -23,7 +23,7 @@ namespace EmpireAtWar.Composition
         public const string LAUNCH_ARGUMENT = "--eaw-launch-utc-ms";
         /// <summary>Milliseconds of squadron building per frame while the battle loads; <c>0</c> = one squadron per frame.</summary>
         public const string SQUADRON_BUDGET_ARGUMENT = "--eaw-squadron-budget-ms";
-        /// <summary>Frame rate from Start pressed to the reveal; <see cref="UNCAPPED"/> = no cap.</summary>
+        /// <summary>Frame rate of loading screens instead of the game's own; <see cref="UNCAPPED"/> = no cap.</summary>
         public const string LOADING_FRAME_CAP_ARGUMENT = "--eaw-loading-frame-cap";
         /// <summary><c>QualitySettings.asyncUploadTimeSlice</c> of the run, in ms.</summary>
         public const string UPLOAD_SLICE_ARGUMENT = "--eaw-upload-slice-ms";
@@ -74,7 +74,7 @@ namespace EmpireAtWar.Composition
         public bool IsBattleCaptureEnabled { get; }
         /// <summary>Null = the game's own value.</summary>
         public int? SquadronBudgetMs { get; }
-        /// <summary>Null = <see cref="FrameCap"/> also while loading.</summary>
+        /// <summary>Null = the game's own loading frame rate.</summary>
         public int? LoadingFrameCap { get; }
         /// <summary>Null = the quality level's value.</summary>
         public int? UploadSliceMs { get; }

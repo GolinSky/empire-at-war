@@ -7,6 +7,7 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Platform.Audio;
+using EmpireAtWar.Platform.Diagnostics;
 using EmpireAtWar.Platform.Scenes;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Tooltip;
@@ -43,6 +44,7 @@ namespace EmpireAtWar.Composition
             try
             {
                 await Loader.InitializeAsync(cancellationToken);
+                LoadingCheckpoints.Mark(LoadingCheckpoint.AddressablesInitialized);
                 BeginProjectPreloads();
                 await Assets.CompletePreloadsAsync(cancellationToken);
                 RegisterFactionLogKeys();

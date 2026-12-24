@@ -3,6 +3,7 @@ using System.Threading;
 using EmpireAtWar.Composition;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Diagnostics;
+using EmpireAtWar.Platform.Graphics;
 using EmpireAtWar.Platform.Networking;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -19,6 +20,7 @@ namespace EmpireAtWar.Platform.Scenes
         private readonly SceneData _sceneModel;
         private readonly ProjectScope _projectScope;
         private readonly OnlineRecoveryProgress _recovery;
+        private readonly ILoadingFramePacing _pacing;
         private AsyncOperation _asyncOperation;
         private IDisposable _sceneParent;
         private Scene _loadingScene;
@@ -29,11 +31,13 @@ namespace EmpireAtWar.Platform.Scenes
 
         public bool IsSceneLoaded => _asyncOperation != null && _asyncOperation.progress > MIN_SCENE_PROGRESS;
 
-        public SceneLoader(SceneData sceneModel, ProjectScope projectScope, OnlineRecoveryProgress recovery)
+        public SceneLoader(SceneData sceneModel, ProjectScope projectScope, OnlineRecoveryProgress recovery,
+            ILoadingFramePacing pacing)
         {
             _sceneModel = sceneModel;
             _projectScope = projectScope;
             _recovery = recovery;
+            _pacing = pacing;
         }
 
         public void Initialize()
@@ -81,6 +85,7 @@ namespace EmpireAtWar.Platform.Scenes
                 _projectScope.BattlePreloader.Dispose();
                 // Transitions integrate async loads at up to 50 ms per frame; gameplay keeps background loads cheap.
                 Application.backgroundLoadingPriority = UnityEngine.ThreadPriority.High;
+                _pacing.BeginLoading();
                 TargetScene = sceneType;
                 if (_sceneParent == null)
                     _sceneParent = LifetimeScope.EnqueueParent(_projectScope);
@@ -113,6 +118,8 @@ namespace EmpireAtWar.Platform.Scenes
             {
                 LoadingCheckpoints.Mark(LoadingCheckpoint.TargetSceneActivated);
                 Application.backgroundLoadingPriority = UnityEngine.ThreadPriority.BelowNormal;
+                // A battle keeps loading behind its cover; its startup ends the loading pacing.
+                if (TargetScene != SceneType.Battle) _pacing.EndLoading();
                 if (loadSceneMode == LoadSceneMode.Additive) ReplaceLoadingScene(scene);
             }
         }

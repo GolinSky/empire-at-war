@@ -8,6 +8,7 @@ using UnityEngine;
 using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Platform.Camera;
 using EmpireAtWar.Platform.Diagnostics;
+using EmpireAtWar.Platform.Graphics;
 using EmpireAtWar.Ui.Base;
 
 namespace EmpireAtWar.Battle.Flow
@@ -43,6 +44,7 @@ namespace EmpireAtWar.Battle.Flow
         private readonly IAssetService _assets;
         private readonly IMatchSession _session;
         private readonly IBattleStartGate _startGate;
+        private readonly ILoadingFramePacing _pacing;
 
         public BattleStartupSequence(
             IBattleMapLoader mapLoader,
@@ -53,8 +55,10 @@ namespace EmpireAtWar.Battle.Flow
             ICameraService cameraService,
             IReadOnlyList<IBattleRevealStep> revealSteps,
             IFadeService fadeService, BattleDefinition battle, IBattleRestoreStep restore,
-            ShotPoolPrewarmer shots, IAssetService assets, IMatchSession session, IBattleStartGate startGate)
+            ShotPoolPrewarmer shots, IAssetService assets, IMatchSession session, IBattleStartGate startGate,
+            ILoadingFramePacing pacing)
         {
+            _pacing = pacing;
             _mapLoader = mapLoader;
             _mapModel = mapModel;
             _playerRegistry = playerRegistry;
@@ -109,6 +113,8 @@ namespace EmpireAtWar.Battle.Flow
             await _shots.CompletePrewarmAsync(cancellationToken);
             foreach (IBattleRevealStep step in _revealSteps)
                 step.RevealImmediately();
+            // This PC has loaded: waiting for the others and the reveal run at the player's own frame pacing.
+            _pacing.EndLoading();
             // Online: every PC has loaded before the cover lifts; clients have the host's baseline by then.
             await _startGate.WaitAsync(cancellationToken);
             LoadingCheckpoints.Mark(LoadingCheckpoint.StartGatePassed);

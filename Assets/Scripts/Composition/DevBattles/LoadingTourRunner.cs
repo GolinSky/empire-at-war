@@ -123,11 +123,9 @@ namespace EmpireAtWar.Composition
             _menu.ChooseBattle(battle);
             await PauseAsync(_arguments.SetupWaitMs * SECONDS_PER_MS, quitting);
             Capture.Begin(LoadingTransition.MenuToBattle, cycle);
-            ApplyFrameCap(_arguments.LoadingFrameCap ?? _arguments.FrameCap);
             _menu.ClickStart();
             await WaitAsync(() => !Capture.IsRunning(LoadingTransition.MenuToBattle) || IsBackInMenu(cycle),
                 "the battle to be revealed", quitting);
-            ApplyFrameCap(_arguments.FrameCap);
             if (IsBackInMenu(cycle))
             {
                 throw new InvalidOperationException("The battle returned to the main menu instead of starting.");

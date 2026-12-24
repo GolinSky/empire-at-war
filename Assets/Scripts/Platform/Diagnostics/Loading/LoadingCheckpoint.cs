@@ -9,6 +9,7 @@ namespace EmpireAtWar.Platform.Diagnostics
         // Launch only.
         EngineStarted,
         FirstSceneLoaded,
+        AddressablesInitialized,
         ProjectAssetsLoaded,
         ProjectScopeBuilt,
         SettingsApplied,

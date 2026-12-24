@@ -17,7 +17,7 @@ namespace EmpireAtWar.Platform.Diagnostics
         /// <summary>One column per <see cref="LoadingCheckpoint"/>, in enum order; ms after the request.</summary>
         internal static readonly string[] CHECKPOINT_COLUMNS =
         {
-            "engine_started_ms", "first_scene_loaded_ms", "project_assets_loaded_ms", "project_scope_built_ms",
+            "engine_started_ms", "first_scene_loaded_ms", "addressables_initialized_ms", "project_assets_loaded_ms", "project_scope_built_ms",
             "settings_applied_ms",
             "loading_scene_loaded_ms", "loading_scene_first_frame_ms", "preload_batch_1_ms", "preload_batch_2_ms",
             "preload_batch_3_ms", "target_scene_load_started_ms", "target_scene_activated_ms",
@@ -26,6 +26,9 @@ namespace EmpireAtWar.Platform.Diagnostics
         };
 
         private const string TIME_FORMAT = "F3";
+        private const string WHOLE_FORMAT = "F0";
+        private const string FRAME_SEPARATOR = "|";
+        private const string FRAME_PART_SEPARATOR = ":";
         private const string TIME_COLUMN_SUFFIX = "_ms";
         private const double NANOSECONDS_PER_MS = 1_000_000d;
         private const double BYTES_PER_MB = 1_048_576d;
@@ -52,6 +55,7 @@ namespace EmpireAtWar.Platform.Diagnostics
             columns.Add("end_ms");
             columns.Add("longest_frame_ms");
             columns.Add("longest_frame_at_ms");
+            columns.Add("longest_frames");
             columns.Add("frames_over_33ms");
             foreach ((string column, _) in LoadingBuiltinRecorders.COSTS)
             {
@@ -85,6 +89,7 @@ namespace EmpireAtWar.Platform.Diagnostics
             cells.Add(Time(row.EndMs));
             cells.Add(Time(row.LongestFrameMs));
             cells.Add(Time(row.LongestFrameAtMs));
+            cells.Add(Frames(row.LongestFrames));
             cells.Add(Integer(row.SlowFrames));
             for (int i = 0; i < row.Costs.Length; i++)
             {
@@ -105,6 +110,19 @@ namespace EmpireAtWar.Platform.Diagnostics
         }
 
         private static string Integer(long value) => value.ToString(CultureInfo.InvariantCulture);
+
+        // "end:length" in whole ms, longest first: 3441:2722|4100:310.
+        private static string Frames(IReadOnlyList<(double Ms, double AtMs)> frames)
+        {
+            var cells = new List<string>(frames.Count);
+            foreach ((double ms, double atMs) in frames)
+            {
+                cells.Add(atMs.ToString(WHOLE_FORMAT, CultureInfo.InvariantCulture) + FRAME_PART_SEPARATOR +
+                          ms.ToString(WHOLE_FORMAT, CultureInfo.InvariantCulture));
+            }
+
+            return string.Join(FRAME_SEPARATOR, cells);
+        }
 
         private static string Time(double? milliseconds) => milliseconds.HasValue
             ? milliseconds.Value.ToString(TIME_FORMAT, CultureInfo.InvariantCulture)

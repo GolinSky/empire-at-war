@@ -1,5 +1,6 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
+using System.Collections.Generic;
 
 namespace EmpireAtWar.Platform.Diagnostics
 {
@@ -12,7 +13,11 @@ namespace EmpireAtWar.Platform.Diagnostics
         internal const double SLOW_FRAME_MS = 33d;
         private const double MS_PER_SECOND = 1000d;
 
+        internal const int LONGEST_FRAMES = 5;
+
         private readonly double _startSeconds;
+        private readonly List<(double Ms, double AtMs)> _longestFrames =
+            new List<(double Ms, double AtMs)>(LONGEST_FRAMES + 1);
 
         internal LoadingTransitionRow(LoadingTransition transition, int cycle, double startSeconds, int startFrame)
         {
@@ -33,6 +38,8 @@ namespace EmpireAtWar.Platform.Diagnostics
         internal double? LongestFrameMs { get; private set; }
         /// <summary>When the longest frame ended, in ms after the request.</summary>
         internal double? LongestFrameAtMs { get; private set; }
+        /// <summary>The <see cref="LONGEST_FRAMES"/> longest frames, longest first: length and end time in ms.</summary>
+        internal IReadOnlyList<(double Ms, double AtMs)> LongestFrames => _longestFrames;
         internal int SlowFrames { get; private set; }
         internal long?[] Costs { get; } = new long?[LoadingBuiltinRecorders.COSTS.Length];
         internal long?[] MemoryBefore { get; } = new long?[LoadingBuiltinRecorders.MEMORY.Length];
@@ -56,12 +63,22 @@ namespace EmpireAtWar.Platform.Diagnostics
 
         /// <param name="frameMs">Length of the completed frame.</param>
         /// <param name="nowSeconds">The time that frame ended.</param>
+        /// <param name="frameMs">Length of the completed frame.</param>
+        /// <param name="nowSeconds">The time that frame ended.</param>
         internal void AddFrame(double frameMs, double nowSeconds)
         {
+            double atMs = ElapsedMs(nowSeconds);
             if (!LongestFrameMs.HasValue || frameMs > LongestFrameMs.Value)
             {
                 LongestFrameMs = frameMs;
-                LongestFrameAtMs = ElapsedMs(nowSeconds);
+                LongestFrameAtMs = atMs;
+            }
+
+            int index = _longestFrames.FindIndex(frame => frameMs > frame.Ms);
+            _longestFrames.Insert(index < 0 ? _longestFrames.Count : index, (frameMs, atMs));
+            if (_longestFrames.Count > LONGEST_FRAMES)
+            {
+                _longestFrames.RemoveAt(LONGEST_FRAMES);
             }
 
             if (frameMs > SLOW_FRAME_MS)

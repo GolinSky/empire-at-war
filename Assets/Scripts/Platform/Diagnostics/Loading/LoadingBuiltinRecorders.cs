@@ -22,6 +22,8 @@ namespace EmpireAtWar.Platform.Diagnostics
             ("archive_mount_ms", "Loading.ArchiveFileSystemMount"),
             ("archive_open_ms", "Loading.ArchiveFileSystemOpen"),
             ("archive_read_ms", "Loading.ArchiveFileSystemRead"),
+            ("shader_parse_ms", "Shader.Parse"),
+            ("shader_create_gpu_ms", "Shader.CreateGPUProgram"),
             ("gc_allocated_bytes", "GC Allocated In Frame")
         };
 

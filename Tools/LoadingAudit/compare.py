@@ -14,7 +14,8 @@ from pathlib import Path
 CSV_FILE = "transitions.csv"
 FIRST_RUN = "first"
 MISSING = {"", "unavailable"}
-IDENTITY = {"run_id", "cycle", "transition", "completed"}
+# longest_frames is a list ("end:length|..."), read by eye in the CSV.
+IDENTITY = {"run_id", "cycle", "transition", "completed", "longest_frames"}
 
 
 def group_of(scenario, row):

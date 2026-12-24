@@ -9,9 +9,59 @@ using EmpireAtWar.Platform.Settings;
 namespace EmpireAtWar.Platform.Graphics
 {
     /// <summary>Applies quality, frame pacing and user scaling to runtime pipeline copies.</summary>
-    public sealed class GraphicsSettingsApplier : ISettingsApplier, IGraphicsOptions, IDisposable, ITickable
+    public sealed class GraphicsSettingsApplier : ISettingsApplier, IGraphicsOptions, ILoadingFramePacing, IDisposable,
+        ITickable
     {
         private const int NO_FRAME_RATE_CAP = -1;
+        // High enough that frame-bound loading steps are short, low enough that an empty loading screen does not
+        // render thousands of frames per second.
+        private const int LOADING_FRAME_RATE = 240;
+
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+        /// <summary>Loading tours only: the frame rate of loading screens; 0 = no cap.</summary>
+        internal static int? LoadingFrameRateOverride { get; set; }
+#endif
+
+        private bool _isLoading;
+        // The pacing outside loading screens, kept while one is up.
+        private int _gameVSyncCount;
+        private int _gameFrameRate;
+
+        public void BeginLoading()
+        {
+            if (_isLoading) return;
+            _isLoading = true;
+            _gameVSyncCount = QualitySettings.vSyncCount;
+            _gameFrameRate = Application.targetFrameRate;
+            ApplyLoadingPacing();
+        }
+
+        public void EndLoading()
+        {
+            if (!_isLoading) return;
+            _isLoading = false;
+            QualitySettings.vSyncCount = _gameVSyncCount;
+            Application.targetFrameRate = _gameFrameRate;
+        }
+
+        private static void ApplyLoadingPacing()
+        {
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = LoadingFrameRate;
+        }
+
+        private static int LoadingFrameRate
+        {
+            get
+            {
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+                if (LoadingFrameRateOverride.HasValue)
+                    return LoadingFrameRateOverride.Value == 0 ? NO_FRAME_RATE_CAP : LoadingFrameRateOverride.Value;
+#endif
+                return LOADING_FRAME_RATE;
+            }
+        }
+
 #if UNITY_STANDALONE_WIN && ENABLE_UPSCALER_FRAMEWORK && ENABLE_NVIDIA
         private const string DLSS_FRAME_SKIPPED = "[NVAPI] DLSS execute data pool exhausted - frame will be skipped";
         private volatile bool _dlssFrameSkipped;
@@ -72,14 +122,26 @@ namespace EmpireAtWar.Platform.Graphics
             }
 
             // Set after the quality level, which carries its own vSyncCount.
-            QualitySettings.vSyncCount = graphics.VSync ? 1 : 0;
+            int vSyncCount = graphics.VSync ? 1 : 0;
             // Desktop ignores targetFrameRate while VSync is on, so VSync alone owns pacing then.
-            Application.targetFrameRate =
+            int frameRate =
                 graphics.VSync || graphics.FrameRateLimit == GraphicsSettingsData.UNLIMITED_FRAME_RATE
                     ? NO_FRAME_RATE_CAP
                     : graphics.FrameRateLimit == GraphicsSettingsData.MONITOR_FRAME_RATE
                         ? Mathf.Max(1, Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value))
                         : graphics.FrameRateLimit;
+            if (_isLoading)
+            {
+                // The loading screen keeps its own pacing; these values return when it ends.
+                _gameVSyncCount = vSyncCount;
+                _gameFrameRate = frameRate;
+                ApplyLoadingPacing();
+            }
+            else
+            {
+                QualitySettings.vSyncCount = vSyncCount;
+                Application.targetFrameRate = frameRate;
+            }
 
             if (!_runtimePipelines.TryGetValue(level, out UniversalRenderPipelineAsset pipeline))
             {
