@@ -34,11 +34,13 @@
 ## Underworld
 
 - Source: Forces of Corruption `sfx2d_english.meg` (the 2026-10-26 collection skips most Zann Consortium lines); events from `SFXEVENTS_EXP_UNITSSPACE.XML` and `SFXEVENTS_EXP_HUD.XML`.
-- `UnderworldVoiceManifest.json`: 469 clips with event, archive member, SHA-256, subtitle, and every row assignment.
+- `UnderworldVoiceManifest.json`: 533 clips with event, archive member, SHA-256, subtitle, and every row assignment.
 - Apply: `unity command script run --file Tools/Audio/ApplyUnderworldVoices.cs --entry UnderworldVoices.Apply --timeout 500`; check with `--entry UnderworldVoices.Verify`. Run both again after a unit build script created its `ShipSfxData` row from a donor.
 - Merciless = Tyber Zann's space lines (`TYS`, `Unit_*_Tyber_Zann_Space` in `SFXEVENTS_EXP_UNITSHEROES.XML`). Its vanilla build-complete event uses his land voice, so `ready` is the space line `0108`.
 - Hero fighters: Hound's Tooth = Bossk (`BSK_*`, 15 clips, no subtitles in the source), IG-2000 = IG-88 (`U000_IG8*`, 44 clips); select, move and attack events from `SFXEVENTS_EXP_UNITSHEROES.XML`, `ready` = the first selection line.
 - Kandosii = the Keldabe set (`KAD`): Awakening of the Rebellion's `Unit_Select_Kandosii` uses the same lines.
+- Dor'bulla and Qunaalac = the mod's Dor'bulla recordings, Bloodstar = its own (Awakening of the Rebellion, `Data/Audio/UnitVO`, loose 44.1 kHz files, no subtitles, about 3 dB quieter than the vanilla sets); alarm = the `Health_Low_Warning` and `Health_Critical_Warning` lines.
+- Tagge Battlecruiser = the Aggressor set (the mod uses Imperial Star Destroyer lines); Mandalorian Keldabe (dock) = the Keldabe set.
 - Aggressor = vanilla `Krayt_Class_Destroyer` (`KCD`); Assault Fighter = `Pirate_Fighter` (`PFP`).
 - Vanilla has no Underworld field officer. The faction default reuses 18 Keldabe lines without a ship name.
 - The select events of Crusader, Vengeance and Keldabe list samples `0103`/`0104` twice; their text ids belong to `0101`/`0102`, which are used here.

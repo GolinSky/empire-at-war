@@ -1,0 +1,48 @@
+# AotR Capitals Import
+
+## Goal
+
+- Tagge Battlecruiser, Dor'bulla, Qunaalac and hero Bloodstar for the Underworld; the mod's Keldabe for the merchant dock (user 2026-12-24). Source: Awakening of the Rebellion, local Steam Workshop item `1397421866`.
+
+## Decision
+
+- `TaggeBattlecruiser = 407`, `Dorbulla = 408`, `Qunaalac = 409`, `Bloodstar = 410` → Underworld station roster.
+- `MandalorianKeldabe = 502` → `Ships` + `dockShips` of all five factions. The station `Keldabe` (404) stays as it is (assumption, not confirmed by the user).
+- Bloodstar: hero, one at a time. Why: unique mercenary hero in the mod (Bar-Kooda's ship).
+- Tagge length 336 units = 3,200 m. Why: 1,277 is the mod's model units (≈ 2,170 m against its 1,600 m ISD); lore says more than 3,200 m.
+
+## Important Values
+
+Balance values are provisional.
+
+| Ship | Class | Length | Hull + shields | Damage/s | Speed | Price / build / pop / level / limit |
+|---|---|---|---|---|---|---|
+| Tagge | BattleCruiser | 336 | 75,000 + 35,000 | 2,591 | 22 | 16,000 / 81 s / 20 / L5 / 3 |
+| Dor'bulla | Capital | 180 | 32,000 + 24,000 | 1,259 | 28 | 5,500 / 45 s / 8 / L3 / 10 |
+| Qunaalac | Capital | 140 | 25,000 + 22,000 | 1,388 | 38 | 6,000 / 50 s / 8 / L4 / 10 |
+| Bloodstar | Capital, hero | 138 | 55,000 + 35,000 | 2,471 | 26 | 12,000 / 63 s / 10 / L4 / 1 |
+| Mandalorian Keldabe | Capital | 165 | 50,000 + 26,000 | 1,501 | 28 | 7,500 / 58 s / 8 / L4 / 3 |
+
+- Abilities: Tagge `BoostWeaponPower` + `TractorBeam`; Dor'bulla `BoostShieldPower`; Qunaalac `Pursuit`; Bloodstar `ConcentrateFire` + `BoostShieldPower`; Mandalorian Keldabe `BoostWeaponPower`.
+- Hangars: Tagge 3 bays, Dor'bulla 2, Bloodstar 2; Qunaalac and Mandalorian Keldabe none.
+- Health units: 40 / 38 / 24 / 35 / 30.
+- AI jobs: Tagge and Bloodstar Anchor Quality, Dor'bulla CapitalCarrier Standard, Qunaalac Line Quality, Mandalorian Keldabe Anchor Standard (Underworld: Quality, dearer than the station Keldabe).
+
+## Implementation
+
+- Tooling: `Tools/Blender/AotrCapitals/` (README: rebuild order; `Verify.cs`: 1,059 checks passed 2026-12-24).
+- Dock: `Tools/DockShop/PirateShipRosters.cs`, `DockShopUiBuilder.cs`.
+- Voices: mod recordings for Dor'bulla/Qunaalac and Bloodstar; Tagge ← Aggressor set, Mandalorian Keldabe ← Keldabe set.
+
+## Edge Cases
+
+- New class mates move medians → Venator II lost `Fast` (speed 25 = new Republic capital median).
+- Sails are see-through glow sheets in the mod, not solid panels.
+- Bloodstar has no engine mesh in the source → glow discs placed on the nozzle floors.
+- `Tools/ShipLights/FarNear.cs` hides engine glow → dark nozzles in its renders are expected.
+
+## TODO
+
+- Tests updated, not run: `FactionRosterTests`, `SurvivalGameplayTests`, `ShipSystemHardpointTests`.
+- In-game check → [[TODOs/User_Acceptance_Queue]].
+- Ambient occlusion maps, team color.

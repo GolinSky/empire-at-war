@@ -25,8 +25,13 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase("ResurgentShipData")]
         [TestCase("InterceptorIVShipData")]
         [TestCase("KeldabeShipData")]
+        [TestCase("TaggeBattlecruiserShipData")]
+        [TestCase("DorbullaShipData")]
+        [TestCase("QunaalacShipData")]
+        [TestCase("BloodstarShipData")]
         [TestCase("InterceptorFrigateShipData")]
         [TestCase("IPV1ShipData")]
+        [TestCase("MandalorianKeldabeShipData")]
         public void SavedShip_HasEngineAndShieldGeneratorHardpointsWithHealthAndInjectionBindings(string dataName)
         {
             // A ship in several rosters (the pirate ships) has one row per faction, all with the same data and prefab.

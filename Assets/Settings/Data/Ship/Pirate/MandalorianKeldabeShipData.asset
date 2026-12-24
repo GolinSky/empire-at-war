@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e580e579044741caae6ff7662bce890d, type: 3}
+  m_Name: MandalorianKeldabeShipData
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Entities.Ship.ShipData
+  <MinMoveCoefficient>k__BackingField: 0.4
+  usesArtilleryStandoff: 0
+  <ShowBattleMarker>k__BackingField: 0
+  visionHull:
+  - {x: -50.793953, y: -42.78122}
+  - {x: -44.52681, y: -52.569473}
+  - {x: -43.208088, y: -54.296364}
+  - {x: -30.677227, y: -69.117485}
+  - {x: -23.293959, y: -73.35625}
+  - {x: -5.1615653, y: -82.50001}
+  - {x: 5.1615553, y: -82.50001}
+  - {x: 23.293953, y: -73.35625}
+  - {x: 30.67722, y: -69.11749}
+  - {x: 43.20808, y: -54.29637}
+  - {x: 44.526802, y: -52.56948}
+  - {x: 50.79395, y: -42.781227}
+  - {x: 50.79395, y: -38.62142}
+  - {x: 5.998606, y: 79.45224}
+  - {x: 4.3720565, y: 82.04442}
+  - {x: 3.38917, y: 82.5}
+  - {x: -3.389153, y: 82.5}
+  - {x: -4.3720393, y: 82.04442}
+  - {x: -5.9985895, y: 79.45224}
+  - {x: -50.793953, y: -38.621414}
+  <Speed>k__BackingField: 28
+  heightTiers: {fileID: 11400000, guid: f4dc0cc9c112ddb4d8209fb4b8d1d9de, type: 2}
+  <HeightTier>k__BackingField: 2
+  <HullBottom>k__BackingField: -41.423977
+  <HullTop>k__BackingField: 40.469578
+  <HullHalfLength>k__BackingField: 82.51979
+  <HullHalfWidth>k__BackingField: 50.793953
+  <RotationSpeed>k__BackingField: 15
+  <TurnAcceleration>k__BackingField: 7.5
+  <HyperSpaceDuration>k__BackingField: 0.6
+  <BodyRotationMaxAngle>k__BackingField: 23.4
+  <NavigationRadius>k__BackingField: 85
+  <IgnoresMapObstacles>k__BackingField: 0
+  <DestroyDelay>k__BackingField: 0.35
+  <Wreck>k__BackingField: {fileID: 11400000, guid: cc891016bef1ffd4b8f021694555f68f,
+    type: 2}
+  <ShipClass>k__BackingField: 4
+  <Hull>k__BackingField: 50000
+  <Shields>k__BackingField: 26000
+  shieldRegenTiers: {fileID: 11400000, guid: b3bb4ff6a0d9bec4bb25fea75e48aa48, type: 2}
+  <ShieldRegenTier>k__BackingField: 3
+  <ShieldRegenMultiplier>k__BackingField: 1
+  <ShieldRegenerateDelay>k__BackingField: 1
+  <HardPointBudgetMultiplier>k__BackingField: 1
+  <Range>k__BackingField: 1125
+  <Delay>k__BackingField: 0.25
+  abilities: 05000000
+  hangarBays: []
+  <HangarMaxActive>k__BackingField: 0
+  <HangarInitialDelay>k__BackingField: 4
+  <HangarLaunchInterval>k__BackingField: 1
+  <WeaponDamageMultiplier>k__BackingField: 1.3
+  weaponLoadout:
+  - weaponType: 3
+    count: 6
+  - weaponType: 91
+    count: 4
+  - weaponType: 204
+    count: 2
+  - weaponType: 90
+    count: 2
+  - weaponType: 32
+    count: 1
+  - weaponType: 82
+    count: 4
+  - weaponType: 28
+    count: 2
+  - weaponType: 14
+    count: 6
+  roles: 18

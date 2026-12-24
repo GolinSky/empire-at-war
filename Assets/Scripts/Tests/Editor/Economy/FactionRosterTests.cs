@@ -83,6 +83,7 @@ namespace EmpireAtWar.Tests.Editor
         // The pirate ships belong to no faction, so each roster stores its own copy of the same entry.
         [TestCase(ShipType.InterceptorFrigate)]
         [TestCase(ShipType.IPV1)]
+        [TestCase(ShipType.MandalorianKeldabe)]
         public void PirateShip_IsADockShipOfEveryFaction_WithTheSameEntry(ShipType ship)
         {
             foreach (FactionDefinition seller in _factions.Factions)

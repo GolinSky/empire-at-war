@@ -9,6 +9,11 @@ created: "2026-10-29\r"
 
 - [ ] [[Review/Bugs/Enemy_AI_Station_Assault_Gate_And_Center_Hold]] — 2v2 battle (same factions): enemy and ally attack the station mid-game, assaults last > 30 s, no 1–2 ship raids, `Hold/intercept` not the top loss cause, a station damaged before minute 25. Then run `battle_gates.py` on the new battle.
 
+## AotR Capitals
+
+- [ ] [[AssetPipeline/Imports/AotR Capitals Import]] — Underworld battle: buy Tagge, Dor'bulla, Qunaalac and Bloodstar; check size, gun positions, hangar launch under the keel, engine glow, sails, icons, wrecks, voices (Bloodstar and Dor'bulla volume), Bloodstar's hero marker.
+- [ ] [[AssetPipeline/Imports/AotR Capitals Import]] — Any faction: buy the Mandalorian Keldabe at a merchant dock; check looks, price 7,500 and voices.
+
 ## Sundered Heart
 
 - [ ] [[AssetPipeline/Imports/Sundered Heart Import]] — Rebel battle: buy it at station level 2; check engine glow and trails, gun positions, icon, wreck, Captain Antilles' lines, speed against the CR90.

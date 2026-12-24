@@ -194,6 +194,16 @@ MonoBehaviour:
       value: {fileID: 21300000, guid: 127cc60d82c44ff4c9233a0f55f2a1d2, type: 3}
     - key: 333
       value: {fileID: 21300000, guid: 6e83a99c7498fc247a2881980e690ecb, type: 3}
+    - key: 407
+      value: {fileID: 21300000, guid: 8d158a2c5076e1c4eb3b900231133594, type: 3}
+    - key: 408
+      value: {fileID: 21300000, guid: 146a573f905811048afcb72306c78348, type: 3}
+    - key: 409
+      value: {fileID: 21300000, guid: 170858ff769516c4c856f919871c0bb9, type: 3}
+    - key: 502
+      value: {fileID: 21300000, guid: 03a9f5aeb3e3203498199f29a68e2469, type: 3}
+    - key: 410
+      value: {fileID: 21300000, guid: af67628947623b948938431befac3b6a, type: 3}
   squadronIconWrapper:
     keyValue:
     - key: 0

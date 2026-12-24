@@ -14,7 +14,8 @@ namespace EmpireAtWar.Tests.Editor
     public sealed class SurvivalGameplayTests
     {
         // Sold at the Merchant Space Dock to every faction; no faction's own.
-        private static readonly ShipType[] PIRATE_SHIPS = { ShipType.InterceptorFrigate, ShipType.IPV1 };
+        private static readonly ShipType[] PIRATE_SHIPS =
+            { ShipType.InterceptorFrigate, ShipType.IPV1, ShipType.MandalorianKeldabe };
 
         [Test]
         public void ComposedWaves_FieldEveryUnlockedShipFromTheAttackerRoster_ExceptThePirateShips()

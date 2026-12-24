@@ -162,5 +162,9 @@ MonoBehaviour:
     grade: 2
     ship: 501
     squadron: 0
+  - job: 0
+    grade: 1
+    ship: 502
+    squadron: 0
   hasStealthScout: 0
   stealthScout: 0

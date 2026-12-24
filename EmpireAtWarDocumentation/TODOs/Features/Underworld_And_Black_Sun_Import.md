@@ -161,6 +161,11 @@ tags:
 - Aggressor and Merciless role flags changed with the fourth capital (shared rules).
 - Tests not run, nothing checked in game. No AO map, no team color mark.
 
+### Tagge, Dor'bulla, Qunaalac, Bloodstar (user 2026-12-24)
+
+- Imported from Awakening of the Rebellion as `ShipType` 407–410; Bloodstar is a hero, limit 1 → [[AssetPipeline/Imports/AotR Capitals Import]].
+- Tests updated, not run; nothing checked in game. No AO maps, no team color.
+
 ### Open: user decisions
 - Ship prices: user is deciding from the Underworld vs Empire table (2026-12-23). Simulator break-even: Crusader 1,600 → 1,750; Interceptor IV 2,400 → 1,800 or damage ×1.7; Vengeance 3,500 → 4,000; Keldabe 6,800 → 5,700 or damage ×1.45; Aggressor keep 7,500. Per credit, Keldabe and Aggressor sit near Empire heavy cruisers (Victory I: 36,000 HP, 954 damage/s, 4,800), not ISD I (70,000 HP, 1,573 damage/s, 7,000).
 - Point defense for Aggressor and Keldabe (Aggressor cannot shoot squadrons). Station: decided, done.

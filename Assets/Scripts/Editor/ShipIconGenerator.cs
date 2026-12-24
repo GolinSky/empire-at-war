@@ -103,9 +103,14 @@ namespace EmpireAtWar.Editor
             new ShipMappingInfo { ShipType = ShipType.Aggressor, PrefabName = "Underworld/View/AggressorShipView.prefab", IconFileName = "Underworld/AggressorIcon.png" },
             new ShipMappingInfo { ShipType = ShipType.Merciless, PrefabName = "Underworld/View/MercilessShipView.prefab", IconFileName = "Underworld/MercilessIcon.png" },
             new ShipMappingInfo { ShipType = ShipType.Kandosii, PrefabName = "Underworld/View/KandosiiShipView.prefab", IconFileName = "Underworld/KandosiiIcon.png" },
+            new ShipMappingInfo { ShipType = ShipType.TaggeBattlecruiser, PrefabName = "Underworld/View/TaggeBattlecruiserShipView.prefab", IconFileName = "Underworld/TaggeBattlecruiserIcon.png" },
+            new ShipMappingInfo { ShipType = ShipType.Dorbulla, PrefabName = "Underworld/View/DorbullaShipView.prefab", IconFileName = "Underworld/DorbullaIcon.png" },
+            new ShipMappingInfo { ShipType = ShipType.Qunaalac, PrefabName = "Underworld/View/QunaalacShipView.prefab", IconFileName = "Underworld/QunaalacIcon.png" },
+            new ShipMappingInfo { ShipType = ShipType.Bloodstar, PrefabName = "Underworld/View/BloodstarShipView.prefab", IconFileName = "Underworld/BloodstarIcon.png" },
             new ShipMappingInfo { ShipType = ShipType.InterceptorIV, PrefabName = "Underworld/View/InterceptorIVShipView.prefab", IconFileName = "Underworld/InterceptorIVIcon.png" },
             new ShipMappingInfo { ShipType = ShipType.InterceptorFrigate, PrefabName = "Pirate/View/InterceptorFrigateShipView.prefab", IconFileName = "Pirate/InterceptorFrigateIcon.png" },
             new ShipMappingInfo { ShipType = ShipType.IPV1, PrefabName = "Pirate/View/IPV1ShipView.prefab", IconFileName = "Pirate/IPV1Icon.png" },
+            new ShipMappingInfo { ShipType = ShipType.MandalorianKeldabe, PrefabName = "Pirate/View/MandalorianKeldabeShipView.prefab", IconFileName = "Pirate/MandalorianKeldabeIcon.png" },
         };
 
         [MenuItem("Tools/Empire At War/Rendering/Icons/Generate Ship Icons")]

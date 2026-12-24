@@ -100,9 +100,14 @@ namespace EmpireAtWar.Battle.Entities
         InterceptorIV = 401,
         Merciless = 405,
         Kandosii = 406,
+        TaggeBattlecruiser = 407,
+        Dorbulla = 408,
+        Qunaalac = 409,
+        Bloodstar = 410,
 
         //pirate
         InterceptorFrigate = 500,
         IPV1 = 501,
+        MandalorianKeldabe = 502,
     }
 }

@@ -13,8 +13,8 @@ using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// Puts the two pirate ships into every faction roster and fleet job lists with one shared entry each, then proposes
-/// their role flags and corrects the one class mate they shift. Run with `unity command script run --file Tools/DockShop/PirateShipRosters.cs --entry PirateShipRosters.X`:
+/// Puts the pirate ships into every faction roster and fleet job lists with one shared entry each, then proposes
+/// their role flags and corrects the class mates they shift. Run with `unity command script run --file Tools/DockShop/PirateShipRosters.cs --entry PirateShipRosters.X`:
 /// Apply (absolute values, can run again; then DockShopUiBuilder.SetDockShips), Verify (reload and compare).
 /// </summary>
 public static class PirateShipRosters
@@ -35,7 +35,11 @@ public static class PirateShipRosters
         public int BuildTime;
         public int Population;
         public int MaxCount;
+        public int Level = 1;
         public FleetJob Job;
+        public FleetJobGrade Grade = FleetJobGrade.Cheap;
+        // Grades follow price inside a faction: the station Keldabe (7,000) is Quality, so a dearer Anchor cannot rank below it.
+        public FleetJobGrade UnderworldGrade = FleetJobGrade.Cheap;
     }
 
     private static readonly Offer[] OFFERS =
@@ -49,6 +53,12 @@ public static class PirateShipRosters
         {
             Ship = ShipType.IPV1, Name = "IPV-1", Role = "Screener / Patrol corvette",
             Price = 1000, BuildTime = 18, Population = 3, MaxCount = 10, Job = FleetJob.Screen
+        },
+        new Offer
+        {
+            Ship = ShipType.MandalorianKeldabe, Name = "Mandalorian Keldabe", Role = "Capital / Heavy gun line",
+            Price = 7500, BuildTime = 58, Population = 8, MaxCount = 3, Level = 4, Job = FleetJob.Anchor,
+            Grade = FleetJobGrade.Standard, UnderworldGrade = FleetJobGrade.Quality
         }
     };
 
@@ -65,7 +75,8 @@ public static class PirateShipRosters
                 WriteEntry(Row(roster.FindProperty("ships.keyValue"), "key", offer.Ship), offer);
                 SerializedProperty job = Row(jobList.FindProperty("entries"), "ship", offer.Ship);
                 job.FindPropertyRelative("job").intValue = (int)offer.Job;
-                job.FindPropertyRelative("grade").intValue = (int)FleetJobGrade.Cheap;
+                job.FindPropertyRelative("grade").intValue =
+                    (int)(seller == "Underworld" ? offer.UnderworldGrade : offer.Grade);
                 job.FindPropertyRelative("squadron").intValue = 0;
             }
             Save(roster);
@@ -87,6 +98,8 @@ public static class PirateShipRosters
 
         // The IPV-1 makes the Raider the median Empire corvette in damage: its Dps flag would fail ShipRoleValidationTests.
         RemoveRole("Empire/RaiderCorvette", UnitRole.Dps);
+        // The Mandalorian Keldabe puts the Venator II exactly at the median speed of the Republic capitals.
+        RemoveRole("Republic/VenatorII", UnitRole.Fast);
         return Verify();
     }
 
@@ -142,7 +155,7 @@ public static class PirateShipRosters
         entry.FindPropertyRelative("isHero").boolValue = false;
         entry.FindPropertyRelative("isUnique").boolValue = false;
         entry.FindPropertyRelative("<MaxCount>k__BackingField").intValue = offer.MaxCount;
-        entry.FindPropertyRelative("<AvailableLevel>k__BackingField").intValue = 1;
+        entry.FindPropertyRelative("<AvailableLevel>k__BackingField").intValue = offer.Level;
         entry.FindPropertyRelative("<Price>k__BackingField").intValue = offer.Price;
         entry.FindPropertyRelative("<BuildTime>k__BackingField").intValue = offer.BuildTime;
         entry.FindPropertyRelative("<UnitCapacity>k__BackingField").intValue = offer.Population;

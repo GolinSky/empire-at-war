@@ -65,6 +65,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0cb83fef192dc844c87160c0b128b2c4
+    m_Address: BloodstarShipData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0ea5165a6cb511343850ec2e7fc04058
     m_Address: KandosiiShipData
     m_ReadOnly: 0
@@ -175,6 +180,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3aed7e2c1e42376438e174d53f6502df
+    m_Address: TaggeBattlecruiserShipData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3bd390083bb39474db83f358e9da696f
     m_Address: EWingSquadronData
     m_ReadOnly: 0
@@ -282,6 +292,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 58340a4c5b9423642b9ff2b84cda03c3
     m_Address: CorellianCorvetteShipData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 586a0ec4d6749b94fb376b5ecc53c476
+    m_Address: MandalorianKeldabeShipData
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -570,6 +585,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cf0799261000e2941a149596c24b7247
+    m_Address: QunaalacShipData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d4e912f15a793bf4b8e8decd4f6d02c9
     m_Address: TitanShipData
     m_ReadOnly: 0
@@ -617,6 +637,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e558a509e29a52d4faa0af7b7129dca9
     m_Address: CoyoteBomberSquadronData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e75ddf0b531987d49b016b509d5b45ba
+    m_Address: DorbullaShipData
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

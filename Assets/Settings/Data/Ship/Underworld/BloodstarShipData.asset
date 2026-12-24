@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e580e579044741caae6ff7662bce890d, type: 3}
+  m_Name: BloodstarShipData
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Entities.Ship.ShipData
+  <MinMoveCoefficient>k__BackingField: 0.4
+  usesArtilleryStandoff: 0
+  <ShowBattleMarker>k__BackingField: 1
+  visionHull:
+  - {x: -29.430557, y: 33.57047}
+  - {x: -11.717786, y: -64.78304}
+  - {x: -2.7831125, y: -69.00001}
+  - {x: 2.8869593, y: -69.00001}
+  - {x: 11.892704, y: -64.78304}
+  - {x: 29.43056, y: 33.57047}
+  - {x: 29.43056, y: 37.00197}
+  - {x: 18.570612, y: 65.94009}
+  - {x: 16.594555, y: 69}
+  - {x: -16.239813, y: 68.99275}
+  - {x: -18.36192, y: 65.929665}
+  - {x: -28.619194, y: 39.444588}
+  - {x: -29.430557, y: 37.00197}
+  <Speed>k__BackingField: 26
+  heightTiers: {fileID: 11400000, guid: f4dc0cc9c112ddb4d8209fb4b8d1d9de, type: 2}
+  <HeightTier>k__BackingField: 2
+  <HullBottom>k__BackingField: -46.60257
+  <HullTop>k__BackingField: 46.60257
+  <HullHalfLength>k__BackingField: 69
+  <HullHalfWidth>k__BackingField: 29.430557
+  <RotationSpeed>k__BackingField: 10
+  <TurnAcceleration>k__BackingField: 5
+  <HyperSpaceDuration>k__BackingField: 0.6
+  <BodyRotationMaxAngle>k__BackingField: 23.4
+  <NavigationRadius>k__BackingField: 73
+  <IgnoresMapObstacles>k__BackingField: 0
+  <DestroyDelay>k__BackingField: 0.35
+  <Wreck>k__BackingField: {fileID: 11400000, guid: d8cec27986754b24fae24cc57cbed5b9,
+    type: 2}
+  <ShipClass>k__BackingField: 4
+  <Hull>k__BackingField: 55000
+  <Shields>k__BackingField: 35000
+  shieldRegenTiers: {fileID: 11400000, guid: b3bb4ff6a0d9bec4bb25fea75e48aa48, type: 2}
+  <ShieldRegenTier>k__BackingField: 3
+  <ShieldRegenMultiplier>k__BackingField: 1
+  <ShieldRegenerateDelay>k__BackingField: 1
+  <HardPointBudgetMultiplier>k__BackingField: 1.5
+  <Range>k__BackingField: 1125
+  <Delay>k__BackingField: 0.25
+  abilities: 0700000003000000
+  hangarBays:
+  - squadronType: 401
+    reserve: 5
+    maxActive: 1
+  - squadronType: 400
+    reserve: 4
+    maxActive: 1
+  <HangarMaxActive>k__BackingField: 2
+  <HangarInitialDelay>k__BackingField: 4
+  <HangarLaunchInterval>k__BackingField: 1
+  <WeaponDamageMultiplier>k__BackingField: 1.5
+  weaponLoadout:
+  - weaponType: 9
+    count: 4
+  - weaponType: 89
+    count: 6
+  - weaponType: 3
+    count: 6
+  - weaponType: 90
+    count: 8
+  - weaponType: 14
+    count: 8
+  roles: 4204

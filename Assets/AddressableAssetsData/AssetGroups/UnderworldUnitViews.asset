@@ -30,8 +30,18 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 10cb3359039219c4f98333a9b86ec641
+    m_Address: TaggeBattlecruiserWreckView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 158b8af592b8bb24ea3a0b7775f26b0e
     m_Address: AssaultFighterReinforcementView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 17bb7aba8eb90f14abf5719f0e1dae33
+    m_Address: BloodstarReinforcementView
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -105,6 +115,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6a3ea1b77a052c143b2bfc41cceea407
+    m_Address: BloodstarWreckView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7689a42b49d8f054c86d654e230b811a
     m_Address: StarViperReinforcementView
     m_ReadOnly: 0
@@ -130,6 +145,16 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 91863a1ade5c3e140a086c0c9ebe4efe
+    m_Address: BloodstarShipView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 97973c67318c80548925aed6f26ed5d6
+    m_Address: QunaalacWreckView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9dc07cd135c4058499b6e03a40eaed2d
     m_Address: UnderworldSpaceStationLevel4WreckView
     m_ReadOnly: 0
@@ -150,8 +175,23 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: af405eef6f0def7449379d6877ecfab4
+    m_Address: TaggeBattlecruiserReinforcementView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b2cbc67fb7afc5140a5b94676410c085
+    m_Address: TaggeBattlecruiserShipView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b6ba6329b14d5cd48b384959f5309462
     m_Address: CrusaderReinforcementView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b76b0de821e286b4cbcf22bd725126ef
+    m_Address: QunaalacShipView
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -170,6 +210,16 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d632c3da9191ebc41988633d123c1075
+    m_Address: QunaalacReinforcementView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d73c439e5cef8c3408ae145b35f7c9d3
+    m_Address: DorbullaWreckView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dfe5877a78bad4847bb95ff34ba9c555
     m_Address: IG88IG2000ReinforcementView
     m_ReadOnly: 0
@@ -185,8 +235,18 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: efff37e5deacc2c489086b99a2b077c1
+    m_Address: DorbullaShipView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f219642b46ae8584a809d2c467ddd70e
     m_Address: KeldabeShipView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f3ba84f256f60ed47ba831d3b69100b9
+    m_Address: DorbullaReinforcementView
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

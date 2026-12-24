@@ -2345,3 +2345,73 @@ MonoBehaviour:
         m_SubObjectType: 
         m_SubObjectGUID: 
         m_EditorAssetChanged: 0
+    - key: TaggeBattlecruiserShipView
+      value:
+        m_AssetGUID: b2cbc67fb7afc5140a5b94676410c085
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: TaggeBattlecruiserShipData
+      value:
+        m_AssetGUID: 3aed7e2c1e42376438e174d53f6502df
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: DorbullaShipView
+      value:
+        m_AssetGUID: efff37e5deacc2c489086b99a2b077c1
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: DorbullaShipData
+      value:
+        m_AssetGUID: e75ddf0b531987d49b016b509d5b45ba
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: QunaalacShipView
+      value:
+        m_AssetGUID: b76b0de821e286b4cbcf22bd725126ef
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: QunaalacShipData
+      value:
+        m_AssetGUID: cf0799261000e2941a149596c24b7247
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: MandalorianKeldabeShipView
+      value:
+        m_AssetGUID: 06ee3c73b08e7b04e82ad0471d4de9b7
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: MandalorianKeldabeShipData
+      value:
+        m_AssetGUID: 586a0ec4d6749b94fb376b5ecc53c476
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: BloodstarShipView
+      value:
+        m_AssetGUID: 91863a1ade5c3e140a086c0c9ebe4efe
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: BloodstarShipData
+      value:
+        m_AssetGUID: 0cb83fef192dc844c87160c0b128b2c4
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0

@@ -15,6 +15,16 @@ MonoBehaviour:
   m_GroupName: View
   m_GUID: c76d02dd69a34cb44abaf1b9048349ba
   m_SerializeEntries:
+  - m_GUID: 06ee3c73b08e7b04e82ad0471d4de9b7
+    m_Address: MandalorianKeldabeShipView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 06f227ddb5194d7428b8535cfb65289d
+    m_Address: MandalorianKeldabeReinforcementView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0849c959e994aaa4b9149473907641b2
     m_Address: IonSatelliteView
     m_ReadOnly: 0
@@ -197,6 +207,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d4560da7232ad344b89334583087a3dc
     m_Address: AsteroidDefendPlatformWreckView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d63486e31253deb42a0f749ae86d4930
+    m_Address: MandalorianKeldabeWreckView
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

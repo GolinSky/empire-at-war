@@ -335,6 +335,22 @@ MonoBehaviour:
         <UnitCapacity>k__BackingField: 3
         <Icon>k__BackingField: {fileID: 21300000, guid: 0a7555e6c15d476428100d5302b5d4e5,
           type: 3}
+    - key: 502
+      value:
+        displayName: Mandalorian Keldabe
+        description: 
+        role: Capital / Heavy gun line
+        iconKey: 03a9f5aeb3e3203498199f29a68e2469:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: Mandalorian Keldabe
+        <MaxCount>k__BackingField: 3
+        <AvailableLevel>k__BackingField: 4
+        <Price>k__BackingField: 7500
+        <BuildTime>k__BackingField: 58
+        <UnitCapacity>k__BackingField: 8
+        <Icon>k__BackingField: {fileID: 21300000, guid: 03a9f5aeb3e3203498199f29a68e2469,
+          type: 3}
   squadrons:
     keyValue:
     - key: 2
@@ -1039,4 +1055,4 @@ MonoBehaviour:
   superWeapons: 000000000100000002000000
   shipMarks: 0
   fleetJobs: {fileID: 11400000, guid: 12274d29a3b20f04caa78ec62c75c4d2, type: 2}
-  dockShips: 07000000f4010000f5010000
+  dockShips: 07000000f4010000f5010000f6010000

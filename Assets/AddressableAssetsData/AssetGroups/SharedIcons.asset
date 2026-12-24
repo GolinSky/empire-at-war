@@ -30,6 +30,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 03a9f5aeb3e3203498199f29a68e2469
+    m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Pirate/MandalorianKeldabeIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0884e62f660956f45a6dc8ef863d13cc
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/NebulaIcon.png
     m_ReadOnly: 0
@@ -55,6 +60,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 146a573f905811048afcb72306c78348
+    m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Underworld/DorbullaIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 14a57369a6b0b6447917d19a5a8114c8
     m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/ARC170Icon.png
     m_ReadOnly: 0
@@ -62,6 +72,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1583a68acc7d9f9488c947c5470db384
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/LiberatorIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 170858ff769516c4c856f919871c0bb9
+    m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Underworld/QunaalacIcon.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -490,6 +505,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8d158a2c5076e1c4eb3b900231133594
+    m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Underworld/TaggeBattlecruiserIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8e1800692ceae994ba2a03fb9824547e
     m_Address: Assets/Art/Textures/Ui/Icons/SquadronIcon/Separatist/MankvimIcon.png
     m_ReadOnly: 0
@@ -622,6 +642,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ae699c8c0850c9245b84a34c5fb8d767
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/ArquitensIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: af67628947623b948938431befac3b6a
+    m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Underworld/BloodstarIcon.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

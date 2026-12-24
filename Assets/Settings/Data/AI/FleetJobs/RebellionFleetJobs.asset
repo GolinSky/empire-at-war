@@ -174,5 +174,9 @@ MonoBehaviour:
     grade: 0
     ship: 333
     squadron: 0
+  - job: 0
+    grade: 1
+    ship: 502
+    squadron: 0
   hasStealthScout: 0
   stealthScout: 0

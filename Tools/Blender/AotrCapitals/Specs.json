@@ -1,0 +1,261 @@
+{
+ "TaggeBattlecruiser": {
+  "model": "CSV_Tagge_Battlecruiser.ALO",
+  "length": 336.0,
+  "attachments": {
+   "Main_01": ["Consortium_Lucrehulk_Quad_Turret_01.ALO", "B_Turret_Main_01"],
+   "Main_02": ["Consortium_Lucrehulk_Quad_Turret_02.ALO", "B_Turret_Main_02"],
+   "Main_03": ["Consortium_Lucrehulk_Quad_Turret_03.ALO", "B_Turret_Main_03"],
+   "Main_04": ["Consortium_Lucrehulk_Quad_Turret_04.ALO", "B_Turret_Main_04"],
+   "Main_05": ["Consortium_Lucrehulk_Quad_Turret_05.ALO", "B_Turret_Main_05"],
+   "Main_08": ["Consortium_Lucrehulk_Quad_Turret_06.ALO", "B_Turret_Main_08"],
+   "Main_09": ["Consortium_Lucrehulk_Quad_Turret_07.ALO", "B_Turret_Main_09"],
+   "Main_10": ["Consortium_Lucrehulk_Quad_Turret_08.ALO", "B_Turret_Main_10"],
+   "Main_11": ["Consortium_Lucrehulk_Quad_Turret_09.ALO", "B_Turret_Main_11"],
+   "Main_12": ["Consortium_Lucrehulk_Quad_Turret_10.ALO", "B_Turret_Main_12"],
+   "Center_01": ["Turret_Space_DUAL_TL_01.ALO", "B_Turret_Center_01"],
+   "Center_02": ["Turret_Space_DUAL_TL_02.ALO", "B_Turret_Center_02"],
+   "Center_03": ["Turret_Space_DUAL_TL_03.ALO", "B_Turret_Center_03"],
+   "Main_06": ["Turret_Space_DUAL_TL_04.ALO", "B_Turret_Main_06"],
+   "Main_07": ["Turret_Space_DUAL_TL_05.ALO", "B_Turret_Main_07"],
+   "Aft_01": ["ESCORT_CARRIER_TURRET1.ALO", "B_Turret_Aft_01"],
+   "Aft_02": ["ESCORT_CARRIER_TURRET2.ALO", "B_Turret_Aft_02"]
+  },
+  "parts": {
+   "Hull": ["CSV_Tagge_Battlecruiser", "CSV_Tagge_Battlecruiser_B"],
+   "Turret": ["Consortium_Lucrehulk_Engine_Section", "Consortium_Lucrehulk_Engine_Section_B"],
+   "TurretHeavy": ["Hullplates_gey2_diffuse", "Hullplates_grey2_normal_specular"],
+   "TurretAft": ["Ton_Falk_Exp_Greeblies_Diffuse", "Ton_Falk_Exp_Greeblies_Normal"]
+  },
+  "teamMask": "CSV_Tagge_Battlecruiser",
+  "lights": {
+   "Lights": [
+    "Lightmesh_Windows_For_Big_Stuff",
+    ["Lights"]
+   ]
+  },
+  "glow": {
+   "texture": "P_Orange_ENG",
+   "tint": [0.984, 0.8, 0.475],
+   "meshes": ["Glow_Left", "Glow_Left01", "Glow_Left02", "Glow_Left03", "Glow_Left04", "Glow_Left07", "Glow_Left08", "Glow_Left09", "Glow_Left10"]
+  },
+  "engines": ["HP_E_BONE", "HP_E_BONE_02", "HP_E_BONE_03"],
+  "faction": "Underworld",
+  "core": ["Hull"],
+  "tints": {
+   "TurretHeavy": [0.95, 0.95, 1.0]
+  },
+  "plumes": [
+   [1.6, 590, -0.6, 96],
+   [97.8, 586, -0.6, 79],
+   [-95.3, 586, -0.6, 79],
+   [184, 576, -0.6, 62],
+   [-183.5, 576, -0.6, 62]
+  ]
+ },
+ "Dorbulla": {
+  "model": "Hutt_Dorbulla_Capital.ALO",
+  "length": 180.0,
+  "attachments": {
+   "QTL_01": ["Underworld_Hutt_Cartels_MRCruiser_Turret_01.ALO", "QTL_01"],
+   "QTL_02": ["Underworld_Hutt_Cartels_MRCruiser_Turret_02.ALO", "QTL_02"],
+   "QTL_03": ["Underworld_Hutt_Cartels_MRCruiser_Turret_03.ALO", "QTL_03"],
+   "QTL_04": ["Underworld_Hutt_Cartels_MRCruiser_Turret_04.ALO", "QTL_04"]
+  },
+  "parts": {
+   "Fore": ["Underworld_Hutt_Cartels_Capital_Front", "Underworld_Hutt_Cartels_Capital_Front_B"],
+   "Aft": ["Underworld_Hutt_Cartels_Capital_Back", "Underworld_Hutt_Cartels_Capital_Back_B"],
+   "Details": ["Underworld_Hutt_Cartels_Capital_Stuff", "Underworld_Hutt_Cartels_Capital_Stuff_B"],
+   "Exhaust": ["Engine_Exhaust", "Engine_Exhaust_B"],
+   "Turret": ["Hull_1", "Hull_1_B"]
+  },
+  "aliases": {
+   "Hullplates_diffuse": "Hull_1"
+  },
+  "lights": {
+   "Lights": [
+    "Hull_Lights_Grid",
+    ["Lights", "Lights_Front_Excess"]
+   ],
+   "Sails": [
+    "Texture_Hexagon_Tile",
+    ["Sails MRCruiser x4"]
+   ]
+  },
+  "glow": {
+   "gradient": [
+    [255, 120, 30],
+    [255, 236, 205]
+   ],
+   "meshes": ["Engine_Exhaust_Glow"],
+   "flat": true
+  },
+  "engines": ["HP_E_R", "HP_E_L"],
+  "faction": "Underworld",
+  "core": ["Fore", "Aft"],
+  "tints": {
+   "Exhaust": [0.6, 0.6, 0.6],
+   "Turret": [0.65, 0.62, 0.55]
+  },
+  "sailColor": [1.0, 0.62, 0.21],
+  "plumes": [
+   [33.3, 301, -19.2, 26.4],
+   [28.7, 304, 24, 17.7],
+   [25, 302, 62.9, 11.6],
+   [-33.3, 301, -19.2, 26.4],
+   [-28.7, 304, 24, 17.7],
+   [-25, 302, 62.9, 11.6]
+  ]
+ },
+ "Qunaalac": {
+  "model": "Underworld_Black_Sun_Privateer.ALO",
+  "length": 140.0,
+  "attachments": {
+   "DTL_01": ["Underworld_Black_Sun_Privateer_DTL_01.ALO", "DTL_01"],
+   "DTL_02": ["Underworld_Black_Sun_Privateer_DTL_02.ALO", "DTL_02"],
+   "DTL_03": ["Underworld_Black_Sun_Privateer_DTL_03.ALO", "DTL_03"],
+   "DTL_04": ["Underworld_Black_Sun_Privateer_DTL_04.ALO", "DTL_04"],
+   "DTL_05": ["Underworld_Black_Sun_Privateer_DTL_05.ALO", "DTL_05"],
+   "DTL_06": ["Underworld_Black_Sun_Privateer_DTL_06.ALO", "DTL_06"],
+   "DTL_07": ["Underworld_Black_Sun_Privateer_DTL_07.ALO", "DTL_07"],
+   "DTL_08": ["Underworld_Black_Sun_Privateer_DTL_08.ALO", "DTL_08"],
+   "QTL_01": ["Underworld_Black_Sun_Privateer_QTL_01.ALO", "QTL_01"],
+   "QTL_02": ["Underworld_Black_Sun_Privateer_QTL_02.ALO", "QTL_02"],
+   "QTL_03": ["Underworld_Black_Sun_Privateer_QTL_03.ALO", "QTL_03"],
+   "QTL_04": ["Underworld_Black_Sun_Privateer_QTL_04.ALO", "QTL_04"]
+  },
+  "parts": {
+   "Hull": ["Underworld_Hutt_Privateer", "Underworld_Hutt_Privateer_B"],
+   "Plates": ["Hull_2", "Hull_2_B"],
+   "Structure": ["Hull_Superstructure", "Hull_Superstructure_B"],
+   "Exhaust": ["Engine_Exhaust", "Engine_Exhaust_B"],
+   "SailFrame": ["T03", "T03_B"]
+  },
+  "lights": {
+   "Lights": [
+    "Hull_Lights_Grid_Rebel",
+    ["light"]
+   ],
+   "Sails": [
+    "Texture_Hexagon_Tile",
+    ["sail"]
+   ]
+  },
+  "glow": {
+   "gradient": [
+    [255, 170, 60],
+    [255, 244, 214]
+   ],
+   "meshes": ["engine"],
+   "flat": true
+  },
+  "engines": ["HP_Engine"],
+  "faction": "Underworld",
+  "core": ["Hull"],
+  "tints": {
+   "Plates": [0.5, 0.5, 0.5],
+   "Structure": [0.6, 0.6, 0.6],
+   "SailFrame": [0.5, 0.5, 0.5]
+  },
+  "sailColor": [1.0, 0.24, 0.21],
+  "plumes": [
+   [0, 176, -23.2, 15.4],
+   [18.5, 184, -4, 10.9],
+   [18.5, 184, -31.9, 10.9],
+   [-18.5, 184, -4, 10.9],
+   [-18.5, 184, -31.9, 10.9]
+  ]
+ },
+ "MandalorianKeldabe": {
+  "model": "Consortium_Keldabe_Battleship.alo",
+  "length": 165.0,
+  "attachments": {
+   "TLT_01": ["Consortium_Keldabe_Battleship_Turbolaser_01.ALO", "TLT_01"],
+   "TLT_02": ["Consortium_Keldabe_Battleship_Turbolaser_02.ALO", "TLT_02"],
+   "TLT_03": ["Consortium_Keldabe_Battleship_Turbolaser_03.ALO", "TLT_03"],
+   "TLT_04": ["Consortium_Keldabe_Battleship_Turbolaser_04.ALO", "TLT_04"],
+   "TLT_05": ["Consortium_Keldabe_Battleship_Turbolaser_05.ALO", "TLT_05"],
+   "TLT_06": ["Consortium_Keldabe_Battleship_Turbolaser_06.ALO", "TLT_06"],
+   "ICT_01": ["Consortium_Keldabe_Battleship_Ion_Cannon_01.ALO", "ICT_01"],
+   "ICT_02": ["Consortium_Keldabe_Battleship_Ion_Cannon_02.ALO", "ICT_02"],
+   "ICT_03": ["Consortium_Keldabe_Battleship_Ion_Cannon_03.ALO", "ICT_03"],
+   "ICT_04": ["Consortium_Keldabe_Battleship_Ion_Cannon_04.ALO", "ICT_04"]
+  },
+  "parts": {
+   "Hull": ["Consortium_Keldabe_Battleship_Hull", "Consortium_Keldabe_Battleship_Hull_B"],
+   "Wing": ["Consortium_Keldabe_Battleship_Wing", "Consortium_Keldabe_Battleship_Wing_B"]
+  },
+  "lights": {
+   "Lights": [
+    "Lightmesh_Windows",
+    ["Lights"]
+   ],
+   "Lamps": [
+    "Consortium_Keldabe_Battleship",
+    ["FireLights", "FirePortDownEyes", "FirePortUpEyes"]
+   ]
+  },
+  "glow": {
+   "texture": "Engine_Glow_Orange",
+   "meshes": ["Engine_Light_R", "Engine_Light_L"]
+  },
+  "engines": ["HP_E_BONE_00", "HP_E_BONE_01"],
+  "faction": "Pirate",
+  "core": ["Hull"],
+  "tints": {},
+  "plumes": [
+   [105.5, 350, 10.3, 44.5],
+   [-104.7, 350, 10.3, 44.5]
+  ]
+ },
+ "Bloodstar": {
+  "model": "Bloodstar.ALO",
+  "length": 138.0,
+  "attachments": {
+   "T_01": ["T_Bloodstar_01.ALO", "T_Attach_01"],
+   "T_02": ["T_Bloodstar_02.ALO", "T_Attach_02"],
+   "T_03": ["T_Bloodstar_03.ALO", "T_Attach_03"],
+   "T_04": ["T_Bloodstar_04.ALO", "T_Attach_04"]
+  },
+  "parts": {
+   "Hull": ["Bloodstar_hull", "Bloodstar_bump"]
+  },
+  "lights": {
+   "Lights": [
+    "Lightmesh_Windows_dense",
+    ["objLights"]
+   ],
+   "HangarLight": [
+    "Bloodstar_hull",
+    ["Hangar_Light"]
+   ]
+  },
+  "glow": {
+   "gradient": [
+    [255, 60, 30],
+    [255, 225, 200]
+   ],
+   "meshes": [],
+   "discs": [
+    [0.2, -15.4, 29],
+    [40.2, 11.5, 7.3],
+    [-39.7, 11.5, 7.3],
+    [30.2, 30, 7.7],
+    [-28.3, 30.3, 7.7],
+    [22.4, 46.6, 5.2],
+    [-19.4, 46.6, 5.2]
+   ]
+  },
+  "engines": ["HP_E_Bone"],
+  "faction": "Underworld",
+  "core": ["Hull"],
+  "tints": {},
+  "plumes": [
+   [0.2, 412, -15.4, 58],
+   [40.2, 393, 11.5, 14.6],
+   [-39.7, 393, 11.5, 14.6],
+   [30.2, 393, 30, 15.4],
+   [-28.3, 393, 30.3, 15.4]
+  ]
+ }
+}

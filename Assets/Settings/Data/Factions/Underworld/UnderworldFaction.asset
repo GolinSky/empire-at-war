@@ -159,6 +159,86 @@ MonoBehaviour:
         <UnitCapacity>k__BackingField: 8
         <Icon>k__BackingField: {fileID: 21300000, guid: 127cc60d82c44ff4c9233a0f55f2a1d2,
           type: 3}
+    - key: 407
+      value:
+        displayName: Tagge
+        description: 
+        role: Battlecruiser / Heavy broadside
+        iconKey: 8d158a2c5076e1c4eb3b900231133594:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: Tagge Battlecruiser
+        <MaxCount>k__BackingField: 3
+        <AvailableLevel>k__BackingField: 5
+        <Price>k__BackingField: 16000
+        <BuildTime>k__BackingField: 81
+        <UnitCapacity>k__BackingField: 20
+        <Icon>k__BackingField: {fileID: 21300000, guid: 8d158a2c5076e1c4eb3b900231133594,
+          type: 3}
+    - key: 408
+      value:
+        displayName: Dor'bulla
+        description: 
+        role: Capital / Shielded carrier
+        iconKey: 146a573f905811048afcb72306c78348:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: Dor'bulla-class Capital Ship
+        <MaxCount>k__BackingField: 10
+        <AvailableLevel>k__BackingField: 3
+        <Price>k__BackingField: 5500
+        <BuildTime>k__BackingField: 45
+        <UnitCapacity>k__BackingField: 8
+        <Icon>k__BackingField: {fileID: 21300000, guid: 146a573f905811048afcb72306c78348,
+          type: 3}
+    - key: 409
+      value:
+        displayName: Qunaalac
+        description: 
+        role: Capital / Fast attack
+        iconKey: 170858ff769516c4c856f919871c0bb9:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: Qunaalac-class Destroyer
+        <MaxCount>k__BackingField: 10
+        <AvailableLevel>k__BackingField: 4
+        <Price>k__BackingField: 6000
+        <BuildTime>k__BackingField: 50
+        <UnitCapacity>k__BackingField: 8
+        <Icon>k__BackingField: {fileID: 21300000, guid: 170858ff769516c4c856f919871c0bb9,
+          type: 3}
+    - key: 410
+      value:
+        displayName: Bloodstar
+        description: 
+        role: Hero capital ship / Command ship
+        iconKey: af67628947623b948938431befac3b6a:21300000
+        isHero: 1
+        isUnique: 0
+        <Name>k__BackingField: Bloodstar (Bar-Kooda)
+        <MaxCount>k__BackingField: 1
+        <AvailableLevel>k__BackingField: 4
+        <Price>k__BackingField: 12000
+        <BuildTime>k__BackingField: 63
+        <UnitCapacity>k__BackingField: 10
+        <Icon>k__BackingField: {fileID: 21300000, guid: af67628947623b948938431befac3b6a,
+          type: 3}
+    - key: 502
+      value:
+        displayName: Mandalorian Keldabe
+        description: 
+        role: Capital / Heavy gun line
+        iconKey: 03a9f5aeb3e3203498199f29a68e2469:21300000
+        isHero: 0
+        isUnique: 0
+        <Name>k__BackingField: Mandalorian Keldabe
+        <MaxCount>k__BackingField: 3
+        <AvailableLevel>k__BackingField: 4
+        <Price>k__BackingField: 7500
+        <BuildTime>k__BackingField: 58
+        <UnitCapacity>k__BackingField: 8
+        <Icon>k__BackingField: {fileID: 21300000, guid: 03a9f5aeb3e3203498199f29a68e2469,
+          type: 3}
   squadrons:
     keyValue:
     - key: 400
@@ -751,4 +831,4 @@ MonoBehaviour:
   superWeapons: 000000000100000002000000
   shipMarks: 0
   fleetJobs: {fileID: 11400000, guid: ed7a49988a96dc346b028167b716ec34, type: 2}
-  dockShips: f4010000f5010000
+  dockShips: f4010000f5010000f6010000

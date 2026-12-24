@@ -38,13 +38,13 @@ public static class DockShopUiBuilder
 
     private static readonly (string Faction, ShipType[] Ships)[] DOCK_SHIPS =
     {
-        ("Empire", new[] { ShipType.Allegiance, ShipType.Titan, ShipType.InterceptorFrigate, ShipType.IPV1 }),
-        ("Republic", new[] { ShipType.Rothana, ShipType.InterceptorFrigate, ShipType.IPV1 }),
+        ("Empire", new[] { ShipType.Allegiance, ShipType.Titan, ShipType.InterceptorFrigate, ShipType.IPV1, ShipType.MandalorianKeldabe }),
+        ("Republic", new[] { ShipType.Rothana, ShipType.InterceptorFrigate, ShipType.IPV1, ShipType.MandalorianKeldabe }),
         ("Rebellion", new[] { ShipType.BothanAssaultCruiser, ShipType.MC50, ShipType.Endurance, ShipType.CD273,
-            ShipType.InterceptorFrigate, ShipType.IPV1 }),
+            ShipType.InterceptorFrigate, ShipType.IPV1, ShipType.MandalorianKeldabe }),
         ("Separatist", new[] { ShipType.Lupus, ShipType.Diamond, ShipType.PatrolFrigate, ShipType.Bulwark,
-            ShipType.InterceptorFrigate, ShipType.IPV1 }),
-        ("Underworld", new[] { ShipType.InterceptorFrigate, ShipType.IPV1 })
+            ShipType.InterceptorFrigate, ShipType.IPV1, ShipType.MandalorianKeldabe }),
+        ("Underworld", new[] { ShipType.InterceptorFrigate, ShipType.IPV1, ShipType.MandalorianKeldabe })
     };
 
     public static string SetDockShips()

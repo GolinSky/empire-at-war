@@ -644,6 +644,41 @@ MonoBehaviour:
         m_SubObjectType: 
         m_SubObjectGUID: 
         m_EditorAssetChanged: 0
+    - key: 407
+      value:
+        m_AssetGUID: af405eef6f0def7449379d6877ecfab4
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: 408
+      value:
+        m_AssetGUID: f3ba84f256f60ed47ba831d3b69100b9
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: 409
+      value:
+        m_AssetGUID: d632c3da9191ebc41988633d123c1075
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: 502
+      value:
+        m_AssetGUID: 06f227ddb5194d7428b8535cfb65289d
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: 410
+      value:
+        m_AssetGUID: 17bb7aba8eb90f14abf5719f0e1dae33
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
   spawnSquadronWrapper:
     keyValue:
     - key: 0

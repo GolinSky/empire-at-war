@@ -486,6 +486,253 @@
       ]
     },
     {
+      "name": "TaggeBattlecruiser",
+      "kind": "ship",
+      "key": 407,
+      "ready": "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0109_ENG.wav",
+      "selection": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0103_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0104_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0105_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0106_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0107_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0108_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0109_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0110_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0111_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0112_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0113_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0114_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0115_ENG.wav"
+      ],
+      "move": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0201_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0202_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0203_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0204_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0205_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0206_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0207_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0208_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0209_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0210_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0211_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0212_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0213_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0214_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0215_ENG.wav"
+      ],
+      "attack": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0307_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0308_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0309_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0310_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0311_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0312_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0313_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0314_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0315_ENG.wav"
+      ],
+      "alarm": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0304_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0306_ENG.wav"
+      ]
+    },
+    {
+      "name": "Dorbulla",
+      "kind": "ship",
+      "key": 408,
+      "ready": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Build_Complete_00.wav",
+      "selection": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Select_00.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Select_01.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Select_02.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Select_03.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Select_04.wav"
+      ],
+      "move": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Move_00.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Move_01.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Move_02.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Move_03.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Move_04.wav"
+      ],
+      "attack": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Attack_00.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Attack_01.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Attack_02.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Attack_03.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Attack_04.wav"
+      ],
+      "alarm": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Low_Warning_00.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Low_Warning_01.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Low_Warning_02.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Low_Warning_03.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Critical_Warning_00.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Critical_Warning_01.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Critical_Warning_02.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Critical_Warning_03.wav"
+      ]
+    },
+    {
+      "name": "Qunaalac",
+      "kind": "ship",
+      "key": 409,
+      "ready": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Build_Complete_00.wav",
+      "selection": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Select_00.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Select_01.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Select_02.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Select_03.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Select_04.wav"
+      ],
+      "move": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Move_00.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Move_01.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Move_02.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Move_03.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Move_04.wav"
+      ],
+      "attack": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Attack_00.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Attack_01.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Attack_02.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Attack_03.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Attack_04.wav"
+      ],
+      "alarm": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Low_Warning_00.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Low_Warning_01.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Low_Warning_02.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Low_Warning_03.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Critical_Warning_00.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Critical_Warning_01.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Critical_Warning_02.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Critical_Warning_03.wav"
+      ]
+    },
+    {
+      "name": "Bloodstar",
+      "kind": "ship",
+      "key": 410,
+      "ready": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Build_Complete_00.wav",
+      "selection": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Select_00.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Select_01.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Select_02.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Select_03.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Select_04.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Select_05.wav"
+      ],
+      "move": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Move_00.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Move_01.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Move_02.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Move_03.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Move_04.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Move_05.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Move_06.wav"
+      ],
+      "attack": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Attack_00.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Attack_01.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Attack_02.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Attack_03.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Attack_04.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Attack_05.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Attack_06.wav"
+      ],
+      "alarm": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Low_Warning_00.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Low_Warning_01.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Low_Warning_02.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Low_Warning_03.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Low_Warning_04.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Low_Warning_05.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Critical_Warning_00.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Critical_Warning_01.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Critical_Warning_02.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Critical_Warning_03.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Critical_Warning_04.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Critical_Warning_05.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Critical_Warning_06.wav"
+      ]
+    },
+    {
+      "name": "MandalorianKeldabe",
+      "kind": "ship",
+      "key": 502,
+      "ready": "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0108_ENG.wav",
+      "selection": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0101_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0102_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0103_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0104_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0105_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0106_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0107_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0108_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0109_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0110_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0111_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0112_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0113_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0114_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0115_ENG.wav"
+      ],
+      "move": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0201_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0202_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0203_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0204_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0205_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0206_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0207_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0208_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0209_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0210_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0211_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0212_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0213_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0214_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0215_ENG.wav"
+      ],
+      "attack": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0307_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0308_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0309_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0310_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0311_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0312_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0313_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0314_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0315_ENG.wav"
+      ],
+      "alarm": [
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Interceptor_IV/U000_I4F0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Vengeance/U000_VGF0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Keldabe/U000_KAD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Aggressor/U000_KCD0306_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0301_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Star_Viper/U000_SVP0302_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Skipray/U000_SBB0304_ENG.wav",
+        "Assets/Audio/Voices/UnitDialogue/Underworld/Crusader/U000_CRU0306_ENG.wav"
+      ]
+    },
+    {
       "name": "Star_Viper",
       "kind": "squadron",
       "key": 400,
@@ -4200,6 +4447,454 @@
       "source": "corruption\\Data\\Audio\\SFX\\sfx2d_english.meg::U000_IG80315_ENG.WAV",
       "sha256": "687bfb39acf0e027b6cc685b43a89bab80685ec2cb0ce234154ddee56a5d9124",
       "subtitle": "They will cease to exist."
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Build_Complete_00.wav",
+      "event": "Dor'bulla_Build_Complete",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Build_Complete_00.wav",
+      "sha256": "6da3fcc09bbcffe3abd4777f6c0ec4168f82783e6319eb0b3e50055519c592ca",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Build_Complete_01.wav",
+      "event": "Dor'bulla_Build_Complete",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Build_Complete_01.wav",
+      "sha256": "461a89d5965217a9c1dc7da749d5ada7ce6adb86262da9b7373f73c03178f2eb",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Build_Complete_02.wav",
+      "event": "Dor'bulla_Build_Complete",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Build_Complete_02.wav",
+      "sha256": "ba22b9e0387392e70bb72054866ef3bcd38efe624fdc243da3fea62d084392ae",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Build_Complete_03.wav",
+      "event": "Dor'bulla_Build_Complete",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Build_Complete_03.wav",
+      "sha256": "26a6e7af73fc1b3f4b2b8b453c6da10f3c02ea28ba723ca0df2074472b357608",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Build_Complete_04.wav",
+      "event": "Dor'bulla_Build_Complete",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Build_Complete_04.wav",
+      "sha256": "ff89e1a69456fd46eb7c9ffb9726e91bdbca4cf071e706e611911cbf433d2aae",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Select_00.wav",
+      "event": "Dor'bulla_Select",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Select_00.wav",
+      "sha256": "ab916b2637d33ee5595ed4bc1f1e210df8a5d5bfce16483de325ee921f171867",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Select_01.wav",
+      "event": "Dor'bulla_Select",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Select_01.wav",
+      "sha256": "0f29434f425e2a7d37fad72797e9694e979dc4588c2738885d4998cd5e74c10c",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Select_02.wav",
+      "event": "Dor'bulla_Select",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Select_02.wav",
+      "sha256": "9895f42d5a715d049d3a6a719b7b537bdccc7aae32a7e9983c1d6d9c47eb743c",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Select_03.wav",
+      "event": "Dor'bulla_Select",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Select_03.wav",
+      "sha256": "b92f0bd0f57c3c8fb73a33535419e3d38ee7d5404bde2812568292d9dc7183e8",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Select_04.wav",
+      "event": "Dor'bulla_Select",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Select_04.wav",
+      "sha256": "bf7700cd376865e1cbf41d9363f18cdfa77a2e1467de18a26721874dc4728c51",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Move_00.wav",
+      "event": "Dor'bulla_Move",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Move_00.wav",
+      "sha256": "be070841dd0c6dc8ef60b246bd196228347f55905c33b36dc2521023c45c1f1e",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Move_01.wav",
+      "event": "Dor'bulla_Move",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Move_01.wav",
+      "sha256": "b17869622821f48e9110f23560b9d79ed0ed84cf435021624357c0bca875a869",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Move_02.wav",
+      "event": "Dor'bulla_Move",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Move_02.wav",
+      "sha256": "7a4f633e3ddc488dd91dde356e96f83027029cd977aaaa7a2a8ea37086556dc1",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Move_03.wav",
+      "event": "Dor'bulla_Move",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Move_03.wav",
+      "sha256": "0170781c8ff5e15fbc67dd3c7e091b2c4a1a99e4c42e043659aadc187158fb29",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Move_04.wav",
+      "event": "Dor'bulla_Move",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Move_04.wav",
+      "sha256": "d47116250dac652dc199c6b3480b39f84f8fcaa5eb010e2c0fc6d4284adcd04e",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Attack_00.wav",
+      "event": "Dor'bulla_Attack",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Attack_00.wav",
+      "sha256": "3e11f00a2a3b8459194380cadc7cea39a41e497c3e4d7624c77ecc807d07ed94",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Attack_01.wav",
+      "event": "Dor'bulla_Attack",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Attack_01.wav",
+      "sha256": "4223df297741b1b76580008f6c49c084cd5fe31fe050f0c78e7923d9074feb96",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Attack_02.wav",
+      "event": "Dor'bulla_Attack",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Attack_02.wav",
+      "sha256": "5fcdf5e87097049791ec9ec50318b9d8636a3bf0d6561c15a65dd285d7156e02",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Attack_03.wav",
+      "event": "Dor'bulla_Attack",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Attack_03.wav",
+      "sha256": "66abc1216dcdd1c7e3c191b2df02556d3c01c756f071426bc96bbbefd7a3dd79",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Attack_04.wav",
+      "event": "Dor'bulla_Attack",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Attack_04.wav",
+      "sha256": "abab60c7cd25093e56570cebd92d914b25cd33e0a7ef0fcc162f04ed477b6a76",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Low_Warning_00.wav",
+      "event": "Dor'bulla_Health_Low_Warning",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Health_Low_Warning_00.wav",
+      "sha256": "5b1722fcada5adaab8d03e8db67f9ff0d6543f58d698f50e78ebab99fd69c4a3",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Low_Warning_01.wav",
+      "event": "Dor'bulla_Health_Low_Warning",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Health_Low_Warning_01.wav",
+      "sha256": "6e1c6c0379d10ed5fd6da9955da3c5ffc6ad0757a842d60294d1d7a10e1a36a9",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Low_Warning_02.wav",
+      "event": "Dor'bulla_Health_Low_Warning",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Health_Low_Warning_02.wav",
+      "sha256": "d936b530738d4c5a0719a9ea5304e2d1c95d03f2bb60d3889a4d938e03a97d4e",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Low_Warning_03.wav",
+      "event": "Dor'bulla_Health_Low_Warning",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Health_Low_Warning_03.wav",
+      "sha256": "652bd62aed99d506fa401e1f69e1555a1b2e3900ae36c088e7ed0263e1843cb7",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Critical_Warning_00.wav",
+      "event": "Dor'bulla_Health_Critical_Warning",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Health_Critical_Warning_00.wav",
+      "sha256": "11587e217ddf373b254e0b2be8e7807f2bc54369f0805df8f804ac45fba477ea",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Critical_Warning_01.wav",
+      "event": "Dor'bulla_Health_Critical_Warning",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Health_Critical_Warning_01.wav",
+      "sha256": "e0c0210f741216930fd069aa092f86fecaedce530c738b337e775c0dc68e63f0",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Critical_Warning_02.wav",
+      "event": "Dor'bulla_Health_Critical_Warning",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Health_Critical_Warning_02.wav",
+      "sha256": "efe3ded652e6bffd8794ccc5329e5b003f43928dea3542231dfb5de01332b7c0",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Dorbulla/Dorbulla_Health_Critical_Warning_03.wav",
+      "event": "Dor'bulla_Health_Critical_Warning",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\BS_Dor'bulla_Capital\\BS_Dor'bulla_Capital_Health_Critical_Warning_03.wav",
+      "sha256": "0e5cf888b927242c0711e040fc58361af89fcf8a0f7adc0f5d6ca475ecfcc133",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Build_Complete_00.wav",
+      "event": "Bloodstar_Build_Complete",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Build_Complete_00.wav",
+      "sha256": "2ad76df91f6336ed18a1fa0a25a4b2fcc81831db029a6d4b7c7d43331c1e16b8",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Build_Complete_01.wav",
+      "event": "Bloodstar_Build_Complete",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Build_Complete_01.wav",
+      "sha256": "b3969aff3bdc0b73face77c3503069e962c347fe3d8289d465dafe97afe82333",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Build_Complete_02.wav",
+      "event": "Bloodstar_Build_Complete",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Build_Complete_02.wav",
+      "sha256": "7dc4ae8b16589d6bc215b310d510ddc46b96a31e026753f3bd8251ef73c51c30",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Select_00.wav",
+      "event": "Bloodstar_Select",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Select_00.wav",
+      "sha256": "a95dde092f603be190c5f0650222d4519c6ea31cde78bcae9b4acee72ffa4a32",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Select_01.wav",
+      "event": "Bloodstar_Select",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Select_01.wav",
+      "sha256": "ca2b6ab374b31cb0b2b1e581425b32b57ce4c14c31c50478a5e34fd59c1afeb2",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Select_02.wav",
+      "event": "Bloodstar_Select",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Select_02.wav",
+      "sha256": "5ead9d2ffcd469cf4ccaa20ad6f44b5618ab23da27aabfebd46c4e5c49013598",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Select_03.wav",
+      "event": "Bloodstar_Select",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Select_03.wav",
+      "sha256": "568d3832157cf6cb139d51fc0d4fb8734b3fbc4e0c364567303c65797aed77c1",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Select_04.wav",
+      "event": "Bloodstar_Select",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Select_04.wav",
+      "sha256": "ff54f8e12e60f854a97fcc21b3a500deb667cb7a89c826a4005ae5161b9b44e8",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Select_05.wav",
+      "event": "Bloodstar_Select",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Select_05.wav",
+      "sha256": "97c8c0bb9d3139e30f67ad655243a9e1d1bc3d7023949e8eed5d51130dde4595",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Move_00.wav",
+      "event": "Bloodstar_Move",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Move_00.wav",
+      "sha256": "f0d8121e302a6f24fdb3ae228aa1751dc016b9e2420f592004c62f930f6c4d9e",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Move_01.wav",
+      "event": "Bloodstar_Move",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Move_01.wav",
+      "sha256": "e5763d886d2877eb272aa044fe9ed949161fe03da3325ed2d6dbba61f7f4584f",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Move_02.wav",
+      "event": "Bloodstar_Move",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Move_02.wav",
+      "sha256": "0b9b13f7fa0a6c7982af961ec999810a458b3302cfde49b0e355fee6cca6cf98",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Move_03.wav",
+      "event": "Bloodstar_Move",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Move_03.wav",
+      "sha256": "854f469542a6bd80889c5e84e717faf78e7a3f8bb0eb143aab2a7bea43f828de",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Move_04.wav",
+      "event": "Bloodstar_Move",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Move_04.wav",
+      "sha256": "482fe7063471227d44833ff689d43567e731623a84d6e7bff696d801fe3cb8c8",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Move_05.wav",
+      "event": "Bloodstar_Move",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Move_05.wav",
+      "sha256": "53f4ff30ae2180bc5bc9a07f668adbf5e0ecac1f579ce9a9afbe1e281b1202a5",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Move_06.wav",
+      "event": "Bloodstar_Move",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Move_06.wav",
+      "sha256": "e7795b4ba0fbaca075d0f86c38397510e652fd07f69bca05f45ba1442726147b",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Attack_00.wav",
+      "event": "Bloodstar_Attack",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Attack_00.wav",
+      "sha256": "28c60c39c30e11aba311967d5a5a8c762288b0e83f7c20ff3b2cd57ca3a2fdf2",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Attack_01.wav",
+      "event": "Bloodstar_Attack",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Attack_01.wav",
+      "sha256": "c1c8faf6da10a8cea2b2a4a654ab1acc0001fd4003be2e079b41051c0c96c0fd",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Attack_02.wav",
+      "event": "Bloodstar_Attack",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Attack_02.wav",
+      "sha256": "d0402370e3b3d412fb0664920f6c97094bbe38ef53e5bd29c07f2fc144d33deb",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Attack_03.wav",
+      "event": "Bloodstar_Attack",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Attack_03.wav",
+      "sha256": "f1456ee30bf1b7c0c6f40739fab965f6e9d40ed4cd8bf489e337893f54c4c2f7",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Attack_04.wav",
+      "event": "Bloodstar_Attack",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Attack_04.wav",
+      "sha256": "6beb985692f21d9d8e2c9f34f22c82c007945a68ba9a33aa1927e484c2a7d9dc",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Attack_05.wav",
+      "event": "Bloodstar_Attack",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Attack_05.wav",
+      "sha256": "83ba01db8b2cf05de4d984ac958ba5472fead47eef67c336d19bea8ad40b131e",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Attack_06.wav",
+      "event": "Bloodstar_Attack",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Attack_06.wav",
+      "sha256": "52b109b3ceefd599591c16694896cbaa08682b9dbb700a89699deede2fd4c48d",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Low_Warning_00.wav",
+      "event": "Bloodstar_Health_Low_Warning",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Health_Low_Warning_00.wav",
+      "sha256": "28a3906e6280e688ce002c12cafb202f719b0023d292fa3b960e388b3ebcefe6",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Low_Warning_01.wav",
+      "event": "Bloodstar_Health_Low_Warning",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Health_Low_Warning_01.wav",
+      "sha256": "52ec8d4aa74bd56ea2d952eda02f1215871a1260be5517128f893a82f7930202",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Low_Warning_02.wav",
+      "event": "Bloodstar_Health_Low_Warning",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Health_Low_Warning_02.wav",
+      "sha256": "47957834d1eca51c7c6df86c6b04f9c7e1683aac8db8965ec22abe17bb932d7a",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Low_Warning_03.wav",
+      "event": "Bloodstar_Health_Low_Warning",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Health_Low_Warning_03.wav",
+      "sha256": "40d1bcabbce0ec8553d25a18fca99c63e9970609d930ddf81603776a5461ef07",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Low_Warning_04.wav",
+      "event": "Bloodstar_Health_Low_Warning",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Health_Low_Warning_04.wav",
+      "sha256": "badf4b626c1710e46279127090cb73b27fb541219c5204bac676a030d730fe4c",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Low_Warning_05.wav",
+      "event": "Bloodstar_Health_Low_Warning",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Health_Low_Warning_05.wav",
+      "sha256": "171cf607e73e85a88b66a493f483899cdda419b4f8fe365dcb482f56190229aa",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Critical_Warning_00.wav",
+      "event": "Bloodstar_Health_Critical_Warning",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Health_Critical_Warning_00.wav",
+      "sha256": "ebdd3a780c042c55a3c6c1ef293abd4d85761300a8d5c88b401adf2ae3c410f5",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Critical_Warning_01.wav",
+      "event": "Bloodstar_Health_Critical_Warning",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Health_Critical_Warning_01.wav",
+      "sha256": "c46663e28cabef4e04ffedcc90c276939525a12ee9cda6ed0a7271954434dd1e",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Critical_Warning_02.wav",
+      "event": "Bloodstar_Health_Critical_Warning",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Health_Critical_Warning_02.wav",
+      "sha256": "e7949a9ea49c7e9bc048879dd2c2e9f14b59cb909f475f2e6182960ae22847fd",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Critical_Warning_03.wav",
+      "event": "Bloodstar_Health_Critical_Warning",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Health_Critical_Warning_03.wav",
+      "sha256": "a844bf8b26a0f85d295121bdb100b1563555b629725946e9c3b3bf208b9155e8",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Critical_Warning_04.wav",
+      "event": "Bloodstar_Health_Critical_Warning",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Health_Critical_Warning_04.wav",
+      "sha256": "9763734ed8efaa39e4e9c939649f38027904fba2cb4c84085043521dd7cc8cc9",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Critical_Warning_05.wav",
+      "event": "Bloodstar_Health_Critical_Warning",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Health_Critical_Warning_05.wav",
+      "sha256": "1d8360fc0adcd040add4f9e5e11ac79a7de06ac0b8860612c938a2d74fd25079",
+      "subtitle": ""
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Underworld/Bloodstar/Bloodstar_Health_Critical_Warning_06.wav",
+      "event": "Bloodstar_Health_Critical_Warning",
+      "source": "AotR 1397421866\\Data\\Audio\\UnitVO\\Bloodstar\\Bloodstar_Health_Critical_Warning_06.wav",
+      "sha256": "a74edc1284025102510c85c25a6b4dc49966771490d16b662226249a041f388e",
+      "subtitle": ""
     }
   ]
 }
