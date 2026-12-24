@@ -54,7 +54,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 !_enemyStructurePlacementService.TryGetScoutTarget(out _) ||
                 !_wings.TrySelectSquadron(shipCount, out KeyValuePair<SquadronType, FactionData> scout, captureWing: true) ||
                 !_rules.IsAffordable(scout.Value) ||
-                !_plan.LeavesSavedMoney("scout", scout.Key.ToString(), scout.Value.Price))
+                !_plan.LeavesSavedMoney("scout", UnitKeys.Get(scout.Key), scout.Value.Price))
             {
                 return false;
             }

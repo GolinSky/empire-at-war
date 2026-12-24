@@ -283,7 +283,7 @@ namespace EmpireAtWar.Platform.Saves
                 ShipType shipType = unit.UnitType.ShipType;
                 if (!IsFielded(factions, unit.UnitType) ||
                     (rosters.TryGetValue(unit.Owner, out FactionRoster roster) && !ShipRequestRestore.CanRestoreShip(roster, shipType)))
-                    throw new InvalidDataException($"Ship {shipType} cannot be restored for {unit.Owner}.");
+                    throw new InvalidDataException($"Ship {UnitKeys.Get(shipType)} cannot be restored for {unit.Owner}.");
                 ShipDefinition ship = units.GetShip(shipType);
                 ShipData data = _assets.Load<ShipData>(ship.Data.AssetGUID);
                 ShipEntity view = _assets.LoadComponent<ShipEntity>(ship.View.AssetGUID);
@@ -307,9 +307,9 @@ namespace EmpireAtWar.Platform.Saves
                     {
                         hangar = fitted;
                         changes.Hangars.Add((unit, fitted));
-                        changes.Note($"{shipType}: hangar bays updated to current data.");
+                        changes.Note($"{UnitKeys.Get(shipType)}: hangar bays updated to current data.");
                         if (released > 0)
-                            changes.Note($"{shipType}: squadrons from removed hangar bays now fly without a bay.");
+                            changes.Note($"{UnitKeys.Get(shipType)}: squadrons from removed hangar bays now fly without a bay.");
                     }
                 }
                 ValidateHangar(hangar, data.HangarBays.Count, squadrons, adoptedSquadrons, unit.Id);
@@ -317,7 +317,7 @@ namespace EmpireAtWar.Platform.Saves
             }
             SquadronType squadronType = unit.UnitType.SquadronType;
             if (!IsFielded(factions, unit.UnitType))
-                throw new InvalidDataException($"Squadron {unit.Id} has unknown squadron type {squadronType}.");
+                throw new InvalidDataException($"Squadron {unit.Id} has unknown squadron type {UnitKeys.Get(squadronType)}.");
             SquadronDefinition squadron = units.GetSquadron(squadronType);
             SquadronData squadronData = _assets.Load<SquadronData>(squadron.Data.AssetGUID);
             AbilitySlotSave[] squadronSlots = unit.Abilities;
@@ -331,7 +331,7 @@ namespace EmpireAtWar.Platform.Saves
             ValidateHangar(unit.Hangar, 0, squadrons, adoptedSquadrons, unit.Id);
             int fighters = _assets.LoadComponent<Squadron>(squadron.View.AssetGUID).Bindings.SquadronHealth.FighterCount;
             if (unit.Health == null || unit.Health.MemberHull.Length != fighters || unit.Health.MemberShields.Length != fighters)
-                throw new InvalidDataException($"Saved {unit.Health?.MemberHull.Length ?? 0} fighters; {squadronType} has {fighters}.");
+                throw new InvalidDataException($"Saved {unit.Health?.MemberHull.Length ?? 0} fighters; {UnitKeys.Get(squadronType)} has {fighters}.");
         }
 
         /// <summary>
@@ -350,8 +350,8 @@ namespace EmpireAtWar.Platform.Saves
             health = UnitHealthSave.ForShip(health.Hull, health.Shields, hardPoints);
             changes.Health.Add((unit, health));
             changes.Note(hardPointCount > savedCount
-                ? $"{shipType}: {hardPointCount - savedCount} hardpoints added at full health."
-                : $"{shipType}: {savedCount - hardPointCount} hardpoints removed.");
+                ? $"{UnitKeys.Get(shipType)}: {hardPointCount - savedCount} hardpoints added at full health."
+                : $"{UnitKeys.Get(shipType)}: {savedCount - hardPointCount} hardpoints removed.");
             return health;
         }
 

@@ -338,14 +338,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
             {
                 UnitTypeId ship = UnitTypeId.Ship(option.Key);
-                _ships.AddCounterOption<ShipUnitRequest>(ship, option.Key.ToString(), option.Value,
+                _ships.AddCounterOption<ShipUnitRequest>(ship, UnitKeys.Get(option.Key), option.Value,
                     _rules.IsAvailable(ship, option.Value), true, false);
             }
 
             foreach (KeyValuePair<SquadronType, FactionData> option in _factionModel.SquadronFactionData)
             {
                 UnitTypeId wing = UnitTypeId.Squadron(option.Key);
-                _ships.AddCounterOption<SquadronUnitRequest>(wing, option.Key.ToString(),
+                _ships.AddCounterOption<SquadronUnitRequest>(wing, UnitKeys.Get(option.Key),
                     option.Value, _rules.IsAvailable(wing, option.Value) && !option.Value.IsHero, true, false);
             }
 
@@ -428,8 +428,8 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary><see cref="IsOfferedForPlan"/> and may be queued now: queue limit, no build of the type waiting.</summary>
         private bool CanOrderForPlan(UnitTypeId unit) =>
             IsOfferedForPlan(unit) && (unit.IsShip
-                ? _rules.CanReserve<ShipUnitRequest>(unit.ShipType.ToString(), _rules.GetData(unit), true)
-                : _rules.CanReserve<SquadronUnitRequest>(unit.SquadronType.ToString(), _rules.GetData(unit), true));
+                ? _rules.CanReserve<ShipUnitRequest>(UnitKeys.Get(unit.ShipType), _rules.GetData(unit), true)
+                : _rules.CanReserve<SquadronUnitRequest>(UnitKeys.Get(unit.SquadronType), _rules.GetData(unit), true));
 
         /// <summary>D4: wings the hangars of owned ships field; bomber wings fill BomberStrike, the rest FighterCover.</summary>
         private int CountHangarWings(FleetJob job)
@@ -437,7 +437,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             int count = 0;
             foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
             {
-                int owned = _unitLimitModel.GetReservedCount<ShipUnitRequest>(option.Key.ToString());
+                int owned = _unitLimitModel.GetReservedCount<ShipUnitRequest>(UnitKeys.Get(option.Key));
                 if (owned == 0)
                 {
                     continue;

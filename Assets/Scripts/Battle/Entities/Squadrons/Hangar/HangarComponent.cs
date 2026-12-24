@@ -195,7 +195,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             ISquadronFacade squadron = Launch(_data.HangarBays[bay].SquadronType, point);
             _airWing.Track(squadron, bay);
             SquadronTelemetry.Hangar("launch", _owner, _carrierId, bay, squadron.EntityId,
-                _data.HangarBays[bay].SquadronType.ToString(), point.position,
+                UnitKeys.Get(_data.HangarBays[bay].SquadronType), point.position,
                 $"source={source};reserve={Model.GetReserve(bay)};active={Model.GetActive(bay)}");
         }
 

@@ -54,6 +54,34 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(keys, Is.Unique);
         }
 
+        // UnitKeysSetUp registers the keys the way the project start does.
+        [Test]
+        public void UnitKeys_AreTheCatalogKeysAndTheNumberForAnUnknownId()
+        {
+            foreach (UnitDefinition definition in AllDefinitions())
+            {
+                Assert.That(UnitKeys.Get(definition.TypeId), Is.SameAs(definition.Key));
+                Assert.That(definition.TypeId.ToString(), Is.SameAs(definition.Key));
+            }
+
+            Assert.That(UnitKeys.Get(UnitTypeId.FromShipId(UNKNOWN_ID)), Is.EqualTo("-1"));
+        }
+
+        [Test]
+        public void RequestIds_AreTheCatalogKeys()
+        {
+            foreach (ShipDefinition ship in _catalog.Ships)
+            {
+                Assert.That(new ShipUnitRequest(new FactionData(), ship.TypeId.ShipType).Id, Is.EqualTo(ship.Key));
+            }
+
+            foreach (SquadronDefinition squadron in _catalog.Squadrons)
+            {
+                Assert.That(new SquadronUnitRequest(new FactionData(), squadron.TypeId.SquadronType).Id,
+                    Is.EqualTo(squadron.Key));
+            }
+        }
+
         [Test]
         public void ShipDefinitions_NameTheAssetsOfTheOldRegistries()
         {

@@ -18,10 +18,14 @@ namespace EmpireAtWar.Battle.Economy
         // Cached: the faction UI compares Ids for every card every frame, and ToString allocated each time.
         public sealed override string Id { get; }
 
-        protected UnitRequest(FactionData factionData, TKey key):base(factionData)
+        protected UnitRequest(FactionData factionData, TKey key) : this(factionData, key, key.ToString())
+        {
+        }
+
+        protected UnitRequest(FactionData factionData, TKey key, string id):base(factionData)
         {
             Key = key;
-            Id = key.ToString();
+            Id = id;
         }
     }
 }

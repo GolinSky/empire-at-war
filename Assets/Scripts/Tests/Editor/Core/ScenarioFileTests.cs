@@ -19,6 +19,7 @@ namespace EmpireAtWar.Tests.Editor
     public sealed class ScenarioFileTests
     {
         private const string SCENARIO_FOLDER = "Tools/BattleAudit/Scenarios";
+        private const string UNIT_CATALOG_PATH = "Assets/Settings/Data/Units/UnitCatalog.asset";
 
         [TestCase("scenarios.json")]
         [TestCase("scenarios_height.json")]
@@ -53,6 +54,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             ScenarioFile file = Read(fileName);
             FactionCatalog factions = TestFactionCatalog.Load();
+            UnitCatalog units = AssetDatabase.LoadAssetAtPath<UnitCatalog>(UNIT_CATALOG_PATH);
 
             Assert.That(file.groups.Select(group => group.name), Is.Unique);
             foreach (ScenarioFile.GroupSetup group in file.groups)
@@ -65,8 +67,8 @@ namespace EmpireAtWar.Tests.Editor
                 FactionDefinition faction = factions.GetByKey(owner.faction);
                 foreach (string type in group.types)
                 {
-                    Assert.That(Enum.IsDefined(typeof(ShipType), type), type);
-                    Assert.That(faction.Ships.ContainsKey(ScenarioFile.ParseEnum<ShipType>(type)),
+                    Assert.That(units.TryGetByKey(type, out UnitDefinition unit) && unit.TypeId.IsShip, type);
+                    Assert.That(faction.Ships.ContainsKey(unit.TypeId.ShipType),
                         $"{group.name}: {owner.faction} builds no {type}");
                 }
             }

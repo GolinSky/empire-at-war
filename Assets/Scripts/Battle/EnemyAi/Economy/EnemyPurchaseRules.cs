@@ -113,7 +113,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal string GetShipBuyBlock(UnitTypeId ship)
         {
             FactionData data = GetData(ship);
-            string requestId = ship.ShipType.ToString();
+            string requestId = UnitKeys.Get(ship.ShipType);
             return !FitsRemainingCapacity(data) ? BLOCK_ROOM
                 : _purchaseProcessor.HasWaitingBuild(requestId) ? BLOCK_WAITING_BUILD
                 : !_purchaseProcessor.CanQueue(requestId, PurchaseLimits.GetQueueLimit(data, true)) ? BLOCK_QUEUE
@@ -136,8 +136,8 @@ namespace EmpireAtWar.Battle.EnemyAi
             : _factionModel.SquadronFactionData[unit.SquadronType];
 
         internal int GetReservedCount(UnitTypeId unit) => unit.IsShip
-            ? _unitLimitModel.GetReservedCount<ShipUnitRequest>(unit.ShipType.ToString())
-            : _unitLimitModel.GetReservedCount<SquadronUnitRequest>(unit.SquadronType.ToString());
+            ? _unitLimitModel.GetReservedCount<ShipUnitRequest>(UnitKeys.Get(unit.ShipType))
+            : _unitLimitModel.GetReservedCount<SquadronUnitRequest>(UnitKeys.Get(unit.SquadronType));
 
         internal int CountReservedShips()
         {
@@ -146,7 +146,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                      in _factionModel.ShipFactionData)
             {
                 count += _unitLimitModel.GetReservedCount<ShipUnitRequest>(
-                    option.Key.ToString());
+                    UnitKeys.Get(option.Key));
             }
 
             return count;
@@ -185,7 +185,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                      in _factionModel.SquadronFactionData)
             {
                 squadronCount += _unitLimitModel.GetReservedCount<SquadronUnitRequest>(
-                    option.Key.ToString());
+                    UnitKeys.Get(option.Key));
             }
 
             return squadronCount;
@@ -197,7 +197,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             int largest = 0;
             foreach (KeyValuePair<ShipType, FactionData> option in _factionModel.ShipFactionData)
             {
-                if (_unitLimitModel.GetReservedCount<ShipUnitRequest>(option.Key.ToString()) > 0)
+                if (_unitLimitModel.GetReservedCount<ShipUnitRequest>(UnitKeys.Get(option.Key)) > 0)
                 {
                     largest = Math.Max(largest, option.Value.UnitCapacity);
                 }

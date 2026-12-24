@@ -64,7 +64,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "heroPurchase",
-                FormattableString.Invariant($"unit={option.Key};price={option.Value.Price};money={_economyModel.Money:F1}"));
+                FormattableString.Invariant($"unit={UnitKeys.Get(option.Key)};price={option.Value.Price};money={_economyModel.Money:F1}"));
             UnitRequest request = _requestFactory.ConstructUnitRequest(option.Value, option.Key);
             _recorder.RecordExtraPurchase(request);
             _purchaseProcessor.Purchase(request);

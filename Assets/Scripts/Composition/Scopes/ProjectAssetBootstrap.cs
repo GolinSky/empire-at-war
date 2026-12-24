@@ -46,6 +46,7 @@ namespace EmpireAtWar.Composition
                 BeginProjectPreloads();
                 await Assets.CompletePreloadsAsync(cancellationToken);
                 RegisterFactionLogKeys();
+                RegisterUnitKeys();
                 SceneType scene = Assets.Load<SceneData>(nameof(SceneData)).GetCurrentScene();
                 if (scene == SceneType.Battle)
                     await BattlePreloader.PrepareAsync(_session.Battle, _session.PendingBattleSave != null, cancellationToken);
@@ -87,6 +88,20 @@ namespace EmpireAtWar.Composition
             foreach (FactionDefinition faction in Assets.Load<FactionCatalog>(nameof(FactionCatalog)).Factions)
             {
                 FactionLogKeys.Register(faction.Id, faction.Key);
+            }
+        }
+
+        private void RegisterUnitKeys()
+        {
+            UnitCatalog units = Assets.Load<UnitCatalog>(nameof(UnitCatalog));
+            foreach (UnitDefinition ship in units.Ships)
+            {
+                UnitKeys.Register(ship.TypeId, ship.Key);
+            }
+
+            foreach (UnitDefinition squadron in units.Squadrons)
+            {
+                UnitKeys.Register(squadron.TypeId, squadron.Key);
             }
         }
     }

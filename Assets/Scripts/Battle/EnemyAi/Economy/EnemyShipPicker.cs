@@ -170,7 +170,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 UnitTypeId unitId = UnitTypeId.Ship(option.Key);
                 // Hero ships are bought by the fleet plan only (hero first, user 2026-12-09), never a counter pick.
-                AddCounterOption<ShipUnitRequest>(unitId, option.Key.ToString(), option.Value,
+                AddCounterOption<ShipUnitRequest>(unitId, UnitKeys.Get(option.Key), option.Value,
                     !option.Value.IsHero && _rules.IsAvailable(unitId, option.Value) && _rules.IsShipClassAllowed(unitId) &&
                     IsShipTierAllowed(option.Value, unitId), hasSquadronRoom, requireAffordable);
             }
@@ -182,7 +182,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 UnitTypeId squadronId = UnitTypeId.Squadron(option.Key);
                 bool bomber = _profileCatalog.Get(squadronId).ShipClass == ShipClass.Bomber;
-                AddCounterOption<SquadronUnitRequest>(squadronId, option.Key.ToString(),
+                AddCounterOption<SquadronUnitRequest>(squadronId, UnitKeys.Get(option.Key),
                     option.Value, !shipsOnly && hasSquadronRoom && (hasOwnShips || !bomber), hasSquadronRoom,
                     requireAffordable);
             }
@@ -347,7 +347,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (option.Value.IsHero || !_rules.IsAvailable(unitType, option.Value) || !_rules.IsShipClassAllowed(unitType) ||
                     !IsShipTierAllowed(option.Value, unitType) ||
                     !_rules.CanReserve<ShipUnitRequest>(
-                        option.Key.ToString(),
+                        UnitKeys.Get(option.Key),
                         option.Value, true))
                 {
                     continue;
@@ -369,7 +369,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
 
                 int reservedCount = _unitLimitModel.GetReservedCount<ShipUnitRequest>(
-                    option.Key.ToString());
+                    UnitKeys.Get(option.Key));
                 float combatValuePerCredit = _profileCatalog.Get(unitType).GetCombatValue() /
                     Math.Max(1, option.Value.Price);
                 bool fits = _rules.FitsRemainingCapacity(option.Value);
@@ -443,13 +443,13 @@ namespace EmpireAtWar.Battle.EnemyAi
                 {
                     EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "lateDefenderSkipped",
                         FormattableString.Invariant(
-                            $"unit={lateDefender.Key};etaSeconds={lateArrival:F1};timeToLoss={_stationPressure.EstimatedTimeToLossSeconds:F1};defense={_stationPressure.DefenseAdvantage:F2};{_stationPressure.CriticalFields}"));
+                            $"unit={UnitKeys.Get(lateDefender.Key)};etaSeconds={lateArrival:F1};timeToLoss={_stationPressure.EstimatedTimeToLossSeconds:F1};defense={_stationPressure.DefenseAdvantage:F2};{_stationPressure.CriticalFields}"));
                     return false;
                 }
                 selected = lateDefender;
                 EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "criticalLateDefender",
                     FormattableString.Invariant(
-                        $"unit={lateDefender.Key};etaSeconds={lateArrival:F1};timeToLoss={_stationPressure.EstimatedTimeToLossSeconds:F1};{_stationPressure.CriticalFields}"));
+                        $"unit={UnitKeys.Get(lateDefender.Key)};etaSeconds={lateArrival:F1};timeToLoss={_stationPressure.EstimatedTimeToLossSeconds:F1};{_stationPressure.CriticalFields}"));
                 return true;
             }
             // At the unit cap with money for the dearest candidate, a freed slot goes to the best value per slot (W34 b).
@@ -475,7 +475,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // A unique type (hero, dreadnought) already queued or alive cannot be bought as a defender.
                 if (!_rules.IsAvailable(unitType, option.Value) || !_rules.FitsRemainingCapacity(option.Value) ||
                     !_rules.IsShipClassAllowed(unitType) || _profileCatalog.Get(unitType).GetCombatValue() <= 0f ||
-                    !_rules.CanReserve<ShipUnitRequest>(option.Key.ToString(), option.Value, true))
+                    !_rules.CanReserve<ShipUnitRequest>(UnitKeys.Get(option.Key), option.Value, true))
                 {
                     continue;
                 }
@@ -498,7 +498,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 UnitTypeId unitType = UnitTypeId.Ship(option.Key);
                 if (_rules.IsAvailable(unitType, option.Value) && _rules.IsShipClassAllowed(unitType) &&
                     _rules.FitsRemainingCapacity(option.Value) &&
-                    _rules.CanReserve<ShipUnitRequest>(option.Key.ToString(), option.Value, true))
+                    _rules.CanReserve<ShipUnitRequest>(UnitKeys.Get(option.Key), option.Value, true))
                 {
                     return true;
                 }
@@ -538,7 +538,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 UnitTypeId unitType = UnitTypeId.Ship(option.Key);
                 if (_rules.IsAvailable(unitType, option.Value) && _rules.IsShipClassAllowed(unitType) &&
                     IsShipTierAllowed(option.Value, unitType) &&
-                    _rules.CanReserve<ShipUnitRequest>(option.Key.ToString(), option.Value, true))
+                    _rules.CanReserve<ShipUnitRequest>(UnitKeys.Get(option.Key), option.Value, true))
                 {
                     return true;
                 }
@@ -576,7 +576,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (EnemyPurchaseMath.FitsAfterOneLoss(option.Value.UnitCapacity, free, largestOwn) &&
                     _rules.IsAvailable(unitType, option.Value) &&
                     _rules.IsShipClassAllowed(unitType) && IsShipTierAllowed(option.Value, unitType) &&
-                    _rules.CanReserve<ShipUnitRequest>(option.Key.ToString(), option.Value, true))
+                    _rules.CanReserve<ShipUnitRequest>(UnitKeys.Get(option.Key), option.Value, true))
                 {
                     dearest = Math.Max(dearest, option.Value.Price);
                 }
@@ -648,7 +648,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (IsLevel1Corvette(option.Value, UnitTypeId.Ship(option.Key)))
                 {
-                    count += _unitLimitModel.GetReservedCount<ShipUnitRequest>(option.Key.ToString());
+                    count += _unitLimitModel.GetReservedCount<ShipUnitRequest>(UnitKeys.Get(option.Key));
                 }
             }
             return count;

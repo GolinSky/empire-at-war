@@ -44,7 +44,8 @@ namespace EmpireAtWar.Battle.Entities
 
         public override int GetHashCode() => ((int)_category * 397) ^ _type;
 
-        public override string ToString() => IsShip ? ((ShipType)_type).ToString() : ((SquadronType)_type).ToString();
+        /// <summary>The unit definition's key.</summary>
+        public override string ToString() => UnitKeys.Get(this);
 
         public static bool operator ==(UnitTypeId left, UnitTypeId right) => left.Equals(right);
 

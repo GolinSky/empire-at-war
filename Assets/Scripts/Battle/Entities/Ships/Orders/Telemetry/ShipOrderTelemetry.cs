@@ -153,7 +153,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 caster.Modifiers.IsCloaked ? 1 : 0, facingDot, caster.Health.Hull, caster.Health.Shields,
                 reason.Replace("\"", "\"\""),
                 movement is IShipMovementDiagnostics diagnostics ? diagnostics.MovementDiagnostics : "",
-                attack, source.ShipType, attackTargetInReach ? 1 : 0, _issuer, _detail,
+                attack, UnitKeys.Get(source.ShipType), attackTargetInReach ? 1 : 0, _issuer, _detail,
                 Mathf.Atan2(source.Forward.x, source.Forward.z) * Mathf.Rad2Deg, position.y));
             if (kind == "release") _nextSample.Remove(orders);
 #endif

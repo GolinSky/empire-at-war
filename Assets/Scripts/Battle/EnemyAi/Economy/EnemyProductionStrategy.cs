@@ -409,7 +409,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 string bestFit = !choiceFits && canOrderShips &&
                     _ships.TrySelectShip(shipCount, _capacityBlocked, out KeyValuePair<ShipType, FactionData> bestFitShip,
                         requireAffordable: true)
-                    ? bestFitShip.Key.ToString() : "none";
+                    ? UnitKeys.Get(bestFitShip.Key) : "none";
                 _recorder.RecordShipWait(combatChoice, _unitLimitModel.CurrentUnitCapacity, _rules.PurchaseCapacityLimit,
                     _unitLimitModel.DeployedUnitCapacity, _battleRules.MaxUnitCapacity, shipChoice,
                     _ships.GetArrivalSeconds(combatChoice, shipChoice), savingForSeconds, choiceFits, bestFit, waitReason);
@@ -544,7 +544,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _stateProvider.PrefersAssaultCapitals &&
                 _ships.TrySelectShip(shipCount, _capacityBlocked, out var capital, requireAffordable: true,
                     capitalOnly: true, respectJobTargets: true) &&
-                _plan.LeavesSavedMoney("capital", capital.Key.ToString(), capital.Value.Price))
+                _plan.LeavesSavedMoney("capital", UnitKeys.Get(capital.Key), capital.Value.Price))
             {
                 ship = capital;
                 hasPick = false;
@@ -561,7 +561,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                                    !_factionModel.IsAssaultCapital(combatChoice.ShipType, _profileCatalog.Get(combatChoice).ShipClass)) &&
                                   _wings.TrySelectSquadron(shipCount, out squadron, needsCaptureWings) &&
                                   _rules.IsAffordable(squadron.Value) &&
-                                  _plan.LeavesSavedMoney("fallbackWing", squadron.Key.ToString(),
+                                  _plan.LeavesSavedMoney("fallbackWing", UnitKeys.Get(squadron.Key),
                                       squadron.Value.Price));
             // Satellites and mines on captured sites are paid before any ship and any extra wing; only missing capture
             // wings keep being bought meanwhile.

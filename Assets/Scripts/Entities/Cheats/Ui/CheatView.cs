@@ -139,7 +139,7 @@ namespace EmpireAtWar.Views.Cheats
             for (int index = 0; index < ships.Count; index++)
             {
                 _ships[index] = ships[index];
-                _shipNames[index] = ships[index].ToString();
+                _shipNames[index] = UnitKeys.Get(ships[index]);
             }
 
             _selectedShip = 0;

@@ -47,7 +47,7 @@ namespace EmpireAtWar.Ui.Hud.Flow
                     // A save can hold losses of a ship since retired from every roster; its icon stays.
                     return _factions.TryGetShipFactionData(ship, out FactionData shipData)
                         ? Describe(shipData, _icons.GetShipIcon(ship), loss.Count)
-                        : (RetiredUnitName(ship.ToString()), _icons.GetShipIcon(ship), loss.Count);
+                        : (RetiredUnitName(UnitKeys.Get(ship)), _icons.GetShipIcon(ship), loss.Count);
                 case BattleLossKind.Squadron:
                     var squadron = loss.UnitType.SquadronType;
                     // The legacy Delta-7 has an icon but no faction roster entry.
@@ -55,7 +55,7 @@ namespace EmpireAtWar.Ui.Hud.Flow
                         return ("Delta-7", _icons.GetSquadronIcon(squadron), loss.Count);
                     return _factions.TryGetSquadronFactionData(squadron, out FactionData squadronData)
                         ? Describe(squadronData, _icons.GetSquadronIcon(squadron), loss.Count)
-                        : (RetiredUnitName(squadron.ToString()), _icons.GetSquadronIcon(squadron), loss.Count);
+                        : (RetiredUnitName(UnitKeys.Get(squadron)), _icons.GetSquadronIcon(squadron), loss.Count);
                 case BattleLossKind.SpaceStation:
                     return ($"{_factions.Get(loss.StationFaction).DisplayName} Space Station (Level {loss.StationLevel})",
                         _stations.GetSecondStationFactionData(loss.StationFaction).Icon, loss.Count);
@@ -79,8 +79,8 @@ namespace EmpireAtWar.Ui.Hud.Flow
         }
 
         /// <summary>"CorellianBattlecruiser" → "Corellian Battlecruiser".</summary>
-        private static string RetiredUnitName(string typeName) =>
-            Regex.Replace(typeName, "(?<=[a-z0-9])(?=[A-Z])", " ");
+        private static string RetiredUnitName(string unitKey) =>
+            Regex.Replace(unitKey, "(?<=[a-z0-9])(?=[A-Z])", " ");
 
         private static (string Name, Sprite Icon, int Count) Describe(SiteFacilityCost cost, int count) =>
             (cost.Name, cost.Icon, count);

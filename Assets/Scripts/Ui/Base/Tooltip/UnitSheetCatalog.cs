@@ -54,14 +54,14 @@ namespace EmpireAtWar.Ui.Base.Tooltip
         {
             foreach (FactionDefinition faction in _factions.Factions)
                 if (faction.Ships.ContainsKey(shipType)) return faction.FactionType;
-            throw new KeyNotFoundException($"No faction builds ship {shipType}.");
+            throw new KeyNotFoundException($"No faction builds ship {UnitKeys.Get(shipType)}.");
         }
 
         private FactionType FindSquadronFaction(SquadronType squadronType)
         {
             foreach (FactionDefinition faction in _factions.Factions)
                 if (faction.Squadrons.ContainsKey(squadronType)) return faction.FactionType;
-            throw new KeyNotFoundException($"No faction fields squadron {squadronType}.");
+            throw new KeyNotFoundException($"No faction fields squadron {UnitKeys.Get(squadronType)}.");
         }
     }
 }

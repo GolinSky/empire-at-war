@@ -99,7 +99,7 @@ namespace EmpireAtWar.Battle.Economy
         public FactionData GetShipFactionData(ShipType shipType) =>
             TryGetShipFactionData(shipType, out FactionData data)
                 ? data
-                : throw new KeyNotFoundException($"No faction data for ship {shipType}.");
+                : throw new KeyNotFoundException($"No faction data for ship {UnitKeys.Get(shipType)}.");
 
         /// <summary>False for a ship no roster builds, such as one retired from the game but still in old saves.</summary>
         public bool TryGetShipFactionData(ShipType shipType, out FactionData data)
@@ -119,7 +119,7 @@ namespace EmpireAtWar.Battle.Economy
             if (Get(owner).Ships.ContainsKey(shipType)) return owner;
             foreach (FactionDefinition faction in factions)
                 if (faction.Ships.ContainsKey(shipType)) return faction.FactionType;
-            throw new KeyNotFoundException($"No faction builds ship {shipType}.");
+            throw new KeyNotFoundException($"No faction builds ship {UnitKeys.Get(shipType)}.");
         }
 
         /// <summary>The faction this squadron belongs to; same rule as <see cref="GetShipFaction"/>.</summary>
@@ -128,13 +128,13 @@ namespace EmpireAtWar.Battle.Economy
             if (Get(owner).Squadrons.ContainsKey(squadronType)) return owner;
             foreach (FactionDefinition faction in factions)
                 if (faction.Squadrons.ContainsKey(squadronType)) return faction.FactionType;
-            throw new KeyNotFoundException($"No faction fields squadron {squadronType}.");
+            throw new KeyNotFoundException($"No faction fields squadron {UnitKeys.Get(squadronType)}.");
         }
 
         public FactionData GetSquadronFactionData(SquadronType squadronType) =>
             TryGetSquadronFactionData(squadronType, out FactionData data)
                 ? data
-                : throw new KeyNotFoundException($"No faction data for squadron {squadronType}.");
+                : throw new KeyNotFoundException($"No faction data for squadron {UnitKeys.Get(squadronType)}.");
 
         /// <summary>False for a squadron no roster fields; same rule as <see cref="TryGetShipFactionData"/>.</summary>
         public bool TryGetSquadronFactionData(SquadronType squadronType, out FactionData data)

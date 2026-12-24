@@ -73,7 +73,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _rebuyAt = now + REBUY_HOLD_SECONDS;
             }
 
-            string requestId = scout.ToString();
+            string requestId = UnitKeys.Get(scout);
             if (now < _rebuyAt || _stationPressure.IsStationCritical || _decisionModel.NeedsMinimumFleet(shipCount) ||
                 !_rules.IsAvailable(UnitTypeId.Ship(scout), data) || !_rules.CanReserve<ShipUnitRequest>(requestId, data) ||
                 !_rules.IsAffordable(data) || !_plan.LeavesSavedMoney("stealthScout", requestId, data.Price))
@@ -82,7 +82,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "stealthScout",
-                FormattableString.Invariant($"event=bought;unit={scout};price={data.Price}"));
+                FormattableString.Invariant($"event=bought;unit={UnitKeys.Get(scout)};price={data.Price}"));
             UnitRequest request = _requestFactory.ConstructUnitRequest(data, scout);
             _recorder.RecordExtraPurchase(request);
             _purchaseProcessor.Purchase(request);

@@ -90,10 +90,10 @@ namespace EmpireAtWar.Battle.EnemyAi
 
                 ShipType type = unit.UnitTypeId.ShipType;
                 Count(jobs, economy.GetFleetJobLabel(type));
-                Count(types, type.ToString());
+                Count(types, UnitKeys.Get(type));
                 if (ship == flagship)
                 {
-                    flagshipType = type.ToString();
+                    flagshipType = UnitKeys.Get(type);
                 }
             }
 

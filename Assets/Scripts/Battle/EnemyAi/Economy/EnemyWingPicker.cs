@@ -92,7 +92,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (_profileCatalog.Get(UnitTypeId.Squadron(option.Key)).ShipClass == ShipClass.HeroStrikecraft)
                 {
-                    count += _unitLimitModel.GetReservedCount<SquadronUnitRequest>(option.Key.ToString());
+                    count += _unitLimitModel.GetReservedCount<SquadronUnitRequest>(UnitKeys.Get(option.Key));
                 }
             }
 
@@ -111,7 +111,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 UnitTypeId unitType = UnitTypeId.Ship(option.Key);
                 _liveUnitCounts.TryGetValue(unitType, out int liveCount);
-                int reserved = _unitLimitModel.GetReservedCount<ShipUnitRequest>(option.Key.ToString());
+                int reserved = _unitLimitModel.GetReservedCount<ShipUnitRequest>(UnitKeys.Get(option.Key));
                 int pending = reserved - liveCount;
                 if (pending > 0)
                 {
@@ -155,7 +155,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (!_rules.IsAvailable(UnitTypeId.Squadron(option.Key), option.Value) ||
                     !_rules.CanReserve<SquadronUnitRequest>(
-                        option.Key.ToString(),
+                        UnitKeys.Get(option.Key),
                         option.Value))
                 {
                     continue;
@@ -170,7 +170,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
 
                 bool isBomber = wingClass == ShipClass.Bomber;
-                int count = _unitLimitModel.GetReservedCount<SquadronUnitRequest>(option.Key.ToString());
+                int count = _unitLimitModel.GetReservedCount<SquadronUnitRequest>(UnitKeys.Get(option.Key));
                 if (found && (isBomber && !selectedIsBomber ||
                               isBomber == selectedIsBomber && (count > selectedCount ||
                                   count == selectedCount && option.Value.Price >= selected.Value.Price)))
@@ -196,7 +196,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (_profileCatalog.Get(UnitTypeId.Squadron(option.Key)).ShipClass != wingClass ||
                     !_rules.IsAvailable(UnitTypeId.Squadron(option.Key), option.Value) ||
-                    !_rules.CanReserve<SquadronUnitRequest>(option.Key.ToString(), option.Value) ||
+                    !_rules.CanReserve<SquadronUnitRequest>(UnitKeys.Get(option.Key), option.Value) ||
                     found && option.Value.Price >= selected.Value.Price)
                 {
                     continue;
@@ -218,7 +218,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 ShipClass wingClass = _profileCatalog.Get(UnitTypeId.Squadron(option.Key)).ShipClass;
                 if (wingClass != ShipClass.Fighter && wingClass != ShipClass.Interceptor ||
                     !_rules.IsAvailable(UnitTypeId.Squadron(option.Key), option.Value) ||
-                    !_rules.CanReserve<SquadronUnitRequest>(option.Key.ToString(), option.Value) ||
+                    !_rules.CanReserve<SquadronUnitRequest>(UnitKeys.Get(option.Key), option.Value) ||
                     found && option.Value.Price >= cheapest.Value.Price)
                 {
                     continue;
@@ -237,7 +237,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (_profileCatalog.Get(UnitTypeId.Squadron(option.Key)).ShipClass != ShipClass.HeroStrikecraft ||
                     !_rules.IsAvailable(UnitTypeId.Squadron(option.Key), option.Value) || !_rules.IsAffordable(option.Value) ||
-                    !_rules.CanReserve<SquadronUnitRequest>(option.Key.ToString(), option.Value))
+                    !_rules.CanReserve<SquadronUnitRequest>(UnitKeys.Get(option.Key), option.Value))
                 {
                     continue;
                 }

@@ -117,7 +117,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         internal void RecordFittingShip(ShipType unit, int cost, UnitTypeId savedFor, int savingCost) =>
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "fittingShip",
                 FormattableString.Invariant(
-                    $"unit={unit};cost={cost};savingFor={savedFor};savingCost={savingCost};money={_economyModel.Money:F1}"));
+                    $"unit={UnitKeys.Get(unit)};cost={cost};savingFor={savedFor};savingCost={savingCost};money={_economyModel.Money:F1}"));
 
         /// <summary>
         /// D4: one <c>shipBuyHeld</c> row when the fallback pick starts holding the money because every ship job is at

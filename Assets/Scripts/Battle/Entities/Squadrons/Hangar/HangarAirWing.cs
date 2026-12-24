@@ -81,7 +81,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
                 _launched.Remove((squadron, bay, handler));
                 _model.SquadronLost(bay);
                 SquadronTelemetry.Hangar("squadronLost", _owner, _carrierId, bay, squadron.EntityId,
-                    _data.HangarBays[bay].SquadronType.ToString(), squadron.WorldPosition,
+                    UnitKeys.Get(_data.HangarBays[bay].SquadronType), squadron.WorldPosition,
                     $"active={_model.GetActive(bay)};reserve={_model.GetReserve(bay)}");
             };
             squadron.Released += handler;

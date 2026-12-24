@@ -551,7 +551,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (!_productionAccess.CanProduce)
             {
                 throw new InvalidOperationException(
-                    $"No open enemy spawn position is available near a held relay or home for {ship.Key}.");
+                    $"No open enemy spawn position is available near a held relay or home for {ship.Id}.");
             }
             _recorder.LandingBlocked(ship, rally, landing, heldSeconds);
             _builds.RetryShipDeployment(ship, EnemyDeploymentRules.DEPLOYMENT_RETRY_INTERVAL);

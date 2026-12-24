@@ -348,7 +348,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             // Sampling and release can run before the order retires a destroyed target.
             float targetDistance = !SquadronTargetRules.IsAlive(target) ? -1f :
                 PlanarGeometry.Distance(_flight.Centroid, target.GetFacade<IEntityTransformFacade>().Transform.position);
-            SquadronTelemetry.Squadron(kind, _owner, EntityId, _squadronType.ToString(), _orders.Current.ToString(),
+            SquadronTelemetry.Squadron(kind, _owner, EntityId, UnitKeys.Get(_squadronType), _orders.Current.ToString(),
                 target == null ? 0L : target.Id, _runner.Engaged == null ? 0L : _runner.Engaged.Id, _flight.Centroid,
                 targetDistance, _health.HealthModelObserver.Hull, _health.HealthModelObserver.Shields, reason);
         }

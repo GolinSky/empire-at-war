@@ -97,7 +97,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 // Plan Step 4: a balance ship beside the plan leaves the money of a kept plan pick.
                 if (!_ships.CanOrderAnyShip() || !_ships.TrySelectShip(_rules.CountReservedShips(), capacityBlocked,
                         out KeyValuePair<ShipType, FactionData> extra, requireAffordable: true, respectJobTargets: true) ||
-                    !_plan.LeavesSavedMoney("surplus", extra.Key.ToString(), extra.Value.Price))
+                    !_plan.LeavesSavedMoney("surplus", UnitKeys.Get(extra.Key), extra.Value.Price))
                 {
                     return false;
                 }

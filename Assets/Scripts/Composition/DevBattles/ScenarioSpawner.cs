@@ -25,18 +25,20 @@ namespace EmpireAtWar.Composition
 
         private readonly IEntityLocator _locator;
         private readonly FactionCatalog _factions;
+        private readonly UnitCatalog _units;
         private readonly ILocalPlayer _localPlayer;
         private readonly IPlayerRoster _players;
         private readonly PlayerScopeBootstrap _playerScopes;
         private readonly PlayerFactoryLookup _factories;
         private readonly IShipSpawnPoints _spawnPoints;
 
-        public ScenarioSpawner(IEntityLocator locator, FactionCatalog factions, ILocalPlayer localPlayer,
-            IPlayerRoster players, PlayerScopeBootstrap playerScopes, PlayerFactoryLookup factories,
-            IShipSpawnPoints spawnPoints)
+        public ScenarioSpawner(IEntityLocator locator, FactionCatalog factions, UnitCatalog units,
+            ILocalPlayer localPlayer, IPlayerRoster players, PlayerScopeBootstrap playerScopes,
+            PlayerFactoryLookup factories, IShipSpawnPoints spawnPoints)
         {
             _locator = locator;
             _factions = factions;
+            _units = units;
             _localPlayer = localPlayer;
             _players = players;
             _playerScopes = playerScopes;
@@ -56,7 +58,7 @@ namespace EmpireAtWar.Composition
                 FactionDefinition faction = _factions.Get(owner.Faction);
                 foreach (string typeName in group.types)
                 {
-                    ShipType type = ScenarioFile.ParseEnum<ShipType>(typeName);
+                    ShipType type = ShipOf(typeName).ShipType;
                     FactionData data = faction.Ships[type];
                     if (!TrySpawn(owner.Id, type, data))
                     {
@@ -86,7 +88,7 @@ namespace EmpireAtWar.Composition
                 var ids = new List<long>();
                 foreach (string typeName in group.types)
                 {
-                    UnitTypeId type = UnitTypeId.Ship(ScenarioFile.ParseEnum<ShipType>(typeName));
+                    UnitTypeId type = ShipOf(typeName);
                     IEntity ship = ships.First(entity => entity.Owner == owner && entity.IsUnitType(type));
                     ships.Remove(ship);
                     ids.Add(ship.Id);
@@ -118,6 +120,11 @@ namespace EmpireAtWar.Composition
 
             manifest.invulnerableStations = protectedIds.ToArray();
         }
+
+        private UnitTypeId ShipOf(string key) =>
+            _units.TryGetByKey(key, out UnitDefinition unit) && unit.TypeId.IsShip
+                ? unit.TypeId
+                : throw new KeyNotFoundException($"No ship has the key '{key}'.");
 
         // The human's ships take the cheat panel's path, which also counts their unit capacity; an AI has no cheats.
         private bool TrySpawn(PlayerId owner, ShipType type, FactionData data)

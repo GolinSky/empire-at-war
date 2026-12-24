@@ -104,7 +104,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             float moneyBefore = _economyModel.Money;
             _purchaseProcessor.CancelQueuedShip(order);
-            _rules.NoteCancelled(order.Key.ToString());
+            _rules.NoteCancelled(UnitKeys.Get(order.Key));
             _lastCancelAt = now;
             UnitRequest request = _requestFactory.ConstructUnitRequest(betterData, better.ShipType);
             _recorder.RecordExtraPurchase(request, PATH);
@@ -214,7 +214,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             }
 
             FactionData data = _rules.GetData(unit);
-            string requestId = unit.ShipType.ToString();
+            string requestId = UnitKeys.Get(unit.ShipType);
             return !_purchaseProcessor.HasWaitingBuild(requestId) &&
                    (!_respectRebuy || !_rules.IsRebuyHeld(requestId)) &&
                    _purchaseProcessor.CanQueueInPlaceOf(_order, requestId, PurchaseLimits.GetQueueLimit(data, true)) &&

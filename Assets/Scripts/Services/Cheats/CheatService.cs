@@ -91,7 +91,7 @@ namespace EmpireAtWar.Services.Cheats
             IEntity ship = _shipFactory.Create(_owner.Id, request.Key, spawnPosition);
             if (ship == null)
             {
-                throw new InvalidOperationException($"Failed to create ship {request.Key}.");
+                throw new InvalidOperationException($"Failed to create ship {request.Id}.");
             }
 
             ship.GetFacade<IUnitDestroyedFacade>().Destroyed += () => HandleShipDestroying(request.Key);

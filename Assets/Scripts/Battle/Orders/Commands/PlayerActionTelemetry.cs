@@ -49,8 +49,8 @@ namespace EmpireAtWar.Battle.Orders
         /// <summary>The unit's type name for the request kinds keyed by a type enum; the key itself otherwise.</summary>
         public static string UnitName(UnitRequestKind kind, int key) => kind switch
         {
-            UnitRequestKind.Ship => ((ShipType)key).ToString(),
-            UnitRequestKind.Squadron => ((SquadronType)key).ToString(),
+            UnitRequestKind.Ship => UnitKeys.Get((ShipType)key),
+            UnitRequestKind.Squadron => UnitKeys.Get((SquadronType)key),
             UnitRequestKind.MiningFacility => ((MiningFacilityType)key).ToString(),
             UnitRequestKind.DefendPlatform => ((DefendPlatformType)key).ToString(),
             UnitRequestKind.Research => ((ResearchType)key).ToString(),

@@ -47,16 +47,16 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (_purchaseProcessor.PriorityConstructionPending || _stationPressure.IsStationCritical ||
                 !_wings.HasSquadronRoom(shipCount) ||
                 !_wings.TrySelectCheapestWing(ShipClass.Interceptor, out KeyValuePair<SquadronType, FactionData> interceptor) ||
-                _purchaseProcessor.GetQueueRemainingTime(interceptor.Key.ToString()) > 0f ||
+                _purchaseProcessor.GetQueueRemainingTime(UnitKeys.Get(interceptor.Key)) > 0f ||
                 _economyModel.Money - mandatoryCosts < interceptor.Value.Price ||
-                !_plan.LeavesSavedMoney("interceptor", interceptor.Key.ToString(), interceptor.Value.Price))
+                !_plan.LeavesSavedMoney("interceptor", UnitKeys.Get(interceptor.Key), interceptor.Value.Price))
             {
                 return;
             }
 
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "parallelInterceptor",
                 FormattableString.Invariant(
-                    $"unit={interceptor.Key};cost={interceptor.Value.Price};money={_economyModel.Money:F1};mandatory={mandatoryCosts:F1}"));
+                    $"unit={UnitKeys.Get(interceptor.Key)};cost={interceptor.Value.Price};money={_economyModel.Money:F1};mandatory={mandatoryCosts:F1}"));
             UnitRequest request = _requestFactory.ConstructUnitRequest(interceptor.Value, interceptor.Key);
             _recorder.RecordExtraPurchase(request);
             _purchaseProcessor.Purchase(request);

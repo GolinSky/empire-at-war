@@ -58,14 +58,14 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             if (!_wings.TrySelectPatrolWing(out KeyValuePair<SquadronType, FactionData> cheapest) ||
                 !_rules.IsAffordable(cheapest.Value) ||
-                !_plan.LeavesSavedMoney("patrolWing", cheapest.Key.ToString(), cheapest.Value.Price))
+                !_plan.LeavesSavedMoney("patrolWing", UnitKeys.Get(cheapest.Key), cheapest.Value.Price))
             {
                 return false;
             }
 
             _retryAt = BattleClock.CurrentElapsed + PATROL_WING_RETRY_SECONDS;
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "patrolWingPurchase",
-                $"unit={cheapest.Key};price={cheapest.Value.Price}");
+                $"unit={UnitKeys.Get(cheapest.Key)};price={cheapest.Value.Price}");
             UnitRequest request = _requestFactory.ConstructUnitRequest(cheapest.Value, cheapest.Key);
             _recorder.RecordExtraPurchase(request);
             _purchaseProcessor.Purchase(request);

@@ -4,7 +4,7 @@ namespace EmpireAtWar.Battle.Economy
 {
     public class SquadronUnitRequest : UnitRequest<SquadronType>
     {
-        public SquadronUnitRequest(FactionData factionData, SquadronType key) : base(factionData, key)
+        public SquadronUnitRequest(FactionData factionData, SquadronType key) : base(factionData, key, UnitKeys.Get(key))
         {
         }
     }

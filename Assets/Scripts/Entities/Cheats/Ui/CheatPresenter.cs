@@ -156,14 +156,14 @@ namespace EmpireAtWar.Presenters.Cheats
         private void AddReinforcement(ShipType shipType)
         {
             _cheatService.AddShipReinforcement(CreateRequest(_selectedFaction, shipType));
-            _view.SetStatus($"Added {shipType} to reinforcement.");
+            _view.SetStatus($"Added {UnitKeys.Get(shipType)} to reinforcement.");
         }
 
         private void SpawnForce(ShipType shipType)
         {
             bool spawned = _cheatService.ForceSpawnShipAtDefaultZone(CreateRequest(_selectedFaction, shipType));
             _view.SetStatus(spawned
-                ? $"Spawned {shipType} at the default zone."
+                ? $"Spawned {UnitKeys.Get(shipType)} at the default zone."
                 : "No player-owned reinforcement zone is available.");
         }
 
