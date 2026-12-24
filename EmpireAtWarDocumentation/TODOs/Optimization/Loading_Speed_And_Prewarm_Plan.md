@@ -23,17 +23,17 @@ tags:
 - Bring bundle duplication back to 0 and keep it there.
 - Have the battle's assets loaded before the player presses Start (menu prewarm), gated by memory.
 
-## Status (2026-12-24, end of day)
+## Status (2026-12-25, 00:35)
 
 Development player, 60 FPS game cap, 3 s on the setup screen, median of 3–6 runs, ms.
 
 | Transition | Baseline | Now |
 |---|---|---|
-| Start → battle visible, 2 players, Small, first battle | 2,725 | **887** |
-| Start → battle visible, 2 players, Small, later battles | 2,512 | **699** |
-| Start → battle visible, 8 players, Large, first battle | 7,420 | **1,789** |
-| Start → battle visible, 8 players, Large, later battles | 7,229 | **1,601** |
-| Restart → battle visible, 2 players / 8 players | 1,182 / 2,400 (measured 2026-12-24, before reuse) | **695 / 1,674** |
+| Start → battle visible, 2 players, Small, first battle | 2,725 | **714** |
+| Start → battle visible, 2 players, Small, later battles | 2,512 | **535** |
+| Start → battle visible, 8 players, Large, first battle | 7,420 | **1,103** |
+| Start → battle visible, 8 players, Large, later battles | 7,229 | **919** |
+| Restart → battle visible, 2 players / 8 players | 1,182 / 2,400 (measured 2026-12-24, before reuse) | **695 / 1,674** (not measured again after the 25 December changes; expected lower) |
 | Skirmish screen, first open | 152 | 81 |
 | Reveal → +5 s, frames > 33 ms | 0 | 0 |
 | Process start → menu usable | 5,704 | ~5,700 (unchanged) |
@@ -42,8 +42,8 @@ Development player, 60 FPS game cap, 3 s on the setup screen, median of 3–6 ru
 | Graphics memory, 8-player battle at +5 s | 4,871 MB | 4,368 MB |
 | Duplicated assets in bundles | 127 / 216 MB | 0 |
 
-- Commits: tooling `52d202917`, squadron budget `2d88ae7ee`, duplicates `eaaeb7d5f`, planet catalog `a88bafe54`, loading frame rate `213fde4c9`, menu preload `3c0ed7c2a`, one planet per battle `45eb78dba`, tutorial preload + picker warm-up `a5d110447`, exit crash `4b9c3ae2e`, restart reuse (next commit).
-- Tests: written and updated with every lever. Another session's EditMode run (19 categories, working tree up to the menu preload) had no failure in them. Not run after the planet-per-battle and tutorial changes.
+- Commits: tooling `52d202917`, squadron budget `2d88ae7ee`, duplicates `eaaeb7d5f`, planet catalog `a88bafe54`, loading frame rate `213fde4c9`, menu preload `3c0ed7c2a`, one planet per battle `45eb78dba`, tutorial preload + picker warm-up `a5d110447`, exit crash `4b9c3ae2e`, restart reuse `425224a1a`, accuracy table `187308e7b`, unit build markers `312e1e68c`, squadrons in the battle `dadd6255b`, shot pools with the map `ad45aa4e7`.
+- Tests: written and updated with every lever. Another session's EditMode run (19 categories, working tree up to the menu preload) had no failure in them. Not run by this session after the planet-per-battle, tutorial, restart and 25 December changes; a full EditMode run by another session started 2026-12-25 00:31 on the tree with all of them (result: see the bottom of the 25 December results).
 - Open, not started: online lobby preload (needs two PCs to measure and verify); launch (~3.0 s engine start + ~1.8–2.2 s first render-pipeline creation, engine side); true cold-disk runs (need a PC restart).
 - The exit crash seen in every run is fixed → [[Review/Bugs/Player_Exit_Crash]]: 0 crashes in 17 exits of build `20261224-231011` (restart runs).
 
@@ -54,8 +54,9 @@ Development player, 60 FPS game cap, 3 s on the setup screen, median of 3–6 ru
 - [ ] In a battle: pause menu → Restart Battle, twice; the battle restarts and plays normally.
 - [ ] Quit the game from the menu and from a battle: no crash report (also in [[TODOs/User_Acceptance_Queue]]).
 - [ ] Survival and tutorial start.
-- [ ] Load a save from the menu (restore path loads every prefab up front).
-- [ ] Battle simulation start.
+- [ ] Load a save from the menu (restore path loads every prefab up front, and builds every squadron behind the cover).
+- [ ] Battle simulation start: fleets with carriers launch at once while the pool is still filling → look for a hitch in the first second.
+- [ ] Skirmish, first 5 s after the battle appears: camera pan and selection feel smooth (squadrons for carriers are built one per frame then); first carrier launches its squadrons without a hitch.
 - [ ] Online: host and client start, client waits at the start gate with normal frame pacing.
 - [ ] Planets: three different planets look right in battle; superweapon origin works.
 - [ ] Loading screen animation looks right at the higher loading frame rate (vertical sync is off while it shows).
@@ -367,9 +368,77 @@ Adds the menu preload (lever A). Machine quiet; ranges are ±10 ms. Data: `Logs/
 - Not attributed inside the pipeline creation (no markers there). Candidates: upscaler start (DLSS, FSR 3), volume and debug-panel setup of a development build. Next step: one launch with Deep Profile, and one in a release player to see what is development-only.
 - Launch therefore stays at ~5.7 s: ~3.0 s engine startup + ~1.8–2.2 s render pipeline creation + ~0.3 s game startup. No lever of this plan changes it.
 
+#### Lever results (build `20261225-001014-8fee10ef8`, 2026-12-25)
+
+**Where the remaining wait was** (build `20261224-231011`, median of 3, ms since Start; step length in brackets):
+
+| Step | Small | Worst |
+|---|---|---|
+| Battle scene load started | 85 | 75 |
+| Battle scope configured | 239 (+154) | 237 (+162) |
+| Scene activated (scope build, one frame) | 423 (+184) | 430 (+193) |
+| Map loaded | 636 (+213) | 933 (+504) |
+| Shot pools built | 672 (+36) | 1,056 (+123) |
+| Stations spawned | 689 (+17) | 1,093 (+37) |
+| Squadron pools built | 867 (+178) | 1,750 (+657) |
+| Battle visible | 907 | 1,790 |
+
+- Squadron pools: 77 squadrons (Small), 315 (Worst), ~2 ms each. Per player: 2 per buildable type + every hangar bay of every ship of the faction + the station's bay (3), capped at 12 per type.
+- Map: the layout is generated on a worker thread while the main thread idles (~32 frames at 60 FPS in a capture), then built in ~6 frames.
+
+**Q, squadrons for hangar ships are built in the battle: kept.** **M, shot pools while the map is generated: kept.** Same build, 3 alternating runs per setting, 2 battles per run. a = old order (`--eaw-fleet-prewarm-late 0 --eaw-shots-with-map 0`), b = Q, c = Q + M (default).
+
+| Start → battle visible, ms | a | b | c |
+|---|---|---|---|
+| Small, first battle | 882 (878–923) | 746 (704–748) | **714** (698–724) |
+| Small, later battle | 685 (676–694) | 557 (535–564) | **535** (521–538) |
+| Worst, first battle | 1,760 (1,724–1,811) | 1,211 (1,206–1,292) | **1,103** (1,093–1,118) |
+| Worst, later battle | 1,582 (1,576–1,639) | 1,026 (1,019–1,030) | **919** (917–933) |
+
+| Reveal → +5 s, 6 battles per setting | a | b | c |
+|---|---|---|---|
+| Frames > 33 ms, Small / Worst | 0 / 0 | 0 / 0 | 0 / 0 |
+| Longest frame, median (max), Small | 17.8 (19.8) | 19.6 (28.7) | 18.2 (19.9) |
+| Longest frame, median (max), Worst | 18.6 (21.1) | 19.6 (25.1) | 20.0 (23.2) |
+| Managed allocations, Small / Worst | 4 / 9 MB | 22 / 77 MB | 22 / 77 MB |
+| Garbage collection, Small / Worst | 0 / 0 ms | 9 / 24 ms | 11 / 24 ms |
+| Blocking asset waits | 0 | 0 | 0 |
+
+- Memory after the reveal is the same in all three (graphics 2,110 MB Small, 4,344–4,349 MB Worst).
+- Setting a equals the previous build (885 / 1,780) → the planets-as-data and weapons-as-data commits did not change loading. Layout `buildlayout_2026.12.25.00.10.16.json`: 79 bundles, 1,592 MB, 0 duplicated assets; `Ui` bundle 32.2 MB; menu graphics memory after launch 693 MB.
+- Worst builds ~290 squadrons in the battle: one per frame at 60 FPS ≈ 4.8 s. A squadron spawned before its pool is filled is built on demand, as it always was when a pool ran out.
+- Not measured: a slow CPU. There one squadron per frame costs a larger share of a 16.7 ms frame for those seconds.
+
+**Where a squadron's ~2 ms goes** (Profiler capture of an 8-player start, 315 squadrons, markers added in `312e1e68c`):
+
+| Step | ms | Share |
+|---|---|---|
+| `EntityScope.Build` without Install (container build, object creation, injection, `Initialize`) | 398 | 68% |
+| `EntityScope.Instantiate` (prefab) | 121 | 21% |
+| `EntityScope.Install` (registrations) | 61 | 10% |
+| `EntityScope.Activate` | 13 | 2% |
+
+Allocation call stacks (2-player start, 77 squadrons): **4,785 managed allocations and 294 KB per squadron**; 69% inside `LifetimeScope.Build`.
+
+| Allocations per squadron | Where |
+|---|---|
+| ~500 | `DamageMatrixData.CopyAccuracy`: the accuracy table rebuilt for every unit, `Enum.GetValues` per damage type → **fixed** (`187308e7b`, one table per asset) |
+| 344 | `List<T>` growth (registration and resolve lists) |
+| 310 | `FixedTypeObjectKeyHashtable` (the container's registry) |
+| 301 + 216 | `Registry.TryFallbackToSingleElementCollection` + `CollectionInstanceProvider` (resolving `IReadOnlyList<T>` of lifecycle callbacks) |
+| 292 + 292 + 98 + 97 | `ScopedContainer` shared-instance table: `ConcurrentDictionary` growth, one `Lazy` per singleton |
+| 272 | `TypeAnalyzer.CheckCircularDependency`, run on every container build |
+| 271 | `LayerService.Apply` to all children (`Component.gameObject` + `Transform.GetChild` wrappers), from `RadarComponent.Initialize` |
+| ~400 | reflection: `Activator.CreateInstance`, `ConstructorInfo.Invoke`, binder, `GetGenericArguments` |
+
+- The squadron step in setting a: 161 ms Small / 632 ms Worst, against 178 / 657 before the accuracy fix (other commits in between, so read it as "no slower, a little faster").
+- Tools: `Tools/LoadingAudit/Profiling` (`record_battle_start.sh`, `DumpAllocStacks.cs`, `allocation_report.py`), README section `Profiler capture of a battle start`.
+
+**Tests:** squadron prewarm tests rewritten to the pool's two public steps (no reflection), 4 startup stubs got the new method. Not run by this session. Full EditMode run by the session "Units/Factions data refactoring N1" started 00:31 on this tree: result pending.
+
 ### Step 2: rank, then one lever per commit
 
-Ranked from the 2026-12-24 Player baseline. Done since: B, C, P1, U2 (loading frame rate), A, P2. E decided not needed. Open: launch (render pipeline creation, engine-side), online lobby preload, true cold-disk runs. R done.
+Ranked from the 2026-12-24 Player baseline. Done since: B, C, P1, U2 (loading frame rate), A, P2, R, Q, M. E decided not needed. Open: launch (render pipeline creation, engine-side), online lobby preload, true cold-disk runs, and the candidates under `Next candidates (2026-12-25)`.
 
 | # | Lever | Attacks (measured) | Expected gain | Memory | Risk |
 |---|---|---|---|---|---|
@@ -467,6 +536,33 @@ Ranked from the 2026-12-24 Player baseline. Done since: B, C, P1, U2 (loading fr
 - Tests updated (`PlanetCatalogTests`, `PlanetObstaclePresentationTests`, `EntityFactoryLifecycleTests`, `BattleAssetPreloaderTests`; helper `PlanetTestAssets`), tools updated (`Tools/PlanetTextures`). Not run after this change.
 - A new planet needs: its prefab entry in `Planets`, its row in `PlanetCatalog`; art shared with other planets goes to `SharedPlanetArt`. Check with `python Tools/AddressablesAudit/check_layout.py`.
 - Saves and online lobbies still carry `PlanetType`; nothing changed there.
+
+#### Q: squadrons for hangar ships are built in the battle (done 2026-12-25, result above)
+
+- [x] `ISquadronPrewarmer`: `PrewarmStationAsync` (the station's hangar bay, 3 per player) + `PrewarmFleetAsync` (everything else; builds only what is missing, so a second call builds nothing).
+- [x] `BattleStartupSequence.RunAsync` runs the station step for every player behind the cover. `FinishInBattleAsync` runs the fleet step, budget 1 ms per frame shared by all players ≈ one squadron per frame.
+- [x] `BattleOrchestrator` sets `Running`, releases the loading input lock, then awaits `FinishInBattleAsync`. Cancelled with the startup token on exit, restart and scene close.
+- Restored save → both steps behind the cover: its hangar ships exist and relaunch at once.
+- Online client: builds nothing ahead, as before (only the authority allocates entity ids).
+- Edge: battle simulation, scripted scenario and tutorial spawn ships at the start → their first launches can outrun the pool and build on demand; the pool then still fills to its full count (up to twice the squadrons of a type for that battle).
+- Edge: a failure in the fleet step logs the exception and exits the battle, like a failure while loading.
+- Switch: `--eaw-fleet-prewarm-late 0`.
+
+#### M: shot pools while the map layout is generated (done 2026-12-25, result above)
+
+- [x] `BattleStartupSequence`: starts `LoadMapAsync`, runs `ShotPoolPrewarmer.PrewarmRosterAsync` on the main thread, then awaits the map. The shot roster needs data assets only, not the map.
+- `map_loaded_ms` can now be later than `shots_prewarmed_ms` in the CSV.
+- Switch: `--eaw-shots-with-map 0`.
+
+#### Next candidates (2026-12-25, not started)
+
+| Candidate | Expected | Risk / cost |
+|---|---|---|
+| Start the map layout generation when the battle scope is built, not one frame after scene activation | Worst ~190 ms, Small ~100 ms | Worker reads `MapGenerationSettings` while the main thread builds the scope and runs every `Initialize`; `DictionaryWrapper` builds its dictionary on first read → a data race unless every wrapper the generator reads is built first. Needs an audit of the generator's reads |
+| Cheaper unit container (68% of a unit's build time): VContainer source generator instead of reflection injection, fewer per-scope collections | unknown; applies to every unit spawn in a battle, not only loading | Package-level change for all injection; needs a download of the generator and a full test run. User decision |
+| `LayerService.Apply` on every squadron `Initialize` (271 allocations per squadron) | small | Bake layers in the prefabs or apply once per pooled view |
+| Dev builds only: `OrderedLifecycleCoordinator.Attribution` builds a string per lifecycle callback per unit | none in release | Makes development-player numbers a little worse than release |
+| Battle scope build is one 190–235 ms frame (11 scopes built in `AssetLifetimeScope.Awake`) | ~0 total, shorter longest frame | Cannot be split without changing scope ownership |
 
 #### D: warm-up after the reveal
 

@@ -101,3 +101,32 @@ pwsh -File Tools/LoadingAudit/Run-LoadingAudit.ps1 -Scenario Small -Runs 1 -Cycl
 
 - 300 frames ≈ 46 MB. Open it in the Editor: `unity command diagnostics profiler_session --capture <file> --confirm true`, then `profiler_summary` and `profiler_frame --frame <n>`.
 - A domain reload closes the session; open it again.
+
+## Profiler capture of a battle start
+
+The `-profiler-log-file` switch above keeps only the first frames of a run, so a battle start is recorded through the Editor's Profiler (Editor open and idle):
+
+```powershell
+bash Tools/LoadingAudit/Profiling/record_battle_start.sh battlestart Worst ""
+```
+
+- Output `Logs/LoadingAudit/battlestart.data`, ~600 frames, ending when the battle is visible. Open it with `profiler_session`; rank markers with `profiler_markers --session <id> --sort total`.
+- The run loads at 60 FPS (`--eaw-loading-frame-cap 60`) and with the Profiler attached: use it for shares, not for times.
+- Markers: `SquadronPool.PrewarmItem` (one squadron), `EntityScope.Instantiate|Install|Build|Activate` (the steps of building any unit; Install runs inside Build), `Battle.Projectile.Prewarm.<shot>`.
+- A 4th argument is passed to the player, e.g. `"--eaw-fleet-prewarm-late 0"` to build every squadron behind the loading cover.
+
+### Which functions allocate
+
+```powershell
+bash Tools/LoadingAudit/Profiling/record_battle_start.sh allocs Small GCAlloc "--eaw-fleet-prewarm-late 0"
+```
+```powershell
+unity command script run --file Tools/LoadingAudit/Profiling/DumpAllocStacks.cs --entry DumpAllocStacks.Run --args '["Logs/LoadingAudit/allocs.data","SquadronPool.PrewarmItem","Logs/LoadingAudit/alloc_stacks.tsv"]' --timeout 300
+```
+```powershell
+python Tools/LoadingAudit/Profiling/allocation_report.py Logs/LoadingAudit/alloc_stacks.tsv Builds/LoadingAudit/<build> 77
+```
+
+- Step 1 records the call stack of every managed allocation (~500 MB for a 2-player start). Step 2 groups the allocations under one marker by call stack and prints the marker's sample count; pass that count as the last argument of step 3.
+- Step 3 names the functions from `GameAssembly.pdb` of **the build the capture came from** and lists them by allocations per sample: the function that allocates, and every function on the stack.
+- `DumpAllocStacks.Run` loads the capture into the Editor's Profiler window, replacing what it showed.
