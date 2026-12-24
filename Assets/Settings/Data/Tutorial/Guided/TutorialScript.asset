@@ -23,129 +23,110 @@ MonoBehaviour:
   spawnSpread: 60
   enemyGroups:
   - afterLesson: lesson_fleet
+    attackAfterLesson: 
     alongFromEnemy: 0.75
     factions:
     - faction: 0
       units:
-      - isSquadron: 1
-        unitId: 2
+      - unit: {fileID: 11400000, guid: 4c5311c054df31a48a580eb495b71b44, type: 2}
         quantity: 2
     - faction: 1
       units:
-      - isSquadron: 1
-        unitId: 102
+      - unit: {fileID: 11400000, guid: 8b90b88bdb9ca474d883b0b384333260, type: 2}
         quantity: 2
     - faction: 2
       units:
-      - isSquadron: 1
-        unitId: 300
+      - unit: {fileID: 11400000, guid: 8ae89264336f8b74f803a779768e32f2, type: 2}
         quantity: 2
     - faction: 3
       units:
-      - isSquadron: 1
-        unitId: 200
+      - unit: {fileID: 11400000, guid: eb26fca0874aa2d4baff05afabe84c0f, type: 2}
         quantity: 2
   - afterLesson: lesson_station
+    attackAfterLesson: 
     alongFromEnemy: 0.6
     factions:
     - faction: 0
       units:
-      - isSquadron: 0
-        unitId: 13
+      - unit: {fileID: 11400000, guid: c014cde0a92ee854d803422b1afb43c7, type: 2}
         quantity: 2
     - faction: 1
       units:
-      - isSquadron: 0
-        unitId: 106
+      - unit: {fileID: 11400000, guid: 9901e58647e41464cac94bedf724089f, type: 2}
         quantity: 2
     - faction: 2
       units:
-      - isSquadron: 0
-        unitId: 301
+      - unit: {fileID: 11400000, guid: 7158fcfeecc60e540b9a59f206f0c12f, type: 2}
         quantity: 2
     - faction: 3
       units:
-      - isSquadron: 0
-        unitId: 208
+      - unit: {fileID: 11400000, guid: a90e1d33a06208a498350574564eef5f, type: 2}
         quantity: 2
   - afterLesson: lesson_new_units
+    attackAfterLesson: 
     alongFromEnemy: 0.55
     factions:
     - faction: 0
       units:
-      - isSquadron: 0
-        unitId: 15
+      - unit: {fileID: 11400000, guid: 6f3af8175236cc24c8dada937e181f30, type: 2}
         quantity: 2
     - faction: 1
       units:
-      - isSquadron: 0
-        unitId: 107
+      - unit: {fileID: 11400000, guid: a5427bfd957c82f468e8bf86d22aa763, type: 2}
         quantity: 2
     - faction: 2
       units:
-      - isSquadron: 0
-        unitId: 300
+      - unit: {fileID: 11400000, guid: 5cd3fefc4b92adf4485d0d75964f79c6, type: 2}
         quantity: 2
     - faction: 3
       units:
-      - isSquadron: 0
-        unitId: 215
+      - unit: {fileID: 11400000, guid: 8beea24eaf5f17a4f85b7fcc3901a6ec, type: 2}
         quantity: 2
   - afterLesson: lesson_build_fleet
+    attackAfterLesson: 
     alongFromEnemy: 0.5
     factions:
     - faction: 0
       units:
-      - isSquadron: 0
-        unitId: 13
+      - unit: {fileID: 11400000, guid: c014cde0a92ee854d803422b1afb43c7, type: 2}
         quantity: 2
-      - isSquadron: 0
-        unitId: 15
+      - unit: {fileID: 11400000, guid: 6f3af8175236cc24c8dada937e181f30, type: 2}
         quantity: 1
     - faction: 1
       units:
-      - isSquadron: 0
-        unitId: 106
+      - unit: {fileID: 11400000, guid: 9901e58647e41464cac94bedf724089f, type: 2}
         quantity: 2
-      - isSquadron: 0
-        unitId: 107
+      - unit: {fileID: 11400000, guid: a5427bfd957c82f468e8bf86d22aa763, type: 2}
         quantity: 1
     - faction: 2
       units:
-      - isSquadron: 0
-        unitId: 301
+      - unit: {fileID: 11400000, guid: 7158fcfeecc60e540b9a59f206f0c12f, type: 2}
         quantity: 2
-      - isSquadron: 0
-        unitId: 300
+      - unit: {fileID: 11400000, guid: 5cd3fefc4b92adf4485d0d75964f79c6, type: 2}
         quantity: 1
     - faction: 3
       units:
-      - isSquadron: 0
-        unitId: 208
+      - unit: {fileID: 11400000, guid: a90e1d33a06208a498350574564eef5f, type: 2}
         quantity: 2
-      - isSquadron: 0
-        unitId: 215
+      - unit: {fileID: 11400000, guid: 8beea24eaf5f17a4f85b7fcc3901a6ec, type: 2}
         quantity: 1
   - afterLesson: lesson_central
+    attackAfterLesson: 
     alongFromEnemy: 0.12
     factions:
     - faction: 0
       units:
-      - isSquadron: 0
-        unitId: 15
+      - unit: {fileID: 11400000, guid: 6f3af8175236cc24c8dada937e181f30, type: 2}
         quantity: 2
     - faction: 1
       units:
-      - isSquadron: 0
-        unitId: 107
+      - unit: {fileID: 11400000, guid: a5427bfd957c82f468e8bf86d22aa763, type: 2}
         quantity: 2
     - faction: 2
       units:
-      - isSquadron: 0
-        unitId: 300
+      - unit: {fileID: 11400000, guid: 5cd3fefc4b92adf4485d0d75964f79c6, type: 2}
         quantity: 2
     - faction: 3
       units:
-      - isSquadron: 0
-        unitId: 215
+      - unit: {fileID: 11400000, guid: 8beea24eaf5f17a4f85b7fcc3901a6ec, type: 2}
         quantity: 2

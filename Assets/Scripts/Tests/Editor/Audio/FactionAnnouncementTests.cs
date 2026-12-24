@@ -576,7 +576,7 @@ namespace EmpireAtWar.Tests.Editor
         public void StationUpgrade_FollowsWithADockShipOnlyForTheDockOwner(bool ownsDock)
         {
             FactionRoster roster = CreateRoster(true);
-            SetField(roster.Definition, "dockShips", new[] { default(ShipType) });
+            TestFactionRosters.SetDockShips(roster.Definition, default(ShipType));
             _economy = CreateEconomyAnnouncer(roster,
                 new TestDockAccess { Owner = ownsDock ? TestPlayers.Human : TestPlayers.Enemy });
 

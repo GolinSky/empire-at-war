@@ -120,8 +120,8 @@ namespace EmpireAtWar.Tests.Editor
         private static FactionDefinition CreateFaction(FactionType type)
         {
             var faction = ScriptableObject.CreateInstance<FactionDefinition>();
-            JsonUtility.FromJsonOverwrite("{\"factionType\":" + (int)type +
-                ",\"ships\":{\"keyValue\":[{\"key\":" + (int)ShipType.Tector + ",\"value\":{}}]}}", faction);
+            JsonUtility.FromJsonOverwrite("{\"factionType\":" + (int)type + "}", faction);
+            TestFactionRosters.SetShips(faction, ShipType.Tector);
             return faction;
         }
 

@@ -1,0 +1,6 @@
+%YAML 1.1
+--- !u!114 &11400000
+MonoBehaviour:
+  m_Name: BomberSquadronDefinition
+  id: 4
+  key: Bomber

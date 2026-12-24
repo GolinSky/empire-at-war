@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Core;
@@ -20,22 +21,21 @@ namespace EmpireAtWar.Battle.EnemyAi
         [SerializeField] private FleetTemplatesData templates;
         [Tooltip("The faction's taste per job: multiplies the job's need when the fleet plan picks. 1 is neutral.")]
         [SerializeField] private Doctrine doctrine = new Doctrine();
-        [Tooltip("Ship jobs read the ship type, wing jobs (BomberStrike, FighterCover) the squadron type.")]
+        [Tooltip("Ship jobs name a ship, wing jobs (BomberStrike, FighterCover) a squadron; the other field stays empty.")]
         [SerializeField] private Row[] entries = Array.Empty<Row>();
-        [Tooltip("P6: the faction has a cloaked scout ship, bought one at a time outside the jobs.")]
-        [SerializeField] private bool hasStealthScout;
-        [Tooltip("The cloaked scout ship; read only when Has Stealth Scout is set.")]
-        [SerializeField] private ShipType stealthScout;
+        [Tooltip("P6: the faction's cloaked scout ship, bought one at a time outside the jobs. Empty: the faction has none.")]
+        [SerializeField] private ShipDefinition stealthScoutShip;
 
         public FactionType Faction => faction;
         public IFleetTemplates Templates => templates;
         public FleetTemplatesData TemplatesData => templates;
-        public IReadOnlyList<FleetJobEntry> Entries => Array.ConvertAll(entries, row => row.ToEntry());
+        public IReadOnlyList<FleetJobEntry> Entries => Array.ConvertAll(entries, row => row.ToEntry(name));
         public float GetDoctrine(FleetJob job) => doctrine.Get(job);
 
         public bool TryGetStealthScout(out ShipType ship)
         {
-            ship = stealthScout;
+            bool hasStealthScout = stealthScoutShip != null;
+            ship = hasStealthScout ? stealthScoutShip.TypeId.ShipType : default;
             return hasStealthScout;
         }
 
@@ -74,11 +74,20 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             [SerializeField] private FleetJob job;
             [SerializeField] private FleetJobGrade grade;
-            [SerializeField] private ShipType ship;
-            [SerializeField] private SquadronType squadron;
+            [SerializeField] private ShipDefinition shipDefinition;
+            [SerializeField] private SquadronDefinition squadronDefinition;
 
-            public FleetJobEntry ToEntry() => new FleetJobEntry(job, grade,
-                job.IsWing() ? UnitTypeId.Squadron(squadron) : UnitTypeId.Ship(ship));
+            public FleetJobEntry ToEntry(string assetName)
+            {
+                bool hasSquadron = squadronDefinition != null;
+                if (hasSquadron == (shipDefinition != null) || hasSquadron != job.IsWing())
+                {
+                    throw new InvalidOperationException(
+                        $"{assetName}: a {job} row needs exactly one {(job.IsWing() ? "squadron" : "ship")} and nothing else.");
+                }
+
+                return new FleetJobEntry(job, grade, hasSquadron ? squadronDefinition.TypeId : shipDefinition.TypeId);
+            }
         }
     }
 }

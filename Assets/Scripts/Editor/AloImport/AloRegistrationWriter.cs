@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Players;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
@@ -66,7 +67,7 @@ namespace EmpireAtWar.Editor.AloImport
                     throw new InvalidOperationException("OUTPUT_CONFLICT: Addressables address already belongs to another asset: " + address);
             }
             // Reload all registries before selecting owned rows; never restore a stale whole-file snapshot.
-            SerializedProperty roster = Row(registries["factionGuid"].FindProperty("ships.keyValue"), id, false);
+            SerializedProperty roster = RosterData(registries["factionGuid"].FindProperty("shipRoster"), id);
             void Reference(SerializedProperty property, Object expected)
             {
                 if (property.objectReferenceValue == expected) return;
@@ -85,8 +86,8 @@ namespace EmpireAtWar.Editor.AloImport
                 foreach (string field in new[] { "m_SubObjectName", "m_SubObjectType", "m_SubObjectGUID" })
                     Text(property.FindPropertyRelative(field), "");
             }
-            Reference(roster.FindPropertyRelative("value.<Icon>k__BackingField"), icon);
-            Text(roster.FindPropertyRelative("value.iconKey"), iconKey);
+            Reference(roster.FindPropertyRelative("<Icon>k__BackingField"), icon);
+            Text(roster.FindPropertyRelative("iconKey"), iconKey);
             AssetReference(Row(registries["shipsDataGuid"].FindProperty("shipsData.keyValue"), id, write).FindPropertyRelative("value"), AssetDatabase.AssetPathToGUID(data));
             Reference(Row(registries["shipUiGuid"].FindProperty("shipIconWrapper.keyValue"), id, write).FindPropertyRelative("value"), icon);
             Reference(Row(registries["tooltipGuid"].FindProperty("icons"), iconKey, write).FindPropertyRelative("sprite"), icon);
@@ -144,6 +145,24 @@ namespace EmpireAtWar.Editor.AloImport
             var group = AssetDatabase.LoadAssetAtPath<AddressableAssetGroup>(AssetDatabase.GUIDToAssetPath(guid));
             if (group == null || !settings.groups.Contains(group)) throw new InvalidOperationException("Existing Addressables group is missing: " + guid);
             return group;
+        }
+
+        private static SerializedProperty RosterData(SerializedProperty shipRoster, int shipId)
+        {
+            SerializedProperty[] matches = Enumerable.Range(0, shipRoster.arraySize).Select(shipRoster.GetArrayElementAtIndex)
+                .Where(row => row.FindPropertyRelative("unit").objectReferenceValue is ShipDefinition ship && ship.Id == shipId)
+                .ToArray();
+            if (matches.Length > 1)
+            {
+                throw new InvalidOperationException("Duplicate roster ship: " + shipId);
+            }
+
+            if (matches.Length == 0)
+            {
+                throw new InvalidOperationException("Missing existing roster ship: " + shipId);
+            }
+
+            return matches[0].FindPropertyRelative("data");
         }
 
         private static SerializedProperty Row(SerializedProperty array, object key, bool create)

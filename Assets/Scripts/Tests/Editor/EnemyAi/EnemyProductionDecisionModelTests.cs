@@ -3573,7 +3573,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
-            SetDockShips(definition, ShipType.Recusant);
+            TestFactionRosters.SetDockShips(definition, ShipType.Recusant);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -3624,7 +3624,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent);
-            SetDockShips(definition, ShipType.Munificent);
+            TestFactionRosters.SetDockShips(definition, ShipType.Munificent);
             FactionData ship = definition.Ships[ShipType.Munificent];
             try
             {
@@ -4070,10 +4070,6 @@ namespace EmpireAtWar.Tests.Editor
         private static EnemyUnitUnlocks Unlocks(EnemyFactionModel factionModel, IDockAccess docks = null) =>
             new EnemyUnitUnlocks(factionModel, docks ?? new NoDockAccess(),
                 TestPlayers.CreateDuel().Get(TestPlayers.Enemy));
-
-        /// <summary>The test's own dock stock, in place of the shipped one.</summary>
-        private static void SetDockShips(FactionDefinition definition, params ShipType[] ships) =>
-            typeof(FactionDefinition).GetField("dockShips", PRIVATE_INSTANCE).SetValue(definition, ships);
 
         private static FactionResearchModel CreateCompletedResearch(FactionDefinition definition)
         {

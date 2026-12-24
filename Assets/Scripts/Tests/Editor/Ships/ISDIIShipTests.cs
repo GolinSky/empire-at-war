@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
@@ -80,10 +81,11 @@ namespace EmpireAtWar.Tests.Editor
                 var entry = AddressableAssetSettingsDefaultObject.Settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(path));
                 Assert.That(entry.address, Is.EqualTo(System.IO.Path.GetFileNameWithoutExtension(path)));
             }
-            SerializedProperty faction = Entry("Assets/Settings/Data/Factions/Empire/EmpireFaction.asset", "ships.keyValue");
-            Assert.That(faction.FindPropertyRelative("<Name>k__BackingField").stringValue, Is.EqualTo("ISD II"));
+            FactionData purchase = AssetDatabase
+                .LoadAssetAtPath<FactionDefinition>("Assets/Settings/Data/Factions/Empire/EmpireFaction.asset").Ships[ShipType.ISDII];
+            Assert.That(purchase.Name, Is.EqualTo("ISD II"));
             Sprite icon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Textures/Ui/Icons/ShipIcon/Empire/ISD2Icon.png");
-            Assert.That(faction.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue, Is.EqualTo(icon));
+            Assert.That(purchase.Icon, Is.EqualTo(icon));
             Assert.That(Entry("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset", "shipIconWrapper.keyValue").objectReferenceValue, Is.EqualTo(icon));
             string spawn = AssetDatabase.GUIDToAssetPath(Entry("Assets/Settings/Data/Reinforcement/ReinforcementData.asset", "spawnShipWrapper.keyValue").FindPropertyRelative("m_AssetGUID").stringValue);
             Assert.That(spawn, Is.EqualTo("Assets/Prefabs/Ui/Reinforcement/ISDIIReinforcementView.prefab"));

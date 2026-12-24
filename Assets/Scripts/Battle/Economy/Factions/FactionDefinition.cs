@@ -5,6 +5,8 @@ using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
+using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Core;
 using UnityEngine;
@@ -20,8 +22,10 @@ namespace EmpireAtWar.Battle.Economy
         [SerializeField] private string key;
         [Tooltip("Name the player reads.")]
         [SerializeField] private string displayName;
-        [SerializeField] private FactionDataWrapper ships;
-        [SerializeField] private SquadronFactionDataWrapper squadrons;
+        [Tooltip("Ships the faction builds, each once. The AI and survival waves read them in this order.")]
+        [SerializeField] private UnitRosterRow<ShipDefinition>[] shipRoster = Array.Empty<UnitRosterRow<ShipDefinition>>();
+        [Tooltip("Squadrons the faction builds, each once. The AI and survival waves read them in this order.")]
+        [SerializeField] private UnitRosterRow<SquadronDefinition>[] squadronRoster = Array.Empty<UnitRosterRow<SquadronDefinition>>();
         [SerializeField] private FactionResearchWrapper research;
 
         [Header("Shared Buildables")]
@@ -38,15 +42,21 @@ namespace EmpireAtWar.Battle.Economy
         [SerializeField] private FleetJobsData fleetJobs;
 
         [Header("Merchant Space Dock")]
-        [Tooltip("Ships of this faction that the Merchant Space Dock sells. Each one also needs its entry in Ships.")]
-        [SerializeField] private ShipType[] dockShips = Array.Empty<ShipType>();
+        [Tooltip("Ships of this faction that the Merchant Space Dock sells. Each one also needs its row in Ship Roster.")]
+        [SerializeField] private ShipDefinition[] merchantShips = Array.Empty<ShipDefinition>();
+
+        private Dictionary<ShipType, FactionData> _ships;
+        private Dictionary<SquadronType, FactionData> _squadrons;
+        // Not kept over a domain reload: Unity would restore a null array as an empty one.
+        [NonSerialized] private ShipType[] _dockShips;
 
         public FactionType FactionType => factionType;
         public FactionId Id => FactionId.FromInt((int)factionType);
         public string Key => key;
         public string DisplayName => displayName;
-        public Dictionary<ShipType, FactionData> Ships => ships.Dictionary;
-        public Dictionary<SquadronType, FactionData> Squadrons => squadrons.Dictionary;
+        public Dictionary<ShipType, FactionData> Ships => _ships ??= BuildRoster(shipRoster, unit => unit.ShipType);
+        public Dictionary<SquadronType, FactionData> Squadrons =>
+            _squadrons ??= BuildRoster(squadronRoster, unit => unit.SquadronType);
         public Dictionary<ResearchType, ResearchLineData> ResearchLines => research.Dictionary;
         public IReadOnlyList<MiningFacilityType> MiningFacilities => miningFacilities;
         public IReadOnlyList<DefendPlatformType> DefendPlatforms => defendPlatforms;
@@ -54,6 +64,35 @@ namespace EmpireAtWar.Battle.Economy
         public UnitRole ShipMarks => shipMarks;
         public FleetJobsData FleetJobs => fleetJobs;
         /// <summary>A mark only: price, build time and level stay in <see cref="Ships"/>.</summary>
-        public IReadOnlyList<ShipType> DockShips => dockShips;
+        public IReadOnlyList<ShipType> DockShips => _dockShips ??= BuildDockShips();
+
+        private void OnValidate()
+        {
+            _dockShips = null;
+        }
+
+        private Dictionary<TKey, FactionData> BuildRoster<TDefinition, TKey>(UnitRosterRow<TDefinition>[] rows,
+            Func<UnitTypeId, TKey> toKey) where TDefinition : UnitDefinition
+        {
+            Dictionary<TKey, FactionData> roster = new Dictionary<TKey, FactionData>(rows.Length);
+            foreach (UnitRosterRow<TDefinition> row in rows)
+            {
+                if (row.Unit == null)
+                {
+                    throw new InvalidOperationException($"{name}: a roster row has no {typeof(TDefinition).Name}.");
+                }
+
+                if (!roster.TryAdd(toKey(row.Unit.TypeId), row.Data))
+                {
+                    throw new InvalidOperationException($"{name}: {row.Unit.Key} is in the roster twice.");
+                }
+            }
+
+            return roster;
+        }
+
+        private ShipType[] BuildDockShips() => Array.ConvertAll(merchantShips, ship => ship != null
+            ? ship.TypeId.ShipType
+            : throw new InvalidOperationException($"{name}: a merchant ship row has no {nameof(ShipDefinition)}."));
     }
 }

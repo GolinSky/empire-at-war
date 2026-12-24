@@ -1,5 +1,6 @@
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
@@ -32,19 +33,20 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(entry.address, Is.EqualTo(System.IO.Path.GetFileNameWithoutExtension(path)), path);
             }
 
-            SerializedProperty faction = Entry("Assets/Settings/Data/Factions/Separatist/SeparatistFaction.asset", "ships.keyValue",
-                ShipType.InvisibleHand);
-            Assert.That(faction.FindPropertyRelative("isHero").boolValue, Is.True);
-            Assert.That(faction.FindPropertyRelative("<MaxCount>k__BackingField").intValue, Is.EqualTo(1));
-            Assert.That(faction.FindPropertyRelative("role").stringValue, Is.Not.Empty);
-            Object icon = faction.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue;
+            FactionData purchase = AssetDatabase
+                .LoadAssetAtPath<FactionDefinition>("Assets/Settings/Data/Factions/Separatist/SeparatistFaction.asset")
+                .Ships[ShipType.InvisibleHand];
+            Assert.That(purchase.IsHero, Is.True);
+            Assert.That(purchase.MaxCount, Is.EqualTo(1));
+            Assert.That(purchase.Role, Is.Not.Empty);
+            Sprite icon = purchase.Icon;
             Assert.That(icon, Is.Not.Null);
-            Assert.That(faction.FindPropertyRelative("iconKey").stringValue,
+            Assert.That(purchase.IconKey,
                 Does.StartWith(AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(icon))));
             Assert.That(Entry("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset", "shipIconWrapper.keyValue", ShipType.InvisibleHand)
                 .objectReferenceValue, Is.EqualTo(icon));
             Assert.That(AssetDatabase.LoadAssetAtPath<TooltipIconData>("Assets/Settings/Data/Tooltip/TooltipIconData.asset")
-                .Resolve(faction.FindPropertyRelative("iconKey").stringValue), Is.EqualTo(icon));
+                .Resolve(purchase.IconKey), Is.EqualTo(icon));
             string spawn = AssetDatabase.GUIDToAssetPath(Entry("Assets/Settings/Data/Reinforcement/ReinforcementData.asset",
                 "spawnShipWrapper.keyValue", ShipType.InvisibleHand).FindPropertyRelative("m_AssetGUID").stringValue);
             Assert.That(spawn, Is.EqualTo(REINFORCEMENT));

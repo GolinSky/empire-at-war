@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Ui.Hud.ShipSelection;
 using UnityEditor;
 using UnityEngine;
@@ -505,16 +506,16 @@ namespace EmpireAtWar.Editor
                 FactionDefinition faction =
                     AssetDatabase.LoadAssetAtPath<FactionDefinition>(AssetDatabase.GUIDToAssetPath(guid));
                 SerializedObject serializedFaction = new SerializedObject(faction);
-                SerializedProperty shipDataArray = serializedFaction.FindProperty("ships.keyValue");
+                SerializedProperty shipRoster = serializedFaction.FindProperty("shipRoster");
 
-                for (int j = 0; j < shipDataArray.arraySize; j++)
+                for (int j = 0; j < shipRoster.arraySize; j++)
                 {
-                    SerializedProperty shipElement = shipDataArray.GetArrayElementAtIndex(j);
-                    int shipTypeKey = shipElement.FindPropertyRelative("key").intValue;
+                    SerializedProperty row = shipRoster.GetArrayElementAtIndex(j);
+                    ShipDefinition ship = (ShipDefinition)row.FindPropertyRelative("unit").objectReferenceValue;
 
-                    if (generatedSprites.TryGetValue((ShipType)shipTypeKey, out Sprite sprite))
+                    if (generatedSprites.TryGetValue(ship.TypeId.ShipType, out Sprite sprite))
                     {
-                        shipElement.FindPropertyRelative("value.<Icon>k__BackingField").objectReferenceValue = sprite;
+                        row.FindPropertyRelative("data.<Icon>k__BackingField").objectReferenceValue = sprite;
                     }
                 }
 

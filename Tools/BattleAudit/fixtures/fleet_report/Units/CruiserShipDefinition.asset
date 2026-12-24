@@ -1,0 +1,6 @@
+%YAML 1.1
+--- !u!114 &11400000
+MonoBehaviour:
+  m_Name: CruiserShipDefinition
+  id: 2
+  key: Cruiser

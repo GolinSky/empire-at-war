@@ -27,27 +27,41 @@ namespace EmpireAtWar.Editor.Balance
             {
                 using (SerializedObject serialized = new SerializedObject(faction))
                 {
-                    RegisterRoster(registry, faction, serialized, "ships", typeof(ShipType), id => units.GetShip((ShipType)id),
-                        id => BalanceAssetResolver.Load<ShipData>(units.GetShip((ShipType)id).Data.AssetGUID), combatOnly);
-                    RegisterRoster(registry, faction, serialized, "squadrons", typeof(SquadronType),
-                        id => units.GetSquadron((SquadronType)id),
-                        id => BalanceAssetResolver.Load<SquadronData>(units.GetSquadron((SquadronType)id).Data.AssetGUID),
-                        combatOnly);
+                    RegisterRoster(registry, faction, serialized, "shipRoster", "ships", units,
+                        unit => BalanceAssetResolver.Load<ShipData>(((ShipDefinition)unit).Data.AssetGUID), combatOnly);
+                    RegisterRoster(registry, faction, serialized, "squadronRoster", "squadrons", units,
+                        unit => BalanceAssetResolver.Load<SquadronData>(((SquadronDefinition)unit).Data.AssetGUID), combatOnly);
                 }
             }
         }
 
         private static void RegisterRoster(BalanceRegistration registry, FactionDefinition faction, SerializedObject serialized,
-            string roster, Type idType, Func<int, UnitDefinition> define, Func<int, Object> resolve, bool combatOnly)
+            string rosterField, string roster, UnitCatalog units, Func<UnitDefinition, Object> resolve, bool combatOnly)
         {
-            foreach (SerializedProperty entry in BalanceRegistration.Keyed(serialized, roster + ".keyValue"))
+            HashSet<int> ids = new HashSet<int>();
+            foreach (SerializedProperty entry in BalanceRegistration.Elements(serialized.FindProperty(rosterField)))
             {
-                int id = entry.FindPropertyRelative("key").intValue;
-                if (!Enum.IsDefined(idType, id)) throw new InvalidOperationException($"Unknown roster ID: {faction.name}/{id}");
-                Object data = resolve(id);
-                BalanceUnitKind kind = roster == "ships" ? BalanceUnitKind.Ship : BalanceUnitKind.Squadron;
-                GameObject prefab = BalanceAssetResolver.Load<GameObject>(define(id).View.AssetGUID);
-                SerializedProperty value = entry.FindPropertyRelative("value");
+                UnitDefinition definition = (UnitDefinition)entry.FindPropertyRelative("unit").objectReferenceValue;
+                if (definition == null)
+                {
+                    throw new InvalidOperationException($"Roster row without a unit: {faction.name}/{entry.propertyPath}");
+                }
+
+                int id = definition.Id;
+                if (!units.TryGet(definition.TypeId, out _))
+                {
+                    throw new InvalidOperationException($"Unknown roster ID: {faction.name}/{id}");
+                }
+
+                if (!ids.Add(id))
+                {
+                    throw new InvalidOperationException($"Duplicate canonical key in {faction.name}/{rosterField}: {id}");
+                }
+
+                Object data = resolve(definition);
+                BalanceUnitKind kind = definition.TypeId.IsShip ? BalanceUnitKind.Ship : BalanceUnitKind.Squadron;
+                GameObject prefab = BalanceAssetResolver.Load<GameObject>(definition.View.AssetGUID);
+                SerializedProperty value = entry.FindPropertyRelative("data");
                 BalanceUnit unit = new BalanceUnit
                 {
                     Id = faction.FactionType + "/" + roster + "/" + id,

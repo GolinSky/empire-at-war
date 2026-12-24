@@ -84,9 +84,7 @@ namespace EmpireAtWar.Tests.Editor
                 _assets.Load<FactionCatalog>(nameof(FactionCatalog)).Get(FactionType.Rebellion));
             try
             {
-                var serialized = new SerializedObject(definition);
-                serialized.FindProperty("dockShips").arraySize = 0;
-                serialized.ApplyModifiedPropertiesWithoutUndo();
+                TestFactionRosters.SetDockShips(definition);
                 _docks.IsOwner = true;
 
                 OpenShop(CreateRoster(definition, GetRules(BattleRuleset.Standard)), stationLevel: 1);

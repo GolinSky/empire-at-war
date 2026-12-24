@@ -142,12 +142,12 @@ public static class ApplyIdentityRebalance
                      .Select(guid => AssetDatabase.LoadAssetAtPath<FactionDefinition>(AssetDatabase.GUIDToAssetPath(guid))))
         {
             using var data = new SerializedObject(faction);
-            SerializedProperty entries = data.FindProperty("squadrons.keyValue");
+            SerializedProperty entries = data.FindProperty("squadronRoster");
             for (int i = 0; i < entries.arraySize; i++)
             {
                 SerializedProperty entry = entries.GetArrayElementAtIndex(i);
-                var type = (SquadronType)entry.FindPropertyRelative("key").intValue;
-                SerializedProperty value = entry.FindPropertyRelative("value");
+                SquadronType type = ((UnitDefinition)entry.FindPropertyRelative("unit").objectReferenceValue).TypeId.SquadronType;
+                SerializedProperty value = entry.FindPropertyRelative("data");
                 SerializedProperty price = value.FindPropertyRelative("<Price>k__BackingField");
                 SerializedProperty build = value.FindPropertyRelative("<BuildTime>k__BackingField");
                 if (Prices.TryGetValue(type, out int newPrice))

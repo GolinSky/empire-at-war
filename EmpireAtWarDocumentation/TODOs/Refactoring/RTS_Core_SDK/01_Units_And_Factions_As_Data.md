@@ -106,5 +106,5 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Owner plan → [[TODOs/Refactorin
   - Open: `Tools/Blender/*/Register.cs` write the registries without a sync → run `Tools/Units/Sync Unit Definitions From Enums` after such an import. ALO import journal does not roll back definition assets.
   - Pending user: one skirmish (ships and squadrons spawn, icons, placement previews, hangar launches), one battle-simulation setup screen, load one save.
 - 2026-12-24: U2b done, commit `db51fdfdb`: `HangarBaySave` for `HangarSave.bays`, `TutorialUnitEntry` for tutorial rows; JSON byte-identical (script), 24 tutorial rows unchanged. For U2c: `HangarBaySave.ToBay()` casts int → enum and will need the catalog once `HangarBay` holds a definition.
-- 2026-12-24: F1 done (commit in the Progress line below).
+- 2026-12-24: F1 done, commit `04f555dd5`.
 - 2026-12-24 test run (user request), EditMode, explicit off, on U1 + U2a-i + U2b + F1: `Composition` 53/53 (150 s), `Core` 214/214, `GameFlow` 299/299. Covers `RealEntityCompositionTests`, `DependencyDirectionTests`, `UnitCatalogParityTests`, `FactionCatalogIdentityTests`, `HangarSaveFormatTests`. Not run: `Ships`, `Squadrons`, `Economy`, `EnemyAi`, `Ui`, `Navigation`, `Networking`.

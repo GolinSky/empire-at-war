@@ -64,6 +64,7 @@ public static class PirateShipRosters
 
     public static string Apply()
     {
+        var units = AssetDatabase.LoadAssetAtPath<UnitCatalog>("Assets/Settings/Data/Units/UnitCatalog.asset");
         foreach (string seller in SELLERS)
         {
             ScriptableObject faction = Load(FactionPath(seller));
@@ -72,12 +73,13 @@ public static class PirateShipRosters
             var jobList = new SerializedObject(jobs);
             foreach (Offer offer in OFFERS)
             {
-                WriteEntry(Row(roster.FindProperty("ships.keyValue"), "key", offer.Ship), offer);
-                SerializedProperty job = Row(jobList.FindProperty("entries"), "ship", offer.Ship);
+                ShipDefinition ship = units.GetShip(offer.Ship);
+                WriteEntry(Row(roster.FindProperty("shipRoster"), "unit", ship), offer);
+                SerializedProperty job = Row(jobList.FindProperty("entries"), "shipDefinition", ship);
                 job.FindPropertyRelative("job").intValue = (int)offer.Job;
                 job.FindPropertyRelative("grade").intValue =
                     (int)(seller == "Underworld" ? offer.UnderworldGrade : offer.Grade);
-                job.FindPropertyRelative("squadron").intValue = 0;
+                job.FindPropertyRelative("squadronDefinition").objectReferenceValue = null;
             }
             Save(roster);
             Save(jobList);
@@ -145,7 +147,7 @@ public static class PirateShipRosters
         var icon = AssetDatabase.LoadAssetAtPath<Sprite>(iconPath);
         if (icon == null || !AssetDatabase.TryGetGUIDAndLocalFileIdentifier(icon, out string guid, out long localId))
             throw new InvalidOperationException("Missing icon sprite " + iconPath);
-        SerializedProperty entry = row.FindPropertyRelative("value");
+        SerializedProperty entry = row.FindPropertyRelative("data");
         entry.FindPropertyRelative("displayName").stringValue = offer.Name;
         entry.FindPropertyRelative("<Name>k__BackingField").stringValue = offer.Name;
         entry.FindPropertyRelative("role").stringValue = offer.Role;
@@ -162,16 +164,16 @@ public static class PirateShipRosters
     }
 
     /// <summary>The row whose <paramref name="field"/> names the ship, or a new one at the end.</summary>
-    private static SerializedProperty Row(SerializedProperty rows, string field, ShipType ship)
+    private static SerializedProperty Row(SerializedProperty rows, string field, ShipDefinition ship)
     {
         for (int i = 0; i < rows.arraySize; i++)
         {
             SerializedProperty row = rows.GetArrayElementAtIndex(i);
-            if (row.FindPropertyRelative(field).intValue == (int)ship) return row;
+            if (row.FindPropertyRelative(field).objectReferenceValue == ship) return row;
         }
         rows.arraySize++;
         SerializedProperty added = rows.GetArrayElementAtIndex(rows.arraySize - 1);
-        added.FindPropertyRelative(field).intValue = (int)ship;
+        added.FindPropertyRelative(field).objectReferenceValue = ship;
         return added;
     }
 
@@ -188,15 +190,10 @@ public static class PirateShipRosters
         data.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(data.targetObject);
         AssetDatabase.SaveAssetIfDirty(data.targetObject);
-        // DictionaryWrapper caches its dictionary; clear it so the next read reflects the serialized rows.
-        foreach (FieldInfo field in data.targetObject.GetType()
-                     .GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-                     .Where(f => f.FieldType.IsGenericType &&
-                                 f.FieldType.GetGenericTypeDefinition() == typeof(Utilities.ScriptUtils.EditorSerialization.DictionaryWrapper<,>)))
+        // FactionDefinition caches its ship lookup; clear it so the next read reflects the serialized rows.
+        if (data.targetObject is FactionDefinition)
         {
-            FieldInfo dictionary = field.FieldType.GetField("dictionary", BindingFlags.Instance | BindingFlags.NonPublic);
-            object wrapper = field.GetValue(data.targetObject);
-            if (dictionary != null && wrapper != null) dictionary.SetValue(wrapper, null);
+            typeof(FactionDefinition).GetField("_ships", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(data.targetObject, null);
         }
     }
 }

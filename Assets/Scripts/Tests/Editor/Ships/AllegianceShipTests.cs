@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
@@ -90,11 +91,8 @@ namespace EmpireAtWar.Tests.Editor
             foreach (var path in new[] {VIEW, DATA})
                 Assert.That(AddressableAssetSettingsDefaultObject.Settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(path)).address,
                     Is.EqualTo(System.IO.Path.GetFileNameWithoutExtension(path)));
-            var array = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/Settings/Data/Factions/Empire/EmpireFaction.asset"))
-                .FindProperty("ships.keyValue");
-            var unit = Enumerable.Range(0, array.arraySize).Select(i => array.GetArrayElementAtIndex(i))
-                .Single(p => p.FindPropertyRelative("key").intValue == 213).FindPropertyRelative("value");
-            Assert.That(unit.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue,
+            var faction = AssetDatabase.LoadAssetAtPath<FactionDefinition>("Assets/Settings/Data/Factions/Empire/EmpireFaction.asset");
+            Assert.That(faction.Ships[ShipType.Allegiance].Icon,
                 Is.EqualTo(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Textures/Ui/Icons/ShipIcon/Empire/AllegianceIcon.png")));
             var data = AssetDatabase.LoadAssetAtPath<ShipData>(DATA);
             var strong = new List<TooltipIcon>();

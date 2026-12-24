@@ -49,6 +49,7 @@ public static class DockShopUiBuilder
 
     public static string SetDockShips()
     {
+        var units = AssetDatabase.LoadAssetAtPath<UnitCatalog>("Assets/Settings/Data/Units/UnitCatalog.asset");
         string report = "";
         foreach ((string faction, ShipType[] ships) in DOCK_SHIPS)
         {
@@ -56,9 +57,9 @@ public static class DockShopUiBuilder
             foreach (ShipType ship in ships)
                 if (!definition.Ships.ContainsKey(ship)) throw new InvalidOperationException($"{faction} has no {ship}.");
             var data = new SerializedObject(definition);
-            SerializedProperty list = data.FindProperty("dockShips");
+            SerializedProperty list = data.FindProperty("merchantShips");
             list.arraySize = ships.Length;
-            for (int i = 0; i < ships.Length; i++) list.GetArrayElementAtIndex(i).intValue = (int)ships[i];
+            for (int i = 0; i < ships.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = units.GetShip(ships[i]);
             data.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(definition);
             AssetDatabase.SaveAssetIfDirty(definition);

@@ -15,538 +15,536 @@ MonoBehaviour:
   factionType: 3
   key: Empire
   displayName: Empire
-  ships:
-    keyValue:
-    - key: 202
-      value:
-        displayName: Victory I
-        description: 
-        role: Artillery / Cruiser
-        iconKey: 3896a253ad3c5024b8b7260fb0c214a9:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Victory I Star Destroyer
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 4800
-        <BuildTime>k__BackingField: 40
-        <UnitCapacity>k__BackingField: 5
-        <Icon>k__BackingField: {fileID: 21300000, guid: 3896a253ad3c5024b8b7260fb0c214a9,
-          type: 3}
-    - key: 201
-      value:
-        displayName: ISD I
-        description: 
-        role: Capital ship / Advanced carrier
-        iconKey: b8f66d736a9c0a841b8957320119ca55:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: ISD I
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 4
-        <Price>k__BackingField: 7000
-        <BuildTime>k__BackingField: 65
-        <UnitCapacity>k__BackingField: 10
-        <Icon>k__BackingField: {fileID: 21300000, guid: b8f66d736a9c0a841b8957320119ca55,
-          type: 3}
-    - key: 203
-      value:
-        displayName: Victory II
-        description: 
-        role: Ion Support / Cruiser
-        iconKey: 73509b3f4bebe5542ba69d62230fff68:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Victory II Star Destroyer
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 5200
-        <BuildTime>k__BackingField: 45
-        <UnitCapacity>k__BackingField: 5
-        <Icon>k__BackingField: {fileID: 21300000, guid: 73509b3f4bebe5542ba69d62230fff68,
-          type: 3}
-    - key: 204
-      value:
-        displayName: Arquitens
-        description: 
-        role: Artillery / Light Cruiser
-        iconKey: e54026c071416a845b2d23e814c1e8d5:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: ArquitensImperialCruiser
-        <MaxCount>k__BackingField: 20
-        <AvailableLevel>k__BackingField: 2
-        <Price>k__BackingField: 3500
-        <BuildTime>k__BackingField: 30
-        <UnitCapacity>k__BackingField: 4
-        <Icon>k__BackingField: {fileID: 21300000, guid: e54026c071416a845b2d23e814c1e8d5,
-          type: 3}
-    - key: 205
-      value:
-        displayName: ISD II
-        description: 
-        role: Capital ship / Ship of the line
-        iconKey: 5c33cff1e56f4c246956a7183bb94b02:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: ISD II
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 5
-        <Price>k__BackingField: 8000
-        <BuildTime>k__BackingField: 70
-        <UnitCapacity>k__BackingField: 10
-        <Icon>k__BackingField: {fileID: 21300000, guid: 5c33cff1e56f4c246956a7183bb94b02,
-          type: 3}
-    - key: 219
-      value:
-        displayName: Devastator
-        description: 
-        role: Hero capital ship / Ship of the line
-        iconKey: c38977cc8632e624c9bb2206fcf65c33:21300000
-        isHero: 1
-        isUnique: 0
-        <Name>k__BackingField: "Darth Vader \u2014 Devastator"
-        <MaxCount>k__BackingField: 1
-        <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 12000
-        <BuildTime>k__BackingField: 70
-        <UnitCapacity>k__BackingField: 10
-        <Icon>k__BackingField: {fileID: 21300000, guid: c38977cc8632e624c9bb2206fcf65c33,
-          type: 3}
-    - key: 218
-      value:
-        displayName: Chimaera
-        description: 
-        role: Hero capital ship / Ship of the line
-        iconKey: 03fa721176d788b4698ec7d790cd634c:21300000
-        isHero: 1
-        isUnique: 0
-        <Name>k__BackingField: Chimaera
-        <MaxCount>k__BackingField: 1
-        <AvailableLevel>k__BackingField: 4
-        <Price>k__BackingField: 12000
-        <BuildTime>k__BackingField: 70
-        <UnitCapacity>k__BackingField: 10
-        <Icon>k__BackingField: {fileID: 21300000, guid: 03fa721176d788b4698ec7d790cd634c,
-          type: 3}
-    - key: 207
-      value:
-        displayName: Executor
-        description: 
-        role: Dreadnought / Fleet Flagship
-        iconKey: ebec4f97ee2c2454883747a62531d2c9:21300000
-        isHero: 0
-        isUnique: 1
-        <Name>k__BackingField: Executor Star Dreadnought
-        <MaxCount>k__BackingField: 1
-        <AvailableLevel>k__BackingField: 5
-        <Price>k__BackingField: 70000
-        <BuildTime>k__BackingField: 140
-        <UnitCapacity>k__BackingField: 50
-        <Icon>k__BackingField: {fileID: 21300000, guid: ebec4f97ee2c2454883747a62531d2c9,
-          type: 3}
-    - key: 208
-      value:
-        displayName: Raider
-        description: 
-        role: Screener / Corvette
-        iconKey: 19c7fd1609d6359439e7fb94cbbc0065:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Raider Corvette
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 1800
-        <BuildTime>k__BackingField: 25
-        <UnitCapacity>k__BackingField: 3
-        <Icon>k__BackingField: {fileID: 21300000, guid: 19c7fd1609d6359439e7fb94cbbc0065,
-          type: 3}
-    - key: 209
-      value:
-        displayName: Acclamator
-        description: 
-        role: Battle Carrier / Cruiser
-        iconKey: f0344b89ac6897448a6494a4e3c4353e:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: AcclamatorAssault
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 2
-        <Price>k__BackingField: 2500
-        <BuildTime>k__BackingField: 30
-        <UnitCapacity>k__BackingField: 4
-        <Icon>k__BackingField: {fileID: 21300000, guid: f0344b89ac6897448a6494a4e3c4353e,
-          type: 3}
-    - key: 210
-      value:
-        displayName: Tector
-        description: 
-        role: Ship of the Line / Capital Ship
-        iconKey: f0a9b1821246f484dbc3d7fcaa7828d1:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Tector Star Destroyer
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 4
-        <Price>k__BackingField: 7000
-        <BuildTime>k__BackingField: 65
-        <UnitCapacity>k__BackingField: 10
-        <Icon>k__BackingField: {fileID: 21300000, guid: f0a9b1821246f484dbc3d7fcaa7828d1,
-          type: 3}
-    - key: 211
-      value:
-        displayName: Venator
-        description: 
-        role: Capital carrier / Anti-frigate
-        iconKey: d612310c959d0bb4d93c64dba1f5b3f4:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Imperial Venator
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 6500
-        <BuildTime>k__BackingField: 55
-        <UnitCapacity>k__BackingField: 8
-        <Icon>k__BackingField: {fileID: 21300000, guid: d612310c959d0bb4d93c64dba1f5b3f4,
-          type: 3}
-    - key: 212
-      value:
-        displayName: Procursator
-        description: 
-        role: Anti-frigate / Capital-ship support
-        iconKey: 480ea67ea8c1d1444b4eae17e11f53e8:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Procursator-class Star Destroyer
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 5000
-        <BuildTime>k__BackingField: 45
-        <UnitCapacity>k__BackingField: 6
-        <Icon>k__BackingField: {fileID: 21300000, guid: 480ea67ea8c1d1444b4eae17e11f53e8,
-          type: 3}
-    - key: 214
-      value:
-        displayName: Titan
-        description: 
-        role: Battlecruiser / Long-range ambusher
-        iconKey: d92e0b25eb3e0d94ab8f1713e2ec1b84:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Titan-class Battlecruiser
-        <MaxCount>k__BackingField: 1
-        <AvailableLevel>k__BackingField: 5
-        <Price>k__BackingField: 25000
-        <BuildTime>k__BackingField: 90
-        <UnitCapacity>k__BackingField: 30
-        <Icon>k__BackingField: {fileID: 21300000, guid: d92e0b25eb3e0d94ab8f1713e2ec1b84,
-          type: 3}
-    - key: 213
-      value:
-        displayName: Allegiance
-        description: 
-        role: Heavy Battlecruiser / Anti-capital
-        iconKey: 106240983beaf6b4e87c2b4ed41fd259:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Allegiance-class Battlecruiser
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 5
-        <Price>k__BackingField: 15000
-        <BuildTime>k__BackingField: 85
-        <UnitCapacity>k__BackingField: 20
-        <Icon>k__BackingField: {fileID: 21300000, guid: 106240983beaf6b4e87c2b4ed41fd259,
-          type: 3}
-    - key: 215
-      value:
-        displayName: Tartan
-        description: 
-        role: Screener / Corvette
-        iconKey: a18de04525e87254ebd6a359e39a58ba:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Tartan-class Patrol Cruiser
-        <MaxCount>k__BackingField: 20
-        <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 1200
-        <BuildTime>k__BackingField: 20
-        <UnitCapacity>k__BackingField: 3
-        <Icon>k__BackingField: {fileID: 21300000, guid: a18de04525e87254ebd6a359e39a58ba,
-          type: 3}
-    - key: 216
-      value:
-        displayName: Gladiator
-        description: 
-        role: Capital / Assault carrier
-        iconKey: f38f2a09297bc734d89c94affa2d83f6:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Gladiator-class Star Destroyer
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 4
-        <Price>k__BackingField: 4500
-        <BuildTime>k__BackingField: 40
-        <UnitCapacity>k__BackingField: 6
-        <Icon>k__BackingField: {fileID: 21300000, guid: f38f2a09297bc734d89c94affa2d83f6,
-          type: 3}
-    - key: 217
-      value:
-        displayName: Interdictor
-        description: 
-        role: Capital ship / Line combat
-        iconKey: 1eb602fdb62be8f4f9214ecdb7cf4e20:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Interdictor Star Destroyer
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 4
-        <Price>k__BackingField: 6000
-        <BuildTime>k__BackingField: 55
-        <UnitCapacity>k__BackingField: 8
-        <Icon>k__BackingField: {fileID: 21300000, guid: 1eb602fdb62be8f4f9214ecdb7cf4e20,
-          type: 3}
-    - key: 320
-      value:
-        displayName: Quasar Fire
-        description: 
-        role: Light carrier / Squadron support
-        iconKey: 27b2ca6d030fce64fa71f572cb392d6d:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Quasar Fire
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 2
-        <Price>k__BackingField: 2000
-        <BuildTime>k__BackingField: 25
-        <UnitCapacity>k__BackingField: 3
-        <Icon>k__BackingField: {fileID: 21300000, guid: 27b2ca6d030fce64fa71f572cb392d6d,
-          type: 3}
-    - key: 220
-      value:
-        displayName: Xyston
-        description: 
-        role: Siege superlaser / Anti-capital, anti-strikecraft
-        iconKey: 344ab43239374da438ba8d36fe4c2dd7:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Xyston-class Star Destroyer
-        <MaxCount>k__BackingField: 2
-        <AvailableLevel>k__BackingField: 5
-        <Price>k__BackingField: 20000
-        <BuildTime>k__BackingField: 80
-        <UnitCapacity>k__BackingField: 25
-        <Icon>k__BackingField: {fileID: 21300000, guid: 344ab43239374da438ba8d36fe4c2dd7,
-          type: 3}
-    - key: 221
-      value:
-        displayName: Resurgent
-        description: 
-        role: Heavy brawler / Anti-capital / Carrier
-        iconKey: 7483d8b1ea7011e4a9c5384489f3f150:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Resurgent-class Star Destroyer
-        <MaxCount>k__BackingField: 2
-        <AvailableLevel>k__BackingField: 5
-        <Price>k__BackingField: 18000
-        <BuildTime>k__BackingField: 110
-        <UnitCapacity>k__BackingField: 25
-        <Icon>k__BackingField: {fileID: 21300000, guid: 7483d8b1ea7011e4a9c5384489f3f150,
-          type: 3}
-    - key: 500
-      value:
-        displayName: Interceptor Frigate
-        description: 
-        role: Line frigate / Medium turbolasers
-        iconKey: b748d98dc1d95e640a4bd2ffc2bdfc37:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Interceptor Frigate
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 1800
-        <BuildTime>k__BackingField: 25
-        <UnitCapacity>k__BackingField: 4
-        <Icon>k__BackingField: {fileID: 21300000, guid: b748d98dc1d95e640a4bd2ffc2bdfc37,
-          type: 3}
-    - key: 501
-      value:
-        displayName: IPV-1
-        description: 
-        role: Screener / Patrol corvette
-        iconKey: 0a7555e6c15d476428100d5302b5d4e5:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: IPV-1
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 1000
-        <BuildTime>k__BackingField: 18
-        <UnitCapacity>k__BackingField: 3
-        <Icon>k__BackingField: {fileID: 21300000, guid: 0a7555e6c15d476428100d5302b5d4e5,
-          type: 3}
-    - key: 502
-      value:
-        displayName: Mandalorian Keldabe
-        description: 
-        role: Capital / Heavy gun line
-        iconKey: 03a9f5aeb3e3203498199f29a68e2469:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Mandalorian Keldabe
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 4
-        <Price>k__BackingField: 9000
-        <BuildTime>k__BackingField: 58
-        <UnitCapacity>k__BackingField: 8
-        <Icon>k__BackingField: {fileID: 21300000, guid: 03a9f5aeb3e3203498199f29a68e2469,
-          type: 3}
-  squadrons:
-    keyValue:
-    - key: 200
-      value:
-        displayName: TIE Fighter
-        description: 
-        role: Fighter / Squadron screen
-        iconKey: 7c8d76c748665eb4f8c008d83b753703:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: TIE Fighter Squadron
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 300
-        <BuildTime>k__BackingField: 9
-        <UnitCapacity>k__BackingField: 1
-        <Icon>k__BackingField: {fileID: 21300000, guid: 7c8d76c748665eb4f8c008d83b753703,
-          type: 3}
-    - key: 201
-      value:
-        displayName: TIE Bomber
-        description: 
-        role: Bomber / Anti-ship
-        iconKey: 6deef1e660f9c3a41b4d343f91418382:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: TIE Bomber Squadron
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 500
-        <BuildTime>k__BackingField: 11
-        <UnitCapacity>k__BackingField: 1
-        <Icon>k__BackingField: {fileID: 21300000, guid: 6deef1e660f9c3a41b4d343f91418382,
-          type: 3}
-    - key: 202
-      value:
-        displayName: TIE Avenger
-        description: 
-        role: Interceptor / Fast attack
-        iconKey: 3ebf9b17840b8ee4daae27c4f063d4af:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: TIE Avenger Squadron
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 725
-        <BuildTime>k__BackingField: 19
-        <UnitCapacity>k__BackingField: 1
-        <Icon>k__BackingField: {fileID: 21300000, guid: 3ebf9b17840b8ee4daae27c4f063d4af,
-          type: 3}
-    - key: 203
-      value:
-        displayName: TIE Interceptor
-        description: 
-        role: Interceptor / Anti-bomber
-        iconKey: 64e95301a26b2ca498bc930f9eae7727:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: TIE Interceptor Squadron
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 475
-        <BuildTime>k__BackingField: 14
-        <UnitCapacity>k__BackingField: 1
-        <Icon>k__BackingField: {fileID: 21300000, guid: 64e95301a26b2ca498bc930f9eae7727,
-          type: 3}
-    - key: 204
-      value:
-        displayName: TIE Brute
-        description: 
-        role: Heavy fighter / Squadron screen
-        iconKey: 2dc8ad80492076941aae35ba3ce7c2aa:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: TIE Brute Squadron
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 450
-        <BuildTime>k__BackingField: 10
-        <UnitCapacity>k__BackingField: 1
-        <Icon>k__BackingField: {fileID: 21300000, guid: 2dc8ad80492076941aae35ba3ce7c2aa,
-          type: 3}
-    - key: 205
-      value:
-        displayName: TIE Punisher
-        description: 
-        role: Bomber / Anti-ship
-        iconKey: fe8c1e85b0bf680479b5946516c3041f:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: TIE Punisher Squadron
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 775
-        <BuildTime>k__BackingField: 14
-        <UnitCapacity>k__BackingField: 1
-        <Icon>k__BackingField: {fileID: 21300000, guid: fe8c1e85b0bf680479b5946516c3041f,
-          type: 3}
-    - key: 206
-      value:
-        displayName: Slave I (Boba)
-        description: 
-        role: Hero / Fighter
-        iconKey: 8ed5c98fc325a8d4c9c82c74f72e7bd0:21300000
-        isHero: 1
-        isUnique: 0
-        <Name>k__BackingField: "Boba Fett \u2014 Slave I"
-        <MaxCount>k__BackingField: 1
-        <AvailableLevel>k__BackingField: 2
-        <Price>k__BackingField: 1700
-        <BuildTime>k__BackingField: 28
-        <UnitCapacity>k__BackingField: 2
-        <Icon>k__BackingField: {fileID: 21300000, guid: 8ed5c98fc325a8d4c9c82c74f72e7bd0,
-          type: 3}
-    - key: 207
-      value:
-        displayName: TIE Defender
-        description: 
-        role: Elite multirole fighter
-        iconKey: e18689d7f5884dd8aa29ea1e58dffee2:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: TIE Defender Squadron
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 4
-        <Price>k__BackingField: 750
-        <BuildTime>k__BackingField: 25
-        <UnitCapacity>k__BackingField: 2
-        <Icon>k__BackingField: {fileID: 21300000, guid: e18689d7f5884dd8aa29ea1e58dffee2,
-          type: 3}
-    - key: 208
-      value:
-        displayName: Darth Vader
-        description: 
-        role: Hero / Fighter squadron
-        iconKey: d3a12bad07832e841a42db7ba1eb25fc:21300000
-        isHero: 1
-        isUnique: 0
-        <Name>k__BackingField: Darth Vader - TIE Advanced
-        <MaxCount>k__BackingField: 1
-        <AvailableLevel>k__BackingField: 4
-        <Price>k__BackingField: 2000
-        <BuildTime>k__BackingField: 35
-        <UnitCapacity>k__BackingField: 2
-        <Icon>k__BackingField: {fileID: 21300000, guid: d3a12bad07832e841a42db7ba1eb25fc,
-          type: 3}
+  shipRoster:
+  - unit: {fileID: 11400000, guid: 369c85cf5b7ac404db63a8afbb900676, type: 2}
+    data:
+      displayName: Victory I
+      description: 
+      role: Artillery / Cruiser
+      iconKey: 3896a253ad3c5024b8b7260fb0c214a9:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Victory I Star Destroyer
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 3
+      <Price>k__BackingField: 4800
+      <BuildTime>k__BackingField: 40
+      <UnitCapacity>k__BackingField: 5
+      <Icon>k__BackingField: {fileID: 21300000, guid: 3896a253ad3c5024b8b7260fb0c214a9,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 0afffe9c96531654da097edadd8d5e2e, type: 2}
+    data:
+      displayName: ISD I
+      description: 
+      role: Capital ship / Advanced carrier
+      iconKey: b8f66d736a9c0a841b8957320119ca55:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: ISD I
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 4
+      <Price>k__BackingField: 7000
+      <BuildTime>k__BackingField: 65
+      <UnitCapacity>k__BackingField: 10
+      <Icon>k__BackingField: {fileID: 21300000, guid: b8f66d736a9c0a841b8957320119ca55,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 74a18377407d5854394098a20bd032e2, type: 2}
+    data:
+      displayName: Victory II
+      description: 
+      role: Ion Support / Cruiser
+      iconKey: 73509b3f4bebe5542ba69d62230fff68:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Victory II Star Destroyer
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 3
+      <Price>k__BackingField: 5200
+      <BuildTime>k__BackingField: 45
+      <UnitCapacity>k__BackingField: 5
+      <Icon>k__BackingField: {fileID: 21300000, guid: 73509b3f4bebe5542ba69d62230fff68,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 3d530f431c8e0ff418f6b2e3839efe02, type: 2}
+    data:
+      displayName: Arquitens
+      description: 
+      role: Artillery / Light Cruiser
+      iconKey: e54026c071416a845b2d23e814c1e8d5:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: ArquitensImperialCruiser
+      <MaxCount>k__BackingField: 20
+      <AvailableLevel>k__BackingField: 2
+      <Price>k__BackingField: 3500
+      <BuildTime>k__BackingField: 30
+      <UnitCapacity>k__BackingField: 4
+      <Icon>k__BackingField: {fileID: 21300000, guid: e54026c071416a845b2d23e814c1e8d5,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 735a6415c1b58a84881015f31e97f3f9, type: 2}
+    data:
+      displayName: ISD II
+      description: 
+      role: Capital ship / Ship of the line
+      iconKey: 5c33cff1e56f4c246956a7183bb94b02:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: ISD II
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 5
+      <Price>k__BackingField: 8000
+      <BuildTime>k__BackingField: 70
+      <UnitCapacity>k__BackingField: 10
+      <Icon>k__BackingField: {fileID: 21300000, guid: 5c33cff1e56f4c246956a7183bb94b02,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 3ae3e2d9bc0533e4d9432fa1f82366f7, type: 2}
+    data:
+      displayName: Devastator
+      description: 
+      role: Hero capital ship / Ship of the line
+      iconKey: c38977cc8632e624c9bb2206fcf65c33:21300000
+      isHero: 1
+      isUnique: 0
+      <Name>k__BackingField: "Darth Vader \u2014 Devastator"
+      <MaxCount>k__BackingField: 1
+      <AvailableLevel>k__BackingField: 3
+      <Price>k__BackingField: 12000
+      <BuildTime>k__BackingField: 70
+      <UnitCapacity>k__BackingField: 10
+      <Icon>k__BackingField: {fileID: 21300000, guid: c38977cc8632e624c9bb2206fcf65c33,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 7ef2128dfd0935541a74b03cfbb34a2e, type: 2}
+    data:
+      displayName: Chimaera
+      description: 
+      role: Hero capital ship / Ship of the line
+      iconKey: 03fa721176d788b4698ec7d790cd634c:21300000
+      isHero: 1
+      isUnique: 0
+      <Name>k__BackingField: Chimaera
+      <MaxCount>k__BackingField: 1
+      <AvailableLevel>k__BackingField: 4
+      <Price>k__BackingField: 12000
+      <BuildTime>k__BackingField: 70
+      <UnitCapacity>k__BackingField: 10
+      <Icon>k__BackingField: {fileID: 21300000, guid: 03fa721176d788b4698ec7d790cd634c,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 58030de0631bbc548b58c64d85118615, type: 2}
+    data:
+      displayName: Executor
+      description: 
+      role: Dreadnought / Fleet Flagship
+      iconKey: ebec4f97ee2c2454883747a62531d2c9:21300000
+      isHero: 0
+      isUnique: 1
+      <Name>k__BackingField: Executor Star Dreadnought
+      <MaxCount>k__BackingField: 1
+      <AvailableLevel>k__BackingField: 5
+      <Price>k__BackingField: 70000
+      <BuildTime>k__BackingField: 140
+      <UnitCapacity>k__BackingField: 50
+      <Icon>k__BackingField: {fileID: 21300000, guid: ebec4f97ee2c2454883747a62531d2c9,
+        type: 3}
+  - unit: {fileID: 11400000, guid: a90e1d33a06208a498350574564eef5f, type: 2}
+    data:
+      displayName: Raider
+      description: 
+      role: Screener / Corvette
+      iconKey: 19c7fd1609d6359439e7fb94cbbc0065:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Raider Corvette
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 1
+      <Price>k__BackingField: 1800
+      <BuildTime>k__BackingField: 25
+      <UnitCapacity>k__BackingField: 3
+      <Icon>k__BackingField: {fileID: 21300000, guid: 19c7fd1609d6359439e7fb94cbbc0065,
+        type: 3}
+  - unit: {fileID: 11400000, guid: d215a63423618fd438cc9cb6b100884b, type: 2}
+    data:
+      displayName: Acclamator
+      description: 
+      role: Battle Carrier / Cruiser
+      iconKey: f0344b89ac6897448a6494a4e3c4353e:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: AcclamatorAssault
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 2
+      <Price>k__BackingField: 2500
+      <BuildTime>k__BackingField: 30
+      <UnitCapacity>k__BackingField: 4
+      <Icon>k__BackingField: {fileID: 21300000, guid: f0344b89ac6897448a6494a4e3c4353e,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 3c30f73d568223c4d9c260479ef2c175, type: 2}
+    data:
+      displayName: Tector
+      description: 
+      role: Ship of the Line / Capital Ship
+      iconKey: f0a9b1821246f484dbc3d7fcaa7828d1:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Tector Star Destroyer
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 4
+      <Price>k__BackingField: 7000
+      <BuildTime>k__BackingField: 65
+      <UnitCapacity>k__BackingField: 10
+      <Icon>k__BackingField: {fileID: 21300000, guid: f0a9b1821246f484dbc3d7fcaa7828d1,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 33c1454b925cb1d428f6a18ce0f727ac, type: 2}
+    data:
+      displayName: Venator
+      description: 
+      role: Capital carrier / Anti-frigate
+      iconKey: d612310c959d0bb4d93c64dba1f5b3f4:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Imperial Venator
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 3
+      <Price>k__BackingField: 6500
+      <BuildTime>k__BackingField: 55
+      <UnitCapacity>k__BackingField: 8
+      <Icon>k__BackingField: {fileID: 21300000, guid: d612310c959d0bb4d93c64dba1f5b3f4,
+        type: 3}
+  - unit: {fileID: 11400000, guid: ee5bd7b5463b2564788785420489623f, type: 2}
+    data:
+      displayName: Procursator
+      description: 
+      role: Anti-frigate / Capital-ship support
+      iconKey: 480ea67ea8c1d1444b4eae17e11f53e8:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Procursator-class Star Destroyer
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 3
+      <Price>k__BackingField: 5000
+      <BuildTime>k__BackingField: 45
+      <UnitCapacity>k__BackingField: 6
+      <Icon>k__BackingField: {fileID: 21300000, guid: 480ea67ea8c1d1444b4eae17e11f53e8,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 989f6a6d76968004dbef0d5423e35c01, type: 2}
+    data:
+      displayName: Titan
+      description: 
+      role: Battlecruiser / Long-range ambusher
+      iconKey: d92e0b25eb3e0d94ab8f1713e2ec1b84:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Titan-class Battlecruiser
+      <MaxCount>k__BackingField: 1
+      <AvailableLevel>k__BackingField: 5
+      <Price>k__BackingField: 25000
+      <BuildTime>k__BackingField: 90
+      <UnitCapacity>k__BackingField: 30
+      <Icon>k__BackingField: {fileID: 21300000, guid: d92e0b25eb3e0d94ab8f1713e2ec1b84,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 19b3ea25f7a1bd4409906add69b4ce67, type: 2}
+    data:
+      displayName: Allegiance
+      description: 
+      role: Heavy Battlecruiser / Anti-capital
+      iconKey: 106240983beaf6b4e87c2b4ed41fd259:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Allegiance-class Battlecruiser
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 5
+      <Price>k__BackingField: 15000
+      <BuildTime>k__BackingField: 85
+      <UnitCapacity>k__BackingField: 20
+      <Icon>k__BackingField: {fileID: 21300000, guid: 106240983beaf6b4e87c2b4ed41fd259,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 8beea24eaf5f17a4f85b7fcc3901a6ec, type: 2}
+    data:
+      displayName: Tartan
+      description: 
+      role: Screener / Corvette
+      iconKey: a18de04525e87254ebd6a359e39a58ba:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Tartan-class Patrol Cruiser
+      <MaxCount>k__BackingField: 20
+      <AvailableLevel>k__BackingField: 1
+      <Price>k__BackingField: 1200
+      <BuildTime>k__BackingField: 20
+      <UnitCapacity>k__BackingField: 3
+      <Icon>k__BackingField: {fileID: 21300000, guid: a18de04525e87254ebd6a359e39a58ba,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 6bd81c2f2f2957841960a4ff2ff9c800, type: 2}
+    data:
+      displayName: Gladiator
+      description: 
+      role: Capital / Assault carrier
+      iconKey: f38f2a09297bc734d89c94affa2d83f6:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Gladiator-class Star Destroyer
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 4
+      <Price>k__BackingField: 4500
+      <BuildTime>k__BackingField: 40
+      <UnitCapacity>k__BackingField: 6
+      <Icon>k__BackingField: {fileID: 21300000, guid: f38f2a09297bc734d89c94affa2d83f6,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 8a165fb839940d047a2b72098b81d9a9, type: 2}
+    data:
+      displayName: Interdictor
+      description: 
+      role: Capital ship / Line combat
+      iconKey: 1eb602fdb62be8f4f9214ecdb7cf4e20:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Interdictor Star Destroyer
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 4
+      <Price>k__BackingField: 6000
+      <BuildTime>k__BackingField: 55
+      <UnitCapacity>k__BackingField: 8
+      <Icon>k__BackingField: {fileID: 21300000, guid: 1eb602fdb62be8f4f9214ecdb7cf4e20,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 13479f04c9aa4c44e81fc5fa13c60e63, type: 2}
+    data:
+      displayName: Quasar Fire
+      description: 
+      role: Light carrier / Squadron support
+      iconKey: 27b2ca6d030fce64fa71f572cb392d6d:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Quasar Fire
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 2
+      <Price>k__BackingField: 2000
+      <BuildTime>k__BackingField: 25
+      <UnitCapacity>k__BackingField: 3
+      <Icon>k__BackingField: {fileID: 21300000, guid: 27b2ca6d030fce64fa71f572cb392d6d,
+        type: 3}
+  - unit: {fileID: 11400000, guid: d7ec69665e6628c408703f7b76103bb6, type: 2}
+    data:
+      displayName: Xyston
+      description: 
+      role: Siege superlaser / Anti-capital, anti-strikecraft
+      iconKey: 344ab43239374da438ba8d36fe4c2dd7:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Xyston-class Star Destroyer
+      <MaxCount>k__BackingField: 2
+      <AvailableLevel>k__BackingField: 5
+      <Price>k__BackingField: 20000
+      <BuildTime>k__BackingField: 80
+      <UnitCapacity>k__BackingField: 25
+      <Icon>k__BackingField: {fileID: 21300000, guid: 344ab43239374da438ba8d36fe4c2dd7,
+        type: 3}
+  - unit: {fileID: 11400000, guid: fbb15656091399c4bbf429c24b5deea4, type: 2}
+    data:
+      displayName: Resurgent
+      description: 
+      role: Heavy brawler / Anti-capital / Carrier
+      iconKey: 7483d8b1ea7011e4a9c5384489f3f150:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Resurgent-class Star Destroyer
+      <MaxCount>k__BackingField: 2
+      <AvailableLevel>k__BackingField: 5
+      <Price>k__BackingField: 18000
+      <BuildTime>k__BackingField: 110
+      <UnitCapacity>k__BackingField: 25
+      <Icon>k__BackingField: {fileID: 21300000, guid: 7483d8b1ea7011e4a9c5384489f3f150,
+        type: 3}
+  - unit: {fileID: 11400000, guid: ab0b5ca4e9008dd43bed458883226047, type: 2}
+    data:
+      displayName: Interceptor Frigate
+      description: 
+      role: Line frigate / Medium turbolasers
+      iconKey: b748d98dc1d95e640a4bd2ffc2bdfc37:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Interceptor Frigate
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 1
+      <Price>k__BackingField: 1800
+      <BuildTime>k__BackingField: 25
+      <UnitCapacity>k__BackingField: 4
+      <Icon>k__BackingField: {fileID: 21300000, guid: b748d98dc1d95e640a4bd2ffc2bdfc37,
+        type: 3}
+  - unit: {fileID: 11400000, guid: f812608b35972f54bb3f73f994e38f8d, type: 2}
+    data:
+      displayName: IPV-1
+      description: 
+      role: Screener / Patrol corvette
+      iconKey: 0a7555e6c15d476428100d5302b5d4e5:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: IPV-1
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 1
+      <Price>k__BackingField: 1000
+      <BuildTime>k__BackingField: 18
+      <UnitCapacity>k__BackingField: 3
+      <Icon>k__BackingField: {fileID: 21300000, guid: 0a7555e6c15d476428100d5302b5d4e5,
+        type: 3}
+  - unit: {fileID: 11400000, guid: d6d07ccab7febb247b50ed1b71f93da5, type: 2}
+    data:
+      displayName: Mandalorian Keldabe
+      description: 
+      role: Capital / Heavy gun line
+      iconKey: 03a9f5aeb3e3203498199f29a68e2469:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Mandalorian Keldabe
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 4
+      <Price>k__BackingField: 9000
+      <BuildTime>k__BackingField: 58
+      <UnitCapacity>k__BackingField: 8
+      <Icon>k__BackingField: {fileID: 21300000, guid: 03a9f5aeb3e3203498199f29a68e2469,
+        type: 3}
+  squadronRoster:
+  - unit: {fileID: 11400000, guid: eb26fca0874aa2d4baff05afabe84c0f, type: 2}
+    data:
+      displayName: TIE Fighter
+      description: 
+      role: Fighter / Squadron screen
+      iconKey: 7c8d76c748665eb4f8c008d83b753703:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: TIE Fighter Squadron
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 1
+      <Price>k__BackingField: 300
+      <BuildTime>k__BackingField: 9
+      <UnitCapacity>k__BackingField: 1
+      <Icon>k__BackingField: {fileID: 21300000, guid: 7c8d76c748665eb4f8c008d83b753703,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 4e9e3b60b64bd1f4caf66a935a4da2f9, type: 2}
+    data:
+      displayName: TIE Bomber
+      description: 
+      role: Bomber / Anti-ship
+      iconKey: 6deef1e660f9c3a41b4d343f91418382:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: TIE Bomber Squadron
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 1
+      <Price>k__BackingField: 500
+      <BuildTime>k__BackingField: 11
+      <UnitCapacity>k__BackingField: 1
+      <Icon>k__BackingField: {fileID: 21300000, guid: 6deef1e660f9c3a41b4d343f91418382,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 210aae25b0b919e488d9b5fb60547346, type: 2}
+    data:
+      displayName: TIE Avenger
+      description: 
+      role: Interceptor / Fast attack
+      iconKey: 3ebf9b17840b8ee4daae27c4f063d4af:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: TIE Avenger Squadron
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 3
+      <Price>k__BackingField: 725
+      <BuildTime>k__BackingField: 19
+      <UnitCapacity>k__BackingField: 1
+      <Icon>k__BackingField: {fileID: 21300000, guid: 3ebf9b17840b8ee4daae27c4f063d4af,
+        type: 3}
+  - unit: {fileID: 11400000, guid: b7195555d02db8347885789595233372, type: 2}
+    data:
+      displayName: TIE Interceptor
+      description: 
+      role: Interceptor / Anti-bomber
+      iconKey: 64e95301a26b2ca498bc930f9eae7727:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: TIE Interceptor Squadron
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 1
+      <Price>k__BackingField: 475
+      <BuildTime>k__BackingField: 14
+      <UnitCapacity>k__BackingField: 1
+      <Icon>k__BackingField: {fileID: 21300000, guid: 64e95301a26b2ca498bc930f9eae7727,
+        type: 3}
+  - unit: {fileID: 11400000, guid: f6dbbcb537bc12c43b00c4ed01337595, type: 2}
+    data:
+      displayName: TIE Brute
+      description: 
+      role: Heavy fighter / Squadron screen
+      iconKey: 2dc8ad80492076941aae35ba3ce7c2aa:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: TIE Brute Squadron
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 1
+      <Price>k__BackingField: 450
+      <BuildTime>k__BackingField: 10
+      <UnitCapacity>k__BackingField: 1
+      <Icon>k__BackingField: {fileID: 21300000, guid: 2dc8ad80492076941aae35ba3ce7c2aa,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 684922d8c83198840a129c898730a9ad, type: 2}
+    data:
+      displayName: TIE Punisher
+      description: 
+      role: Bomber / Anti-ship
+      iconKey: fe8c1e85b0bf680479b5946516c3041f:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: TIE Punisher Squadron
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 3
+      <Price>k__BackingField: 775
+      <BuildTime>k__BackingField: 14
+      <UnitCapacity>k__BackingField: 1
+      <Icon>k__BackingField: {fileID: 21300000, guid: fe8c1e85b0bf680479b5946516c3041f,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 8b215101c7c98f64b9f25f57a7da4db7, type: 2}
+    data:
+      displayName: Slave I (Boba)
+      description: 
+      role: Hero / Fighter
+      iconKey: 8ed5c98fc325a8d4c9c82c74f72e7bd0:21300000
+      isHero: 1
+      isUnique: 0
+      <Name>k__BackingField: "Boba Fett \u2014 Slave I"
+      <MaxCount>k__BackingField: 1
+      <AvailableLevel>k__BackingField: 2
+      <Price>k__BackingField: 1700
+      <BuildTime>k__BackingField: 28
+      <UnitCapacity>k__BackingField: 2
+      <Icon>k__BackingField: {fileID: 21300000, guid: 8ed5c98fc325a8d4c9c82c74f72e7bd0,
+        type: 3}
+  - unit: {fileID: 11400000, guid: e3ac0272dbe501048a899add6cf2c502, type: 2}
+    data:
+      displayName: TIE Defender
+      description: 
+      role: Elite multirole fighter
+      iconKey: e18689d7f5884dd8aa29ea1e58dffee2:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: TIE Defender Squadron
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 4
+      <Price>k__BackingField: 750
+      <BuildTime>k__BackingField: 25
+      <UnitCapacity>k__BackingField: 2
+      <Icon>k__BackingField: {fileID: 21300000, guid: e18689d7f5884dd8aa29ea1e58dffee2,
+        type: 3}
+  - unit: {fileID: 11400000, guid: c40435e596405dd4783e789845e2fe88, type: 2}
+    data:
+      displayName: Darth Vader
+      description: 
+      role: Hero / Fighter squadron
+      iconKey: d3a12bad07832e841a42db7ba1eb25fc:21300000
+      isHero: 1
+      isUnique: 0
+      <Name>k__BackingField: Darth Vader - TIE Advanced
+      <MaxCount>k__BackingField: 1
+      <AvailableLevel>k__BackingField: 4
+      <Price>k__BackingField: 2000
+      <BuildTime>k__BackingField: 35
+      <UnitCapacity>k__BackingField: 2
+      <Icon>k__BackingField: {fileID: 21300000, guid: d3a12bad07832e841a42db7ba1eb25fc,
+        type: 3}
   research:
     keyValue:
     - key: 0
@@ -1057,4 +1055,9 @@ MonoBehaviour:
   superWeapons: 000000000100000002000000
   shipMarks: 34
   fleetJobs: {fileID: 11400000, guid: 187d10da834777b4fad3ce13ed102ca4, type: 2}
-  dockShips: d5000000d6000000f4010000f5010000f6010000
+  merchantShips:
+  - {fileID: 11400000, guid: 19b3ea25f7a1bd4409906add69b4ce67, type: 2}
+  - {fileID: 11400000, guid: 989f6a6d76968004dbef0d5423e35c01, type: 2}
+  - {fileID: 11400000, guid: ab0b5ca4e9008dd43bed458883226047, type: 2}
+  - {fileID: 11400000, guid: f812608b35972f54bb3f73f994e38f8d, type: 2}
+  - {fileID: 11400000, guid: d6d07ccab7febb247b50ed1b71f93da5, type: 2}

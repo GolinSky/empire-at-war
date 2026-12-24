@@ -11,8 +11,7 @@ AI_PATH = FIXTURES / "Loading_20260101_000000_ai.csv"
 
 
 def jobs():
-    enum = FIXTURES / "UnitTypes.txt"
-    return fleet_report.read_fleet_jobs(FIXTURES / "FleetJobs", enum, enum)
+    return fleet_report.read_fleet_jobs(FIXTURES / "FleetJobs", fleet_report.read_unit_names(FIXTURES / "Units"))
 
 
 def report():

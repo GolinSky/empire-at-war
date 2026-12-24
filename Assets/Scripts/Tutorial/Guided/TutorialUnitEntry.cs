@@ -1,6 +1,5 @@
 using System;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Battle.Entities.Squadrons;
 using UnityEngine;
 
 namespace EmpireAtWar.Tutorial.Guided
@@ -9,11 +8,10 @@ namespace EmpireAtWar.Tutorial.Guided
     [Serializable]
     public sealed class TutorialUnitEntry
     {
-        [SerializeField] private bool isSquadron;
-        [SerializeField] private int unitId;
+        [SerializeField] private UnitDefinition unit;
         [SerializeField, Min(1)] private int quantity;
 
-        public UnitTypeId Unit => isSquadron ? UnitTypeId.Squadron((SquadronType)unitId) : UnitTypeId.Ship((ShipType)unitId);
+        public UnitTypeId Unit => unit.TypeId;
         public int Quantity => quantity;
     }
 }

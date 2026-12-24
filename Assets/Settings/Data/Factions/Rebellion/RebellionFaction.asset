@@ -15,570 +15,568 @@ MonoBehaviour:
   factionType: 2
   key: Rebellion
   displayName: Rebellion
-  ships:
-    keyValue:
-    - key: 300
-      value:
-        displayName: Nebulon-B
-        description: 
-        role: General-purpose cruiser / Anti-corvette
-        iconKey: a5d07dd53c680c6408f3e98f4ce75765:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Nebulon-B Frigate
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 2
-        <Price>k__BackingField: 2200
-        <BuildTime>k__BackingField: 20
-        <UnitCapacity>k__BackingField: 3
-        <Icon>k__BackingField: {fileID: 21300000, guid: a5d07dd53c680c6408f3e98f4ce75765,
-          type: 3}
-    - key: 301
-      value:
-        displayName: CR90
-        description: 
-        role: Anti-fighter / Anti-bomber
-        iconKey: 68a48dec07691c448a7ed517f75c5a1a:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Corellian Corvette / CR90
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 1250
-        <BuildTime>k__BackingField: 20
-        <UnitCapacity>k__BackingField: 3
-        <Icon>k__BackingField: {fileID: 21300000, guid: 68a48dec07691c448a7ed517f75c5a1a,
-          type: 3}
-    - key: 302
-      value:
-        displayName: MC80 Liberty
-        description: 
-        role: Capital ship / Anti-frigate
-        iconKey: b95f55f2e2f204f42a94f0c44c5baa85:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: MC80 Liberty
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 4
-        <Price>k__BackingField: 6500
-        <BuildTime>k__BackingField: 55
-        <UnitCapacity>k__BackingField: 10
-        <Icon>k__BackingField: {fileID: 21300000, guid: b95f55f2e2f204f42a94f0c44c5baa85,
-          type: 3}
-    - key: 303
-      value:
-        displayName: Home One
-        description: 
-        role: Hero capital ship / Fleet command cruiser
-        iconKey: f71730a251297854b97875858cdb2249:21300000
-        isHero: 1
-        isUnique: 0
-        <Name>k__BackingField: Home One / Admiral Ackbar
-        <MaxCount>k__BackingField: 1
-        <AvailableLevel>k__BackingField: 5
-        <Price>k__BackingField: 20000
-        <BuildTime>k__BackingField: 80
-        <UnitCapacity>k__BackingField: 30
-        <Icon>k__BackingField: {fileID: 21300000, guid: f71730a251297854b97875858cdb2249,
-          type: 3}
-    - key: 304
-      value:
-        displayName: MC75
-        description: 
-        role: Torpedo capital ship / Shield disabler
-        iconKey: 80ed7da538f88cc41a288cdfeecf753a:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: MC75 Star Cruiser
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 4
-        <Price>k__BackingField: 5000
-        <BuildTime>k__BackingField: 40
-        <UnitCapacity>k__BackingField: 5
-        <Icon>k__BackingField: {fileID: 21300000, guid: 80ed7da538f88cc41a288cdfeecf753a,
-          type: 3}
-    - key: 305
-      value:
-        displayName: Independence
-        description: 
-        role: Dreadnought / Fleet anchor
-        iconKey: d1df96d57bfbbb049952971439112bf5:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: MC80 Independence
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 5
-        <Price>k__BackingField: 18000
-        <BuildTime>k__BackingField: 80
-        <UnitCapacity>k__BackingField: 20
-        <Icon>k__BackingField: {fileID: 21300000, guid: d1df96d57bfbbb049952971439112bf5,
-          type: 3}
-    - key: 307
-      value:
-        displayName: MC30c
-        description: 
-        role: Anti-capital strike ship
-        iconKey: 469dd9f50be001b43938f09f7cdbcb4f:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: MC30c Frigate
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 2
-        <Price>k__BackingField: 3500
-        <BuildTime>k__BackingField: 30
-        <UnitCapacity>k__BackingField: 3
-        <Icon>k__BackingField: {fileID: 21300000, guid: 469dd9f50be001b43938f09f7cdbcb4f,
-          type: 3}
-    - key: 308
-      value:
-        displayName: CD-273
-        description: 
-        role: Fast attack / Heavy corvette
-        iconKey: 2e88496bcd539524c9cf43ae79b88a88:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: CD-273 Corellian Destroyer
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 2
-        <Price>k__BackingField: 2200
-        <BuildTime>k__BackingField: 25
-        <UnitCapacity>k__BackingField: 4
-        <Icon>k__BackingField: {fileID: 21300000, guid: 2e88496bcd539524c9cf43ae79b88a88,
-          type: 3}
-    - key: 311
-      value:
-        displayName: MC50
-        description: 
-        role: General-purpose combat ship
-        iconKey: db3ba52ed373c8242844c936a9497696:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: MC50 Medium Cruiser
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 2
-        <Price>k__BackingField: 3000
-        <BuildTime>k__BackingField: 30
-        <UnitCapacity>k__BackingField: 4
-        <Icon>k__BackingField: {fileID: 21300000, guid: db3ba52ed373c8242844c936a9497696,
-          type: 3}
-    - key: 309
-      value:
-        displayName: Assault Frigate II
-        description: 
-        role: Fleet escort / Medium-range combat
-        iconKey: ae063a7eec8a5af4696394f297681415:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Assault Frigate Mk II
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 4500
-        <BuildTime>k__BackingField: 30
-        <UnitCapacity>k__BackingField: 4
-        <Icon>k__BackingField: {fileID: 21300000, guid: ae063a7eec8a5af4696394f297681415,
-          type: 3}
-    - key: 310
-      value:
-        displayName: Dauntless
-        description: 
-        role: Frontline capital combat
-        iconKey: 66c1ea9cf4e49774d99aff299b8237ca:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Dauntless Heavy Cruiser
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 5000
-        <BuildTime>k__BackingField: 40
-        <UnitCapacity>k__BackingField: 5
-        <Icon>k__BackingField: {fileID: 21300000, guid: 66c1ea9cf4e49774d99aff299b8237ca,
-          type: 3}
-    - key: 321
-      value:
-        displayName: Liberator
-        description: 
-        role: Battlecarrier / Fleet support
-        iconKey: 1583a68acc7d9f9488c947c5470db384:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Liberator Cruiser
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 4200
-        <BuildTime>k__BackingField: 30
-        <UnitCapacity>k__BackingField: 5
-        <Icon>k__BackingField: {fileID: 21300000, guid: 1583a68acc7d9f9488c947c5470db384,
-          type: 3}
-    - key: 330
-      value:
-        displayName: Nebula
-        description: 
-        role: Heavy frontline combat
-        iconKey: 0884e62f660956f45a6dc8ef863d13cc:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Nebula Star Destroyer
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 5
-        <Price>k__BackingField: 8000
-        <BuildTime>k__BackingField: 65
-        <UnitCapacity>k__BackingField: 10
-        <Icon>k__BackingField: {fileID: 21300000, guid: 0884e62f660956f45a6dc8ef863d13cc,
-          type: 3}
-    - key: 312
-      value:
-        displayName: Bothan Cruiser
-        description: 
-        role: Fleet assault / Capital combat
-        iconKey: 60f458712418dd74393a49293c347c81:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Bothan Assault Cruiser
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 2
-        <Price>k__BackingField: 4000
-        <BuildTime>k__BackingField: 35
-        <UnitCapacity>k__BackingField: 5
-        <Icon>k__BackingField: {fileID: 21300000, guid: 60f458712418dd74393a49293c347c81,
-          type: 3}
-    - key: 322
-      value:
-        displayName: Endurance
-        description: 
-        role: Fleet carrier / Squadron support
-        iconKey: 937b502e2d2d8684ca9920ab2b5d9a0d:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Endurance Fleet Carrier
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 4
-        <Price>k__BackingField: 7000
-        <BuildTime>k__BackingField: 65
-        <UnitCapacity>k__BackingField: 10
-        <Icon>k__BackingField: {fileID: 21300000, guid: 937b502e2d2d8684ca9920ab2b5d9a0d,
-          type: 3}
-    - key: 323
-      value:
-        displayName: Justice
-        description: 
-        role: Capital carrier / Squadron support
-        iconKey: 610b88b3ef1d84c40a8468e8780db2b4:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: MC80 Justice
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 4
-        <Price>k__BackingField: 5000
-        <BuildTime>k__BackingField: 45
-        <UnitCapacity>k__BackingField: 8
-        <Icon>k__BackingField: {fileID: 21300000, guid: 610b88b3ef1d84c40a8468e8780db2b4,
-          type: 3}
-    - key: 324
-      value:
-        displayName: Freedom
-        description: 
-        role: Capital ship / Shield disabler
-        iconKey: f20def5849b5bd649bb2e04331267807:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: MC80 Freedom
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 4300
-        <BuildTime>k__BackingField: 45
-        <UnitCapacity>k__BackingField: 5
-        <Icon>k__BackingField: {fileID: 21300000, guid: f20def5849b5bd649bb2e04331267807,
-          type: 3}
-    - key: 326
-      value:
-        displayName: Mediator
-        description: 
-        role: Capital ship / Heavy frontline combat
-        iconKey: 7c9824186eb64db48a578111cfce264b:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Mediator Battlecruiser
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 4
-        <Price>k__BackingField: 12000
-        <BuildTime>k__BackingField: 65
-        <UnitCapacity>k__BackingField: 15
-        <Icon>k__BackingField: {fileID: 21300000, guid: 7c9824186eb64db48a578111cfce264b,
-          type: 3}
-    - key: 325
-      value:
-        displayName: Remonda
-        description: 
-        role: Battleship
-        iconKey: 4b20a06ec4c30014daec0d6a75029d2a:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: MC80b Remonda
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 5
-        <Price>k__BackingField: 7000
-        <BuildTime>k__BackingField: 60
-        <UnitCapacity>k__BackingField: 10
-        <Icon>k__BackingField: {fileID: 21300000, guid: 4b20a06ec4c30014daec0d6a75029d2a,
-          type: 3}
-    - key: 331
-      value:
-        displayName: Viscount Prototype
-        description: 
-        role: Battlecruiser / Anti-capital line breaker
-        iconKey: 6777cd15cb22be545b68b9d5550c5773:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Viscount-class Star Defender Prototype
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 5
-        <Price>k__BackingField: 18000
-        <BuildTime>k__BackingField: 85
-        <UnitCapacity>k__BackingField: 25
-        <Icon>k__BackingField: {fileID: 21300000, guid: 6777cd15cb22be545b68b9d5550c5773,
-          type: 3}
-    - key: 332
-      value:
-        displayName: Viscount
-        description: 
-        role: Dreadnought / Fleet anchor
-        iconKey: f7ccaa4fef7a37e4f976890d3b3784fb:21300000
-        isHero: 0
-        isUnique: 1
-        <Name>k__BackingField: Viscount-class Star Defender
-        <MaxCount>k__BackingField: 1
-        <AvailableLevel>k__BackingField: 5
-        <Price>k__BackingField: 80500
-        <BuildTime>k__BackingField: 150
-        <UnitCapacity>k__BackingField: 50
-        <Icon>k__BackingField: {fileID: 21300000, guid: f7ccaa4fef7a37e4f976890d3b3784fb,
-          type: 3}
-    - key: 500
-      value:
-        displayName: Interceptor Frigate
-        description: 
-        role: Line frigate / Medium turbolasers
-        iconKey: b748d98dc1d95e640a4bd2ffc2bdfc37:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Interceptor Frigate
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 1800
-        <BuildTime>k__BackingField: 25
-        <UnitCapacity>k__BackingField: 4
-        <Icon>k__BackingField: {fileID: 21300000, guid: b748d98dc1d95e640a4bd2ffc2bdfc37,
-          type: 3}
-    - key: 501
-      value:
-        displayName: IPV-1
-        description: 
-        role: Screener / Patrol corvette
-        iconKey: 0a7555e6c15d476428100d5302b5d4e5:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: IPV-1
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 1000
-        <BuildTime>k__BackingField: 18
-        <UnitCapacity>k__BackingField: 3
-        <Icon>k__BackingField: {fileID: 21300000, guid: 0a7555e6c15d476428100d5302b5d4e5,
-          type: 3}
-    - key: 333
-      value:
-        displayName: Sundered Heart
-        description: 
-        role: Hero corvette / Anti-fighter
-        iconKey: 6e83a99c7498fc247a2881980e690ecb:21300000
-        isHero: 1
-        isUnique: 0
-        <Name>k__BackingField: Sundered Heart / Captain Antilles
-        <MaxCount>k__BackingField: 1
-        <AvailableLevel>k__BackingField: 2
-        <Price>k__BackingField: 3000
-        <BuildTime>k__BackingField: 30
-        <UnitCapacity>k__BackingField: 3
-        <Icon>k__BackingField: {fileID: 21300000, guid: 6e83a99c7498fc247a2881980e690ecb,
-          type: 3}
-    - key: 502
-      value:
-        displayName: Mandalorian Keldabe
-        description: 
-        role: Capital / Heavy gun line
-        iconKey: 03a9f5aeb3e3203498199f29a68e2469:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: Mandalorian Keldabe
-        <MaxCount>k__BackingField: 3
-        <AvailableLevel>k__BackingField: 4
-        <Price>k__BackingField: 9000
-        <BuildTime>k__BackingField: 58
-        <UnitCapacity>k__BackingField: 8
-        <Icon>k__BackingField: {fileID: 21300000, guid: 03a9f5aeb3e3203498199f29a68e2469,
-          type: 3}
-    - key: 334
-      value:
-        displayName: Profundity
-        description: 
-        role: Hero cruiser / Torpedoes and shield disabler
-        iconKey: 80ed7da538f88cc41a288cdfeecf753a:21300000
-        isHero: 1
-        isUnique: 0
-        <Name>k__BackingField: Profundity / Admiral Raddus
-        <MaxCount>k__BackingField: 1
-        <AvailableLevel>k__BackingField: 4
-        <Price>k__BackingField: 9000
-        <BuildTime>k__BackingField: 55
-        <UnitCapacity>k__BackingField: 8
-        <Icon>k__BackingField: {fileID: 21300000, guid: 80ed7da538f88cc41a288cdfeecf753a,
-          type: 3}
-  squadrons:
-    keyValue:
-    - key: 1
-      value:
-        displayName: A-Wing
-        description: 
-        role: Interceptor / Anti-bomber
-        iconKey: 524d65b06058f0a428ee3d2a9b9b78e9:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: A-Wing Interceptor Squadron
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 725
-        <BuildTime>k__BackingField: 19
-        <UnitCapacity>k__BackingField: 1
-        <Icon>k__BackingField: {fileID: 21300000, guid: 524d65b06058f0a428ee3d2a9b9b78e9,
-          type: 3}
-    - key: 300
-      value:
-        displayName: X-Wing
-        description: 
-        role: Multirole fighter / Anti-bomber
-        iconKey: ea53c8c126651444aaedb6d6761e02b3:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: T-65 X-Wing Squadron
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 450
-        <BuildTime>k__BackingField: 13
-        <UnitCapacity>k__BackingField: 1
-        <Icon>k__BackingField: {fileID: 21300000, guid: ea53c8c126651444aaedb6d6761e02b3,
-          type: 3}
-    - key: 301
-      value:
-        displayName: Y-Wing BTL-A4
-        description: 
-        role: Bomber / Anti-ship
-        iconKey: 793233063a2c3d241ab5dbc0af1a35d4:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: BTL-A4 Y-Wing Bomber Squadron
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 500
-        <BuildTime>k__BackingField: 15
-        <UnitCapacity>k__BackingField: 1
-        <Icon>k__BackingField: {fileID: 21300000, guid: 793233063a2c3d241ab5dbc0af1a35d4,
-          type: 3}
-    - key: 302
-      value:
-        displayName: Millennium Falcon
-        description: 
-        role: Hero freighter / Anti-fighter
-        iconKey: 8f32a100b6e975d4a87b27720fad62f6:21300000
-        isHero: 1
-        isUnique: 0
-        <Name>k__BackingField: Millennium Falcon / Han Solo & Chewbacca
-        <MaxCount>k__BackingField: 1
-        <AvailableLevel>k__BackingField: 2
-        <Price>k__BackingField: 1800
-        <BuildTime>k__BackingField: 33
-        <UnitCapacity>k__BackingField: 2
-        <Icon>k__BackingField: {fileID: 21300000, guid: 8f32a100b6e975d4a87b27720fad62f6,
-          type: 3}
-    - key: 303
-      value:
-        displayName: Luke Skywalker
-        description: 
-        role: Hero / Elite fighter squadron
-        iconKey: 94df6c4c4e8a4cc47b956c7e85b516f4:21300000
-        isHero: 1
-        isUnique: 0
-        <Name>k__BackingField: Luke Skywalker - Red Squadron
-        <MaxCount>k__BackingField: 1
-        <AvailableLevel>k__BackingField: 4
-        <Price>k__BackingField: 3000
-        <BuildTime>k__BackingField: 40
-        <UnitCapacity>k__BackingField: 3
-        <Icon>k__BackingField: {fileID: 21300000, guid: 94df6c4c4e8a4cc47b956c7e85b516f4,
-          type: 3}
-    - key: 304
-      value:
-        displayName: T-Wing
-        description: 
-        role: Interceptor / Bomber hunter
-        iconKey: ac633e48f5fc82c438aabe7ffbd0d14e:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: T-Wing Interceptor Squadron
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 1
-        <Price>k__BackingField: 325
-        <BuildTime>k__BackingField: 11
-        <UnitCapacity>k__BackingField: 1
-        <Icon>k__BackingField: {fileID: 21300000, guid: ac633e48f5fc82c438aabe7ffbd0d14e,
-          type: 3}
-    - key: 305
-      value:
-        displayName: E-Wing
-        description: 
-        role: Fighter / Space superiority
-        iconKey: 9100f9ef3c1c14c4a93b9fb8609892e3:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: E-Wing Squadron
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 750
-        <BuildTime>k__BackingField: 18
-        <UnitCapacity>k__BackingField: 1
-        <Icon>k__BackingField: {fileID: 21300000, guid: 9100f9ef3c1c14c4a93b9fb8609892e3,
-          type: 3}
-    - key: 306
-      value:
-        displayName: B-Wing
-        description: 
-        role: Heavy bomber / Shield breaker
-        iconKey: 92956b3628c9a204096b6524ee1217e6:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: B-Wing Heavy Assault Squadron
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 775
-        <BuildTime>k__BackingField: 19
-        <UnitCapacity>k__BackingField: 1
-        <Icon>k__BackingField: {fileID: 21300000, guid: 92956b3628c9a204096b6524ee1217e6,
-          type: 3}
-    - key: 307
-      value:
-        displayName: U-Wing
-        description: 
-        role: Fighter / Durable escort
-        iconKey: d57ba2a9c45adf44ebecfbb9347fa1b0:21300000
-        isHero: 0
-        isUnique: 0
-        <Name>k__BackingField: U-Wing Squadron
-        <MaxCount>k__BackingField: 10
-        <AvailableLevel>k__BackingField: 2
-        <Price>k__BackingField: 450
-        <BuildTime>k__BackingField: 14
-        <UnitCapacity>k__BackingField: 1
-        <Icon>k__BackingField: {fileID: 21300000, guid: d57ba2a9c45adf44ebecfbb9347fa1b0,
-          type: 3}
+  shipRoster:
+  - unit: {fileID: 11400000, guid: 5cd3fefc4b92adf4485d0d75964f79c6, type: 2}
+    data:
+      displayName: Nebulon-B
+      description: 
+      role: General-purpose cruiser / Anti-corvette
+      iconKey: a5d07dd53c680c6408f3e98f4ce75765:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Nebulon-B Frigate
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 2
+      <Price>k__BackingField: 2200
+      <BuildTime>k__BackingField: 20
+      <UnitCapacity>k__BackingField: 3
+      <Icon>k__BackingField: {fileID: 21300000, guid: a5d07dd53c680c6408f3e98f4ce75765,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 7158fcfeecc60e540b9a59f206f0c12f, type: 2}
+    data:
+      displayName: CR90
+      description: 
+      role: Anti-fighter / Anti-bomber
+      iconKey: 68a48dec07691c448a7ed517f75c5a1a:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Corellian Corvette / CR90
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 1
+      <Price>k__BackingField: 1250
+      <BuildTime>k__BackingField: 20
+      <UnitCapacity>k__BackingField: 3
+      <Icon>k__BackingField: {fileID: 21300000, guid: 68a48dec07691c448a7ed517f75c5a1a,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 6461d060599e65c448f8e84d61f8b35f, type: 2}
+    data:
+      displayName: MC80 Liberty
+      description: 
+      role: Capital ship / Anti-frigate
+      iconKey: b95f55f2e2f204f42a94f0c44c5baa85:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: MC80 Liberty
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 4
+      <Price>k__BackingField: 6500
+      <BuildTime>k__BackingField: 55
+      <UnitCapacity>k__BackingField: 10
+      <Icon>k__BackingField: {fileID: 21300000, guid: b95f55f2e2f204f42a94f0c44c5baa85,
+        type: 3}
+  - unit: {fileID: 11400000, guid: bc34c181a79e5f7409f5ac2952b79440, type: 2}
+    data:
+      displayName: Home One
+      description: 
+      role: Hero capital ship / Fleet command cruiser
+      iconKey: f71730a251297854b97875858cdb2249:21300000
+      isHero: 1
+      isUnique: 0
+      <Name>k__BackingField: Home One / Admiral Ackbar
+      <MaxCount>k__BackingField: 1
+      <AvailableLevel>k__BackingField: 5
+      <Price>k__BackingField: 20000
+      <BuildTime>k__BackingField: 80
+      <UnitCapacity>k__BackingField: 30
+      <Icon>k__BackingField: {fileID: 21300000, guid: f71730a251297854b97875858cdb2249,
+        type: 3}
+  - unit: {fileID: 11400000, guid: e5ec8f23257b45440a7442428ff6fac6, type: 2}
+    data:
+      displayName: MC75
+      description: 
+      role: Torpedo capital ship / Shield disabler
+      iconKey: 80ed7da538f88cc41a288cdfeecf753a:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: MC75 Star Cruiser
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 4
+      <Price>k__BackingField: 5000
+      <BuildTime>k__BackingField: 40
+      <UnitCapacity>k__BackingField: 5
+      <Icon>k__BackingField: {fileID: 21300000, guid: 80ed7da538f88cc41a288cdfeecf753a,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 00e7bc8834b86cd4d8dc5244423c3f38, type: 2}
+    data:
+      displayName: Independence
+      description: 
+      role: Dreadnought / Fleet anchor
+      iconKey: d1df96d57bfbbb049952971439112bf5:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: MC80 Independence
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 5
+      <Price>k__BackingField: 18000
+      <BuildTime>k__BackingField: 80
+      <UnitCapacity>k__BackingField: 20
+      <Icon>k__BackingField: {fileID: 21300000, guid: d1df96d57bfbbb049952971439112bf5,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 3b9d1466c50566d4eaeb4e577490e509, type: 2}
+    data:
+      displayName: MC30c
+      description: 
+      role: Anti-capital strike ship
+      iconKey: 469dd9f50be001b43938f09f7cdbcb4f:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: MC30c Frigate
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 2
+      <Price>k__BackingField: 3500
+      <BuildTime>k__BackingField: 30
+      <UnitCapacity>k__BackingField: 3
+      <Icon>k__BackingField: {fileID: 21300000, guid: 469dd9f50be001b43938f09f7cdbcb4f,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 8ccdbabc28286ee45b9d8b28ac329bd0, type: 2}
+    data:
+      displayName: CD-273
+      description: 
+      role: Fast attack / Heavy corvette
+      iconKey: 2e88496bcd539524c9cf43ae79b88a88:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: CD-273 Corellian Destroyer
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 2
+      <Price>k__BackingField: 2200
+      <BuildTime>k__BackingField: 25
+      <UnitCapacity>k__BackingField: 4
+      <Icon>k__BackingField: {fileID: 21300000, guid: 2e88496bcd539524c9cf43ae79b88a88,
+        type: 3}
+  - unit: {fileID: 11400000, guid: fc0a6b925da4f35408da1884957f6f7e, type: 2}
+    data:
+      displayName: MC50
+      description: 
+      role: General-purpose combat ship
+      iconKey: db3ba52ed373c8242844c936a9497696:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: MC50 Medium Cruiser
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 2
+      <Price>k__BackingField: 3000
+      <BuildTime>k__BackingField: 30
+      <UnitCapacity>k__BackingField: 4
+      <Icon>k__BackingField: {fileID: 21300000, guid: db3ba52ed373c8242844c936a9497696,
+        type: 3}
+  - unit: {fileID: 11400000, guid: a6d78e348571713408c7fdd02a3a08ba, type: 2}
+    data:
+      displayName: Assault Frigate II
+      description: 
+      role: Fleet escort / Medium-range combat
+      iconKey: ae063a7eec8a5af4696394f297681415:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Assault Frigate Mk II
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 3
+      <Price>k__BackingField: 4500
+      <BuildTime>k__BackingField: 30
+      <UnitCapacity>k__BackingField: 4
+      <Icon>k__BackingField: {fileID: 21300000, guid: ae063a7eec8a5af4696394f297681415,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 559206b304fdc7245a07c74ede7dd49a, type: 2}
+    data:
+      displayName: Dauntless
+      description: 
+      role: Frontline capital combat
+      iconKey: 66c1ea9cf4e49774d99aff299b8237ca:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Dauntless Heavy Cruiser
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 3
+      <Price>k__BackingField: 5000
+      <BuildTime>k__BackingField: 40
+      <UnitCapacity>k__BackingField: 5
+      <Icon>k__BackingField: {fileID: 21300000, guid: 66c1ea9cf4e49774d99aff299b8237ca,
+        type: 3}
+  - unit: {fileID: 11400000, guid: b14ce71f502244247916e8828f571a27, type: 2}
+    data:
+      displayName: Liberator
+      description: 
+      role: Battlecarrier / Fleet support
+      iconKey: 1583a68acc7d9f9488c947c5470db384:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Liberator Cruiser
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 3
+      <Price>k__BackingField: 4200
+      <BuildTime>k__BackingField: 30
+      <UnitCapacity>k__BackingField: 5
+      <Icon>k__BackingField: {fileID: 21300000, guid: 1583a68acc7d9f9488c947c5470db384,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 1bc037c4c7f288e46b3b4c47fc5c771d, type: 2}
+    data:
+      displayName: Nebula
+      description: 
+      role: Heavy frontline combat
+      iconKey: 0884e62f660956f45a6dc8ef863d13cc:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Nebula Star Destroyer
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 5
+      <Price>k__BackingField: 8000
+      <BuildTime>k__BackingField: 65
+      <UnitCapacity>k__BackingField: 10
+      <Icon>k__BackingField: {fileID: 21300000, guid: 0884e62f660956f45a6dc8ef863d13cc,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 158dfcd8875fc1a41bf549c26ce135a4, type: 2}
+    data:
+      displayName: Bothan Cruiser
+      description: 
+      role: Fleet assault / Capital combat
+      iconKey: 60f458712418dd74393a49293c347c81:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Bothan Assault Cruiser
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 2
+      <Price>k__BackingField: 4000
+      <BuildTime>k__BackingField: 35
+      <UnitCapacity>k__BackingField: 5
+      <Icon>k__BackingField: {fileID: 21300000, guid: 60f458712418dd74393a49293c347c81,
+        type: 3}
+  - unit: {fileID: 11400000, guid: d629935c93becb24e97548d0994e7fd2, type: 2}
+    data:
+      displayName: Endurance
+      description: 
+      role: Fleet carrier / Squadron support
+      iconKey: 937b502e2d2d8684ca9920ab2b5d9a0d:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Endurance Fleet Carrier
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 4
+      <Price>k__BackingField: 7000
+      <BuildTime>k__BackingField: 65
+      <UnitCapacity>k__BackingField: 10
+      <Icon>k__BackingField: {fileID: 21300000, guid: 937b502e2d2d8684ca9920ab2b5d9a0d,
+        type: 3}
+  - unit: {fileID: 11400000, guid: ecf3fb3a734a30e4a8313b6821e094dc, type: 2}
+    data:
+      displayName: Justice
+      description: 
+      role: Capital carrier / Squadron support
+      iconKey: 610b88b3ef1d84c40a8468e8780db2b4:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: MC80 Justice
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 4
+      <Price>k__BackingField: 5000
+      <BuildTime>k__BackingField: 45
+      <UnitCapacity>k__BackingField: 8
+      <Icon>k__BackingField: {fileID: 21300000, guid: 610b88b3ef1d84c40a8468e8780db2b4,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 5ba030c8f3047b5478004a79b1f7a55f, type: 2}
+    data:
+      displayName: Freedom
+      description: 
+      role: Capital ship / Shield disabler
+      iconKey: f20def5849b5bd649bb2e04331267807:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: MC80 Freedom
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 3
+      <Price>k__BackingField: 4300
+      <BuildTime>k__BackingField: 45
+      <UnitCapacity>k__BackingField: 5
+      <Icon>k__BackingField: {fileID: 21300000, guid: f20def5849b5bd649bb2e04331267807,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 42049c18e798ade419f8acc8142506f1, type: 2}
+    data:
+      displayName: Mediator
+      description: 
+      role: Capital ship / Heavy frontline combat
+      iconKey: 7c9824186eb64db48a578111cfce264b:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Mediator Battlecruiser
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 4
+      <Price>k__BackingField: 12000
+      <BuildTime>k__BackingField: 65
+      <UnitCapacity>k__BackingField: 15
+      <Icon>k__BackingField: {fileID: 21300000, guid: 7c9824186eb64db48a578111cfce264b,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 026f8ba0596fa394a887a6d592dd129e, type: 2}
+    data:
+      displayName: Remonda
+      description: 
+      role: Battleship
+      iconKey: 4b20a06ec4c30014daec0d6a75029d2a:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: MC80b Remonda
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 5
+      <Price>k__BackingField: 7000
+      <BuildTime>k__BackingField: 60
+      <UnitCapacity>k__BackingField: 10
+      <Icon>k__BackingField: {fileID: 21300000, guid: 4b20a06ec4c30014daec0d6a75029d2a,
+        type: 3}
+  - unit: {fileID: 11400000, guid: e67dc140b761744429c07cd525c85ace, type: 2}
+    data:
+      displayName: Viscount Prototype
+      description: 
+      role: Battlecruiser / Anti-capital line breaker
+      iconKey: 6777cd15cb22be545b68b9d5550c5773:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Viscount-class Star Defender Prototype
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 5
+      <Price>k__BackingField: 18000
+      <BuildTime>k__BackingField: 85
+      <UnitCapacity>k__BackingField: 25
+      <Icon>k__BackingField: {fileID: 21300000, guid: 6777cd15cb22be545b68b9d5550c5773,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 192ee95c553602b4aa76d47876110e62, type: 2}
+    data:
+      displayName: Viscount
+      description: 
+      role: Dreadnought / Fleet anchor
+      iconKey: f7ccaa4fef7a37e4f976890d3b3784fb:21300000
+      isHero: 0
+      isUnique: 1
+      <Name>k__BackingField: Viscount-class Star Defender
+      <MaxCount>k__BackingField: 1
+      <AvailableLevel>k__BackingField: 5
+      <Price>k__BackingField: 80500
+      <BuildTime>k__BackingField: 150
+      <UnitCapacity>k__BackingField: 50
+      <Icon>k__BackingField: {fileID: 21300000, guid: f7ccaa4fef7a37e4f976890d3b3784fb,
+        type: 3}
+  - unit: {fileID: 11400000, guid: ab0b5ca4e9008dd43bed458883226047, type: 2}
+    data:
+      displayName: Interceptor Frigate
+      description: 
+      role: Line frigate / Medium turbolasers
+      iconKey: b748d98dc1d95e640a4bd2ffc2bdfc37:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Interceptor Frigate
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 1
+      <Price>k__BackingField: 1800
+      <BuildTime>k__BackingField: 25
+      <UnitCapacity>k__BackingField: 4
+      <Icon>k__BackingField: {fileID: 21300000, guid: b748d98dc1d95e640a4bd2ffc2bdfc37,
+        type: 3}
+  - unit: {fileID: 11400000, guid: f812608b35972f54bb3f73f994e38f8d, type: 2}
+    data:
+      displayName: IPV-1
+      description: 
+      role: Screener / Patrol corvette
+      iconKey: 0a7555e6c15d476428100d5302b5d4e5:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: IPV-1
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 1
+      <Price>k__BackingField: 1000
+      <BuildTime>k__BackingField: 18
+      <UnitCapacity>k__BackingField: 3
+      <Icon>k__BackingField: {fileID: 21300000, guid: 0a7555e6c15d476428100d5302b5d4e5,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 5296f1e9bd6dc094da8a3fcff9a786ce, type: 2}
+    data:
+      displayName: Sundered Heart
+      description: 
+      role: Hero corvette / Anti-fighter
+      iconKey: 6e83a99c7498fc247a2881980e690ecb:21300000
+      isHero: 1
+      isUnique: 0
+      <Name>k__BackingField: Sundered Heart / Captain Antilles
+      <MaxCount>k__BackingField: 1
+      <AvailableLevel>k__BackingField: 2
+      <Price>k__BackingField: 3000
+      <BuildTime>k__BackingField: 30
+      <UnitCapacity>k__BackingField: 3
+      <Icon>k__BackingField: {fileID: 21300000, guid: 6e83a99c7498fc247a2881980e690ecb,
+        type: 3}
+  - unit: {fileID: 11400000, guid: d6d07ccab7febb247b50ed1b71f93da5, type: 2}
+    data:
+      displayName: Mandalorian Keldabe
+      description: 
+      role: Capital / Heavy gun line
+      iconKey: 03a9f5aeb3e3203498199f29a68e2469:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: Mandalorian Keldabe
+      <MaxCount>k__BackingField: 3
+      <AvailableLevel>k__BackingField: 4
+      <Price>k__BackingField: 9000
+      <BuildTime>k__BackingField: 58
+      <UnitCapacity>k__BackingField: 8
+      <Icon>k__BackingField: {fileID: 21300000, guid: 03a9f5aeb3e3203498199f29a68e2469,
+        type: 3}
+  - unit: {fileID: 11400000, guid: b5849c513b218f643a249db6ee741811, type: 2}
+    data:
+      displayName: Profundity
+      description: 
+      role: Hero cruiser / Torpedoes and shield disabler
+      iconKey: 80ed7da538f88cc41a288cdfeecf753a:21300000
+      isHero: 1
+      isUnique: 0
+      <Name>k__BackingField: Profundity / Admiral Raddus
+      <MaxCount>k__BackingField: 1
+      <AvailableLevel>k__BackingField: 4
+      <Price>k__BackingField: 9000
+      <BuildTime>k__BackingField: 55
+      <UnitCapacity>k__BackingField: 8
+      <Icon>k__BackingField: {fileID: 21300000, guid: 80ed7da538f88cc41a288cdfeecf753a,
+        type: 3}
+  squadronRoster:
+  - unit: {fileID: 11400000, guid: 31f4106896bfdee4f8a22a7558e8bd7f, type: 2}
+    data:
+      displayName: A-Wing
+      description: 
+      role: Interceptor / Anti-bomber
+      iconKey: 524d65b06058f0a428ee3d2a9b9b78e9:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: A-Wing Interceptor Squadron
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 3
+      <Price>k__BackingField: 725
+      <BuildTime>k__BackingField: 19
+      <UnitCapacity>k__BackingField: 1
+      <Icon>k__BackingField: {fileID: 21300000, guid: 524d65b06058f0a428ee3d2a9b9b78e9,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 8ae89264336f8b74f803a779768e32f2, type: 2}
+    data:
+      displayName: X-Wing
+      description: 
+      role: Multirole fighter / Anti-bomber
+      iconKey: ea53c8c126651444aaedb6d6761e02b3:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: T-65 X-Wing Squadron
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 1
+      <Price>k__BackingField: 450
+      <BuildTime>k__BackingField: 13
+      <UnitCapacity>k__BackingField: 1
+      <Icon>k__BackingField: {fileID: 21300000, guid: ea53c8c126651444aaedb6d6761e02b3,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 2df7d02bdf17531449c05b9999800feb, type: 2}
+    data:
+      displayName: Y-Wing BTL-A4
+      description: 
+      role: Bomber / Anti-ship
+      iconKey: 793233063a2c3d241ab5dbc0af1a35d4:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: BTL-A4 Y-Wing Bomber Squadron
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 1
+      <Price>k__BackingField: 500
+      <BuildTime>k__BackingField: 15
+      <UnitCapacity>k__BackingField: 1
+      <Icon>k__BackingField: {fileID: 21300000, guid: 793233063a2c3d241ab5dbc0af1a35d4,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 6ce94719c07bb2c498232d6763e3a514, type: 2}
+    data:
+      displayName: Millennium Falcon
+      description: 
+      role: Hero freighter / Anti-fighter
+      iconKey: 8f32a100b6e975d4a87b27720fad62f6:21300000
+      isHero: 1
+      isUnique: 0
+      <Name>k__BackingField: Millennium Falcon / Han Solo & Chewbacca
+      <MaxCount>k__BackingField: 1
+      <AvailableLevel>k__BackingField: 2
+      <Price>k__BackingField: 1800
+      <BuildTime>k__BackingField: 33
+      <UnitCapacity>k__BackingField: 2
+      <Icon>k__BackingField: {fileID: 21300000, guid: 8f32a100b6e975d4a87b27720fad62f6,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 48cc54978eb60d14d9043aefbf5288fe, type: 2}
+    data:
+      displayName: Luke Skywalker
+      description: 
+      role: Hero / Elite fighter squadron
+      iconKey: 94df6c4c4e8a4cc47b956c7e85b516f4:21300000
+      isHero: 1
+      isUnique: 0
+      <Name>k__BackingField: Luke Skywalker - Red Squadron
+      <MaxCount>k__BackingField: 1
+      <AvailableLevel>k__BackingField: 4
+      <Price>k__BackingField: 3000
+      <BuildTime>k__BackingField: 40
+      <UnitCapacity>k__BackingField: 3
+      <Icon>k__BackingField: {fileID: 21300000, guid: 94df6c4c4e8a4cc47b956c7e85b516f4,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 4220705d6201f4449993a7362a3b4fbe, type: 2}
+    data:
+      displayName: T-Wing
+      description: 
+      role: Interceptor / Bomber hunter
+      iconKey: ac633e48f5fc82c438aabe7ffbd0d14e:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: T-Wing Interceptor Squadron
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 1
+      <Price>k__BackingField: 325
+      <BuildTime>k__BackingField: 11
+      <UnitCapacity>k__BackingField: 1
+      <Icon>k__BackingField: {fileID: 21300000, guid: ac633e48f5fc82c438aabe7ffbd0d14e,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 7a3eb387a66c31a46b92a277d36b0fa2, type: 2}
+    data:
+      displayName: E-Wing
+      description: 
+      role: Fighter / Space superiority
+      iconKey: 9100f9ef3c1c14c4a93b9fb8609892e3:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: E-Wing Squadron
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 3
+      <Price>k__BackingField: 750
+      <BuildTime>k__BackingField: 18
+      <UnitCapacity>k__BackingField: 1
+      <Icon>k__BackingField: {fileID: 21300000, guid: 9100f9ef3c1c14c4a93b9fb8609892e3,
+        type: 3}
+  - unit: {fileID: 11400000, guid: f7f521d8e227ede4593baed43edb139f, type: 2}
+    data:
+      displayName: B-Wing
+      description: 
+      role: Heavy bomber / Shield breaker
+      iconKey: 92956b3628c9a204096b6524ee1217e6:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: B-Wing Heavy Assault Squadron
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 3
+      <Price>k__BackingField: 775
+      <BuildTime>k__BackingField: 19
+      <UnitCapacity>k__BackingField: 1
+      <Icon>k__BackingField: {fileID: 21300000, guid: 92956b3628c9a204096b6524ee1217e6,
+        type: 3}
+  - unit: {fileID: 11400000, guid: 1ede719292db0a94fb0e75364ea06677, type: 2}
+    data:
+      displayName: U-Wing
+      description: 
+      role: Fighter / Durable escort
+      iconKey: d57ba2a9c45adf44ebecfbb9347fa1b0:21300000
+      isHero: 0
+      isUnique: 0
+      <Name>k__BackingField: U-Wing Squadron
+      <MaxCount>k__BackingField: 10
+      <AvailableLevel>k__BackingField: 2
+      <Price>k__BackingField: 450
+      <BuildTime>k__BackingField: 14
+      <UnitCapacity>k__BackingField: 1
+      <Icon>k__BackingField: {fileID: 21300000, guid: d57ba2a9c45adf44ebecfbb9347fa1b0,
+        type: 3}
   research:
     keyValue:
     - key: 0
@@ -1089,4 +1087,11 @@ MonoBehaviour:
   superWeapons: 000000000100000002000000
   shipMarks: 6
   fleetJobs: {fileID: 11400000, guid: 18c7eed3700ec304fa06984ea54adf21, type: 2}
-  dockShips: 38010000370100004201000034010000f4010000f5010000f6010000
+  merchantShips:
+  - {fileID: 11400000, guid: 158dfcd8875fc1a41bf549c26ce135a4, type: 2}
+  - {fileID: 11400000, guid: fc0a6b925da4f35408da1884957f6f7e, type: 2}
+  - {fileID: 11400000, guid: d629935c93becb24e97548d0994e7fd2, type: 2}
+  - {fileID: 11400000, guid: 8ccdbabc28286ee45b9d8b28ac329bd0, type: 2}
+  - {fileID: 11400000, guid: ab0b5ca4e9008dd43bed458883226047, type: 2}
+  - {fileID: 11400000, guid: f812608b35972f54bb3f73f994e38f8d, type: 2}
+  - {fileID: 11400000, guid: d6d07ccab7febb247b50ed1b71f93da5, type: 2}

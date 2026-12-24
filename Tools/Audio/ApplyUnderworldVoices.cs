@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Platform.Audio;
 using UnityEditor;
 using UnityEngine;
@@ -114,11 +115,11 @@ public static class UnderworldVoices
         var roster = new SerializedObject(AssetDatabase.LoadMainAssetAtPath("Assets/Settings/Data/Factions/Underworld/UnderworldFaction.asset"));
         foreach (string kind in new[] { "ship", "squadron" })
         {
-            SerializedProperty units = roster.FindProperty(kind + "s.keyValue");
+            SerializedProperty units = roster.FindProperty(kind + "Roster");
             Check(units.arraySize > 0, "empty roster " + kind);
             for (int i = 0; i < units.arraySize; i++)
             {
-                int key = units.GetArrayElementAtIndex(i).FindPropertyRelative("key").intValue;
+                int key = ((UnitDefinition)units.GetArrayElementAtIndex(i).FindPropertyRelative("unit").objectReferenceValue).Id;
                 Check(Count(ships.FindProperty(kind + "Voices.keyValue"), key) == 1, $"roster {kind} {key} has no voice row");
             }
         }

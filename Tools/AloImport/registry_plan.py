@@ -15,13 +15,28 @@ def asset_data(path):
     return documents[0]['MonoBehaviour']
 
 
+def field_value(row, path):
+    for field in path.split('.'):
+        row = row[field]
+    return row
+
+
+def definition_guid(project, unit):
+    name = unit['name'] + 'ShipDefinition.asset'
+    paths = list((project / 'Assets/Settings/Data/Ship').rglob(name))
+    if len(paths) != 1 or asset_data(paths[0])['id'] != str(unit['value']):
+        raise PipelineError('INPUT_CHANGED', f'Expected one {name} with id {unit["value"]}')
+    meta = paths[0].with_name(name + '.meta').read_text(encoding='utf-8-sig')
+    return next(line[6:] for line in meta.splitlines() if line.startswith('guid: '))
+
+
 def entry_hash(path, array_path, key_field, key):
     value = asset_data(path)
     for field in array_path.split('.'):
         value = value[field]
     if not isinstance(value, list):
         raise PipelineError('INPUT_CHANGED', f'Registry array is invalid: {path}/{array_path}')
-    rows = [row for row in value if row[key_field] == str(key)]
+    rows = [row for row in value if field_value(row, key_field) == str(key)]
     if len(rows) > 1:
         raise PipelineError('INPUT_CHANGED', f'Duplicate registry key: {path}/{array_path}/{key}')
     return digest(rows[0] if rows else None)
@@ -51,7 +66,8 @@ def registration_entries(project, recipe, resolved):
         keys.append(guid + ':' + array_path + ':' + str(key))
         merge_paths.add(relative)
 
-    for field, array in [('factionGuid', 'ships.keyValue'), ('shipsDataGuid', 'shipsData.keyValue'),
+    add(contract['factionGuid'], 'shipRoster', 'unit.guid', definition_guid(project, recipe['identity']['unit']))
+    for field, array in [('shipsDataGuid', 'shipsData.keyValue'),
                          ('shipUiGuid', 'shipIconWrapper.keyValue'), ('reinforcementGuid', 'spawnShipWrapper.keyValue')]:
         add(contract[field], array, 'key', unit_id)
     add(contract['tooltipGuid'], 'icons', 'key', icon_key)

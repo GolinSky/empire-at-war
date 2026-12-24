@@ -11,6 +11,8 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Platform.Assets;
 using NUnit.Framework;
+using UnityEditor;
+using Object = UnityEngine.Object;
 
 namespace EmpireAtWar.Tests.Editor
 {
@@ -64,6 +66,16 @@ namespace EmpireAtWar.Tests.Editor
             {
                 Assert.That(CreateRoster(definition, rules).Ships.Keys, Is.EquivalentTo(definition.Ships.Keys),
                     definition.name);
+            }
+        }
+
+        [Test]
+        public void EveryRosterRow_NamesAnotherUnitOfTheCatalog()
+        {
+            foreach (FactionDefinition definition in _factions.Factions)
+            {
+                AssertRows(definition, "shipRoster", _units.Ships, definition.Ships.Count);
+                AssertRows(definition, "squadronRoster", _units.Squadrons, definition.Squadrons.Count);
             }
         }
 
@@ -185,6 +197,18 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(CreateRoster(definition, rules).ResearchLines, Is.SameAs(definition.ResearchLines),
                     definition.name);
             }
+        }
+
+        private static void AssertRows(FactionDefinition definition, string roster,
+            IReadOnlyList<UnitDefinition> catalog, int unitCount)
+        {
+            SerializedProperty rows = new SerializedObject(definition).FindProperty(roster);
+            Object[] units = Enumerable.Range(0, rows.arraySize)
+                .Select(row => rows.GetArrayElementAtIndex(row).FindPropertyRelative("unit").objectReferenceValue).ToArray();
+            string label = $"{definition.name}: {roster}";
+            Assert.That(units, Is.Not.Empty.And.SubsetOf(catalog), label);
+            Assert.That(units, Is.Unique, label);
+            Assert.That(units, Has.Length.EqualTo(unitCount), label);
         }
 
         private static void AssertNotOnlyForBannedClasses(ResearchTierData tier, ResearchTierData previous,

@@ -5,7 +5,7 @@ Battle_<stamp>_map.csv (the first map file written within MAP_MAX_DELAY_SECONDS 
 player and per WINDOW_SECONDS window. Rows a log lacks (release builds write fewer kinds) print `n/a (no rows)`.
 
 Job and grade of a unit come from Assets/Settings/Data/AI/FleetJobs/<Faction>FleetJobs.asset (best own grade; the
-game's groupRoster row still names the first own job); unit names from the ShipType / SquadronType enums.
+game's groupRoster row still names the first own job); unit names from the unit definition assets the rows reference.
 
     python Tools/BattleAudit/fleet_report.py <stamp | path to *_ai.csv> [--dir <BattleTelemetry dir>]
 """
@@ -23,8 +23,7 @@ DEFAULT_DIR = pathlib.Path(os.environ.get("USERPROFILE", "~")).expanduser() / \
     "AppData/LocalLow/GolinSkyCompany/EmpireAtWar/BattleTelemetry"
 REPO = pathlib.Path(__file__).resolve().parents[2]
 FLEET_JOBS_DIR = REPO / "Assets/Settings/Data/AI/FleetJobs"
-SHIP_ENUM = REPO / "Assets/Scripts/Battle/Entities/Shared/ShipType.cs"
-SQUADRON_ENUM = REPO / "Assets/Scripts/Battle/Entities/Shared/SquadronType.cs"
+UNIT_DEFINITIONS_DIR = REPO / "Assets/Settings/Data"
 
 NO_ROWS = "n/a (no rows)"
 WINDOW_SECONDS = 600.0
@@ -36,7 +35,6 @@ FACING_OFF_TURNED = 90.0
 JOBS = ["Anchor", "CapitalCarrier", "LightCarrier", "Line", "Artillery", "Screen", "BomberStrike", "FighterCover",
         "SuperHeavy", "Support"]
 GRADES = ["Quality", "Standard", "Cheap", "LastResort"]
-WING_JOBS = ("BomberStrike", "FighterCover")
 # Flat jobs (FleetJobExtensions.IsFlat) label a unit only when it has no other own job: a Dauntless reads Line, not Support.
 FLAT_JOBS = ("Support",)
 COMBAT_CATEGORIES = ("Ship",)
@@ -70,18 +68,22 @@ def point(text):
     return (values[0], values[-1]) if len(values) >= 2 else None
 
 
-def read_enum(path):
-    if not path.exists():
-        return {}
-    text = path.read_text(encoding="utf-8", errors="replace")
-    return {int(value): name for name, value in re.findall(r"^\s*([A-Za-z0-9_]+)\s*=\s*(\d+)", text, re.M)}
+def read_unit_names(directory=UNIT_DEFINITIONS_DIR):
+    """{asset guid: unit name} of every ship and squadron definition."""
+    names = {}
+    for pattern in ("*ShipDefinition.asset", "*SquadronDefinition.asset"):
+        for path in pathlib.Path(directory).rglob(pattern):
+            key = re.search(r"^  key: (\w+)", path.read_text(encoding="utf-8"), re.M)
+            guid = re.search(r"^guid: (\w+)", pathlib.Path(f"{path}.meta").read_text(encoding="utf-8"), re.M)
+            names[guid.group(1)] = key.group(1)
+    return names
 
 
-def read_fleet_jobs(directory=FLEET_JOBS_DIR, ship_enum=SHIP_ENUM, squadron_enum=SQUADRON_ENUM):
+def read_fleet_jobs(directory=FLEET_JOBS_DIR, unit_names=None):
     """{faction: {unit name: "Job:G"}}: the unit's best own grade (first entry on a tie; a flat job only when the unit
     has no other own job), else its first entry. A Gladiator with CapitalCarrier Cheap and Artillery Standard reads
     Artillery:S."""
-    ships, squadrons = read_enum(ship_enum), read_enum(squadron_enum)
+    unit_names = read_unit_names() if unit_names is None else unit_names
     result = {}
     for path in sorted(pathlib.Path(directory).glob("*FleetJobs.asset")):
         text = path.read_text(encoding="utf-8", errors="replace")
@@ -89,13 +91,12 @@ def read_fleet_jobs(directory=FLEET_JOBS_DIR, ship_enum=SHIP_ENUM, squadron_enum
         if not name:
             continue
         own, fallback = {}, {}
+        # The empty column is {fileID: 0}; Unity wraps a long reference over two lines.
         for job, grade, ship, squadron in re.findall(
-                r"- job: (\d+)\s+grade: (\d+)\s+ship: (\d+)\s+squadron: (\d+)", text):
+                r"- job: (\d+)\s+grade: (\d+)\s+shipDefinition: \{([^}]*)\}\s+squadronDefinition: \{([^}]*)\}", text):
             job_name = JOBS[int(job)] if int(job) < len(JOBS) else job
             grade_name = GRADES[int(grade)] if int(grade) < len(GRADES) else grade
-            unit = squadrons.get(int(squadron)) if job_name in WING_JOBS else ships.get(int(ship))
-            if unit is None:
-                continue
+            unit = unit_names[re.search(r"guid: (\w+)", ship + squadron).group(1)]
             label = f"{job_name}:{grade_name[0]}"
             fallback.setdefault(unit, label)
             if grade_name != "LastResort":

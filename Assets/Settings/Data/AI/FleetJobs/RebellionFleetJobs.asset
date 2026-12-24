@@ -28,159 +28,165 @@ MonoBehaviour:
   entries:
   - job: 0
     grade: 0
-    ship: 305
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: 00e7bc8834b86cd4d8dc5244423c3f38, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 0
     grade: 0
-    ship: 326
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: 42049c18e798ade419f8acc8142506f1, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 0
     grade: 0
-    ship: 331
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: e67dc140b761744429c07cd525c85ace, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 0
     grade: 0
-    ship: 303
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: bc34c181a79e5f7409f5ac2952b79440, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 0
     grade: 1
-    ship: 325
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: 026f8ba0596fa394a887a6d592dd129e, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 0
     grade: 1
-    ship: 302
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: 6461d060599e65c448f8e84d61f8b35f, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 0
     grade: 2
-    ship: 304
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: e5ec8f23257b45440a7442428ff6fac6, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 0
     grade: 3
-    ship: 310
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: 559206b304fdc7245a07c74ede7dd49a, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 1
     grade: 0
-    ship: 322
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: d629935c93becb24e97548d0994e7fd2, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 1
     grade: 1
-    ship: 323
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: ecf3fb3a734a30e4a8313b6821e094dc, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 1
     grade: 2
-    ship: 321
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: b14ce71f502244247916e8828f571a27, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 2
     grade: 1
-    ship: 312
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: 158dfcd8875fc1a41bf549c26ce135a4, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 2
     grade: 2
-    ship: 300
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: 5cd3fefc4b92adf4485d0d75964f79c6, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 3
     grade: 0
-    ship: 330
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: 1bc037c4c7f288e46b3b4c47fc5c771d, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 3
     grade: 1
-    ship: 304
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: e5ec8f23257b45440a7442428ff6fac6, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 3
     grade: 1
-    ship: 309
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: a6d78e348571713408c7fdd02a3a08ba, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 3
     grade: 1
-    ship: 310
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: 559206b304fdc7245a07c74ede7dd49a, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 3
     grade: 2
-    ship: 311
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: fc0a6b925da4f35408da1884957f6f7e, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 3
     grade: 2
-    ship: 324
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: 5ba030c8f3047b5478004a79b1f7a55f, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 3
     grade: 3
-    ship: 312
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: 158dfcd8875fc1a41bf549c26ce135a4, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 4
     grade: 1
-    ship: 307
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: 3b9d1466c50566d4eaeb4e577490e509, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 4
     grade: 3
-    ship: 312
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: 158dfcd8875fc1a41bf549c26ce135a4, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 4
     grade: 3
-    ship: 304
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: e5ec8f23257b45440a7442428ff6fac6, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 5
     grade: 0
-    ship: 308
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: 8ccdbabc28286ee45b9d8b28ac329bd0, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 5
     grade: 1
-    ship: 301
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: 7158fcfeecc60e540b9a59f206f0c12f, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 6
     grade: 0
-    ship: 0
-    squadron: 306
+    shipDefinition: {fileID: 0}
+    squadronDefinition: {fileID: 11400000, guid: f7f521d8e227ede4593baed43edb139f,
+      type: 2}
   - job: 6
     grade: 2
-    ship: 0
-    squadron: 301
+    shipDefinition: {fileID: 0}
+    squadronDefinition: {fileID: 11400000, guid: 2df7d02bdf17531449c05b9999800feb,
+      type: 2}
   - job: 7
     grade: 0
-    ship: 0
-    squadron: 1
+    shipDefinition: {fileID: 0}
+    squadronDefinition: {fileID: 11400000, guid: 31f4106896bfdee4f8a22a7558e8bd7f,
+      type: 2}
   - job: 7
     grade: 0
-    ship: 0
-    squadron: 305
+    shipDefinition: {fileID: 0}
+    squadronDefinition: {fileID: 11400000, guid: 7a3eb387a66c31a46b92a277d36b0fa2,
+      type: 2}
   - job: 7
     grade: 1
-    ship: 0
-    squadron: 307
+    shipDefinition: {fileID: 0}
+    squadronDefinition: {fileID: 11400000, guid: 1ede719292db0a94fb0e75364ea06677,
+      type: 2}
   - job: 7
     grade: 1
-    ship: 0
-    squadron: 300
+    shipDefinition: {fileID: 0}
+    squadronDefinition: {fileID: 11400000, guid: 8ae89264336f8b74f803a779768e32f2,
+      type: 2}
   - job: 7
     grade: 2
-    ship: 0
-    squadron: 304
+    shipDefinition: {fileID: 0}
+    squadronDefinition: {fileID: 11400000, guid: 4220705d6201f4449993a7362a3b4fbe,
+      type: 2}
   - job: 8
     grade: 0
-    ship: 332
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: 192ee95c553602b4aa76d47876110e62, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 9
     grade: 0
-    ship: 310
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: 559206b304fdc7245a07c74ede7dd49a, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 3
     grade: 2
-    ship: 500
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: ab0b5ca4e9008dd43bed458883226047, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 5
     grade: 2
-    ship: 501
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: f812608b35972f54bb3f73f994e38f8d, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 5
     grade: 0
-    ship: 333
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: 5296f1e9bd6dc094da8a3fcff9a786ce, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 0
     grade: 1
-    ship: 502
-    squadron: 0
+    shipDefinition: {fileID: 11400000, guid: d6d07ccab7febb247b50ed1b71f93da5, type: 2}
+    squadronDefinition: {fileID: 0}
   - job: 3
     grade: 0
-    ship: 334
-    squadron: 0
-  hasStealthScout: 0
-  stealthScout: 0
+    shipDefinition: {fileID: 11400000, guid: b5849c513b218f643a249db6ee741811, type: 2}
+    squadronDefinition: {fileID: 0}
+  stealthScoutShip: {fileID: 0}

@@ -13,6 +13,7 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Platform.Assets;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 
 namespace EmpireAtWar.Tests.Editor
 {
@@ -64,6 +65,25 @@ namespace EmpireAtWar.Tests.Editor
                 templates.Add(faction.FleetJobs.TemplatesData);
             }
             Assert.That(templates, Has.Count.EqualTo(1), "Every faction shares one template asset.");
+        }
+
+        [Test]
+        public void EveryRow_NamesExactlyOneUnitOfTheCatalog()
+        {
+            foreach (FactionDefinition faction in _factions)
+            {
+                SerializedProperty rows = new SerializedObject(faction.FleetJobs).FindProperty("entries");
+                Assert.That(faction.FleetJobs.Entries, Has.Count.EqualTo(rows.arraySize), faction.name);
+                for (int i = 0; i < rows.arraySize; i++)
+                {
+                    SerializedProperty row = rows.GetArrayElementAtIndex(i);
+                    Object ship = row.FindPropertyRelative("shipDefinition").objectReferenceValue;
+                    Object squadron = row.FindPropertyRelative("squadronDefinition").objectReferenceValue;
+                    string label = $"{faction.name}: row {i}";
+                    Assert.That(ship != null, Is.Not.EqualTo(squadron != null), label);
+                    Assert.That(ship != null ? _units.Ships.Contains(ship) : _units.Squadrons.Contains(squadron), Is.True, label);
+                }
+            }
         }
 
         // User 2026-12-09: hero ships hold jobs (the fleet plan buys them first); hero wings stay with EnemyHeroPurchase.
