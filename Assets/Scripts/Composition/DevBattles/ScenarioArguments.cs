@@ -35,6 +35,8 @@ namespace EmpireAtWar.Composition
         public const string RESTARTS_ARGUMENT = "--eaw-restarts";
         /// <summary><c>0</c> makes a restart release the battle's assets and load them again.</summary>
         public const string RESTART_REUSE_ARGUMENT = "--eaw-restart-reuse";
+        /// <summary><c>0</c> builds every squadron behind the loading cover instead of most in the battle.</summary>
+        public const string FLEET_PREWARM_LATE_ARGUMENT = "--eaw-fleet-prewarm-late";
         public const int UNCAPPED = 0;
 
         private const string SWITCH_PREFIX = "--eaw-";
@@ -44,6 +46,7 @@ namespace EmpireAtWar.Composition
         private const int MENU_PREWARM_ON = 1;
         private const int NO_RESTARTS = 0;
         private const int RESTART_REUSE_ON = 1;
+        private const int FLEET_PREWARM_LATE_ON = 1;
 
         private ScenarioArguments(string[] commandLine)
         {
@@ -55,6 +58,7 @@ namespace EmpireAtWar.Composition
             IsMenuPrewarmEnabled = NumberOf(commandLine, MENU_PREWARM_ARGUMENT, MENU_PREWARM_ON) != 0;
             Restarts = (int)NumberOf(commandLine, RESTARTS_ARGUMENT, NO_RESTARTS);
             IsRestartReuseEnabled = NumberOf(commandLine, RESTART_REUSE_ARGUMENT, RESTART_REUSE_ON) != 0;
+            IsFleetPrewarmDeferred = NumberOf(commandLine, FLEET_PREWARM_LATE_ARGUMENT, FLEET_PREWARM_LATE_ON) != 0;
             SquadronBudgetMs = OptionalNumberOf(commandLine, SQUADRON_BUDGET_ARGUMENT);
             LoadingFrameCap = OptionalNumberOf(commandLine, LOADING_FRAME_CAP_ARGUMENT);
             UploadSliceMs = OptionalNumberOf(commandLine, UPLOAD_SLICE_ARGUMENT);
@@ -87,6 +91,7 @@ namespace EmpireAtWar.Composition
         public bool IsMenuPrewarmEnabled { get; }
         public int Restarts { get; }
         public bool IsRestartReuseEnabled { get; }
+        public bool IsFleetPrewarmDeferred { get; }
         /// <summary>Null = the game's own value.</summary>
         public int? SquadronBudgetMs { get; }
         /// <summary>Null = the game's own loading frame rate.</summary>

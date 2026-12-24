@@ -6,7 +6,16 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
 {
     public interface ISquadronPrewarmer
     {
-        /// <summary>Builds the pool's squadrons, waiting a frame whenever <paramref name="budget"/> is spent.</summary>
-        Awaitable PrewarmAsync(FrameBudget budget, CancellationToken cancellationToken);
+        /// <summary>
+        /// Builds the squadrons the player's station launches as the battle opens, waiting a frame whenever
+        /// <paramref name="budget"/> is spent.
+        /// </summary>
+        Awaitable PrewarmStationAsync(FrameBudget budget, CancellationToken cancellationToken);
+
+        /// <summary>
+        /// Builds the rest of the pool: squadrons for production and for the hangars of the faction's ships.
+        /// Squadrons spawned meanwhile are built on demand.
+        /// </summary>
+        Awaitable PrewarmFleetAsync(FrameBudget budget, CancellationToken cancellationToken);
     }
 }

@@ -174,7 +174,10 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class PendingStartupStub : IBattleStartupSequence
         {
             public AwaitableCompletionSource Completion { get; } = new AwaitableCompletionSource();
+            /// <summary>Never completed: the battle runs while the in-battle step is still working.</summary>
+            public AwaitableCompletionSource InBattle { get; } = new AwaitableCompletionSource();
             public Awaitable RunAsync(CancellationToken cancellationToken) => Completion.Awaitable;
+            public Awaitable FinishInBattleAsync(CancellationToken cancellationToken) => InBattle.Awaitable;
         }
 
         [Test]
@@ -369,6 +372,13 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class CompletedStartupStub : IBattleStartupSequence
         {
             public Awaitable RunAsync(CancellationToken cancellationToken)
+            {
+                AwaitableCompletionSource source = new AwaitableCompletionSource();
+                source.SetResult();
+                return source.Awaitable;
+            }
+
+            public Awaitable FinishInBattleAsync(CancellationToken cancellationToken)
             {
                 AwaitableCompletionSource source = new AwaitableCompletionSource();
                 source.SetResult();

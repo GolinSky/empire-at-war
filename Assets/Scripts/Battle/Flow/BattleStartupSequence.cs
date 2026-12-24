@@ -2,6 +2,7 @@ using EmpireAtWar.Core;
 using System.Collections.Generic;
 using System.Threading;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
@@ -19,14 +20,21 @@ namespace EmpireAtWar.Battle.Flow
         private const float FADE_OUT_DURATION = 0.5f;
         // Squadrons built per frame behind the loading cover, in milliseconds of work.
         private const double SQUADRON_PREWARM_BUDGET_MILLISECONDS = 8.0;
+        // Squadrons built per frame once the battle is visible, in milliseconds of work: one squadron a frame.
+        private const double FLEET_PREWARM_BUDGET_MILLISECONDS = 1.0;
 
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
         /// <summary>Loading tours only: replaces the budget; 0 = one squadron per frame.</summary>
         internal static double? SquadronPrewarmBudgetOverride { get; set; }
 
+        /// <summary>Loading tours only: false builds every squadron behind the loading cover.</summary>
+        internal static bool IsFleetPrewarmDeferred { get; set; } = true;
+
         private static double SquadronPrewarmBudgetMilliseconds =>
             SquadronPrewarmBudgetOverride ?? SQUADRON_PREWARM_BUDGET_MILLISECONDS;
 #else
+        private static bool IsFleetPrewarmDeferred => true;
+
         private static double SquadronPrewarmBudgetMilliseconds => SQUADRON_PREWARM_BUDGET_MILLISECONDS;
 #endif
 
@@ -86,7 +94,8 @@ namespace EmpireAtWar.Battle.Flow
             await _shots.PrewarmRosterAsync(_assets, _battle, cancellationToken);
             LoadingCheckpoints.Mark(LoadingCheckpoint.ShotsPrewarmed);
             // Online clients get the host's stations as replicated spawns.
-            if (!_restore.TryRestore())
+            bool isRestored = _restore.TryRestore();
+            if (!isRestored)
             {
                 foreach (PlayerSlot player in _playerRoster.Players)
                 {
@@ -101,10 +110,17 @@ namespace EmpireAtWar.Battle.Flow
             // UniqueIdGenerator is already past all restored ids before stowed squadrons allocate new ones.
             if (_session.IsAuthority)
             {
+                // A new battle opens with stations only, so the squadrons of hangar ships and production wait for
+                // FinishInBattleAsync. A restored battle already has its hangar ships.
+                bool buildsFleetNow = isRestored || !IsFleetPrewarmDeferred;
                 // One budget for all players: a pool that finishes early leaves the rest of the frame to the next.
                 var budget = new FrameBudget(SquadronPrewarmBudgetMilliseconds);
                 foreach (PlayerSlot player in _playerRoster.Players)
-                    await _playerRegistry.GetSquadronPrewarmer(player.Id).PrewarmAsync(budget, cancellationToken);
+                {
+                    ISquadronPrewarmer prewarmer = _playerRegistry.GetSquadronPrewarmer(player.Id);
+                    await prewarmer.PrewarmStationAsync(budget, cancellationToken);
+                    if (buildsFleetNow) await prewarmer.PrewarmFleetAsync(budget, cancellationToken);
+                }
             }
             LoadingCheckpoints.Mark(LoadingCheckpoint.SquadronsPrewarmed);
             // Spawned stations register their fog vision in their contexts' Start.
@@ -122,6 +138,19 @@ namespace EmpireAtWar.Battle.Flow
             await Awaitable.NextFrameAsync(cancellationToken);
             LoadingCheckpoints.MarkRevealStarted();
             await _fadeService.FadeOutAsync(FADE_OUT_DURATION, cancellationToken);
+        }
+
+        public async Awaitable FinishInBattleAsync(CancellationToken cancellationToken)
+        {
+            // Only the authority builds squadrons ahead; see RunAsync.
+            if (!_session.IsAuthority)
+            {
+                return;
+            }
+
+            var budget = new FrameBudget(FLEET_PREWARM_BUDGET_MILLISECONDS);
+            foreach (PlayerSlot player in _playerRoster.Players)
+                await _playerRegistry.GetSquadronPrewarmer(player.Id).PrewarmFleetAsync(budget, cancellationToken);
         }
 
         // A spectator (SpectatorLocalPlayer) owns no station and starts over the middle of the map.

@@ -41,6 +41,8 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         private readonly Dictionary<(PlayerId, SquadronType), List<Squadron>> _despawned =
             new Dictionary<(PlayerId, SquadronType), List<Squadron>>();
         private readonly List<DyingSquadron> _dying = new List<DyingSquadron>();
+        // Squadrons built ahead per type: the fleet step builds only what the station step has not.
+        private readonly Dictionary<SquadronType, int> _prewarmed = new Dictionary<SquadronType, int>();
 
         public SquadronPool(SquadronFactory factory, PlayerSlot owner, FactionCatalog factions, UnitCatalog units,
             IAssetService assetService, IPlayerRegistry playerRegistry)
@@ -61,9 +63,16 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
 
         public void LateDispose() => _playerRegistry.UnregisterSquadronPrewarmer(_owner.Id);
 
-        public async Awaitable PrewarmAsync(FrameBudget budget, CancellationToken cancellationToken)
+        public Awaitable PrewarmStationAsync(FrameBudget budget, CancellationToken cancellationToken) =>
+            PrewarmAsync(CountStation(), budget, cancellationToken);
+
+        public Awaitable PrewarmFleetAsync(FrameBudget budget, CancellationToken cancellationToken) =>
+            PrewarmAsync(CountPrewarm(), budget, cancellationToken);
+
+        private async Awaitable PrewarmAsync(Dictionary<SquadronType, int> counts, FrameBudget budget,
+            CancellationToken cancellationToken)
         {
-            using (IEnumerator<Squadron> prewarm = CreatePrewarmed(cancellationToken).GetEnumerator())
+            using (IEnumerator<Squadron> prewarm = CreatePrewarmed(counts, cancellationToken).GetEnumerator())
             {
                 while (prewarm.MoveNext())
                 {
@@ -74,10 +83,11 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             }
         }
 
-        private IEnumerable<Squadron> CreatePrewarmed(CancellationToken cancellationToken)
+        private IEnumerable<Squadron> CreatePrewarmed(Dictionary<SquadronType, int> counts,
+            CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            foreach (KeyValuePair<SquadronType, int> prewarm in CountPrewarm())
+            foreach (KeyValuePair<SquadronType, int> prewarm in counts)
             {
                 SquadronType squadronType = prewarm.Key;
                 int count = Mathf.Min(prewarm.Value, MAX_PREWARM_PER_TYPE);
@@ -88,7 +98,8 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
                     _despawned.Add(key, squadrons);
                 }
 
-                for (int index = 0; index < count; index++)
+                _prewarmed.TryGetValue(squadronType, out int built);
+                for (int index = built; index < count; index++)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     Squadron squadron;
@@ -97,6 +108,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
                         squadron = _factory.Create(_owner.Id, squadronType, PREWARM_POSITION, Quaternion.identity);
                         squadron.Stow();
                         squadrons.Add(squadron);
+                        _prewarmed[squadronType] = index + 1;
                     }
                     yield return squadron;
                 }
@@ -205,6 +217,14 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
                     if (entry.Value.IsHero) counts.Remove(entry.Key);
                 return counts;
             }
+        }
+
+        // What the player's station launches as the battle opens.
+        private Dictionary<SquadronType, int> CountStation()
+        {
+            Dictionary<SquadronType, int> counts = new Dictionary<SquadronType, int>();
+            AddBay(counts, _assetService.Load<SpaceStationData>(nameof(SpaceStationData)).GetHangarBay(_owner.Faction));
+            return counts;
         }
 
         private static void AddBay(Dictionary<SquadronType, int> counts, HangarBay bay) =>

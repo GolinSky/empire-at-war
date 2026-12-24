@@ -503,6 +503,13 @@ namespace EmpireAtWar.Tests.Editor
                 completion.SetResult();
                 return completion.Awaitable;
             }
+
+            public Awaitable FinishInBattleAsync(CancellationToken cancellationToken)
+            {
+                var completion = new AwaitableCompletionSource();
+                completion.SetResult();
+                return completion.Awaitable;
+            }
         }
     }
 }

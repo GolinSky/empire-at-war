@@ -175,6 +175,8 @@ namespace EmpireAtWar.Battle.Flow
                 _loadingInputLock = _inputLock.Acquire();
                 await _startupSequence.RunAsync(cancellationToken);
                 SetState(BattleState.Running);
+                ReleaseLoadingInputLock();
+                await _startupSequence.FinishInBattleAsync(cancellationToken);
             }
             catch (OperationCanceledException)
             {
@@ -187,12 +189,19 @@ namespace EmpireAtWar.Battle.Flow
             }
             finally
             {
-                if (_loadingInputLock != null)
-                {
-                    _loadingInputLock.Dispose();
-                    _loadingInputLock = null;
-                }
+                ReleaseLoadingInputLock();
             }
+        }
+
+        private void ReleaseLoadingInputLock()
+        {
+            if (_loadingInputLock == null)
+            {
+                return;
+            }
+
+            _loadingInputLock.Dispose();
+            _loadingInputLock = null;
         }
 
         private bool IsPlaying()

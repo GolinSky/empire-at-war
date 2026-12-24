@@ -54,6 +54,7 @@ namespace EmpireAtWar.Tests.Editor
         private const string SKIRMISH_PREFAB_PATH = "Assets/Prefabs/View/LifetimeScopes/SceneContext.prefab";
         private const string BATTLE_SCENE_PATH = "Assets/Scenes/Battle/Battle.unity";
         private const int MAP_SEED = 73517;
+        private const double WHOLE_STEP_BUDGET_MILLISECONDS = 600000;
         private readonly HashSet<long> _entityIds = new HashSet<long>();
         private readonly HashSet<CombatModifiers> _modifiers = new HashSet<CombatModifiers>();
         private readonly HashSet<IHealthModelObserver> _health = new HashSet<IHealthModelObserver>();
@@ -358,7 +359,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void SquadronPrewarm_BuildsAndStowsOneSquadronPerSlice()
+        public void SquadronPrewarm_BuildsTheStationSquadronsFirstAndStowsEverySquadron()
         {
             BuildSaveProject();
             BuildSaveBattle();
@@ -367,20 +368,30 @@ namespace EmpireAtWar.Tests.Editor
             SquadronPool pool = player.Container.Resolve<SquadronPool>();
             Assert.That(_battle.Container.Resolve<IPlayerRegistry>().GetSquadronPrewarmer(owner.Id), Is.SameAs(pool));
             Assert.That(player.GetComponentsInChildren<Squadron>(true), Is.Empty);
+            var stationBay = player.Container.Resolve<IAssetService>()
+                .Load<SpaceStationData>(nameof(SpaceStationData)).GetHangarBay(owner.Faction);
 
-            using (IEnumerator<Squadron> slices = GetPrewarmSlices(pool, CancellationToken.None))
+            pool.PrewarmStationAsync(WholeStep(), CancellationToken.None).GetAwaiter().GetResult();
+            Squadron[] station = player.GetComponentsInChildren<Squadron>(true);
+            Assert.That(station.Length, Is.GreaterThan(0).And.LessThanOrEqualTo(stationBay.MaxActive));
+            foreach (Squadron squadron in station)
+                Assert.That(PrewarmedTypeOf(squadron), Is.EqualTo(stationBay.SquadronType));
+
+            pool.PrewarmFleetAsync(WholeStep(), CancellationToken.None).GetAwaiter().GetResult();
+            Squadron[] all = player.GetComponentsInChildren<Squadron>(true);
+            Assert.That(all.Length, Is.GreaterThan(station.Length));
+            foreach (Squadron squadron in all)
             {
-                for (int count = 1; count <= 2; count++)
-                {
-                    Assert.That(slices.MoveNext(), Is.True);
-                    Squadron squadron = slices.Current;
-                    EntityScope scope = squadron.transform.parent.GetComponent<EntityScope>();
-                    Assert.That(player.GetComponentsInChildren<Squadron>(true).Length, Is.EqualTo(count));
-                    Assert.That(scope.gameObject.activeSelf, Is.False);
-                    Assert.That(scope.Container.Resolve<LifecycleTickGate>().IsTicking, Is.False);
-                    Assert.That(_battle.Container.Resolve<IEntityLocator>().Entities, Is.Empty);
-                }
+                EntityScope scope = squadron.transform.parent.GetComponent<EntityScope>();
+                Assert.That(scope.gameObject.activeSelf, Is.False);
+                Assert.That(scope.Container.Resolve<LifecycleTickGate>().IsTicking, Is.False);
             }
+
+            Assert.That(_battle.Container.Resolve<IEntityLocator>().Entities, Is.Empty);
+
+            pool.PrewarmFleetAsync(WholeStep(), CancellationToken.None).GetAwaiter().GetResult();
+            Assert.That(player.GetComponentsInChildren<Squadron>(true).Length, Is.EqualTo(all.Length),
+                "A second fleet step must build nothing.");
         }
 
         [Test, Category("Squadrons")]
@@ -392,10 +403,9 @@ namespace EmpireAtWar.Tests.Editor
             BuildSaveBattle();
             HumanPlayerScope player = _battle.GetComponentsInChildren<HumanPlayerScope>(true).Single();
             var pool = player.Container.Resolve<SquadronPool>();
-            using var slices = GetPrewarmSlices(pool, CancellationToken.None);
-            while (slices.MoveNext())
-                Assert.That(slices.Current.transform.parent.GetComponent<EntityScope>().Container.Resolve<SquadronType>(),
-                    Is.Not.EqualTo(TestUnits.HAN_SOLO_MILLENNIUM_FALCON));
+            PrewarmWholePool(pool);
+            foreach (Squadron squadron in player.GetComponentsInChildren<Squadron>(true))
+                Assert.That(PrewarmedTypeOf(squadron), Is.Not.EqualTo(TestUnits.HAN_SOLO_MILLENNIUM_FALCON));
 
             var model = player.Container.Resolve<ProductionModel>();
             Assert.That(model.IsUniqueReserved(UnitTypeId.Squadron(TestUnits.HAN_SOLO_MILLENNIUM_FALCON)), Is.False);
@@ -410,20 +420,25 @@ namespace EmpireAtWar.Tests.Editor
             PlayerSlot owner = player.Container.Resolve<PlayerSlot>();
             SquadronPool pool = player.Container.Resolve<SquadronPool>();
             using (var cancellation = new CancellationTokenSource())
-            using (IEnumerator<Squadron> slices = GetPrewarmSlices(pool, cancellation.Token))
             {
-                Assert.That(slices.MoveNext(), Is.True);
-                Squadron built = slices.Current;
-                SquadronType type = built.transform.parent.GetComponent<EntityScope>()
-                    .Container.Resolve<SquadronType>();
+                pool.PrewarmStationAsync(WholeStep(), cancellation.Token).GetAwaiter().GetResult();
+                Squadron[] built = player.GetComponentsInChildren<Squadron>(true);
+                Assert.That(built, Is.Not.Empty);
+                // The station step builds one type: the station's hangar bay.
+                SquadronType type = PrewarmedTypeOf(built[0]);
                 cancellation.Cancel();
-                Assert.Throws<OperationCanceledException>(() => slices.MoveNext());
-                Assert.That(player.GetComponentsInChildren<Squadron>(true).Length, Is.EqualTo(1));
-                Squadron reused = pool.Spawn(owner.Id, type, new Vector3(10f, 0f, 20f), Quaternion.identity);
-                Assert.That(reused, Is.SameAs(built));
+                Assert.Throws<OperationCanceledException>(
+                    () => pool.PrewarmFleetAsync(WholeStep(), cancellation.Token).GetAwaiter().GetResult());
+                Assert.That(player.GetComponentsInChildren<Squadron>(true).Length, Is.EqualTo(built.Length));
+                for (int index = 0; index < built.Length; index++)
+                {
+                    Squadron reused = pool.Spawn(owner.Id, type, new Vector3(10f, 0f, 20f), Quaternion.identity);
+                    Assert.That(built, Contains.Item(reused));
+                }
+
                 Squadron fallback = pool.Spawn(owner.Id, type, Vector3.zero, Quaternion.identity);
-                Assert.That(fallback, Is.Not.SameAs(built));
-                Assert.That(player.GetComponentsInChildren<Squadron>(true).Length, Is.EqualTo(2));
+                Assert.That(built, Has.No.Member(fallback));
+                Assert.That(player.GetComponentsInChildren<Squadron>(true).Length, Is.EqualTo(built.Length + 1));
             }
         }
 
@@ -437,7 +452,10 @@ namespace EmpireAtWar.Tests.Editor
             using (var cancellation = new CancellationTokenSource())
             {
                 cancellation.Cancel();
-                Assert.Throws<OperationCanceledException>(() => pool.PrewarmAsync(new FrameBudget(0), cancellation.Token).GetAwaiter().GetResult());
+                Assert.Throws<OperationCanceledException>(
+                    () => pool.PrewarmStationAsync(new FrameBudget(0), cancellation.Token).GetAwaiter().GetResult());
+                Assert.Throws<OperationCanceledException>(
+                    () => pool.PrewarmFleetAsync(new FrameBudget(0), cancellation.Token).GetAwaiter().GetResult());
                 Assert.That(player.GetComponentsInChildren<Squadron>(true), Is.Empty);
             }
         }
@@ -464,17 +482,12 @@ namespace EmpireAtWar.Tests.Editor
             _battle.Container.Resolve<BattleRestorer>().Restore(saved);
             Assert.That(locator.Entities.Select(entity => entity.Id), Contains.Item(restoredId));
 
+            PrewarmWholePool(pool);
             var prewarmed = new List<(Squadron Squadron, SquadronType Type)>();
-            using (IEnumerator<Squadron> slices = GetPrewarmSlices(pool, CancellationToken.None))
+            foreach (Squadron squadron in player.GetComponentsInChildren<Squadron>(true))
             {
-                while (slices.MoveNext())
-                {
-                    Squadron squadron = slices.Current;
-                    Assert.That(squadron.EntityId, Is.GreaterThan(restoredId));
-                    SquadronType type = squadron.transform.parent.GetComponent<EntityScope>()
-                        .Container.Resolve<SquadronType>();
-                    prewarmed.Add((squadron, type));
-                }
+                Assert.That(squadron.EntityId, Is.GreaterThan(restoredId));
+                prewarmed.Add((squadron, PrewarmedTypeOf(squadron)));
             }
 
             Assert.That(prewarmed, Is.Not.Empty);
@@ -486,10 +499,17 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        private static IEnumerator<Squadron> GetPrewarmSlices(SquadronPool pool, CancellationToken cancellationToken) =>
-            ((IEnumerable<Squadron>)typeof(SquadronPool).GetMethod("CreatePrewarmed",
-                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
-                .Invoke(pool, new object[] { cancellationToken })).GetEnumerator();
+        // A budget no step spends: the whole step runs in the calling frame.
+        private static FrameBudget WholeStep() => new FrameBudget(WHOLE_STEP_BUDGET_MILLISECONDS);
+
+        private static void PrewarmWholePool(SquadronPool pool)
+        {
+            pool.PrewarmStationAsync(WholeStep(), CancellationToken.None).GetAwaiter().GetResult();
+            pool.PrewarmFleetAsync(WholeStep(), CancellationToken.None).GetAwaiter().GetResult();
+        }
+
+        private static SquadronType PrewarmedTypeOf(Squadron squadron) =>
+            squadron.transform.parent.GetComponent<EntityScope>().Container.Resolve<SquadronType>();
 
         [Test]
         public void PlayerAutoPower_RuntimeOnlyMonitorsOwnedShipsAndUsesNormalLifecycle()
@@ -1892,6 +1912,13 @@ namespace EmpireAtWar.Tests.Editor
             public Awaitable RunAsync(CancellationToken cancellationToken)
             {
                 CallCount++;
+                AwaitableCompletionSource completion = new AwaitableCompletionSource();
+                completion.SetResult();
+                return completion.Awaitable;
+            }
+
+            public Awaitable FinishInBattleAsync(CancellationToken cancellationToken)
+            {
                 AwaitableCompletionSource completion = new AwaitableCompletionSource();
                 completion.SetResult();
                 return completion.Awaitable;
