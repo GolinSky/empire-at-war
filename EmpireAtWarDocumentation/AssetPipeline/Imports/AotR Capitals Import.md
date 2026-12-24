@@ -13,11 +13,11 @@
 
 ## Important Values
 
-Balance values are provisional.
+Balance values are provisional. Tagge hull, shields, damage ×1.8 and price are the user's (2026-12-24; first import 75,000 + 35,000, ×1.6, 16,000). Price 18,000: near Home One (250,000 hull + shields, 20,000).
 
 | Ship | Class | Length | Hull + shields | Damage/s | Speed | Price / build / pop / level / limit |
 |---|---|---|---|---|---|---|
-| Tagge | BattleCruiser | 336 | 75,000 + 35,000 | 2,591 | 22 | 16,000 / 81 s / 20 / L5 / 3 |
+| Tagge | BattleCruiser | 336 | 100,000 + 100,000 | 2,915 | 22 | 18,000 / 81 s / 20 / L5 / 3 |
 | Dor'bulla | Capital | 180 | 32,000 + 24,000 | 1,259 | 28 | 5,500 / 45 s / 8 / L3 / 10 |
 | Qunaalac | Capital | 140 | 25,000 + 22,000 | 1,388 | 38 | 6,000 / 50 s / 8 / L4 / 10 |
 | Bloodstar | Capital, hero | 138 | 55,000 + 35,000 | 2,471 | 26 | 12,000 / 63 s / 10 / L4 / 1 |

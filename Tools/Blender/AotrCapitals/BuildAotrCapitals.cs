@@ -106,8 +106,8 @@ public static class AotrCapitalsBuilder
         {
             Type = ShipType.TaggeBattlecruiser, DisplayName = "Tagge", FullName = "Tagge Battlecruiser",
             LightIntensity = 2.15f, Role = "Battlecruiser / Heavy broadside", Class = ShipClass.BattleCruiser, Height = ShipHeightTier.Lowest,
-            Hull = 75000f, Shields = 35000f, Speed = 22f, Turn = 6f, Damage = 1.6f, Range = 1275f, RegenTier = 4,
-            IgnoresMapObstacles = true, Price = 16000, BuildTime = 81, Capacity = 20, Level = 5, MaxCount = 3,
+            Hull = 100000f, Shields = 100000f, Speed = 22f, Turn = 6f, Damage = 1.8f, Range = 1275f, RegenTier = 4,
+            IgnoresMapObstacles = true, Price = 18000, BuildTime = 81, Capacity = 20, Level = 5, MaxCount = 3,
             Abilities = new[] { ShipAbilityId.BoostWeaponPower, ShipAbilityId.TractorBeam },
             Bays = new[] { new HangarBay(SquadronType.AssaultFighter, 6, 1), new HangarBay(SquadronType.StarViper, 5, 1),
                 new HangarBay(SquadronType.SkiprayBlastboat, 5, 1) },

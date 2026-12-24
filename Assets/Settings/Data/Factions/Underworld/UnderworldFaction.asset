@@ -170,7 +170,7 @@ MonoBehaviour:
         <Name>k__BackingField: Tagge Battlecruiser
         <MaxCount>k__BackingField: 3
         <AvailableLevel>k__BackingField: 5
-        <Price>k__BackingField: 16000
+        <Price>k__BackingField: 18000
         <BuildTime>k__BackingField: 81
         <UnitCapacity>k__BackingField: 20
         <Icon>k__BackingField: {fileID: 21300000, guid: 8d158a2c5076e1c4eb3b900231133594,
