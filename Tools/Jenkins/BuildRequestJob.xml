@@ -1,0 +1,64 @@
+<?xml version='1.1' encoding='UTF-8'?>
+<flow-definition>
+  <description>Checks F:\Jenkins\requests\build.json once a minute and queues EmpireAtWar-Windows-Local with the requested options. Source: Tools/Jenkins/BuildRequestJob.xml.</description>
+  <keepDependencies>false</keepDependencies>
+  <properties>
+    <org.jenkinsci.plugins.workflow.job.properties.DisableConcurrentBuildsJobProperty>
+      <abortPrevious>false</abortPrevious>
+    </org.jenkinsci.plugins.workflow.job.properties.DisableConcurrentBuildsJobProperty>
+    <jenkins.model.BuildDiscarderProperty>
+      <strategy class="hudson.tasks.LogRotator">
+        <daysToKeep>-1</daysToKeep>
+        <numToKeep>10</numToKeep>
+        <artifactDaysToKeep>-1</artifactDaysToKeep>
+        <artifactNumToKeep>-1</artifactNumToKeep>
+        <removeLastBuild>false</removeLastBuild>
+      </strategy>
+    </jenkins.model.BuildDiscarderProperty>
+    <org.jenkinsci.plugins.workflow.job.properties.PipelineTriggersJobProperty>
+      <triggers>
+        <hudson.triggers.TimerTrigger>
+          <spec>* * * * *</spec>
+        </hudson.triggers.TimerTrigger>
+      </triggers>
+    </org.jenkinsci.plugins.workflow.job.properties.PipelineTriggersJobProperty>
+  </properties>
+  <definition class="org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition">
+    <script><![CDATA[pipeline {
+    agent { label 'windows-local-unity' }
+    options { skipDefaultCheckout(true) }
+    stages {
+        stage('Queue requested build') {
+            steps {
+                script {
+                    // The request is deleted before it is parsed, so a bad request fails once instead of every minute.
+                    String flags = powershell(returnStdout: true, script: '''
+                        $ErrorActionPreference = 'Stop'
+                        $path = 'F:/Jenkins/requests/build.json'
+                        if (-not (Test-Path -LiteralPath $path)) { return }
+                        $text = Get-Content -LiteralPath $path -Raw
+                        Remove-Item -LiteralPath $path
+                        $request = $text | ConvertFrom-Json
+                        foreach ($name in 'publishGitHub', 'uploadDiagnosticsSymbols') {
+                            if ($request.$name -isnot [bool]) { throw "Build request needs a true/false value: $name" }
+                        }
+                        "$($request.publishGitHub),$($request.uploadDiagnosticsSymbols)"
+                    ''').trim()
+                    if (flags.contains(',')) {
+                        build job: 'EmpireAtWar-Windows-Local', wait: false, parameters: [
+                            booleanParam(name: 'PUBLISH_GITHUB', value: flags.startsWith('True')),
+                            booleanParam(name: 'UPLOAD_DIAGNOSTICS_SYMBOLS', value: flags.endsWith('True'))
+                        ]
+                        currentBuild.description = 'Build queued'
+                    }
+                }
+            }
+        }
+    }
+}
+]]></script>
+    <sandbox>true</sandbox>
+  </definition>
+  <triggers/>
+  <disabled>false</disabled>
+</flow-definition>

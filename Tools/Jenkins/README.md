@@ -8,6 +8,15 @@
 - Runtime: `F:\Jenkins\app`; home: `F:\Jenkins\data`; startup logs: `F:\Jenkins\logs`.
 - Installation versions and SHA256 hashes: `F:\Jenkins\app\installation.json`.
 
+## Request a build without signing in
+
+- `pwsh -File Tools/Jenkins/Request-Build.ps1 [-PublishGitHub] [-UploadDiagnosticsSymbols]` writes `F:\Jenkins\requests\build.json`. Push `main` first when publishing to GitHub.
+- Job `EmpireAtWar-Build-Request` checks for that file once a minute, deletes it and queues `EmpireAtWar-Windows-Local` with those options. Jenkins must be running; a request made during a build waits until that build ends.
+- Invalid request → that one run fails and the file is gone; nothing is queued.
+- Any program that can write to `F:\Jenkins\requests` can start a build.
+- Job source: `BuildRequestJob.xml`. To update it: stop Jenkins while idle, copy the file to `F:\Jenkins\data\jobs\EmpireAtWar-Build-Request\config.xml`, start Jenkins.
+- `Configure-GitHubPublish.ps1` needs an idle Jenkins; if it hits a poll run, run it again.
+
 ## Snapshot and build
 
 - Each run pins `refs/heads/main` once; development edits stay outside that snapshot.
