@@ -58,7 +58,7 @@ namespace EmpireAtWar.Battle.Combat
         {
             foreach (FactionBoltColor entry in factionColors)
                 if (entry.Faction == faction) return entry.Color;
-            throw new KeyNotFoundException($"No bolt color for faction {faction}.");
+            throw new KeyNotFoundException($"No bolt color for faction {FactionLogKeys.Get(faction)}.");
         }
 
         public WeaponDefinition GetDefinition(WeaponType weaponType)

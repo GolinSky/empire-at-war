@@ -87,7 +87,7 @@ namespace EmpireAtWar.Battle.Flow
             columns[0] = Time.time.ToString("F1", CultureInfo.InvariantCulture);
             columns[1] = kind;
             columns[2] = player.ToString();
-            columns[3] = faction.ToString();
+            columns[3] = FactionLogKeys.Get(faction);
             columns[19] = "\"" + reason.Replace("\"", "\"\"").Replace("\r", " ").Replace("\n", " ") + "\"";
             _log.AppendLine(string.Join(",", columns));
         }

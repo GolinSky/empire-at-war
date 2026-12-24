@@ -1060,3 +1060,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ab0b5ca4e9008dd43bed458883226047, type: 2}
   - {fileID: 11400000, guid: f812608b35972f54bb3f73f994e38f8d, type: 2}
   - {fileID: 11400000, guid: d6d07ccab7febb247b50ed1b71f93da5, type: 2}
+  tutorialOpponent: {fileID: 11400000, guid: c614e46ec946e90468f5c01f542dd78c, type: 2}

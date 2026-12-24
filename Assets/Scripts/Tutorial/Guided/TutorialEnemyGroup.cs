@@ -28,7 +28,7 @@ namespace EmpireAtWar.Tutorial.Guided
         {
             foreach (TutorialFactionUnits entry in factions)
                 if (entry.Faction == faction) return entry;
-            throw new InvalidOperationException($"Tutorial group after '{afterLesson}' has no units for {faction}.");
+            throw new InvalidOperationException($"Tutorial group after '{afterLesson}' has no units for {FactionLogKeys.Get(faction)}.");
         }
     }
 }

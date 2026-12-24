@@ -17,6 +17,7 @@ public static class UnderworldVoices
     private const string VOICE_PEER = "Assets/Audio/Voices/UnitDialogue/Rebellion/Corvette/U000_COR0101_ENG.wav";
     private const string ENGINE_PEER = "Assets/Audio/SFX/Engines/Y/EGL_Y_WING_1.WAV";
     private const int UNDERWORLD = 4;
+    private const string UNDERWORLD_KEY = "Underworld";
     private const int STAR_VIPER = 400;
     // Same loudness as the Y-Wing engine loop (0.24) after comparing the RMS of the two recordings.
     private const float STAR_VIPER_ENGINE_VOLUME = 0.21f;
@@ -70,7 +71,7 @@ public static class UnderworldVoices
             if (field.propertyType == SerializedPropertyType.ObjectReference) field.objectReferenceValue = Clip(slot.clips.Single());
             else SetArray(field.FindPropertyRelative("array"), slot.clips);
         }
-        hud.FindProperty("underworldSelected").objectReferenceValue = Clip(manifest.menu);
+        MenuSelectionClip(hud).objectReferenceValue = Clip(manifest.menu);
         Save(hud);
         AssetDatabase.SaveAssets();
         return $"applied {manifest.sets.Length} voice sets, {manifest.announcer.Length} announcer slots, {manifest.clips.Length} clips";
@@ -134,7 +135,7 @@ public static class UnderworldVoices
             if (field.FieldType != typeof(AudioClip)) CheckClips(saved.FindPropertyRelative("array"), slot.clips, field.Name);
             else Check(AssetDatabase.GetAssetPath(saved.objectReferenceValue) == slot.clips.Single() && slot.clips[0].Contains("/Underworld/"), "announcer " + field.Name);
         }
-        string menu = AssetDatabase.GetAssetPath(hud.FindProperty("underworldSelected").objectReferenceValue);
+        string menu = AssetDatabase.GetAssetPath(MenuSelectionClip(hud).objectReferenceValue);
         Check(menu == manifest.menu && menu.Contains("/Underworld/"), "menu faction sound");
         return errors.Count == 0 ? $"OK: {manifest.clips.Length} clips, {manifest.sets.Length} voice sets, {slots.Count} announcer slots, menu sound"
             : "FAILED:\n" + string.Join("\n", errors);
@@ -165,6 +166,13 @@ public static class UnderworldVoices
         var b = (AudioImporter)AssetImporter.GetAtPath(peer);
         return a.defaultSampleSettings.Equals(b.defaultSampleSettings) && a.forceToMono == b.forceToMono
             && a.loadInBackground == b.loadInBackground && a.ambisonic == b.ambisonic;
+    }
+
+    private static SerializedProperty MenuSelectionClip(SerializedObject hud)
+    {
+        SerializedProperty rows = hud.FindProperty("factionSelections");
+        return Enumerable.Range(0, rows.arraySize).Select(rows.GetArrayElementAtIndex)
+            .Single(row => row.FindPropertyRelative("factionKey").stringValue == UNDERWORLD_KEY).FindPropertyRelative("clip");
     }
 
     private static int Count(SerializedProperty rows, int key) => Enumerable.Range(0, rows.arraySize)

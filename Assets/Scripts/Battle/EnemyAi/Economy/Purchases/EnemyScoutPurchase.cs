@@ -63,7 +63,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (DiagnosticsSwitches.DetailedConsoleLogs)
             {
                 Debug.Log(
-                $"[EnemyAI:Production] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{_owner.Faction}, Category=Scout, Unit={request.Id}, " +
+                $"[EnemyAI:Production] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{FactionLogKeys.Get(_owner.Faction)}, Category=Scout, Unit={request.Id}, " +
                 $"Cost={request.FactionData.Price}, Money={_economyModel.Money}");
             }
 

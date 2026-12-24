@@ -40,8 +40,9 @@ namespace EmpireAtWar.Battle.Flow
             BeginStructureData(assets);
             foreach (FactionType faction in Factions(battle))
             {
-                assets.BeginPreloadComponent<SpaceStation>(SpaceStationAssets.GetViewKey(faction));
-                foreach (ShipType ship in factions.Get(faction).Ships.Keys)
+                FactionDefinition factionDefinition = factions.Get(faction);
+                assets.BeginPreloadComponent<SpaceStation>(SpaceStationAssets.GetViewKey(factionDefinition));
+                foreach (ShipType ship in factionDefinition.Ships.Keys)
                 {
                     ShipDefinition definition = units.GetShip(ship);
                     assets.BeginPreload<ShipData>(definition.Data.AssetGUID);

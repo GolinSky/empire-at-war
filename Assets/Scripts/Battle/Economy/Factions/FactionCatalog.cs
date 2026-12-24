@@ -58,6 +58,11 @@ namespace EmpireAtWar.Battle.Economy
             return false;
         }
 
+        public FactionDefinition GetByKey(string key) =>
+            TryGetByKey(key, out FactionDefinition definition)
+                ? definition
+                : throw new KeyNotFoundException($"No faction definition with key '{key}'.");
+
         public bool Contains(FactionType factionType)
         {
             foreach (FactionDefinition faction in factions)

@@ -252,6 +252,12 @@ MonoBehaviour:
           type: 3}
         buildingStarted: {fileID: 8300000, guid: 044f33fa18661c24c99e15646e5d9cc6,
           type: 3}
-  empireSelected: {fileID: 8300000, guid: a517c7fe38914bb9bc1092c5e25711da, type: 3}
-  rebellionSelected: {fileID: 8300000, guid: 1562dc272770493dae1fedfad71c3453, type: 3}
-  underworldSelected: {fileID: 8300000, guid: a051e6f26336bd44390f57272e2e9e5d, type: 3}
+  defaultFactionSelection: {fileID: 8300000, guid: 1562dc272770493dae1fedfad71c3453,
+    type: 3}
+  factionSelections:
+  - factionKey: Empire
+    clip: {fileID: 8300000, guid: a517c7fe38914bb9bc1092c5e25711da, type: 3}
+  - factionKey: Rebellion
+    clip: {fileID: 8300000, guid: 1562dc272770493dae1fedfad71c3453, type: 3}
+  - factionKey: Underworld
+    clip: {fileID: 8300000, guid: a051e6f26336bd44390f57272e2e9e5d, type: 3}

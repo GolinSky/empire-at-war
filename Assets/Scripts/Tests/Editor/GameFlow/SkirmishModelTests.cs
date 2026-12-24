@@ -81,7 +81,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void TutorialSetup_EightViewRowsStillBuildOnlyItsFixedDuel()
         {
-            var model = new TutorialSetupModel();
+            var model = new TutorialSetupModel(FactionType.Separatist);
             Assert.That(model.Slots.Count, Is.EqualTo(LineupRules.MAX_PLAYERS));
             for (int i = 2; i < model.Slots.Count; i++)
             {
@@ -93,6 +93,20 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(battle.Map.Size, Is.EqualTo(MapSize.Small));
             Assert.That(battle.Map.Planet, Is.EqualTo(TutorialPreset.PLANET));
             Assert.That(battle.Mode, Is.EqualTo(GameMode.Tutorial));
+        }
+
+        [Test]
+        public void TutorialSetup_BattleTakesTheGivenOpponent()
+        {
+            var model = new TutorialSetupModel(FactionType.Underworld);
+            Assert.That(model.CreateBattle().Players.Select(player => player.Slot.Faction),
+                Is.EqualTo(new[] { TutorialSetupModel.DEFAULT_FACTION, FactionType.Underworld }));
+
+            model.SelectPlayerFaction(FactionType.Empire, FactionType.Separatist);
+
+            Assert.That(model.PlayerFaction, Is.EqualTo(FactionType.Empire));
+            Assert.That(model.CreateBattle().Players.Select(player => player.Slot.Faction),
+                Is.EqualTo(new[] { FactionType.Empire, FactionType.Separatist }));
         }
 
         [TestCase(MapSize.Small, 4)]

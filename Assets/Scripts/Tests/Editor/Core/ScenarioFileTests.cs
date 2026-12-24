@@ -32,6 +32,7 @@ namespace EmpireAtWar.Tests.Editor
         public void BattleBlock_NamesExistingValues(string fileName)
         {
             ScenarioFile.BattleSetup battle = Read(fileName).battle;
+            FactionCatalog factions = TestFactionCatalog.Load();
 
             Assert.That(battle.seed, Is.Not.Zero);
             Assert.That(Enum.IsDefined(typeof(MapSize), battle.mapSize), battle.mapSize);
@@ -42,7 +43,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(Enum.IsDefined(typeof(SkirmishSlotOccupant), player.occupant), player.occupant);
                 if (player.occupant != nameof(SkirmishSlotOccupant.Spectator))
                 {
-                    Assert.That(Enum.IsDefined(typeof(FactionType), player.faction), player.faction);
+                    Assert.That(factions.TryGetByKey(player.faction, out _), player.faction);
                 }
             }
         }
@@ -51,8 +52,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Groups_BelongToPlayersThatCanBuildTheirShips(string fileName)
         {
             ScenarioFile file = Read(fileName);
-            FactionCatalog factions = AssetDatabase.LoadAssetAtPath<FactionCatalog>(
-                AssetDatabase.GUIDToAssetPath(AssetDatabase.FindAssets("t:" + nameof(FactionCatalog)).Single()));
+            FactionCatalog factions = TestFactionCatalog.Load();
 
             Assert.That(file.groups.Select(group => group.name), Is.Unique);
             foreach (ScenarioFile.GroupSetup group in file.groups)
@@ -62,7 +62,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(owner.occupant == nameof(SkirmishSlotOccupant.Human), Is.EqualTo(group.owner == 0), group.name);
                 Assert.That(group.owner == 0 || file.battle.freezeEnemyAi, $"{group.name}: its AI would order it");
                 Assert.That(group.types, Is.Not.Empty, group.name);
-                FactionDefinition faction = factions.Get(ScenarioFile.ParseEnum<FactionType>(owner.faction));
+                FactionDefinition faction = factions.GetByKey(owner.faction);
                 foreach (string type in group.types)
                 {
                     Assert.That(Enum.IsDefined(typeof(ShipType), type), type);

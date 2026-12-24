@@ -3,6 +3,7 @@ using System.Threading;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Flow;
+using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Platform.Audio;
@@ -44,6 +45,7 @@ namespace EmpireAtWar.Composition
                 await Loader.InitializeAsync(cancellationToken);
                 BeginProjectPreloads();
                 await Assets.CompletePreloadsAsync(cancellationToken);
+                RegisterFactionLogKeys();
                 SceneType scene = Assets.Load<SceneData>(nameof(SceneData)).GetCurrentScene();
                 if (scene == SceneType.Battle)
                     await BattlePreloader.PrepareAsync(_session.Battle, _session.PendingBattleSave != null, cancellationToken);
@@ -78,6 +80,14 @@ namespace EmpireAtWar.Composition
             Assets.BeginPreloadComponent<MainMenuUi>(nameof(MainMenuUi));
             Assets.BeginPreloadComponent<FadeUi>(nameof(FadeUi));
             Assets.BeginPreloadComponent<TooltipUi>(nameof(TooltipUi));
+        }
+
+        private void RegisterFactionLogKeys()
+        {
+            foreach (FactionDefinition faction in Assets.Load<FactionCatalog>(nameof(FactionCatalog)).Factions)
+            {
+                FactionLogKeys.Register(faction.Id, faction.Key);
+            }
         }
     }
 }

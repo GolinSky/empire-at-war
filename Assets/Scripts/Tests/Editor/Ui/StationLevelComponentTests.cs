@@ -6,6 +6,7 @@ using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Editor.Rendering;
+using EmpireAtWar.Platform.Assets;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -339,6 +340,17 @@ namespace EmpireAtWar.Tests.Editor
                 if (!leveled) continue;
                 Assert.That(new SerializedObject(root.GetComponent<StationLevelComponent>()).FindProperty("levelModels").arraySize, Is.EqualTo(levels.MaxLevel));
                 Assert.That(root.GetComponentsInChildren<StationLevelArt>(true).Count(m => m.gameObject.activeSelf), Is.EqualTo(1));
+            }
+        }
+
+        [Test]
+        public void ViewKey_LoadsAStationForEveryCatalogFaction()
+        {
+            using var assets = new CachedAssetService(new AddressableHandleLoader());
+            foreach (FactionDefinition faction in TestFactionCatalog.Load().Factions)
+            {
+                Assert.That(assets.LoadComponent<SpaceStationEntity>(SpaceStationAssets.GetViewKey(faction)), Is.Not.Null,
+                    faction.Key);
             }
         }
 

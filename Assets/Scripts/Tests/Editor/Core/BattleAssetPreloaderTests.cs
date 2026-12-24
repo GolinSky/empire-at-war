@@ -61,7 +61,7 @@ namespace EmpireAtWar.Tests.Editor
                             assets.LoadComponent<MiningFacilityEntity>(assetName + "View");
                             assets.Load<MiningFacilityData>(assetName + "Data");
                         }
-                        assets.LoadComponent<SpaceStationEntity>(factionType + "SpaceStationView");
+                        assets.LoadComponent<SpaceStationEntity>(SpaceStationAssets.GetViewKey(faction));
                         foreach (ShipType ship in faction.Ships.Keys)
                         {
                             ShipData data = assets.Load<ShipData>(units.GetShip(ship).Data.AssetGUID);

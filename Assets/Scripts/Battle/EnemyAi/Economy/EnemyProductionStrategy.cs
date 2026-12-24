@@ -615,7 +615,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (DiagnosticsSwitches.DetailedConsoleLogs)
             {
                 Debug.Log(
-                $"[EnemyAI:Production] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{_owner.Faction}, State={_stateProvider.CurrentState}, " +
+                $"[EnemyAI:Production] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{FactionLogKeys.Get(_owner.Faction)}, State={_stateProvider.CurrentState}, " +
                 $"FactionLevel={_factionModel.CurrentLevel}, Category={category}, Counter={hasPick && !pickedByPlan}, " +
                 $"FleetPlan={pickedByPlan}, " +
                 $"Unit={request.Id}, Mining={miningFacilityCount}/{miningFacilityTarget}, " +

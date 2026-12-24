@@ -23,7 +23,7 @@ namespace EmpireAtWar.Composition
 
         public static ScenarioFile Parse(string json) => JsonUtility.FromJson<ScenarioFile>(json);
 
-        /// <summary>Files name enum values by their C# name.</summary>
+        /// <summary>Files name enum values by their C# name, factions by their catalog key.</summary>
         public static T ParseEnum<T>(string name) where T : struct => (T)Enum.Parse(typeof(T), name);
 
         /// <summary>The file's settle rule with the step's own limits.</summary>

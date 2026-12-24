@@ -25,7 +25,7 @@ namespace EmpireAtWar.Tests.Editor
             var mixer = AssetDatabase.LoadAssetAtPath<UnityEngine.Audio.AudioMixer>("Assets/Audio/AudioMixer.mixer");
             Assert.That(mixer.FindMatchingGroups("Sfx").Length, Is.GreaterThan(1));
             var playback = new RecordingAudio();
-            var menu = new MenuFactionSfxService(data, playback, mixer);
+            var menu = new MenuFactionSfxService(data, playback, mixer, TestFactionCatalog.Load());
             try
             {
                 menu.Initialize();
@@ -44,7 +44,7 @@ namespace EmpireAtWar.Tests.Editor
             var data = AssetDatabase.LoadAssetAtPath<InterfaceSfxData>(AUDIO_DATA_PATH);
             var mixer = AssetDatabase.LoadAssetAtPath<UnityEngine.Audio.AudioMixer>("Assets/Audio/AudioMixer.mixer");
             var playback = new RecordingAudio();
-            var menu = new MenuFactionSfxService(data, playback, mixer);
+            var menu = new MenuFactionSfxService(data, playback, mixer, TestFactionCatalog.Load());
             menu.Initialize();
             menu.PlaySelection(FactionType.Empire);
             UnityEngine.Object.DestroyImmediate(playback.Source.gameObject);
@@ -66,19 +66,64 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(scopes[0], Does.Contain("interfaceSfxData: {fileID: 11400000, guid: " + dataGuid + ", type: 2}"));
         }
 
-        [TestCase(FactionType.Empire, "GUI_Select_Empire")]
-        [TestCase(FactionType.Rebellion, "GUI_Select_Rebel")]
-        [TestCase(FactionType.Republic, "GUI_Select_Rebel")]
-        [TestCase(FactionType.Separatist, "GUI_Select_Rebel")]
-        [TestCase(FactionType.Underworld, "U000_TYB3304_ENG")]
-        public void MenuRoutesAllFactionsToTheirChosenClip(FactionType faction, string clipName)
+        [Test]
+        public void EveryCatalogFactionHasASelectionClip()
         {
             var data = AssetDatabase.LoadAssetAtPath<InterfaceSfxData>(AUDIO_DATA_PATH);
-            var playback = new RecordingAudio();
-            var menu = new MenuFactionSfxService(data, playback, null);
-            menu.PlaySelection(faction);
-            Assert.That(playback.Clip, Is.Not.Null);
-            Assert.That(playback.Clip.name, Is.EqualTo(clipName));
+            FactionCatalog factions = TestFactionCatalog.Load();
+            foreach (FactionDefinition faction in factions.Factions)
+            {
+                var playback = new RecordingAudio();
+                new MenuFactionSfxService(data, playback, null, factions).PlaySelection(faction.FactionType);
+                Assert.That(playback.Clip != null, Is.True, faction.Key);
+            }
+        }
+
+        [Test]
+        public void SelectionRowsNameCatalogFactionsOnceEachWithAClip()
+        {
+            var data = new SerializedObject(AssetDatabase.LoadAssetAtPath<InterfaceSfxData>(AUDIO_DATA_PATH));
+            SerializedProperty rows = data.FindProperty("factionSelections");
+            SerializedProperty[] entries = Enumerable.Range(0, rows.arraySize).Select(rows.GetArrayElementAtIndex).ToArray();
+            string[] keys = entries.Select(row => row.FindPropertyRelative("factionKey").stringValue).ToArray();
+
+            Assert.That(keys, Is.Unique);
+            Assert.That(keys, Is.SubsetOf(TestFactionCatalog.Load().Factions.Select(faction => faction.Key)));
+            Assert.That(entries.All(row => row.FindPropertyRelative("clip").objectReferenceValue != null), Is.True);
+        }
+
+        [Test]
+        public void FactionPlaysItsOwnClipOrTheDefault()
+        {
+            FactionCatalog factions = TestFactionCatalog.Load();
+            FactionDefinition withClip = factions.Factions[0];
+            FactionDefinition withoutClip = factions.Factions[1];
+            var data = ScriptableObject.CreateInstance<InterfaceSfxData>();
+            AudioClip ownClip = AudioClip.Create("Own", 1, 1, 44100, false);
+            AudioClip defaultClip = AudioClip.Create("Default", 1, 1, 44100, false);
+            try
+            {
+                var serialized = new SerializedObject(data);
+                serialized.FindProperty("defaultFactionSelection").objectReferenceValue = defaultClip;
+                SerializedProperty rows = serialized.FindProperty("factionSelections");
+                rows.arraySize = 1;
+                rows.GetArrayElementAtIndex(0).FindPropertyRelative("factionKey").stringValue = withClip.Key;
+                rows.GetArrayElementAtIndex(0).FindPropertyRelative("clip").objectReferenceValue = ownClip;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                var playback = new RecordingAudio();
+                var menu = new MenuFactionSfxService(data, playback, null, factions);
+
+                menu.PlaySelection(withClip.FactionType);
+                Assert.That(playback.Clip, Is.SameAs(ownClip));
+                menu.PlaySelection(withoutClip.FactionType);
+                Assert.That(playback.Clip, Is.SameAs(defaultClip));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(data);
+                UnityEngine.Object.DestroyImmediate(ownClip);
+                UnityEngine.Object.DestroyImmediate(defaultClip);
+            }
         }
 
         [Test]

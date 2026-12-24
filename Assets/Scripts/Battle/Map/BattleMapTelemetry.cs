@@ -54,7 +54,7 @@ namespace EmpireAtWar.Battle.Map
             {
                 Vector3 station = layout.GetStationPosition(player.Id);
                 text.AppendLine(string.Format(invariant, "player,{0},{0},{1},{2},{3},station,{4:F1},{5:F1},",
-                    player.Id, player.Faction, player.Team, player.Controller, station.x, station.z));
+                    player.Id, FactionLogKeys.Get(player.Faction), player.Team, player.Controller, station.x, station.z));
             }
 
             for (int i = 0; i < layout.Zones.Count; i++)

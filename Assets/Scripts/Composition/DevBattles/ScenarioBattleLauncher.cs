@@ -1,9 +1,9 @@
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
 using System;
 using System.Threading.Tasks;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Diagnostics;
 using EmpireAtWar.Platform.Graphics;
@@ -33,14 +33,16 @@ namespace EmpireAtWar.Composition
         private readonly IGameFlow _gameFlow;
         private readonly SettingsService _settings;
         private readonly DisplaySettingsApplier _display;
+        private readonly FactionCatalog _factions;
 
         public ScenarioBattleLauncher(SkirmishModel lobby, IGameFlow gameFlow, SettingsService settings,
-            DisplaySettingsApplier display)
+            DisplaySettingsApplier display, FactionCatalog factions)
         {
             _lobby = lobby;
             _gameFlow = gameFlow;
             _settings = settings;
             _display = display;
+            _factions = factions;
         }
 
         public void Initialize()
@@ -116,7 +118,7 @@ namespace EmpireAtWar.Composition
                 return;
             }
 
-            _lobby.SelectSlotFaction(slot, ScenarioFile.ParseEnum<FactionType>(player.faction));
+            _lobby.SelectSlotFaction(slot, _factions.GetByKey(player.faction).FactionType);
             _lobby.SelectSlotTeam(slot, player.team);
         }
     }

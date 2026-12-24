@@ -32,7 +32,7 @@ namespace EmpireAtWar.Platform.Diagnostics
             CrashReportHandler.SetUserMetadata("game_mode", mode.ToString());
             CrashReportHandler.SetUserMetadata("map_type", map.ToString());
             CrashReportHandler.SetUserMetadata("planet", planet.ToString());
-            CrashReportHandler.SetUserMetadata("player_faction", faction.ToString());
+            CrashReportHandler.SetUserMetadata("player_faction", FactionLogKeys.Get(faction));
 #endif
         }
 

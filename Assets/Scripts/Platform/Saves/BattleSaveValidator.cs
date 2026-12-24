@@ -51,8 +51,8 @@ namespace EmpireAtWar.Platform.Saves
             ValidateMapCounts(save, definition);
             ValidateSurvival(save, definition, factions);
             ValidateControlGroups(save.ControlGroups);
-            ValidateLosses(save.PlayerLosses, units);
-            ValidateLosses(save.EnemyLosses, units);
+            ValidateLosses(save.PlayerLosses, units, factions);
+            ValidateLosses(save.EnemyLosses, units, factions);
 
             MiningFacilityCatalog mines = _assets.Load<MiningFacilityCatalog>(nameof(MiningFacilityCatalog));
             DefendPlatformCatalog platforms = _assets.Load<DefendPlatformCatalog>(nameof(DefendPlatformCatalog));
@@ -90,7 +90,7 @@ namespace EmpireAtWar.Platform.Saves
             var adoptedSquadrons = new HashSet<long>();
             var changes = new SaveChanges(save.Header.Version < BattleSaveHeader.CURRENT_VERSION);
             foreach (StructureSave structure in save.Structures)
-                ValidateStructure(structure, players, rosters, siteFacilities, squadrons, adoptedSquadrons);
+                ValidateStructure(structure, players, rosters, factions, siteFacilities, squadrons, adoptedSquadrons);
             foreach (UnitSave unit in save.Units)
                 ValidateUnit(unit, players, rosters, factions, units, squadrons, adoptedSquadrons, save.Header.Version,
                     changes);
@@ -121,7 +121,8 @@ namespace EmpireAtWar.Platform.Saves
             }
         }
 
-        private static void ValidateLosses(IReadOnlyList<BattleUnitLoss> losses, UnitCatalog units)
+        private static void ValidateLosses(IReadOnlyList<BattleUnitLoss> losses, UnitCatalog units,
+            FactionCatalog factions)
         {
             var types = new HashSet<(BattleLossKind, int, int)>();
             foreach (BattleUnitLoss loss in losses)
@@ -132,7 +133,7 @@ namespace EmpireAtWar.Platform.Saves
                 {
                     BattleLossKind.Ship => units.TryGetShip(loss.TypeId, out _),
                     BattleLossKind.Squadron => units.TryGetSquadron(loss.TypeId, out _),
-                    BattleLossKind.SpaceStation => Enum.IsDefined(typeof(FactionType), loss.StationFaction),
+                    BattleLossKind.SpaceStation => factions.Contains(loss.StationFaction),
                     BattleLossKind.DefendPlatform => Enum.IsDefined(typeof(DefendPlatformType), loss.DefendPlatformType),
                     BattleLossKind.MiningFacility => Enum.IsDefined(typeof(MiningFacilityType), loss.MiningFacilityType),
                     _ => false
@@ -223,7 +224,7 @@ namespace EmpireAtWar.Platform.Saves
         }
 
         private void ValidateStructure(StructureSave structure, IReadOnlyDictionary<PlayerId, BattlePlayer> players,
-            IReadOnlyDictionary<PlayerId, FactionRoster> rosters, HashSet<long> siteFacilities,
+            IReadOnlyDictionary<PlayerId, FactionRoster> rosters, FactionCatalog factions, HashSet<long> siteFacilities,
             IReadOnlyDictionary<long, UnitSave> squadrons, HashSet<long> adoptedSquadrons)
         {
             if (!players.ContainsKey(structure.Owner))
@@ -238,9 +239,9 @@ namespace EmpireAtWar.Platform.Saves
             {
                 case StructureKind.SpaceStation:
                 case StructureKind.SecondStation:
-                    if (!Enum.IsDefined(typeof(FactionType), structure.StationFaction))
-                        throw new InvalidDataException($"Station {structure.Id} has unknown faction {structure.StationFaction}.");
-                    ValidateHardPoints(_assets.LoadComponent<SpaceStationEntity>(SpaceStationAssets.GetViewKey(structure.StationFaction)),
+                    if (!factions.Contains(structure.StationFaction))
+                        throw new InvalidDataException($"Station {structure.Id} has unknown faction {FactionLogKeys.Get(structure.StationFaction)}.");
+                    ValidateHardPoints(_assets.LoadComponent<SpaceStationEntity>(SpaceStationAssets.GetViewKey(factions.Get(structure.StationFaction))),
                         structure.Health, structure.Id);
                     ValidateHangar(structure.Hangar, 1, squadrons, adoptedSquadrons, structure.Id);
                     break;

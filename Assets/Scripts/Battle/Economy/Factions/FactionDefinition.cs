@@ -45,6 +45,10 @@ namespace EmpireAtWar.Battle.Economy
         [Tooltip("Ships of this faction that the Merchant Space Dock sells. Each one also needs its row in Ship Roster.")]
         [SerializeField] private ShipDefinition[] merchantShips = Array.Empty<ShipDefinition>();
 
+        [Header("Tutorial")]
+        [Tooltip("The faction the guided tutorial puts against this one. It needs unit rows in the Tutorial Script.")]
+        [SerializeField] private FactionDefinition tutorialOpponent;
+
         private Dictionary<ShipType, FactionData> _ships;
         private Dictionary<SquadronType, FactionData> _squadrons;
         // Not kept over a domain reload: Unity would restore a null array as an empty one.
@@ -65,6 +69,9 @@ namespace EmpireAtWar.Battle.Economy
         public FleetJobsData FleetJobs => fleetJobs;
         /// <summary>A mark only: price, build time and level stay in <see cref="Ships"/>.</summary>
         public IReadOnlyList<ShipType> DockShips => _dockShips ??= BuildDockShips();
+        public FactionDefinition TutorialOpponent => tutorialOpponent != null
+            ? tutorialOpponent
+            : throw new InvalidOperationException($"Faction {key} has no tutorial opponent.");
 
         private void OnValidate()
         {

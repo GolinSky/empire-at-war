@@ -156,7 +156,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _production.ReserveExternalPipeline(type.ToString());
             if (DiagnosticsSwitches.DetailedConsoleLogs)
             {
-                Debug.Log($"[EnemyAI:SuperWeapon] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{_owner.Faction}, Purchased {type}, Cost={data.Price}, Money={_economyModel.Money}, SpentShare={_spent / _economyModel.TotalEarned:F2}");
+                Debug.Log($"[EnemyAI:SuperWeapon] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{FactionLogKeys.Get(_owner.Faction)}, Purchased {type}, Cost={data.Price}, Money={_economyModel.Money}, SpentShare={_spent / _economyModel.TotalEarned:F2}");
             }
 
             return true;
@@ -200,7 +200,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _superWeaponFireService.Fire(_owner.Id, type, target);
             if (DiagnosticsSwitches.DetailedConsoleLogs)
             {
-                Debug.Log($"[EnemyAI:SuperWeapon] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{_owner.Faction}, Fired {type} at {target.Status.ShipClass} ({target.Id})");
+                Debug.Log($"[EnemyAI:SuperWeapon] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{FactionLogKeys.Get(_owner.Faction)}, Fired {type} at {target.Status.ShipClass} ({target.Id})");
             }
 
             return true;

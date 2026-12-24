@@ -1,4 +1,3 @@
-using System;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 
@@ -16,7 +15,8 @@ namespace EmpireAtWar.Battle.Flow
         public const EnemyAiDifficulty OPPONENT_DIFFICULTY = EnemyAiDifficulty.Easy;
         public const float STARTING_MONEY = 1000f;
 
-        public static BattleDefinition Create(FactionType playerFaction, int playerColorIndex, int opponentColorIndex)
+        public static BattleDefinition Create(FactionType playerFaction, FactionType opponentFaction, int playerColorIndex,
+            int opponentColorIndex)
         {
             BattleDefinitionBuilder builder = new BattleDefinitionBuilder
             {
@@ -27,19 +27,9 @@ namespace EmpireAtWar.Battle.Flow
             };
             builder.Players.Add(new BattlePlayer(new PlayerSlot(new PlayerId(0), new TeamId(0), playerFaction,
                 PlayerController.Human, EnemyAiDifficulty.Easy, playerColorIndex), PlayerRole.Human, BattleFeatures.All));
-            builder.Players.Add(new BattlePlayer(new PlayerSlot(new PlayerId(1), new TeamId(1), Opponent(playerFaction),
+            builder.Players.Add(new BattlePlayer(new PlayerSlot(new PlayerId(1), new TeamId(1), opponentFaction,
                 PlayerController.Ai, OPPONENT_DIFFICULTY, opponentColorIndex), PlayerRole.AiOpponent, BattleFeatures.None));
             return builder.Build();
         }
-
-        public static FactionType Opponent(FactionType faction) => faction switch
-        {
-            FactionType.Republic => FactionType.Separatist,
-            FactionType.Separatist => FactionType.Republic,
-            FactionType.Rebellion => FactionType.Empire,
-            FactionType.Empire => FactionType.Rebellion,
-            FactionType.Underworld => FactionType.Empire,
-            _ => throw new ArgumentOutOfRangeException(nameof(faction), faction, null)
-        };
     }
 }

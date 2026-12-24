@@ -52,7 +52,8 @@ namespace EmpireAtWar.Composition
             builder.Register<EnemyTaskForceExecutor>(Lifetime.Singleton);
             builder.Register<EnemyStructurePlacementService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf()
                 .WithParameter(Assets.LoadComponent<BoxCollider>(
-                    SpaceStationAssets.GetViewKey(battleScope.Battle.GetProductionHost(player).Slot.Faction)));
+                    SpaceStationAssets.GetViewKey(battleScope.Factions.Get(
+                        battleScope.Battle.GetProductionHost(player).Slot.Faction))));
             // The tutorial director gives the tutorial enemy its only orders; no strategic AI moves its units.
             if (player.HasDirectCombatAi || battleScope.Battle.Mode == GameMode.Tutorial)
                 builder.Register<DirectCombatAiState>(Lifetime.Singleton).AsImplementedInterfaces();

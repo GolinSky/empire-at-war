@@ -36,7 +36,7 @@ namespace EmpireAtWar.Platform.Analytics
             analyticsEvent.Set("planet", data.Planet.ToString());
             analyticsEvent.Set("map_size", data.MapSize.ToString());
             analyticsEvent.Set("victory_condition", data.VictoryCondition.ToString());
-            analyticsEvent.Set("player_faction", data.PlayerFaction.ToString());
+            analyticsEvent.Set("player_faction", FactionLogKeys.Get(data.PlayerFaction));
             analyticsEvent.Set("opponent_factions", JoinFactions(data.OpponentFactions));
             analyticsEvent.Set("ai_count", data.AiCount);
             analyticsEvent.Set("starting_money", data.StartingMoney);
@@ -52,7 +52,7 @@ namespace EmpireAtWar.Platform.Analytics
             analyticsEvent.Set("game_mode", data.Mode.ToString());
             analyticsEvent.Set("result", ToResult(data.Outcome));
             analyticsEvent.Set("victory_condition", data.VictoryCondition.ToString());
-            analyticsEvent.Set("player_faction", data.PlayerFaction.ToString());
+            analyticsEvent.Set("player_faction", FactionLogKeys.Get(data.PlayerFaction));
             analyticsEvent.Set("opponent_factions", JoinFactions(data.OpponentFactions));
             analyticsEvent.Set("duration_seconds", data.DurationSeconds);
             analyticsEvent.Set("player_ships_left", data.PlayerShipsLeft);
@@ -114,7 +114,7 @@ namespace EmpireAtWar.Platform.Analytics
 
         // UGS has no array parameters; sorting keeps one value per opponent mix.
         private static string JoinFactions(IReadOnlyList<FactionType> factions) =>
-            string.Join(",", factions.Select(faction => faction.ToString()).OrderBy(name => name));
+            string.Join(",", factions.Select(FactionLogKeys.Get).OrderBy(name => name));
 
         private static string ToResult(BattleOutcome outcome) => outcome switch
         {

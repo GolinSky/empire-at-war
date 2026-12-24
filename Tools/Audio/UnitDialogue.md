@@ -44,4 +44,4 @@
 - Aggressor = vanilla `Krayt_Class_Destroyer` (`KCD`); Assault Fighter = `Pirate_Fighter` (`PFP`).
 - Vanilla has no Underworld field officer. The faction default reuses 18 Keldabe lines without a ship name.
 - The select events of Crusader, Vengeance and Keldabe list samples `0103`/`0104` twice; their text ids belong to `0101`/`0102`, which are used here.
-- `U000_TYB3304_ENG.wav` ("Everyone has a price.", `GUI_Select_Underworld_SFX`) is the menu faction sound: `InterfaceSfxData.underworldSelected`.
+- `U000_TYB3304_ENG.wav` ("Everyone has a price.", `GUI_Select_Underworld_SFX`) is the menu faction sound: the `Underworld` row of `InterfaceSfxData.factionSelections`.

@@ -1,4 +1,5 @@
 using System.Linq;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using UnityEngine;
@@ -11,14 +12,16 @@ namespace EmpireAtWar.Platform.Audio
         private readonly InterfaceSfxData _data;
         private readonly IAudioService _audio;
         private readonly AudioMixer _mixer;
+        private readonly FactionCatalog _factions;
         private GameObject _root;
         private AudioSource _source;
 
-        public MenuFactionSfxService(InterfaceSfxData data, IAudioService audio, AudioMixer mixer)
+        public MenuFactionSfxService(InterfaceSfxData data, IAudioService audio, AudioMixer mixer, FactionCatalog factions)
         {
             _data = data;
             _audio = audio;
             _mixer = mixer;
+            _factions = factions;
         }
 
         public void Initialize()
@@ -31,16 +34,8 @@ namespace EmpireAtWar.Platform.Audio
             _source.outputAudioMixerGroup = _mixer.FindMatchingGroups("Sfx").Single(group => group.name == "Sfx");
         }
 
-        public void PlaySelection(FactionType faction)
-        {
-            AudioClip clip = faction switch
-            {
-                FactionType.Empire => _data.EmpireSelected,
-                FactionType.Underworld => _data.UnderworldSelected,
-                _ => _data.RebellionSelected
-            };
-            _audio.Play(_source, clip, 1f, false);
-        }
+        public void PlaySelection(FactionType faction) =>
+            _audio.Play(_source, _data.GetFactionSelection(_factions.Get(faction).Key), 1f, false);
 
         public void LateDispose()
         {

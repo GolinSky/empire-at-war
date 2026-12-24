@@ -21,9 +21,11 @@ namespace EmpireAtWar.Platform.Audio
         [SerializeField] private AudioClip hypervelocityFiring;
         [SerializeField] private AudioClip abilityCanceled;
         [SerializeField] private DictionaryWrapper<FactionType, FactionAnnouncerSet> factionAnnouncers;
-        [SerializeField] private AudioClip empireSelected;
-        [SerializeField] private AudioClip rebellionSelected;
-        [SerializeField] private AudioClip underworldSelected;
+
+        [Header("Menu Faction Selection")]
+        [Tooltip("Played in the menu for a faction without its own row below.")]
+        [SerializeField] private AudioClip defaultFactionSelection;
+        [SerializeField] private FactionSelectionSfx[] factionSelections = System.Array.Empty<FactionSelectionSfx>();
 
         public AudioClip Rejected => rejected;
         public AudioClip GetOrbitalAvailable(SuperWeaponType type) => type switch
@@ -48,9 +50,19 @@ namespace EmpireAtWar.Platform.Audio
             _ => throw new System.ArgumentOutOfRangeException(nameof(type), type, null)
         };
         public AudioClip AbilityCanceled => abilityCanceled;
-        public AudioClip EmpireSelected => empireSelected;
-        public AudioClip RebellionSelected => rebellionSelected;
-        public AudioClip UnderworldSelected => underworldSelected;
         public FactionAnnouncerSet GetAnnouncer(FactionType faction) => factionAnnouncers.Dictionary[faction];
+
+        public AudioClip GetFactionSelection(string factionKey)
+        {
+            foreach (FactionSelectionSfx selection in factionSelections)
+            {
+                if (selection.FactionKey == factionKey)
+                {
+                    return selection.Clip;
+                }
+            }
+
+            return defaultFactionSelection;
+        }
     }
 }

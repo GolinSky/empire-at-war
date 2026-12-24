@@ -151,7 +151,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             details = details.Replace("\"", "\"\"");
             AiTelemetryLog.AppendLine(string.Format(CultureInfo.InvariantCulture,
                 "{0:F1},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10:F2},{11:F2},{12},{13:F2},,,,,,\"{14}\"",
-                now, changed ? "decision" : "sample", player, faction, decision.State, decision.CommittedShipCount,
+                now, changed ? "decision" : "sample", player, FactionLogKeys.Get(faction), decision.State, decision.CommittedShipCount,
                 snapshot.OwnShipCount, bodyCount, rallyingCount, snapshot.EnemyShipCount, snapshot.FleetAdvantage,
                 snapshot.LocalAdvantage, snapshot.HasLocalThreat ? 1 : 0, snapshot.BaseThreatRatio, details));
         }
@@ -178,7 +178,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // criticalFields: defender arrival, critical window, defense rating (D6); added after planOff.
             AiTelemetryLog.AppendLine(string.Format(CultureInfo.InvariantCulture,
                 "{0:F1},purchase,{1},{2},{3},,,,,,,,,,{4},{5},{6},{7},{8:F0},critical={9};etaSeconds={10:F1};timeToLoss={11:F1};saving={12};savingFor={13:F1}{14}{15}{16}",
-                Time.time, player, faction, state, category, counter ? 1 : 0, unit, price, money,
+                Time.time, player, FactionLogKeys.Get(faction), state, category, counter ? 1 : 0, unit, price, money,
                 critical, etaSeconds, timeToLoss, savingUnit, savingFor, path.Length == 0 ? "" : ";path=" + path,
                 planOff.Length == 0 ? "" : ";planOff=" + planOff,
                 criticalFields.Length == 0 ? "" : ";" + criticalFields));
@@ -204,7 +204,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
             AiTelemetryLog.AppendLine(string.Format(CultureInfo.InvariantCulture,
                 "{0:F1},satellite,{1},{2},,,,,,,,,,,Defense,,{3},{4:F0},{5:F0},\"{6}\"",
-                Time.time, player, faction, choice.Type, choice.Cost, money, reason));
+                Time.time, player, FactionLogKeys.Get(faction), choice.Type, choice.Cost, money, reason));
         }
 
     }

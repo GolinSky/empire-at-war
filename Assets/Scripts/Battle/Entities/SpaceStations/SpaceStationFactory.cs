@@ -13,13 +13,16 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
         private readonly ILocalPlayer _localPlayer;
         private readonly IUniqueIdGenerator _ids;
         private readonly SecondStationLevelModel _secondStationLevel;
+        private readonly FactionCatalog _factions;
 
         public SpaceStationFactory(IAssetService assets, LifetimeScope scope, EntityScopeOwnership ownership, ILocalPlayer localPlayer,
-            IUniqueIdGenerator ids, SecondStationLevelModel secondStationLevel) : base(assets, scope, ownership)
+            IUniqueIdGenerator ids, SecondStationLevelModel secondStationLevel, FactionCatalog factions)
+            : base(assets, scope, ownership)
         {
             _localPlayer = localPlayer;
             _ids = ids;
             _secondStationLevel = secondStationLevel;
+            _factions = factions;
         }
 
         public virtual IEntity Create(PlayerId owner, FactionType factionType, Vector3 position) =>
@@ -43,7 +46,7 @@ namespace EmpireAtWar.Battle.Entities.SpaceStations
             SecondStationLevelModel secondStationLevel)
         {
             SpaceStationData data = Assets.Load<SpaceStationData>(nameof(SpaceStationData));
-            return SpawnEntity(Assets.LoadComponent<SpaceStation>(SpaceStationAssets.GetViewKey(factionType)), position, Quaternion.identity,
+            return SpawnEntity(Assets.LoadComponent<SpaceStation>(SpaceStationAssets.GetViewKey(_factions.Get(factionType))), position, Quaternion.identity,
                 (builder, view) => new SpaceStationInstaller(view, data, _localPlayer,
                     owner, entityId, position, factionType, secondStationLevel).Install(builder));
         }

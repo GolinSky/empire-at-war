@@ -74,7 +74,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(new SkirmishModel(TestStartingMoney.Default).CreateBattle().Map.DockLimit,
                 Is.EqualTo(MapSpec.NO_DOCK_LIMIT));
             Assert.That(SkirmishPreset.Default().Map.DockLimit, Is.EqualTo(MapSpec.NO_DOCK_LIMIT));
-            Assert.That(TutorialPreset.Create(FactionType.Republic, 0, 1).Map.DockLimit, Is.Zero);
+            Assert.That(TutorialPreset.Create(FactionType.Republic, FactionType.Separatist, 0, 1).Map.DockLimit, Is.Zero);
             Assert.That(SurvivalPreset.Create(new SurvivalSettings(FactionType.Empire, null, FactionType.Rebellion,
                 MapSize.Medium, EnemyAiDifficulty.Hard, true)).Build().Map.DockLimit, Is.Zero);
         }

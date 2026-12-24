@@ -80,9 +80,10 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
         public void SelectSlotFaction(int slotIndex, int factionIndex)
         {
             RequirePlayerSlot(slotIndex);
-            FactionType faction = _factions.At(factionIndex).FactionType;
+            FactionDefinition definition = _factions.At(factionIndex);
+            FactionType faction = definition.FactionType;
             bool changed = faction != _model.PlayerFaction;
-            _model.SelectPlayerFaction(faction);
+            _model.SelectPlayerFaction(faction, definition.TutorialOpponent.FactionType);
             if (changed) _factionAudio.PlaySelection(faction);
             _hints.Complete(TutorialAnchorId.SetupFaction);
         }

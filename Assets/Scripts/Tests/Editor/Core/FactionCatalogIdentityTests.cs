@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Tutorial.Guided;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -14,6 +15,7 @@ namespace EmpireAtWar.Tests.Editor
     public sealed class FactionCatalogIdentityTests
     {
         private const string CATALOG_PATH = "Assets/Settings/Data/Factions/Shared/FactionCatalog.asset";
+        private const string TUTORIAL_SCRIPT_PATH = "Assets/Settings/Data/Tutorial/Guided/TutorialScript.asset";
         private const int UNKNOWN_ID = int.MaxValue - 1;
         private const int GAP_ID = 40;
         private const string UNKNOWN_KEY = "NoSuchFaction";
@@ -51,6 +53,41 @@ namespace EmpireAtWar.Tests.Editor
         {
             Assert.That(_catalog.Factions.Select(definition => definition.DisplayName), Is.Unique);
             Assert.That(_catalog.Factions.Any(definition => string.IsNullOrWhiteSpace(definition.DisplayName)), Is.False);
+        }
+
+        [Test]
+        public void TutorialOpponents_AreOtherCatalogFactionsWithTutorialUnits()
+        {
+            TutorialScript script = AssetDatabase.LoadAssetAtPath<TutorialScript>(TUTORIAL_SCRIPT_PATH);
+            Assert.That(script.EnemyGroups, Is.Not.Empty);
+            foreach (FactionDefinition definition in _catalog.Factions)
+            {
+                FactionDefinition opponent = definition.TutorialOpponent;
+
+                Assert.That(opponent, Is.Not.SameAs(definition), definition.Key);
+                Assert.That(_catalog.Factions, Does.Contain(opponent), definition.Key);
+                foreach (TutorialEnemyGroup group in script.EnemyGroups)
+                {
+                    Assert.That(group.GetUnits(opponent.FactionType).Units, Is.Not.Empty, definition.Key);
+                }
+            }
+        }
+
+        [Test]
+        public void TutorialOpponent_MissingOneNamesTheFaction()
+        {
+            var definition = ScriptableObject.CreateInstance<FactionDefinition>();
+            try
+            {
+                JsonUtility.FromJsonOverwrite("{\"key\":\"" + UNKNOWN_KEY + "\"}", definition);
+
+                Assert.That(() => definition.TutorialOpponent,
+                    Throws.InvalidOperationException.With.Message.Contains(UNKNOWN_KEY));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(definition);
+            }
         }
 
         [Test]
@@ -134,6 +171,35 @@ namespace EmpireAtWar.Tests.Editor
                 Throws.TypeOf<KeyNotFoundException>().With.Message.Contains(unknownId.ToString()));
             Assert.That(() => _catalog.Get(FactionId.None),
                 Throws.TypeOf<KeyNotFoundException>().With.Message.Contains(FactionId.None.ToString()));
+        }
+
+        [Test]
+        public void GetByKey_FindsEveryDefinitionAndNamesAnUnknownKey()
+        {
+            foreach (FactionDefinition definition in _catalog.Factions)
+            {
+                Assert.That(_catalog.GetByKey(definition.Key), Is.SameAs(definition), definition.Key);
+            }
+
+            Assert.That(() => _catalog.GetByKey(UNKNOWN_KEY),
+                Throws.TypeOf<KeyNotFoundException>().With.Message.Contains(UNKNOWN_KEY));
+        }
+
+        [Test]
+        public void LogKeys_AreTheCatalogKeysAndTheNumberForAnUnknownId()
+        {
+            foreach (FactionDefinition definition in _catalog.Factions)
+            {
+                FactionLogKeys.Register(definition.Id, definition.Key);
+            }
+
+            foreach (FactionDefinition definition in _catalog.Factions)
+            {
+                Assert.That(FactionLogKeys.Get(definition.FactionType), Is.SameAs(definition.Key));
+            }
+
+            Assert.That(FactionLogKeys.Get((FactionType)UNKNOWN_ID), Is.EqualTo(UNKNOWN_ID.ToString()));
+            Assert.That(FactionLogKeys.Get((FactionType)(-1)), Is.EqualTo("-1"));
         }
 
         [Test]
