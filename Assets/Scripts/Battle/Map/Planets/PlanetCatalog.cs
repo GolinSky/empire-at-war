@@ -1,20 +1,42 @@
+using System;
+using System.Collections.Generic;
 using EmpireAtWar.Core;
 using UnityEngine;
-using UnityEngine.AddressableAssets;
-using Utilities.ScriptUtils.EditorSerialization;
 
 namespace EmpireAtWar.Battle.Map
 {
-    /// <summary>
-    /// The prefab of every planet, by reference: a battle loads the one planet of its map, and nothing that reads the
-    /// catalog pulls planet art with it.
-    /// </summary>
+    /// <summary>All planets. A new planet is one <see cref="PlanetDefinition"/> added here.</summary>
     [CreateAssetMenu(fileName = nameof(PlanetCatalog), menuName = "Data/Planet Catalog")]
     public sealed class PlanetCatalog : Data
     {
-        [SerializeField] private DictionaryWrapper<PlanetType, AssetReferenceGameObject> planets;
+        [SerializeField] private PlanetDefinition[] planets = Array.Empty<PlanetDefinition>();
 
-        /// <summary>The key the asset service loads the planet's prefab with.</summary>
-        public string GetPrefabKey(PlanetType planetType) => planets.Dictionary[planetType].AssetGUID;
+        public IReadOnlyList<PlanetDefinition> Planets => planets;
+
+        public PlanetDefinition Get(PlanetType planetType)
+        {
+            foreach (PlanetDefinition planet in planets)
+            {
+                if (planet.PlanetType == planetType)
+                {
+                    return planet;
+                }
+            }
+
+            throw new InvalidOperationException($"No planet definition for planet id {(int)planetType}.");
+        }
+
+        public PlanetDefinition GetByKey(string key)
+        {
+            foreach (PlanetDefinition planet in planets)
+            {
+                if (planet.Key == key)
+                {
+                    return planet;
+                }
+            }
+
+            throw new InvalidOperationException($"No planet definition with key '{key}'.");
+        }
     }
 }

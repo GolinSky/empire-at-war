@@ -39,8 +39,8 @@ namespace EmpireAtWar.Tests.Editor
         public void EveryPlanet_ResolvesAnAtmosphere()
         {
             var settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(SETTINGS_PATH);
-            foreach (PlanetType planet in Enum.GetValues(typeof(PlanetType)))
-                Assert.That(settings.Atmospheres.Get(settings.Profiles.Get(planet).Biome), Is.Not.Null,
+            foreach (PlanetType planet in PlanetTestAssets.AllTypes())
+                Assert.That(settings.Atmospheres.Get(settings.PlanetCatalog.Get(planet).Biome), Is.Not.Null,
                     $"{planet} has no atmosphere.");
         }
 

@@ -985,7 +985,7 @@ namespace EmpireAtWar.Tests.Editor
         private static CaptureSiteSave[] CreateDefaultCaptureSites(MapGenerationSettings mapSettings, BattleDefinition definition)
         {
             MapSizeSettings size = mapSettings.GetSize(definition.Map.Size)
-                .ForArchetype(mapSettings.Profiles.Get(definition.Map.Planet), definition.Slots.Count);
+                .ForArchetype(mapSettings.PlanetCatalog.Get(definition.Map.Planet), definition.Slots.Count);
             int count = definition.Slots.Count * (1 + mapSettings.HomeSatelliteCount) +
                 mapSettings.MainZoneMiningCount + mapSettings.MainZoneSatelliteCount +
                 2 * size.AdditionalZonePairCount * (1 + mapSettings.AdditionalZoneSatelliteCount) +
@@ -999,7 +999,7 @@ namespace EmpireAtWar.Tests.Editor
         private static ReinforcementZoneSave[] CreateDefaultReinforcementZones(MapGenerationSettings mapSettings, BattleDefinition definition)
         {
             int count = 1 + 2 * mapSettings.GetSize(definition.Map.Size)
-                .ForArchetype(mapSettings.Profiles.Get(definition.Map.Planet), definition.Slots.Count).AdditionalZonePairCount;
+                .ForArchetype(mapSettings.PlanetCatalog.Get(definition.Map.Planet), definition.Slots.Count).AdditionalZonePairCount;
             var zones = new ReinforcementZoneSave[count];
             for (int i = 0; i < count; i++)
                 zones[i] = ReinforcementZoneSave.Create(PlayerId.None, PlayerId.None, 0f, false);

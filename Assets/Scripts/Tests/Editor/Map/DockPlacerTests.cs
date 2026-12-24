@@ -261,7 +261,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private static MapLayout Generate(MapGenerationSettings settings, int dockLimit) =>
             new MapLayoutGenerator(settings, new MapFeatureRadii(270f, 120f, 540f, DOCK_RADIUS)).Generate(
-                MapSize.Small, TestPlayers.CreateDuel().Players, new Random(7), 7, PlanetType.Hoth, dockLimit);
+                MapSize.Small, TestPlayers.CreateDuel().Players, new Random(7), 7, TestPlanets.HOTH, dockLimit);
 
         private bool Place(MapSizeSettings size, IReadOnlyList<Vector3> stations, IReadOnlyList<MapLane> lanes, int seed,
             int limit, List<MapNode> nodes, List<MapLane> approaches) => _placer.TryPlace(size, Stations(stations),

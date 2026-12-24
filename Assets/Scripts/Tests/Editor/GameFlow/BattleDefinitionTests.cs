@@ -67,7 +67,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Builder_CopiesPlayerList()
         {
             var builder = SkirmishPreset.Create(SkirmishPreset.Default().Slots,
-                PlanetType.Coruscant, MapSize.Small,
+                TestPlanets.CORUSCANT, MapSize.Small,
                 BattleVictoryCondition.DestroyEnemyFleet, 1000, true, BattleRuleset.Standard, 0, MapSpec.NO_DOCK_LIMIT);
             BattleDefinition definition = builder.Build();
             builder.Players.Clear();

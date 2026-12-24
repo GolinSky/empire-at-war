@@ -138,36 +138,26 @@ public static class BuildOriginalPlanets
 
     private static void BindCatalog()
     {
+        // Rebinds the planets that already have a definition. A new planet also needs its definition in the catalog, its
+        // gallery row and its prefab's entry in the Planets Addressables group.
         var catalog = AssetDatabase.LoadAssetAtPath<PlanetCatalog>("Assets/Settings/Data/Models/Map/PlanetCatalog.asset");
-        var data = new SerializedObject(catalog);
-        var entries = data.FindProperty("planets.keyValue");
-        var values = (PlanetType[])Enum.GetValues(typeof(PlanetType));
-        entries.arraySize = values.Length;
-        for (int i = 0; i < values.Length; i++)
+        foreach (PlanetDefinition planet in catalog.Planets)
         {
-            var row = entries.GetArrayElementAtIndex(i);
-            row.FindPropertyRelative("key").intValue = (int)values[i];
-            // The catalog holds a reference by GUID; a new planet prefab also needs its entry in the Planets Addressables group.
-            row.FindPropertyRelative("value.m_AssetGUID").stringValue = AssetDatabase.AssetPathToGUID(PREFABS + values[i] + "Planet.prefab");
+            var definition = new SerializedObject(planet);
+            definition.FindProperty("prefab.m_AssetGUID").stringValue = AssetDatabase.AssetPathToGUID(PREFABS + planet.Key + "Planet.prefab");
+            definition.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(planet);
         }
-        data.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(catalog);
-        const string UI = "Assets/Prefabs/Ui/MainMenu/SkirmishUi.prefab";
-        File.Copy(UI, "Temp/PlanetImport/SkirmishUi.before-import.prefab", true);
-        var root = PrefabUtility.LoadPrefabContents(UI);
-        try
+        var gallery = AssetDatabase.LoadAssetAtPath<PlanetGallery>("Assets/Settings/Data/Models/Map/PlanetGallery.asset");
+        var data = new SerializedObject(gallery);
+        var entries = data.FindProperty("entries");
+        for (int i = 0; i < entries.arraySize; i++)
         {
-            var view = new SerializedObject(root.GetComponent<SkirmishUi>());
-            var previews = view.FindProperty("planetPreviews.keyValue");
-            previews.arraySize = values.Length - 2;
-            for (int i = 2; i < values.Length; i++)
-            {
-                var row = previews.GetArrayElementAtIndex(i - 2);
-                row.FindPropertyRelative("key").intValue = (int)values[i];
-                row.FindPropertyRelative("value").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>((string)_imports["previews"][values[i].ToString()]);
-            }
-            view.ApplyModifiedPropertiesWithoutUndo();
-            PrefabUtility.SaveAsPrefabAsset(root, UI);
+            // Coruscant and Kamino keep their own pictures: the import has none for them.
+            var picture = (string)_imports["previews"][gallery.Entries[i].Planet.Key];
+            if (picture == null) continue;
+            entries.GetArrayElementAtIndex(i).FindPropertyRelative("picture").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<Texture2D>(picture);
         }
-        finally { PrefabUtility.UnloadPrefabContents(root); }
+        data.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(gallery);
     }
 }

@@ -23,7 +23,7 @@ namespace EmpireAtWar.Tests.Editor
             FactionCatalog factions = TestFactionCatalog.Load();
 
             Assert.That(battle.seed, Is.Not.Zero);
-            Assert.That(ScenarioFile.ParseEnum<PlanetType>(battle.planet).ToString(), Is.EqualTo(battle.planet));
+            Assert.That(PlanetTestAssets.LoadCatalog().Planets.Select(planet => planet.Key), Does.Contain(battle.planet));
             Assert.That(battle.players.Length,
                 Is.InRange(2, MapSizeSettings.MaxPlayers(ScenarioFile.ParseEnum<MapSize>(battle.mapSize))));
             Assert.That(battle.players[0].occupant, Is.EqualTo(nameof(SkirmishSlotOccupant.Human)));

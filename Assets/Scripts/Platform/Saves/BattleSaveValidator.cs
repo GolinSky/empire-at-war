@@ -150,7 +150,7 @@ namespace EmpireAtWar.Platform.Saves
             MapSizeSettings size = _mapSettings.GetSize(definition.Map.Size);
             if (definition.Map.Type == MapType.Full)
             {
-                PlanetMapProfileEntry profile = _mapSettings.Profiles.Get(definition.Map.Planet);
+                PlanetDefinition profile = _mapSettings.PlanetCatalog.Get(definition.Map.Planet);
                 if (profile.Archetype.Kind != MapArchetypeKind.OpenField || definition.Slots.Count > 4)
                     size = size.ForArchetype(profile, definition.Slots.Count);
             }

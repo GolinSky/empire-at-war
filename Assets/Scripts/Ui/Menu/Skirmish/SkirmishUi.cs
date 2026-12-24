@@ -10,7 +10,6 @@ using EmpireAtWar.Ui.Menu.Online;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using Utilities.ScriptUtils.EditorSerialization;
 
 namespace EmpireAtWar.Ui.Menu.Skirmish
 {
@@ -32,10 +31,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         [SerializeField] private RawImage planetPreviewImage;
         [SerializeField] private RawImage generationPatternImage;
         [SerializeField] private TMP_Text patternNameText;
-        [SerializeField] private MapGenerationSettings mapSettings;
-        [SerializeField] private Texture2D coruscantPreview;
-        [SerializeField] private Texture2D kaminoPreview;
-        [SerializeField] private DictionaryWrapper<PlanetType, Texture2D> planetPreviews;
+        [SerializeField] private PlanetGallery gallery;
         [SerializeField] private TMP_Dropdown mapSizeDropdown;
         [SerializeField] private TMP_Dropdown victoryConditionDropdown;
         [SerializeField] private TMP_Dropdown rulesetDropdown;
@@ -67,6 +63,8 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
 
 
         public TooltipHoverView TooltipHover => tooltipHover;
+        /// <summary>Name of the chosen planet as the player reads it.</summary>
+        public string PlanetName => gallery.Get(_model.Planet).Planet.DisplayName;
         /// <summary>Online lobby route only.</summary>
         public LobbyModeSwitchView LobbyModeSwitch => lobbyModeSwitch;
 
@@ -251,11 +249,11 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             rulesetDropdown.interactable = canEditSettings;
             startingMoneySlider.interactable = canEditSettings;
             superWeaponsToggle.interactable = canEditSettings;
-            planetLabel.text = PlanetDisplayNames.Get(_model.Planet);
-            planetPreviewImage.texture = GetPlanetPreview(_model.Planet);
-            PlanetMapProfileEntry profile = mapSettings.Profiles.Get(_model.Planet);
-            generationPatternImage.texture = profile.Preview;
-            patternNameText.text = profile.Archetype.DisplayName;
+            PlanetGalleryEntry planet = gallery.Get(_model.Planet);
+            planetLabel.text = planet.Planet.DisplayName;
+            planetPreviewImage.texture = planet.Picture;
+            generationPatternImage.texture = planet.MapPattern;
+            patternNameText.text = planet.Planet.Archetype.DisplayName;
             mapSizeDropdown.SetValueWithoutNotify((int)_model.MapSize);
             victoryConditionDropdown.SetValueWithoutNotify((int)_model.VictoryCondition);
             rulesetDropdown.SetValueWithoutNotify((int)_model.Ruleset);
@@ -334,13 +332,6 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         {
             if (CanSelectColor()) _presenter.SelectSlotColor(_colorSlot, colorIndex);
         }
-
-        public Texture2D GetPlanetPreview(PlanetType planet) => planet switch
-        {
-            PlanetType.Coruscant => coruscantPreview,
-            PlanetType.Kamino => kaminoPreview,
-            _ => planetPreviews.Dictionary[planet]
-        };
 
         public void RestorePlanetFocus()
         {

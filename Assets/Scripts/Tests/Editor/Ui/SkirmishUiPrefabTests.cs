@@ -77,7 +77,7 @@ namespace EmpireAtWar.Tests.Editor
                          {
                              "closeButton", "startGameButton", "planetButton", "planetLabel",
                              "planetPreviewButton", "planetPreviewImage", "generationPatternImage", "patternNameText",
-                             "mapSettings", "mapSizeDropdown",
+                             "gallery", "mapSizeDropdown",
                              "victoryConditionDropdown", "rulesetDropdown", "startingMoneySlider", "startingMoneyText", "superWeaponsToggle"
                          })
                 {
@@ -118,7 +118,7 @@ namespace EmpireAtWar.Tests.Editor
                 foreach (string field in new[]
                          {
                              "canvasGroup", "closeButton", "searchInput", "scrollRect",
-                             "countText", "currentPlanetText", "emptyState", "mapSettings",
+                             "countText", "currentPlanetText", "emptyState", "gallery",
                              "cancelButton", "selectButton", "planetPreviewImage", "generationPatternImage", "patternNameText"
                          })
                     Assert.That(serializedGallery.FindProperty(field).objectReferenceValue, Is.Not.Null, field);
@@ -126,22 +126,20 @@ namespace EmpireAtWar.Tests.Editor
                 var scroll = (ScrollRect)serializedGallery.FindProperty("scrollRect").objectReferenceValue;
                 Assert.That(scroll.viewport, Is.Not.Null);
                 Assert.That(scroll.content, Is.Not.Null);
-                SerializedProperty cards = serializedGallery.FindProperty("cards");
-                Assert.That(cards.arraySize, Is.EqualTo(Enum.GetValues(typeof(PlanetType)).Length));
-                var planets = new HashSet<PlanetType>();
-                for (int i = 0; i < cards.arraySize; i++)
-                {
-                    var card = cards.GetArrayElementAtIndex(i).objectReferenceValue as PlanetSelectionCardView;
-                    Assert.That(card, Is.Not.Null, $"Card {i}");
-                    Assert.That(planets.Add(card.Planet), Is.True, $"Duplicate planet: {card.Planet}");
-                    Assert.That(card.transform.parent, Is.EqualTo(scroll.content));
-                    using var serializedCard = new SerializedObject(card);
-                    foreach (string field in new[]
-                             { "button", "previewImage", "nameText", "selectedIndicator", "selectionOutline" })
-                        Assert.That(serializedCard.FindProperty(field).objectReferenceValue, Is.Not.Null,
-                            $"{card.Planet}: {field}");
-                }
-                CollectionAssert.AreEquivalent(Enum.GetValues(typeof(PlanetType)), planets);
+                Assert.That(scroll.content.childCount, Is.Zero, "The popup creates its cards from the gallery.");
+                using var serializedCard = new SerializedObject(
+                    serializedGallery.FindProperty("cardPrefab").objectReferenceValue);
+                foreach (string field in new[]
+                         { "button", "previewImage", "nameText", "selectedIndicator", "selectionOutline" })
+                    Assert.That(serializedCard.FindProperty(field).objectReferenceValue, Is.Not.Null, field);
+
+                gallery.Initialize(new SkirmishModel(TestStartingMoney.Default));
+                PlanetDefinition[] shown = scroll.content.Cast<Transform>()
+                    .Select(card => card.GetComponent<PlanetSelectionCardView>().Planet).ToArray();
+                gallery.Dispose();
+                Assert.That(shown, Is.EquivalentTo(PlanetTestAssets.LoadCatalog().Planets));
+                Assert.That(shown.Select(planet => planet.DisplayName),
+                    Is.Ordered.Using((IComparer<string>)StringComparer.OrdinalIgnoreCase));
             }
             finally
             {

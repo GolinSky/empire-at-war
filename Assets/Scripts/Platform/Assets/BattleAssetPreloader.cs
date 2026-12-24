@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 using EmpireAtWar.Battle.Flow;
+using EmpireAtWar.Battle.Map;
 
 namespace EmpireAtWar.Platform.Assets
 {
@@ -30,17 +31,19 @@ namespace EmpireAtWar.Platform.Assets
 
         private readonly IAssetHandleLoader _loader;
         private readonly IBattlePreloadContribution _ui;
+        private readonly PlanetCatalog _planets;
         private readonly float _settleSeconds;
         private Preload _preload;
         // The battle is starting: the preload belongs to the scene load, setup screens can no longer change it.
         private bool _isClaimed;
         private BattlePreloadKey _claimedKey;
 
-        public BattleAssetPreloader(IAssetHandleLoader loader, IBattlePreloadContribution ui,
+        public BattleAssetPreloader(IAssetHandleLoader loader, IBattlePreloadContribution ui, PlanetCatalog planets,
             float settleSeconds = REQUEST_SETTLE_SECONDS)
         {
             _loader = loader;
             _ui = ui;
+            _planets = planets;
             _settleSeconds = settleSeconds;
         }
 
@@ -116,7 +119,7 @@ namespace EmpireAtWar.Platform.Assets
             {
                 if (!hasAssets)
                     await BattleAssetPreload.LoadAsync(preload.Assets, battle, restoresSave, _ui, cancellationToken);
-                await BattleAssetPreload.LoadPlanetAsync(preload.Assets, battle, cancellationToken);
+                await BattleAssetPreload.LoadPlanetAsync(preload.Assets, _planets, battle, cancellationToken);
                 cancellationToken.ThrowIfCancellationRequested();
                 preload.IsReady = true;
             }

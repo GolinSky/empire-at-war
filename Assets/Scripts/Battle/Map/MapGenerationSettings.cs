@@ -17,7 +17,7 @@ namespace EmpireAtWar.Battle.Map
         private DictionaryWrapper<AsteroidSize, RockLayerSettings> rockLayers;
         [SerializeField] private SpaceHazardData[] hazards = System.Array.Empty<SpaceHazardData>();
 
-        [field: SerializeField] public PlanetMapProfile Profiles { get; private set; }
+        [field: SerializeField] public PlanetCatalog PlanetCatalog { get; private set; }
         [field: SerializeField] public PlanetAtmosphereSettings Atmospheres { get; private set; }
 
         public IReadOnlyList<SpaceHazardData> Hazards => hazards;

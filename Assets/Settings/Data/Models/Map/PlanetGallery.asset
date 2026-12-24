@@ -1,0 +1,186 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 341c7f5cf21de7c469bd187312544f7d, type: 3}
+  m_Name: PlanetGallery
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Ui.Menu.Skirmish.PlanetGallery
+  entries:
+  - planet: {fileID: 11400000, guid: 48b043d9100275141b239629c55d0454, type: 2}
+    picture: {fileID: 2800000, guid: 4ffb3fc44eaf98d4fb3dc26ea9e55568, type: 3}
+    mapPattern: {fileID: 2800000, guid: fd647ade7ee822745aeaf8e182256b9a, type: 3}
+  - planet: {fileID: 11400000, guid: 50648057854daee4b96a4565f1dd4317, type: 2}
+    picture: {fileID: 2800000, guid: 9df1946764da7f043ac13994cee6a3fa, type: 3}
+    mapPattern: {fileID: 2800000, guid: ad0b52ec953515a48b7db8bfe2b27398, type: 3}
+  - planet: {fileID: 11400000, guid: 479e2da869ec60d4bbd4bdcdcfe13cc1, type: 2}
+    picture: {fileID: 2800000, guid: 3eaee315153f943408092a3799d7b78f, type: 3}
+    mapPattern: {fileID: 2800000, guid: ad6c30bbf3139024995115a4ce1676b4, type: 3}
+  - planet: {fileID: 11400000, guid: 24a67e82a10c64d41aa0ec361b78066c, type: 2}
+    picture: {fileID: 2800000, guid: 46b7c66d876bfba4a873eba638375945, type: 3}
+    mapPattern: {fileID: 2800000, guid: d047687fec05d404db716a2968cbcbd5, type: 3}
+  - planet: {fileID: 11400000, guid: 75f88634fe396034e9dc49cb6395724a, type: 2}
+    picture: {fileID: 2800000, guid: 4fc0530fc7fa9a64b9a673c47561dddf, type: 3}
+    mapPattern: {fileID: 2800000, guid: fe5bf5b1a12b31b45aba1c6396fcf54f, type: 3}
+  - planet: {fileID: 11400000, guid: fcad0f7b2c5b87643aa19eb57ab06515, type: 2}
+    picture: {fileID: 2800000, guid: 38cbcc54dba67454bb8a3ed585dec02f, type: 3}
+    mapPattern: {fileID: 2800000, guid: 86f7d5c91fba5ac4daf4a29b1dbac513, type: 3}
+  - planet: {fileID: 11400000, guid: 20ac7b916cf6ac445bc62da938aecdaa, type: 2}
+    picture: {fileID: 2800000, guid: d3476c46f9be42a44ae6036662af77d9, type: 3}
+    mapPattern: {fileID: 2800000, guid: 3858e6a34ca84d841a2e7f76952eb874, type: 3}
+  - planet: {fileID: 11400000, guid: a20d03041e5200d4895b932f0b2b16b8, type: 2}
+    picture: {fileID: 2800000, guid: a158b2860ddce3e4b8df88b7fed2f83a, type: 3}
+    mapPattern: {fileID: 2800000, guid: a9fab11e353d13b499544ebd06eb5727, type: 3}
+  - planet: {fileID: 11400000, guid: d97f5822da92b4a4d93d540054735fb1, type: 2}
+    picture: {fileID: 2800000, guid: 835fc9e310615f844815dcf3ce19f89a, type: 3}
+    mapPattern: {fileID: 2800000, guid: a50c996f8315bc9449000ddf5078823f, type: 3}
+  - planet: {fileID: 11400000, guid: ffd2749a5ca98e34c924cf495c0fe0e7, type: 2}
+    picture: {fileID: 2800000, guid: 6425ce2c3071b614ea8fa5893af5856f, type: 3}
+    mapPattern: {fileID: 2800000, guid: 0bf6c32e89356fe41b4daa2982615073, type: 3}
+  - planet: {fileID: 11400000, guid: b9a2e26840a4383418867287a3e9e0ec, type: 2}
+    picture: {fileID: 2800000, guid: b9e5a4a82733e904792fb86f04a66bdc, type: 3}
+    mapPattern: {fileID: 2800000, guid: 8696feada46b35a4cbe20c9806fe470f, type: 3}
+  - planet: {fileID: 11400000, guid: a43f9defe3d33474eb97b622db550540, type: 2}
+    picture: {fileID: 2800000, guid: cec6517610db4fa498891b84b327c8ee, type: 3}
+    mapPattern: {fileID: 2800000, guid: e47ec103768908a4981099ffbf099db1, type: 3}
+  - planet: {fileID: 11400000, guid: be9b089be41a95b4ca26ac94951acd4a, type: 2}
+    picture: {fileID: 2800000, guid: cd24a8258fd4857418b777a2ae453049, type: 3}
+    mapPattern: {fileID: 2800000, guid: b1ea7be919b73894190b4b1da971c7ca, type: 3}
+  - planet: {fileID: 11400000, guid: 5ecc029e15a68e14ea1327a4256968b6, type: 2}
+    picture: {fileID: 2800000, guid: 9bb5a1947d1d1ec498c5e5124791ff42, type: 3}
+    mapPattern: {fileID: 2800000, guid: 12d37588f7ddcde48ae742a5e72bd61c, type: 3}
+  - planet: {fileID: 11400000, guid: 3c4e27209f4f97f4e87e3cee4d140554, type: 2}
+    picture: {fileID: 2800000, guid: 1ad5b4b51cebc1346a0d8aa3476218ee, type: 3}
+    mapPattern: {fileID: 2800000, guid: 70b6d9583e1f3d54282e6ef823cd96aa, type: 3}
+  - planet: {fileID: 11400000, guid: 0bb92e2822340f2488a05629d6ea800d, type: 2}
+    picture: {fileID: 2800000, guid: 694d540788add1541a57e27bf17a559b, type: 3}
+    mapPattern: {fileID: 2800000, guid: 7a742b521573d314fa0f147182b4270b, type: 3}
+  - planet: {fileID: 11400000, guid: adf91017d24942b48bc45fb3af71ea32, type: 2}
+    picture: {fileID: 2800000, guid: c9b860b06f9625341801e4ad14a22648, type: 3}
+    mapPattern: {fileID: 2800000, guid: 6ff1c961c62b3554589a108245a6ba8e, type: 3}
+  - planet: {fileID: 11400000, guid: b5cddf92acd398e48926f5b82220c199, type: 2}
+    picture: {fileID: 2800000, guid: 0d1f6df9a3bf67e4187c97aeb5efef53, type: 3}
+    mapPattern: {fileID: 2800000, guid: 4cdd92ee8d517dd4ea1a1bb35e85c0bc, type: 3}
+  - planet: {fileID: 11400000, guid: f31ddcd40ca77b34088bf00297777f94, type: 2}
+    picture: {fileID: 2800000, guid: 87b09f2c91888b64f9340ed98547a0fe, type: 3}
+    mapPattern: {fileID: 2800000, guid: 23a1cbaee92a02742a43e28b13f67451, type: 3}
+  - planet: {fileID: 11400000, guid: a4aa0fda519e658439082ea8843a3aa1, type: 2}
+    picture: {fileID: 2800000, guid: a608bdf0435495d4e999ab6d575484a4, type: 3}
+    mapPattern: {fileID: 2800000, guid: 57b9c851ddd713642baf14516cbbbe68, type: 3}
+  - planet: {fileID: 11400000, guid: d3db549b6824dd64b915e0d630267d89, type: 2}
+    picture: {fileID: 2800000, guid: 3db67dc5811ed774cadd09a3a84932bb, type: 3}
+    mapPattern: {fileID: 2800000, guid: a9fb1ce5dbd16fe4eb32f203113df9e9, type: 3}
+  - planet: {fileID: 11400000, guid: a02620006b99d784e91024132b2a53fa, type: 2}
+    picture: {fileID: 2800000, guid: ff5723d60f1da824184119b36b622da8, type: 3}
+    mapPattern: {fileID: 2800000, guid: 8f71bc7880dbde14c9c82685583345cc, type: 3}
+  - planet: {fileID: 11400000, guid: 5a6e512611259664ca90a1417fc98ef9, type: 2}
+    picture: {fileID: 2800000, guid: 991d07af317220c4f835a23bf080e61f, type: 3}
+    mapPattern: {fileID: 2800000, guid: 42eee523fabe6c4458a97a0e7528f926, type: 3}
+  - planet: {fileID: 11400000, guid: b9f007fe53fae084ea278f99990def08, type: 2}
+    picture: {fileID: 2800000, guid: 7f9b70be3851bd440b29c45650a8c4ab, type: 3}
+    mapPattern: {fileID: 2800000, guid: 03eb441899e034b46be39ae58e62b55f, type: 3}
+  - planet: {fileID: 11400000, guid: 4c6fb5ec27ddcab49bb709ce8f8802ab, type: 2}
+    picture: {fileID: 2800000, guid: e2245515f4a94b14da90d805763d99b3, type: 3}
+    mapPattern: {fileID: 2800000, guid: e80a342ab58214e429ca605fbff6945e, type: 3}
+  - planet: {fileID: 11400000, guid: a8b1261cfd35b694bbeebb12a4a7ebd1, type: 2}
+    picture: {fileID: 2800000, guid: af9a77db3c47f37448386e781ba6f2a2, type: 3}
+    mapPattern: {fileID: 2800000, guid: 457bfe33888d1c24bb6394e3dedd1390, type: 3}
+  - planet: {fileID: 11400000, guid: 7ba054d1d6a3e1e4199690730faa92f8, type: 2}
+    picture: {fileID: 2800000, guid: a3c23a47b0298d64683957688a6c926c, type: 3}
+    mapPattern: {fileID: 2800000, guid: 9909e8d0648d96946bd9fb0fe57fbe62, type: 3}
+  - planet: {fileID: 11400000, guid: 4f693973e0db0864d83178e0af4ddf34, type: 2}
+    picture: {fileID: 2800000, guid: b859144a42f48e344ab28677b13ebb98, type: 3}
+    mapPattern: {fileID: 2800000, guid: 8c7f7acbb1a92ae4fa57e558ec124b46, type: 3}
+  - planet: {fileID: 11400000, guid: b6ed5d39bf36532459fc0e29ab469948, type: 2}
+    picture: {fileID: 2800000, guid: 20e1a06e1a5a64e4fb99c41dd48431a6, type: 3}
+    mapPattern: {fileID: 2800000, guid: 1a9c3eb5e539e0e46b01389bff198b58, type: 3}
+  - planet: {fileID: 11400000, guid: fd239254c038ba946a53d7e76f7202ca, type: 2}
+    picture: {fileID: 2800000, guid: 0358c747d08812d4ab57bf35ac9cc359, type: 3}
+    mapPattern: {fileID: 2800000, guid: 3741799bb87c8e34d924f402dc11f2a0, type: 3}
+  - planet: {fileID: 11400000, guid: fc76381df5b77be479fefb0b18e1ef0a, type: 2}
+    picture: {fileID: 2800000, guid: fab252aceff3eec4b94b84afb68a71fd, type: 3}
+    mapPattern: {fileID: 2800000, guid: 16cad75d7273e0a4aa83d943e5924a2a, type: 3}
+  - planet: {fileID: 11400000, guid: 491daaa97fedd354eb498d453a897ef6, type: 2}
+    picture: {fileID: 2800000, guid: b4d1fd5874315974c8918685d3fce9b2, type: 3}
+    mapPattern: {fileID: 2800000, guid: e10ceb27019a3bc48a577ce0e1253bb4, type: 3}
+  - planet: {fileID: 11400000, guid: 88802101370661f41be722a8d99894e8, type: 2}
+    picture: {fileID: 2800000, guid: 9bb9cb3fed35db24180b12ac7acd887e, type: 3}
+    mapPattern: {fileID: 2800000, guid: d47c7e85e1836c04897b9ab1865471ec, type: 3}
+  - planet: {fileID: 11400000, guid: 1f598ec431657b9418f91c78275a770d, type: 2}
+    picture: {fileID: 2800000, guid: 87385fbaeaa06e1438cbc8221f62cfe1, type: 3}
+    mapPattern: {fileID: 2800000, guid: e5e92c7115cc862478b2bade6bf71332, type: 3}
+  - planet: {fileID: 11400000, guid: b7cfbba111627e14096755f37c39393f, type: 2}
+    picture: {fileID: 2800000, guid: 8de93a35289117a469799230f93a926f, type: 3}
+    mapPattern: {fileID: 2800000, guid: 56b2378816b73a7478d91e5784da3c6f, type: 3}
+  - planet: {fileID: 11400000, guid: d1fa6738e251872469ed5c38200ff580, type: 2}
+    picture: {fileID: 2800000, guid: 84c8e0ba3a991634cb6f7c568b82acc9, type: 3}
+    mapPattern: {fileID: 2800000, guid: cf685fac93ccea548b47460f4189f7a0, type: 3}
+  - planet: {fileID: 11400000, guid: 23097b422b692ca4486db57b527947fa, type: 2}
+    picture: {fileID: 2800000, guid: 8082f76ba12968d4996f44d1565157dd, type: 3}
+    mapPattern: {fileID: 2800000, guid: 185af5b8aa8a06948a746ebc5145ec41, type: 3}
+  - planet: {fileID: 11400000, guid: d44e62dc86ebfc544adb0d96d350949e, type: 2}
+    picture: {fileID: 2800000, guid: 62d1c9ce2ccb6704296189e0ecba1a7d, type: 3}
+    mapPattern: {fileID: 2800000, guid: 090d53f107bc1fd429d6b89b0949f5c0, type: 3}
+  - planet: {fileID: 11400000, guid: 4461b157301166240b90c9e9fee797c6, type: 2}
+    picture: {fileID: 2800000, guid: 0020fdf509bd3d94e85ba4f5ab067747, type: 3}
+    mapPattern: {fileID: 2800000, guid: 9bcf5441d770a0c439c0fdd8256dc8ca, type: 3}
+  - planet: {fileID: 11400000, guid: 892b36bb34e4ef24d9dcdd76b84617d4, type: 2}
+    picture: {fileID: 2800000, guid: 927a59b5e6a966c469a5e0b175abf0eb, type: 3}
+    mapPattern: {fileID: 2800000, guid: 6a8658154d57b094c86b49dc339b1c8a, type: 3}
+  - planet: {fileID: 11400000, guid: cbff0139184046d4bbff9056b798f128, type: 2}
+    picture: {fileID: 2800000, guid: 4be93ba7aa206c14d8011918cfb64f60, type: 3}
+    mapPattern: {fileID: 2800000, guid: 5cf80509ddba459429ef750542d105fb, type: 3}
+  - planet: {fileID: 11400000, guid: cf8f25aecb586814dafa2b33f8b7c534, type: 2}
+    picture: {fileID: 2800000, guid: 81dd31ce762b3184cadaa4b233a8262b, type: 3}
+    mapPattern: {fileID: 2800000, guid: 0925f2cecb38d8444959515270c7b8ec, type: 3}
+  - planet: {fileID: 11400000, guid: 2e43557222c4bc84d9bbc1b33c813f13, type: 2}
+    picture: {fileID: 2800000, guid: ca44edbfd888dde44978c39b49c6d6fb, type: 3}
+    mapPattern: {fileID: 2800000, guid: 49ec66f8af17e72469bf27f87ec28706, type: 3}
+  - planet: {fileID: 11400000, guid: 7c261cd0410e3f044b65b7c941db860b, type: 2}
+    picture: {fileID: 2800000, guid: af56cbd606d35d740b1528a8efbdf47d, type: 3}
+    mapPattern: {fileID: 2800000, guid: e359951c7d57cb141bc0044492a86304, type: 3}
+  - planet: {fileID: 11400000, guid: 65416c1504fd19c46a6ecd520db245a1, type: 2}
+    picture: {fileID: 2800000, guid: 204ab3b0baa421846b362071f8a49272, type: 3}
+    mapPattern: {fileID: 2800000, guid: 40bae87092efcac4baf5d141d93dd7cd, type: 3}
+  - planet: {fileID: 11400000, guid: 624ab123cefa514469b123dc63067f1b, type: 2}
+    picture: {fileID: 2800000, guid: 8bf6a03a8c5e19545b4efc18dfd89da1, type: 3}
+    mapPattern: {fileID: 2800000, guid: d2cf77bb4b37bdb488a97d68ad46cdb6, type: 3}
+  - planet: {fileID: 11400000, guid: 873543d6bc9d51b49be1d416dce683ef, type: 2}
+    picture: {fileID: 2800000, guid: 3befc49f0002a324ca1845e123633def, type: 3}
+    mapPattern: {fileID: 2800000, guid: df42fa0c303b4f348b6af338c2337e48, type: 3}
+  - planet: {fileID: 11400000, guid: 93e976ba98f6969418b63251ff234fbf, type: 2}
+    picture: {fileID: 2800000, guid: b196e01e2c40db946aeef6d2d7be3a64, type: 3}
+    mapPattern: {fileID: 2800000, guid: cb91004527f3a7a46adf45b2ffcbe831, type: 3}
+  - planet: {fileID: 11400000, guid: e6ab4a9618b05934ba84868c771346a8, type: 2}
+    picture: {fileID: 2800000, guid: b9447c3c59503e34da1ba6042f2f9261, type: 3}
+    mapPattern: {fileID: 2800000, guid: ec7e0e012b77d3d47a83439290bbcad2, type: 3}
+  - planet: {fileID: 11400000, guid: 97151169c3ce8bc4fbdfe13463294a9a, type: 2}
+    picture: {fileID: 2800000, guid: f8de5636051492b4eb6f16cbaa1da34b, type: 3}
+    mapPattern: {fileID: 2800000, guid: 46dba95caa9816f42b3e8c3b7da518cc, type: 3}
+  - planet: {fileID: 11400000, guid: 41557ab1290c8fd4c8d5e3b09c5f004c, type: 2}
+    picture: {fileID: 2800000, guid: 51594d7c05885b344b2f59a2b81dc0ee, type: 3}
+    mapPattern: {fileID: 2800000, guid: 139ddc7ee17468541ba5446e72b99f2f, type: 3}
+  - planet: {fileID: 11400000, guid: 0ca4add5d5eb94141b394031bb7e260d, type: 2}
+    picture: {fileID: 2800000, guid: 27f2890910706974dbe319aefc8459f1, type: 3}
+    mapPattern: {fileID: 2800000, guid: d06f0a9ca5bad1a4da0d5f77fd0db81e, type: 3}
+  - planet: {fileID: 11400000, guid: 3a2461a9c19d5914da6640f1913b344a, type: 2}
+    picture: {fileID: 2800000, guid: da30bf01d79b8d94c837fb116e537056, type: 3}
+    mapPattern: {fileID: 2800000, guid: b934da8ecff8cbd459af7de472a8b7f7, type: 3}
+  - planet: {fileID: 11400000, guid: 3fcf37eeaba4c084191c45c2f11343af, type: 2}
+    picture: {fileID: 2800000, guid: 6888ed643077c404a8b5d4c067d2203a, type: 3}
+    mapPattern: {fileID: 2800000, guid: b23afd712727a08439380191a259b23f, type: 3}
+  - planet: {fileID: 11400000, guid: efbc038efd17eeb448f2e18f90594764, type: 2}
+    picture: {fileID: 2800000, guid: 794e3b340230f604ea7a2fc65ad22464, type: 3}
+    mapPattern: {fileID: 2800000, guid: e30595a22bce7b144a8a2ee5777f7e49, type: 3}
+  - planet: {fileID: 11400000, guid: 5dd54ebc970148a4c89862db612ccad7, type: 2}
+    picture: {fileID: 2800000, guid: e09f0a5bf3dd41143bc061648c8a0cf4, type: 3}
+    mapPattern: {fileID: 2800000, guid: 68d0c5d073696fe428259f7b828b2576, type: 3}
+  - planet: {fileID: 11400000, guid: 10dad31ef3f8d684687d7615008f2eea, type: 2}
+    picture: {fileID: 2800000, guid: e6e207ecb98f6d047a1b2487048c5609, type: 3}
+    mapPattern: {fileID: 2800000, guid: 9e815f7afaaaf7047b486af08ffe8331, type: 3}

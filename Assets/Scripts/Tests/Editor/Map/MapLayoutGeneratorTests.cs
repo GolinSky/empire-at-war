@@ -968,7 +968,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SavedSkirmishSeed_RebuildsIdenticalLayout()
         {
             BattleDefinition battle = SkirmishPreset.Create(TestPlayers.CreateTeamGame().Players,
-                PlanetType.Coruscant, MapSize.Large,
+                TestPlanets.CORUSCANT, MapSize.Large,
                 BattleVictoryCondition.DestroyEnemyFleet, 1000f, true, BattleRuleset.Standard,
                 SkirmishPreset.NewMapSeed(), MapSpec.NO_DOCK_LIMIT).Build();
             BattleDefinition loaded = JsonUtility.FromJson<BattleSetupSave>(
@@ -1001,7 +1001,7 @@ namespace EmpireAtWar.Tests.Editor
         public void OpenField_MatchesGeometryBaseline(MapSize mapSize, int seed, string expected)
         {
             MapLayout layout = _generator.Generate(mapSize, TestPlayers.CreateTeamGame().Players,
-                new Random(seed), seed, PlanetType.Coruscant, dockLimit: 0);
+                new Random(seed), seed, TestPlanets.CORUSCANT, dockLimit: 0);
             using (var hash = System.Security.Cryptography.SHA256.Create())
                 Assert.That(BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(Fingerprint(layout))))
                     .Replace("-", ""), Is.EqualTo(expected));

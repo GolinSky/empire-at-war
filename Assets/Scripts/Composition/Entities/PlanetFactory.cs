@@ -30,7 +30,7 @@ namespace EmpireAtWar.Composition
         public PlanetComponent Create(PlanetType type, MapSize size, Vector3 position, float obstacleRadius = 0f)
         {
             // The battle preload loaded the map's planet; any other planet loads here.
-            PlanetScope prefab = _assets.LoadComponent<PlanetScope>(_catalog.GetPrefabKey(type));
+            PlanetScope prefab = _assets.LoadComponent<PlanetScope>(_catalog.Get(type).PrefabKey);
             float scale = _settings.GetSize(size).PlanetScale;
             GameObject inactiveParent = new GameObject("PlanetCreation");
             inactiveParent.SetActive(false);

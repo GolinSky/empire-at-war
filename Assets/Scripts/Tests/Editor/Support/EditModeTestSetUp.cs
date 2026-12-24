@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Editor;
 using EmpireAtWar.Tests.Editor;
@@ -16,7 +17,7 @@ public sealed class EditModeTestSetUp
 {
     private HashSet<GameObject> _rootsBefore;
 
-    // The game fills both key tables at project start, which Edit Mode tests skip.
+    // The game fills these key tables at project start, which Edit Mode tests skip.
     [OneTimeSetUp]
     public void RegisterKeys()
     {
@@ -35,6 +36,8 @@ public sealed class EditModeTestSetUp
         {
             FactionLogKeys.Register(faction.Id, faction.Key);
         }
+
+        PlanetKeys.Register(PlanetTestAssets.LoadCatalog());
     }
 
     [OneTimeSetUp]

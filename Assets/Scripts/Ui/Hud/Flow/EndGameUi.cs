@@ -1,4 +1,3 @@
-using EmpireAtWar.Battle.Map;
 using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Flow;
@@ -54,6 +53,7 @@ namespace EmpireAtWar.Ui.Hud.Flow
         private void OnDestroy() => Dispose();
 
         public void ShowResult(BattleResult result,
+            string battlefield,
             IReadOnlyList<(string Name, Sprite Icon, int Count)> friendlyLosses,
             IReadOnlyList<(string Name, Sprite Icon, int Count)> hostileLosses)
         {
@@ -75,7 +75,7 @@ namespace EmpireAtWar.Ui.Hud.Flow
                 _ => fleetObjective ? "Both fleets have been destroyed." : "Both bases have been destroyed."
             };
 
-            battlefieldText.text = PlanetDisplayNames.Get(result.Planet).ToUpperInvariant();
+            battlefieldText.text = battlefield.ToUpperInvariant();
             battleDurationText.text = $"Battle time  <color=#6DB8E2>{BattleDuration.Format(result.DurationSeconds)}</color>";
             objectiveText.text = fleetObjective ? "Destroy enemy fleet" : "Destroy opponent base";
             if (result.Mode == GameMode.Survival)

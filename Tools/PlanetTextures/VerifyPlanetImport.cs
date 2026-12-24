@@ -26,15 +26,15 @@ public static class VerifyPlanetImport
         }
         var catalog = AssetDatabase.LoadAssetAtPath<PlanetCatalog>("Assets/Settings/Data/Models/Map/PlanetCatalog.asset");
         var planets = new JArray();
-        foreach (PlanetType type in Enum.GetValues(typeof(PlanetType)))
+        foreach (PlanetDefinition definition in catalog.Planets)
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(catalog.GetPrefabKey(type)))
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(definition.PrefabKey))
                 .GetComponent<EmpireAtWar.Composition.PlanetScope>();
             using (var view = new SerializedObject(prefab.View))
             {
                 var surface = (MeshRenderer)view.FindProperty("planetRenderers").GetArrayElementAtIndex(0).objectReferenceValue;
                 var mesh = surface.GetComponent<MeshFilter>().sharedMesh;
-                planets.Add(new JObject { ["planet"] = type.ToString(), ["id"] = (int)type,
+                planets.Add(new JObject { ["planet"] = definition.Key, ["id"] = (int)definition.PlanetType,
                     ["prefab"] = AssetDatabase.GetAssetPath(prefab), ["surfaceMesh"] = AssetDatabase.GetAssetPath(mesh),
                     ["vertices"] = mesh.vertexCount, ["cpuReadable"] = mesh.isReadable,
                     ["cloudShells"] = view.FindProperty("cloudRenderers").arraySize });

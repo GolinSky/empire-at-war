@@ -3,6 +3,7 @@ using System.Threading;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Flow;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Assets;
@@ -25,13 +26,15 @@ namespace EmpireAtWar.Composition
     public sealed class ProjectAssetBootstrap : IDisposable
     {
         private readonly BattleSession _session;
+        private readonly PlanetCatalog _planets;
 
-        public ProjectAssetBootstrap(BattleSession session)
+        public ProjectAssetBootstrap(BattleSession session, PlanetCatalog planets)
         {
             _session = session;
+            _planets = planets;
             Loader = new AddressableHandleLoader();
             Assets = new CachedAssetService(Loader);
-            BattlePreloader = new BattleAssetPreloader(Loader, new UiBattlePreload());
+            BattlePreloader = new BattleAssetPreloader(Loader, new UiBattlePreload(), planets);
         }
 
         public AddressableHandleLoader Loader { get; }
@@ -49,6 +52,7 @@ namespace EmpireAtWar.Composition
                 await Assets.CompletePreloadsAsync(cancellationToken);
                 RegisterFactionLogKeys();
                 RegisterUnitKeys();
+                PlanetKeys.Register(_planets);
                 SceneType scene = Assets.Load<SceneData>(nameof(SceneData)).GetCurrentScene();
                 if (scene == SceneType.Battle)
                     await BattlePreloader.PrepareAsync(_session.Battle, _session.PendingBattleSave != null, cancellationToken);

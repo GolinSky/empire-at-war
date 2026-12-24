@@ -150,7 +150,7 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
                 {
                     "Start battle" => "Start the tutorial battle.",
                     "Close" => "Return to mode selection.",
-                    "Planet" => $"Fixed for the tutorial: {_model.Planet}.",
+                    "Planet" => $"Fixed for the tutorial: {_ui.PlanetName}.",
                     "Map size" => $"Fixed for the tutorial: {_model.MapSize}.",
                     "Victory condition" => "Fixed for the tutorial: destroy the opponent's base.",
                     "Rules" => $"Fixed for the tutorial: {_model.Ruleset}.",

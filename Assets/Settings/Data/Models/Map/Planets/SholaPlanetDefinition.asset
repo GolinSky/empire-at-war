@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5adb841565069c4baa551e6701b19d6, type: 3}
+  m_Name: SholaPlanetDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Battle.Map.PlanetDefinition
+  planetType: 45
+  key: Shola
+  displayName: Shola
+  prefab:
+    m_AssetGUID: 963a806c848c87f479c777e07c4f0642
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  archetype: {fileID: 11400000, guid: d75b9419bc5cabf44bffb4a2b37a09b1, type: 2}
+  biome: 7
+  decorations: {fileID: 0}
+  seed: -253542486
+  additionalRelayPairs: 0
+  additionalHazardPairs: 0

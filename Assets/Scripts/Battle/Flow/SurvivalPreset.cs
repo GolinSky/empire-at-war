@@ -15,7 +15,7 @@ namespace EmpireAtWar.Battle.Flow
             BattleDefinitionBuilder builder = new BattleDefinitionBuilder
             {
                 Mode = GameMode.Survival,
-                Map = new MapSpec(MapType.Survival, PlanetType.Coruscant, settings.MapSize),
+                Map = new MapSpec(MapType.Survival, KnownPlanets.CORUSCANT, settings.MapSize),
                 Survival = settings,
                 InitialStationLevel = STATION_LEVEL,
                 Features = settings.SuperWeapons ? BattleFeatures.All : BattleFeatures.All & ~BattleFeatures.SuperWeapons

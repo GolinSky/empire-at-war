@@ -338,7 +338,7 @@ namespace EmpireAtWar.Ui.Menu.Online
                             : "Start now, even though not every player is ready."
                         : _model.IsLocalReady ? "Tell the host you are not ready yet." : "Tell the host you are ready.",
                     "Close" => "Leave the lobby.",
-                    "Planet" => $"The battlefield, picked by the host. Current: {_model.Planet}.",
+                    "Planet" => $"The battlefield, picked by the host. Current: {_ui.PlanetName}.",
                     "Map size" => $"The generated battlefield size, picked by the host. Current: {_model.MapSize}.",
                     "Victory condition" => $"The battle objective, picked by the host. Current: {_model.VictoryCondition}.",
                     "Rules" => $"The battle rules, picked by the host. Current: {_model.Ruleset}. " + SkirmishScreenText.DescribeRules(

@@ -9,7 +9,7 @@ namespace EmpireAtWar.Battle.Flow
     /// </summary>
     public static class TutorialPreset
     {
-        public const PlanetType PLANET = PlanetType.Coruscant;
+        public const PlanetType PLANET = KnownPlanets.CORUSCANT;
         public const MapSize MAP_SIZE = MapSize.Small;
         public const BattleVictoryCondition VICTORY_CONDITION = BattleVictoryCondition.DestroyOpponentBase;
         public const EnemyAiDifficulty OPPONENT_DIFFICULTY = EnemyAiDifficulty.Easy;

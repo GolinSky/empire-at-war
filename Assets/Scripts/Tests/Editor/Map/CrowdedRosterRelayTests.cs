@@ -44,12 +44,12 @@ namespace EmpireAtWar.Tests.Editor
 
         [Test]
         public void SmallFourLargeStations_PlaceOuterRelaysAtFullDistance(
-            [Values(PlanetType.Korriban, PlanetType.Bespin)] PlanetType planet,
+            [Values(TestPlanets.KORRIBAN, TestPlanets.BESPIN)] PlanetType planet,
             [Values(1977288582, 1354189788, -1655817818)] int seed,
             [Values(false, true)] bool freeForAll)
         {
             PlayerSlot[] players = CreateLargeStationPlayers(freeForAll);
-            PlanetMapProfileEntry profile = _settings.Profiles.Get(planet);
+            PlanetDefinition profile = _settings.PlanetCatalog.Get(planet);
             MapSizeSettings size = _settings.GetSize(MapSize.Small).ForArchetype(profile, players.Length);
             string context = $"{planet}/seed={seed}/ffa={freeForAll}";
 

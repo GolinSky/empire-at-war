@@ -70,7 +70,7 @@ namespace EmpireAtWar.Battle.Map
             await Awaitable.MainThreadAsync();
             cancellationToken.ThrowIfCancellationRequested();
 
-            PlanetMapProfileEntry profile = _settings.Profiles.Get(_battle.Map.Planet);
+            PlanetDefinition profile = _settings.PlanetCatalog.Get(_battle.Map.Planet);
             PlanetAtmosphere atmosphere = _settings.Atmospheres.Get(profile.Biome);
             await _mapLayoutView.BuildAsync(layout, atmosphere, cancellationToken);
             _mapModel.SetLayout(layout);

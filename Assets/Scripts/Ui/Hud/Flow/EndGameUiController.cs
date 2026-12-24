@@ -1,5 +1,6 @@
 using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Battle.Flow;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Lifecycle;
 using System;
 using EmpireAtWar.Ui.Base;
@@ -13,6 +14,7 @@ namespace EmpireAtWar.Ui.Hud.Flow
         private readonly EndGameUi _view;
         private readonly Action _returnToMenu;
         private readonly EndGameLossCatalog _lossCatalog;
+        private readonly PlanetCatalog _planets;
         private BattleResult _result;
         private readonly TooltipRequests _tooltips;
         private readonly TooltipHoverSubscription _tooltipHover;
@@ -21,8 +23,10 @@ namespace EmpireAtWar.Ui.Hud.Flow
 
         public EndGameUiController(IUiService uiService, IUiCancelRouter cancelRouter,
             INotifier<BattleResult> battleVictoryNotifier,
-            ITooltipService tooltipService, Action returnToMenu, EndGameLossCatalog lossCatalog) : base(uiService, cancelRouter)
+            ITooltipService tooltipService, Action returnToMenu, EndGameLossCatalog lossCatalog,
+            PlanetCatalog planets) : base(uiService, cancelRouter)
         {
+            _planets = planets;
             _battleVictoryNotifier = battleVictoryNotifier;
             _view = CreateUi<EndGameUi>();
             _returnToMenu = returnToMenu;
@@ -52,7 +56,8 @@ namespace EmpireAtWar.Ui.Hud.Flow
             if (result.Mode == GameMode.BattleSimulation) return;
             _result = result;
             _isShown = true;
-            _view.ShowResult(result, _lossCatalog.Describe(result.PlayerLosses), _lossCatalog.Describe(result.EnemyLosses));
+            _view.ShowResult(result, _planets.Get(result.Planet).DisplayName,
+                _lossCatalog.Describe(result.PlayerLosses), _lossCatalog.Describe(result.EnemyLosses));
         }
 
         public void ReturnToMenu()

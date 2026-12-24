@@ -31,10 +31,9 @@ public static class DockLayoutSweep
     private const string REPORTS = "Logs/DockLayoutSweep";
     private static readonly int[] SEEDS = { 0, 7, 19 };
     // One planet per archetype.
-    private static readonly PlanetType[] PLANETS =
+    private static readonly string[] PLANETS =
     {
-        PlanetType.Coruscant, PlanetType.Hoth, PlanetType.Mandalore, PlanetType.Endor, PlanetType.Kessel,
-        PlanetType.Dagobah, PlanetType.Kamino
+        "Coruscant", "Hoth", "Mandalore", "Endor", "Kessel", "Dagobah", "Kamino"
     };
 
     public static string Sweep(string sizeName, string fromPlayers, string toPlayers) =>
@@ -72,8 +71,8 @@ public static class DockLayoutSweep
         int layouts = 0, failures = 0;
         List<string> problems = new List<string>();
         SortedDictionary<int, int> totalPlaced = new SortedDictionary<int, int>();
-        foreach (PlanetType planet in PLANETS)
-        for (int count = Math.Max(2, fromPlayers); count <= Math.Min(toPlayers, Math.Min(MapSizeSettings.MaxPlayers(mapSize), settings.Profiles.Get(planet).Archetype.MaximumPlayers)); count++)
+        foreach (PlanetDefinition planet in PLANETS.Select(LoadSettings().PlanetCatalog.GetByKey))
+        for (int count = Math.Max(2, fromPlayers); count <= Math.Min(toPlayers, Math.Min(MapSizeSettings.MaxPlayers(mapSize), planet.Archetype.MaximumPlayers)); count++)
         {
             Range station = new Range(), spots = new Range(), laneRange = new Range(), open = new Range(), gap = new Range(), enemy = new Range();
             SortedDictionary<int, int> placed = new SortedDictionary<int, int>();
@@ -81,21 +80,21 @@ public static class DockLayoutSweep
             foreach (bool freeForAll in count == 2 ? new[] { false } : new[] { false, true })
             foreach (int seed in SEEDS)
             {
-                string context = $"{planet}/{mapSize}/{count}/ffa={freeForAll}/seed={seed}";
+                string context = $"{planet.Key}/{mapSize}/{count}/ffa={freeForAll}/seed={seed}";
                 PlayerSlot[] players = CreatePlayers(count, freeForAll);
                 cases++;
                 MapLayout layout;
-                try { layout = generator.Generate(mapSize, players, new Random(seed), seed, planet, MapSpec.NO_DOCK_LIMIT); }
+                try { layout = generator.Generate(mapSize, players, new Random(seed), seed, planet.PlanetType, MapSpec.NO_DOCK_LIMIT); }
                 catch (InvalidOperationException exception)
                 {
                     failed++;
                     problems.Add($"{context}: {exception.Message}");
                     continue;
                 }
-                MapLayout old = settings.Profiles.Get(planet).Archetype.Kind == MapArchetypeKind.TwinPass
-                    ? generator.Generate(mapSize, players, new Random(seed), seed, planet, 0) : layout;
+                MapLayout old = planet.Archetype.Kind == MapArchetypeKind.TwinPass
+                    ? generator.Generate(mapSize, players, new Random(seed), seed, planet.PlanetType, 0) : layout;
                 // A further dock that left no room for the free pads sent the generator to another attempt.
-                MapLayout single = generator.Generate(mapSize, players, new Random(seed), seed, planet, 1);
+                MapLayout single = generator.Generate(mapSize, players, new Random(seed), seed, planet.PlanetType, 1);
                 if (players.Any(player => layout.GetStationPosition(player.Id) != single.GetStationPosition(player.Id))) moved++;
                 Case check = new Case(settings, radii, mapSize, planet, players, layout, old);
                 problems.AddRange(check.FindProblems().Select(problem => $"{context}: {problem}"));
@@ -119,7 +118,7 @@ public static class DockLayoutSweep
             }
             layouts += cases;
             failures += failed;
-            report.AppendLine($"{settings.Profiles.Get(planet).Archetype.Kind}/{count}: {cases}, {failed} | {Format(placed)} | {moved} | {station} | {spots} | {fair}/{docks} | {laneRange} | {open.Min:F0} | {gap.Min:F0} | {enemy.Min:F0}");
+            report.AppendLine($"{planet.Archetype.Kind}/{count}: {cases}, {failed} | {Format(placed)} | {moved} | {station} | {spots} | {fair}/{docks} | {laneRange} | {open.Min:F0} | {gap.Min:F0} | {enemy.Min:F0}");
         }
         report.AppendLine($"{mapSize}: {layouts} layouts, {failures} failed, {problems.Count} problems, docks placed {Format(totalPlaced)}");
         foreach (string problem in problems) report.AppendLine("PROBLEM " + problem);
@@ -134,11 +133,11 @@ public static class DockLayoutSweep
         MapLayoutGenerator generator = new MapLayoutGenerator(LoadSettings(), CreateRadii());
         int limit = int.Parse(dockLimit, CultureInfo.InvariantCulture);
         StringBuilder text = new StringBuilder();
-        foreach (PlanetType planet in PLANETS)
+        foreach (PlanetDefinition planet in PLANETS.Select(LoadSettings().PlanetCatalog.GetByKey))
         foreach ((MapSize size, int count) in new[] { (MapSize.Small, 2), (MapSize.Small, 3), (MapSize.Small, 4), (MapSize.Medium, 4), (MapSize.Large, 4) })
         foreach (int seed in SEEDS)
-            text.AppendLine($"{planet}/{size}/{count}/{seed}=" + Fingerprint(
-                generator.Generate(size, CreatePlayers(count, false), new Random(seed), seed, planet, limit), count));
+            text.AppendLine($"{planet.Key}/{size}/{count}/{seed}=" + Fingerprint(
+                generator.Generate(size, CreatePlayers(count, false), new Random(seed), seed, planet.PlanetType, limit), count));
         File.WriteAllText(path, text.ToString());
         return text.Length.ToString();
     }
@@ -213,7 +212,7 @@ public static class DockLayoutSweep
         public List<DockCheck> Docks { get; } = new List<DockCheck>();
         public float SmallestDockGap { get; } = float.MaxValue;
 
-        public Case(MapGenerationSettings settings, MapFeatureRadii radii, MapSize mapSize, PlanetType planet,
+        public Case(MapGenerationSettings settings, MapFeatureRadii radii, MapSize mapSize, PlanetDefinition profile,
             PlayerSlot[] players, MapLayout layout, MapLayout old)
         {
             _old = old;
@@ -222,7 +221,6 @@ public static class DockLayoutSweep
             _mapSize = mapSize;
             _layout = layout;
             MapSizeSettings size = settings.GetSize(mapSize);
-            PlanetMapProfileEntry profile = settings.Profiles.Get(planet);
             if (profile.Archetype.Kind != MapArchetypeKind.OpenField || players.Length > 4) size = size.ForArchetype(profile, players.Length);
             size.ConfigureStructuralFields(radii.MainZone, settings.ZoneClearance);
             _size = size;

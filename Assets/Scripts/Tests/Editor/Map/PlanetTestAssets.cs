@@ -1,3 +1,4 @@
+using System.Linq;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Composition;
 using EmpireAtWar.Platform.Assets;
@@ -13,8 +14,10 @@ namespace EmpireAtWar.Tests.Editor
 
         public static PlanetCatalog LoadCatalog() => AssetDatabase.LoadAssetAtPath<PlanetCatalog>(CATALOG_PATH);
 
+        public static PlanetType[] AllTypes() => LoadCatalog().Planets.Select(planet => planet.PlanetType).ToArray();
+
         public static PlanetScope LoadPrefab(PlanetType type) =>
-            LoadPrefabByKey<PlanetScope>(LoadCatalog().GetPrefabKey(type));
+            LoadPrefabByKey<PlanetScope>(LoadCatalog().Get(type).PrefabKey);
 
         /// <summary>What the asset service does for a prefab key in a battle.</summary>
         public static TComponent LoadPrefabByKey<TComponent>(string key) where TComponent : Component =>

@@ -26,9 +26,9 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 var result = new BattleResult(Array.Empty<FactionType>(), outcome,
-                    BattleVictoryCondition.DestroyEnemyFleet, PlanetType.MonCalamari, TestFactions.REPUBLIC,
+                    BattleVictoryCondition.DestroyEnemyFleet, TestPlanets.MON_CALAMARI, TestFactions.REPUBLIC,
                     0, 0, false, false, durationSeconds: 1013);
-                ui.ShowResult(result, new[] { ("Venator", icon, 2) }, Array.Empty<(string, Sprite, int)>());
+                ui.ShowResult(result, "Mon Calamari", new[] { ("Venator", icon, 2) }, Array.Empty<(string, Sprite, int)>());
 
                 var serialized = new SerializedObject(ui);
                 Assert.That(((TMP_Text)serialized.FindProperty("outcomeText").objectReferenceValue).text,

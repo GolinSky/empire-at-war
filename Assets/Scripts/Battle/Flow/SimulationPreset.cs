@@ -9,7 +9,7 @@ namespace EmpireAtWar.Battle.Flow
         {
             var builder = new BattleDefinitionBuilder
             {
-                Mode = GameMode.BattleSimulation, Map = new MapSpec(MapType.Empty, PlanetType.Coruscant, MapSize.Large),
+                Mode = GameMode.BattleSimulation, Map = new MapSpec(MapType.Empty, KnownPlanets.CORUSCANT, MapSize.Large),
                 Features = BattleFeatures.None, StartingMoney = 0, Simulation = setup
             };
             for (int i = 0; i < 2; i++)

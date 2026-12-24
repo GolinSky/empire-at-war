@@ -1,6 +1,4 @@
 using System;
-using UnityEngine;
-using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Menu.Skirmish;
 
@@ -12,18 +10,16 @@ namespace EmpireAtWar.Ui.Base.Popups
         private readonly ISkirmishModelObserver _model;
         private readonly ISkirmishPresenter _presenter;
         private readonly Action _closed;
-        private readonly Func<PlanetType, Texture2D> _getPlanetPreview;
         private PlanetSelectionPopupUi _ui;
         private Action _complete;
 
         public PlanetSelectionPopupUiController(IUiService uiService, ISkirmishModelObserver model,
-            ISkirmishPresenter presenter, Action closed, Func<PlanetType, Texture2D> getPlanetPreview)
+            ISkirmishPresenter presenter, Action closed)
         {
             _uiService = uiService;
             _model = model;
             _presenter = presenter;
             _closed = closed;
-            _getPlanetPreview = getPlanetPreview;
         }
 
         public BaseUi Open(Action complete)
@@ -32,7 +28,7 @@ namespace EmpireAtWar.Ui.Base.Popups
             _ui = _uiService.CreateUi<PlanetSelectionPopupUi>();
             _ui.PlanetSelected += SelectPlanet;
             _ui.CloseRequested += Cancel;
-            _ui.Initialize(_model, _getPlanetPreview);
+            _ui.Initialize(_model);
             _ui.Show();
             return _ui;
         }

@@ -1,49 +1,52 @@
-using System;
-using System.Collections.Generic;
+using System.Linq;
 using EmpireAtWar.Battle.Map;
+using EmpireAtWar.Ui.Base.Popups;
 using EmpireAtWar.Ui.Menu.Skirmish;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace EmpireAtWar.Tests.Editor
 {
     [Category("Ui")]
     public sealed class PlanetSelectionTests
     {
-        private const string PREFAB_PATH = "Assets/Prefabs/Ui/MainMenu/SkirmishUi.prefab";
+        private const string SETUP_SCREEN_PATH = "Assets/Prefabs/Ui/MainMenu/SkirmishUi.prefab";
+        private const string POPUP_PATH = "Assets/Prefabs/Ui/Popups/PlanetSelectionPopupUi.prefab";
 
         [Test]
-        public void EverySelectablePlanet_HasPreviewAndUsesTheSameBattleMap()
+        public void Gallery_ShowsEveryPlanetOnceWithBothPictures()
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PREFAB_PATH);
-            using (var view = new SerializedObject(prefab.GetComponent<SkirmishUi>()))
+            PlanetGallery gallery = LoadGallery<SkirmishUi>(SETUP_SCREEN_PATH);
+            Assert.That(LoadGallery<PlanetSelectionPopupUi>(POPUP_PATH), Is.SameAs(gallery));
+            Assert.That(gallery.Entries.Select(entry => entry.Planet),
+                Is.EquivalentTo(PlanetTestAssets.LoadCatalog().Planets));
+            foreach (PlanetGalleryEntry entry in gallery.Entries)
             {
-                var previews = new Dictionary<PlanetType, Object>
-                {
-                    [PlanetType.Coruscant] = view.FindProperty("coruscantPreview").objectReferenceValue,
-                    [PlanetType.Kamino] = view.FindProperty("kaminoPreview").objectReferenceValue
-                };
-                SerializedProperty entries = view.FindProperty("planetPreviews.keyValue");
-                for (int index = 0; index < entries.arraySize; index++)
-                {
-                    SerializedProperty entry = entries.GetArrayElementAtIndex(index);
-                    previews.Add((PlanetType)entry.FindPropertyRelative("key").intValue,
-                        entry.FindPropertyRelative("value").objectReferenceValue);
-                }
-
-                var model = new SkirmishModel(TestStartingMoney.Default);
-                var mapType = model.CreateBattle().Map.Type;
-                foreach (PlanetType type in Enum.GetValues(typeof(PlanetType)))
-                {
-                    Assert.That(previews.ContainsKey(type), Is.True, $"{type} has no preview entry.");
-                    Assert.That(previews[type], Is.Not.Null, $"{type} has no preview texture.");
-                    model.SelectPlanet(type);
-                    Assert.That(model.CreateBattle().Map.Planet, Is.EqualTo(type));
-                    Assert.That(model.CreateBattle().Map.Type, Is.EqualTo(mapType));
-                }
+                Assert.That(entry.Picture, Is.Not.Null, $"{entry.Planet.Key} has no planet picture.");
+                Assert.That(entry.MapPattern, Is.Not.Null, $"{entry.Planet.Key} has no map picture.");
+                Assert.That(gallery.Get(entry.Planet.PlanetType), Is.SameAs(entry));
             }
+        }
+
+        [Test]
+        public void EverySelectablePlanet_UsesTheSameBattleMap()
+        {
+            var model = new SkirmishModel(TestStartingMoney.Default);
+            var mapType = model.CreateBattle().Map.Type;
+            foreach (PlanetType type in PlanetTestAssets.AllTypes())
+            {
+                model.SelectPlanet(type);
+                Assert.That(model.CreateBattle().Map.Planet, Is.EqualTo(type));
+                Assert.That(model.CreateBattle().Map.Type, Is.EqualTo(mapType));
+            }
+        }
+
+        private static PlanetGallery LoadGallery<TScreen>(string path) where TScreen : MonoBehaviour
+        {
+            using var screen = new SerializedObject(
+                AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponent<TScreen>());
+            return (PlanetGallery)screen.FindProperty("gallery").objectReferenceValue;
         }
     }
 }

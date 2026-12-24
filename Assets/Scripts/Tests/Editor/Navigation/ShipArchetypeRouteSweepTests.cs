@@ -50,7 +50,7 @@ namespace EmpireAtWar.Tests.Editor
         public void EveryArchetype_RandomReachablePairsKeepClearanceAndContinuousMotion()
         {
             int[] seeds = _exhaustive ? Enumerable.Range(0, 20).ToArray() : new[] { 0, 7, 19 };
-            foreach (PlanetMapProfileEntry profile in _settings.Profiles.Entries
+            foreach (PlanetDefinition profile in _settings.PlanetCatalog.Planets
                          .GroupBy(entry => entry.Archetype.Kind).Select(group => group.First()))
             foreach (int seed in seeds)
             {
@@ -58,7 +58,7 @@ namespace EmpireAtWar.Tests.Editor
                 PlayerSlot[] players = Enumerable.Range(0, count).Select(index => new PlayerSlot(
                     new PlayerId(index), new TeamId(index), index % 2 == 0 ? TestFactions.REPUBLIC : TestFactions.SEPARATIST,
                     index == 0 ? PlayerController.Human : PlayerController.Ai, EnemyAiDifficulty.Medium, index)).ToArray();
-                MapLayout layout = _generator.Generate(MapSize.Large, players, new Random(seed), seed, profile.Planet, MapSpec.NO_DOCK_LIMIT);
+                MapLayout layout = _generator.Generate(MapSize.Large, players, new Random(seed), seed, profile.PlanetType, MapSpec.NO_DOCK_LIMIT);
                 var obstacles = new List<ObstacleContact>();
                 foreach (AsteroidField field in layout.Fields)
                 foreach (FieldVolume volume in field.Volumes)

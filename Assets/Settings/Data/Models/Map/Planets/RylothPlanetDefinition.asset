@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5adb841565069c4baa551e6701b19d6, type: 3}
+  m_Name: RylothPlanetDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Battle.Map.PlanetDefinition
+  planetType: 43
+  key: Ryloth
+  displayName: Ryloth
+  prefab:
+    m_AssetGUID: 1174868079aa5074291be4c79265f4ea
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  archetype: {fileID: 11400000, guid: 94d7673c1f8fb734eaa4061357bd1be7, type: 2}
+  biome: 1
+  decorations: {fileID: 11400000, guid: 5fa27b17e5cf8cb438d6401acdf9711c, type: 2}
+  seed: 398311375
+  additionalRelayPairs: 0
+  additionalHazardPairs: 0

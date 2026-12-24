@@ -120,7 +120,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         private static BattleDefinition CreateSkirmish(bool superWeapons, BattleRuleset ruleset) =>
-            SkirmishPreset.Create(TestPlayers.CreateTeamGame().Players, PlanetType.Coruscant, MapSize.Large,
+            SkirmishPreset.Create(TestPlayers.CreateTeamGame().Players, TestPlanets.CORUSCANT, MapSize.Large,
                 BattleVictoryCondition.DestroyEnemyFleet, 2500f, superWeapons, ruleset, MAP_SEED, MapSpec.NO_DOCK_LIMIT).Build();
 
         private static BattleDefinition RoundTrip(BattleDefinition battle)

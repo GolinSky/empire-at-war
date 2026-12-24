@@ -153,7 +153,7 @@ namespace EmpireAtWar.Tests.Editor
 
             // The test scope's asset service rejects the PlanetData load during Configure.
             Assert.Throws<NotSupportedException>(() =>
-                factory.Create(PlanetType.Coruscant, MapSize.Small, Vector3.zero));
+                factory.Create(TestPlanets.CORUSCANT, MapSize.Small, Vector3.zero));
             Assert.That(parent.transform.childCount, Is.Zero);
             Assert.DoesNotThrow(factory.Dispose);
         }

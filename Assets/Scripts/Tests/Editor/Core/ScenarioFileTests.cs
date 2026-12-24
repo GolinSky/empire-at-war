@@ -37,7 +37,7 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(battle.seed, Is.Not.Zero);
             Assert.That(Enum.IsDefined(typeof(MapSize), battle.mapSize), battle.mapSize);
-            Assert.That(Enum.IsDefined(typeof(PlanetType), battle.planet), battle.planet);
+            Assert.That(PlanetTestAssets.LoadCatalog().Planets.Select(planet => planet.Key), Does.Contain(battle.planet));
             Assert.That(battle.players.Length, Is.GreaterThanOrEqualTo(2));
             foreach (ScenarioFile.PlayerSetup player in battle.players)
             {

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Menu.Skirmish;
@@ -15,16 +16,16 @@ namespace EmpireAtWar.Ui.Base.Popups
         [SerializeField] private Button selectButton;
         [SerializeField] private TMP_InputField searchInput;
         [SerializeField] private ScrollRect scrollRect;
-        [SerializeField] private PlanetSelectionCardView[] cards;
+        [SerializeField] private PlanetSelectionCardView cardPrefab;
         [SerializeField] private TMP_Text countText;
         [SerializeField] private TMP_Text currentPlanetText;
         [SerializeField] private RawImage planetPreviewImage;
         [SerializeField] private RawImage generationPatternImage;
         [SerializeField] private TMP_Text patternNameText;
         [SerializeField] private GameObject emptyState;
-        [SerializeField] private MapGenerationSettings mapSettings;
+        [SerializeField] private PlanetGallery gallery;
         private ISkirmishModelObserver _model;
-        private Func<PlanetType, Texture2D> _getPlanetPreview;
+        private PlanetSelectionCardView[] _cards;
         private PlanetType _selectedPlanet;
         private bool _isInitialized;
 
@@ -33,16 +34,12 @@ namespace EmpireAtWar.Ui.Base.Popups
 
         public override UiSlot Slot => UiSlot.Modal;
 
-        public void Initialize(ISkirmishModelObserver model, Func<PlanetType, Texture2D> getPlanetPreview)
+        public void Initialize(ISkirmishModelObserver model)
         {
             _model = model;
-            _getPlanetPreview = getPlanetPreview;
             _selectedPlanet = model.Planet;
-            foreach (PlanetSelectionCardView card in cards)
-            {
-                PlanetMapProfileEntry profile = mapSettings.Profiles.Get(card.Planet);
-                card.Initialize(_getPlanetPreview(card.Planet), SelectPlanet, profile.Archetype.DisplayName);
-            }
+            _cards = gallery.Entries.OrderBy(entry => entry.Planet.DisplayName, StringComparer.OrdinalIgnoreCase)
+                .Select(CreateCard).ToArray();
             closeButton.onClick.AddListener(Close);
             cancelButton.onClick.AddListener(Close);
             selectButton.onClick.AddListener(ConfirmPlanet);
@@ -74,41 +71,48 @@ namespace EmpireAtWar.Ui.Base.Popups
             cancelButton.onClick.RemoveListener(Close);
             selectButton.onClick.RemoveListener(ConfirmPlanet);
             searchInput.onValueChanged.RemoveListener(Filter);
-            foreach (PlanetSelectionCardView card in cards) card.Dispose();
+            foreach (PlanetSelectionCardView card in _cards) card.Dispose();
             _isInitialized = false;
         }
 
         private void Render()
         {
-            currentPlanetText.text = PlanetDisplayNames.Get(_selectedPlanet);
-            planetPreviewImage.texture = _getPlanetPreview(_selectedPlanet);
-            PlanetMapProfileEntry profile = mapSettings.Profiles.Get(_selectedPlanet);
-            generationPatternImage.texture = profile.Preview;
-            patternNameText.text = profile.Archetype.DisplayName;
+            PlanetGalleryEntry selected = gallery.Get(_selectedPlanet);
+            currentPlanetText.text = selected.Planet.DisplayName;
+            planetPreviewImage.texture = selected.Picture;
+            generationPatternImage.texture = selected.MapPattern;
+            patternNameText.text = selected.Planet.Archetype.DisplayName;
             selectButton.interactable = _model.CanEditSettings;
-            foreach (PlanetSelectionCardView card in cards) card.Render(_selectedPlanet);
+            foreach (PlanetSelectionCardView card in _cards) card.Render(_selectedPlanet);
         }
 
         private void Filter(string query)
         {
             string term = query.Trim();
             int visible = 0;
-            foreach (PlanetSelectionCardView card in cards)
+            foreach (PlanetSelectionCardView card in _cards)
             {
-                bool matches = PlanetDisplayNames.Get(card.Planet).IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0;
+                bool matches = card.Planet.DisplayName.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0;
                 card.gameObject.SetActive(matches);
                 if (matches) visible++;
             }
-            countText.text = $"{visible} / {cards.Length} planets";
+            countText.text = $"{visible} / {_cards.Length} planets";
             emptyState.SetActive(visible == 0);
             scrollRect.StopMovement();
             LayoutRebuilder.ForceRebuildLayoutImmediate(scrollRect.content);
             scrollRect.verticalNormalizedPosition = 1f;
         }
 
-        private void SelectPlanet(int index)
+        private PlanetSelectionCardView CreateCard(PlanetGalleryEntry entry)
         {
-            _selectedPlanet = (PlanetType)index;
+            PlanetSelectionCardView card = Instantiate(cardPrefab, scrollRect.content, false);
+            card.Initialize(entry, SelectPlanet);
+            return card;
+        }
+
+        private void SelectPlanet(PlanetType planet)
+        {
+            _selectedPlanet = planet;
             Render();
         }
 

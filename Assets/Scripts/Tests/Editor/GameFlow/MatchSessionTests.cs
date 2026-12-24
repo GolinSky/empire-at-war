@@ -35,7 +35,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SpectatedSkirmish_HasNoHumansAndIsMarkedSpectated()
         {
-            BattleDefinition spectated = SkirmishPreset.Create(TwoAis(), PlanetType.Coruscant, MapSize.Small,
+            BattleDefinition spectated = SkirmishPreset.Create(TwoAis(), TestPlanets.CORUSCANT, MapSize.Small,
                 BattleVictoryCondition.DestroyEnemyFleet, 1000f, true, BattleRuleset.Standard, 1, MapSpec.NO_DOCK_LIMIT).Build();
 
             Assert.That(spectated.Humans, Is.Empty);
@@ -134,7 +134,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void BattleDefinition_ListsEveryHuman()
         {
-            BattleDefinition battle = SkirmishPreset.Create(TwoHumans(), PlanetType.Coruscant, MapSize.Small,
+            BattleDefinition battle = SkirmishPreset.Create(TwoHumans(), TestPlanets.CORUSCANT, MapSize.Small,
                 BattleVictoryCondition.DestroyEnemyFleet, 1000f, true, BattleRuleset.Standard, 1, MapSpec.NO_DOCK_LIMIT).Build();
 
             Assert.That(battle.Humans, Has.Count.EqualTo(2));

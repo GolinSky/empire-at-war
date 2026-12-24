@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Flow;
@@ -20,7 +19,7 @@ namespace EmpireAtWar.Tests.Editor
         private MapGenerationSettings _settings;
         private MapLayoutGenerator _generator;
 
-        public static IEnumerable<PlanetType> Planets() => Enum.GetValues(typeof(PlanetType)).Cast<PlanetType>();
+        public static IEnumerable<PlanetType> Planets() => PlanetTestAssets.AllTypes();
 
         [SetUp]
         public void SetUp()
@@ -52,7 +51,7 @@ namespace EmpireAtWar.Tests.Editor
                     i % 2 == 0 ? TestFactions.REPUBLIC : TestFactions.SEPARATIST,
                     i == 0 ? PlayerController.Human : PlayerController.Ai, EnemyAiDifficulty.Medium, i);
             MapLayout layout = _generator.Generate(MapSize.Large, players, new Random(RUN_SEED), RUN_SEED, planet, MapSpec.NO_DOCK_LIMIT);
-            MapSizeSettings size = _settings.GetSize(MapSize.Large).ForArchetype(_settings.Profiles.Get(planet), players.Length);
+            MapSizeSettings size = _settings.GetSize(MapSize.Large).ForArchetype(_settings.PlanetCatalog.Get(planet), players.Length);
             Assert.That(layout.SizeRange.Min.x, Is.GreaterThanOrEqualTo(NETWORK_POSITION_MIN));
             Assert.That(layout.SizeRange.Min.y, Is.GreaterThanOrEqualTo(NETWORK_POSITION_MIN));
             Assert.That(layout.SizeRange.Max.x, Is.LessThanOrEqualTo(NETWORK_POSITION_MAX));

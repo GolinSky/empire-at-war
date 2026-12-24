@@ -35,7 +35,7 @@ namespace EmpireAtWar.Battle.Map
             AppendValue(text, "game_mode", battle.Mode.ToString());
             AppendValue(text, "map_type", battle.Map.Type.ToString());
             AppendValue(text, "map_size", battle.Map.Size.ToString());
-            AppendValue(text, "planet", battle.Map.Planet.ToString());
+            AppendValue(text, "planet", PlanetKeys.Get(battle.Map.Planet));
             AppendValue(text, "map_seed", battle.Map.Seed.ToString(invariant));
             AppendValue(text, "victory_condition", battle.VictoryCondition.ToString());
             AppendValue(text, "features", battle.Features.ToString().Replace(',', '|'));

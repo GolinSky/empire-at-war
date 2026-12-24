@@ -17,22 +17,18 @@ public static class BuildPlanetDecorationSets
         var docks = Set("ShipyardDocks", new[] {"EB_DOCK00","EB_DOCK_BREAK"}, new[] {3,1}, new[] {5,2}, .1f,.14f, report);
         var junk = Set("SpaceJunk", new[] {"W_SPACEJUNK","W_SPACEJUNK_MED","W_SPACEJUNK_SML"}, new[] {1,1,1}, new[] {2,3,3}, .18f,.30f, report);
         var containers = Set("ResourceContainers", new[] {"W_ORBITAL_RESOURCE_CONTAINER"}, new[] {3}, new[] {6}, .5f,.8f, report);
-        var profile = AssetDatabase.LoadAssetAtPath<PlanetMapProfile>("Assets/Settings/Data/Models/Map/PlanetMapProfiles.asset");
-        var so = new SerializedObject(profile);
-        var entries = so.FindProperty("entries");
-        for (int i=0;i<entries.arraySize;i++)
+        var catalog = AssetDatabase.LoadAssetAtPath<PlanetCatalog>("Assets/Settings/Data/Models/Map/PlanetCatalog.asset");
+        foreach (PlanetDefinition planet in catalog.Planets)
         {
-            var entry = entries.GetArrayElementAtIndex(i);
-            var planet = entry.FindPropertyRelative("<Planet>k__BackingField");
-            string name = planet.enumNames[planet.enumValueIndex];
             PlanetDecorationSet set = null;
-            if (name == "Kuat") set = docks;
-            if (new[] {"Tatooine","NalHutta","Ryloth","Saleucami","Taris","Atzerri"}.Contains(name)) set = junk;
-            if (new[] {"Kessel","Bonadan","Thyferra","Muunilinst","Sullust","Bespin"}.Contains(name)) set = containers;
-            entry.FindPropertyRelative("<Decorations>k__BackingField").objectReferenceValue = set;
+            if (planet.Key == "Kuat") set = docks;
+            if (new[] {"Tatooine","NalHutta","Ryloth","Saleucami","Taris","Atzerri"}.Contains(planet.Key)) set = junk;
+            if (new[] {"Kessel","Bonadan","Thyferra","Muunilinst","Sullust","Bespin"}.Contains(planet.Key)) set = containers;
+            var so = new SerializedObject(planet);
+            so.FindProperty("decorations").objectReferenceValue = set;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(planet);
         }
-        so.ApplyModifiedPropertiesWithoutUndo();
-        EditorUtility.SetDirty(profile);
         AssetDatabase.SaveAssets();
         return "Saved three sets and planet assignments";
     }

@@ -208,7 +208,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
                     "Start battle" when _model.ActiveTeamCount < 2 => "Choose at least two opposing teams to start a battle.",
                     "Start battle" => "Choose a larger map or close player slots to fit this map.",
                     "Close" => "Return to mode selection.",
-                    "Planet" => $"Choose the battlefield. Current: {_model.Planet}.",
+                    "Planet" => $"Choose the battlefield. Current: {_ui.PlanetName}.",
                     "Map size" => $"Choose the generated battlefield size. Current: {_model.MapSize}.",
                     "Victory condition" => $"Choose the battle objective. Current: {_model.VictoryCondition}.",
                     "Rules" => $"Choose the battle rules. Current: {_model.Ruleset}. " + SkirmishScreenText.DescribeRules(

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
@@ -63,7 +62,7 @@ namespace EmpireAtWar.Tests.Editor
         public void OrbitalSlots_LeaveGapForOffsetMainRelay(MapSize mapSize, int count)
         {
             MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(SETTINGS_PATH);
-            MapSizeSettings size = settings.GetSize(mapSize).ForArchetype(settings.Profiles.Get(PlanetType.Endor), count);
+            MapSizeSettings size = settings.GetSize(mapSize).ForArchetype(settings.PlanetCatalog.Get(TestPlanets.ENDOR), count);
             MapFeatureRadii radii = new MapFeatureRadii(270f, 120f, 540f, 150f);
             StationPlacer placer = new StationPlacer(settings, radii);
             PlayerSlot[] players = CreatePlayers(count);
@@ -93,7 +92,7 @@ namespace EmpireAtWar.Tests.Editor
         public void TwinPassSlots_UseSeparatedFlanksWithContiguousTeamOrder(MapSize mapSize, int count)
         {
             MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(SETTINGS_PATH);
-            MapSizeSettings size = settings.GetSize(mapSize).ForArchetype(settings.Profiles.Get(PlanetType.Mandalore), count);
+            MapSizeSettings size = settings.GetSize(mapSize).ForArchetype(settings.PlanetCatalog.Get(TestPlanets.MANDALORE), count);
             StationPlacer placer = new StationPlacer(settings, new MapFeatureRadii(270f, 120f, 540f, 150f));
             PlayerSlot[] players = CreatePlayers(count);
             Vector3 center = PlanarGeometry.GetCenter(size.Bounds);
@@ -136,9 +135,9 @@ namespace EmpireAtWar.Tests.Editor
             for (int i = 0; i < teamCount; i++) teamSizes[i] = teamSize;
             PlayerSlot[] players = CreateTeams(teamSizes);
             HashSet<MapArchetypeKind> covered = new HashSet<MapArchetypeKind>();
-            foreach (PlanetType planet in Enum.GetValues(typeof(PlanetType)))
+            foreach (PlanetType planet in PlanetTestAssets.AllTypes())
             {
-                PlanetMapProfileEntry profile = settings.Profiles.Get(planet);
+                PlanetDefinition profile = settings.PlanetCatalog.Get(planet);
                 if (profile.Archetype.Kind == MapArchetypeKind.TwinPass ||
                     players.Length > profile.Archetype.MaximumPlayers || !covered.Add(profile.Archetype.Kind)) continue;
                 MapSizeSettings size = settings.GetSize(mapSize).ForArchetype(profile, players.Length);
@@ -207,7 +206,7 @@ namespace EmpireAtWar.Tests.Editor
                 for (int i = 0; i < count; i++) teamSizes[i] = 1;
                 PlayerSlot[] players = CreateTeams(teamSizes);
                 MapSizeSettings corners = settings.GetSize(mapSize);
-                MapSizeSettings ring = corners.ForArchetype(settings.Profiles.Get(PlanetType.Endor), count);
+                MapSizeSettings ring = corners.ForArchetype(settings.PlanetCatalog.Get(TestPlanets.ENDOR), count);
                 for (int seed = 0; seed < 5; seed++)
                 {
                     MapStation[] groupedCorners = placer.Place(corners, players, new Random(seed), true);

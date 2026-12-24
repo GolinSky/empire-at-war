@@ -27,7 +27,7 @@ namespace EmpireAtWar.Battle.Map
 
         public void UpdateState(BattleMap battleMap)
         {
-            PlanetMapProfileEntry profile = _settings.Profiles.Get(_gameModel.PlanetType);
+            PlanetDefinition profile = _settings.PlanetCatalog.Get(_gameModel.PlanetType);
             _view.Apply(_settings.Atmospheres.Get(profile.Biome), _settings.Atmospheres.GetSunFlare(_battle.Map.Seed));
         }
     }

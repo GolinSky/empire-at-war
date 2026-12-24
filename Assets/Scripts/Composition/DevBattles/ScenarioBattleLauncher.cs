@@ -34,10 +34,12 @@ namespace EmpireAtWar.Composition
         private readonly SettingsService _settings;
         private readonly DisplaySettingsApplier _display;
         private readonly FactionCatalog _factions;
+        private readonly PlanetCatalog _planets;
 
         public ScenarioBattleLauncher(SkirmishModel lobby, IGameFlow gameFlow, SettingsService settings,
-            DisplaySettingsApplier display, FactionCatalog factions)
+            DisplaySettingsApplier display, FactionCatalog factions, PlanetCatalog planets)
         {
+            _planets = planets;
             _lobby = lobby;
             _gameFlow = gameFlow;
             _settings = settings;
@@ -74,7 +76,7 @@ namespace EmpireAtWar.Composition
             }
 
             _lobby.SelectMapSize(ScenarioFile.ParseEnum<MapSize>(battle.mapSize));
-            _lobby.SelectPlanet(ScenarioFile.ParseEnum<PlanetType>(battle.planet));
+            _lobby.SelectPlanet(_planets.GetByKey(battle.planet).PlanetType);
             if (!_lobby.CanStart)
             {
                 throw new InvalidOperationException("Skirmish lobby cannot start with this setup.");

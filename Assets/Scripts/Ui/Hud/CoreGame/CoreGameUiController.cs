@@ -1,5 +1,6 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Flow;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Battle.Players;
 using System;
@@ -37,6 +38,7 @@ namespace EmpireAtWar.Ui.Hud.CoreGame
         private readonly BattleDefinition _battle;
         private readonly BattleClock _clock;
         private readonly EndGameLossCatalog _endGameLossCatalog;
+        private readonly PlanetCatalog _planets;
 
         private readonly Dictionary<SkirmishUiRoutePosition, List<ISkirmishUiRoute>> _routes = new();
         private readonly Dictionary<SkirmishUiRoutePosition, bool> _routeStates = new();
@@ -80,8 +82,10 @@ namespace EmpireAtWar.Ui.Hud.CoreGame
             ITooltipService tooltipService,
             IInputBindings bindings,
             IMatchSession session, BattleDefinition battle, BattleClock clock,
-            ILocalPlayer localPlayer, IPointerInput pointer, EndGameLossCatalog endGameLossCatalog) : base(uiService, cancelRouter)
+            ILocalPlayer localPlayer, IPointerInput pointer, EndGameLossCatalog endGameLossCatalog,
+            PlanetCatalog planets) : base(uiService, cancelRouter)
         {
+            _planets = planets;
             _localPlayer = localPlayer;
             _placement = placement;
             _cancelRouter = cancelRouter;
@@ -122,7 +126,7 @@ namespace EmpireAtWar.Ui.Hud.CoreGame
             _endGamePresenter = new EndGameUiController(
                 uiService: UiService, cancelRouter: _cancelRouter,
                 battleVictoryNotifier: _battleVictoryNotifier,
-                lossCatalog: _endGameLossCatalog,
+                lossCatalog: _endGameLossCatalog, planets: _planets,
                 returnToMenu: _skirmishFlow.ExitSkirmish, tooltipService: _tooltipService);
             _selectionService.AddObserver(this);
 

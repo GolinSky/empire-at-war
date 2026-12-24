@@ -2,6 +2,7 @@ using System.IO;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Ui.Menu.Skirmish;
 using UnityEditor;
 using UnityEngine;
 using Random = System.Random;
@@ -12,23 +13,23 @@ namespace EmpireAtWar.Editor
     public static class MapArchetypePreviewBuilder
     {
         private const string SETTINGS_PATH = "Assets/Settings/Data/Models/Map/MapGenerationSettings.asset";
+        private const string GALLERY_PATH = "Assets/Settings/Data/Models/Map/PlanetGallery.asset";
         private const string OUTPUT_PATH = "Assets/Art/Textures/Ui/MapPreviews";
         private const int PREVIEW_SEED = 137;
 
         [MenuItem("Tools/Map/Generate Next Missing Preview")]
         public static void GenerateNext()
         {
-            MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(SETTINGS_PATH);
-            foreach (PlanetMapProfileEntry entry in settings.Profiles.Entries)
+            foreach (PlanetGalleryEntry entry in AssetDatabase.LoadAssetAtPath<PlanetGallery>(GALLERY_PATH).Entries)
             {
-                if (entry.Preview != null) continue;
+                if (entry.MapPattern != null) continue;
                 Generate(entry.Planet);
                 return;
             }
             Debug.Log("All planet map previews are assigned.");
         }
 
-        public static void Generate(PlanetType planet)
+        public static void Generate(PlanetDefinition planet)
         {
             MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(SETTINGS_PATH);
             CaptureSiteData siteData = AssetDatabase.LoadAssetAtPath<CaptureSiteData>(
@@ -52,9 +53,9 @@ namespace EmpireAtWar.Editor
                     PlayerController.Ai, EnemyAiDifficulty.Medium, 1)
             };
             MapLayout layout = new MapLayoutGenerator(settings, radii).Generate(
-                MapSize.Medium, players, new Random(PREVIEW_SEED), PREVIEW_SEED, planet, MapSpec.NO_DOCK_LIMIT);
+                MapSize.Medium, players, new Random(PREVIEW_SEED), PREVIEW_SEED, planet.PlanetType, MapSpec.NO_DOCK_LIMIT);
             Texture2D texture = new MapPreviewRaster(layout).Render(players, settings, radii);
-            string path = OUTPUT_PATH + "/" + planet + ".png";
+            string path = OUTPUT_PATH + "/" + planet.Key + ".png";
             try
             {
                 if (!AssetDatabase.IsValidFolder(OUTPUT_PATH))
@@ -74,19 +75,20 @@ namespace EmpireAtWar.Editor
             EditorUtility.SetDirty(importer);
             importer.SaveAndReimport();
 
-            SerializedObject serialized = new SerializedObject(settings.Profiles);
+            PlanetGallery gallery = AssetDatabase.LoadAssetAtPath<PlanetGallery>(GALLERY_PATH);
+            SerializedObject serialized = new SerializedObject(gallery);
             SerializedProperty entries = serialized.FindProperty("entries");
             for (int i = 0; i < entries.arraySize; i++)
             {
                 SerializedProperty entry = entries.GetArrayElementAtIndex(i);
-                if (entry.FindPropertyRelative("<Planet>k__BackingField").intValue != (int)planet) continue;
-                entry.FindPropertyRelative("<Preview>k__BackingField").objectReferenceValue =
+                if (entry.FindPropertyRelative("planet").objectReferenceValue != planet) continue;
+                entry.FindPropertyRelative("mapPattern").objectReferenceValue =
                     AssetDatabase.LoadAssetAtPath<Texture2D>(path);
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();
-            EditorUtility.SetDirty(settings.Profiles);
+            EditorUtility.SetDirty(gallery);
             AssetDatabase.SaveAssets();
-            Debug.Log($"Map preview saved: {planet}, Medium, duel, seed {PREVIEW_SEED}: {path}");
+            Debug.Log($"Map preview saved: {planet.Key}, Medium, duel, seed {PREVIEW_SEED}: {path}");
         }
     }
 }

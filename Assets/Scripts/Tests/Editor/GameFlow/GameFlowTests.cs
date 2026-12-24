@@ -40,7 +40,7 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.Throws<ArgumentException>(() => controller.StartBattle(SkirmishPreset.Create(
                 sameTeam,
-                PlanetType.Coruscant,
+                TestPlanets.CORUSCANT,
                 MapSize.Small,
                 BattleVictoryCondition.DestroyEnemyFleet,
                 2000f,
@@ -65,7 +65,7 @@ namespace EmpireAtWar.Tests.Editor
 
             controller.StartBattle(SkirmishPreset.Create(
                 players,
-                PlanetType.Coruscant,
+                TestPlanets.CORUSCANT,
                 MapSize.Small,
                 BattleVictoryCondition.DestroyEnemyFleet,
                 2000f,

@@ -1721,7 +1721,8 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(source, Is.Not.Null, path);
             TScope scope = Object.Instantiate(source, _root.transform, false);
             scope.autoRun = false;
-            if (scope is ProjectScope project) project.Install(new ProjectAssetBootstrap(project.Session));
+            if (scope is ProjectScope project)
+                project.Install(new ProjectAssetBootstrap(project.Session, PlanetTestAssets.LoadCatalog()));
             return scope;
         }
 

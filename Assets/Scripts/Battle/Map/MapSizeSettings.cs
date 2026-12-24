@@ -38,12 +38,12 @@ namespace EmpireAtWar.Battle.Map
             };
         }
 
-        public MapSizeSettings ForArchetype(PlanetMapProfileEntry profile, int playerCount)
+        public MapSizeSettings ForArchetype(PlanetDefinition profile, int playerCount)
         {
             MapSizeSettings result = (MapSizeSettings)MemberwiseClone();
             result.IsArchetypeLayout = true;
             result.Archetype = profile.Archetype.Kind;
-            result.PlanetSeed = profile.GetSeed();
+            result.PlanetSeed = profile.Seed;
             float scale = profile.Archetype.BoundsMultiplier * Mathf.Sqrt(Mathf.Max(1f, playerCount / 4f));
             Vector2 center = (Bounds.Min + Bounds.Max) * 0.5f;
             Vector2 half = (Bounds.Max - Bounds.Min) * (scale * 0.5f);

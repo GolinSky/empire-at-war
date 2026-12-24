@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5adb841565069c4baa551e6701b19d6, type: 3}
+  m_Name: NabooPlanetDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Battle.Map.PlanetDefinition
+  planetType: 40
+  key: Naboo
+  displayName: Naboo
+  prefab:
+    m_AssetGUID: bf9e6c3ffb7b06043bb65eb3f750ec63
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  archetype: {fileID: 11400000, guid: 32a57f66add790845a8c2e171a877612, type: 2}
+  biome: 0
+  decorations: {fileID: 0}
+  seed: -861388036
+  additionalRelayPairs: 0
+  additionalHazardPairs: 0

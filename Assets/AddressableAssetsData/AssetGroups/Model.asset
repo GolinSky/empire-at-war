@@ -220,11 +220,6 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: e0805e9f1b34c0a4cbe1ff676599134a
-    m_Address: PlanetCatalog
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ecc171837acaaa745aebac563ac53363
     m_Address: WeaponsData
     m_ReadOnly: 0

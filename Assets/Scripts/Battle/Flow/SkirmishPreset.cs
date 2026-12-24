@@ -36,7 +36,7 @@ namespace EmpireAtWar.Battle.Flow
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0),
             new PlayerSlot(new PlayerId(1), new TeamId(1), KnownFactions.SEPARATIST,
                 PlayerController.Ai, EnemyAiDifficulty.Medium, 1)
-        }, PlanetType.Coruscant, MapSize.Small, BattleVictoryCondition.DestroyEnemyFleet, 1000f, true,
+        }, KnownPlanets.CORUSCANT, MapSize.Small, BattleVictoryCondition.DestroyEnemyFleet, 1000f, true,
             BattleRuleset.Standard, NewMapSeed(), MapSpec.NO_DOCK_LIMIT).Build();
     }
 }

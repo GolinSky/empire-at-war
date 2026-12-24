@@ -19,7 +19,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         {
             if (!model.CanEditSettings || _popups.IsOpen(_handle)) return;
             _handle = _popups.Open(new PlanetSelectionPopupUiController(_uiService, model, presenter,
-                view.RestorePlanetFocus, view.GetPlanetPreview));
+                view.RestorePlanetFocus));
         }
 
         public void Close()

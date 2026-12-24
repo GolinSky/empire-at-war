@@ -46,8 +46,8 @@ namespace EmpireAtWar.Tests.Editor
 
         public static IEnumerable<TestCaseData> Cases()
         {
-            PlanetType[] planets = { PlanetType.Coruscant, PlanetType.Hoth, PlanetType.Mandalore,
-                PlanetType.Endor, PlanetType.Kessel, PlanetType.Dagobah, PlanetType.Kamino };
+            PlanetType[] planets = { TestPlanets.CORUSCANT, TestPlanets.HOTH, TestPlanets.MANDALORE,
+                TestPlanets.ENDOR, TestPlanets.KESSEL, TestPlanets.DAGOBAH, TestPlanets.KAMINO };
             foreach (PlanetType planet in planets)
             foreach (MapSize size in Enum.GetValues(typeof(MapSize)))
             for (int count = 2; count <= MapSizeSettings.MaxPlayers(size); count++)
@@ -83,7 +83,7 @@ namespace EmpireAtWar.Tests.Editor
                     AssertEndpoint(layout, zone.Center, context);
                 }
                 MapSizeSettings size = _settings.GetSize(mapSize);
-                PlanetMapProfileEntry profile = _settings.Profiles.Get(planet);
+                PlanetDefinition profile = _settings.PlanetCatalog.Get(planet);
                 if (profile.Archetype.Kind != MapArchetypeKind.OpenField || count > 4)
                     size = size.ForArchetype(profile, count);
                 Vector3 main = layout.Zones.Single(zone => zone.IsMain).Center;
@@ -129,9 +129,9 @@ namespace EmpireAtWar.Tests.Editor
         public void TwinPass_SeparatesBoundarySlotsWhenContiguousTeamsCannotFitRelays()
         {
             PlayerSlot[] players = CreatePlayers(4, false);
-            MapLayout layout = _generator.Generate(MapSize.Small, players, new Random(0), 0, PlanetType.Mandalore, MapSpec.NO_DOCK_LIMIT);
+            MapLayout layout = _generator.Generate(MapSize.Small, players, new Random(0), 0, TestPlanets.MANDALORE, MapSpec.NO_DOCK_LIMIT);
             MapSizeSettings size = _settings.GetSize(MapSize.Small).ForArchetype(
-                _settings.Profiles.Get(PlanetType.Mandalore), players.Length);
+                _settings.PlanetCatalog.Get(TestPlanets.MANDALORE), players.Length);
             Quaternion inverse = Quaternion.Euler(0f, -size.SkeletonAngle, 0f);
             Vector3 center = PlanarGeometry.GetCenter(size.Bounds);
             // The failing grouped order is 0,2 | 1,3. The nearest boundary exchange is 0,1 | 2,3.
@@ -162,10 +162,10 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void LargeRosters_KeepBaseOuterRelayCount()
         {
-            foreach (PlanetType planet in (PlanetType[])Enum.GetValues(typeof(PlanetType)))
+            foreach (PlanetType planet in PlanetTestAssets.AllTypes())
             foreach (MapSize mapSize in Enum.GetValues(typeof(MapSize)))
             {
-                PlanetMapProfileEntry profile = _settings.Profiles.Get(planet);
+                PlanetDefinition profile = _settings.PlanetCatalog.Get(planet);
                 int expected = _settings.GetSize(mapSize).AdditionalZonePairCount +
                     profile.Archetype.AdditionalRelayPairs + profile.AdditionalRelayPairs;
                 for (int count = 2; count <= MapSizeSettings.MaxPlayers(mapSize); count++)
@@ -175,22 +175,16 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void Profiles_CoverEveryPlanetExactlyOnce()
+        public void Planets_UseEveryArchetype()
         {
-            PlanetType[] planets = (PlanetType[])Enum.GetValues(typeof(PlanetType));
-            Assert.That(_settings.Profiles.Entries.Count, Is.EqualTo(planets.Length));
-            foreach (PlanetType planet in planets)
-            {
-                Assert.That(_settings.Profiles.Get(planet).Archetype, Is.Not.Null, planet.ToString());
-                Assert.That(_settings.Profiles.Get(planet).Preview, Is.Not.Null, planet + " gallery preview");
-            }
-            Assert.That(_settings.Profiles.Entries.Select(entry => entry.Archetype.Kind).Distinct().Count(), Is.EqualTo(7));
+            Assert.That(_settings.PlanetCatalog.Planets.Select(planet => planet.Archetype.Kind).Distinct(),
+                Is.EquivalentTo(Enum.GetValues(typeof(MapArchetypeKind))));
         }
 
-        [TestCase(PlanetType.Hoth, MapSize.Small, 4, 3)]
-        [TestCase(PlanetType.Kessel, MapSize.Medium, 6, 4)]
-        [TestCase(PlanetType.Endor, MapSize.Large, 8, 5)]
-        [TestCase(PlanetType.Kamino, MapSize.Medium, 6, 2)]
+        [TestCase(TestPlanets.HOTH, MapSize.Small, 4, 3)]
+        [TestCase(TestPlanets.KESSEL, MapSize.Medium, 6, 4)]
+        [TestCase(TestPlanets.ENDOR, MapSize.Large, 8, 5)]
+        [TestCase(TestPlanets.KAMINO, MapSize.Medium, 6, 2)]
         public void UnevenAndMultipleTeams_Generate(PlanetType planet, MapSize size, int count, int firstTeamSize)
         {
             PlayerSlot[] players = new PlayerSlot[count];
@@ -205,14 +199,6 @@ namespace EmpireAtWar.Tests.Editor
             foreach (PlayerSlot player in players)
                 AssertInside(layout, layout.GetStationPosition(player.Id), planet.ToString());
             Assert.That(layout.Zones.Count(zone => !zone.IsCapturable), Is.EqualTo(count));
-        }
-
-        [Test]
-        public void MissingProfile_FailsExplicitly()
-        {
-            PlanetMapProfile empty = ScriptableObject.CreateInstance<PlanetMapProfile>();
-            try { Assert.Throws<InvalidOperationException>(() => empty.Get(PlanetType.Coruscant)); }
-            finally { UnityEngine.Object.DestroyImmediate(empty); }
         }
 
         private static PlayerSlot[] CreatePlayers(int count, bool freeForAll)

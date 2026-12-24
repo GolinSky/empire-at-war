@@ -47,7 +47,7 @@ namespace EmpireAtWar.Composition
         {
             autoRun = false;
             base.Awake();
-            Install(new ProjectAssetBootstrap(Session));
+            Install(new ProjectAssetBootstrap(Session, mapGenerationSettings.PlanetCatalog));
             BuildAfterBootstrapAsync(destroyCancellationToken);
         }
 
@@ -89,6 +89,7 @@ namespace EmpireAtWar.Composition
             builder.Register<TimerPoolService>(Lifetime.Singleton);
             builder.Register<TimerPoolTick>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.RegisterInstance(new BattleSaveValidator(Assets, mapGenerationSettings));
+            builder.RegisterInstance(mapGenerationSettings.PlanetCatalog);
             builder.Register<GameFlow>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.RegisterInstance<IBattlePrewarm>(_bootstrap.BattlePreloader);
             builder.Register<OnlineRecoveryProgress>(Lifetime.Singleton);

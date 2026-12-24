@@ -41,7 +41,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Prepare_TransfersTypedCacheAndItsHandleOwnership(GameMode mode, FactionType first, FactionType second)
         {
             using (var loader = new EditorAssetLoader())
-            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload()))
+            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), PlanetTestAssets.LoadCatalog()))
             {
                 preloader.PrepareAsync(CreateBattle(mode, first, second), true, CancellationToken.None).GetAwaiter().GetResult();
                 int loadedCount = loader.Handles.Count;
@@ -101,7 +101,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             BattleDefinition battle = CreateBattle(GameMode.Skirmish, first, second);
             using (var loader = new EditorAssetLoader())
-            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload()))
+            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), PlanetTestAssets.LoadCatalog()))
             {
                 preloader.PrepareAsync(battle, false, CancellationToken.None).GetAwaiter().GetResult();
                 using (CachedAssetService assets = preloader.TakeAssets())
@@ -156,7 +156,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             using (var cancellation = new CancellationTokenSource())
             using (var loader = new EditorAssetLoader())
-            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload()))
+            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), PlanetTestAssets.LoadCatalog()))
             {
                 if (cancel)
                     loader.AfterLoad = () => { if (loader.Handles.Count == 4) cancellation.Cancel(); };
@@ -178,7 +178,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             BattleDefinition battle = SkirmishPreset.Default();
             using (var loader = new EditorAssetLoader())
-            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), settleSeconds: 0f))
+            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), PlanetTestAssets.LoadCatalog(), settleSeconds: 0f))
             {
                 preloader.Request(battle);
                 int requested = loader.Handles.Count;
@@ -199,7 +199,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Request_ForTheSameAssetsLoadsNothingMore()
         {
             using (var loader = new EditorAssetLoader())
-            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), settleSeconds: 0f))
+            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), PlanetTestAssets.LoadCatalog(), settleSeconds: 0f))
             {
                 preloader.Request(CreateBattle(GameMode.Skirmish, TestFactions.REPUBLIC, TestFactions.SEPARATIST));
                 int requested = loader.Handles.Count;
@@ -214,7 +214,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Request_ForOtherAssetsReleasesThePreviousSetFirst()
         {
             using (var loader = new EditorAssetLoader())
-            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), settleSeconds: 0f))
+            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), PlanetTestAssets.LoadCatalog(), settleSeconds: 0f))
             {
                 preloader.Request(CreateBattle(GameMode.Skirmish, TestFactions.REPUBLIC, TestFactions.SEPARATIST));
                 List<AsyncOperationHandle> first = loader.Handles.ToList();
@@ -230,7 +230,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Cancel_ReleasesTheRequestedSet_AndABattleStartForOtherAssetsReleasesItToo()
         {
             using (var loader = new EditorAssetLoader())
-            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), settleSeconds: 0f))
+            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), PlanetTestAssets.LoadCatalog(), settleSeconds: 0f))
             {
                 preloader.Request(CreateBattle(GameMode.Skirmish, TestFactions.REPUBLIC, TestFactions.SEPARATIST));
                 preloader.Cancel();
@@ -251,7 +251,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             BattleDefinition battle = SkirmishPreset.Default();
             using (var loader = new EditorAssetLoader())
-            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), settleSeconds: 0f))
+            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), PlanetTestAssets.LoadCatalog(), settleSeconds: 0f))
             {
                 preloader.PrepareAsync(battle, false, CancellationToken.None).GetAwaiter().GetResult();
                 CachedAssetService assets = preloader.TakeAssets();
@@ -275,7 +275,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             BattleDefinition battle = CreateBattle(GameMode.Skirmish, TestFactions.REPUBLIC, TestFactions.SEPARATIST);
             using (var loader = new EditorAssetLoader())
-            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), settleSeconds: 0f))
+            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), PlanetTestAssets.LoadCatalog(), settleSeconds: 0f))
             {
                 preloader.PrepareAsync(battle, false, CancellationToken.None).GetAwaiter().GetResult();
                 using (CachedAssetService assets = preloader.TakeAssets())
@@ -307,7 +307,7 @@ namespace EmpireAtWar.Tests.Editor
                 new PlayerSlot(new PlayerId(0), new TeamId(0), first, PlayerController.Human, EnemyAiDifficulty.Medium, 0),
                 new PlayerSlot(new PlayerId(1), new TeamId(1), second, PlayerController.Ai, EnemyAiDifficulty.Medium, 1)
             };
-            return SkirmishPreset.Create(players, PlanetType.Coruscant, MapSize.Small,
+            return SkirmishPreset.Create(players, TestPlanets.CORUSCANT, MapSize.Small,
                 BattleVictoryCondition.DestroyEnemyFleet, 1000f, true, BattleRuleset.Standard, 123, MapSpec.NO_DOCK_LIMIT).Build();
         }
 

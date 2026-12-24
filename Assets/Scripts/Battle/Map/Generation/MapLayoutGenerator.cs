@@ -52,20 +52,20 @@ namespace EmpireAtWar.Battle.Map
         public MapLayout Generate(MapSize mapSize, IReadOnlyList<PlayerSlot> players, Random random,
             int hazardSeed, PlanetType planet, int dockLimit)
         {
-            if (ReferenceEquals(_settings.Profiles, null))
-                throw new InvalidOperationException("Map generation requires a planet profile table.");
-            PlanetMapProfileEntry profile = _settings.Profiles.Get(planet);
+            if (ReferenceEquals(_settings.PlanetCatalog, null))
+                throw new InvalidOperationException("Map generation requires a planet catalog.");
+            PlanetDefinition profile = _settings.PlanetCatalog.Get(planet);
             int maximum = MapSizeSettings.MaxPlayers(mapSize);
             if (players.Count < 2 || players.Count > maximum || players.Count > profile.Archetype.MaximumPlayers)
-                throw new InvalidOperationException($"{planet} on {mapSize} does not support {players.Count} players.");
+                throw new InvalidOperationException($"{profile.Key} on {mapSize} does not support {players.Count} players.");
             MapSizeSettings size = _settings.GetSize(mapSize);
             if (profile.Archetype.Kind != MapArchetypeKind.OpenField || players.Count > 4)
                 size = size.ForArchetype(profile, players.Count);
             if (size.IsArchetypeLayout && size.HazardCount > 0 && _settings.Hazards.Count == 0)
-                throw new InvalidOperationException($"{planet} requires {size.HazardCount} hazards, but no hazard presets are configured.");
+                throw new InvalidOperationException($"{profile.Key} requires {size.HazardCount} hazards, but no hazard presets are configured.");
             size.ConfigureStructuralFields(_radii.MainZone, _settings.ZoneClearance);
             return GenerateLayout(mapSize, size, players, random, hazardSeed, dockLimit, profile.Decorations,
-                profile.GetSeed());
+                profile.Seed);
         }
 
         private static bool HasUnevenTeams(IReadOnlyList<PlayerSlot> players)

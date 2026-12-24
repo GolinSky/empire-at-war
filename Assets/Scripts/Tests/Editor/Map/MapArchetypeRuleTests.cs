@@ -21,7 +21,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(1f)]
         public void BeltPasses_RemainOpenEvenAtMaximumNoise(float pass)
         {
-            MapSizeSettings size = GetSize(PlanetType.Hoth);
+            MapSizeSettings size = GetSize(TestPlanets.HOTH);
             Vector3 center = PlanarGeometry.GetCenter(size.Bounds);
             float half = (size.Bounds.Max.x - size.Bounds.Min.x) * 0.5f;
             Quaternion turn = Quaternion.Euler(0f, size.SkeletonAngle, 0f);
@@ -39,7 +39,7 @@ namespace EmpireAtWar.Tests.Editor
         public void BeltGap_TakesPriorityOverRelayPocket()
         {
             MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(SETTINGS_PATH);
-            MapSizeSettings size = GetSize(PlanetType.Hoth);
+            MapSizeSettings size = GetSize(TestPlanets.HOTH);
             Vector3 center = PlanarGeometry.GetCenter(size.Bounds);
             float half = (size.Bounds.Max.x - size.Bounds.Min.x) * 0.5f;
             Quaternion turn = Quaternion.Euler(0f, size.SkeletonAngle, 0f);
@@ -65,7 +65,7 @@ namespace EmpireAtWar.Tests.Editor
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 MapLayoutGenerator generator = new MapLayoutGenerator(settings, new MapFeatureRadii(270f, 120f, 540f, 150f));
                 PlayerSlot[] players = CreateDuel();
-                Assert.That(() => generator.Generate(MapSize.Medium, players, new Random(7), 7, PlanetType.Hoth, MapSpec.NO_DOCK_LIMIT),
+                Assert.That(() => generator.Generate(MapSize.Medium, players, new Random(7), 7, TestPlanets.HOTH, MapSpec.NO_DOCK_LIMIT),
                     Throws.InvalidOperationException.With.Message.Contains("no hazard presets"));
             }
             finally { Object.DestroyImmediate(settings); }
@@ -74,7 +74,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void TwinPass_MainRelayRouteExitsThroughFlank()
         {
-            MapSizeSettings size = GetSize(PlanetType.Mandalore);
+            MapSizeSettings size = GetSize(TestPlanets.MANDALORE);
             Vector3 center = PlanarGeometry.GetCenter(size.Bounds);
             float half = (size.Bounds.Max.x - size.Bounds.Min.x) * 0.5f;
             Quaternion turn = Quaternion.Euler(0f, size.SkeletonAngle, 0f);
@@ -93,7 +93,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(1f)]
         public void TwinPass_MainAccessUsesTheNearFlank(float side)
         {
-            MapSizeSettings size = GetSize(PlanetType.Mandalore);
+            MapSizeSettings size = GetSize(TestPlanets.MANDALORE);
             Vector3 center = PlanarGeometry.GetCenter(size.Bounds);
             float half = (size.Bounds.Max.x - size.Bounds.Min.x) * 0.5f;
             Quaternion turn = Quaternion.Euler(0f, size.SkeletonAngle, 0f);
@@ -109,7 +109,7 @@ namespace EmpireAtWar.Tests.Editor
         public void PlanetMacroSettings_AreStableAcrossRosterScaling()
         {
             MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(SETTINGS_PATH);
-            PlanetMapProfileEntry profile = settings.Profiles.Get(PlanetType.Hoth);
+            PlanetDefinition profile = settings.PlanetCatalog.Get(TestPlanets.HOTH);
             MapSizeSettings duel = settings.GetSize(MapSize.Large).ForArchetype(profile, 2);
             MapSizeSettings full = settings.GetSize(MapSize.Large).ForArchetype(profile, 8);
             Assert.That(full.PlanetSeed, Is.EqualTo(duel.PlanetSeed));
@@ -133,9 +133,9 @@ namespace EmpireAtWar.Tests.Editor
                 new PlayerSlot(new PlayerId(1), new TeamId(1), TestFactions.SEPARATIST,
                     PlayerController.Ai, EnemyAiDifficulty.Medium, 1)
             };
-            MapLayout first = generator.Generate(MapSize.Medium, players, new Random(7), 7, PlanetType.Hoth, MapSpec.NO_DOCK_LIMIT);
-            MapLayout repeated = generator.Generate(MapSize.Medium, players, new Random(7), 7, PlanetType.Hoth, MapSpec.NO_DOCK_LIMIT);
-            MapLayout varied = generator.Generate(MapSize.Medium, players, new Random(19), 19, PlanetType.Hoth, MapSpec.NO_DOCK_LIMIT);
+            MapLayout first = generator.Generate(MapSize.Medium, players, new Random(7), 7, TestPlanets.HOTH, MapSpec.NO_DOCK_LIMIT);
+            MapLayout repeated = generator.Generate(MapSize.Medium, players, new Random(7), 7, TestPlanets.HOTH, MapSpec.NO_DOCK_LIMIT);
+            MapLayout varied = generator.Generate(MapSize.Medium, players, new Random(19), 19, TestPlanets.HOTH, MapSpec.NO_DOCK_LIMIT);
             Assert.That(repeated.Zones.Select(zone => zone.Center), Is.EqualTo(first.Zones.Select(zone => zone.Center)));
             Assert.That(repeated.Sites.Select(site => site.Center), Is.EqualTo(first.Sites.Select(site => site.Center)));
             Assert.That(repeated.Lanes.SelectMany(lane => lane.Points), Is.EqualTo(first.Lanes.SelectMany(lane => lane.Points)));
@@ -157,9 +157,9 @@ namespace EmpireAtWar.Tests.Editor
                 new PlayerSlot(new PlayerId(1), new TeamId(1), TestFactions.SEPARATIST,
                     PlayerController.Ai, EnemyAiDifficulty.Medium, 1)
             };
-            MapLayout layout = generator.Generate(MapSize.Medium, players, new Random(137), 137, PlanetType.AbregadoRae, MapSpec.NO_DOCK_LIMIT);
+            MapLayout layout = generator.Generate(MapSize.Medium, players, new Random(137), 137, TestPlanets.ABREGADO_RAE, MapSpec.NO_DOCK_LIMIT);
             MapSizeSettings size = settings.GetSize(MapSize.Medium).ForArchetype(
-                settings.Profiles.Get(PlanetType.AbregadoRae), players.Length);
+                settings.PlanetCatalog.Get(TestPlanets.ABREGADO_RAE), players.Length);
             size.ConfigureStructuralFields(540f, settings.ZoneClearance);
             Assert.That(size.StructuralFields.Count, Is.EqualTo(2));
             foreach (FieldVolume wall in size.StructuralFields)
@@ -172,9 +172,9 @@ namespace EmpireAtWar.Tests.Editor
         public void BeltPasses_RemainOpenInFinalFieldVolumes()
         {
             MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(SETTINGS_PATH);
-            MapSizeSettings size = GetSize(PlanetType.Hoth);
+            MapSizeSettings size = GetSize(TestPlanets.HOTH);
             MapLayoutGenerator generator = new MapLayoutGenerator(settings, new MapFeatureRadii(270f, 120f, 540f, 150f));
-            MapLayout layout = generator.Generate(MapSize.Medium, CreateDuel(), new Random(7), 7, PlanetType.Hoth, MapSpec.NO_DOCK_LIMIT);
+            MapLayout layout = generator.Generate(MapSize.Medium, CreateDuel(), new Random(7), 7, TestPlanets.HOTH, MapSpec.NO_DOCK_LIMIT);
             Vector3 center = PlanarGeometry.GetCenter(size.Bounds);
             float half = (size.Bounds.Max.x - size.Bounds.Min.x) * 0.5f;
             Quaternion turn = Quaternion.Euler(0f, size.SkeletonAngle, 0f);
@@ -201,7 +201,7 @@ namespace EmpireAtWar.Tests.Editor
         private static MapSizeSettings GetSize(PlanetType planet)
         {
             MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(SETTINGS_PATH);
-            return settings.GetSize(MapSize.Medium).ForArchetype(settings.Profiles.Get(planet), 2);
+            return settings.GetSize(MapSize.Medium).ForArchetype(settings.PlanetCatalog.Get(planet), 2);
         }
     }
 }

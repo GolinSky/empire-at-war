@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Flow;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using Unity.Services.Analytics;
@@ -33,7 +34,7 @@ namespace EmpireAtWar.Platform.Analytics
             analyticsEvent.Set("match_id", data.MatchId);
             analyticsEvent.Set("game_mode", data.Mode.ToString());
             analyticsEvent.Set("map_type", data.MapType.ToString());
-            analyticsEvent.Set("planet", data.Planet.ToString());
+            analyticsEvent.Set("planet", PlanetKeys.Get(data.Planet));
             analyticsEvent.Set("map_size", data.MapSize.ToString());
             analyticsEvent.Set("victory_condition", data.VictoryCondition.ToString());
             analyticsEvent.Set("player_faction", FactionLogKeys.Get(data.PlayerFaction));
