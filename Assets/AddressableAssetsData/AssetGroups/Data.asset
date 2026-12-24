@@ -625,6 +625,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e85a0cfd2cb0ad04b980241d85d8f135
+    m_Address: SunderedHeartShipData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e9f22e2f3db4d4f43999221f208cce86
     m_Address: PeltaShipData
     m_ReadOnly: 0

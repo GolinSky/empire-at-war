@@ -9,6 +9,10 @@ created: "2026-10-29\r"
 
 - [ ] [[Review/Bugs/Enemy_AI_Station_Assault_Gate_And_Center_Hold]] — 2v2 battle (same factions): enemy and ally attack the station mid-game, assaults last > 30 s, no 1–2 ship raids, `Hold/intercept` not the top loss cause, a station damaged before minute 25. Then run `battle_gates.py` on the new battle.
 
+## Sundered Heart
+
+- [ ] [[AssetPipeline/Imports/Sundered Heart Import]] — Rebel battle: buy it at station level 2; check engine glow and trails, gun positions, icon, wreck, Captain Antilles' lines, speed against the CR90.
+
 ## Ship AO UV2 Rebake
 
 - [ ] [[Review/Bugs/Ship_AO_UV2_Rebake]] — In battle: check AO on Resurgent, ISD I, Titan, Xyston, a CIS/Rebel/Republic station, defense satellites and a wreck; no blotches, black patches or seams on visible hull.

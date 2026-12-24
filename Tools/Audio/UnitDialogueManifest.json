@@ -574,6 +574,54 @@
     },
     {
       "faction": "Rebellion",
+      "name": "Antilles",
+      "category": "ships",
+      "units": [
+        "SunderedHeart"
+      ],
+      "actions": {
+        "selection": [
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0101_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0102_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0103_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0104_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0105_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0106_ENG.wav"
+        ],
+        "move": [
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0201_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0202_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0203_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0204_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0205_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0206_ENG.wav"
+        ],
+        "attack": [
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0301_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0302_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0303_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0304_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0305_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0306_ENG.wav"
+        ],
+        "alarm": [
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Generic/U000_RFC0304_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Generic/U000_RFC0301_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Generic/U000_RFC0305_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Assault_Frigate/U000_AAF0102_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Assault_Frigate/U000_AAF0103_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Alarm/U000_XW11807_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Alarm/U000_ASH0303_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Alarm/U000_SSR0201_ENG.wav"
+        ],
+        "damage": [
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Generic/U000_VW11106_ENG.wav",
+          "Assets/Audio/Voices/UnitDialogue/Rebellion/Generic/U000_VW21204_ENG.wav"
+        ]
+      }
+    },
+    {
+      "faction": "Rebellion",
       "name": "Calamari",
       "category": "ships",
       "units": [
@@ -5330,6 +5378,114 @@
       "source": "Audio/Space/Voices/Rebellion/Unit_Attack_Rebel_Space_Station/U000_SSR0201_ENG.wav",
       "sha256": "9fad303655c61e1d02fac78281a943a557c01b6fe1159f8c5f5228193a27fbfb",
       "subtitle": "Primary target acquired"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0101_ENG.wav",
+      "source": "Audio/Shared/Voices/Rebellion/Unit_Select_Antilles/U000_ANT0101_ENG.wav",
+      "sha256": "3611ba29a759f8803d6c163a63b984e677b044a80f483bf041971adf6ce3b268",
+      "subtitle": "Reporting, Commander"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0102_ENG.wav",
+      "source": "Audio/Shared/Voices/Rebellion/Unit_Select_Antilles/U000_ANT0102_ENG.wav",
+      "sha256": "9d625c759b5f4c3b3a47ae3fa7d0e325db0f04c5687db95dc0f8376debe14859",
+      "subtitle": "Standing By"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0103_ENG.wav",
+      "source": "Audio/Shared/Voices/Rebellion/Unit_Select_Antilles/U000_ANT0103_ENG.wav",
+      "sha256": "6366b5e8e8e3db0264c4f4c8fa861736016aaaaa28730338dd0383e789e5d2e1",
+      "subtitle": "I read you"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0104_ENG.wav",
+      "source": "Audio/Shared/Voices/Rebellion/Unit_Select_Antilles/U000_ANT0104_ENG.wav",
+      "sha256": "6bbb19790f230a4fa0a369755d27bfae2e03a49580d806c67ccc7c2ac6ff4f7c",
+      "subtitle": "Reporting In"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0105_ENG.wav",
+      "source": "Audio/Shared/Voices/Rebellion/Unit_Select_Antilles/U000_ANT0105_ENG.wav",
+      "sha256": "fd7916839ff03914372cb3ff35e8266ffcbafa526090e230249b4946695bcf09",
+      "subtitle": "Receiving your transmission"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0106_ENG.wav",
+      "source": "Audio/Shared/Voices/Rebellion/Unit_Select_Antilles/U000_ANT0106_ENG.wav",
+      "sha256": "61b9a6a33c7a81e0c5c0e27342545f8982b350d69390ba3630d3a4a163faf334",
+      "subtitle": "How may I assist?"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0201_ENG.wav",
+      "source": "Audio/Shared/Voices/Rebellion/Unit_Move_Antilles/U000_ANT0201_ENG.wav",
+      "sha256": "a4d1142cc83252564a6d2284748413fdcf771e827238c787a612e6abb71e7e0b",
+      "subtitle": "Moving ahead"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0202_ENG.wav",
+      "source": "Audio/Shared/Voices/Rebellion/Unit_Move_Antilles/U000_ANT0202_ENG.wav",
+      "sha256": "21d9e476520e327ca042b4ba5e96b7c10a9eabdf857c761d3dd70e382f21750b",
+      "subtitle": "Adjusting Course"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0203_ENG.wav",
+      "source": "Audio/Shared/Voices/Rebellion/Unit_Move_Antilles/U000_ANT0203_ENG.wav",
+      "sha256": "f3e39e7100ecf49fc320158eb3b1ae5f9cc86385a9f9c88595d9e62d9c208bd1",
+      "subtitle": "On the move"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0204_ENG.wav",
+      "source": "Audio/Shared/Voices/Rebellion/Unit_Move_Antilles/U000_ANT0204_ENG.wav",
+      "sha256": "e08dfae7efb18d7acf32fd90c501e3fc48d612d339e7d14578eac81f7f71cdff",
+      "subtitle": "Received"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0205_ENG.wav",
+      "source": "Audio/Shared/Voices/Rebellion/Unit_Move_Antilles/U000_ANT0205_ENG.wav",
+      "sha256": "d818c9fabd685b1a9fd9d090bc2f616bc2c645f9249606e43579b5ae9342439a",
+      "subtitle": "Proceeding"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0206_ENG.wav",
+      "source": "Audio/Shared/Voices/Rebellion/Unit_Move_Antilles/U000_ANT0206_ENG.wav",
+      "sha256": "269c95ecb1477463e039fa4ef150badd7c09bc40a2d54e75ad30d1c1d1a7077f",
+      "subtitle": "Heading to destination"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0301_ENG.wav",
+      "source": "Audio/Shared/Voices/Rebellion/Unit_Attack_Antilles/U000_ANT0301_ENG.wav",
+      "sha256": "00c6c1bdf619ef2634c19f22fab1698b434fad438a1abde0ca1dffb1fc6402b1",
+      "subtitle": "Target Confirmed"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0302_ENG.wav",
+      "source": "Audio/Shared/Voices/Rebellion/Unit_Attack_Antilles/U000_ANT0302_ENG.wav",
+      "sha256": "f84efdb2e67c46b77bb87e35c709e00cd474167981b01e1ed1995aeb45ae684d",
+      "subtitle": "I'll take care of it"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0303_ENG.wav",
+      "source": "Audio/Shared/Voices/Rebellion/Unit_Attack_Antilles/U000_ANT0303_ENG.wav",
+      "sha256": "560f8779261aa7b04d99d4c53c8dbb67de239d01f469bab61c4ad93e432f882d",
+      "subtitle": "Weapons armed"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0304_ENG.wav",
+      "source": "Audio/Shared/Voices/Rebellion/Unit_Attack_Antilles/U000_ANT0304_ENG.wav",
+      "sha256": "936e16388e56b0406824c1d9aa02034e41e22b1d0bdc10f1d88d5dab958ad1c3",
+      "subtitle": "Attacking!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0305_ENG.wav",
+      "source": "Audio/Shared/Voices/Rebellion/Unit_Attack_Antilles/U000_ANT0305_ENG.wav",
+      "sha256": "57166c1c066477e40e33454e9e167e5969f12afec23f64f3669a2c519d4ddd3a",
+      "subtitle": "Engage!"
+    },
+    {
+      "asset": "Assets/Audio/Voices/UnitDialogue/Rebellion/Antilles/U000_ANT0306_ENG.wav",
+      "source": "Audio/Shared/Voices/Rebellion/Unit_Attack_Antilles/U000_ANT0306_ENG.wav",
+      "sha256": "b34a6f6e4a7a3b6b80dc54a188ab4c6d4d83ff1e9d6f58d2c0b5e3596bd919f8",
+      "subtitle": "Lets do some damage!"
     }
   ]
 }

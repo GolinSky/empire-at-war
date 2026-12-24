@@ -52,6 +52,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(ShipType.RaiderCorvette)]
         [TestCase(ShipType.Tartan)]
         [TestCase(ShipType.CorellianCorvette)]
+        [TestCase(ShipType.SunderedHeart)]
         [TestCase(ShipType.Crusader)]
         [TestCase(ShipType.InterceptorIV)]
         [TestCase(ShipType.InterceptorFrigate)]

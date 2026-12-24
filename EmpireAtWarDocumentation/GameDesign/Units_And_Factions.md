@@ -37,6 +37,7 @@ verification: Checked faction roster entries, 7-tier warship class ladder, 27
 
 - CR90: `Corvette`, anti-fighter/anti-bomber. Base hull/shields `600/600`, speed `35` units/s. Eight baked `Laser` and two `PointDefense` mounts.
 - CR90 purchase: `1,250` credits, `20 s`, level `1`, population `3`, maximum `10`. No hangar bays. Power to Engines uses `BoostEnginePower` (ID `4`).
+- Sundered Heart (2026-12-24): Rebel hero `Corvette`, one at a time, no abilities yet → [[AssetPipeline/Imports/Sundered Heart Import]].
 - Vulture: `Fighter` with `13` members, each `44` hull and `0` shields. Base combined hull `572`, cruise/combat speed `43.2/48` units/s, and `13` baked weapon mounts (one laser per fighter).
 - Endurance: three hangar bays with `8` reserve and `2` maximum active squadrons each.
 - Combat classes (`ShipClass`): Fighter (`0`), Bomber (`1`), Interceptor (`7`), HeroStrikecraft (`9`), Corvette (`2`), Frigate (`3`), Cruiser (`8`), HeavyCruiser (`10`), Capital (`4`), BattleCruiser (`5`), Dreadnought (`11`), Structure (`6`). They select matrix/bias behavior; a display-name phrase does not define a new class.

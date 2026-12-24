@@ -2331,3 +2331,17 @@ MonoBehaviour:
         m_SubObjectType: 
         m_SubObjectGUID: 
         m_EditorAssetChanged: 0
+    - key: SunderedHeartShipView
+      value:
+        m_AssetGUID: 98617125caab4284e86caf7bc3178de1
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: SunderedHeartShipData
+      value:
+        m_AssetGUID: e85a0cfd2cb0ad04b980241d85d8f135
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0

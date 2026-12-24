@@ -90,6 +90,7 @@ namespace EmpireAtWar.Battle.Entities
         AssaultFrigateMkII = 309,
         ViscountPrototype = 331,
         ViscountDreadnought = 332,
+        SunderedHeart = 333,
 
         //underworld
         Crusader = 400,

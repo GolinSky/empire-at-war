@@ -5,7 +5,7 @@
 - Imported clips: `Assets/Audio/Voices/UnitDialogue/<Faction>/<VoiceSet>/`.
 - Mapping asset: `Assets/Settings/Data/Models/Audio/ShipSfxData.asset`.
 - `UnitDialogueManifest.json` records exact source paths, SHA-256 hashes, subtitles and typed assignments.
-- 690 WAVs / 20,854,398 source bytes; original filenames preserved.
+- 708 WAVs / 21,635,002 source bytes; original filenames preserved.
 - Import: mono, Vorbis quality 0.5, compressed in memory, preloaded, original sample rate.
 
 ## Routing
@@ -13,7 +13,7 @@
 - `AudioDialogShipComponent` reads its injected `IUnitTypeFacade` once during construction.
 - `ShipSfxData.GetVoiceSet(faction, unitType)` chooses a typed ship/squadron override, then the faction default.
 - Generic Empire/Rebellion replies use `Unit_Select_*_Field`, `Unit_Move_*_Field` and `Unit_Attack_*_Field`.
-- Specific ship sets: Victory variants, ISD I/II/III, Acclamator Assault, Tartan, Nebulon-B, Corellian Corvette, Mon Calamari/Home One/MC80 Independence, MC30c and Assault Frigate Mk II.
+- Specific ship sets: Victory variants, ISD I/II/III, Acclamator Assault, Tartan, Nebulon-B, Corellian Corvette, Sundered Heart (Captain Antilles), Mon Calamari/Home One/MC80 Independence, MC30c and Assault Frigate Mk II.
 - Specific squadron sets: TIE Fighter, TIE Bomber, TIE Interceptor, X-Wing and Y-Wing.
 - Unmatched units use their faction's generic officer; Republic/Separatist defaults remain unchanged.
 - Executor uses the generic Empire officer: the extracted Executor set contains Vader speech and reprimands.
