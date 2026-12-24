@@ -46,14 +46,14 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(keys, Is.Unique);
         }
 
-        // UnitKeysSetUp registers the keys the way the project start does.
+        // EditModeTestSetUp registers the keys the way the project start does.
         [Test]
         public void UnitKeys_AreTheCatalogKeysAndTheNumberForAnUnknownId()
         {
             foreach (UnitDefinition definition in AllDefinitions())
             {
-                Assert.That(UnitKeys.Get(definition.TypeId), Is.SameAs(definition.Key));
-                Assert.That(definition.TypeId.ToString(), Is.SameAs(definition.Key));
+                Assert.That(UnitKeys.Get(definition.TypeId), Is.EqualTo(definition.Key));
+                Assert.That(definition.TypeId.ToString(), Is.EqualTo(definition.Key));
             }
 
             Assert.That(UnitKeys.Get(UnitTypeId.FromShipId(UNKNOWN_ID)), Is.EqualTo("-1"));

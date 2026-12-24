@@ -72,7 +72,7 @@ namespace EmpireAtWar.Tests.Editor
             foreach (FactionDefinition faction in _factions)
             {
                 SerializedProperty rows = new SerializedObject(faction.FleetJobs).FindProperty("entries");
-                Assert.That(faction.FleetJobs.Entries, Has.Count.EqualTo(rows.arraySize), faction.name);
+                Assert.That(faction.FleetJobs.Entries.Count, Is.EqualTo(rows.arraySize), faction.name);
                 for (int i = 0; i < rows.arraySize; i++)
                 {
                     SerializedProperty row = rows.GetArrayElementAtIndex(i);

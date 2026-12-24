@@ -1,14 +1,41 @@
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Editor;
+using EmpireAtWar.Tests.Editor;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 // Global namespace: an NUnit SetUpFixture only wraps tests in its own namespace, and the editor tests span several.
+// The only one there: NUnit runs just one SetUpFixture of the global namespace and skips the others silently.
 [SetUpFixture]
-public sealed class SceneLeakGuard
+public sealed class EditModeTestSetUp
 {
     private HashSet<GameObject> _rootsBefore;
+
+    // The game fills both key tables at project start, which Edit Mode tests skip.
+    [OneTimeSetUp]
+    public void RegisterKeys()
+    {
+        UnitCatalog units = EditorUnitCatalog.Load();
+        foreach (UnitDefinition ship in units.Ships)
+        {
+            UnitKeys.Register(ship.TypeId, ship.Key);
+        }
+
+        foreach (UnitDefinition squadron in units.Squadrons)
+        {
+            UnitKeys.Register(squadron.TypeId, squadron.Key);
+        }
+
+        foreach (FactionDefinition faction in TestFactionCatalog.Load().Factions)
+        {
+            FactionLogKeys.Register(faction.Id, faction.Key);
+        }
+    }
 
     [OneTimeSetUp]
     public void RecordRoots() => _rootsBefore = new HashSet<GameObject>(CollectSavedRoots());
