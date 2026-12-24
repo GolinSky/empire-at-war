@@ -9,13 +9,16 @@ namespace EmpireAtWar.Battle.Flow
         public MapSize Size { get; }
         /// <summary>Seeds the generated layout; only <see cref="MapType.Full"/> maps use it.</summary>
         public int Seed { get; }
-        /// <summary>The generated map holds a Merchant Space Dock; false in every mode but Skirmish and in Skirmish
-        /// saves older than the dock, whose maps rebuild without it.</summary>
-        public bool HasDock { get; }
+        /// <summary>A new Skirmish map: as many Merchant Space Docks as its size aims for.</summary>
+        public const int NO_DOCK_LIMIT = int.MaxValue;
 
-        public MapSpec(MapType type, PlanetType planet, MapSize size, int seed = 0, bool hasDock = false)
+        /// <summary>Most Merchant Space Docks the generated map may hold. 0 in every mode but Skirmish and in Skirmish
+        /// saves older than the dock; 1 in saves made while every map had one. Their maps rebuild unchanged.</summary>
+        public int DockLimit { get; }
+
+        public MapSpec(MapType type, PlanetType planet, MapSize size, int seed = 0, int dockLimit = 0)
         {
-            HasDock = hasDock;
+            DockLimit = dockLimit;
             Type = type;
             Planet = planet;
             Size = size;

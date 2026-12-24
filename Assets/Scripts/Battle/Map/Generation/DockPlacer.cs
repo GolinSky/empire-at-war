@@ -32,24 +32,41 @@ namespace EmpireAtWar.Battle.Map
 
         /// <summary>Adds one dock to the nodes, or nothing when no spot fits.</summary>
         /// <param name="approach">Dock to the nearest lane; asteroid fields must keep it open like a lane.</param>
+        /// <summary>
+        /// Adds docks to the nodes: up to <paramref name="limit"/>, at most <see cref="MapSizeSettings.DockCount"/>.
+        /// The first takes any valid spot. Each further one takes only a spot equally far from every team, so fewer
+        /// may be placed.
+        /// </summary>
+        /// <param name="approaches">Gets one line per dock to its nearest lane; asteroid fields must keep it open
+        /// like a lane.</param>
+        /// <returns>False when not even one dock fits.</returns>
         public bool TryPlace(MapSizeSettings size, IReadOnlyList<MapStation> stations,
             IReadOnlyList<PlayerSlot> players, List<MapNode> nodes, IReadOnlyList<MapLane> lanes,
-            IReadOnlyList<HazardShape> hazards, IReadOnlyList<FieldVolume> reserved, int seed, out MapLane approach)
+            IReadOnlyList<HazardShape> hazards, IReadOnlyList<FieldVolume> reserved, int seed, int limit,
+            List<MapLane> approaches)
         {
-            approach = null;
             List<Vector3> spots = FindSpots(size, stations, nodes, lanes, hazards, reserved);
-            if (spots.Count == 0) return false;
             List<Vector3> fair = spots.FindAll(spot => IsFair(spot, stations, players));
-            List<Vector3> choices = fair.Count > 0 ? fair : spots;
-            Vector3 position = choices[new Random(seed ^ SALT).Next(choices.Count)];
-            int pointId = 0;
-            foreach (MapNode node in nodes)
+            Random random = new Random(seed ^ SALT);
+            float spacing = Mathf.Max(size.DockSpacing, 2f * _radius + SITE_GAP);
+            int count = Mathf.Min(limit, size.DockCount);
+            int first = nodes.Count;
+            while (nodes.Count - first < count)
             {
-                pointId = Mathf.Max(pointId, node.PointId + 1);
+                // Only the first dock is guaranteed, so only it may sit nearer to one team.
+                List<Vector3> choices = fair.Count > 0 || nodes.Count > first ? fair : spots;
+                if (choices.Count == 0) break;
+                Vector3 position = choices[random.Next(choices.Count)];
+                int pointId = 0;
+                foreach (MapNode node in nodes)
+                {
+                    pointId = Mathf.Max(pointId, node.PointId + 1);
+                }
+                nodes.Add(new MapNode(MapNodeKind.DockSite, position, PlayerId.None, _radius, pointId) { Mirror = nodes.Count });
+                approaches.Add(CreateApproach(position, lanes));
+                fair.RemoveAll(spot => PlanarGeometry.Distance(spot, position) < spacing);
             }
-            nodes.Add(new MapNode(MapNodeKind.DockSite, position, PlayerId.None, _radius, pointId) { Mirror = nodes.Count });
-            approach = CreateApproach(position, lanes);
-            return true;
+            return nodes.Count > first;
         }
 
         /// <summary>Every grid spot that keeps the dock's clearances.</summary>

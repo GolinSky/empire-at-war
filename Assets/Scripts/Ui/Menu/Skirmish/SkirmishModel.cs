@@ -91,7 +91,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         public BattleDefinition CreateBattle()
         {
             return SkirmishPreset.Create(CreatePlayers(), Planet, MapSize,
-                VictoryCondition, StartingMoney, SuperWeapons, Ruleset, SkirmishPreset.NewMapSeed(), hasDock: true).Build();
+                VictoryCondition, StartingMoney, SuperWeapons, Ruleset, SkirmishPreset.NewMapSeed(), MapSpec.NO_DOCK_LIMIT).Build();
         }
 
         /// <param name="occupant">

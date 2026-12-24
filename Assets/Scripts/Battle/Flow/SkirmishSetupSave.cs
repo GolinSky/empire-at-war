@@ -18,8 +18,10 @@ namespace EmpireAtWar.Battle.Flow
         [SerializeField] private bool superWeapons;
         [SerializeField] private BattleRuleset ruleset;
         [SerializeField] private int mapSeed;
-        // Missing in saves older than the Merchant Space Dock: false rebuilds their map without it.
+        // Read only: true in saves made while every map had exactly one Merchant Space Dock.
         [SerializeField] private bool hasDock;
+        // Missing in saves older than several docks per map: they rebuild with one dock or, older still, with none.
+        [SerializeField] private int dockLimit;
 
         public static SkirmishSetupSave From(BattleDefinition battle) => new SkirmishSetupSave
         {
@@ -31,10 +33,11 @@ namespace EmpireAtWar.Battle.Flow
             superWeapons = battle.HasFeature(BattleFeatures.SuperWeapons),
             ruleset = battle.Ruleset,
             mapSeed = battle.Map.Seed,
-            hasDock = battle.Map.HasDock
+            dockLimit = battle.Map.DockLimit
         };
 
         public BattleDefinition Rebuild() => SkirmishPreset.Create(players.Select(player => player.ToSlot()).ToArray(),
-            planet, mapSize, victoryCondition, startingMoney, superWeapons, ruleset, mapSeed, hasDock).Build();
+            planet, mapSize, victoryCondition, startingMoney, superWeapons, ruleset, mapSeed,
+            dockLimit > 0 ? dockLimit : hasDock ? 1 : 0).Build();
     }
 }

@@ -1251,7 +1251,7 @@ namespace EmpireAtWar.Tests.Editor
                 _project.Build();
             _project.Session.Battle = SkirmishPreset.Create(TestPlayers.CreateDuel().Players,
                 _project.Session.PlanetType, MapSize.Small, _project.Session.VictoryCondition, 1000f, true,
-                BattleRuleset.Standard, 0, hasDock: false).Build();
+                BattleRuleset.Standard, 0, dockLimit: 0).Build();
             bool superWeapons = (features & BattleFeatures.SuperWeapons) != 0;
             if (features != BattleFeatures.All)
             {
@@ -1680,7 +1680,7 @@ namespace EmpireAtWar.Tests.Editor
             })) _project.Build();
             _project.Session.Battle = battle ?? SkirmishPreset.Create(TestPlayers.CreateDuel().Players,
                 _project.Session.PlanetType, MapSize.Small, _project.Session.VictoryCondition, 1000f, true,
-                BattleRuleset.Standard, 0, hasDock: false).Build();
+                BattleRuleset.Standard, 0, dockLimit: 0).Build();
         }
 
         /// <summary>Builds a battle scope for the project's battle; called again, it stands in for the scene a load rebuilds.</summary>

@@ -185,7 +185,7 @@ namespace EmpireAtWar.Tests.Editor
                 new PlayerSlot(new PlayerId(1), new TeamId(1), second, PlayerController.Ai, EnemyAiDifficulty.Medium, 1)
             };
             return SkirmishPreset.Create(players, PlanetType.Coruscant, MapSize.Small,
-                BattleVictoryCondition.DestroyEnemyFleet, 1000f, true, BattleRuleset.Standard, 123, hasDock: true).Build();
+                BattleVictoryCondition.DestroyEnemyFleet, 1000f, true, BattleRuleset.Standard, 123, MapSpec.NO_DOCK_LIMIT).Build();
         }
 
         private sealed class EditorAssetLoader : IAssetHandleLoader, IDisposable

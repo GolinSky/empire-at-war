@@ -970,7 +970,7 @@ namespace EmpireAtWar.Tests.Editor
             BattleDefinition battle = SkirmishPreset.Create(TestPlayers.CreateTeamGame().Players,
                 PlanetType.Coruscant, MapSize.Large,
                 BattleVictoryCondition.DestroyEnemyFleet, 1000f, true, BattleRuleset.Standard,
-                SkirmishPreset.NewMapSeed(), hasDock: true).Build();
+                SkirmishPreset.NewMapSeed(), MapSpec.NO_DOCK_LIMIT).Build();
             BattleDefinition loaded = JsonUtility.FromJson<BattleSetupSave>(
                 JsonUtility.ToJson(BattleSetupSave.From(battle))).Rebuild();
 
@@ -980,7 +980,7 @@ namespace EmpireAtWar.Tests.Editor
         private MapLayout GenerateFor(BattleDefinition battle)
         {
             return _generator.Generate(battle.Map.Size, battle.Slots, new Random(battle.Map.Seed), battle.Map.Seed,
-                battle.Map.Planet, battle.Map.HasDock);
+                battle.Map.Planet, battle.Map.DockLimit);
         }
 
         // The baseline includes the visual rocks retained by RockScatter's 50% density reduction.
@@ -1001,7 +1001,7 @@ namespace EmpireAtWar.Tests.Editor
         public void OpenField_MatchesGeometryBaseline(MapSize mapSize, int seed, string expected)
         {
             MapLayout layout = _generator.Generate(mapSize, TestPlayers.CreateTeamGame().Players,
-                new Random(seed), seed, PlanetType.Coruscant, hasDock: false);
+                new Random(seed), seed, PlanetType.Coruscant, dockLimit: 0);
             using (var hash = System.Security.Cryptography.SHA256.Create())
                 Assert.That(BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(Fingerprint(layout))))
                     .Replace("-", ""), Is.EqualTo(expected));

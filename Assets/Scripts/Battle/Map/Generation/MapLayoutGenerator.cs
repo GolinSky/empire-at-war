@@ -44,12 +44,13 @@ namespace EmpireAtWar.Battle.Map
             Random random,
             int hazardSeed)
         {
-            return GenerateLayout(mapSize, _settings.GetSize(mapSize), players, random, hazardSeed, false);
+            return GenerateLayout(mapSize, _settings.GetSize(mapSize), players, random, hazardSeed, 0);
         }
 
-        /// <param name="hasDock">False rebuilds the same layout as before the Merchant Space Dock existed.</param>
+        /// <param name="dockLimit">Most Merchant Space Docks placed. 0 rebuilds the layout from before the dock existed,
+        /// 1 the layout from when every map had one; <see cref="Flow.MapSpec.NO_DOCK_LIMIT"/> lets the map size decide.</param>
         public MapLayout Generate(MapSize mapSize, IReadOnlyList<PlayerSlot> players, Random random,
-            int hazardSeed, PlanetType planet, bool hasDock)
+            int hazardSeed, PlanetType planet, int dockLimit)
         {
             if (ReferenceEquals(_settings.Profiles, null))
                 throw new InvalidOperationException("Map generation requires a planet profile table.");
@@ -63,7 +64,7 @@ namespace EmpireAtWar.Battle.Map
             if (size.IsArchetypeLayout && size.HazardCount > 0 && _settings.Hazards.Count == 0)
                 throw new InvalidOperationException($"{planet} requires {size.HazardCount} hazards, but no hazard presets are configured.");
             size.ConfigureStructuralFields(_radii.MainZone, _settings.ZoneClearance);
-            return GenerateLayout(mapSize, size, players, random, hazardSeed, hasDock, profile.Decorations,
+            return GenerateLayout(mapSize, size, players, random, hazardSeed, dockLimit, profile.Decorations,
                 profile.GetSeed());
         }
 
@@ -85,7 +86,7 @@ namespace EmpireAtWar.Battle.Map
         }
 
         private MapLayout GenerateLayout(MapSize mapSize, MapSizeSettings size,
-            IReadOnlyList<PlayerSlot> players, Random random, int hazardSeed, bool hasDock,
+            IReadOnlyList<PlayerSlot> players, Random random, int hazardSeed, int dockLimit,
             PlanetDecorationSet decorations = null, int planetSeed = 0)
         {
             List<MapNode> nodes = new List<MapNode>();
@@ -182,19 +183,19 @@ namespace EmpireAtWar.Battle.Map
                 HazardShape[] hazards = new HazardShape[spots.Count];
                 for (int i = 0; i < hazards.Length; i++)
                     hazards[i] = new HazardShape(spots[i]);
-                // The dock follows the hazards, which avoid relays only, and has its own random stream: stations,
-                // relays, lanes and hazards of a seed stay the same with and without it.
+                // The docks follow the hazards, which avoid relays only, and have their own random stream: stations,
+                // relays, lanes and hazards of a seed stay the same with and without them.
                 List<MapLane> openLanes = lanes;
-                if (hasDock)
+                if (dockLimit > 0)
                 {
+                    // Fields keep the ground between dock and lane open, or ships could not reach the capture circle.
+                    openLanes = new List<MapLane>(lanes);
                     if (!_dockPlacer.TryPlace(size, stations, players, nodes, lanes, hazards, reserved, hazardSeed,
-                            out MapLane approach))
+                            dockLimit, openLanes))
                     {
                         dockFailures++;
                         continue;
                     }
-                    // Fields keep the ground between dock and lane open, or ships could not reach the capture circle.
-                    openLanes = new List<MapLane>(lanes) { approach };
                 }
                 // Free pads join the nodes before fields grow, so fields, fills and decorations clear around them.
                 if (!_freeSatellitePlacer.TryPlace(size, stations, nodes, lanes, hazards, reserved, hazardSeed))
@@ -276,7 +277,7 @@ namespace EmpireAtWar.Battle.Map
         private static List<SiteSpot> CreateSites(IReadOnlyList<MapNode> nodes)
         {
             List<SiteSpot> sites = new List<SiteSpot>();
-            SiteSpot? dock = null;
+            List<SiteSpot> docks = new List<SiteSpot>();
             foreach (MapNode node in nodes)
             {
                 switch (node.Kind)
@@ -288,12 +289,12 @@ namespace EmpireAtWar.Battle.Map
                         sites.Add(new SiteSpot(node.Center, CaptureSiteKind.Satellite, node.Owner, node.PointId));
                         break;
                     case MapNodeKind.DockSite:
-                        dock = new SiteSpot(node.Center, CaptureSiteKind.Dock, node.Owner, node.PointId);
+                        docks.Add(new SiteSpot(node.Center, CaptureSiteKind.Dock, node.Owner, node.PointId));
                         break;
                 }
             }
-            // Saves and snapshots address sites by index, so the dock never shifts the others.
-            if (dock.HasValue) sites.Add(dock.Value);
+            // Saves and snapshots address sites by index, so the docks never shift the others.
+            sites.AddRange(docks);
             return sites;
         }
     }

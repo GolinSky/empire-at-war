@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Players;
@@ -57,7 +58,7 @@ namespace EmpireAtWar.Tests.Editor
                 PlayerSlot[] players = Enumerable.Range(0, count).Select(index => new PlayerSlot(
                     new PlayerId(index), new TeamId(index), index % 2 == 0 ? FactionType.Republic : FactionType.Separatist,
                     index == 0 ? PlayerController.Human : PlayerController.Ai, EnemyAiDifficulty.Medium, index)).ToArray();
-                MapLayout layout = _generator.Generate(MapSize.Large, players, new Random(seed), seed, profile.Planet, hasDock: true);
+                MapLayout layout = _generator.Generate(MapSize.Large, players, new Random(seed), seed, profile.Planet, MapSpec.NO_DOCK_LIMIT);
                 var obstacles = new List<ObstacleContact>();
                 foreach (AsteroidField field in layout.Fields)
                 foreach (FieldVolume volume in field.Volumes)

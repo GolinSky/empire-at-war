@@ -157,6 +157,7 @@ namespace EmpireAtWar.Platform.Saves
             if (save.ReinforcementZones.Length != expectedZones)
                 throw new InvalidDataException($"Saved {save.ReinforcementZones.Length} reinforcement zones; the map has {expectedZones}.");
             int expectedSites = 0;
+            int optionalDocks = 0;
             if (definition.HasFeature(BattleFeatures.CaptureSites) && definition.HasFeature(BattleFeatures.MiningSites))
             {
                 if (definition.Map.Type == MapType.Survival)
@@ -165,13 +166,19 @@ namespace EmpireAtWar.Platform.Saves
                     expectedSites = SurvivalSiteCounts.GetSiteCount(size, false);
                 }
                 else if (definition.Map.Type == MapType.Full)
+                {
+                    // Only the first Merchant Space Dock is guaranteed; the map may hold fewer than it aims for.
+                    int docks = Math.Min(definition.Map.DockLimit, size.DockCount);
+                    optionalDocks = Math.Max(0, docks - 1);
                     expectedSites = definition.Slots.Count * (1 + _mapSettings.HomeSatelliteCount) +
                         _mapSettings.MainZoneMiningCount + _mapSettings.MainZoneSatelliteCount +
                         2 * size.AdditionalZonePairCount * (1 + _mapSettings.AdditionalZoneSatelliteCount) +
-                        size.FreeSatelliteCount + (definition.Map.HasDock ? 1 : 0);
+                        size.FreeSatelliteCount + docks - optionalDocks;
+                }
             }
-            if (save.CaptureSites.Length != expectedSites)
-                throw new InvalidDataException($"Saved {save.CaptureSites.Length} capture sites; the map has {expectedSites}.");
+            if (save.CaptureSites.Length < expectedSites || save.CaptureSites.Length > expectedSites + optionalDocks)
+                throw new InvalidDataException($"Saved {save.CaptureSites.Length} capture sites; the map has " +
+                    (optionalDocks > 0 ? $"{expectedSites} to {expectedSites + optionalDocks}." : $"{expectedSites}."));
         }
 
         private static void ValidateSurvival(BattleSave save, BattleDefinition definition, FactionCatalog factions)

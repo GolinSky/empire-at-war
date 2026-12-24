@@ -140,7 +140,7 @@ namespace EmpireAtWar.Tutorial.Hints
             _hasLayout = true;
         }
 
-        // The single dock has no mirror partner; counting it would pull the middle of the symmetric sites toward it.
+        // Docks have no mirror partner; counting them would pull the middle of the symmetric sites toward them.
         private Vector3 GetMiddleOfSites()
         {
             Vector3 sum = Vector3.zero;

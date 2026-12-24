@@ -69,7 +69,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var builder = SkirmishPreset.Create(SkirmishPreset.Default().Slots,
                 PlanetType.Coruscant, MapSize.Small,
-                BattleVictoryCondition.DestroyEnemyFleet, 1000, true, BattleRuleset.Standard, 0, hasDock: true);
+                BattleVictoryCondition.DestroyEnemyFleet, 1000, true, BattleRuleset.Standard, 0, MapSpec.NO_DOCK_LIMIT);
             BattleDefinition definition = builder.Build();
             builder.Players.Clear();
             Assert.That(definition.Players.Count, Is.EqualTo(2));

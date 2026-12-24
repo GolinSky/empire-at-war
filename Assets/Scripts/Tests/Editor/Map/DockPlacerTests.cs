@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Core;
@@ -22,6 +23,9 @@ namespace EmpireAtWar.Tests.Editor
         private static readonly FieldVolume[] NO_WALLS = Array.Empty<FieldVolume>();
         private static readonly Vector3[] OPPOSITE_CORNERS = { new Vector3(-1600f, 0f, 1600f), new Vector3(1600f, 0f, -1600f) };
         private static readonly MapLane[] CENTER_LANE = { Lane(new Vector3(-1500f, 0f, 0f), new Vector3(1500f, 0f, 0f)) };
+        // A Large map with room for many docks: the lane runs along the line equally far from both stations.
+        private static readonly Vector3[] FAR_CORNERS = { new Vector3(-4000f, 0f, 4000f), new Vector3(4000f, 0f, -4000f) };
+        private static readonly MapLane[] DIAGONAL_LANE = { Lane(new Vector3(-4000f, 0f, -4000f), new Vector3(4000f, 0f, 4000f)) };
 
         private MapGenerationSettings _settings;
         private MapSizeSettings _size;
@@ -81,8 +85,9 @@ namespace EmpireAtWar.Tests.Editor
             {
                 new MapNode(MapNodeKind.MiningSite, new Vector3(-1500f, 0f, -1500f), PlayerId.None, 120f, 7)
             };
+            var approaches = new List<MapLane>();
 
-            Assert.That(Place(OPPOSITE_CORNERS, CENTER_LANE, 5, nodes, out MapLane approach), Is.True);
+            Assert.That(Place(_size, OPPOSITE_CORNERS, CENTER_LANE, 5, 1, nodes, approaches), Is.True);
 
             MapNode dock = nodes[1];
             Assert.That(nodes.Count, Is.EqualTo(2));
@@ -90,8 +95,9 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(dock.Owner, Is.EqualTo(PlayerId.None));
             Assert.That(dock.HasPocket, Is.False);
             Assert.That(dock.PointId, Is.EqualTo(8));
-            Assert.That(approach.Points[0], Is.EqualTo(dock.Center));
-            Assert.That(PlanarGeometry.DistanceToPolyline(approach.Points[1], CENTER_LANE[0].Points), Is.LessThan(TOLERANCE));
+            Assert.That(approaches.Count, Is.EqualTo(1));
+            Assert.That(approaches[0].Points[0], Is.EqualTo(dock.Center));
+            Assert.That(PlanarGeometry.DistanceToPolyline(approaches[0].Points[1], CENTER_LANE[0].Points), Is.LessThan(TOLERANCE));
         }
 
         [Test]
@@ -99,7 +105,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var nodes = new List<MapNode>();
 
-            Assert.That(Place(OPPOSITE_CORNERS, CENTER_LANE, seed, nodes, out _), Is.True);
+            Assert.That(Place(_size, OPPOSITE_CORNERS, CENTER_LANE, seed, 1, nodes, new List<MapLane>()), Is.True);
 
             Assert.That(DistanceRatio(nodes[0].Center, OPPOSITE_CORNERS),
                 Is.LessThanOrEqualTo(DockPlacer.FAIR_DISTANCE_RATIO));
@@ -112,8 +118,66 @@ namespace EmpireAtWar.Tests.Editor
             MapLane[] lanes = { Lane(new Vector3(-1700f, 0f, -1700f), new Vector3(-1500f, 0f, -1700f)) };
             var nodes = new List<MapNode>();
 
-            Assert.That(Place(stations, lanes, 0, nodes, out _), Is.True);
+            Assert.That(Place(_size, stations, lanes, 0, 1, nodes, new List<MapLane>()), Is.True);
 
+            Assert.That(DistanceRatio(nodes[0].Center, stations), Is.GreaterThan(DockPlacer.FAIR_DISTANCE_RATIO));
+        }
+
+        [Test]
+        public void TryPlace_PlacesEveryFurtherDockApart_OnASpotEquallyFarFromBothTeams([NUnit.Framework.Range(0, 4)] int seed)
+        {
+            MapSizeSettings size = _settings.GetSize(MapSize.Large);
+            Assume.That(size.DockCount, Is.GreaterThan(1));
+            var nodes = new List<MapNode>();
+            var approaches = new List<MapLane>();
+
+            Assert.That(Place(size, FAR_CORNERS, DIAGONAL_LANE, seed, MapSpec.NO_DOCK_LIMIT, nodes, approaches), Is.True);
+
+            Assert.That(nodes.Count, Is.InRange(2, size.DockCount));
+            Assert.That(approaches.Count, Is.EqualTo(nodes.Count));
+            Assert.That(nodes.Select(node => node.PointId).Distinct().Count(), Is.EqualTo(nodes.Count));
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                Assert.That(nodes[i].Kind, Is.EqualTo(MapNodeKind.DockSite));
+                Assert.That(DistanceRatio(nodes[i].Center, FAR_CORNERS), Is.LessThanOrEqualTo(DockPlacer.FAIR_DISTANCE_RATIO));
+                Assert.That(approaches[i].Points[0], Is.EqualTo(nodes[i].Center));
+                for (int j = 0; j < i; j++)
+                    Assert.That(PlanarGeometry.Distance(nodes[i].Center, nodes[j].Center),
+                        Is.GreaterThanOrEqualTo(size.DockSpacing));
+            }
+        }
+
+        [Test]
+        public void TryPlace_WithALimitOfOne_PlacesTheFirstOfSeveralDocks([NUnit.Framework.Range(0, 4)] int seed)
+        {
+            // A save from when every map had one dock rebuilds exactly that dock.
+            MapSizeSettings size = _settings.GetSize(MapSize.Large);
+            Assume.That(size.DockCount, Is.GreaterThan(1));
+            var single = new List<MapNode>();
+            var several = new List<MapNode>();
+
+            Place(size, FAR_CORNERS, DIAGONAL_LANE, seed, 1, single, new List<MapLane>());
+            Place(size, FAR_CORNERS, DIAGONAL_LANE, seed, MapSpec.NO_DOCK_LIMIT, several, new List<MapLane>());
+
+            Assert.That(single.Count, Is.EqualTo(1));
+            Assert.That(several.Count, Is.GreaterThan(1));
+            Assert.That(several[0].Center, Is.EqualTo(single[0].Center));
+        }
+
+        [Test]
+        public void TryPlace_WithoutAnEqualSpot_PlacesOnlyTheFirstDock()
+        {
+            // The lane has room for two docks, all of it far nearer to the first station.
+            MapSizeSettings size = _settings.GetSize(MapSize.Large);
+            Assume.That(size.DockCount, Is.GreaterThan(1));
+            Vector3[] stations = { new Vector3(-4000f, 0f, -500f), new Vector3(4000f, 0f, 4000f) };
+            MapLane[] lanes = { Lane(new Vector3(-4000f, 0f, -4000f), new Vector3(-1000f, 0f, -4000f)) };
+            Assume.That(size.DockSpacing, Is.LessThan(3000f));
+            var nodes = new List<MapNode>();
+
+            Assert.That(Place(size, stations, lanes, 0, MapSpec.NO_DOCK_LIMIT, nodes, new List<MapLane>()), Is.True);
+
+            Assert.That(nodes.Count, Is.EqualTo(1));
             Assert.That(DistanceRatio(nodes[0].Center, stations), Is.GreaterThan(DockPlacer.FAIR_DISTANCE_RATIO));
         }
 
@@ -126,11 +190,12 @@ namespace EmpireAtWar.Tests.Editor
                 select new Vector3(x, 0f, z)).ToArray();
             Assume.That(_size.DockStationDistance, Is.GreaterThan(new Vector2(750f, 750f).magnitude));
             var nodes = new List<MapNode>();
+            var approaches = new List<MapLane>();
 
-            Assert.That(Place(stations, CENTER_LANE, 0, nodes, out MapLane approach), Is.False);
+            Assert.That(Place(_size, stations, CENTER_LANE, 0, MapSpec.NO_DOCK_LIMIT, nodes, approaches), Is.False);
 
             Assert.That(nodes, Is.Empty);
-            Assert.That(approach, Is.Null);
+            Assert.That(approaches, Is.Empty);
         }
 
         [Test]
@@ -156,7 +221,7 @@ namespace EmpireAtWar.Tests.Editor
                         .FindPropertyRelative("value.<DockStationDistance>k__BackingField").floatValue = 100000f;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
 
-                Assert.That(() => Generate(settings, true),
+                Assert.That(() => Generate(settings, MapSpec.NO_DOCK_LIMIT),
                     Throws.InvalidOperationException.With.Message.Match("dock=[1-9]"));
             }
             finally
@@ -166,13 +231,15 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void Generate_TheDockChangesNeitherStationsRelaysLanesNorHazards()
+        public void Generate_TheDocksChangeNeitherStationsRelaysLanesNorHazards()
         {
-            MapLayout without = Generate(_settings, false);
-            MapLayout with = Generate(_settings, true);
+            MapLayout without = Generate(_settings, 0);
+            MapLayout with = Generate(_settings, MapSpec.NO_DOCK_LIMIT);
 
+            int docks = with.Sites.Count(site => site.Kind == CaptureSiteKind.Dock);
             Assert.That(without.Sites.Any(site => site.Kind == CaptureSiteKind.Dock), Is.False);
-            Assert.That(with.Sites.Count, Is.EqualTo(without.Sites.Count + 1));
+            Assert.That(docks, Is.GreaterThan(0));
+            Assert.That(with.Sites.Count, Is.EqualTo(without.Sites.Count + docks));
             Assert.That(with.Sites[with.Sites.Count - 1].Kind, Is.EqualTo(CaptureSiteKind.Dock));
             foreach (PlayerSlot player in TestPlayers.CreateDuel().Players)
                 Assert.That(with.GetStationPosition(player.Id), Is.EqualTo(without.GetStationPosition(player.Id)));
@@ -181,13 +248,13 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(with.Hazards.Select(hazard => hazard.Bounds), Is.EqualTo(without.Hazards.Select(hazard => hazard.Bounds)));
         }
 
-        private static MapLayout Generate(MapGenerationSettings settings, bool hasDock) =>
+        private static MapLayout Generate(MapGenerationSettings settings, int dockLimit) =>
             new MapLayoutGenerator(settings, new MapFeatureRadii(270f, 120f, 540f, DOCK_RADIUS)).Generate(
-                MapSize.Small, TestPlayers.CreateDuel().Players, new Random(7), 7, PlanetType.Hoth, hasDock);
+                MapSize.Small, TestPlayers.CreateDuel().Players, new Random(7), 7, PlanetType.Hoth, dockLimit);
 
-        private bool Place(IReadOnlyList<Vector3> stations, IReadOnlyList<MapLane> lanes, int seed, List<MapNode> nodes,
-            out MapLane approach) => _placer.TryPlace(_size, Stations(stations), Players(stations.Count), nodes, lanes,
-            NO_HAZARDS, NO_WALLS, seed, out approach);
+        private bool Place(MapSizeSettings size, IReadOnlyList<Vector3> stations, IReadOnlyList<MapLane> lanes, int seed,
+            int limit, List<MapNode> nodes, List<MapLane> approaches) => _placer.TryPlace(size, Stations(stations),
+            Players(stations.Count), nodes, lanes, NO_HAZARDS, NO_WALLS, seed, limit, approaches);
 
         private static float DistanceRatio(Vector3 dock, IReadOnlyList<Vector3> stations)
         {

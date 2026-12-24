@@ -14,6 +14,8 @@ namespace EmpireAtWar.Tests.Editor
     public sealed class BattleSetupSaveTests
     {
         private const int MAP_SEED = 918273;
+        // The last fields of a skirmish setup, as a new battle writes them.
+        private static readonly string DOCK_FIELDS = $",\"hasDock\":false,\"dockLimit\":{MapSpec.NO_DOCK_LIMIT}";
 
         [TestCase(true, BattleRuleset.Standard)]
         [TestCase(false, BattleRuleset.Standard)]
@@ -41,26 +43,40 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void Skirmish_JsonWithoutDockField_RebuildsItsMapWithoutADock()
+        public void Skirmish_JsonWithoutDockFields_RebuildsItsMapWithoutADock()
         {
             string json = JsonUtility.ToJson(BattleSetupSave.From(CreateSkirmish(true, BattleRuleset.Standard)));
-            string oldJson = json.Replace(",\"hasDock\":true", string.Empty);
-            Assert.That(oldJson, Does.Not.Contain("hasDock"));
+            string oldJson = json.Replace(DOCK_FIELDS, string.Empty);
+            Assert.That(oldJson, Does.Not.Contain("hasDock").And.Not.Contain("dockLimit"));
 
             BattleDefinition rebuilt = JsonUtility.FromJson<BattleSetupSave>(oldJson).Rebuild();
 
-            Assert.That(rebuilt.Map.HasDock, Is.False);
-            Assert.That(RoundTrip(rebuilt).Map.HasDock, Is.False, "Saving the old battle again keeps its map.");
+            Assert.That(rebuilt.Map.DockLimit, Is.Zero);
+            Assert.That(RoundTrip(rebuilt).Map.DockLimit, Is.Zero, "Saving the old battle again keeps its map.");
         }
 
         [Test]
-        public void OnlySkirmishMaps_HaveADock()
+        public void Skirmish_JsonFromWhenEveryMapHadOneDock_RebuildsItsMapWithOneDock()
         {
-            Assert.That(new SkirmishModel(TestStartingMoney.Default).CreateBattle().Map.HasDock, Is.True);
-            Assert.That(SkirmishPreset.Default().Map.HasDock, Is.True);
-            Assert.That(TutorialPreset.Create(FactionType.Republic, 0, 1).Map.HasDock, Is.False);
+            string json = JsonUtility.ToJson(BattleSetupSave.From(CreateSkirmish(true, BattleRuleset.Standard)));
+            string oldJson = json.Replace(DOCK_FIELDS, ",\"hasDock\":true");
+            Assert.That(oldJson, Does.Contain("\"hasDock\":true").And.Not.Contain("dockLimit"));
+
+            BattleDefinition rebuilt = JsonUtility.FromJson<BattleSetupSave>(oldJson).Rebuild();
+
+            Assert.That(rebuilt.Map.DockLimit, Is.EqualTo(1));
+            Assert.That(RoundTrip(rebuilt).Map.DockLimit, Is.EqualTo(1), "Saving the old battle again keeps its map.");
+        }
+
+        [Test]
+        public void OnlySkirmishMaps_HaveDocks()
+        {
+            Assert.That(new SkirmishModel(TestStartingMoney.Default).CreateBattle().Map.DockLimit,
+                Is.EqualTo(MapSpec.NO_DOCK_LIMIT));
+            Assert.That(SkirmishPreset.Default().Map.DockLimit, Is.EqualTo(MapSpec.NO_DOCK_LIMIT));
+            Assert.That(TutorialPreset.Create(FactionType.Republic, 0, 1).Map.DockLimit, Is.Zero);
             Assert.That(SurvivalPreset.Create(new SurvivalSettings(FactionType.Empire, null, FactionType.Rebellion,
-                MapSize.Medium, EnemyAiDifficulty.Hard, true)).Build().Map.HasDock, Is.False);
+                MapSize.Medium, EnemyAiDifficulty.Hard, true)).Build().Map.DockLimit, Is.Zero);
         }
 
         [Test]
@@ -105,7 +121,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private static BattleDefinition CreateSkirmish(bool superWeapons, BattleRuleset ruleset) =>
             SkirmishPreset.Create(TestPlayers.CreateTeamGame().Players, PlanetType.Coruscant, MapSize.Large,
-                BattleVictoryCondition.DestroyEnemyFleet, 2500f, superWeapons, ruleset, MAP_SEED, hasDock: true).Build();
+                BattleVictoryCondition.DestroyEnemyFleet, 2500f, superWeapons, ruleset, MAP_SEED, MapSpec.NO_DOCK_LIMIT).Build();
 
         private static BattleDefinition RoundTrip(BattleDefinition battle)
         {
@@ -120,7 +136,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(actual.Map.Planet, Is.EqualTo(expected.Map.Planet));
             Assert.That(actual.Map.Size, Is.EqualTo(expected.Map.Size));
             Assert.That(actual.Map.Seed, Is.EqualTo(expected.Map.Seed));
-            Assert.That(actual.Map.HasDock, Is.EqualTo(expected.Map.HasDock));
+            Assert.That(actual.Map.DockLimit, Is.EqualTo(expected.Map.DockLimit));
             Assert.That(actual.Features, Is.EqualTo(expected.Features));
             Assert.That(actual.Ruleset, Is.EqualTo(expected.Ruleset));
             Assert.That(actual.IsPlayerMatch, Is.EqualTo(expected.IsPlayerMatch));

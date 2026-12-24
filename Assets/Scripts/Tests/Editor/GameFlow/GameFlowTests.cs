@@ -46,7 +46,7 @@ namespace EmpireAtWar.Tests.Editor
                 2000f,
                 true,
                 BattleRuleset.Standard,
-                0, hasDock: true).Build()));
+                0, MapSpec.NO_DOCK_LIMIT).Build()));
             Assert.That(sceneService.LoadRequestCount, Is.Zero);
         }
 
@@ -71,7 +71,7 @@ namespace EmpireAtWar.Tests.Editor
                 2000f,
                 true,
                 BattleRuleset.Standard,
-                0, hasDock: true).Build());
+                0, MapSpec.NO_DOCK_LIMIT).Build());
 
             Assert.That(_model.Players, Is.EqualTo(players));
             Assert.That(sceneService.LoadRequestCount, Is.EqualTo(1));

@@ -24,7 +24,8 @@ namespace EmpireAtWar.Platform.Networking
         public const float RECONNECT_GRACE_SECONDS = ReconnectReservations.GRACE_SECONDS;
         // 8: the lobby snapshot and the battle setup carry the skirmish ruleset.
         // 10: a fifth faction (FactionType.Underworld) can be picked.
-        internal const int LOBBY_PROTOCOL_VERSION = 10;
+        // 11: the battle setup carries a dock limit; Medium and Large maps hold several Merchant Space Docks.
+        internal const int LOBBY_PROTOCOL_VERSION = 11;
         private const float CONNECT_TIMEOUT_SECONDS = 30f;
         private const float KICK_DISCONNECT_DELAY = 0.5f;
 

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Core;
@@ -60,7 +61,7 @@ namespace EmpireAtWar.Tests.Editor
             foreach (int seed in seeds)
             {
                 PlayerSlot[] players = CreatePlayers(count, seed % 2 == 1);
-                MapLayout layout = _generator.Generate(mapSize, players, new Random(seed), seed, planet, hasDock: true);
+                MapLayout layout = _generator.Generate(mapSize, players, new Random(seed), seed, planet, MapSpec.NO_DOCK_LIMIT);
                 string context = $"{planet}/{mapSize}/{count}/seed={seed}";
                 Assert.That(layout.Zones.Count(zone => zone.IsMain), Is.EqualTo(1), context);
                 foreach (PlayerSlot player in players)
@@ -109,9 +110,10 @@ namespace EmpireAtWar.Tests.Editor
                 }
                 Assert.That(layout.Sites.Count(site => IsFreePad(layout, site)), Is.EqualTo(size.FreeSatelliteCount),
                     context + " free pads");
-                Assert.That(layout.Sites.Count(site => site.Kind == CaptureSiteKind.Dock), Is.EqualTo(1), context + " docks");
-                Assert.That(layout.Sites[layout.Sites.Count - 1].Kind, Is.EqualTo(CaptureSiteKind.Dock),
-                    context + " the dock comes last, so older site indices keep their meaning");
+                int docks = layout.Sites.Count(site => site.Kind == CaptureSiteKind.Dock);
+                Assert.That(docks, Is.InRange(1, size.DockCount), context + " docks");
+                Assert.That(layout.Sites.Skip(layout.Sites.Count - docks).All(site => site.Kind == CaptureSiteKind.Dock),
+                    Is.True, context + " the docks come last, so older site indices keep their meaning");
                 float clearance = (Mathf.Min(size.MinLaneWidth, size.PocketEntranceWidth) - size.FieldCellSize) * 0.5f;
                 float minimumClearance = float.PositiveInfinity;
                 foreach (AsteroidField field in layout.Fields)
@@ -127,7 +129,7 @@ namespace EmpireAtWar.Tests.Editor
         public void TwinPass_SeparatesBoundarySlotsWhenContiguousTeamsCannotFitRelays()
         {
             PlayerSlot[] players = CreatePlayers(4, false);
-            MapLayout layout = _generator.Generate(MapSize.Small, players, new Random(0), 0, PlanetType.Mandalore, hasDock: true);
+            MapLayout layout = _generator.Generate(MapSize.Small, players, new Random(0), 0, PlanetType.Mandalore, MapSpec.NO_DOCK_LIMIT);
             MapSizeSettings size = _settings.GetSize(MapSize.Small).ForArchetype(
                 _settings.Profiles.Get(PlanetType.Mandalore), players.Length);
             Quaternion inverse = Quaternion.Euler(0f, -size.SkeletonAngle, 0f);
@@ -199,7 +201,7 @@ namespace EmpireAtWar.Tests.Editor
                     i % 2 == 0 ? FactionType.Republic : FactionType.Separatist,
                     i == 0 ? PlayerController.Human : PlayerController.Ai, EnemyAiDifficulty.Medium, i);
             }
-            MapLayout layout = _generator.Generate(size, players, new Random(19), 19, planet, hasDock: true);
+            MapLayout layout = _generator.Generate(size, players, new Random(19), 19, planet, MapSpec.NO_DOCK_LIMIT);
             foreach (PlayerSlot player in players)
                 AssertInside(layout, layout.GetStationPosition(player.Id), planet.ToString());
             Assert.That(layout.Zones.Count(zone => !zone.IsCapturable), Is.EqualTo(count));
@@ -263,6 +265,10 @@ namespace EmpireAtWar.Tests.Editor
             foreach (PlayerSlot player in players)
                 Assert.That(PlanarGeometry.Distance(dock.Center, layout.GetStationPosition(player.Id)),
                     Is.GreaterThanOrEqualTo(size.DockStationDistance), context + " dock station");
+            foreach (SiteSpot other in layout.Sites)
+                if (other.Kind == CaptureSiteKind.Dock && other.PointId != dock.PointId)
+                    Assert.That(PlanarGeometry.Distance(dock.Center, other.Center),
+                        Is.GreaterThanOrEqualTo(size.DockSpacing), context + " dock spacing");
             float nearest = size.MinLaneWidth * 0.5f + _dockRadius;
             Assert.That(layout.Lanes.Min(lane => PlanarGeometry.DistanceToPolyline(dock.Center, lane.Points)),
                 Is.InRange(nearest - 0.1f, nearest + DockPlacer.LANE_BAND_WIDTH + 0.1f), context + " dock lane distance");

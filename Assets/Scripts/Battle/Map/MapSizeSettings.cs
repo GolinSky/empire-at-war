@@ -86,6 +86,11 @@ namespace EmpireAtWar.Battle.Map
         [field: SerializeField, Min(0f)] public float AdditionalZoneStationDistance { get; private set; } = 1100f;
         [field: SerializeField, Min(0f), Tooltip("Minimum center distance from the Merchant Space Dock to every station.")]
         public float DockStationDistance { get; private set; } = 1100f;
+        [field: SerializeField, Min(1), Tooltip("Merchant Space Docks the map aims for. The first is always placed; " +
+                                                "each further one only on a spot equally far from every team.")]
+        public int DockCount { get; private set; } = 1;
+        [field: SerializeField, Min(0f), Tooltip("Minimum center distance between two Merchant Space Docks.")]
+        public float DockSpacing { get; private set; } = 1000f;
         [field: SerializeField, Min(0f)] public float StationCornerJitter { get; private set; } = 180f;
         [field: FormerlySerializedAs("<MiningPointCount>k__BackingField"),
                 FormerlySerializedAs("<MiningSiteCount>k__BackingField"), SerializeField, Min(2),

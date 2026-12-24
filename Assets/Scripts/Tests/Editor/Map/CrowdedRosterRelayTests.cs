@@ -1,4 +1,5 @@
 using System.Linq;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Core;
@@ -52,7 +53,7 @@ namespace EmpireAtWar.Tests.Editor
             MapSizeSettings size = _settings.GetSize(MapSize.Small).ForArchetype(profile, players.Length);
             string context = $"{planet}/seed={seed}/ffa={freeForAll}";
 
-            MapLayout layout = _generator.Generate(MapSize.Small, players, new Random(seed), seed, planet, hasDock: true);
+            MapLayout layout = _generator.Generate(MapSize.Small, players, new Random(seed), seed, planet, MapSpec.NO_DOCK_LIMIT);
 
             Vector3 main = layout.Zones.Single(zone => zone.IsMain).Center;
             ZoneSpot[] outer = layout.Zones.Where(zone => zone.IsCapturable && !zone.IsMain).ToArray();

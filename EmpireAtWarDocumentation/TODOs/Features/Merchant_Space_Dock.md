@@ -13,7 +13,7 @@ tags:
 # Merchant Space Dock
 
 ## Goal
-- One neutral **Merchant Space Dock** on every Skirmish map. Capture it → buy ships that no station sells.
+- Neutral **Merchant Space Docks** on every Skirmish map: Small 1, Medium up to 2, Large up to 4 (user, 2026-12-24; one per map before). Capture one → buy ships that no station sells.
 - The dock can change owner any number of times. It can never be destroyed.
 - Map generation puts it at a random place, far from every station.
 - Import two pirate ships for it: Interceptor Frigate, IPV-1.
@@ -76,7 +76,7 @@ Free-space scan on current layouts: 7 archetypes; Small 2/3/4, Medium 6, Large 8
 | `DockStationDistance` (new, `MapSizeSettings`) | 1,100 | 1,400 | 1,800 |
 
 - Solid radius 150 → model scale ≈ 0.7 (native 411 × 432 × 473).
-- One dock per map.
+- One dock per map until 2026-12-24; now → `Several Docks` below.
 - Beside a lane, never on it: distance to the nearest lane = 510–910. That keeps the 720 minimum corridor open.
 - Outside every relay circle; 150 clear of every site; `radius + 360` clear of the planet obstacle; outside hazards and reserved walls.
 - Collect **all** valid spots on a 100-unit grid, then pick one at random. Avoid: random attempts → 9 spots on a Small map are easy to miss.
@@ -91,6 +91,47 @@ Free-space scan on current layouts: 7 archetypes; Small 2/3/4, Medium 6, Large 8
 - `FieldDensity`: clear the ground between dock and lane, or ships cannot reach the capture circle.
 - `CreateSites`: append the dock **last** → old site indices keep their meaning.
 - `MapFeatureRadii`: add the dock radius from its prefab.
+
+## Several Docks (user, 2026-12-24)
+- Request: 2 docks in the middle, 3–4 on Large; the extra docks optional, not required.
+- User's choices: Small 1, Medium 2, Large 4; fewer when no room. No setup-screen setting.
+
+| Setting (`MapSizeSettings`) | Small | Medium | Large |
+|---|---:|---:|---:|
+| `DockCount` (target) | 1 | 2 | 4 |
+| `DockSpacing` (center to center) | 1,000 (unused) | 1,400 | 1,400 |
+
+### Rules
+- Dock 1: as before → any valid spot, equal-distance spots preferred; none → the layout attempt fails.
+- Dock 2+: only a spot where every team's nearest station is within ×1.2 (`FAIR_DISTANCE_RATIO`) **and** ≥ `DockSpacing` from every dock. None left → the map keeps fewer docks. Never fails the layout.
+- One spot scan and one random stream (`hazardSeed ^ SALT`) for all docks; the first draw is the old single draw.
+- Each dock: own `PointId`, own line to its lane for the field builder. All docks come last in `MapLayout.Sites`.
+- Owning any one dock unlocks the whole stock (`IDockAccess.OwnsDock`, unchanged) → with 2 docks both sides can hold one.
+- AI unchanged: every capturable dock gets the dock bonus; `IsDockNeeded` ends with the first own dock, the others keep the base bonus (denial).
+
+### Saves and online
+- `MapSpec.HasDock` → `MapSpec.DockLimit` (`int`): 0 = no dock, 1 = one dock, `MapSpec.NO_DOCK_LIMIT` = the map size decides (every new battle).
+- `SkirmishSetupSave.dockLimit` (new); `hasDock` stays as a read-only field of older saves. `Rebuild`: `dockLimit > 0 ? dockLimit : hasDock ? 1 : 0` → saves from before the dock rebuild without one, saves from 2026-12-22/23 with exactly one.
+- `BattleSaveValidator.ValidateMapCounts`: site count may be `base + 1` … `base + min(DockLimit, DockCount)`, because only dock 1 is guaranteed.
+- `LOBBY_PROTOCOL_VERSION` 10 → 11 (new setup field, new layout from the same seed).
+
+### Measured 2026-12-24 (`Tools/MapLayout/DockLayoutSweep.cs`, 7 archetypes, seeds 0/7/19, teams and free-for-all)
+| Size | Layouts | Failed | 1 dock | 2 | 3 | 4 |
+|---|---:|---:|---:|---:|---:|---:|
+| Small (2–4 players) | 105 | 0 | 105 | – | – | – |
+| Medium (2–6) | 189 | 0 | 109 | 80 | – | – |
+| Large (2–8) | 273 | 0 | 140 | 33 | 29 | 71 |
+
+- 0 placement problems; 0 layouts whose stations differ from the one-dock map → no extra dock sent the generator to another attempt (free pads still fit).
+- **Free-for-all always ends with 1 dock:** with 3+ sides only the map center is equally far from all, and the main relay sits there. Almost every 1-dock Medium and Large map is a free-for-all one.
+- Team maps with 1 dock: Twin Pass Medium duels (0 of 3 got a second), some Dense Field, Islands and Nebula 4- and 6-player maps.
+- Gap trials: Medium 1,000 vs 1,400 → 82 vs 80 maps with 2 docks. Large (2–4 players, 105 layouts) 1,800 vs 1,400 → 21 vs 30 maps with 4 docks.
+- Sweep tool: `Sweep(size, fromPlayers, toPlayers)`, `Trial(size, count, spacing, from, to)` on a settings copy; reports in `Logs/DockLayoutSweep/`. Large for all rosters exceeds the 590 s command limit → 2 player counts per run.
+
+### Status
+- Done 2026-12-24. Compile 0 errors. Tests changed or added in `DockPlacerTests`, `MapArchetypeGenerationTests`, `BattleSaveServiceTests`, `BattleSetupSaveTests`: **not run**. Not played.
+- Not measured: a one-dock save rebuilding the same dock (`DockLimit` 1) is checked by code reading and one new test only, not against the old build.
+- Open for the user: free-for-all gets no extra docks → needs another fairness rule if wanted.
 
 ## Capture
 - Proposed: radius 600, 10 s (Satellite: 500, 6 s). 600 lets ships capture from the lane edge.
@@ -230,7 +271,7 @@ One behaviour change per commit. Tests run only when the user asks.
 - [ ] **Phase 6 — In-game check by the user:** each map size, Standard and Classic, online.
 
 ## Open After Implementation (2026-12-23)
-- **Tests not run** for any phase. Suggested: `Map`, `Capture`, `GameFlow`, `Networking`, `Navigation`, `Economy`, `Ui`, `Composition`, `EnemyAi`, `Audio`, `BattleInput`, `Ships`, `Balance`, `Combat`, `Core`; `-TestName DependencyDirectionTests`; `MapGeneration` (explicit). AI rule 9: `battle_gates.py` before/after not run.
+- **Tests not run** for any phase, the several-docks change of 2026-12-24 included. Suggested: `Map`, `Capture`, `GameFlow`, `Networking`, `Navigation`, `Economy`, `Ui`, `Composition`, `EnemyAi`, `Audio`, `BattleInput`, `Ships`, `Balance`, `Combat`, `Core`; `-TestName DependencyDirectionTests`; `MapGeneration` (explicit). AI rule 9: `battle_gates.py` before/after not run.
 - User decisions:
   - ~~Interceptor Frigate at 110 damage/s for 1,800~~ → settled 2026-12-23: hull 6,000, shields 3,000, damage ×2, price unchanged.
   - User 2026-12-23 (Underworld session): Interceptor Frigate population 3 → 4 in all five rosters (`UnitCapacity` of the `ships` row is the only store; constant in `PirateShipRosters.cs` updated) and +2 `PointDefense` at `ShipUnits` 5 / 6, local (∓5, 3.5, -16) → 7 hardpoints, 142 × 2 = 284 damage/s (64 of it point defense). Added through `InterceptorFrigateBuilder.ApplyArmament` (keeps GUIDs).

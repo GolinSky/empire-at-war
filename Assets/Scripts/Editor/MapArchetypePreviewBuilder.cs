@@ -1,4 +1,5 @@
 using System.IO;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using UnityEditor;
@@ -51,7 +52,7 @@ namespace EmpireAtWar.Editor
                     PlayerController.Ai, EnemyAiDifficulty.Medium, 1)
             };
             MapLayout layout = new MapLayoutGenerator(settings, radii).Generate(
-                MapSize.Medium, players, new Random(PREVIEW_SEED), PREVIEW_SEED, planet, hasDock: true);
+                MapSize.Medium, players, new Random(PREVIEW_SEED), PREVIEW_SEED, planet, MapSpec.NO_DOCK_LIMIT);
             Texture2D texture = new MapPreviewRaster(layout).Render(players, settings, radii);
             string path = OUTPUT_PATH + "/" + planet + ".png";
             try

@@ -326,7 +326,7 @@ namespace EmpireAtWar.Tests.Editor
         public void BattleScope_OrderZeroTickAndPostTickOrderMatchSnapshot()
         {
             BuildProject(() => SkirmishPreset.Create(TestPlayers.CreateDuel().Players, _project.Session.PlanetType,
-                MapSize.Small, _project.Session.VictoryCondition, 1000f, true, BattleRuleset.Standard, 0, hasDock: false).Build());
+                MapSize.Small, _project.Session.VictoryCondition, 1000f, true, BattleRuleset.Standard, 0, dockLimit: 0).Build());
             BuildBattle(GenerateSkirmishLayout);
             AssertSnapshot(ExpectedOrderZeroTicks, ExpectedPostTicks, ExpectedLateTicks);
         }
