@@ -431,6 +431,7 @@ Allocation call stacks (2-player start, 77 squadrons): **4,785 managed allocatio
 | 271 | `LayerService.Apply` to all children (`Component.gameObject` + `Transform.GetChild` wrappers), from `RadarComponent.Initialize` |
 | ~400 | reflection: `Activator.CreateInstance`, `ConstructorInfo.Invoke`, binder, `GetGenericArguments` |
 
+- After the accuracy fix (same trace on build `20261225-001014`): **4,300 allocations and 264 KB per squadron** (−485, −30 KB); `CopyAccuracy` and `Enum.GetValues` are gone from the list.
 - The squadron step in setting a: 161 ms Small / 632 ms Worst, against 178 / 657 before the accuracy fix (other commits in between, so read it as "no slower, a little faster").
 - Tools: `Tools/LoadingAudit/Profiling` (`record_battle_start.sh`, `DumpAllocStacks.cs`, `allocation_report.py`), README section `Profiler capture of a battle start`.
 
