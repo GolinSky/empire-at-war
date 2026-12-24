@@ -15,7 +15,7 @@ public static class ApplyIdentityRebalance
     private const string WEAPONS = "Assets/Settings/Data/Models/Weapon/WeaponsData.asset";
     private const string STATION = "Assets/Settings/Data/Models/SpaceStation/SpaceStationData.asset";
     private const string FACTIONS = "Assets/Settings/Data/Factions";
-    private const string SHIPS = "Assets/Settings/Data/Ship/Shared/ShipsData.asset";
+    private const string UNITS = "Assets/Settings/Data/Units/UnitCatalog.asset";
     private const float BUILD_SECONDS_PER_CREDIT = 1f / 40f;
     private const int STATION_ACTIVE = 3;
     // Hangar reserves hold credits, not squadrons: a bay holds budget / squadron price (at least 1), so a free
@@ -208,14 +208,14 @@ public static class ApplyIdentityRebalance
     {
         if (EditorApplication.isPlaying || EditorApplication.isCompiling)
             throw new InvalidOperationException("Rebalance requires an idle Editor.");
-        var ships = AssetDatabase.LoadAssetAtPath<EmpireAtWar.Battle.Entities.Ships.ShipsData>(SHIPS);
+        var units = AssetDatabase.LoadAssetAtPath<UnitCatalog>(UNITS);
         var owners = new Dictionary<string, List<(FactionType Faction, ShipType Ship, int Capacity)>>();
         foreach (string guid in AssetDatabase.FindAssets("t:FactionDefinition", new[] { FACTIONS }))
         {
             var faction = AssetDatabase.LoadAssetAtPath<FactionDefinition>(AssetDatabase.GUIDToAssetPath(guid));
             foreach (var ship in faction.Ships)
             {
-                string path = AssetDatabase.GUIDToAssetPath(ships.GetShipDataPath(ship.Key));
+                string path = AssetDatabase.GUIDToAssetPath(units.GetShip(ship.Key).Data.AssetGUID);
                 if (!owners.TryGetValue(path, out var list))
                     owners[path] = list = new List<(FactionType, ShipType, int)>();
                 list.Add((faction.FactionType, ship.Key, ship.Value.UnitCapacity));

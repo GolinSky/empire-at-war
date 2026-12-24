@@ -1,4 +1,3 @@
-using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Players;
@@ -16,16 +15,9 @@ namespace EmpireAtWar.Battle.Economy
     [CreateAssetMenu(fileName = nameof(ReinforcementData), menuName = "Data/Reinforcement Data")]
     public class ReinforcementData : Data
     {
-        [SerializeField] private DictionaryWrapper<ShipType, AssetReferenceGameObject> spawnShipWrapper;
-        [SerializeField] private DictionaryWrapper<SquadronType, AssetReferenceGameObject> spawnSquadronWrapper;
         [SerializeField] private DictionaryWrapper<MiningFacilityType, AssetReferenceGameObject> spawnFacilityWrapper;
         [SerializeField] private DictionaryWrapper<DefendPlatformType, AssetReferenceGameObject> defendPlatformWrapper;
         [SerializeField] private DictionaryWrapper<FactionType, AssetReferenceGameObject> secondStationWrapper;
-
-        public string GetSpawnPrefabKey(ShipType shipType)
-        {
-            return spawnShipWrapper.Dictionary[shipType].AssetGUID;
-        }
 
         public string GetSpawnPrefabKey(MiningFacilityType miningFacilityType)
         {
@@ -35,11 +27,6 @@ namespace EmpireAtWar.Battle.Economy
             }
 
             return spawnFacilityWrapper.Dictionary.Values.First().AssetGUID;
-        }
-
-        public string GetSpawnPrefabKey(SquadronType squadronType)
-        {
-            return spawnSquadronWrapper.Dictionary[squadronType].AssetGUID;
         }
 
         public string GetSpawnPrefabKey(DefendPlatformType defendPlatformType)

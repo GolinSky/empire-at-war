@@ -5,35 +5,29 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
-using EmpireAtWar.Ui.Hud.ShipSelection;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
+using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
+using SquadronEntity = EmpireAtWar.Battle.Entities.Squadrons.Squadron;
 
 namespace EmpireAtWar.Tests.Editor
 {
-    // While the old registries and the unit definitions both exist, they must name the same assets.
+    // Every unit keeps its released id and key, and its definition names assets the game can load.
     [Category("Core")]
     public sealed class UnitCatalogParityTests
     {
-        private const string CATALOG_PATH = "Assets/Settings/Data/Units/UnitCatalog.asset";
-        private const string SHIPS_DATA_PATH = "Assets/Settings/Data/Ship/Shared/ShipsData.asset";
-        private const string REINFORCEMENT_DATA_PATH = "Assets/Settings/Data/Reinforcement/ReinforcementData.asset";
-        private const string SHIP_UI_DATA_PATH = "Assets/Settings/Data/Models/ShipUi/ShipUiData.asset";
         private const int UNKNOWN_ID = -1;
         private const string UNKNOWN_KEY = "NoSuchUnit";
 
         private UnitCatalog _catalog;
-        private ReinforcementData _previews;
-        private ShipUiData _icons;
 
         [OneTimeSetUp]
         public void LoadAssets()
         {
-            _catalog = Load<UnitCatalog>(CATALOG_PATH);
-            _previews = Load<ReinforcementData>(REINFORCEMENT_DATA_PATH);
-            _icons = Load<ShipUiData>(SHIP_UI_DATA_PATH);
+            _catalog = EditorUnitCatalog.Load();
         }
 
         [Test]
@@ -81,28 +75,24 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void ShipDefinitions_NameTheAssetsOfTheOldRegistries()
+        public void Definitions_NameExistingAssetsOfTheRightType()
         {
-            ShipsData ships = Load<ShipsData>(SHIPS_DATA_PATH);
             foreach (ShipDefinition definition in _catalog.Ships)
             {
-                ShipType type = definition.TypeId.ShipType;
-                Assert.That(definition.Data.AssetGUID, Is.EqualTo(ships.GetShipDataPath(type)), Hint(definition, "data"));
-                AssertSharedAssets(definition, ShipAssets.GetViewKey(type), _previews.GetSpawnPrefabKey(type),
-                    _icons.GetShipIcon(type));
+                AssertLoads<ShipData>(definition, definition.Data.AssetGUID);
+                AssertComponent<ShipEntity>(definition, definition.View.AssetGUID);
             }
-        }
 
-        [Test]
-        public void SquadronDefinitions_NameTheAssetsOfTheOldRegistries()
-        {
             foreach (SquadronDefinition definition in _catalog.Squadrons)
             {
-                SquadronType type = definition.TypeId.SquadronType;
-                Assert.That(definition.Data.AssetGUID, Is.EqualTo(ResolveGuid(SquadronAssets.GetDataKey(type))),
-                    Hint(definition, "data"));
-                AssertSharedAssets(definition, SquadronAssets.GetViewKey(type), _previews.GetSpawnPrefabKey(type),
-                    _icons.GetSquadronIcon(type));
+                AssertLoads<SquadronData>(definition, definition.Data.AssetGUID);
+                AssertComponent<SquadronEntity>(definition, definition.View.AssetGUID);
+            }
+
+            foreach (UnitDefinition definition in AllDefinitions())
+            {
+                AssertComponent<UnitSpawnView>(definition, definition.ReinforcementPreview.AssetGUID);
+                Assert.That(definition.Icon != null, Is.True, $"{definition.Key}: icon");
             }
         }
 
@@ -137,24 +127,18 @@ namespace EmpireAtWar.Tests.Editor
         private static string[] Identities(IEnumerable<UnitDefinition> definitions) =>
             definitions.Select(definition => $"{definition.Id} {definition.Key}").ToArray();
 
-        private static void AssertSharedAssets(UnitDefinition definition, string viewKey, string previewGuid, Sprite icon)
+        private static T AssertLoads<T>(UnitDefinition definition, string guid) where T : Object
         {
-            Assert.That(definition.View.AssetGUID, Is.EqualTo(ResolveGuid(viewKey)), Hint(definition, "view"));
-            Assert.That(definition.ReinforcementPreview.AssetGUID, Is.EqualTo(previewGuid), Hint(definition, "preview"));
-            Assert.That(definition.Icon, Is.Not.Null.And.SameAs(icon), Hint(definition, "icon"));
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            T asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            Assert.That(asset != null, Is.True, $"{definition.Key}: no {typeof(T).Name} at '{path}' ({guid})");
+            return asset;
         }
 
-        private static string Hint(UnitDefinition definition, string field) =>
-            $"{definition.Key} {field}: the definition and the old registry must name the same asset.";
-
-        private static string ResolveGuid(string key) =>
-            AssetDatabase.AssetPathToGUID(RenameSafetyLookup.ResolveAssetPath(key));
-
-        private static T Load<T>(string path) where T : Object
+        private static void AssertComponent<T>(UnitDefinition definition, string guid) where T : Component
         {
-            T asset = AssetDatabase.LoadAssetAtPath<T>(path);
-            Assert.That(asset, Is.Not.Null, path);
-            return asset;
+            GameObject prefab = AssertLoads<GameObject>(definition, guid);
+            Assert.That(prefab.GetComponent<T>() != null, Is.True, $"{definition.Key}: {prefab.name} has no {typeof(T).Name}");
         }
 
         private IEnumerable<UnitDefinition> AllDefinitions() =>

@@ -3,8 +3,8 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Editor;
 using EmpireAtWar.Composition;
-using EmpireAtWar.Ui.Hud.ShipSelection;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -15,9 +15,6 @@ namespace EmpireAtWar.Tests.Editor
     [Category("Ships")]
     public sealed class ShipBattleMarkerAssetTests
     {
-        private const string SHIPS_DATA = "Assets/Settings/Data/Ship/Shared/ShipsData.asset";
-        private const string SHIP_UI_DATA = "Assets/Settings/Data/Models/ShipUi/ShipUiData.asset";
-
         [Test]
         public void SmallShipMarker_UsesSquadronMaterialsAtTenPercentLargerSize()
         {
@@ -74,7 +71,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SmallShip_OptsInAndUsesItsCatalogIcon(ShipType shipType)
         {
             Assert.That(GetShipData(shipType).ShowBattleMarker, Is.True);
-            var icons = AssetDatabase.LoadAssetAtPath<ShipUiData>(SHIP_UI_DATA);
+            UnitCatalog icons = EditorUnitCatalog.Load();
             Assert.That(AssetDatabase.GetAssetPath(icons.GetShipIcon(shipType)),
                 Does.EndWith($"/{UnitKeys.Get(shipType)}Icon.png"));
         }
@@ -82,7 +79,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void EveryHeroShip_ShowsItsIconWhateverItsSize()
         {
-            var icons = AssetDatabase.LoadAssetAtPath<ShipUiData>(SHIP_UI_DATA);
+            UnitCatalog icons = EditorUnitCatalog.Load();
             int heroes = 0;
             foreach (string guid in AssetDatabase.FindAssets("t:FactionDefinition"))
             {
@@ -112,8 +109,8 @@ namespace EmpireAtWar.Tests.Editor
 
         private static ShipData GetShipData(ShipType shipType)
         {
-            var ships = AssetDatabase.LoadAssetAtPath<ShipsData>(SHIPS_DATA);
-            return AssetDatabase.LoadAssetAtPath<ShipData>(AssetDatabase.GUIDToAssetPath(ships.GetShipDataPath(shipType)));
+            UnitCatalog units = EditorUnitCatalog.Load();
+            return AssetDatabase.LoadAssetAtPath<ShipData>(AssetDatabase.GUIDToAssetPath(units.GetShip(shipType).Data.AssetGUID));
         }
     }
 }

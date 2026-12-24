@@ -4,6 +4,7 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 using UnityEditor;
 
@@ -17,14 +18,13 @@ namespace EmpireAtWar.Tests.Editor
         {
             var catalog = AssetDatabase.LoadAssetAtPath<FactionCatalog>(AssetDatabase.GUIDToAssetPath(
                 AssetDatabase.FindAssets("t:FactionCatalog").Single()));
-            var ships = AssetDatabase.LoadAssetAtPath<ShipsData>(AssetDatabase.GUIDToAssetPath(
-                AssetDatabase.FindAssets("t:ShipsData").Single()));
+            UnitCatalog units = EditorUnitCatalog.Load();
             int carrierCount = 0;
             foreach (FactionDefinition faction in catalog.Factions)
                 foreach (var entry in faction.Ships)
                 {
                     var data = AssetDatabase.LoadAssetAtPath<ShipData>(
-                        AssetDatabase.GUIDToAssetPath(ships.GetShipDataPath(entry.Key)));
+                        AssetDatabase.GUIDToAssetPath(units.GetShip(entry.Key).Data.AssetGUID));
                     if (!HangarCapacity.Launches(data)) continue;
 
                     carrierCount++;

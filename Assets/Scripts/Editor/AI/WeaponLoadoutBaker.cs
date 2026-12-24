@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
@@ -67,7 +66,7 @@ namespace EmpireAtWar.Editor.AI
         public static GameObject LoadShipView(ShipData data)
         {
             var mappings = AssetDatabase.LoadAssetAtPath<AssetMappingData>("Assets/Settings/AssetMappingData.asset");
-            string viewName = data.name.Substring(0, data.name.Length - SHIP_DATA_SUFFIX.Length) + ShipAssets.VIEW_SUFFIX;
+            string viewName = data.name.Substring(0, data.name.Length - SHIP_DATA_SUFFIX.Length) + EditorUnitCatalog.SHIP_VIEW_SUFFIX;
             string viewPath = AssetDatabase.GUIDToAssetPath(mappings.GetAssetKey(viewName));
             GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(viewPath);
             if (view == null)

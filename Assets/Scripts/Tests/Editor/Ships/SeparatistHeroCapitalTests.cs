@@ -4,6 +4,7 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Editor;
 using EmpireAtWar.Ui.Base.Tooltip;
 using NUnit.Framework;
 using UnityEditor;
@@ -25,8 +26,8 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SavedHero_IsRegisteredAsUniqueSeparatistHero()
         {
-            ShipsData ships = AssetDatabase.LoadAssetAtPath<ShipsData>("Assets/Settings/Data/Ship/Shared/ShipsData.asset");
-            Assert.That(ships.GetShipDataPath(TestUnits.INVISIBLE_HAND), Is.EqualTo(AssetDatabase.AssetPathToGUID(DATA)));
+            ShipDefinition unit = EditorUnitCatalog.Load().GetShip(TestUnits.INVISIBLE_HAND);
+            Assert.That(unit.Data.AssetGUID, Is.EqualTo(AssetDatabase.AssetPathToGUID(DATA)));
             foreach (string path in new[] { VIEW, DATA, REINFORCEMENT })
             {
                 var entry = AddressableAssetSettingsDefaultObject.Settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(path));
@@ -43,12 +44,10 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(icon, Is.Not.Null);
             Assert.That(purchase.IconKey,
                 Does.StartWith(AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(icon))));
-            Assert.That(Entry("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset", "shipIconWrapper.keyValue", TestUnits.INVISIBLE_HAND)
-                .objectReferenceValue, Is.EqualTo(icon));
+            Assert.That(unit.Icon, Is.EqualTo(icon));
             Assert.That(AssetDatabase.LoadAssetAtPath<TooltipIconData>("Assets/Settings/Data/Tooltip/TooltipIconData.asset")
                 .Resolve(purchase.IconKey), Is.EqualTo(icon));
-            string spawn = AssetDatabase.GUIDToAssetPath(Entry("Assets/Settings/Data/Reinforcement/ReinforcementData.asset",
-                "spawnShipWrapper.keyValue", TestUnits.INVISIBLE_HAND).FindPropertyRelative("m_AssetGUID").stringValue);
+            string spawn = AssetDatabase.GUIDToAssetPath(unit.ReinforcementPreview.AssetGUID);
             Assert.That(spawn, Is.EqualTo(REINFORCEMENT));
             Assert.That(Entry("Assets/Settings/Data/Models/Audio/ShipSfxData.asset", "ships.keyValue", TestUnits.INVISIBLE_HAND),
                 Is.Not.Null);

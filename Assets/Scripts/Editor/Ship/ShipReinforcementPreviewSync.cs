@@ -1,5 +1,4 @@
 using System.Text;
-using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Editor.Rendering;
@@ -16,7 +15,6 @@ namespace EmpireAtWar.Editor
     public static class ShipReinforcementPreviewSync
     {
         public const string IN_SYNC = "in sync";
-        private const string REINFORCEMENT_DATA_PATH = "Assets/Settings/Data/Reinforcement/ReinforcementData.asset";
         private const string ASSET_MAPPING_PATH = "Assets/Settings/AssetMappingData.asset";
         private const string SHIELD_SURFACE_NAME = "ShieldSurface";
         // Thinnest side relative to the longest; glow cards are exactly flat, hull parts never are.
@@ -89,8 +87,7 @@ namespace EmpireAtWar.Editor
 
         public static string GetPreviewPath(ShipType shipType)
         {
-            ReinforcementData data = AssetDatabase.LoadAssetAtPath<ReinforcementData>(REINFORCEMENT_DATA_PATH);
-            return AssetDatabase.GUIDToAssetPath(data.GetSpawnPrefabKey(shipType));
+            return AssetDatabase.GUIDToAssetPath(EditorUnitCatalog.Load().GetShip(shipType).ReinforcementPreview.AssetGUID);
         }
 
         public static GameObject LoadShipView(ShipType shipType)
@@ -98,7 +95,7 @@ namespace EmpireAtWar.Editor
             AssetMappingData mappings = AssetDatabase.LoadAssetAtPath<AssetMappingData>(ASSET_MAPPING_PATH);
             // An unmapped name comes back unchanged, resolves to no path and loads null.
             return AssetDatabase.LoadAssetAtPath<GameObject>(
-                AssetDatabase.GUIDToAssetPath(mappings.GetAssetKey(EditorUnitCatalog.Load().GetShip(shipType).Key + ShipAssets.VIEW_SUFFIX)));
+                AssetDatabase.GUIDToAssetPath(mappings.GetAssetKey(EditorUnitCatalog.Load().GetShip(shipType).Key + EditorUnitCatalog.SHIP_VIEW_SUFFIX)));
         }
 
         public static bool IsMatch(Bounds preview, Bounds ship)

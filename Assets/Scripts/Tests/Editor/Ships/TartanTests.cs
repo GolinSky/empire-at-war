@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
@@ -82,15 +84,16 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SavedRegistrations_ResolveOwnDataIconsPlacementAndWreck()
         {
-            Assert.That(AssetDatabase.LoadAssetAtPath<ShipsData>("Assets/Settings/Data/Ship/Shared/ShipsData.asset").GetShipDataPath(TestUnits.TARTAN), Is.EqualTo(AssetDatabase.AssetPathToGUID(DATA)));
+            ShipDefinition unit = EditorUnitCatalog.Load().GetShip(TestUnits.TARTAN);
+            Assert.That(unit.Data.AssetGUID, Is.EqualTo(AssetDatabase.AssetPathToGUID(DATA)));
             foreach (string path in new[] { VIEW, DATA })
                 Assert.That(AddressableAssetSettingsDefaultObject.Settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(path)).address, Is.EqualTo(System.IO.Path.GetFileNameWithoutExtension(path)));
             Sprite icon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Textures/Ui/Icons/ShipIcon/Empire/TartanIcon.png");
-            var faction = Entry("Assets/Settings/Data/Factions/Empire/EmpireFaction.asset", "ships.keyValue");
-            Assert.That(faction.FindPropertyRelative("<Name>k__BackingField").stringValue, Is.EqualTo("Tartan-class Patrol Cruiser"));
-            Assert.That(faction.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue, Is.EqualTo(icon));
-            Assert.That(Entry("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset", "shipIconWrapper.keyValue").objectReferenceValue, Is.EqualTo(icon));
-            Assert.That(AssetDatabase.GUIDToAssetPath(Entry("Assets/Settings/Data/Reinforcement/ReinforcementData.asset", "spawnShipWrapper.keyValue").FindPropertyRelative("m_AssetGUID").stringValue), Is.EqualTo("Assets/Prefabs/Ui/Reinforcement/TartanReinforcementView.prefab"));
+            FactionData purchase = AssetDatabase.LoadAssetAtPath<FactionDefinition>("Assets/Settings/Data/Factions/Empire/EmpireFaction.asset").Ships[TestUnits.TARTAN];
+            Assert.That(purchase.Name, Is.EqualTo("Tartan-class Patrol Cruiser"));
+            Assert.That(purchase.Icon, Is.EqualTo(icon));
+            Assert.That(unit.Icon, Is.EqualTo(icon));
+            Assert.That(AssetDatabase.GUIDToAssetPath(unit.ReinforcementPreview.AssetGUID), Is.EqualTo("Assets/Prefabs/Ui/Reinforcement/TartanReinforcementView.prefab"));
             var wreck = new SerializedObject(AssetDatabase.LoadAssetAtPath<ShipData>(DATA).Wreck);
             Assert.That(AssetDatabase.GUIDToAssetPath(wreck.FindProperty("prefab.m_AssetGUID").stringValue), Is.EqualTo("Assets/Prefabs/Models/Wrecks/TartanWreckView.prefab"));
         }
@@ -124,13 +127,6 @@ namespace EmpireAtWar.Tests.Editor
                     if (property.propertyType == SerializedPropertyType.ObjectReference && property.objectReferenceValue == null)
                         Assert.That(property.objectReferenceEntityIdValue, Is.EqualTo(EntityId.None), component.name + "/" + property.propertyPath);
             }
-        }
-
-        private static SerializedProperty Entry(string path, string field)
-        {
-            var array = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>(path)).FindProperty(field);
-            return Enumerable.Range(0, array.arraySize).Select(array.GetArrayElementAtIndex)
-                .Single(p => p.FindPropertyRelative("key").intValue == (int)TestUnits.TARTAN).FindPropertyRelative("value");
         }
 
     }

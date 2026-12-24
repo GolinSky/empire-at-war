@@ -4,7 +4,6 @@ using System.IO;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
-using EmpireAtWar.Ui.Hud.ShipSelection;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -16,7 +15,6 @@ namespace EmpireAtWar.Editor
     {
         private const string PREFAB_FOLDER = "Assets/Prefabs/Models/Ships";
         private const string ICON_OUTPUT_FOLDER = "Assets/Art/Textures/Ui/Icons/ShipIcon";
-        private const string SHIP_UI_MODEL_PATH = "Assets/Settings/Data/Models/ShipUi/ShipUiData.asset";
 
         private const int ICON_RESOLUTION = 512;
         private const int ICON_RENDER_LAYER = 31; // Dedicated layer to isolate ship from scene environment
@@ -337,9 +335,8 @@ namespace EmpireAtWar.Editor
                 }
 
                 UpdateUnitDefinitions(generatedSprites);
-                UpdateShipUiData(generatedSprites);
                 UpdateFactionDefinitions(generatedSprites);
-                Debug.Log("[ShipIconGenerator] Successfully generated dead-centered 85%-fill blueprint ship icons and updated ShipUiData & faction definitions!");
+                Debug.Log("[ShipIconGenerator] Successfully generated dead-centered 85%-fill blueprint ship icons and updated unit & faction definitions!");
             }
             finally
             {
@@ -442,64 +439,7 @@ namespace EmpireAtWar.Editor
             }
         }
 
-        private static void UpdateShipUiData(Dictionary<ShipType, Sprite> generatedSprites)
-        {
-            ShipUiData modelAsset = AssetDatabase.LoadAssetAtPath<ShipUiData>(SHIP_UI_MODEL_PATH);
-            if (modelAsset == null)
-            {
-                Debug.LogError($"[ShipIconGenerator] Could not load ShipUiData at {SHIP_UI_MODEL_PATH}");
-                return;
-            }
-
-            SerializedObject serializedModel = new SerializedObject(modelAsset);
-            SerializedProperty wrapperProp = serializedModel.FindProperty("shipIconWrapper");
-            if (wrapperProp == null)
-            {
-                Debug.LogError("[ShipIconGenerator] Could not find shipIconWrapper property in ShipUiData");
-                return;
-            }
-
-            SerializedProperty keyValueArray = wrapperProp.FindPropertyRelative("keyValue");
-            if (keyValueArray == null)
-            {
-                Debug.LogError("[ShipIconGenerator] Could not find keyValue array property in shipIconWrapper");
-                return;
-            }
-
-            foreach (var kvp in generatedSprites)
-            {
-                int shipTypeKey = (int)kvp.Key;
-                Sprite sprite = kvp.Value;
-
-                bool found = false;
-                for (int i = 0; i < keyValueArray.arraySize; i++)
-                {
-                    SerializedProperty element = keyValueArray.GetArrayElementAtIndex(i);
-                    SerializedProperty keyProp = element.FindPropertyRelative("key");
-                    if (keyProp.intValue == shipTypeKey)
-                    {
-                        SerializedProperty valProp = element.FindPropertyRelative("value");
-                        valProp.objectReferenceValue = sprite;
-                        found = true;
-                        break;
-                    }
-                }
-
-                if (!found)
-                {
-                    int newIndex = keyValueArray.arraySize;
-                    keyValueArray.InsertArrayElementAtIndex(newIndex);
-                    SerializedProperty element = keyValueArray.GetArrayElementAtIndex(newIndex);
-                    element.FindPropertyRelative("key").intValue = shipTypeKey;
-                    element.FindPropertyRelative("value").objectReferenceValue = sprite;
-                }
-            }
-
-            serializedModel.ApplyModifiedProperties();
-            EditorUtility.SetDirty(modelAsset);
-        }
-
-        // Runs first: a ship without a definition throws here, before any registry changes.
+        // Runs first: a ship without a definition throws here, before any faction changes.
         private static void UpdateUnitDefinitions(Dictionary<ShipType, Sprite> generatedSprites)
         {
             UnitCatalog units = EditorUnitCatalog.Load();

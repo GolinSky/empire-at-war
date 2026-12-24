@@ -105,11 +105,6 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 5d122ff846ebd9c42b0d93d92110997b
-    m_Address: ShipUiData
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5fceb093d6ecffc4095123eb48763422
     m_Address: IonSatelliteData
     m_ReadOnly: 0

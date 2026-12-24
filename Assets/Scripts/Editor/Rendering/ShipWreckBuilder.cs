@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.IO;
-using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
 using UnityEditor;
@@ -139,7 +138,7 @@ namespace EmpireAtWar.Editor.Rendering
 
         private static string GetUnitName(GameObject view)
         {
-            string suffix = view.name.EndsWith(ShipAssets.VIEW_SUFFIX) ? ShipAssets.VIEW_SUFFIX : VIEW_SUFFIX;
+            string suffix = view.name.EndsWith(EditorUnitCatalog.SHIP_VIEW_SUFFIX) ? EditorUnitCatalog.SHIP_VIEW_SUFFIX : VIEW_SUFFIX;
             return view.name.Substring(0, view.name.Length - suffix.Length);
         }
 
@@ -147,11 +146,11 @@ namespace EmpireAtWar.Editor.Rendering
         {
             string unitName = GetUnitName(view);
             string shipFolder = VIEW_FOLDER + "/Ships/";
-            foreach (string guid in AssetDatabase.FindAssets(unitName + ShipAssets.VIEW_SUFFIX + " t:Prefab",
+            foreach (string guid in AssetDatabase.FindAssets(unitName + EditorUnitCatalog.SHIP_VIEW_SUFFIX + " t:Prefab",
                          new[] { shipFolder.TrimEnd('/') }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
-                if (Path.GetFileNameWithoutExtension(path) != unitName + ShipAssets.VIEW_SUFFIX) continue;
+                if (Path.GetFileNameWithoutExtension(path) != unitName + EditorUnitCatalog.SHIP_VIEW_SUFFIX) continue;
                 string faction = path.Substring(shipFolder.Length).Split('/')[0];
                 return $"{MATERIAL_FOLDER}/{faction}/{unitName}";
             }

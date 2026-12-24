@@ -1,7 +1,6 @@
 using System.IO;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Ui.Hud.Orders;
-using EmpireAtWar.Ui.Hud.ShipSelection;
 using EmpireAtWar.Ui.Menu.Settings;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -74,8 +73,7 @@ public static class PreviewControlGroups
             {
                 ControlGroupUi view = Object.Instantiate(AssetDatabase.LoadAssetAtPath<ControlGroupUi>(
                     "Assets/Prefabs/Ui/ControlGroups/ControlGroupUi.prefab"), canvasRoot.transform);
-                ShipUiData icons = AssetDatabase.LoadAssetAtPath<ShipUiData>(
-                    "Assets/Settings/Data/Models/ShipUi/ShipUiData.asset");
+                UnitCatalog icons = AssetDatabase.LoadAssetAtPath<UnitCatalog>("Assets/Settings/Data/Units/UnitCatalog.asset");
                 view.Show();
                 for (int slot = 0; slot < 10; slot++) view.RenderSlot(slot, 0, null, null, false);
                 view.RenderSlot(1, 12, icons.GetShipIcon(KnownShips.VENATOR), icons.GetShipIcon(KnownShips.ACCLAMATOR), false);

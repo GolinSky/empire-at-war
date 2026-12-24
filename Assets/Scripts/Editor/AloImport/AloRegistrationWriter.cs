@@ -18,7 +18,7 @@ namespace EmpireAtWar.Editor.AloImport
     {
         private static readonly string[] _registryFields =
         {
-            "factionGuid", "shipsDataGuid", "assetMappingGuid", "shipUiGuid", "tooltipGuid", "reinforcementGuid"
+            "factionGuid", "assetMappingGuid", "tooltipGuid"
         };
 
         public static JObject Preflight(JObject recipe) => Process(recipe, true, false, null);
@@ -91,10 +91,7 @@ namespace EmpireAtWar.Editor.AloImport
             }
             Reference(roster.FindPropertyRelative("<Icon>k__BackingField"), icon);
             Text(roster.FindPropertyRelative("iconKey"), iconKey);
-            AssetReference(Row(registries["shipsDataGuid"].FindProperty("shipsData.keyValue"), id, write).FindPropertyRelative("value"), AssetDatabase.AssetPathToGUID(data));
-            Reference(Row(registries["shipUiGuid"].FindProperty("shipIconWrapper.keyValue"), id, write).FindPropertyRelative("value"), icon);
             Reference(Row(registries["tooltipGuid"].FindProperty("icons"), iconKey, write).FindPropertyRelative("sprite"), icon);
-            AssetReference(Row(registries["reinforcementGuid"].FindProperty("spawnShipWrapper.keyValue"), id, write).FindPropertyRelative("value"), AssetDatabase.AssetPathToGUID(placement));
             Reference(registries["unitDefinition"].FindProperty("icon"), icon);
             AssetReference(registries["unitDefinition"].FindProperty("data"), AssetDatabase.AssetPathToGUID(data));
             AssetReference(registries["unitDefinition"].FindProperty("view"), AssetDatabase.AssetPathToGUID(view));
@@ -171,17 +168,16 @@ namespace EmpireAtWar.Editor.AloImport
             return matches[0].FindPropertyRelative("data");
         }
 
-        private static SerializedProperty Row(SerializedProperty array, object key, bool create)
+        private static SerializedProperty Row(SerializedProperty array, string key, bool create)
         {
-            bool Matches(SerializedProperty value) => key is int number ? value.intValue == number : value.stringValue == (string)key;
-            var matches = Enumerable.Range(0, array.arraySize).Where(index => Matches(array.GetArrayElementAtIndex(index).FindPropertyRelative("key"))).ToArray();
+            var matches = Enumerable.Range(0, array.arraySize).Where(index => array.GetArrayElementAtIndex(index).FindPropertyRelative("key").stringValue == key).ToArray();
             if (matches.Length > 1) throw new InvalidOperationException("Duplicate registry key: " + key);
             if (matches.Length == 1) return array.GetArrayElementAtIndex(matches[0]);
             if (!create) throw new InvalidOperationException("Missing existing registry key: " + key);
             int appended = array.arraySize;
             array.InsertArrayElementAtIndex(appended);
-            SerializedProperty row = array.GetArrayElementAtIndex(appended), property = row.FindPropertyRelative("key");
-            if (key is int id) property.intValue = id; else property.stringValue = (string)key;
+            SerializedProperty row = array.GetArrayElementAtIndex(appended);
+            row.FindPropertyRelative("key").stringValue = key;
             return row;
         }
     }

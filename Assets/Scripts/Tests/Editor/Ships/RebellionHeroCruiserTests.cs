@@ -5,6 +5,7 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
@@ -22,7 +23,6 @@ namespace EmpireAtWar.Tests.Editor
         private const string PREVIEW = "Assets/Prefabs/Ui/Reinforcement/ProfundityReinforcementView.prefab";
         private const string BASE_DATA = "Assets/Settings/Data/Ship/Rebellion/MC75ProfundityShipData.asset";
         private const string DATA = "Assets/Settings/Data/Ship/Rebellion/ProfundityShipData.asset";
-        private const string SHIPS = "Assets/Settings/Data/Ship/Shared/ShipsData.asset";
         private const string FACTION = "Assets/Settings/Data/Factions/Rebellion/RebellionFaction.asset";
 
         [Test]
@@ -34,7 +34,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(entry.address, Is.EqualTo(System.IO.Path.GetFileNameWithoutExtension(path)), path);
             }
 
-            Assert.That(AssetDatabase.LoadAssetAtPath<ShipsData>(SHIPS).GetShipDataPath(TestUnits.PROFUNDITY),
+            Assert.That(EditorUnitCatalog.Load().GetShip(TestUnits.PROFUNDITY).Data.AssetGUID,
                 Is.EqualTo(AssetDatabase.AssetPathToGUID(DATA)));
             var faction = AssetDatabase.LoadAssetAtPath<FactionDefinition>(FACTION);
             FactionData hero = faction.Ships[TestUnits.PROFUNDITY];

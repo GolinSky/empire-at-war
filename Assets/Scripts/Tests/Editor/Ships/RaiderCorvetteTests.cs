@@ -7,6 +7,7 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
@@ -76,7 +77,8 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SavedRegistrations_ResolveOwnDataIconsPlacementAndWreck()
         {
-            Assert.That(AssetDatabase.LoadAssetAtPath<ShipsData>("Assets/Settings/Data/Ship/Shared/ShipsData.asset").GetShipDataPath(TestUnits.RAIDER_CORVETTE), Is.EqualTo(AssetDatabase.AssetPathToGUID(DATA)));
+            ShipDefinition unit = EditorUnitCatalog.Load().GetShip(TestUnits.RAIDER_CORVETTE);
+            Assert.That(unit.Data.AssetGUID, Is.EqualTo(AssetDatabase.AssetPathToGUID(DATA)));
             foreach (string path in new[] { VIEW, DATA })
                 Assert.That(AddressableAssetSettingsDefaultObject.Settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(path)).address, Is.EqualTo(System.IO.Path.GetFileNameWithoutExtension(path)));
             Sprite icon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Textures/Ui/Icons/ShipIcon/Empire/RaiderCorvetteIcon.png");
@@ -84,8 +86,8 @@ namespace EmpireAtWar.Tests.Editor
                 .Ships[TestUnits.RAIDER_CORVETTE];
             Assert.That(purchase.Name, Is.EqualTo("Raider Corvette"));
             Assert.That(purchase.Icon, Is.EqualTo(icon));
-            Assert.That(Entry("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset", "shipIconWrapper.keyValue").objectReferenceValue, Is.EqualTo(icon));
-            Assert.That(AssetDatabase.GUIDToAssetPath(Entry("Assets/Settings/Data/Reinforcement/ReinforcementData.asset", "spawnShipWrapper.keyValue").FindPropertyRelative("m_AssetGUID").stringValue), Is.EqualTo("Assets/Prefabs/Ui/Reinforcement/RaiderCorvetteReinforcementView.prefab"));
+            Assert.That(unit.Icon, Is.EqualTo(icon));
+            Assert.That(AssetDatabase.GUIDToAssetPath(unit.ReinforcementPreview.AssetGUID), Is.EqualTo("Assets/Prefabs/Ui/Reinforcement/RaiderCorvetteReinforcementView.prefab"));
             var wreck = new SerializedObject(AssetDatabase.LoadAssetAtPath<ShipData>(DATA).Wreck);
             Assert.That(AssetDatabase.GUIDToAssetPath(wreck.FindProperty("prefab.m_AssetGUID").stringValue), Is.EqualTo("Assets/Prefabs/Models/Wrecks/RaiderCorvetteWreckView.prefab"));
         }
@@ -116,13 +118,6 @@ namespace EmpireAtWar.Tests.Editor
                     if (property.propertyType == SerializedPropertyType.ObjectReference && property.objectReferenceValue == null)
                         Assert.That(property.objectReferenceEntityIdValue, Is.EqualTo(EntityId.None), component.name + "/" + property.propertyPath);
             }
-        }
-
-        private static SerializedProperty Entry(string path, string field)
-        {
-            var array = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>(path)).FindProperty(field);
-            return Enumerable.Range(0, array.arraySize).Select(array.GetArrayElementAtIndex)
-                .Single(p => p.FindPropertyRelative("key").intValue == (int)TestUnits.RAIDER_CORVETTE).FindPropertyRelative("value");
         }
 
         private sealed class SelfCaster : IAbilityCasterFacade

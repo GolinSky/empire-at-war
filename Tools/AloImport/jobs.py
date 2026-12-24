@@ -144,8 +144,7 @@ class Jobs:
                         raise PipelineError('INPUT_CHANGED', f'Duplicate GUID: {guid}')
                     found[guid] = meta
         merge_guids = set(recipe.get('registrations', {}).get(field) for field in
-                          ('factionGuid', 'shipsDataGuid', 'assetMappingGuid', 'shipUiGuid', 'tooltipGuid',
-                           'reinforcementGuid', 'viewGroupGuid', 'dataGroupGuid', 'addressableSettingsGuid')) - {None}
+                          ('factionGuid', 'assetMappingGuid', 'tooltipGuid', 'viewGroupGuid', 'dataGroupGuid', 'addressableSettingsGuid')) - {None}
         resolved = {}
         for guid in sorted(guids):
             if guid not in found:

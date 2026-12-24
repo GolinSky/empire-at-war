@@ -3,7 +3,7 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
-using EmpireAtWar.Ui.Hud.ShipSelection;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -33,8 +33,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(AssetDatabase.GetAssetPath(entry.Icon),
                 Is.EqualTo($"Assets/Art/Textures/Ui/Icons/SquadronIcon/Separatist/{UnitKeys.Get(type)}Icon.tga"));
             Assert.That(entry.IconKey, Is.Not.Empty);
-            var ui = AssetDatabase.LoadAssetAtPath<ShipUiData>("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset");
-            Assert.That(ui.GetSquadronIcon(type), Is.EqualTo(entry.Icon));
+            Assert.That(EditorUnitCatalog.Load().GetSquadronIcon(type), Is.EqualTo(entry.Icon));
 
             var data = AssetDatabase.LoadAssetAtPath<SquadronData>(
                 $"Assets/Settings/Data/Squadron/{UnitKeys.Get(type)}SquadronData.asset");

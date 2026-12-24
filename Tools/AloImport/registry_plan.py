@@ -47,7 +47,6 @@ def registration_entries(project, recipe, resolved):
     if contract is None:
         return [], [], []
     outputs = {output['role']: output for output in recipe['integration']['outputs']}
-    unit_id = recipe['identity']['unit']['value']
     icon = outputs[contract['iconRole']]
     if icon['guid'] is None:
         raise PipelineError('UNSUPPORTED_CAPABILITY', 'New icon GUID registration needs a create adapter', 4)
@@ -67,9 +66,6 @@ def registration_entries(project, recipe, resolved):
         merge_paths.add(relative)
 
     add(contract['factionGuid'], 'shipRoster', 'unit.guid', definition_guid(project, recipe['identity']['unit']))
-    for field, array in [('shipsDataGuid', 'shipsData.keyValue'),
-                         ('shipUiGuid', 'shipIconWrapper.keyValue'), ('reinforcementGuid', 'spawnShipWrapper.keyValue')]:
-        add(contract[field], array, 'key', unit_id)
     add(contract['tooltipGuid'], 'icons', 'key', icon_key)
     for field in ('viewRole', 'dataRole', 'placementRole'):
         output = outputs[contract[field]]

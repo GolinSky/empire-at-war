@@ -1744,23 +1744,11 @@
           "type": "string",
           "pattern": "^[0-9a-f]{32}$"
         },
-        "shipsDataGuid": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{32}$"
-        },
         "assetMappingGuid": {
           "type": "string",
           "pattern": "^[0-9a-f]{32}$"
         },
-        "shipUiGuid": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{32}$"
-        },
         "tooltipGuid": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{32}$"
-        },
-        "reinforcementGuid": {
           "type": "string",
           "pattern": "^[0-9a-f]{32}$"
         },
@@ -1799,11 +1787,8 @@
       },
       "required": [
         "factionGuid",
-        "shipsDataGuid",
         "assetMappingGuid",
-        "shipUiGuid",
         "tooltipGuid",
-        "reinforcementGuid",
         "viewGroupGuid",
         "dataGroupGuid",
         "viewRole",

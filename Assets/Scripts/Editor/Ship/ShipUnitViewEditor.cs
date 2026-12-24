@@ -1,5 +1,4 @@
 using System.Linq;
-using EmpireAtWar.Battle.Entities;
 using UnityEditor;
 using UnityEngine;
 using EmpireAtWar.Battle.Health;
@@ -15,7 +14,7 @@ namespace EmpireAtWar.Editor.Ship
         {
             GameObject selectionObject = (GameObject)Selection.objects.FirstOrDefault();
 
-            if (!selectionObject.name.Contains(ShipAssets.VIEW_SUFFIX))
+            if (!selectionObject.name.Contains(EditorUnitCatalog.SHIP_VIEW_SUFFIX))
             {
                 Debug.LogError("This is not ship view root object");
                 return;

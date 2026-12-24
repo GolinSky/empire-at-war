@@ -17,11 +17,11 @@ namespace EmpireAtWar.Editor
             List<string> changed = new List<string>();
             foreach (string path in importedAssets)
             {
-                if (!path.EndsWith(ShipAssets.VIEW_SUFFIX + PREFAB_EXTENSION, StringComparison.Ordinal))
+                if (!path.EndsWith(EditorUnitCatalog.SHIP_VIEW_SUFFIX + PREFAB_EXTENSION, StringComparison.Ordinal))
                     continue;
 
                 string name = Path.GetFileNameWithoutExtension(path);
-                changed.Add(name.Substring(0, name.Length - ShipAssets.VIEW_SUFFIX.Length));
+                changed.Add(name.Substring(0, name.Length - EditorUnitCatalog.SHIP_VIEW_SUFFIX.Length));
             }
 
             if (changed.Count == 0) return;

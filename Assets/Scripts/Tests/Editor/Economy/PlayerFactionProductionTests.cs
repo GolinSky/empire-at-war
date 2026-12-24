@@ -9,6 +9,7 @@ using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Flow;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -171,8 +172,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void EveryDreadnoughtInRosters_IsUniqueAndNotHero()
         {
-            ShipsData shipsData = AssetDatabase.LoadAssetAtPath<ShipsData>(
-                "Assets/Settings/Data/Ship/Shared/ShipsData.asset");
+            UnitCatalog units = EditorUnitCatalog.Load();
             int dreadnoughts = 0;
             foreach (string guid in AssetDatabase.FindAssets("t:" + nameof(FactionDefinition), new[] { "Assets/Settings/Data/Factions" }))
             {
@@ -180,7 +180,7 @@ namespace EmpireAtWar.Tests.Editor
                 foreach (KeyValuePair<ShipType, FactionData> ship in definition.Ships)
                 {
                     ShipData data = AssetDatabase.LoadAssetAtPath<ShipData>(
-                        AssetDatabase.GUIDToAssetPath(shipsData.GetShipDataPath(ship.Key)));
+                        AssetDatabase.GUIDToAssetPath(units.GetShip(ship.Key).Data.AssetGUID));
                     bool isDreadnought = data.ShipClass == ShipClass.Dreadnought;
                     if (isDreadnought) dreadnoughts++;
                     Assert.That(ship.Value.IsUnique, Is.EqualTo(isDreadnought || ship.Value.IsHero),

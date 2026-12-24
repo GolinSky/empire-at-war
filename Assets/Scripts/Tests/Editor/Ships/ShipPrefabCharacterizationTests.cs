@@ -5,6 +5,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -12,14 +13,11 @@ using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
 
 namespace EmpireAtWar.Tests.Editor
 {
-    // W0-c characterization: every ship ShipFactory can spawn (ShipsData catalog → "<ShipType>ShipView"),
+    // W0-c characterization: every ship ShipFactory can spawn (all of UnitCatalog),
     // not a hand-picked few. Asserts wiring only; no tuned values.
     [Category("Ships")]
     public sealed class ShipPrefabCharacterizationTests
     {
-        private const string SHIPS_DATA_PATH = "Assets/Settings/Data/Ship/Shared/ShipsData.asset";
-        private const string SHIP_VIEW_SUFFIX = "ShipView";
-
         [Test]
         public void EveryUnitPrefab_EveryHardPointIsAHealthUnit()
         {
@@ -104,21 +102,17 @@ namespace EmpireAtWar.Tests.Editor
 
         private static List<CatalogShip> LoadCatalogShips()
         {
-            var catalog = AssetDatabase.LoadAssetAtPath<ShipsData>(SHIPS_DATA_PATH);
-            Assert.That(catalog, Is.Not.Null, SHIPS_DATA_PATH);
-            SerializedProperty entries = new SerializedObject(catalog).FindProperty("shipsData.keyValue");
             var ships = new List<CatalogShip>();
-            for (int i = 0; i < entries.arraySize; i++)
+            foreach (ShipDefinition definition in EditorUnitCatalog.Load().Ships)
             {
-                var type = (ShipType)entries.GetArrayElementAtIndex(i).FindPropertyRelative("key").intValue;
-                string dataPath = AssetDatabase.GUIDToAssetPath(catalog.GetShipDataPath(type));
+                string dataPath = AssetDatabase.GUIDToAssetPath(definition.Data.AssetGUID);
                 var data = AssetDatabase.LoadAssetAtPath<ShipData>(dataPath);
-                Assert.That(data, Is.Not.Null, $"{UnitKeys.Get(type)}: ShipData {dataPath}");
-                string viewPath = RenameSafetyLookup.ResolveAssetPath(UnitKeys.Get(type) + SHIP_VIEW_SUFFIX);
+                Assert.That(data, Is.Not.Null, $"{definition.Key}: ShipData {dataPath}");
+                string viewPath = AssetDatabase.GUIDToAssetPath(definition.View.AssetGUID);
                 var view = AssetDatabase.LoadAssetAtPath<GameObject>(viewPath).GetComponent<ShipEntity>();
-                Assert.That(view, Is.Not.Null, $"{UnitKeys.Get(type)}: Ship component on {viewPath}");
-                Assert.That(view.Bindings, Is.Not.Null, $"{UnitKeys.Get(type)}: EntityBindings on {viewPath}");
-                ships.Add(new CatalogShip(type, data, view));
+                Assert.That(view, Is.Not.Null, $"{definition.Key}: Ship component on {viewPath}");
+                Assert.That(view.Bindings, Is.Not.Null, $"{definition.Key}: EntityBindings on {viewPath}");
+                ships.Add(new CatalogShip(definition.TypeId.ShipType, data, view));
             }
             Assert.That(ships, Is.Not.Empty);
             return ships;

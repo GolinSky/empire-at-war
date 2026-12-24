@@ -84,13 +84,6 @@ MonoBehaviour:
         m_SubObjectType: 
         m_SubObjectGUID: 
         m_EditorAssetChanged: 0
-    - key: ShipUiData
-      value:
-        m_AssetGUID: 5d122ff846ebd9c42b0d93d92110997b
-        m_SubObjectName: 
-        m_SubObjectType: 
-        m_SubObjectGUID: 
-        m_EditorAssetChanged: 0
     - key: DefendPlatformData
       value:
         m_AssetGUID: 84600a7480cad2b46937e09ca1f373d6
@@ -164,13 +157,6 @@ MonoBehaviour:
     - key: RecusantShipData
       value:
         m_AssetGUID: 5098f4ce0a8a47d48ba69455dc83af79
-        m_SubObjectName: 
-        m_SubObjectType: 
-        m_SubObjectGUID: 
-        m_EditorAssetChanged: 0
-    - key: ShipsData
-      value:
-        m_AssetGUID: 56be5b5e32a4f5040bdc4427106e8535
         m_SubObjectName: 
         m_SubObjectType: 
         m_SubObjectGUID: 

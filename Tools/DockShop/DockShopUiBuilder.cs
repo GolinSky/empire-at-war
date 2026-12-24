@@ -232,10 +232,10 @@ public static class DockShopUiBuilder
     private static void AddShips(DockShopUi view, FactionDefinition definition)
     {
         using var assets = new CachedAssetService(new AddressableHandleLoader());
-        ShipsData ships = assets.Load<ShipsData>(nameof(ShipsData));
+        var units = AssetDatabase.LoadAssetAtPath<UnitCatalog>("Assets/Settings/Data/Units/UnitCatalog.asset");
         foreach (ShipType ship in definition.DockShips)
             view.AddShip(new ShipUnitRequest(definition.Ships[ship], ship),
-                assets.Load<ShipData>(ships.GetShipDataPath(ship)).ShipClass);
+                assets.Load<ShipData>(units.GetShip(ship).Data.AssetGUID).ShipClass);
     }
 
     private static string FactionPath(string faction) => $"{FACTIONS}{faction}/{faction}Faction.asset";

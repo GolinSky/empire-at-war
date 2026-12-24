@@ -5,6 +5,7 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
@@ -73,8 +74,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             Assert.That((int)TestUnits.ISDII, Is.EqualTo(205));
             string guid = AssetDatabase.AssetPathToGUID(DATA);
-            ShipsData ships = AssetDatabase.LoadAssetAtPath<ShipsData>("Assets/Settings/Data/Ship/Shared/ShipsData.asset");
-            Assert.That(ships.GetShipDataPath(TestUnits.ISDII), Is.EqualTo(guid));
+            ShipDefinition unit = EditorUnitCatalog.Load().GetShip(TestUnits.ISDII);
+            Assert.That(unit.Data.AssetGUID, Is.EqualTo(guid));
             foreach (string path in new[] { DATA, VIEW })
             {
                 var entry = AddressableAssetSettingsDefaultObject.Settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(path));
@@ -85,8 +86,8 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(purchase.Name, Is.EqualTo("ISD II"));
             Sprite icon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Textures/Ui/Icons/ShipIcon/Empire/ISD2Icon.png");
             Assert.That(purchase.Icon, Is.EqualTo(icon));
-            Assert.That(Entry("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset", "shipIconWrapper.keyValue").objectReferenceValue, Is.EqualTo(icon));
-            string spawn = AssetDatabase.GUIDToAssetPath(Entry("Assets/Settings/Data/Reinforcement/ReinforcementData.asset", "spawnShipWrapper.keyValue").FindPropertyRelative("m_AssetGUID").stringValue);
+            Assert.That(unit.Icon, Is.EqualTo(icon));
+            string spawn = AssetDatabase.GUIDToAssetPath(unit.ReinforcementPreview.AssetGUID);
             Assert.That(spawn, Is.EqualTo("Assets/Prefabs/Ui/Reinforcement/ISDIIReinforcementView.prefab"));
             ShipAbilityCatalog catalog = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>("Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset");
             ShipAbilityDefinition definition = catalog.Get(ShipAbilityId.PowerToMainBatteries);
@@ -133,12 +134,5 @@ namespace EmpireAtWar.Tests.Editor
 
         private static MonoBehaviour Component(GameObject view, string type) =>
             view.GetComponentsInChildren<MonoBehaviour>(true).Single(m => m.GetType().Name == type);
-
-        private static SerializedProperty Entry(string path, string field)
-        {
-            SerializedProperty array = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>(path)).FindProperty(field);
-            return Enumerable.Range(0, array.arraySize).Select(array.GetArrayElementAtIndex)
-                .Single(p => p.FindPropertyRelative("key").intValue == 205).FindPropertyRelative("value");
-        }
     }
 }
