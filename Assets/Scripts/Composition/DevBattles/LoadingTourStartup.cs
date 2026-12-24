@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using System.Threading;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Platform.Diagnostics;
 using UnityEngine;
 
@@ -24,10 +25,12 @@ namespace EmpireAtWar.Composition
                 }
 
                 BattlePerformanceCapture.IsHitchMonitoringEnabled = arguments.IsBattleCaptureEnabled;
+                BattleStartupSequence.SquadronPrewarmBudgetOverride = arguments.SquadronBudgetMs;
                 if (arguments.IsLoadingTour)
                 {
                     var capture = new LoadingTransitionCapture(arguments.OutFolder, RunId(arguments.OutFolder));
                     capture.BeginLaunch(DateTimeOffset.FromUnixTimeMilliseconds(arguments.LaunchUtcMs));
+                    capture.Mark(LoadingCheckpoint.EngineStarted);
                     LoadingCheckpoints.Capture = capture;
                     _ = SampleAsync(capture, Application.exitCancellationToken);
                 }
@@ -39,6 +42,9 @@ namespace EmpireAtWar.Composition
                 Application.Quit(ScenarioBattleLauncher.EXIT_FAILED);
             }
         }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void MarkFirstScene() => LoadingCheckpoints.Mark(LoadingCheckpoint.FirstSceneLoaded);
 
         /// <summary>The run set and the run: <c>.../baseline/small_01</c> → <c>baseline_small_01</c>.</summary>
         internal static string RunId(string outFolder)

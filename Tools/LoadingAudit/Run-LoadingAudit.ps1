@@ -28,6 +28,8 @@ param(
     [ValidateRange(0, 1000)][int]$FrameCap = 60,
     [ValidateRange(0, 600000)][int]$SetupWaitMs = 3000,
     [ValidatePattern('^[\w.-]*$')][string]$RunName = '',
+    # Start in the saved display mode instead of a 1600x900 window (launch measurements).
+    [switch]$KeepDisplay,
     # Extra player arguments, split at spaces. They come first, so they win over the script's own switches.
     [string]$PlayerArgs = ''
 )
@@ -186,8 +188,10 @@ function Invoke-Run {
     $log = Join-Path $Out 'player.log'
     $info = [Diagnostics.ProcessStartInfo]::new($Exe)
     $info.UseShellExecute = $false
-    $arguments = @($PlayerArgs -split '\s+' | Where-Object { $_ }) + @(
-        '-screen-fullscreen', '0', '-screen-width', '1600', '-screen-height', '900', '-logFile', $log,
+    # Without the window arguments the player starts in the saved display mode, as for a real player; the tour
+    # switches to its 1600x900 window after the launch row is written.
+    $window = $KeepDisplay ? @() : @('-screen-fullscreen', '0', '-screen-width', '1600', '-screen-height', '900')
+    $arguments = @($PlayerArgs -split '\s+' | Where-Object { $_ }) + $window + @('-logFile', $log,
         '--eaw-loading-tour', $Cycles, '--eaw-scenario', $scenarioFile, '--eaw-out', $Out,
         '--eaw-setup-wait-ms', $SetupWaitMs, '--eaw-frame-cap', $FrameCap, '--eaw-battle-capture', '0',
         '--eaw-launch-utc-ms', [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())

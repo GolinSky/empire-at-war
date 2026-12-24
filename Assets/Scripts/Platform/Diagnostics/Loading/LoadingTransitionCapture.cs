@@ -99,7 +99,7 @@ namespace EmpireAtWar.Platform.Diagnostics
                     continue;
                 }
 
-                AddFrame(row);
+                AddFrame(row, now);
                 if (row.Transition == LoadingTransition.BattleReveal && !row.IsCompleted &&
                     row.ElapsedMs(now) >= REVEAL_WINDOW_MS)
                 {
@@ -162,9 +162,9 @@ namespace EmpireAtWar.Platform.Diagnostics
             _rows.Find(row => row.Transition == transition && !row.IsCompleted) ??
             throw new InvalidOperationException($"No {transition} transition is running.");
 
-        private void AddFrame(LoadingTransitionRow row)
+        private void AddFrame(LoadingTransitionRow row, double now)
         {
-            row.AddFrame(Time.unscaledDeltaTime * MS_PER_SECOND);
+            row.AddFrame(Time.unscaledDeltaTime * MS_PER_SECOND, now);
             for (int i = 0; i < LoadingBuiltinRecorders.COSTS.Length; i++)
             {
                 row.AddCost(i, _recorders.ReadCost(i));

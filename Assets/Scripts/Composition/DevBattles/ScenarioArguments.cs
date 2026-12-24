@@ -21,6 +21,14 @@ namespace EmpireAtWar.Composition
         public const string BATTLE_CAPTURE_ARGUMENT = "--eaw-battle-capture";
         /// <summary>Unix time of the process start, measured by the run script.</summary>
         public const string LAUNCH_ARGUMENT = "--eaw-launch-utc-ms";
+        /// <summary>Milliseconds of squadron building per frame while the battle loads; <c>0</c> = one squadron per frame.</summary>
+        public const string SQUADRON_BUDGET_ARGUMENT = "--eaw-squadron-budget-ms";
+        /// <summary>Frame rate from Start pressed to the reveal; <see cref="UNCAPPED"/> = no cap.</summary>
+        public const string LOADING_FRAME_CAP_ARGUMENT = "--eaw-loading-frame-cap";
+        /// <summary><c>QualitySettings.asyncUploadTimeSlice</c> of the run, in ms.</summary>
+        public const string UPLOAD_SLICE_ARGUMENT = "--eaw-upload-slice-ms";
+        /// <summary><c>QualitySettings.asyncUploadBufferSize</c> of the run, in MB.</summary>
+        public const string UPLOAD_BUFFER_ARGUMENT = "--eaw-upload-buffer-mb";
         public const int UNCAPPED = 0;
 
         private const string SWITCH_PREFIX = "--eaw-";
@@ -35,6 +43,10 @@ namespace EmpireAtWar.Composition
             SetupWaitMs = (int)NumberOf(commandLine, SETUP_WAIT_ARGUMENT, DEFAULT_SETUP_WAIT_MS);
             FrameCap = (int)NumberOf(commandLine, FRAME_CAP_ARGUMENT, DEFAULT_FRAME_CAP);
             IsBattleCaptureEnabled = NumberOf(commandLine, BATTLE_CAPTURE_ARGUMENT, BATTLE_CAPTURE_ON) != 0;
+            SquadronBudgetMs = OptionalNumberOf(commandLine, SQUADRON_BUDGET_ARGUMENT);
+            LoadingFrameCap = OptionalNumberOf(commandLine, LOADING_FRAME_CAP_ARGUMENT);
+            UploadSliceMs = OptionalNumberOf(commandLine, UPLOAD_SLICE_ARGUMENT);
+            UploadBufferMb = OptionalNumberOf(commandLine, UPLOAD_BUFFER_ARGUMENT);
             Switches = SwitchesOf(commandLine);
             if (!Has(commandLine, LOADING_TOUR_ARGUMENT))
             {
@@ -60,6 +72,14 @@ namespace EmpireAtWar.Composition
         /// <summary>Frame rate of the loading tour with vSync off; <see cref="UNCAPPED"/> = no cap.</summary>
         public int FrameCap { get; }
         public bool IsBattleCaptureEnabled { get; }
+        /// <summary>Null = the game's own value.</summary>
+        public int? SquadronBudgetMs { get; }
+        /// <summary>Null = <see cref="FrameCap"/> also while loading.</summary>
+        public int? LoadingFrameCap { get; }
+        /// <summary>Null = the quality level's value.</summary>
+        public int? UploadSliceMs { get; }
+        /// <summary>Null = the quality level's value.</summary>
+        public int? UploadBufferMb { get; }
         public long LaunchUtcMs { get; }
         /// <summary>Every <c>--eaw-*</c> switch as given, with its value.</summary>
         public string[] Switches { get; }
@@ -91,6 +111,9 @@ namespace EmpireAtWar.Composition
 
         private static long NumberOf(string[] commandLine, string name, int defaultValue) =>
             Has(commandLine, name) ? NumberOf(commandLine, name) : defaultValue;
+
+        private static int? OptionalNumberOf(string[] commandLine, string name) =>
+            Has(commandLine, name) ? (int)NumberOf(commandLine, name) : (int?)null;
 
         private static long NumberOf(string[] commandLine, string name)
         {

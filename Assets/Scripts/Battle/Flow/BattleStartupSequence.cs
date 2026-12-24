@@ -16,6 +16,18 @@ namespace EmpireAtWar.Battle.Flow
     public sealed class BattleStartupSequence : IBattleStartupSequence
     {
         private const float FADE_OUT_DURATION = 0.5f;
+        // Squadrons built per frame behind the loading cover, in milliseconds of work.
+        private const double SQUADRON_PREWARM_BUDGET_MILLISECONDS = 8.0;
+
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+        /// <summary>Loading tours only: replaces the budget; 0 = one squadron per frame.</summary>
+        internal static double? SquadronPrewarmBudgetOverride { get; set; }
+
+        private static double SquadronPrewarmBudgetMilliseconds =>
+            SquadronPrewarmBudgetOverride ?? SQUADRON_PREWARM_BUDGET_MILLISECONDS;
+#else
+        private static double SquadronPrewarmBudgetMilliseconds => SQUADRON_PREWARM_BUDGET_MILLISECONDS;
+#endif
 
         private readonly IBattleMapLoader _mapLoader;
         private readonly IMapModelObserver _mapModel;
@@ -85,8 +97,10 @@ namespace EmpireAtWar.Battle.Flow
             // UniqueIdGenerator is already past all restored ids before stowed squadrons allocate new ones.
             if (_session.IsAuthority)
             {
+                // One budget for all players: a pool that finishes early leaves the rest of the frame to the next.
+                var budget = new FrameBudget(SquadronPrewarmBudgetMilliseconds);
                 foreach (PlayerSlot player in _playerRoster.Players)
-                    await _playerRegistry.GetSquadronPrewarmer(player.Id).PrewarmAsync(cancellationToken);
+                    await _playerRegistry.GetSquadronPrewarmer(player.Id).PrewarmAsync(budget, cancellationToken);
             }
             LoadingCheckpoints.Mark(LoadingCheckpoint.SquadronsPrewarmed);
             // Spawned stations register their fog vision in their contexts' Start.

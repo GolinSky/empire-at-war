@@ -6,6 +6,12 @@ namespace EmpireAtWar.Platform.Diagnostics
     /// </summary>
     public enum LoadingCheckpoint
     {
+        // Launch only.
+        EngineStarted,
+        FirstSceneLoaded,
+        ProjectAssetsLoaded,
+        ProjectScopeBuilt,
+        SettingsApplied,
         LoadingSceneLoaded,
         LoadingSceneFirstFrame,
         PreloadBatch1Done,

@@ -78,12 +78,13 @@ namespace EmpireAtWar.Tests.Editor
         public void Frames_CountTheSlowOnesAndKeepTheLongest()
         {
             var row = new LoadingTransitionRow(LoadingTransition.BattleReveal, 1, START, startFrame: 5);
-            row.AddFrame(LoadingTransitionRow.SLOW_FRAME_MS);
-            row.AddFrame(50d);
-            row.AddFrame(40d);
+            row.AddFrame(LoadingTransitionRow.SLOW_FRAME_MS, START + 0.1d);
+            row.AddFrame(50d, START + 0.2d);
+            row.AddFrame(40d, START + 0.3d);
 
             Assert.That(Cell(row, "frames_over_33ms"), Is.EqualTo("2"));
             Assert.That(Cell(row, "longest_frame_ms"), Is.EqualTo("50.000"));
+            Assert.That(Cell(row, "longest_frame_at_ms"), Is.EqualTo("200.000"));
         }
 
         private static int CostIndex(string column) =>

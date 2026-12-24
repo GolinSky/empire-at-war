@@ -437,7 +437,7 @@ namespace EmpireAtWar.Tests.Editor
             using (var cancellation = new CancellationTokenSource())
             {
                 cancellation.Cancel();
-                Assert.Throws<OperationCanceledException>(() => pool.PrewarmAsync(cancellation.Token).GetAwaiter().GetResult());
+                Assert.Throws<OperationCanceledException>(() => pool.PrewarmAsync(new FrameBudget(0), cancellation.Token).GetAwaiter().GetResult());
                 Assert.That(player.GetComponentsInChildren<Squadron>(true), Is.Empty);
             }
         }

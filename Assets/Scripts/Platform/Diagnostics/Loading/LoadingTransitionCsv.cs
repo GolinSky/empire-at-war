@@ -17,6 +17,8 @@ namespace EmpireAtWar.Platform.Diagnostics
         /// <summary>One column per <see cref="LoadingCheckpoint"/>, in enum order; ms after the request.</summary>
         internal static readonly string[] CHECKPOINT_COLUMNS =
         {
+            "engine_started_ms", "first_scene_loaded_ms", "project_assets_loaded_ms", "project_scope_built_ms",
+            "settings_applied_ms",
             "loading_scene_loaded_ms", "loading_scene_first_frame_ms", "preload_batch_1_ms", "preload_batch_2_ms",
             "preload_batch_3_ms", "target_scene_load_started_ms", "target_scene_activated_ms",
             "battle_scope_configured_ms", "map_loaded_ms", "shots_prewarmed_ms", "stations_spawned_ms",
@@ -49,6 +51,7 @@ namespace EmpireAtWar.Platform.Diagnostics
             columns.AddRange(CHECKPOINT_COLUMNS);
             columns.Add("end_ms");
             columns.Add("longest_frame_ms");
+            columns.Add("longest_frame_at_ms");
             columns.Add("frames_over_33ms");
             foreach ((string column, _) in LoadingBuiltinRecorders.COSTS)
             {
@@ -81,6 +84,7 @@ namespace EmpireAtWar.Platform.Diagnostics
 
             cells.Add(Time(row.EndMs));
             cells.Add(Time(row.LongestFrameMs));
+            cells.Add(Time(row.LongestFrameAtMs));
             cells.Add(Integer(row.SlowFrames));
             for (int i = 0; i < row.Costs.Length; i++)
             {

@@ -31,6 +31,8 @@ namespace EmpireAtWar.Platform.Diagnostics
         internal double? EndMs { get; private set; }
         internal double?[] CheckpointMs { get; } = new double?[LoadingTransitionCsv.CHECKPOINT_COLUMNS.Length];
         internal double? LongestFrameMs { get; private set; }
+        /// <summary>When the longest frame ended, in ms after the request.</summary>
+        internal double? LongestFrameAtMs { get; private set; }
         internal int SlowFrames { get; private set; }
         internal long?[] Costs { get; } = new long?[LoadingBuiltinRecorders.COSTS.Length];
         internal long?[] MemoryBefore { get; } = new long?[LoadingBuiltinRecorders.MEMORY.Length];
@@ -52,9 +54,16 @@ namespace EmpireAtWar.Platform.Diagnostics
             EndFrame = frame;
         }
 
-        internal void AddFrame(double frameMs)
+        /// <param name="frameMs">Length of the completed frame.</param>
+        /// <param name="nowSeconds">The time that frame ended.</param>
+        internal void AddFrame(double frameMs, double nowSeconds)
         {
-            LongestFrameMs = LongestFrameMs.HasValue ? Math.Max(LongestFrameMs.Value, frameMs) : frameMs;
+            if (!LongestFrameMs.HasValue || frameMs > LongestFrameMs.Value)
+            {
+                LongestFrameMs = frameMs;
+                LongestFrameAtMs = ElapsedMs(nowSeconds);
+            }
+
             if (frameMs > SLOW_FRAME_MS)
             {
                 SlowFrames++;
@@ -63,7 +72,8 @@ namespace EmpireAtWar.Platform.Diagnostics
 
         internal void AddCost(int index, long? value)
         {
-            if (value.HasValue)
+            // A recorder can return a negative sample for a marker that was open across the frame boundary.
+            if (value.HasValue && value.Value >= 0L)
             {
                 Costs[index] = (Costs[index] ?? 0L) + value.Value;
             }

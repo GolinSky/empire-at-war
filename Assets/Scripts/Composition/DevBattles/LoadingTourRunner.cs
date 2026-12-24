@@ -46,7 +46,15 @@ namespace EmpireAtWar.Composition
 
         public void Initialize()
         {
+            _ = MarkSettingsAppliedAsync();
             _ = RunAndQuitAsync(Application.exitCancellationToken);
+        }
+
+        // The saved display mode is applied inside this wait; the launch row shows when it ended.
+        private async Awaitable MarkSettingsAppliedAsync()
+        {
+            await _settings.Initialization;
+            LoadingCheckpoints.Mark(LoadingCheckpoint.SettingsApplied);
         }
 
         internal void EnterMenu(LoadingTourMenu menu)
@@ -115,9 +123,11 @@ namespace EmpireAtWar.Composition
             _menu.ChooseBattle(battle);
             await PauseAsync(_arguments.SetupWaitMs * SECONDS_PER_MS, quitting);
             Capture.Begin(LoadingTransition.MenuToBattle, cycle);
+            ApplyFrameCap(_arguments.LoadingFrameCap ?? _arguments.FrameCap);
             _menu.ClickStart();
             await WaitAsync(() => !Capture.IsRunning(LoadingTransition.MenuToBattle) || IsBackInMenu(cycle),
                 "the battle to be revealed", quitting);
+            ApplyFrameCap(_arguments.FrameCap);
             if (IsBackInMenu(cycle))
             {
                 throw new InvalidOperationException("The battle returned to the main menu instead of starting.");
@@ -141,9 +151,9 @@ namespace EmpireAtWar.Composition
             await _settings.Initialization;
             await ScenarioBattleLauncher.ApplyWindowAsync(_display);
             QualitySettings.vSyncCount = 0;
-            Application.targetFrameRate = _arguments.FrameCap == ScenarioArguments.UNCAPPED
-                ? NO_FRAME_RATE_CAP
-                : _arguments.FrameCap;
+            ApplyFrameCap(_arguments.FrameCap);
+            if (_arguments.UploadSliceMs.HasValue) QualitySettings.asyncUploadTimeSlice = _arguments.UploadSliceMs.Value;
+            if (_arguments.UploadBufferMb.HasValue) QualitySettings.asyncUploadBufferSize = _arguments.UploadBufferMb.Value;
             new LoadingRunInfo(LoadingTourStartup.RunId(_arguments.OutFolder), _arguments.ScenarioPath,
                 _arguments.LoadingTourCycles, _arguments.Switches).Save(_arguments.OutFolder);
         }
@@ -153,6 +163,9 @@ namespace EmpireAtWar.Composition
             () => _menu != null && _menuVisits == visit && Time.frameCount > _menuFrame, "the main menu", quitting);
 
         private bool IsBackInMenu(int cycle) => _menuVisits > cycle;
+
+        private static void ApplyFrameCap(int frameCap) =>
+            Application.targetFrameRate = frameCap == ScenarioArguments.UNCAPPED ? NO_FRAME_RATE_CAP : frameCap;
 
         private static async Awaitable PauseAsync(double seconds, CancellationToken quitting)
         {

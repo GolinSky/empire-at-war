@@ -201,6 +201,48 @@ Start → battle visible, battle 1, by phase:
 
 - True cold runs (first run after a PC restart, 3 per build) were not made; they need the user. Disk-read gains of C and P stay "not measurable warm" until then.
 
+#### Lever results (build `20261224-194248-52d202917`, 2026-12-24)
+
+Same build, switches only, 60 FPS cap unless stated. Median (min–max), ms. Data: `Logs/LoadingAudit/b2-*`.
+
+**B, squadron prewarm budget: kept, default 8 ms.** Old (`--eaw-squadron-budget-ms 0`) and new alternated, 3 runs each.
+
+| Start → battle visible | Old, 1 per frame | 8 ms budget | Gain |
+|---|---|---|---|
+| Small, battle 1 | 2,801 (2,783–2,815) | 1,764 (1,718–1,912) | −1,037 |
+| Small, battle 2+ | 2,542 (2,515–2,562) | 1,535 (1,468–1,554) | −1,007 |
+| Worst, battle 1 | 7,643 (7,484–7,670) | 3,288 (3,095–4,754) | −4,355 |
+| Worst, battle 2+ | 7,234 (7,219–7,330) | 2,912 (2,898–3,204) | −4,322 |
+
+- Squadron step alone: Small 1,276 → 248; Worst 5,246 → 1,016.
+- Reveal → +5 s with 8 ms: 0 frames > 33 ms in 12 battles.
+- Sweep, squadron step, 1 run each (Small / Worst): 4 ms 465 / 1,661; 12 ms 203 / 753; 16 ms 186 / 672; 25 ms 196 / 589. Above 8 ms the gain is ≤ 0.1 s Small, ≤ 0.4 s Worst.
+- Not chosen: 12–25 ms. Their runs showed slow frames after the reveal (one 770 ms frame at 12 ms) while another session was compiling in the Editor; the old-behaviour runs of that period showed some too. Not attributable → re-test on a quiet machine before raising the default.
+- The Worst 4,754 run had a 2,036 ms asset preload (684–801 otherwise): machine noise, not the squadron step.
+
+**Loading frame cap: supported, becomes lever U2.** `--eaw-loading-frame-cap 0` (no cap from Start pressed to the reveal), 8 ms budget, 2 runs.
+
+- Battle 2+: Small 1,196 (1,029–1,363) vs 1,535; Worst 2,448 (2,367–2,528) vs 2,912 → −0.34 s / −0.46 s.
+- Scene load + activation 394 → 242 (Small), 418 → 301 (Worst); squadron step 233 → 172, 918 → 640.
+- Battle 1 runs of this set were noisy (preload 472–2,263).
+
+**U, texture upload slice 8 ms + 64 MB buffer: dropped.** Scene load + activation 394 → 251 (Small), 418 → 318 (Worst); total Small −0.19 s, Worst ±0. Same phase the uncapped frame rate already shortens; 2 runs.
+
+**Launch attribution.** New checkpoints, 3 runs, ms after process start:
+
+| Step | 1600×900 window arguments | Saved display mode (exclusive fullscreen 2560×1440) |
+|---|---|---|
+| Engine started (first C#) | 2,915 | 3,081 |
+| First scene loaded | 2,933 | 3,099 |
+| Root assets loaded (`ProjectAssetBootstrap`) | 5,157 | 5,371 |
+| Project scope built | 5,238 | 5,454 |
+| Settings applied, menu usable | 5,339 (5,287–5,404) | 5,559 (5,469–5,895) |
+
+- The display mode is not the cost (0.2 s, inside the range).
+- The "2.7 s longest frame" of the baseline is the engine's first frame (it ends at 3.4 s): startup, not a freeze in the menu.
+- Launch = **~3.0 s before any game code** + **~2.2 s root asset bootstrap** + 0.2 s. The recorders show only ~45 ms of object reads and awakes in the bootstrap → next: checkpoint after Addressables init, the 5 longest frames with their times, shader recorders.
+- P1 tests the first part: the planet set is reachable from `preloadedAssets`.
+
 ### Step 2: rank, then one lever per commit
 
 Ranked from the 2026-12-24 Player baseline.
@@ -235,9 +277,10 @@ Ranked from the 2026-12-24 Player baseline.
 
 #### B: squadron prewarm spends a time budget
 
-- [ ] `SquadronPool.PrewarmAsync` yields only when the frame's budget is used; one budget per frame shared by all players' pools.
-- [ ] `CreatePrewarmed` stays one item per step (`RealEntityCompositionTests` drives it).
-- Budget: start at 8 ms behind the cover; pick from the baseline so the loading animation keeps moving.
+- [x] `SquadronPool.PrewarmAsync(FrameBudget, …)` yields only when the frame's budget is used; `BattleStartupSequence` shares one `FrameBudget` (`Core/Timing`) across all players' pools.
+- [x] `CreatePrewarmed` stays one item per step (`RealEntityCompositionTests` drives it).
+- [x] Budget 8 ms (`SQUADRON_PREWARM_BUDGET_MILLISECONDS`); `--eaw-squadron-budget-ms` overrides it in development players. Result above.
+- Tests: `FrameBudgetTests` added, `RealEntityCompositionTests` call updated; not run.
 - Keep: stow in the creation frame; authority-only; order after restore and station spawn; the 3 `Start`-ordering waits in `BattleStartupSequence`.
 - Files: `Battle/Entities/Squadrons/SquadronPool.cs`, `ISquadronPrewarmer`, `Battle/Flow/BattleStartupSequence.cs`.
 - Tests to review: squadron prewarm cases in `RealEntityCompositionTests`, `BattleScopeTickOrderSnapshotTests`.

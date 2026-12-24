@@ -66,7 +66,9 @@ namespace EmpireAtWar.Composition
             try
             {
                 await _bootstrap.RunAsync(cancellationToken);
+                LoadingCheckpoints.Mark(LoadingCheckpoint.ProjectAssetsLoaded);
                 Build();
+                LoadingCheckpoints.Mark(LoadingCheckpoint.ProjectScopeBuilt);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {

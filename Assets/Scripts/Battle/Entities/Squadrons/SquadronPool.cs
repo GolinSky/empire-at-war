@@ -5,6 +5,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Core;
 using Unity.Profiling;
 using UnityEngine;
 using EmpireAtWar.Lifecycle;
@@ -60,12 +61,16 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
 
         public void LateDispose() => _playerRegistry.UnregisterSquadronPrewarmer(_owner.Id);
 
-        public async Awaitable PrewarmAsync(CancellationToken cancellationToken)
+        public async Awaitable PrewarmAsync(FrameBudget budget, CancellationToken cancellationToken)
         {
             using (IEnumerator<Squadron> prewarm = CreatePrewarmed(cancellationToken).GetEnumerator())
             {
                 while (prewarm.MoveNext())
+                {
+                    if (!budget.IsSpent) continue;
                     await Awaitable.NextFrameAsync(cancellationToken);
+                    budget.Restart();
+                }
             }
         }
 
