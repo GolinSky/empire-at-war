@@ -443,6 +443,20 @@ Allocation call stacks (2-player start, 77 squadrons): **4,785 managed allocatio
 - `PlanetCatalogTests.MapSettings_PullNoPlanetPrefabsOrMenuPictures` fails on decoration textures the map settings still reference directly (owner: planets-as-data plan). They load at project start; the `Ui` bundle stayed at 32 MB, so nothing regressed, but it is the remaining direct reference.
 - Squadron prewarm tests use the pool's two public steps (no reflection); 4 startup stubs got the new method.
 
+**Check after `d42d0d234`** (optional battle parts: `BattlePreloadKey` gained the defend-platform and mining-site flags; Battle Simulation loads neither). Build `20261225-014831-d42d0d234`, 2 tours × 2 battles per scenario, 01:48–01:56.
+
+| | Before (`8fee10ef8` build) | After |
+|---|---|---|
+| Start → battle visible, Small, first / later | 714 / 535 | 715–717 / 527–549 |
+| Start → battle visible, Worst, first / later | 1,103 / 919 | 1,084–1,108 / 907–932 |
+| Blocking loads while starting / after the reveal | 7 (4–6 ms) / 0 | 7 (4–6 ms) / 0 |
+| Frames > 33 ms, reveal → +5 s | 0 | 0 in 8 battles |
+| Graphics memory at +5 s, Small / Worst | 2,110 / 4,344 MB | 2,110 / 4,338–4,349 MB |
+| Layout | 79 bundles, 1,592 MB, 0 duplicated | same |
+
+- `GameFlow` 324/324 and `Core` 249/249 on that commit (this session, 01:22).
+- Not checked: Battle Simulation start (the mode whose asset set changed).
+
 ### Step 2: rank, then one lever per commit
 
 Ranked from the 2026-12-24 Player baseline. Done since: B, C, P1, U2 (loading frame rate), A, P2, R, Q, M. E decided not needed. Open: launch (render pipeline creation, engine-side), online lobby preload, true cold-disk runs, and the candidates under `Next candidates (2026-12-25)`.
