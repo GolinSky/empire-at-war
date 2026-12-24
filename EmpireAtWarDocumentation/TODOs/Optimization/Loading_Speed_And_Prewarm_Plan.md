@@ -43,7 +43,7 @@ Development player, 60 FPS game cap, 3 s on the setup screen, median of 3–6 ru
 | Duplicated assets in bundles | 127 / 216 MB | 0 |
 
 - Commits: tooling `52d202917`, squadron budget `2d88ae7ee`, duplicates `eaaeb7d5f`, planet catalog `a88bafe54`, loading frame rate `213fde4c9`, menu preload `3c0ed7c2a`, one planet per battle `45eb78dba`, tutorial preload + picker warm-up `a5d110447`, exit crash `4b9c3ae2e`, restart reuse `425224a1a`, accuracy table `187308e7b`, unit build markers `312e1e68c`, squadrons in the battle `dadd6255b`, shot pools with the map `ad45aa4e7`.
-- Tests: written and updated with every lever. Another session's EditMode run (19 categories, working tree up to the menu preload) had no failure in them. Not run by this session after the planet-per-battle, tutorial, restart and 25 December changes; a full EditMode run by another session started 2026-12-25 00:31 on the tree with all of them (result: see the bottom of the 25 December results).
+- Tests: written and updated with every lever. Another session's EditMode run (19 categories, working tree up to the menu preload) had no failure in them. 2026-12-25: all fixtures of this plan pass on the tree with every change (`Core`, `GameFlow`, `Squadrons`, `Simulation` run by this session; `Composition`, `Ui`, `Map` and the rest read from another session's full run; details at the bottom of the 25 December results).
 - Open, not started: online lobby preload (needs two PCs to measure and verify); launch (~3.0 s engine start + ~1.8–2.2 s first render-pipeline creation, engine side); true cold-disk runs (need a PC restart).
 - The exit crash seen in every run is fixed → [[Review/Bugs/Player_Exit_Crash]]: 0 crashes in 17 exits of build `20261224-231011` (restart runs).
 
@@ -434,7 +434,13 @@ Allocation call stacks (2-player start, 77 squadrons): **4,785 managed allocatio
 - The squadron step in setting a: 161 ms Small / 632 ms Worst, against 178 / 657 before the accuracy fix (other commits in between, so read it as "no slower, a little faster").
 - Tools: `Tools/LoadingAudit/Profiling` (`record_battle_start.sh`, `DumpAllocStacks.cs`, `allocation_report.py`), README section `Profiler capture of a battle start`.
 
-**Tests:** squadron prewarm tests rewritten to the pool's two public steps (no reflection), 4 startup stubs got the new method. Not run by this session. Full EditMode run by the session "Units/Factions data refactoring N1" started 00:31 on this tree: result pending.
+**Tests (2026-12-25, tree at `9c51621ee`, standard EditMode, explicit tests excluded):**
+
+- Run by this session 00:58–01:00: `Core` 246/246, `GameFlow` 314/314, `Squadrons` 288/288, `Simulation` 78/78.
+- Read from the result files of another session's full run 00:48–00:57: `Composition` 53/53 (the 5 rewritten `SquadronPrewarm_*` tests included), `Ui`, `Map`, `Audio`, `Networking`, `Navigation`, `Economy`, `EnemyAi` with no failure in a fixture of this plan (`BattleScopeTickOrderSnapshotTests`, `LoadingFramePacingTests`, `PopupServiceTests`, `PlanetObstaclePresentationTests`, `EntityFactoryLifecycleTests`, `MenuFactionAudioTests`, `SurvivalUiPrefabTests`).
+- That session's total: 7,121 of 7,141 pass. The 20 failures are outside this plan: planets and weapons as data (`PlanetCatalogTests.MapSettings_PullNoPlanetPrefabsOrMenuPictures`, `WeaponTaxonomyTests` ×2, `StationLevelComponentTests` ×5, others) and 5 known Health prefab ones.
+- `PlanetCatalogTests.MapSettings_PullNoPlanetPrefabsOrMenuPictures` fails on decoration textures the map settings still reference directly (owner: planets-as-data plan). They load at project start; the `Ui` bundle stayed at 32 MB, so nothing regressed, but it is the remaining direct reference.
+- Squadron prewarm tests use the pool's two public steps (no reflection); 4 startup stubs got the new method.
 
 ### Step 2: rank, then one lever per commit
 
