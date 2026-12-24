@@ -108,7 +108,7 @@ namespace EmpireAtWar.Editor.Balance
         }
 
         public static string Display(BalanceField field, string value) => field.Kind == BalanceValueKind.Enum
-            ? field.NameOf(int.Parse(value)) : field.Kind == BalanceValueKind.EnumSet
+            ? field.NameOf(int.Parse(value)) ?? value : field.Kind == BalanceValueKind.EnumSet
                 ? string.Join(", ", value.Length == 0 ? Array.Empty<string>() : value.Split(',').Select(id => field.NameOf(int.Parse(id)))) : value;
 
         public static void Details(VisualElement panel, BalanceField field, BalanceDraftUsage usage)

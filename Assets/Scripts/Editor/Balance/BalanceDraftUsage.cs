@@ -67,10 +67,8 @@ namespace EmpireAtWar.Editor.Balance
 
         public string Validate(BalanceField field, string value)
         {
-            string error = field.Validate(value);
-            if (error.Length != 0) return error;
-            return field.Stat == "WeaponType" && !WeaponIds.Contains(int.Parse(value))
-                ? "Missing weapon profile: " + BalanceFieldView.Display(field, value) : "";
+            return field.Stat == "WeaponType" && int.TryParse(value, out int id) && !WeaponIds.Contains(id)
+                ? "Missing weapon profile: " + BalanceFieldView.Display(field, value) : field.Validate(value);
         }
 
         private static bool IsProfile(BalanceField field) => field.Stat.StartsWith("weapon/")

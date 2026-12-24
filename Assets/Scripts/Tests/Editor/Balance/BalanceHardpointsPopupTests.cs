@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Linq;
 using EmpireAtWar.Editor.Balance;
@@ -76,7 +75,7 @@ namespace EmpireAtWar.Tests.Editor
                 string before = mount.Read();
                 VisualElement row = root.Query<VisualElement>(className: "balance-compare-edit").ToList().Single(element => (string)element.userData == mount.Key);
                 DropdownField weapon = row.Q<DropdownField>();
-                string next = weapon.choices.First(choice => Convert.ToInt32(Enum.Parse(mount.EnumType, choice)).ToString() != before);
+                string next = weapon.choices.First(choice => choice != BalanceFieldView.Display(mount, before));
                 Assert.That(weapon.panel, Is.Not.Null, "Popup control must be attached.");
                 weapon.value = next;
                 Assert.That(edits, Is.EqualTo(1), "Weapon change must reach the popup callback: " + before + " → " + next);

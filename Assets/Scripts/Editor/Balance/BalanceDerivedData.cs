@@ -14,7 +14,7 @@ namespace EmpireAtWar.Editor.Balance
                 .SelectMany(component => BalancePrefabBindings.References(component, "hardPoints")).Cast<WeaponHardPoint>().Select(mount =>
                 registry.Fields.Values.Single(field => field.Target == mount && field.Stat == "WeaponType"))
                 .GroupBy(field => (WeaponType)int.Parse(field.DraftValue(draft))).OrderBy(group => group.Key)
-                .Select(group => group.Key + " × " + group.Count()));
+                .Select(group => group.First().NameOf((int)group.Key) + " × " + group.Count()));
         }
 
         public static void Rebuild(BalanceUnit unit)

@@ -71,7 +71,9 @@ namespace EmpireAtWar.Tests.Editor
         public void EveryHardpointWeapon_HasOneDefinitionAndBuildsAProfile()
         {
             WeaponsData weapons = Weapons;
-            WeaponType[] mounted = Loadouts().SelectMany(unit => unit.loadout).Select(entry => entry.WeaponType).ToArray();
+            // Distinct: NUnit counts repeats, so a weapon that two units mount would not be a subset.
+            WeaponType[] mounted = Loadouts().SelectMany(unit => unit.loadout).Select(entry => entry.WeaponType)
+                .Distinct().ToArray();
 
             Assert.That(mounted, Is.SubsetOf(weapons.Weapons.Select(definition => definition.WeaponType)));
             foreach (WeaponDefinition definition in weapons.Weapons)
@@ -102,9 +104,9 @@ namespace EmpireAtWar.Tests.Editor
             WeaponsData weapons = Weapons;
             DamageMatrixData matrix = AssetDatabase.LoadAssetAtPath<DamageMatrixData>(MATRIX);
 
-            Assert.That(weapons.Weapons.Select(row => row.Family), Is.SubsetOf(weapons.Families.Select(row => row.Family)));
+            Assert.That(weapons.Weapons.Select(row => row.Family).Distinct(), Is.SubsetOf(weapons.Families.Select(row => row.Family)));
             Assert.That(weapons.Weapons.Select(row => weapons.GetProfile(row.WeaponType).DamageType)
-                    .Append(KnownDamageTypes.PRECISION_STRIKE).Append(KnownDamageTypes.COMPOSITE_BEAM),
+                    .Append(KnownDamageTypes.PRECISION_STRIKE).Append(KnownDamageTypes.COMPOSITE_BEAM).Distinct(),
                 Is.SubsetOf(matrix.DamageTypes.Select(row => row.DamageType)));
             Assert.That(new[] { KnownWeapons.LASER_BEAM, KnownWeapons.COMPOSITE_BEAM },
                 Is.SubsetOf(weapons.Weapons.Select(row => row.WeaponType)));

@@ -133,7 +133,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             // The planet picker belongs to skirmish setup and focuses its search field.
             string[] excluded = { "/MainMenu/", "/SkirmishMenu/", "/Controls/", "/ButtonsTemplate/", "/IconTemplate/",
-                "/Popups/SteamInvitePopupUi.prefab", "/Popups/PlanetSelectionPopupUi.prefab" };
+                "/Popups/SteamInvitePopupUi.prefab", "/Popups/PlanetSelectionPopupUi.prefab",
+                "/Popups/PlanetSelectionCard.prefab" };
             string[] paths = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefabs/Ui" })
                 .Select(AssetDatabase.GUIDToAssetPath)
                 .Where(path => !excluded.Any(path.Contains) && !path.EndsWith("/EndGameUi.prefab"))

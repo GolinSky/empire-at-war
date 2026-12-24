@@ -70,7 +70,8 @@ namespace EmpireAtWar.Tests.Editor
         public void MapSettings_PullNoPlanetPrefabsOrMenuPictures()
         {
             string[] dependencies = AssetDatabase.GetDependencies(SETTINGS_PATH, true);
-            string[] pictures = AssetDatabase.GetDependencies(GALLERY_PATH, true)
+            // Direct references only: the gallery also reaches decoration textures through the planet definitions.
+            string[] pictures = AssetDatabase.GetDependencies(GALLERY_PATH, false)
                 .Where(path => path.EndsWith(".png", StringComparison.OrdinalIgnoreCase)).ToArray();
             Assert.That(pictures, Is.Not.Empty);
             Assert.That(dependencies.Intersect(pictures), Is.Empty);

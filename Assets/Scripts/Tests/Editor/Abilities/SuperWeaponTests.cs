@@ -194,14 +194,15 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 SuperWeaponProfile profile = data.GetProfile(SuperWeaponType.HypervelocityGun);
+                var salvo = new SuperWeaponSalvo(SuperWeaponType.HypervelocityGun, target, profile, view.transform);
                 MethodInfo applyDamage = typeof(SuperWeaponFireService).GetMethod("ApplyDamage",
                     BindingFlags.Instance | BindingFlags.NonPublic);
-                applyDamage.Invoke(fire, new object[] { target, 300f, profile });
+                applyDamage.Invoke(fire, new object[] { target, 300f, salvo });
                 Assert.That(health.LastDamage, Is.EqualTo(300f));
 
                 fire.RestoreStun(new SuperWeaponStun(target, health.Modifiers,
                     new CombatStatModifier(1f, 1f, 1f, 1f, 1f), 5f));
-                applyDamage.Invoke(fire, new object[] { target, 300f, profile });
+                applyDamage.Invoke(fire, new object[] { target, 300f, salvo });
                 Assert.That(profile.StunnedTargetDamageMultiplier, Is.LessThan(1f));
                 Assert.That(health.LastDamage, Is.EqualTo(300f * profile.StunnedTargetDamageMultiplier));
             }

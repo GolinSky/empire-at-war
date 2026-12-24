@@ -197,7 +197,7 @@ namespace EmpireAtWar.Tests.Editor
                     }
                     bool missileSubstitution = faction == "Separatist" && new[] {8, 10, 15}.Contains(mount.HardPointId);
                     hardPoints[mount.HardPointId].TryGetWeaponType(out WeaponType weapon);
-                    Assert.That(missileSubstitution ? mount.Point.name.Contains("_CCM_") && weapon.ToString().Contains("ProtonTorpedo")
+                    Assert.That(missileSubstitution ? mount.Point.name.Contains("_CCM_") && CombatLogKeys.Get(weapon).Contains("ProtonTorpedo")
                         : MountTypeMatches(mount.Point.name, hardPoints[mount.HardPointId]), Is.True,
                         mount.Point.name + " mounts " + hardPoints[mount.HardPointId].name);
                 }
@@ -423,7 +423,7 @@ namespace EmpireAtWar.Tests.Editor
         private static bool MountTypeMatches(string anchor, HardPoint hardPoint)
         {
             hardPoint.TryGetWeaponType(out WeaponType weapon);
-            string name = weapon.ToString();
+            string name = CombatLogKeys.Get(weapon);
             return anchor.Split('_')[1].ToUpperInvariant().TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9') switch
             {
                 "SHG" or "SHIELD" => hardPoint.HardPointType == HardPointType.ShieldGenerator,

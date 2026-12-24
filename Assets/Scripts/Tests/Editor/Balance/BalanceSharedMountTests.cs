@@ -1,4 +1,3 @@
-using System;
 using System.IO;
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
@@ -102,10 +101,10 @@ namespace EmpireAtWar.Tests.Editor
         {
             BalanceRegistration registry = Inventory();
             BalanceField shared = registry.Fields.Values.Single(field => field.SharedMountSource && field.Stat == "WeaponType");
-            int next = Enum.GetValues(shared.EnumType).Cast<object>().Select(Convert.ToInt32).First(id => id.ToString() != shared.Read());
+            int next = shared.CatalogNames.Keys.First(id => id.ToString() != shared.Read());
             BalanceDraft draft = new BalanceDraft(); draft.Set(shared.Snapshot(), next.ToString());
             string preview = BalanceDerivedData.Preview(registry.Units.Single(), registry, draft);
-            Assert.That(preview, Is.EqualTo(Enum.GetName(shared.EnumType, next) + " × 1"));
+            Assert.That(preview, Is.EqualTo(shared.CatalogNames[next] + " × 1"));
             Assert.That(shared.Read(), Is.Not.EqualTo(next.ToString()));
         }
 

@@ -106,7 +106,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(estimate.Problem, Does.Contain("Missing weapon profile"));
             VisualElement card = BalanceFieldView.Create(mount, state.Draft, usage, _ => { }, () => { });
             Assert.That(card.Q<HelpBox>().text, Does.Contain("Missing weapon profile"));
-            Assert.That(card.Q<DropdownField>().choices, Does.Not.Contain(Enum.GetName(mount.EnumType, id)));
+            Assert.That(card.Q<DropdownField>().choices, Does.Not.Contain(BalanceFieldView.Display(mount, id.ToString())));
             Assert.That(card.Q<DropdownField>().choices.Count, Is.EqualTo(usage.WeaponIds.Count));
             Assert.That(BalanceValidation.Preflight(registry, state.Draft), Has.Some.Contains("Weapon profile missing"));
         }
