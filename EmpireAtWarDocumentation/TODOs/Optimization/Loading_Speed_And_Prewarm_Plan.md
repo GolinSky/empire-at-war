@@ -252,33 +252,68 @@ Contains B, C, P1 and the loading frame rate. Data: `Logs/LoadingAudit/b3-*`.
 **P1, planet catalog: kept for memory, not for time.**
 
 - `Ui` bundle 177.0 → 33.4 MB. Graphics memory in the menu 975 → **707 MB** (−268 MB), in every run.
-- Launch did not get faster: first game code at 3,045 ms (2,915–3,081 before), menu usable at 5,664 (5,339–5,559 before).
-- Side effect: the 57 planets now load with the battle scene (`sharedassets2.assets.resS` 743 MB) instead of at the player start. Battle scene load + activation at a 60 FPS cap: 577 → 936 ms (Small, battle 1), 394 → 660 ms (battle 2+). Without a cap it is unchanged (502 / 282 vs 431 / 242).
+- Launch did not get faster: first game code at ~3,050 ms before and after; menu usable at ~5,700 ms.
+- Side effect: the 57 planets now load with the battle scene (`sharedassets2.assets.resS` 743 MB) instead of at the player start. Battle scene load + activation at a 60 FPS cap: 577 → 847 ms (Small, battle 1), 394 → 657 ms (battle 2+), measured on quiet runs of the next build.
 - → P2 (one planet per battle) now also removes ~0.3 s at 60 FPS and the 743 MB scene payload.
 
-**U2, loading screens run at 240 FPS without vertical sync: kept.** `ILoadingFramePacing` on `GraphicsSettingsApplier`; `SceneLoader` begins it, a non-battle target and `BattleStartupSequence` (before the start gate) end it. 60 (`--eaw-loading-frame-cap 60`, the old pacing) and 240 alternated, 3 runs each; no cap 2 runs.
+**U2, loading screens run at 240 FPS without vertical sync: kept.** `ILoadingFramePacing` on `GraphicsSettingsApplier`; `SceneLoader` begins it, a non-battle target and `BattleStartupSequence` (before the start gate) end it.
 
-| Start → battle visible | 60 FPS | 240 FPS (default) | No cap |
+- The runs of this build (20:38–20:57) overlapped another session's EditMode test batches → discarded. Repeated on build `20261224-210402` with the machine quiet: 60 (`--eaw-loading-frame-cap 60`, the old pacing) and 240 alternated, 3 runs each, menu preload off.
+
+| Start → battle visible | 60 FPS | 240 FPS (default) | Gain |
 |---|---|---|---|
-| Small, battle 1 | 2,321 (2,177–2,518) | 1,561 (1,517–1,862) | 1,528 |
-| Small, battle 2+ | 1,817 (1,757–1,852) | 1,404 (1,164–1,531) | 1,260 |
-| Worst, battle 1 | 3,757 (3,753–3,807) | 2,937 (2,826–3,420) | 2,668 |
-| Worst, battle 2+ | 3,262 (3,244–3,463) | 2,547 (2,494–2,584) | 2,422 |
+| Small, battle 1 | 1,985 (1,974–2,016) | 1,353 (1,348–1,365) | −632 |
+| Small, battle 2+ | 1,701 (1,697–1,729) | 1,160 (1,139–1,160) | −541 |
+| Worst, battle 1 | 3,391 (3,384–3,398) | 2,470 (2,437–2,476) | −921 |
+| Worst, battle 2+ | 3,086 (3,065–3,094) | 2,270 (2,248–2,343) | −816 |
 
-- Reveal → +5 s at 240: 0 frames > 33 ms in 12 battles.
-- 240, not uncapped: the last 0.1–0.3 s is not worth an empty loading screen rendering thousands of frames per second.
+- Reveal → +5 s: 0 frames > 33 ms in 24 battles.
+- 240, not uncapped: one noisy pair of uncapped runs was 0.1–0.3 s faster; not worth an empty loading screen rendering thousands of frames per second.
+- P1 side effect confirmed on the quiet runs: scene load + activation at 60 FPS is 847 / 657 ms (Small) against 577 / 394 before P1; at 240 FPS it is 417 / 302.
 
-**Where the wait stands** (60 FPS game cap, median): Small 2,725 → **1,561** (battle 1), 2,512 → **1,404** (later battles); Worst 7,420 → **2,937**, 7,229 → **2,547**.
+#### Lever results (build `20261224-210402-4ac6ee4e9`, 2026-12-24)
+
+Adds the menu preload (lever A). Machine quiet; ranges are ±10 ms. Data: `Logs/LoadingAudit/b4-*`.
+
+**A, battle preload on the setup screen: kept.** `--eaw-menu-prewarm 0` and default alternated, 3 runs each, 3 s on the setup screen.
+
+| Start → battle visible | Preload off | Preload on | Gain |
+|---|---|---|---|
+| Small, battle 1 | 1,356 (1,348–1,360) | 922 (916–926) | −434 |
+| Small, battle 2+ | 1,151 (1,150–1,167) | 746 (744–747) | −405 |
+| Worst, battle 1 | 2,436 (2,432–2,504) | 1,816 (1,807–1,818) | −620 |
+| Worst, battle 2+ | 2,258 (2,251–2,274) | 1,662 (1,659–1,678) | −596 |
+
+- Start pressed at once (`-SetupWaitMs 0`, request still in its 0.5 s settle wait): 1,357 / 2,445 with preload on vs 1,361 / 2,446 off → no gain, no penalty.
+- Memory on the setup screen before Start, on − off: graphics **+318 MB** (Small) / **+358 MB** (Worst), system +159 / +194 MB. Peak during the load and memory at +5 s are identical (graphics 1,851 / 2,337 Small, 1,891 / 4,576 Worst).
+- Reveal → +5 s: 0 frames > 33 ms in 24 battles. Blocking waits unchanged (7 per battle, 4–8 ms in total).
+- Other effects visible in these runs: first open of the skirmish screen 152 → 70 ms (P1); graphics memory at +5 s 2,608 → 2,337 MB Small, 4,871 → 4,576 MB Worst (P1: one planet set instead of two).
+
+**Where the wait stands** (60 FPS game cap, 3 s on the setup screen, median, ms):
+
+| Start → battle visible | Baseline | Now |
+|---|---|---|
+| Small, battle 1 | 2,725 | **922** |
+| Small, battle 2+ | 2,512 | **746** |
+| Worst, battle 1 | 7,420 | **1,816** |
+| Worst, battle 2+ | 7,229 | **1,662** |
+
+- Remaining phases, Small / Worst, battle 1: scene load + activation 414 / 432, map + shots + stations 262 / 664, squadron prewarm 177 / 645, start gate + reveal ~65.
 
 **Launch attribution, second pass.** 5 longest frames of a launch, end:length in ms: `3598:2722 | 5748:2154 | 5990:174 | 6089:99`.
 
 - Frame 1 (2.7 s, ends at 3.6 s) is engine startup.
 - Frame 2 is a **2.15 s** main-thread block that ends when the first Addressables load (`AssetMappingData`, which also initializes Addressables) completes: 3,067 → 5,368 ms. The root preloads after it take 45 ms; the catalog is 211 KB; recorders show 23 ms of object reads and 3 ms of shader work in the whole launch.
-- A 300-frame Profiler capture of the launch is saved (`D:\EawCaptures\LoadingAudit\launch.raw`, 46 MB); not analysed yet.
+- Profiler capture of a launch (300 frames, `D:\EawCaptures\LoadingAudit\launch.raw`, 46 MB), opened with `unity command diagnostics profiler_session`:
+  - Frame 0: 3,596 ms, engine startup before the first player loop.
+  - Frame 1: **1,800 ms, of which 1,761 ms is self time of `RenderPipelineManager.DoRenderLoop_Internal`** = the first creation of the render pipeline. Recording the render graph is 10 ms, Addressables' update 3 ms.
+  - So the block is not Addressables and not asset loading: the first Addressables load only finishes in the same frame.
+- Not attributed inside the pipeline creation (no markers there). Candidates: upscaler start (DLSS, FSR 3), volume and debug-panel setup of a development build. Next step: one launch with Deep Profile, and one in a release player to see what is development-only.
+- Launch therefore stays at ~5.7 s: ~3.0 s engine startup + ~1.8–2.2 s render pipeline creation + ~0.3 s game startup. No lever of this plan changes it.
 
 ### Step 2: rank, then one lever per commit
 
-Ranked from the 2026-12-24 Player baseline.
+Ranked from the 2026-12-24 Player baseline. Done since: B, C, P1, U2 (loading frame rate), A. E decided not needed. Open: launch (render pipeline creation), P2, R, online lobby preload.
 
 | # | Lever | Attacks (measured) | Expected gain | Memory | Risk |
 |---|---|---|---|---|---|
@@ -326,34 +361,26 @@ Ranked from the 2026-12-24 Player baseline.
 - Keep only if `MenuToBattle` drops by more than the spread; then make it the default behind the loading cover.
 - Files: `Platform/Scenes/SceneLoader.cs` or `Platform/Graphics`.
 
-#### A: battle preload starts in the menu
+#### A: battle preload starts in the menu (done 2026-12-24, result above)
 
-- [ ] `IBattlePrewarm` in `Battle/Flow/Startup` (`Request(BattleDefinition, bool restoresSave)`, `Cancel()`); `BattleAssetPreloader` implements it; `ProjectScope` registers it (not in the container today).
-- [ ] Preload key = mode, faction set, human and hosted players' factions, `restoresSave` (+ planet after P2). Same key → `PrepareAsync` awaits the running preload.
-- [ ] Other key → acquire the new set, then release the old one, so shared bundles stay open. When old + new does not fit the memory gate → release first.
-- [ ] Ownership: `SceneLoader.LoadScene(Battle)` takes the matching preload before the Single load. From then on `Cancel()` does nothing.
-  - Why: the Single load destroys `MainMenuScope`; a cancel wired to the setup controller's teardown would kill the preload being handed over.
-  - The load's cancellation token belongs to the preloader, never to a screen.
-- [ ] `Cancel()` only on an explicit user close of the setup screen or leaving the lobby.
-- [ ] Callers: skirmish, survival and online lobby setup screens. Request after the choices stay unchanged for 0.5 s.
-- [ ] Before the first request, preload the menu screens reachable from setup (planet picker, settings, popups) → trap T6.
-- [ ] `Application.backgroundLoadingPriority = Low` while the menu is interactive; `High` once the loading scene is up (existing).
-- [ ] Off switch: config flag + `--eaw-menu-prewarm 0|1`.
-- [ ] Phase 2, only if memory allows: continue with `DeferredPrefabKeys` in the menu → `BattleAssetWarmup` finds nothing to do (absorbs lever D).
-- Failure paths: failed, cancelled or repeated request releases its handles and leaves the menu usable.
-- Online: all players wait at `IBattleStartGate` for the slowest PC → lobby preload helps the whole match.
-- Files: `Platform/Assets/BattleAssetPreloader.cs`, `Platform/Scenes/SceneLoader.cs`, `Composition/Scopes/{ProjectAssetBootstrap,ProjectScope}.cs`, `Ui/Menu/Skirmish/SkirmishRouteUiController.cs`, `Ui/Menu/Online/OnlineSkirmishLobbyUiController.cs`, survival setup controller.
-- Tests to add: Start pressed, then menu scope disposed → preload survives and `TakeAssets` succeeds; key change releases the old set; cancel releases everything.
-- Tests to review: `BattleAssetPreloaderTests`, `AddressableHandleLoaderTests`, `LoadingUiIsolationTests`, `GameFlowTests`, `DependencyDirectionTests`.
-- Verify: `MenuToBattle` rows, prewarm on vs off in one build, alternating; two cases (`--eaw-setup-wait-ms` long, and `0`); blocking waits = 0 in menu and loading; memory cost = on minus off.
+- [x] `IBattlePrewarm` (`Battle/Flow/Startup`: `Request(BattleDefinition)`, `Cancel()`); `BattleAssetPreloader` implements it; `ProjectScope` registers it.
+- [x] `BattlePreloadKey` = mode, faction set, human and hosted players' factions, `restoresSave`. Same key → `PrepareAsync` awaits the running request and reuses its assets.
+- [x] One asset set at a time: a request for other assets releases the previous set first.
+- [x] Ownership: `SceneLoader.LoadScene(Battle)` calls `Claim`; from then on `Request` and `Cancel` do nothing, so the menu scope closing cannot kill the preload. The request owns its cancellation token.
+- [x] A request loads after the choices rest for 0.5 s; `Claim` and `PrepareAsync` skip the rest of that wait.
+- [x] Callers: skirmish and survival setup screens (`Open` and every model change request; `Close` cancels).
+- [x] Off switch for measuring: `--eaw-menu-prewarm 0` (development players).
+- [x] Tests in `BattleAssetPreloaderTests`: reuse after Start with the menu cancelling, same key loads nothing more, other key releases first, cancel and a start for other assets release. Core category ran green in another session's run of the working tree.
+- [ ] Online lobby and tutorial setup screens: not wired. The lobby needs a preload key from lobby state before the host builds the battle.
+- [ ] Trap T6 stays open: the first open of the planet picker (a synchronous UI load) within ~1 s of a faction change can wait for the running preload. Not hit by the tours; needs a feel check, or the picker loaded with the setup screen.
+- [ ] Phase 2: `DeferredPrefabKeys` on the setup screen. Not started; the reveal shows no slow frame today.
+- Failure paths: a failed request is logged and dropped, the loading screen loads again and reports the failure; a cancelled or replaced request frees its handles.
 
-#### E: memory gate for every prewarm
+#### E: memory gate for every prewarm (decided 2026-12-24: not needed in this form)
 
-- [ ] Rule, for system and graphics memory separately: `used + cost ≤ machine memory × share − reserve`. No room → skip; the loading screen loads as today.
-- [ ] `PrewarmBudgetConfig` asset holds share, reserve and the **measured** preload costs per scenario. `Gfx Used Memory` is missing in release players → measured constant.
-- [ ] `--eaw-graphics-memory-mb <MB>` simulates a small card.
-- Size cost and reserve from Step 1 peaks, never from bundle totals.
-- Ships together with A.
+- The preloader holds one set and releases before loading another → the menu never holds more than the battle is about to load; peak and battle memory are unchanged (measured).
+- Cost while the setup screen is open: graphics +318 to +358 MB, system +159 to +194 MB.
+- A machine-memory rule would only matter for a player who opens the setup screen and never starts. Add it with measured thresholds if a low-memory report appears; no thresholds were invented.
 
 #### R: keep the last battle's assets
 

@@ -172,6 +172,78 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // A setup screen requests the assets; Start claims them; the menu scope then closes and cancels.
+        [Test]
+        public void Request_IsReusedByTheBattleStartAndOutlivesTheSetupScreen()
+        {
+            BattleDefinition battle = SkirmishPreset.Default();
+            using (var loader = new EditorAssetLoader())
+            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), settleSeconds: 0f))
+            {
+                preloader.Request(battle);
+                int requested = loader.Handles.Count;
+                Assert.That(requested, Is.GreaterThan(1));
+
+                preloader.Claim(battle, false);
+                preloader.Cancel();
+                preloader.PrepareAsync(battle, false, CancellationToken.None).GetAwaiter().GetResult();
+
+                Assert.That(loader.Handles.Count, Is.EqualTo(requested), "The battle start must not load the set again.");
+                using (preloader.TakeAssets())
+                    Assert.That(loader.Handles.All(handle => handle.IsValid()), Is.True);
+            }
+        }
+
+        [Test]
+        public void Request_ForTheSameAssetsLoadsNothingMore()
+        {
+            using (var loader = new EditorAssetLoader())
+            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), settleSeconds: 0f))
+            {
+                preloader.Request(CreateBattle(GameMode.Skirmish, TestFactions.REPUBLIC, TestFactions.SEPARATIST));
+                int requested = loader.Handles.Count;
+
+                preloader.Request(CreateBattle(GameMode.Skirmish, TestFactions.REPUBLIC, TestFactions.SEPARATIST));
+
+                Assert.That(loader.Handles.Count, Is.EqualTo(requested));
+            }
+        }
+
+        [Test]
+        public void Request_ForOtherAssetsReleasesThePreviousSetFirst()
+        {
+            using (var loader = new EditorAssetLoader())
+            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), settleSeconds: 0f))
+            {
+                preloader.Request(CreateBattle(GameMode.Skirmish, TestFactions.REPUBLIC, TestFactions.SEPARATIST));
+                List<AsyncOperationHandle> first = loader.Handles.ToList();
+
+                preloader.Request(CreateBattle(GameMode.Skirmish, TestFactions.EMPIRE, TestFactions.REBELLION));
+
+                Assert.That(first.All(handle => !handle.IsValid()), Is.True);
+                Assert.That(loader.Handles.Count, Is.GreaterThan(first.Count));
+            }
+        }
+
+        [Test]
+        public void Cancel_ReleasesTheRequestedSet_AndABattleStartForOtherAssetsReleasesItToo()
+        {
+            using (var loader = new EditorAssetLoader())
+            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), settleSeconds: 0f))
+            {
+                preloader.Request(CreateBattle(GameMode.Skirmish, TestFactions.REPUBLIC, TestFactions.SEPARATIST));
+                preloader.Cancel();
+                Assert.That(loader.Handles.All(handle => !handle.IsValid()), Is.True);
+
+                preloader.Request(CreateBattle(GameMode.Skirmish, TestFactions.REPUBLIC, TestFactions.SEPARATIST));
+                List<AsyncOperationHandle> requested = loader.Handles.Where(handle => handle.IsValid()).ToList();
+                preloader.Claim(CreateBattle(GameMode.Skirmish, TestFactions.EMPIRE, TestFactions.REBELLION), false);
+
+                Assert.That(requested, Is.Not.Empty);
+                Assert.That(requested.All(handle => !handle.IsValid()), Is.True);
+            }
+        }
+
         private static BattleDefinition CreateBattle(GameMode mode, FactionType first, FactionType second)
         {
             if (mode == GameMode.Survival)

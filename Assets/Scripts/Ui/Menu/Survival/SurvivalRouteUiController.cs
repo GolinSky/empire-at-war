@@ -19,11 +19,14 @@ namespace EmpireAtWar.Ui.Menu.Survival
         private readonly FactionCatalog _factions;
         private readonly TooltipRequests _tooltips;
         private TooltipHoverSubscription _tooltipHover;
+        private readonly IBattlePrewarm _prewarm;
         private SurvivalUi _ui;
+        private bool _isOpen;
         public SurvivalRouteUiController(IUiService uiService, IUiCancelRouter cancelRouter, SurvivalModel model,
             IGameFlow gameCommand, IMenuFactionSfxService factionAudio, ITooltipService tooltipService,
-            FactionCatalog factions) : base(uiService, cancelRouter)
+            FactionCatalog factions, IBattlePrewarm prewarm) : base(uiService, cancelRouter)
         {
+            _prewarm = prewarm;
             _model = model;
             _gameCommand = gameCommand;
             _factionAudio = factionAudio;
@@ -44,13 +47,18 @@ namespace EmpireAtWar.Ui.Menu.Survival
                 _ui.Initialize();
                 _tooltipHover = new TooltipHoverSubscription(_ui.TooltipHover, HandleTooltipHover, _tooltips);
                 _model.Changed += Render;
+                _model.Changed += RequestPrewarm;
             }
             _ui.Show();
             Focus();
+            _isOpen = true;
+            RequestPrewarm();
         }
 
         public void Close()
         {
+            _isOpen = false;
+            _prewarm.Cancel();
             _tooltips.HideAll();
             _ui.Hide();
             Unfocus();
@@ -70,6 +78,12 @@ namespace EmpireAtWar.Ui.Menu.Survival
         public void SelectSuperWeapons(bool enabled) => _model.SelectSuperWeapons(enabled);
         private void Render() => _ui.Render();
 
+        // The battle's assets start loading while the player still chooses; Start then finds them loaded.
+        private void RequestPrewarm()
+        {
+            if (_isOpen) _prewarm.Request(_model.CreateBattle());
+        }
+
         private void HandleTooltipHover(object key, TooltipAnchor anchor, object source) =>
             _tooltips.Show(source, key, anchor, () => _ui.IsVisible, () => new TooltipContent(
                 title: (string)key, description: (string)key switch
@@ -87,6 +101,7 @@ namespace EmpireAtWar.Ui.Menu.Survival
         public void LateDispose()
         {
             _model.Changed -= Render;
+            _model.Changed -= RequestPrewarm;
             if (_tooltipHover != null) _tooltipHover.Dispose();
             if (_ui != null) _ui.Dispose();
             _ui = null;

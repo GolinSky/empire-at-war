@@ -29,6 +29,8 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         private readonly TooltipRequests _tooltips;
         private TooltipHoverSubscription _tooltipHover;
 
+        private readonly IBattlePrewarm _prewarm;
+
         private bool _isOpen;
 
         public SkirmishRouteUiController(
@@ -38,8 +40,9 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             ITooltipService tooltipService,
             SkirmishModel model, TeamColorPalette teamColorPalette,
             IMenuFactionSfxService factionAudio, IPopupService popups, ISettingsService settings,
-            IAssetService assets, FactionCatalog factions) : base(uiService, cancelRouter)
+            IAssetService assets, FactionCatalog factions, IBattlePrewarm prewarm) : base(uiService, cancelRouter)
         {
+            _prewarm = prewarm;
             _settings = settings;
             _assets = assets;
             _factions = factions;
@@ -55,6 +58,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         {
             _planetPicker.Close();
             _model.Changed -= Render;
+            _model.Changed -= RequestPrewarm;
             if (_tooltipHover != null) _tooltipHover.Dispose();
             if (_ui != null)
             {
@@ -78,6 +82,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
                 _ui.Initialize();
                 _ui.PlanetSelectionRequested += OpenPlanetPicker;
                 _model.Changed += Render;
+                _model.Changed += RequestPrewarm;
                 _tooltipHover = new TooltipHoverSubscription(_ui.TooltipHover,
                     HandleTooltipHover, _tooltips);
             }
@@ -85,12 +90,14 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             _ui.Show();
             _isOpen = true;
             Focus();
+            RequestPrewarm();
         }
 
         public void Close()
         {
             _planetPicker.Close();
             _isOpen = false;
+            _prewarm.Cancel();
             _tooltips.HideAll();
             _ui.Hide();
             Unfocus();
@@ -180,6 +187,12 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         private void Render()
         {
             if (_ui != null) _ui.Render();
+        }
+
+        // The battle's assets start loading while the player still chooses; Start then finds them loaded.
+        private void RequestPrewarm()
+        {
+            if (_isOpen && _model.CanStart) _prewarm.Request(_model.CreateBattle());
         }
 
         private void HandleTooltipHover(object key, TooltipAnchor anchor, object source) =>

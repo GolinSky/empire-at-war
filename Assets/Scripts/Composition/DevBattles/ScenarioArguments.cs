@@ -29,12 +29,15 @@ namespace EmpireAtWar.Composition
         public const string UPLOAD_SLICE_ARGUMENT = "--eaw-upload-slice-ms";
         /// <summary><c>QualitySettings.asyncUploadBufferSize</c> of the run, in MB.</summary>
         public const string UPLOAD_BUFFER_ARGUMENT = "--eaw-upload-buffer-mb";
+        /// <summary><c>0</c> stops setup screens from loading the battle's assets early.</summary>
+        public const string MENU_PREWARM_ARGUMENT = "--eaw-menu-prewarm";
         public const int UNCAPPED = 0;
 
         private const string SWITCH_PREFIX = "--eaw-";
         private const int DEFAULT_SETUP_WAIT_MS = 3000;
         private const int DEFAULT_FRAME_CAP = 60;
         private const int BATTLE_CAPTURE_ON = 1;
+        private const int MENU_PREWARM_ON = 1;
 
         private ScenarioArguments(string[] commandLine)
         {
@@ -43,6 +46,7 @@ namespace EmpireAtWar.Composition
             SetupWaitMs = (int)NumberOf(commandLine, SETUP_WAIT_ARGUMENT, DEFAULT_SETUP_WAIT_MS);
             FrameCap = (int)NumberOf(commandLine, FRAME_CAP_ARGUMENT, DEFAULT_FRAME_CAP);
             IsBattleCaptureEnabled = NumberOf(commandLine, BATTLE_CAPTURE_ARGUMENT, BATTLE_CAPTURE_ON) != 0;
+            IsMenuPrewarmEnabled = NumberOf(commandLine, MENU_PREWARM_ARGUMENT, MENU_PREWARM_ON) != 0;
             SquadronBudgetMs = OptionalNumberOf(commandLine, SQUADRON_BUDGET_ARGUMENT);
             LoadingFrameCap = OptionalNumberOf(commandLine, LOADING_FRAME_CAP_ARGUMENT);
             UploadSliceMs = OptionalNumberOf(commandLine, UPLOAD_SLICE_ARGUMENT);
@@ -72,6 +76,7 @@ namespace EmpireAtWar.Composition
         /// <summary>Frame rate of the loading tour with vSync off; <see cref="UNCAPPED"/> = no cap.</summary>
         public int FrameCap { get; }
         public bool IsBattleCaptureEnabled { get; }
+        public bool IsMenuPrewarmEnabled { get; }
         /// <summary>Null = the game's own value.</summary>
         public int? SquadronBudgetMs { get; }
         /// <summary>Null = the game's own loading frame rate.</summary>

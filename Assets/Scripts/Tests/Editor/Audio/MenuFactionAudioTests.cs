@@ -132,7 +132,7 @@ namespace EmpireAtWar.Tests.Editor
             var model = new SkirmishModel(TestStartingMoney.Default);
             var audio = new SelectionAudio();
             FactionCatalog factions = TestFactionCatalog.Load();
-            var controller = new SkirmishRouteUiController(null, null, null, null, model, null, audio, new UnexpectedPopupService(), null, null, factions);
+            var controller = new SkirmishRouteUiController(null, null, null, null, model, null, audio, new UnexpectedPopupService(), null, null, factions, null);
             controller.SelectSlotFaction(0, factions.IndexOf(TestFactions.REPUBLIC));
             controller.SelectSlotFaction(1, factions.IndexOf(TestFactions.EMPIRE));
             Assert.That(audio.Count, Is.Zero);
@@ -149,7 +149,7 @@ namespace EmpireAtWar.Tests.Editor
             var model = new SurvivalModel();
             var audio = new SelectionAudio();
             FactionCatalog factions = TestFactionCatalog.Load();
-            var controller = new SurvivalRouteUiController(null, null, model, null, audio, null, factions);
+            var controller = new SurvivalRouteUiController(null, null, model, null, audio, null, factions, null);
             controller.SelectPlayer(factions.IndexOf(TestFactions.REPUBLIC));
             controller.SelectEnemy(factions.IndexOf(TestFactions.EMPIRE));
             controller.SelectAlly(factions.IndexOf(TestFactions.EMPIRE) + 1);
@@ -164,7 +164,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var model = new SkirmishModel(TestStartingMoney.Default);
             var audio = new SelectionAudio();
-            _ = new SkirmishRouteUiController(null, null, null, null, model, null, audio, new UnexpectedPopupService(), null, null, TestFactionCatalog.Load());
+            _ = new SkirmishRouteUiController(null, null, null, null, model, null, audio, new UnexpectedPopupService(), null, null, TestFactionCatalog.Load(), null);
             model.SelectSlotFaction(0, TestFactions.EMPIRE);
             Assert.That(audio.Count, Is.Zero);
         }

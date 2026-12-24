@@ -3,6 +3,7 @@ using System;
 using System.IO;
 using System.Threading;
 using EmpireAtWar.Battle.Flow;
+using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Platform.Diagnostics;
 using EmpireAtWar.Platform.Graphics;
 using UnityEngine;
@@ -28,6 +29,7 @@ namespace EmpireAtWar.Composition
                 BattlePerformanceCapture.IsHitchMonitoringEnabled = arguments.IsBattleCaptureEnabled;
                 BattleStartupSequence.SquadronPrewarmBudgetOverride = arguments.SquadronBudgetMs;
                 GraphicsSettingsApplier.LoadingFrameRateOverride = arguments.LoadingFrameCap;
+                BattleAssetPreloader.IsMenuPrewarmEnabled = arguments.IsMenuPrewarmEnabled;
                 if (arguments.IsLoadingTour)
                 {
                     var capture = new LoadingTransitionCapture(arguments.OutFolder, RunId(arguments.OutFolder));

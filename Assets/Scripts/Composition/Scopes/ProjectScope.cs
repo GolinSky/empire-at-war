@@ -90,6 +90,7 @@ namespace EmpireAtWar.Composition
             builder.Register<TimerPoolTick>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.RegisterInstance(new BattleSaveValidator(Assets, mapGenerationSettings));
             builder.Register<GameFlow>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
+            builder.RegisterInstance<IBattlePrewarm>(_bootstrap.BattlePreloader);
             builder.Register<OnlineRecoveryProgress>(Lifetime.Singleton);
             // Steam only while playing and outside test runs: tests build project containers and enter Play Mode
             // repeatedly, and the Steam API cannot be started and stopped reliably inside one Editor process.

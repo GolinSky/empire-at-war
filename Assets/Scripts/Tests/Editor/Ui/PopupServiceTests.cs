@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Input;
@@ -200,7 +201,7 @@ namespace EmpireAtWar.Tests.Editor
             var palette = AssetDatabase.LoadAssetAtPath<TeamColorPalette>(
                 "Assets/Settings/Data/Models/Players/TeamColorPalette.asset");
             var route = new SkirmishRouteUiController(_ui, _router, null, new TooltipServiceStub(),
-                model, palette, null, _popups, settings, null, TestFactionCatalog.Load());
+                model, palette, null, _popups, settings, null, TestFactionCatalog.Load(), new BattlePrewarmStub());
             try
             {
                 route.Open();
@@ -343,6 +344,12 @@ namespace EmpireAtWar.Tests.Editor
             public void SetHudVisible(bool isVisible) { }
             public void SetContentLayout(bool isFaction, bool isGroup) { }
             public void SetContentVisible(bool isVisible) { }
+        }
+
+        private sealed class BattlePrewarmStub : IBattlePrewarm
+        {
+            public void Request(BattleDefinition battle) { }
+            public void Cancel() { }
         }
 
         private sealed class TooltipServiceStub : ITooltipService

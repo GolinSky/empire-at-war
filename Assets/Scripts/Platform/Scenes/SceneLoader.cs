@@ -82,7 +82,12 @@ namespace EmpireAtWar.Platform.Scenes
                     cancellationToken.ThrowIfCancellationRequested();
                     _asyncOperation = null;
                 }
-                _projectScope.BattlePreloader.Dispose();
+                // A battle keeps the assets its setup screen requested; every other load releases them.
+                if (sceneType == SceneType.Battle)
+                    _projectScope.BattlePreloader.Claim(_projectScope.Session.Battle,
+                        _projectScope.Session.PendingBattleSave != null);
+                else
+                    _projectScope.BattlePreloader.Dispose();
                 // Transitions integrate async loads at up to 50 ms per frame; gameplay keeps background loads cheap.
                 Application.backgroundLoadingPriority = UnityEngine.ThreadPriority.High;
                 _pacing.BeginLoading();
