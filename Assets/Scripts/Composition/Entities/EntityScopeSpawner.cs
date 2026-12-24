@@ -2,6 +2,7 @@ using EmpireAtWar.Battle.Entities;
 using System;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Assets;
+using Unity.Profiling;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
@@ -10,6 +11,12 @@ namespace EmpireAtWar.Composition
 {
     public abstract class EntityScopeSpawner
     {
+        // The steps of building one unit; Install runs inside Build.
+        private static readonly ProfilerMarker INSTANTIATE_MARKER = new ProfilerMarker("EntityScope.Instantiate");
+        private static readonly ProfilerMarker INSTALL_MARKER = new ProfilerMarker("EntityScope.Install");
+        private static readonly ProfilerMarker BUILD_MARKER = new ProfilerMarker("EntityScope.Build");
+        private static readonly ProfilerMarker ACTIVATE_MARKER = new ProfilerMarker("EntityScope.Activate");
+
         private readonly LifetimeScope _scope;
         private readonly EntityScopeOwnership _ownership;
         protected IAssetService Assets { get; }
@@ -41,19 +48,29 @@ namespace EmpireAtWar.Composition
             EntityScope child = null;
             try
             {
-                TEntity entity = UnityEngine.Object.Instantiate(prefab, staging.transform, false);
-                entity.gameObject.SetActive(false);
-                entity.transform.SetPositionAndRotation(position, rotation);
+                TEntity entity;
+                using (INSTANTIATE_MARKER.Auto())
+                {
+                    entity = UnityEngine.Object.Instantiate(prefab, staging.transform, false);
+                    entity.gameObject.SetActive(false);
+                    entity.transform.SetPositionAndRotation(position, rotation);
+                }
+
                 child = _scope.CreateChild<EntityScope>(builder =>
                 {
-                    entity.transform.SetParent(child.transform, true);
-                    install(builder, entity);
-                    builder.RegisterLifecycle();
+                    using (INSTALL_MARKER.Auto())
+                    {
+                        entity.transform.SetParent(child.transform, true);
+                        install(builder, entity);
+                        builder.RegisterLifecycle();
+                    }
                 }, typeof(TEntity).Name + " Scope");
                 child.SetOwnership(_ownership);
                 _ownership.Register(child);
-                child.Build();
-                entity.gameObject.SetActive(true);
+                using (BUILD_MARKER.Auto())
+                    child.Build();
+                using (ACTIVATE_MARKER.Auto())
+                    entity.gameObject.SetActive(true);
                 scope = child;
                 return entity;
             }
