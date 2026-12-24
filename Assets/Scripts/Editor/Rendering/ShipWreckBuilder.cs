@@ -27,6 +27,7 @@ namespace EmpireAtWar.Editor.Rendering
         private const string VIEW_FOLDER = "Assets/Prefabs/Models";
         private const string MATERIAL_FOLDER = "Assets/Art/Materials/Wrecks";
         public const string PREFAB_FOLDER = "Assets/Prefabs/Models/Wrecks";
+        private const string COMMON_VIEW_GROUP = "View";
 
         [MenuItem(BUILD_MENU_PATH)]
         private static void BuildSelected()
@@ -206,7 +207,10 @@ namespace EmpireAtWar.Editor.Rendering
                 string prefabPath = $"{PREFAB_FOLDER}/{root.name}.prefab";
                 GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
                 AddressableAssetSettings settings = AddressableAssetSettingsDefaultObject.Settings;
-                AddressableAssetGroup group = settings.FindGroup("View");
+                // The wreck shares its unit's bundle. An import builds the wreck before it registers the view: the
+                // wreck then starts in the common group and the import's registration moves it with the view.
+                AddressableAssetEntry viewEntry = settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(viewPrefabPath));
+                AddressableAssetGroup group = viewEntry != null ? viewEntry.parentGroup : settings.FindGroup(COMMON_VIEW_GROUP);
                 AddressableAssetEntry entry = settings.CreateOrMoveEntry(AssetDatabase.AssetPathToGUID(prefabPath), group);
                 entry.SetAddress(prefab.name);
                 AssetDatabase.SaveAssets();

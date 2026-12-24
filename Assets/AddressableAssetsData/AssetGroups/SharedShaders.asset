@@ -20,13 +20,38 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0d28f7977dd5ef04f920b87345cfaefd
+    m_Address: Assets/Art/Shaders/Units/AlertBeacon.shader
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 13357102158579041aad4a86d5290200
+    m_Address: Assets/Art/Shaders/TacticalMarker.shader
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 13c02b14c4d048fa9653293d54f6e0e1
     m_Address: Packages/com.unity.render-pipelines.universal/Shaders/2D/Sprite-Unlit-Default.shader
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1f76e478cd2f05445ae2fe33b4264209
+    m_Address: Assets/Art/Shaders/Units/EngineGlow.shader
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 21f7445531ce63d4bbb265b1ff3938bd
     m_Address: Assets/Art/Shaders/Ui/SquadronIcon.shader
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 280dfe0b566b31c47a2fecc18032e82a
+    m_Address: Assets/Art/Shaders/Vfx/SelectionRange.shader
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3568cee2053a4c544b9dcd8a7b937572
+    m_Address: Assets/Art/Shaders/Units/ShipLightOverlay.shader
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -50,8 +75,18 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6bec810790752494eb87805e5c69a266
+    m_Address: Assets/Art/Shaders/Vfx/ParticleLegacyUnlit.shader
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 8d2bb70cbf9db8d4da26e15b26e74248
     m_Address: Packages/com.unity.render-pipelines.universal/Shaders/SimpleLit.shader
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8e02d33bd00d8e948ba965f3a38ec3e2
+    m_Address: Assets/Art/Shaders/Vfx/ShipCloak.shader
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -73,6 +108,11 @@ MonoBehaviour:
   - m_GUID: d8fb92f8b585586489876523502cea8f
     m_Address: Assets/Art/Shaders/Vfx/ShipShield.shader
     m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: da07703fcc09f8d4799221050659bd55
+    m_Address: Packages/com.unity.shadergraph/Editor/Resources/Shaders/FallbackError.shader
+    m_ReadOnly: 1
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dd015a7846d689b4a83e9d1d55e118a4

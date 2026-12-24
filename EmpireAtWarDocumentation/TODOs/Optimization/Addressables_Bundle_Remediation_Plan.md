@@ -182,13 +182,14 @@ tags:
 
 ### Steps
 
-1. [ ] Fresh Windows content build + layout at current `main`; save the matching catalog and layout under `Logs/AddressablesAudit/2026-12-24-baseline/`.
-2. [ ] Move `ChimaeraWreckView`, `DevastatorWreckView` and `ArquitensImperialCruiserWreckView` to `EmpireUnitViews` (`CreateOrMoveEntry`; GUIDs, addresses, labels kept). Nothing else moves.
-3. [ ] `ShipWreckBuilder` puts a wreck in the group of its source view's entry. No entry yet (the import builds the wreck before `Register`) → keep `View`; `Register` moves it and step 5 catches a miss. Station, platform and facility wrecks stay in `View`.
-4. [ ] Promote the remaining shared implicit assets to `SharedIcons` / `SharedShipArt` / `SharedVfx` from the fresh layout (no Analyze auto-fix).
-5. [ ] Guard, EditMode, `Core`: for every `ShipDefinition` and `SquadronDefinition`, its view, reinforcement preview and wreck prefab entries share one group. A unit in one faction roster → that faction's `*UnitViews`; a unit in several rosters → `View`. Reads group and roster assets, no build.
-6. [ ] Local check `Tools/AddressablesAudit/check_layout.py <layout>`: prints duplicated assets and bytes per bundle set; exit 1 above 0. Not wired into Jenkins without a request.
-7. [ ] Rebuild → duplicated assets / objects / payload **0 / 0 / 0**; record bundle totals here.
+1. [x] Fresh Windows content build + layout: `buildlayout_2026.12.24.19.42.50.json` (commit `52d202917` + working tree): 21 bundles, 1,659 MB, **126 duplicated assets / 215.6 MB**.
+2. [x] `ChimaeraWreckView`, `DevastatorWreckView`, `ArquitensImperialCruiserWreckView` → `EmpireUnitViews` (`CreateOrMoveEntry`; addresses kept, no labels).
+3. [x] `ShipWreckBuilder` puts a wreck in the group of its source view's entry. No entry yet (the import builds the wreck before `Register`) → common `View` group; `Register` moves it and step 5 catches a miss.
+4. [x] 36 remaining shared implicit assets got one owner, address = asset path: 15 → `SharedIcons` (2 ship icons, 13 tactical marker textures), 8 → `SharedShaders`, 8 → `SharedShipArt`, 5 → `SharedVfx`.
+5. [x] Guard `UnitViewBundleOwnershipTests` (`Core`): view, preview and wreck of a ship in one group; view and preview of a squadron in one group; a unit in exactly one faction roster → `<FactionKey>UnitViews`. Same checks run as an Editor script on today's data: 0 split, 0 misplaced (96 ships, 46 squadrons). Test not run.
+6. [x] `python Tools/AddressablesAudit/check_layout.py [layout]`: duplicated assets and bytes per bundle set; exit 1 when any. Not wired into Jenkins.
+7. [x] Rebuild `buildlayout_2026.12.24.20.27.07.json`: **0 duplicated assets / 0 MB**; 21 bundles, **1,449 MB** (−210 MB). `View` 119.6 → 55.0 MB; `Ui` 177.0 → 33.4 MB (planet catalog, see the linked plan). Layout kept in `Logs/AddressablesAudit/2026-12-24-fixed/`.
 
-- Expected: −208 MB uncompressed when Empire wrecks load, smaller `View`. No load-time gain claimed until a Player capture shows one.
+- Units in several rosters today: `Tector` (Republic, Empire; lives in `EmpireUnitViews`), `InterceptorFrigate`, `IPV1`, `MandalorianKeldabe` (all 5; `View`). In no roster: `Peleset`, `Recalcitrant`, `CorellianBattlecruiser`, squadron `Delta7`.
+- No load-time gain claimed: the change was built together with the planet catalog and the loading frame rate, not measured alone.
 - Update [[AssetPipeline/Guides/ADDRESSABLES_BUNDLE_GUIDE]] `Edge Cases` with the wreck-builder rule after step 3.

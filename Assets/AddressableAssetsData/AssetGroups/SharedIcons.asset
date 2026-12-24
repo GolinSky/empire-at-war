@@ -35,6 +35,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 03fa721176d788b4698ec7d790cd634c
+    m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Empire/ChimaeraIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0884e62f660956f45a6dc8ef863d13cc
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/NebulaIcon.png
     m_ReadOnly: 0
@@ -90,6 +95,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1db86f023bfacf14a919ca9a7f47ab8c
+    m_Address: Assets/Art/Textures/Ui/TacticalMarkers/MapLook.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1eb602fdb62be8f4f9214ecdb7cf4e20
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Empire/InterdictorStarDestroyerIcon.png
     m_ReadOnly: 0
@@ -97,6 +107,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1ef035bcae2fad145ab8ce8fa5776004
     m_Address: Assets/Art/Textures/Ui/Icons/Research/IncreasedProductionIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1f15ff7002a84844281fec6a02971138
+    m_Address: Assets/Art/Textures/Ui/TacticalMarkers/Retreat.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -135,6 +150,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2a2ed125427b81345a4abe4f25a0c034
+    m_Address: Assets/Art/Textures/Ui/TacticalMarkers/MapRetreat.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2ad40480f52fcfd4ba5458a7fe8aee1a
     m_Address: SevranceTannGinivexIcon
     m_ReadOnly: 0
@@ -142,6 +162,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2c7347a89cf4cc4448b118d2c696cc1b
     m_Address: Assets/Art/Textures/Ui/Icons/Ui/LevelUp.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2c8b014df27b2f84e89329b4a8f9cef2
+    m_Address: Assets/Art/Textures/Ui/TacticalMarkers/Defend.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -200,6 +225,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3a24e4120c4eb8f4789b57e3e66d217a
+    m_Address: Assets/Art/Textures/Ui/TacticalMarkers/MapAttack.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3d18bf2fdf9ddd040acbed8ec06aa498
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Underworld/KeldabeIcon.png
     m_ReadOnly: 0
@@ -230,6 +260,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 46105c94b5e07c0479144c8f280da8e7
+    m_Address: Assets/Art/Textures/Ui/TacticalMarkers/MapDefend.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 467453f64c3f87547aa904ce3fda10b9
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/ImperatorIcon.png
     m_ReadOnly: 0
@@ -257,6 +292,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4b20a06ec4c30014daec0d6a75029d2a
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Rebellion/MC80bRemondaIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4e43979cbe436bf439ea526c4cfd21db
+    m_Address: Assets/Art/Textures/Ui/TacticalMarkers/Look.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -312,6 +352,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5cce3c98ec18d704b8fcd6fd28baef17
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Republic/SecutorIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5ed2b632c53a59f4c8c236fd17f94415
+    m_Address: Assets/Art/Textures/Ui/TacticalMarkers/MapRally.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -565,6 +610,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9769c70ee82a0454db58b48008c172cf
+    m_Address: Assets/Art/Textures/Ui/TacticalMarkers/Attack.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 988c54fd851290641a5fe8c93eff1927
     m_Address: Assets/Art/Textures/Ui/Icons/Ui/AotrGolanIIIDefensePlatformIcon.png
     m_ReadOnly: 0
@@ -690,8 +740,18 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c38977cc8632e624c9bb2206fcf65c33
+    m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Empire/DevastatorIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c54029d425acba74c9c5d702e49710b6
     m_Address: Assets/Art/Textures/Ui/Icons/Mining/MiningIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c5e3027f49ffe9648aed563f3e85e1c8
+    m_Address: Assets/Art/Textures/Ui/TacticalMarkers/MapCapture.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -765,6 +825,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d9c3b57d1eb0fee4db3c15557e9d399d
+    m_Address: Assets/Art/Textures/Ui/TacticalMarkers/Octagon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: db3ba52ed373c8242844c936a9497696
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/MC50Icon.png
     m_ReadOnly: 0
@@ -772,6 +837,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: dcdfa3aa3e1fabb44b5e337f8aa8370f
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/RecusantIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e0861093ea4beea47b2bb74392beb56a
+    m_Address: Assets/Art/Textures/Ui/TacticalMarkers/Capture.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -872,6 +942,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f7ccaa4fef7a37e4f976890d3b3784fb
     m_Address: Assets/Art/Textures/Ui/Icons/ShipIcon/Rebellion/ViscountDreadnoughtIcon.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f908b90826bd5464bb6e1191f355bd2f
+    m_Address: Assets/Art/Textures/Ui/TacticalMarkers/Rally.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

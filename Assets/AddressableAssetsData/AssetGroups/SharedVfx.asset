@@ -110,8 +110,18 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: aa2c7b44cb7df984e9f6d5e7fb156fb6
+    m_Address: Assets/Art/Models/Vfx/SelectionRangeBand.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b3d81a9d8b8a74466ab1af457d2e9f1f
     m_Address: Assets/ThirdParty/ParticleProFX/Content/Textures/smokeSheet03.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b6a8cebde2734bf47b874459c3ee60d7
+    m_Address: Assets/Art/Materials/Vfx/ShipCloak.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -120,13 +130,28 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: da6ab67fb263d84488a215de26ce0c58
+    m_Address: Assets/Art/Textures/Vfx/ShipEngineTrailProfile.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e22dd2524a2ced64b850f380b8488317
     m_Address: Assets/Art/Materials/Vfx/UnitOrderLine.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ebe9f4888f7f6c9409a59e66e424d1d2
+    m_Address: Assets/Art/Materials/Vfx/ShipEngineTrail.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f49dbb9fe33e5814f8900d78fb93f2e9
     m_Address: Assets/Prefabs/Vfx/Combat/IonStunField.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f712f3ade8a39154cb0d2903fcb39aa2
+    m_Address: Assets/Art/Materials/Vfx/TacticalMarker.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

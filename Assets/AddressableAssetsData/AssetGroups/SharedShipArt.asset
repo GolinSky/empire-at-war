@@ -35,8 +35,18 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0decdb549cb981942bccc6a3db33bcaa
+    m_Address: Assets/Art/Textures/Models/SpaceStations/VanillaMiningFacilities/BattleMiningFacilitySlot01_AO.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0e9d5a909a1f7e84882a534d0d11e49f
     m_Address: Packages/com.unity.render-pipelines.universal/Shaders/AutodeskInteractive/AutodeskInteractive.shadergraph
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0f203704850b5c84d80c05c37f8cb781
+    m_Address: Assets/Art/Materials/Models/EngineNozzleCap.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -150,8 +160,18 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 72de062ea1d200f4b977614244481606
+    m_Address: Assets/Art/Materials/Models/AlertBeacon_Red.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7435b8d242ce90b4cbe816ab0a4d9e77
     m_Address: Assets/Art/Textures/Models/EmpireShips/Tartan/Tartan_Hull_1_TeamMask.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 74dbfc5c124995a4e82e8b30df5036dd
+    m_Address: Assets/Art/Models/EmpireShips/EngineGlowDisc.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -230,6 +250,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a369f1ed056db9c4395dd2bcb47cc078
+    m_Address: Assets/Art/Textures/Models/EmpireShips/ISDI/ISDI_TeamStripes_TeamMask.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a6640eda7e991a34f9ea12ff9a1a4799
     m_Address: Assets/Art/Textures/Models/SpaceStations/VanillaMiningFacilities/MiningFacilities_NB_APBase_B.png
     m_ReadOnly: 0
@@ -255,6 +280,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b6b9f66d0729ea04480d0b87a44592ac
+    m_Address: Assets/Art/Materials/Models/EmpireShips/VictoryII/VictoryII_P_ISD_ENG_Material.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b6c5f1633d7a5264b92dd4663980bc97
     m_Address: Assets/Art/Textures/Models/SpaceStations/VanillaMiningFacilities/MiningFacilities_w_asteroid00_bc.png
     m_ReadOnly: 0
@@ -265,8 +295,18 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bb60e7766bc1f58418efa5807be6ce19
+    m_Address: Assets/Art/Textures/Models/SpaceStations/VanillaMiningFacilities/BattleMiningFacilitySlot00_AO.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c3aebd803bb947b4f974546a5a9fcf79
     m_Address: Assets/Art/Materials/Models/SpaceStations/VanillaMiningFacilities/MiningFacilitySlot08.mat
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c82b1f1b694891e40ad8b984da0c3ae3
+    m_Address: Assets/Art/Materials/Models/EngineGlow_Yellow.mat
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
