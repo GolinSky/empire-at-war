@@ -50,7 +50,8 @@ tags:
 | `20261224-231011` (commit `4b9c3ae2e`) | off | 1 | 17 | **0** |
 
 - `m_PackageRequiringCoreStatsPresent` 0 → 1 is written by Unity itself when it saves the settings file; the control build shows it does not matter.
-- With the crash gone the shutdown reaches its leak report: `TempJob` 1 and `Persistent` 119 native allocations still open at exit, plus `JobTempAlloc` warnings. Not investigated; they were hidden behind the crash before.
+- With the crash gone the shutdown reaches its leak report: `TempJob` 1 and `Persistent` 119 native allocations still open at exit, plus `JobTempAlloc` warnings. They were hidden behind the crash before.
+- One run with `-native-leak-detection EnabledWithStackTrace` (`Logs/LoadingAudit/leak-stacks/`): all 120 leaked allocations come from the engine's GPU Resident Drawer and render pipeline code (`InstanceCullingBatcher`, `GPUInstanceDataBuffer`, `InstanceAllocator`, `OcclusionCullingCommon`, `GPUResidentBatcher`). No stack has a game-code origin → nothing to fix in the project; the process ends right after.
 
 ## How to read a crash dump without a debugger
 
