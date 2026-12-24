@@ -38,6 +38,10 @@ Balance values are provisional. Tagge hull, shields, damage ×1.8 and price are 
 
 ## Edge Cases
 
+- Tagge height (2026-12-24): tier `Lowest`, bank 23.4° → 12°, stored hull span −93.7..72.3 → ±57.3. Why: 183 units wide; above 12° it reached DH-Omni, Bloodstar and both Keldabes, and its 118-unit glow discs were measured as hull (reached Praetor and Malevolence). Smallest gap now 1.3 (DH-Omni), Keldabe 8.2.
+- Avoid: tier `Deep` → overlaps Lucrehulk and Mandator; lowering `Lowest` itself → moves 10 ships.
+- `ShipHullHeightBaker` skips engine glow since 2026-12-24.
+- Do not run `Bake Hull Heights` for all ships: 84 ships store spans measured at older, smaller bank angles → a rebake widens most of them and breaks the tier gaps.
 - New class mates move medians → Venator II lost `Fast` (speed 25 = new Republic capital median).
 - Sails are see-through glow sheets in the mod, not solid panels.
 - Bloodstar has no engine mesh in the source → glow discs placed on the nozzle floors.

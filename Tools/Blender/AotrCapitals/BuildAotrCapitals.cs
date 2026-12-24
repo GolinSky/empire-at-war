@@ -83,7 +83,7 @@ public static class AotrCapitalsBuilder
         public string DisplayName, FullName, Role;
         public ShipClass Class = ShipClass.Capital;
         public ShipHeightTier Height = ShipHeightTier.Low;
-        public float Hull, Shields, Speed, Turn, Damage, Range = 1125f, HardPointBudget = 1.5f;
+        public float Hull, Shields, Speed, Turn, Damage, Range = 1125f, HardPointBudget = 1.5f, Bank = BANK_ANGLE;
         public int RegenTier = 3;
         public bool IgnoresMapObstacles, Hero;
         public int Price, BuildTime, Capacity, Level, MaxCount;
@@ -105,7 +105,9 @@ public static class AotrCapitalsBuilder
         ["TaggeBattlecruiser"] = new Definition
         {
             Type = ShipType.TaggeBattlecruiser, DisplayName = "Tagge", FullName = "Tagge Battlecruiser",
-            LightIntensity = 2.15f, Role = "Battlecruiser / Heavy broadside", Class = ShipClass.BattleCruiser, Height = ShipHeightTier.Lowest,
+            LightIntensity = 2.15f, Role = "Battlecruiser / Heavy broadside", Class = ShipClass.BattleCruiser,
+            // 183 units wide: above 12 degrees its wingtips reach the Low tier's hulls (DH-Omni, Bloodstar, Keldabe).
+            Height = ShipHeightTier.Lowest, Bank = 12f,
             Hull = 100000f, Shields = 100000f, Speed = 22f, Turn = 6f, Damage = 1.8f, Range = 1275f, RegenTier = 4,
             IgnoresMapObstacles = true, Price = 18000, BuildTime = 81, Capacity = 20, Level = 5, MaxCount = 3,
             Abilities = new[] { ShipAbilityId.BoostWeaponPower, ShipAbilityId.TractorBeam },
@@ -695,7 +697,7 @@ public static class AotrCapitalsBuilder
         Set(data, "RotationSpeed", _ship.Turn);
         Set(data, "TurnAcceleration", _ship.Turn * 0.5f);
         Set(data, "Range", _ship.Range);
-        Set(data, "BodyRotationMaxAngle", BANK_ANGLE);
+        Set(data, "BodyRotationMaxAngle", _ship.Bank);
         Set(data, "WeaponDamageMultiplier", _ship.Damage);
         data.FindProperty("<ShieldRegenTier>k__BackingField").intValue = _ship.RegenTier;
         data.FindProperty("<IgnoresMapObstacles>k__BackingField").boolValue = _ship.IgnoresMapObstacles;
@@ -727,7 +729,7 @@ public static class AotrCapitalsBuilder
         // Same measurements as the Bake Hull Heights / Bake Vision Hulls tools, for this ship only.
         GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(View);
         MethodInfo measure = typeof(ShipHullHeightBaker).GetMethod("MeasureHull", BindingFlags.NonPublic | BindingFlags.Static);
-        object[] arguments = { view, BANK_ANGLE, null };
+        object[] arguments = { view, _ship.Bank, null };
         var banked = (Bounds)measure.Invoke(null, arguments);
         var level = (Bounds)arguments[2];
         Set(data, "HullBottom", banked.min.y);

@@ -1,6 +1,7 @@
 using System.Text;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Editor.AI;
+using EmpireAtWar.Editor.Ship;
 using UnityEditor;
 using UnityEngine;
 
@@ -8,7 +9,7 @@ namespace EmpireAtWar.Editor
 {
     /// <summary>Measures each ship view's visible hull across its full bank range and caches the
     /// vertical extent in its ShipData, plus the level hull's half-length and half-width (avoidance).
-    /// Disabled renderers (shield bubbles) and inactive objects are excluded.</summary>
+    /// Disabled renderers (shield bubbles), inactive objects and engine glow are excluded.</summary>
     [EditorToolInfo("Bake hull heights from current ship prefabs into ship data.")]
     public static class ShipHullHeightBaker
     {
@@ -81,7 +82,8 @@ namespace EmpireAtWar.Editor
             foreach (Renderer renderer in renderers)
             {
                 if (!renderer.enabled || !renderer.gameObject.activeInHierarchy ||
-                    !(renderer is MeshRenderer || renderer is SkinnedMeshRenderer))
+                    !(renderer is MeshRenderer || renderer is SkinnedMeshRenderer) ||
+                    ShipEngineGlowSetup.UsesEngineGlow(renderer))
                     continue;
 
                 if (hasHull)
