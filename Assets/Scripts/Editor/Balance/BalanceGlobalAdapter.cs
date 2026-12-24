@@ -47,7 +47,7 @@ namespace EmpireAtWar.Editor.Balance
                 {
                     int id = row.FindPropertyRelative("damageType").intValue;
                     string key = "matrix/" + id + "/";
-                    string context = ((DamageType)id).ToString();
+                    string context = row.FindPropertyRelative("key").stringValue;
                     foreach (string name in new[] { "vsShield", "shieldPiercing" })
                         registry.Add(matrix, key + name, row.propertyPath + "." + name, BalanceFieldGroup.GlobalData, context, BalanceFieldOwner.SharedProfile, true, registry.Units, serializedTarget: serialized);
                     foreach (string kind in new[] { "damage", "accuracy" })

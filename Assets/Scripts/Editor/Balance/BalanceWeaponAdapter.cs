@@ -79,8 +79,9 @@ namespace EmpireAtWar.Editor.Balance
             {
                 WeaponFamily family = (WeaponFamily)rule.FindPropertyRelative("family").intValue;
                 List<BalanceUnit> consumers = Users(weapons, users, definition => definition.Family == family);
-                string key = "weaponfamily/" + family + "/";
-                string context = ObjectNames.NicifyVariableName(family.ToString()) + " family";
+                string familyKey = rule.FindPropertyRelative("key").stringValue;
+                string key = "weaponfamily/" + familyKey + "/";
+                string context = ObjectNames.NicifyVariableName(familyKey) + " family";
                 Add(registry, weapons, serialized, rule, key, context, consumers, "damageType", typeof(DamageType));
                 Add(registry, weapons, serialized, rule, key, context, consumers, "damage");
                 Add(registry, weapons, serialized, rule, key, context, consumers, "shotsPerSalvo", minimum: 1);

@@ -137,8 +137,8 @@ namespace EmpireAtWar.Tests.Weapon
             finally { prewarmer.Clear(); }
         }
 
-        [TestCase(WeaponFamily.Turbolaser)]
-        [TestCase(WeaponFamily.Torpedo)]
+        [TestCase(TestWeaponFamilies.TURBOLASER)]
+        [TestCase(TestWeaponFamilies.TORPEDO)]
         public void ExpectedShotsInFlight_CoversFlightPlusPostImpactLease(WeaponFamily family)
         {
             WeaponProfile profile = Profile(family);
@@ -152,7 +152,7 @@ namespace EmpireAtWar.Tests.Weapon
         [Test]
         public void WarmLoadout_SumsNormalCadenceStockAndNewMountsAllocateNothing()
         {
-            WeaponProfile profile = Profile(WeaponFamily.Torpedo);
+            WeaponProfile profile = Profile(TestWeaponFamilies.TORPEDO);
             var prewarmer = new ShotPoolPrewarmer(null);
             try
             {
@@ -173,7 +173,7 @@ namespace EmpireAtWar.Tests.Weapon
         [Test]
         public void BoltProfiles_DrawThroughTheSharedBoltLayerAndBuildNoCache()
         {
-            WeaponProfile profile = Profile(WeaponFamily.Turbolaser);
+            WeaponProfile profile = Profile(TestWeaponFamilies.TURBOLASER);
             Assert.That(profile.ShotPrefab, Is.InstanceOf<BoltShot>());
             var flights = new BoltFlightBatch();
             var prewarmer = new ShotPoolPrewarmer(flights);
@@ -283,9 +283,9 @@ namespace EmpireAtWar.Tests.Weapon
             }
         }
 
-        [TestCase(WeaponFamily.Torpedo)]
-        [TestCase(WeaponFamily.IonTorpedo)]
-        [TestCase(WeaponFamily.FighterTorpedo)]
+        [TestCase(TestWeaponFamilies.TORPEDO)]
+        [TestCase(TestWeaponFamilies.ION_TORPEDO)]
+        [TestCase(TestWeaponFamilies.FIGHTER_TORPEDO)]
         public void LargeTorpedo_KeepsCompactLaunchFlashAndUncappedTrail(WeaponFamily family)
         {
             var weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>(
@@ -395,7 +395,7 @@ namespace EmpireAtWar.Tests.Weapon
             Vector3 muzzle = Vector3.zero;
             // Height is ignored: shots between ships on different heights take as long as level shots.
             Vector3 aim = new Vector3(0f, 30f, 40f);
-            WeaponProfile profile = Profile(WeaponFamily.Torpedo);
+            WeaponProfile profile = Profile(TestWeaponFamilies.TORPEDO);
             ShotEffect missile = profile.ShotPrefab;
             float travel = 40f / profile.ProjectileSpeed;
             Assert.That(missile.GetFlightSeconds(muzzle, aim, profile, 0f), Is.EqualTo(travel).Within(0.0001f));
@@ -411,7 +411,7 @@ namespace EmpireAtWar.Tests.Weapon
                 Is.EqualTo(new SerializedObject(pulse).FindProperty("flightDuration").floatValue));
         }
 
-        private static WeaponProfile Profile(WeaponFamily family = WeaponFamily.Torpedo)
+        private static WeaponProfile Profile(WeaponFamily family = TestWeaponFamilies.TORPEDO)
         {
             var weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>(
                 "Assets/Settings/Data/Models/Weapon/WeaponsData.asset");

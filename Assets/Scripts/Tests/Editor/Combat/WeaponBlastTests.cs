@@ -46,7 +46,7 @@ namespace EmpireAtWar.Tests.Weapon
 
             Detonate(target);
 
-            Assert.That(neighbor.Hits, Is.EqualTo(new[] { (DAMAGE, DamageType.PlasmaCannon, 0) }));
+            Assert.That(neighbor.Hits, Is.EqualTo(new[] { (DAMAGE, TestDamageTypes.PLASMA_CANNON, 0) }));
             Assert.That(neighborAlly.Hits.Count, Is.EqualTo(1));
             Assert.That(target.Hits, Is.Empty);
             Assert.That(shooter.Hits, Is.Empty);
@@ -79,11 +79,11 @@ namespace EmpireAtWar.Tests.Weapon
 
             Detonate(target);
 
-            Assert.That(victim.Hits, Is.EqualTo(new[] { (DAMAGE, DamageType.PlasmaCannon, 1) }));
+            Assert.That(victim.Hits, Is.EqualTo(new[] { (DAMAGE, TestDamageTypes.PLASMA_CANNON, 1) }));
         }
 
         private void Detonate(Unit target) =>
-            _blast.Detonate(target.Entity, Vector3.zero, DAMAGE, DamageType.PlasmaCannon, RADIUS);
+            _blast.Detonate(target.Entity, Vector3.zero, DAMAGE, TestDamageTypes.PLASMA_CANNON, RADIUS);
 
         private Unit AddUnit(PlayerId owner, float distance, ShipClass shipClass = ShipClass.Capital)
         {

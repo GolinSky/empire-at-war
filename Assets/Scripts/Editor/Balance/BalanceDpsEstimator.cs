@@ -27,6 +27,8 @@ namespace EmpireAtWar.Editor.Balance
         public static readonly ShipClass[] DisplayedClasses =
             { ShipClass.Fighter, ShipClass.Corvette, ShipClass.Frigate, ShipClass.Capital };
 
+        private const DamageType ION = (DamageType)4;
+
         private readonly BalanceRegistration _registry;
         private readonly BalanceWeaponPreview _weapons;
         private readonly Dictionary<string, BalanceField> _matrix;
@@ -42,7 +44,7 @@ namespace EmpireAtWar.Editor.Balance
             _matrixAsset = registry.Resolve<DamageMatrixData>();
             _factions = registry.Resolve<FactionCatalog>();
             _matrix = registry.FieldsFor(_matrixAsset).ToDictionary(field => field.Stat);
-            _ionShipShieldMultiplier = ReadShipShieldMultiplier(_matrixAsset, DamageType.Ion);
+            _ionShipShieldMultiplier = ReadShipShieldMultiplier(_matrixAsset, ION);
         }
 
         public BalanceDpsEstimate Estimate(BalanceUnit unit, BalanceDraft draft) =>
@@ -55,19 +57,19 @@ namespace EmpireAtWar.Editor.Balance
 
         /// <summary>Shield damage per second from the unit's Ion weapons only, with the draft Ion vs shield value.</summary>
         public BalanceDpsEstimate EstimateIonVsShields(BalanceUnit unit, BalanceDraft draft) =>
-            Sum(unit, draft, profile => profile.DamageType == DamageType.Ion
+            Sum(unit, draft, profile => profile.DamageType == ION
                 ? profile.DamagePerSecond * IonShieldMultiplier(unit, draft)
                 : 0f);
 
         // Read only for Ion weapons, like MatrixValue, so registries without the damage matrix still estimate.
         private float IonShieldMultiplier(BalanceUnit unit, BalanceDraft draft) =>
-            float.Parse(_matrix["matrix/" + (int)DamageType.Ion + "/vsShield"].DraftValue(draft),
+            float.Parse(_matrix["matrix/" + (int)ION + "/vsShield"].DraftValue(draft),
                 CultureInfo.InvariantCulture) * _ionShipShieldMultiplier * FactionIonScale(unit);
 
         // Shared and neutral units have no faction and fire at the unscaled rate.
         private float FactionIonScale(BalanceUnit unit) =>
             _factions.TryGetByKey(unit.Faction, out FactionDefinition faction)
-                ? _matrixAsset.GetFactionDamageMultiplier(faction.FactionType, DamageType.Ion)
+                ? _matrixAsset.GetFactionDamageMultiplier(faction.FactionType, ION)
                 : 1f;
 
         private static float ReadShipShieldMultiplier(DamageMatrixData matrix, DamageType damageType)

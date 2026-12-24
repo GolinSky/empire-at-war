@@ -31,7 +31,7 @@ namespace EmpireAtWar.Tests.Editor
             for (int i = 0; i < fighters.Length; i++)
             {
                 Assert.That(flight.GetArrayElementAtIndex(i).objectReferenceValue, Is.EqualTo(fighters[i]));
-                WeaponType expected = i == 0 ? WeaponType.DarthVaderLaser : WeaponType.DarthVaderEscortLaser;
+                WeaponType expected = i == 0 ? TestWeapons.DARTH_VADER_LASER : TestWeapons.DARTH_VADER_ESCORT_LASER;
                 Assert.That(fighters[i].GetComponentsInChildren<WeaponHardPoint>(true).Select(g => g.WeaponType),
                     Is.EqualTo(new[] { expected }), "Fighter " + i);
             }
@@ -65,11 +65,11 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(vader.MemberCount, Is.EqualTo(view.GetComponentsInChildren<FighterHardPoint>(true).Length));
             Assert.That(vader.WeaponLoadout.Select(w => (w.WeaponType, w.Count)), Is.EquivalentTo(new[]
             {
-                (WeaponType.DarthVaderLaser, 1), (WeaponType.DarthVaderEscortLaser, vader.MemberCount - 1)
+                (TestWeapons.DARTH_VADER_LASER, 1), (TestWeapons.DARTH_VADER_ESCORT_LASER, vader.MemberCount - 1)
             }));
-            float leaderDps = weapons.GetProfile(WeaponType.DarthVaderLaser).DamagePerSecond;
-            Assert.That(weapons.GetProfile(WeaponType.DarthVaderEscortLaser).DamagePerSecond,
-                Is.EqualTo(weapons.GetProfile(WeaponType.TIEFighterLaser).DamagePerSecond).Within(0.001f));
+            float leaderDps = weapons.GetProfile(TestWeapons.DARTH_VADER_LASER).DamagePerSecond;
+            Assert.That(weapons.GetProfile(TestWeapons.DARTH_VADER_ESCORT_LASER).DamagePerSecond,
+                Is.EqualTo(weapons.GetProfile(TestWeapons.TIE_FIGHTER_LASER).DamagePerSecond).Within(0.001f));
             foreach (string hero in new[] { "PloKoonDelta7B", "ObiWanKenobiEta2", "MaceWinduEta2", "AnakinSkywalkerEta2" })
             {
                 SquadronData republic = LoadData(hero);

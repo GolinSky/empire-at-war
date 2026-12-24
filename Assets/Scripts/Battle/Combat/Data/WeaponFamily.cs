@@ -1,22 +1,11 @@
 namespace EmpireAtWar.Battle.Combat
 {
-    /// <summary>What a weapon is. The family decides the damage type, base stats, default visuals and sound.</summary>
+    /// <summary>
+    /// What a weapon is, as the number its family row in <see cref="WeaponsData"/> declares. The row decides the damage
+    /// type, base stats, default visuals, sound and rules (<see cref="WeaponTraits"/>). No named values on purpose: code
+    /// asks for a trait, never for a family.
+    /// </summary>
     public enum WeaponFamily
     {
-        Laser = 0,
-        Turbolaser = 1,
-        Ion = 2,
-        MassDriver = 3,
-        Missile = 4,
-        Torpedo = 5,
-        IonTorpedo = 6,
-        PointDefense = 7,
-        Beam = 8,
-        FighterLaser = 20,
-        FighterIon = 21,
-        FighterMissile = 22,
-        FighterTorpedo = 23,
-        InterceptorLaser = 24,
-        HeroLaser = 25,
     }
 }

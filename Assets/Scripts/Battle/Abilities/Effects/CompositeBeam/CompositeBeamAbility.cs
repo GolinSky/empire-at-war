@@ -11,7 +11,7 @@ namespace EmpireAtWar.Battle.Abilities
         public CompositeBeamAbility(CompositeBeamSettings settings,
             ImpactEffects impactPresenter, WeaponsData weaponsData, IVisionService vision, IMatchSession session,
             AbilityEffectPool effects)
-            : base(impactPresenter, weaponsData.GetProfile(WeaponType.CompositeBeam), DamageType.CompositeBeam, settings.Damage,
+            : base(impactPresenter, weaponsData.GetProfile(KnownWeapons.COMPOSITE_BEAM), KnownDamageTypes.COMPOSITE_BEAM, settings.Damage,
                 vision, session, effects)
         {
         }

@@ -31,6 +31,8 @@ namespace EmpireAtWar.Battle.Combat
         [Tooltip("Per-faction scale on one damage type, applied to every hit that faction's units fire.")]
         [SerializeField] private List<FactionDamageScale> factionDamageScales = new List<FactionDamageScale>();
 
+        /// <summary>All damage types. A new damage type is one row added here.</summary>
+        public IReadOnlyList<DamageTypeProfile> DamageTypes => damageTypes;
         public float MissSpread => missSpread;
         /// <summary>
         /// Scale on hull and hardpoint damage: 1 for damage types that ignore it (superweapons, abilities); the building
@@ -68,6 +70,10 @@ namespace EmpireAtWar.Battle.Combat
         }
 
         public bool IsShieldPiercing(DamageType damageType) => GetProfile(damageType).ShieldPiercing;
+
+        public bool StrikesHullDirectly(DamageType damageType) => GetProfile(damageType).StrikesHullDirectly;
+
+        public bool IsLaser(DamageType damageType) => GetProfile(damageType).Laser;
 
         /// <summary>Scale on hits of this damage type fired by this faction's units; 1 when the faction has none.</summary>
         public float GetFactionDamageMultiplier(FactionType faction, DamageType damageType)

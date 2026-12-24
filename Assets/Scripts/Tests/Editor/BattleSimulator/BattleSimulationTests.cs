@@ -110,7 +110,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Piercing_DestroysGeneratorAndPreventsRegeneration()
         {
-            var a = Unit("A", 100, 10, type: DamageType.ProtonTorpedo);
+            var a = Unit("A", 100, 10, type: TestDamageTypes.PROTON_TORPEDO);
             var b = Unit("B", 100, 0); b.Shields = 30; b.ShieldRegenerateValue = 5;
             b.HardPoints[0].Type = HardPointType.ShieldGenerator;
             FragilePoints(b);
@@ -177,7 +177,7 @@ namespace EmpireAtWar.Tests.Editor
         public void ImpactOnFighterDestroyedInFlight_IsWastedWhileOtherMembersLive()
         {
             var a = Unit("A", 1000, 10);
-            a.Mounts[0].Profile = Profile(10, shots: 2, family: WeaponFamily.Laser);
+            a.Mounts[0].Profile = Profile(10, shots: 2, family: TestWeaponFamilies.LASER);
             var b = Unit("B", 20, 0);
             b.IsSquadron = true;
             b.MemberHull = 10;
@@ -230,12 +230,12 @@ namespace EmpireAtWar.Tests.Editor
             var b = Unit("B", 100, 1); b.IsSquadron = true; b.MemberHull = 10;
             b.ShipClass = ShipClass.Fighter;
             var setup = Setup(); setup.TimeLimit = 3;
-            var result = Run(setup, Unit("A", 100, 10, family: WeaponFamily.Laser), b);
+            var result = Run(setup, Unit("A", 100, 10, family: TestWeaponFamilies.LASER), b);
             Assert.That(result.Units[1].DestroyedAt, Is.Zero);
         }
 
-        [TestCase(WeaponFamily.Turbolaser, 0)]
-        [TestCase(WeaponFamily.Laser, 1)]
+        [TestCase(TestWeaponFamilies.TURBOLASER, 0)]
+        [TestCase(TestWeaponFamilies.LASER, 1)]
         public void ShipGuns_OnlyLasersAndPointDefenseFireAtStrikecraft(WeaponFamily family, int expectedShots)
         {
             var b = Unit("B", 100, 0); b.IsSquadron = true; b.MemberHull = 100;
@@ -262,12 +262,12 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(result.Units[0].Shots, Is.EqualTo(1));
         }
 
-        [TestCase(ShipClass.Dreadnought, StructureKind.SpaceStation, DamageType.Turbolaser, 60f)]
-        [TestCase(ShipClass.BattleCruiser, StructureKind.SpaceStation, DamageType.Turbolaser, 60f)]
-        [TestCase(ShipClass.Dreadnought, StructureKind.DefendPlatform, DamageType.ProtonTorpedo, 0f)]
-        [TestCase(ShipClass.Capital, StructureKind.SecondStation, DamageType.Turbolaser, 60f)]
-        [TestCase(ShipClass.Cruiser, StructureKind.SecondStation, DamageType.Turbolaser, 60f)]
-        [TestCase(ShipClass.Dreadnought, StructureKind.MiningFacility, DamageType.Turbolaser, 60f)]
+        [TestCase(ShipClass.Dreadnought, StructureKind.SpaceStation, TestDamageTypes.TURBOLASER, 60f)]
+        [TestCase(ShipClass.BattleCruiser, StructureKind.SpaceStation, TestDamageTypes.TURBOLASER, 60f)]
+        [TestCase(ShipClass.Dreadnought, StructureKind.DefendPlatform, TestDamageTypes.PROTON_TORPEDO, 0f)]
+        [TestCase(ShipClass.Capital, StructureKind.SecondStation, TestDamageTypes.TURBOLASER, 60f)]
+        [TestCase(ShipClass.Cruiser, StructureKind.SecondStation, TestDamageTypes.TURBOLASER, 60f)]
+        [TestCase(ShipClass.Dreadnought, StructureKind.MiningFacility, TestDamageTypes.TURBOLASER, 60f)]
         public void SiegeDamage_UsesExplicitStructureKindForShieldAndHullLoss(ShipClass attacker, StructureKind kind,
             DamageType damageType, float shieldLoss)
         {
@@ -301,8 +301,8 @@ namespace EmpireAtWar.Tests.Editor
             SideA = new List<BattleFleetEntry> { new BattleFleetEntry { UnitId = "A" } },
             SideB = new List<BattleFleetEntry> { new BattleFleetEntry { UnitId = "B" } } };
 
-        public static SimUnitDefinition Unit(string id, float hull, float damage, bool pointDefense = false, DamageType type = DamageType.Turbolaser,
-            WeaponFamily family = WeaponFamily.Turbolaser)
+        public static SimUnitDefinition Unit(string id, float hull, float damage, bool pointDefense = false, DamageType type = TestDamageTypes.TURBOLASER,
+            WeaponFamily family = TestWeaponFamilies.TURBOLASER)
         {
             var unit = new SimUnitDefinition { Id = id, Name = id, Hull = hull, ShipClass = ShipClass.Capital,
                 ShieldRegenerateDelay = 1 };
@@ -312,9 +312,9 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         public static WeaponProfile Profile(float damage, int shots = 1, float interval = 0, float reload = 1,
-            bool pointDefense = false, DamageType type = DamageType.Turbolaser, WeaponFamily family = WeaponFamily.Turbolaser) =>
-            new WeaponProfile(WeaponType.TurboLaser, "Test", family, type, damage, shots, interval, reload, 10, pointDefense, false,
-            null, 10, Color.white, Vector3.one, false, false, default, default, 0);
+            bool pointDefense = false, DamageType type = TestDamageTypes.TURBOLASER, WeaponFamily family = TestWeaponFamilies.TURBOLASER) =>
+            new WeaponProfile(TestWeapons.TURBOLASER, "Test", family, type, damage, shots, interval, reload, 10, pointDefense, false,
+            null, 10, Color.white, Vector3.one, false, false, default, default, 0, traits: TestWeaponFamilies.GetTraits(family));
 
         private static void FragilePoints(SimUnitDefinition unit, int count = -1)
         {

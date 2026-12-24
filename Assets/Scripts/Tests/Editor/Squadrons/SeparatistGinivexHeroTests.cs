@@ -13,8 +13,8 @@ namespace EmpireAtWar.Tests.Editor
     [Category("Squadrons")]
     public sealed class SeparatistGinivexHeroTests
     {
-        [TestCase(TestUnits.ASAJJ_VENTRESS_GINIVEX, WeaponType.AsajjVentressLaser)]
-        [TestCase(TestUnits.SEVRANCE_TANN_GINIVEX, WeaponType.SevranceTannLaser)]
+        [TestCase(TestUnits.ASAJJ_VENTRESS_GINIVEX, TestWeapons.ASAJJ_VENTRESS_LASER)]
+        [TestCase(TestUnits.SEVRANCE_TANN_GINIVEX, TestWeapons.SEVRANCE_TANN_LASER)]
         public void Heroes_AreUniqueSeparatistSingleFightersWithoutAbilities(
             SquadronType type, WeaponType weaponType)
         {

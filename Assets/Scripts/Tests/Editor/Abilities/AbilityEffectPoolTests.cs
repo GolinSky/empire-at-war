@@ -58,7 +58,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Beam_Returned_IsHiddenAndPlaysAgain(string prefabName)
         {
             BeamShot prefab = LoadPrefab<BeamShot>(prefabName);
-            WeaponProfile profile = LoadProfile(WeaponType.LaserBeam);
+            WeaponProfile profile = LoadProfile(KnownWeapons.LASER_BEAM);
             Transform muzzle = CreateTransform(Vector3.zero);
             Transform target = CreateTransform(Vector3.forward * 100f);
             BeamShot beam = Get(prefab);
@@ -80,7 +80,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Shot_InFlight_IsNotReusedUntilCancelled()
         {
-            WeaponProfile profile = LoadProfile(WeaponType.ProtonTorpedo);
+            WeaponProfile profile = LoadProfile(TestWeapons.PROTON_TORPEDO);
             Transform muzzle = CreateTransform(Vector3.zero);
             Transform target = CreateTransform(Vector3.forward * 100f);
             ShotEffect first = Get(profile.ShotPrefab);

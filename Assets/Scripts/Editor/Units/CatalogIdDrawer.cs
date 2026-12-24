@@ -5,7 +5,7 @@ using UnityEngine;
 namespace EmpireAtWar.Editor
 {
     /// <summary>
-    /// Shows a stored unit or faction number as a list of catalog keys. The number changes only when the user picks a
+    /// Shows a stored id number (unit, faction, planet, weapon) as a list of catalog keys. The number changes only when the user picks a
     /// row: drawing never writes, and a number the catalog does not know stays visible.
     /// </summary>
     public abstract class CatalogIdDrawer : PropertyDrawer
@@ -14,8 +14,20 @@ namespace EmpireAtWar.Editor
 
         protected abstract IEnumerable<(int Id, string Key)> ReadCatalog();
 
+        /// <summary>
+        /// The field where a definition declares its own id: a plain number, because a new row needs one that no
+        /// catalog row has yet.
+        /// </summary>
+        protected virtual bool DeclaresId(SerializedProperty property) => false;
+
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
         {
+            if (DeclaresId(property))
+            {
+                DrawNumber(position, property, label);
+                return;
+            }
+
             using (EditorGUI.PropertyScope scope = new EditorGUI.PropertyScope(position, label, property))
             {
                 Rect button = EditorGUI.PrefixLabel(position, scope.content);
@@ -24,6 +36,17 @@ namespace EmpireAtWar.Editor
                 {
                     ShowRows(button, property);
                 }
+            }
+        }
+
+        private static void DrawNumber(Rect position, SerializedProperty property, GUIContent label)
+        {
+            EditorGUI.BeginChangeCheck();
+            using EditorGUI.PropertyScope scope = new EditorGUI.PropertyScope(position, label, property);
+            int id = EditorGUI.DelayedIntField(position, scope.content, property.intValue);
+            if (EditorGUI.EndChangeCheck())
+            {
+                property.intValue = id;
             }
         }
 

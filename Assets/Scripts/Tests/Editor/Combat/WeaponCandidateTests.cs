@@ -239,12 +239,11 @@ namespace EmpireAtWar.Tests.Weapon
             Assert.That(mount.CanStartSalvo, Is.True);
         }
 
-        [TestCase(DamageType.Ion)]
-        [TestCase(DamageType.IonCannon)]
-        public void IonMount_DoesNotAcquireStrikecraft(DamageType damageType)
+        [Test]
+        public void ShipsOnlyMount_DoesNotAcquireStrikecraft()
         {
             WeaponHardPoint mount = Track(new GameObject("Ion")).AddComponent<WeaponHardPoint>();
-            mount.SetData(Profile(damageType), 100f, 0f, null, null, new CombatModifiers(), null, null, null);
+            mount.SetData(Profile(WeaponTraits.ShipsOnly), 100f, 0f, null, null, new CombatModifiers(), null, null, null);
             Assert.That(mount.CanEngage(ShipClass.Fighter), Is.False);
             Assert.That(mount.CanEngage(ShipClass.Bomber), Is.False);
             Assert.That(mount.CanEngage(ShipClass.Interceptor), Is.False);
@@ -339,10 +338,11 @@ namespace EmpireAtWar.Tests.Weapon
             mount.SetData(arc);
         }
 
-        private WeaponProfile Profile(DamageType damageType = DamageType.Laser,
+        private WeaponProfile Profile(WeaponTraits traits = WeaponTraits.None,
             TargetPreference preference = TargetPreference.Any) =>
-            new WeaponProfile(WeaponType.Laser, "Test", WeaponFamily.Laser, damageType, 1f, 1, 0f, 1f, 100f,
-                false, false, _shot, 100f, Color.white, Vector3.one, false, false, default, default, 45f, preference);
+            new WeaponProfile(TestWeapons.LASER, "Test", TestWeaponFamilies.LASER, TestDamageTypes.LASER, 1f, 1, 0f, 1f, 100f,
+                false, false, _shot, 100f, Color.white, Vector3.one, false, false, default, default, 45f, preference,
+                traits: traits);
 
         private sealed class AttackRunStub : IFighterAttackRunObserver
         {

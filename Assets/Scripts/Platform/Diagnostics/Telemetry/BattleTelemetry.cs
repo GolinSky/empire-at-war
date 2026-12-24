@@ -224,7 +224,7 @@ namespace EmpireAtWar.Platform.Diagnostics
             {
                 ImpactRow row = pair.Value;
                 text.AppendLine(string.Format(invariant, "impact,{0},{1},{2},{3},{4},{5},{6},{7:F0},{8:F0},{9:F0},{10:F3},{11},,,{12},{13:F0}",
-                    FactionLogKeys.Get(pair.Key.Item1), pair.Key.Item2, pair.Key.Item3, FactionLogKeys.Get(pair.Key.Item4), pair.Key.Item5, row.Impacts,
+                    FactionLogKeys.Get(pair.Key.Item1), pair.Key.Item2, CombatLogKeys.Get(pair.Key.Item3), FactionLogKeys.Get(pair.Key.Item4), pair.Key.Item5, row.Impacts,
                     row.FleetCommandImpacts, row.Raw, row.Shield, row.Hull,
                     row.Raw > 0 ? (row.Shield + row.Hull) / row.Raw : 0, row.Kills, row.WastedImpacts, row.WastedRaw));
             }
@@ -240,7 +240,7 @@ namespace EmpireAtWar.Platform.Diagnostics
             text.AppendLine("faction,unit,weapon,step,count,seconds");
             foreach (KeyValuePair<(FactionType, string, WeaponType, WeaponFireStep), FireRow> pair in _fireSteps)
                 text.AppendLine(string.Format(invariant, "{0},{1},{2},{3},{4},{5:F1}",
-                    FactionLogKeys.Get(pair.Key.Item1), pair.Key.Item2, pair.Key.Item3, pair.Key.Item4, pair.Value.Count, pair.Value.Seconds));
+                    FactionLogKeys.Get(pair.Key.Item1), pair.Key.Item2, CombatLogKeys.Get(pair.Key.Item3), pair.Key.Item4, pair.Value.Count, pair.Value.Seconds));
             TelemetryFiles.Write(System.IO.Path.ChangeExtension(_path, null) + "_fire.csv", text.ToString());
         }
 
@@ -250,7 +250,7 @@ namespace EmpireAtWar.Platform.Diagnostics
             text.AppendLine("time,targetId,target,attacker,damageType,rawDamage,shieldLoss,hullLoss,shieldsAfter,hullAfter");
             foreach (HitRow hit in _hits)
                 text.AppendLine(string.Format(invariant, "{0:F2},{1},{2},{3},{4},{5:F0},{6:F0},{7:F0},{8:F0},{9:F0}",
-                    hit.Time, hit.TargetId, hit.Target, hit.Attacker, hit.DamageType, hit.Raw,
+                    hit.Time, hit.TargetId, hit.Target, hit.Attacker, CombatLogKeys.Get(hit.DamageType), hit.Raw,
                     hit.ShieldLoss, hit.HullLoss, hit.ShieldsAfter, hit.HullAfter));
             TelemetryFiles.Write(System.IO.Path.ChangeExtension(_path, null) + "_dreadnought_hits.csv", text.ToString());
         }

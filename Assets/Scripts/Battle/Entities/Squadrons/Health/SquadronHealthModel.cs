@@ -170,10 +170,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             {
                 // Shields take the same class multiplier as hull; the part the shield could not hold carries on to the hull.
                 float shieldMultiplier = _damageMatrix.GetDamageMultiplier(damageType, ShipClass) *
-                    (damageType is DamageType.Laser or DamageType.FighterLaser or DamageType.InterceptorLaser
-                        or DamageType.HeroLaser
-                        ? _data.LaserShieldDamageMultiplier
-                        : 1f);
+                    (_damageMatrix.IsLaser(damageType) ? _data.LaserShieldDamageMultiplier : 1f);
                 float shieldDamage = damage * shieldMultiplier;
                 absorbed = shieldDamage <= _shields[memberId];
                 if (absorbed)

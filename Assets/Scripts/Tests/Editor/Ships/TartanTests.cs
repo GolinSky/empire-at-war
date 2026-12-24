@@ -48,7 +48,7 @@ namespace EmpireAtWar.Tests.Editor
             var profiles = AssetDatabase.LoadAssetAtPath<WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
             foreach (WeaponType weaponType in weapons.Select(w => w.WeaponType).Distinct())
                 Assert.That(profiles.GetProfile(weaponType).ShotPrefab, Is.Not.Null);
-            Assert.That(profiles.GetProfile(WeaponType.PointDefense).StrikecraftOnly, Is.True);
+            Assert.That(profiles.GetProfile(TestWeapons.POINT_DEFENSE).StrikecraftOnly, Is.True);
             Assert.That(weapons.Single(w => w.Id == 7).name, Is.EqualTo("Tartan_Laser_HP_05"));
             Assert.That(weapons.Single(w => w.Id == 8).name, Is.EqualTo("Tartan_Laser_HP_06"));
             foreach (var weapon in weapons)

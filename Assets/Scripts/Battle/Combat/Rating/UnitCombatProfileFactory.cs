@@ -37,7 +37,7 @@ namespace EmpireAtWar.Battle.Combat
                     .WithWarheadMultipliers(warheadDamageMultiplier, warheadReloadMultiplier)
                     .WithDamageMultiplier(unitDamageMultiplier);
                 if (weapon.Reload <= 0f)
-                    throw new InvalidOperationException($"{entry.WeaponType} needs a positive reload to rate its damage.");
+                    throw new InvalidOperationException($"{CombatLogKeys.Get(entry.WeaponType)} needs a positive reload to rate its damage.");
 
                 // The unit's own faction scales its hits in combat (WeaponComponent.ApplyDamage), so the rating does too.
                 float factionScale = faction.HasValue
@@ -51,7 +51,7 @@ namespace EmpireAtWar.Battle.Combat
                     float accuracy = Math.Min(1f, damageMatrix.GetAccuracy(weapon.DamageType, target) *
                         weapon.GetAccuracyBias(target));
                     AddHit(weapon.DamageType, target, dps * accuracy * weapon.GetDamageBias(target) *
-                        BomberTorpedoDamage.GetMultiplier(shipClass, weapon.Family, target));
+                        BomberTorpedoDamage.GetMultiplier(shipClass, weapon.Traits, target));
                 }
             }
 

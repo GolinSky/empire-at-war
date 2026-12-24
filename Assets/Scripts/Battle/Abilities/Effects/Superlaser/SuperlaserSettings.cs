@@ -17,7 +17,7 @@ namespace EmpireAtWar.Battle.Abilities
         public override bool WaitsForOrderedTarget => true;
         public float EstimateDamage(IEntity target) => damage * GetDamageMultiplier(target);
 
-        [SerializeField] private DamageType damageType = DamageType.Superlaser;
+        [SerializeField] private DamageType damageType;
         [SerializeField] private float damage;
         [SerializeField] private Color beamColor = new Color(1f, 0.12f, 0.08f, 1f);
 

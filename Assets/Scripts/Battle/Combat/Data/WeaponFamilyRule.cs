@@ -8,6 +8,10 @@ namespace EmpireAtWar.Battle.Combat
     public sealed class WeaponFamilyRule
     {
         [SerializeField] private WeaponFamily family;
+        [Tooltip("Text id in logs and editor lists.")]
+        [SerializeField] private string key;
+        [Tooltip("Rules of this family beyond its numbers.")]
+        [SerializeField] private WeaponTraits traits;
         [SerializeField] private WeaponPlatform platform;
         [SerializeField] private DamageType damageType;
 
@@ -49,6 +53,8 @@ namespace EmpireAtWar.Battle.Combat
         [SerializeField] private Vector3 size = Vector3.one;
 
         public WeaponFamily Family => family;
+        public string Key => key;
+        public WeaponTraits Traits => traits;
         public WeaponPlatform Platform => platform;
         public DamageType DamageType => damageType;
         public float Damage => damage;

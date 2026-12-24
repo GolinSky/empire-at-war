@@ -13,7 +13,7 @@ namespace EmpireAtWar.Battle.Combat
         {
             int barrels = (int)definition.Mount;
             // Point defense has no caliber: every point defense mount fires the family's own stats.
-            bool hasCaliber = family.Family != WeaponFamily.PointDefense;
+            bool hasCaliber = !family.Traits.HasFlag(WeaponTraits.PointDefense);
             float caliberDamage = hasCaliber ? caliber.DamageMultiplier : 1f;
             float caliberRange = hasCaliber ? caliber.RangeMultiplier : 1f;
             float caliberTurnRate = hasCaliber ? caliber.TurnRateMultiplier : 1f;
@@ -42,9 +42,7 @@ namespace EmpireAtWar.Battle.Combat
                 size = definition.Size;
             }
 
-            if (family.Family is WeaponFamily.Laser or WeaponFamily.Turbolaser or WeaponFamily.Ion
-                or WeaponFamily.FighterLaser or WeaponFamily.FighterIon or WeaponFamily.InterceptorLaser
-                or WeaponFamily.HeroLaser)
+            if (family.Traits.HasFlag(WeaponTraits.CaliberBoltLength))
             {
                 // Stretched billboards use Y for length; caliber never changes bolt width.
                 size.y *= caliber.Caliber switch
@@ -65,7 +63,7 @@ namespace EmpireAtWar.Battle.Combat
                 damage, shots, interval, reload, range, family.StrikecraftOnly, family.Interceptable, shotPrefab,
                 projectileSpeed, color, size, usesFactionColor, family.TargetSizeBias && hasCaliber, caliber.DamageBias,
                 caliber.AccuracyBias, turnRate, family.PreferredTarget, beamPrefab,
-                definition.BlastDamage, definition.BlastRadius);
+                definition.BlastDamage, definition.BlastRadius, family.Traits);
         }
     }
 }

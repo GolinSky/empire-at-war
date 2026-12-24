@@ -232,7 +232,7 @@ namespace EmpireAtWar.Battle.Abilities
             if (target.Status.IsDestroyed) return;
 
             Vector3 impactPosition = target.GetFacade<IEntityTransformFacade>().Transform.position;
-            ApplyDamage(target, profile.GetDamage(salvo.ResearchTier), profile);
+            ApplyDamage(target, profile.GetDamage(salvo.ResearchTier), salvo);
             // One orbital-hit explosion sized to the target's hull, on the salvo's last impact only; a killing hit plays
             // the destruction explosion instead.
             if (salvo.Type != SuperWeaponType.IonCannon && salvo.IsComplete && !target.Status.IsDestroyed)
@@ -248,12 +248,14 @@ namespace EmpireAtWar.Battle.Abilities
 
             if (profile.AreaDamage > 0f)
             {
-                ApplyAreaDamage(target, impactPosition, profile, profile.GetAreaDamage(salvo.ResearchTier));
+                ApplyAreaDamage(target, impactPosition, salvo);
             }
         }
 
-        private void ApplyAreaDamage(IEntity target, Vector3 center, SuperWeaponProfile profile, float areaDamage)
+        private void ApplyAreaDamage(IEntity target, Vector3 center, SuperWeaponSalvo salvo)
         {
+            SuperWeaponProfile profile = salvo.Profile;
+            float areaDamage = profile.GetAreaDamage(salvo.ResearchTier);
             // Damage can release entities, so the locator must not be enumerated while it is applied.
             _areaTargets.Clear();
             foreach (IEntity entity in _entities.Entities)
@@ -268,13 +270,14 @@ namespace EmpireAtWar.Battle.Abilities
 
             foreach (IEntity entity in _areaTargets)
             {
-                if (!entity.Status.IsDestroyed) ApplyDamage(entity, areaDamage, profile);
+                if (!entity.Status.IsDestroyed) ApplyDamage(entity, areaDamage, salvo);
             }
         }
 
-        private void ApplyDamage(IEntity entity, float damage, SuperWeaponProfile profile)
+        private void ApplyDamage(IEntity entity, float damage, SuperWeaponSalvo salvo)
         {
             if (!entity.TryGetFacade(out IDamageableFacade health)) return;
+            SuperWeaponProfile profile = salvo.Profile;
             if (IsStunned(entity)) damage *= profile.StunnedTargetDamageMultiplier;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             IHealthModelObserver target = entity.Health();
@@ -284,7 +287,7 @@ namespace EmpireAtWar.Battle.Abilities
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (target.ShipClass == ShipClass.Dreadnought && entity.TryGetFacade(out IUnitTypeFacade type))
                 BattleTelemetry.RecordDreadnoughtHit(entity.Id, type.UnitTypeId.ToString(),
-                    $"SuperWeapon:{profile.Weapon.WeaponType}", profile.Weapon.DamageType, damage,
+                    $"SuperWeapon:{salvo.Type}", profile.Weapon.DamageType, damage,
                     shields - target.Shields, hull - target.Hull, target.Shields, target.Hull);
 #endif
         }

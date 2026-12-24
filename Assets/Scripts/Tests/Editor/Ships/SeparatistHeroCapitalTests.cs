@@ -74,9 +74,9 @@ namespace EmpireAtWar.Tests.Editor
             WeaponHardPoint[] providence = Weapons(PROVIDENCE_VIEW);
             WeaponHardPoint[] hero = Weapons(VIEW);
             Assert.That(hero.Length, Is.EqualTo(providence.Length + 1));
-            Assert.That(Count(hero, WeaponType.HeavyDualProtonTorpedo),
-                Is.EqualTo(Count(providence, WeaponType.HeavyDualProtonTorpedo) + 1));
-            foreach (WeaponType type in providence.Select(w => w.WeaponType).Distinct().Where(t => t != WeaponType.HeavyDualProtonTorpedo))
+            Assert.That(Count(hero, TestWeapons.HEAVY_DUAL_PROTON_TORPEDO),
+                Is.EqualTo(Count(providence, TestWeapons.HEAVY_DUAL_PROTON_TORPEDO) + 1));
+            foreach (WeaponType type in providence.Select(w => w.WeaponType).Distinct().Where(t => t != TestWeapons.HEAVY_DUAL_PROTON_TORPEDO))
                 Assert.That(Count(hero, type), Is.EqualTo(Count(providence, type)), type.ToString());
         }
 

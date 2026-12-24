@@ -20,6 +20,7 @@ namespace EmpireAtWar.Tests.Editor
         private Transform _hull;
         private Spots _spots;
         private Pool _pool;
+        private DamageMatrixData _matrix;
         private UnitHullScorchBlasts _blasts;
 
         [SetUp]
@@ -28,7 +29,10 @@ namespace EmpireAtWar.Tests.Editor
             _hull = new GameObject("Hull").transform;
             _spots = new Spots();
             _pool = new Pool();
-            _blasts = new UnitHullScorchBlasts(_spots, _pool, null, new EntityTransformFacade(_hull));
+            _matrix = ScriptableObject.CreateInstance<DamageMatrixData>();
+            JsonUtility.FromJsonOverwrite(@"{""damageTypes"":[
+                {""damageType"":2}, {""damageType"":16,""strikesHullDirectly"":true}]}", _matrix);
+            _blasts = new UnitHullScorchBlasts(_spots, _pool, null, new EntityTransformFacade(_hull), _matrix);
             _blasts.Initialize();
         }
 
@@ -36,13 +40,14 @@ namespace EmpireAtWar.Tests.Editor
         public void TearDown()
         {
             _spots.Dispose();
+            Object.DestroyImmediate(_matrix);
             Object.DestroyImmediate(_hull.gameObject);
         }
 
         [Test]
         public void HullHit_PlaysOneBlastAtTheHitSpot()
         {
-            _spots.Hit(TOP_LEFT, DamageType.Turbolaser);
+            _spots.Hit(TOP_LEFT, TestDamageTypes.TURBOLASER);
 
             Assert.That(_pool.Played, Has.Count.EqualTo(1));
             Assert.That(_pool.Played[0].Anchor, Is.SameAs(_spots.Anchors[TOP_LEFT]));
@@ -57,10 +62,10 @@ namespace EmpireAtWar.Tests.Editor
             {
                 _blasts.LateDispose();
                 _pool.Played.Clear();
-                _blasts = new UnitHullScorchBlasts(_spots, _pool, null, new EntityTransformFacade(_hull));
+                _blasts = new UnitHullScorchBlasts(_spots, _pool, null, new EntityTransformFacade(_hull), _matrix);
                 _blasts.Initialize();
 
-                _spots.Hit(TOP_RIGHT, DamageType.Turbolaser);
+                _spots.Hit(TOP_RIGHT, TestDamageTypes.TURBOLASER);
 
                 Vector3 offset = _pool.Played[0].Offset;
                 Assert.That(offset.y, Is.GreaterThanOrEqualTo(0f));
@@ -71,7 +76,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void PrecisionStrike_PlaysNoBlast()
         {
-            _spots.Hit(TOP_LEFT, DamageType.PrecisionStrike);
+            _spots.Hit(TOP_LEFT, KnownDamageTypes.PRECISION_STRIKE);
 
             Assert.That(_pool.Played, Is.Empty);
         }
@@ -79,8 +84,8 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void HitDuringUnitInterval_PlaysNoBlast()
         {
-            _spots.Hit(TOP_LEFT, DamageType.Turbolaser);
-            _spots.Hit(TOP_RIGHT, DamageType.Turbolaser);
+            _spots.Hit(TOP_LEFT, TestDamageTypes.TURBOLASER);
+            _spots.Hit(TOP_RIGHT, TestDamageTypes.TURBOLASER);
 
             Assert.That(_pool.Played, Has.Count.EqualTo(1));
         }
@@ -89,10 +94,10 @@ namespace EmpireAtWar.Tests.Editor
         public void SkippedBlast_DoesNotStartTheUnitInterval()
         {
             _pool.Accepts = false;
-            _spots.Hit(TOP_LEFT, DamageType.Turbolaser);
+            _spots.Hit(TOP_LEFT, TestDamageTypes.TURBOLASER);
             _pool.Accepts = true;
 
-            _spots.Hit(TOP_LEFT, DamageType.Turbolaser);
+            _spots.Hit(TOP_LEFT, TestDamageTypes.TURBOLASER);
 
             Assert.That(_pool.Played, Has.Count.EqualTo(1));
         }
@@ -101,7 +106,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(-1)]
         public void SpotBelowHullOrUnknown_PlaysAtASpotAbove(int index)
         {
-            _spots.Hit(index, DamageType.Turbolaser);
+            _spots.Hit(index, TestDamageTypes.TURBOLASER);
 
             Assert.That(_pool.Played, Has.Count.EqualTo(1));
             Assert.That(_pool.Played[0].Anchor, Is.Not.SameAs(_spots.Anchors[BELOW]));
@@ -112,7 +117,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             _spots.EnabledIndex = TOP_RIGHT;
 
-            _spots.Hit(TOP_LEFT, DamageType.Turbolaser);
+            _spots.Hit(TOP_LEFT, TestDamageTypes.TURBOLASER);
 
             Assert.That(_pool.Played, Has.Count.EqualTo(1));
             Assert.That(_pool.Played[0].Anchor, Is.SameAs(_spots.Anchors[TOP_RIGHT]));
@@ -123,7 +128,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             _blasts.LateDispose();
 
-            _spots.Hit(TOP_LEFT, DamageType.Turbolaser);
+            _spots.Hit(TOP_LEFT, TestDamageTypes.TURBOLASER);
 
             Assert.That(_pool.Played, Is.Empty);
         }

@@ -24,13 +24,13 @@ namespace EmpireAtWar.Tests.Editor
         public void SetUp()
         {
             // Turbolaser: 1x vs capital, 1x vs shields. Ion: 0.1x vs capital, 3x vs shields. Torpedo: 2x vs capital, pierces.
-            // Precision strike: pierces and ignores the structure scale, like the shipped row.
+            // Precision strike: strikes the hull directly and ignores the structure scale, like the shipped row.
             _matrix = ScriptableObject.CreateInstance<DamageMatrixData>();
             JsonUtility.FromJsonOverwrite(@"{""damageTypes"":[
                 {""damageType"":2,""damage"":{""capital"":1.0},""accuracy"":{""capital"":1.0},""vsShield"":1.0,""shieldPiercing"":false},
                 {""damageType"":4,""damage"":{""capital"":0.1},""accuracy"":{""capital"":1.0},""vsShield"":3.0,""shieldPiercing"":false},
                 {""damageType"":6,""damage"":{""capital"":2.0},""accuracy"":{""capital"":1.0},""vsShield"":1.0,""shieldPiercing"":true},
-                {""damageType"":16,""damage"":{""capital"":1.0},""accuracy"":{""capital"":1.0},""vsShield"":0.0,""shieldPiercing"":true,""ignoresStructureScale"":true}
+                {""damageType"":16,""damage"":{""capital"":1.0},""accuracy"":{""capital"":1.0},""vsShield"":0.0,""shieldPiercing"":true,""ignoresStructureScale"":true,""strikesHullDirectly"":true}
             ]}", _matrix);
         }
 
@@ -146,7 +146,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             HealthModel model = CreateModel(SHIELDS, out HardPointModel weapon, out HardPointModel engine,
                 out HardPointModel generator);
-            model.ApplyDamage(400f, DamageType.PrecisionStrike, 0);
+            model.ApplyDamage(400f, KnownDamageTypes.PRECISION_STRIKE, 0);
 
             Assert.That(model.Hull, Is.EqualTo(HULL - 400f));
             Assert.That(model.Shields, Is.EqualTo(SHIELDS));
@@ -167,14 +167,14 @@ namespace EmpireAtWar.Tests.Editor
             int destroyed = 0;
             model.OnDestroy += () => destroyed++;
 
-            model.ApplyDamage(400f, DamageType.PrecisionStrike, 0);
+            model.ApplyDamage(400f, KnownDamageTypes.PRECISION_STRIKE, 0);
 
             Assert.That(model.Hull, Is.EqualTo(hull));
             Assert.That(model.Shields, Is.EqualTo(SHIELDS));
             Assert.That(destroyed, Is.EqualTo(deaths));
             if (deaths > 0)
             {
-                model.ApplyDamage(400f, DamageType.PrecisionStrike, 0);
+                model.ApplyDamage(400f, KnownDamageTypes.PRECISION_STRIKE, 0);
                 Assert.That(destroyed, Is.EqualTo(1));
             }
         }
@@ -255,9 +255,9 @@ namespace EmpireAtWar.Tests.Editor
                 facade.Damaged += () => damageEvents++;
 
                 model.Restore(0.5f, 0.5f, new[] { 1f, 1f, 1f });
-                facade.ApplyDamage(0f, DamageType.Turbolaser, 0);
+                facade.ApplyDamage(0f, TestDamageTypes.TURBOLASER, 0);
                 Assert.That(damageEvents, Is.Zero);
-                facade.ApplyDamage(10f, DamageType.Turbolaser, 0);
+                facade.ApplyDamage(10f, TestDamageTypes.TURBOLASER, 0);
 
                 Assert.That(damageEvents, Is.EqualTo(1));
             }
@@ -272,7 +272,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             HealthModel model = CreateModel(SHIELDS, out HardPointModel weapon, out _, out _);
 
-            model.ApplyDamage(100f, DamageType.Turbolaser, 0);
+            model.ApplyDamage(100f, TestDamageTypes.TURBOLASER, 0);
 
             Assert.That(model.Shields, Is.EqualTo(400f));
             Assert.That(model.Hull, Is.EqualTo(HULL));
@@ -286,11 +286,11 @@ namespace EmpireAtWar.Tests.Editor
             List<(int Index, DamageType Type)> hits = new List<(int, DamageType)>();
             model.HullDamaged += (index, type) => hits.Add((index, type));
 
-            model.ApplyDamage(100f, DamageType.Turbolaser, 0);
+            model.ApplyDamage(100f, TestDamageTypes.TURBOLASER, 0);
             Assert.That(hits, Is.Empty, "shield-only hit");
 
-            model.ApplyDamage(40f, DamageType.ProtonTorpedo, 2);
-            Assert.That(hits, Is.EqualTo(new[] { (2, DamageType.ProtonTorpedo) }));
+            model.ApplyDamage(40f, TestDamageTypes.PROTON_TORPEDO, 2);
+            Assert.That(hits, Is.EqualTo(new[] { (2, TestDamageTypes.PROTON_TORPEDO) }));
 
             hits.Clear();
             model.Repair(1f);
@@ -305,7 +305,7 @@ namespace EmpireAtWar.Tests.Editor
             int hits = 0;
             model.HullDamaged += (_, _) => hits++;
 
-            model.ApplyDamage(HULL * 10f, DamageType.PrecisionStrike, 0);
+            model.ApplyDamage(HULL * 10f, KnownDamageTypes.PRECISION_STRIKE, 0);
 
             Assert.That(model.IsDestroyed, Is.True);
             Assert.That(hits, Is.Zero);
@@ -316,7 +316,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             HealthModel model = CreateModel(SHIELDS, out _, out _, out _);
 
-            model.ApplyDamage(100f, DamageType.Ion, 0);
+            model.ApplyDamage(100f, TestDamageTypes.ION, 0);
 
             Assert.That(model.Shields, Is.EqualTo(200f));
         }
@@ -326,7 +326,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             HealthModel model = CreateModel(SHIELDS, out HardPointModel weapon, out _, out _);
 
-            model.ApplyDamage(40f, DamageType.ProtonTorpedo, 0);
+            model.ApplyDamage(40f, TestDamageTypes.PROTON_TORPEDO, 0);
 
             Assert.That(model.Shields, Is.EqualTo(SHIELDS));
             Assert.That(weapon.Health, Is.EqualTo(20f));
@@ -339,8 +339,8 @@ namespace EmpireAtWar.Tests.Editor
             HealthModel model = CreateModel(0f, out HardPointModel weapon, out HardPointModel engine,
                 out HardPointModel shieldGenerator);
 
-            model.ApplyDamage(300f, DamageType.Turbolaser, 0);
-            model.ApplyDamage(100f, DamageType.Turbolaser, 0);
+            model.ApplyDamage(300f, TestDamageTypes.TURBOLASER, 0);
+            model.ApplyDamage(100f, TestDamageTypes.TURBOLASER, 0);
 
             Assert.That(weapon.IsDestroyed, Is.True);
             Assert.That(engine.Health, Is.EqualTo(155f));
@@ -353,12 +353,12 @@ namespace EmpireAtWar.Tests.Editor
         public void ApplyDamage_DestroyedHardPointOnlyDamagesHullOnceAllAreDestroyed()
         {
             HealthModel model = CreateModel(0f, out _, out _, out _);
-            model.ApplyDamage(100f, DamageType.Turbolaser, 0);
-            model.ApplyDamage(200f, DamageType.Turbolaser, 1);
-            model.ApplyDamage(150f, DamageType.Turbolaser, 2);
+            model.ApplyDamage(100f, TestDamageTypes.TURBOLASER, 0);
+            model.ApplyDamage(200f, TestDamageTypes.TURBOLASER, 1);
+            model.ApplyDamage(150f, TestDamageTypes.TURBOLASER, 2);
             float hull = model.Hull;
 
-            model.ApplyDamage(100f, DamageType.Turbolaser, 0);
+            model.ApplyDamage(100f, TestDamageTypes.TURBOLASER, 0);
 
             Assert.That(model.Hull, Is.EqualTo(hull - 100f * 0.5f));
         }
@@ -368,7 +368,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             HealthModel model = CreateModel(SHIELDS, out _, out _, out HardPointModel shieldGenerator);
 
-            model.ApplyDamage(100f, DamageType.ProtonTorpedo, 2);
+            model.ApplyDamage(100f, TestDamageTypes.PROTON_TORPEDO, 2);
 
             Assert.That(shieldGenerator.IsDestroyed, Is.True);
             Assert.That(model.IsLostShieldGenerator, Is.True);
@@ -382,10 +382,10 @@ namespace EmpireAtWar.Tests.Editor
             bool destroyed = false;
             model.OnDestroy += () => destroyed = true;
 
-            model.ApplyDamage(HULL - 1f, DamageType.Turbolaser, 1);
+            model.ApplyDamage(HULL - 1f, TestDamageTypes.TURBOLASER, 1);
             Assert.That(destroyed, Is.False);
 
-            model.ApplyDamage(1f, DamageType.Turbolaser, 2);
+            model.ApplyDamage(1f, TestDamageTypes.TURBOLASER, 2);
             Assert.That(engine.IsDestroyed, Is.True);
             Assert.That(destroyed, Is.True);
             Assert.That(model.HasUnits, Is.False);
@@ -396,9 +396,9 @@ namespace EmpireAtWar.Tests.Editor
         {
             HealthModel model = CreateModel(0f, out _, out _, out _);
 
-            model.ApplyDamage(100f, DamageType.Turbolaser, 0);
-            model.ApplyDamage(200f, DamageType.Turbolaser, 1);
-            model.ApplyDamage(150f, DamageType.Turbolaser, 2);
+            model.ApplyDamage(100f, TestDamageTypes.TURBOLASER, 0);
+            model.ApplyDamage(200f, TestDamageTypes.TURBOLASER, 1);
+            model.ApplyDamage(150f, TestDamageTypes.TURBOLASER, 2);
 
             Assert.That(model.HasLiveHardPoints, Is.False);
             Assert.That(model.HasUnits, Is.True);
@@ -443,8 +443,8 @@ namespace EmpireAtWar.Tests.Editor
         public void RegenerateShields_AfterDeath_DoesNotRestoreShieldsOrNotify()
         {
             HealthModel model = CreateModel(SHIELDS, out _, out _, out _);
-            model.ApplyDamage(SHIELDS, DamageType.Turbolaser, 0);
-            model.ApplyDamage(HULL, DamageType.Turbolaser, 1);
+            model.ApplyDamage(SHIELDS, TestDamageTypes.TURBOLASER, 0);
+            model.ApplyDamage(HULL, TestDamageTypes.TURBOLASER, 1);
             int changes = 0;
             model.OnValueChanged += () => changes++;
 
@@ -469,7 +469,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(engine.MaxHealth, Is.EqualTo(20f).Within(0.001f));
             Assert.That(generator.MaxHealth, Is.EqualTo(15f).Within(0.001f));
             Assert.That(model.Shields, Is.Zero);
-            Assert.That(model.AbsorbsDamage(DamageType.Turbolaser), Is.False);
+            Assert.That(model.AbsorbsDamage(TestDamageTypes.TURBOLASER), Is.False);
         }
 
         [Test]
@@ -477,7 +477,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             HealthModel model = CreateModel(SHIELDS, out HardPointModel weapon, out _, out _);
             model.SetConstructionProgress(0f);
-            model.ApplyDamage(2f, DamageType.ProtonTorpedo, weapon.Id);
+            model.ApplyDamage(2f, TestDamageTypes.PROTON_TORPEDO, weapon.Id);
             model.SetConstructionProgress(0.5f);
 
             Assert.That(model.MaxHull, Is.EqualTo(550f).Within(0.001f));
@@ -497,8 +497,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             HealthModel model = CreateModel(SHIELDS, out HardPointModel weapon, out _, out HardPointModel generator);
             model.SetConstructionProgress(0f);
-            model.ApplyDamage(10f, DamageType.Turbolaser, weapon.Id);
-            model.ApplyDamage(15f, DamageType.Turbolaser, generator.Id);
+            model.ApplyDamage(10f, TestDamageTypes.TURBOLASER, weapon.Id);
+            model.ApplyDamage(15f, TestDamageTypes.TURBOLASER, generator.Id);
             model.SetConstructionProgress(1f);
 
             Assert.That(model.IsDestroyed, Is.False);
@@ -596,7 +596,7 @@ namespace EmpireAtWar.Tests.Editor
             };
             model.InitializeHardPoints(mounts);
             foreach (HardPointModel mount in mounts)
-                model.ApplyDamage(mount.MaxHealth, DamageType.Turbolaser, mount.Id);
+                model.ApplyDamage(mount.MaxHealth, TestDamageTypes.TURBOLASER, mount.Id);
 
             Assert.That(model.IsDestroyed, Is.True);
             Assert.That(model.Hull, Is.Zero);
@@ -623,7 +623,7 @@ namespace EmpireAtWar.Tests.Editor
             var weapon = new HardPointModel(HardPointType.Weapon, 0);
             var lockedWeapon = new HardPointModel(HardPointType.Weapon, 1, unlockLevel: 2);
             model.InitializeHardPoints(new[] { weapon, lockedWeapon });
-            model.ApplyDamage(100f, DamageType.Turbolaser, weapon.Id);
+            model.ApplyDamage(100f, TestDamageTypes.TURBOLASER, weapon.Id);
             float hullFraction = model.HullPercentage;
 
             Assert.That(lockedWeapon.IsInstalled, Is.False);
@@ -646,7 +646,7 @@ namespace EmpireAtWar.Tests.Editor
             model.InitializeHardPoints(new[] { weapon, lockedWeapon });
             model.SetConstructionProgress(0f);
             Assert.That(weapon.MaxHealth, Is.EqualTo(250f));
-            model.ApplyDamage(20f, DamageType.Turbolaser, weapon.Id);
+            model.ApplyDamage(20f, TestDamageTypes.TURBOLASER, weapon.Id);
             model.SetConstructionProgress(1f);
 
             Assert.That(model.Hull, Is.EqualTo(HULL - 20f).Within(0.01f));
@@ -661,8 +661,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             HealthModel model = CreateModel(0f, out HardPointModel weapon, out HardPointModel engine,
                 out HardPointModel shieldGenerator);
-            model.ApplyDamage(40f, DamageType.Turbolaser, weapon.Id);
-            model.ApplyDamage(10f, DamageType.Turbolaser, engine.Id);
+            model.ApplyDamage(40f, TestDamageTypes.TURBOLASER, weapon.Id);
+            model.ApplyDamage(10f, TestDamageTypes.TURBOLASER, engine.Id);
             int changes = 0;
             model.OnValueChanged += () => changes++;
             Assert.That(model.NeedsRepair, Is.True);
@@ -691,9 +691,9 @@ namespace EmpireAtWar.Tests.Editor
             var generator = new HardPointModel(HardPointType.ShieldGenerator, 1);
             var locked = new HardPointModel(HardPointType.Weapon, 2, unlockLevel: 2);
             model.InitializeHardPoints(new[] { weapon, generator, locked });
-            model.ApplyDamage(100f, DamageType.Turbolaser, weapon.Id);
+            model.ApplyDamage(100f, TestDamageTypes.TURBOLASER, weapon.Id);
             float shields = model.Shields;
-            model.ApplyDamage(10f, DamageType.ProtonTorpedo, weapon.Id);
+            model.ApplyDamage(10f, TestDamageTypes.PROTON_TORPEDO, weapon.Id);
 
             model.Repair(1f);
 
@@ -702,7 +702,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(locked.IsInstalled, Is.False);
             Assert.That(locked.Health, Is.Zero);
 
-            model.ApplyDamage(generator.MaxHealth, DamageType.ProtonTorpedo, generator.Id);
+            model.ApplyDamage(generator.MaxHealth, TestDamageTypes.PROTON_TORPEDO, generator.Id);
             Assert.That(generator.IsDestroyed, Is.True);
             Assert.That(model.IsLostShieldGenerator, Is.True);
 
@@ -730,7 +730,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Repair_ReachingFullHull_KeepsDestroyedHardPointDestroyed()
         {
             HealthModel model = CreateModel(0f, out HardPointModel weapon, out _, out _);
-            model.ApplyDamage(weapon.MaxHealth, DamageType.Turbolaser, weapon.Id);
+            model.ApplyDamage(weapon.MaxHealth, TestDamageTypes.TURBOLASER, weapon.Id);
             Assert.That(weapon.IsDestroyed, Is.True);
 
             model.Repair(0.0001f);
@@ -758,8 +758,8 @@ namespace EmpireAtWar.Tests.Editor
             HealthModel model = new HealthModel(new HealthDataStub(SHIELDS), _matrix, modifiers, new HardPointHealthBudget());
             model.InitializeHardPoints(Array.Empty<HardPointModel>());
             model.SetShieldSuppressed(true);
-            Assert.That(model.AbsorbsDamage(DamageType.Turbolaser), Is.False);
-            model.ApplyDamage(10f, DamageType.Turbolaser, 0);
+            Assert.That(model.AbsorbsDamage(TestDamageTypes.TURBOLASER), Is.False);
+            model.ApplyDamage(10f, TestDamageTypes.TURBOLASER, 0);
             Assert.That(model.Hull, Is.EqualTo(HULL - 10f));
             model.RegenerateShields(100f);
             model.Restore(1f, 1f, Array.Empty<float>());
@@ -873,10 +873,10 @@ namespace EmpireAtWar.Tests.Editor
         {
             UseStructureScales();
             var data = new HealthDataStub(shields) { ShipClass = targetClass };
-            float scale = _matrix.GetStructureDamageScale(DamageType.Turbolaser, targetClass, fromStrikecraft);
+            float scale = _matrix.GetStructureDamageScale(TestDamageTypes.TURBOLASER, targetClass, fromStrikecraft);
             Assert.That(scale, Is.GreaterThan(0f).And.LessThan(1f), "The test matrix must scale this hit.");
 
-            (float estimated, float applied, float hullLoss) = EstimateAndApply(data, DamageType.Turbolaser,
+            (float estimated, float applied, float hullLoss) = EstimateAndApply(data, TestDamageTypes.TURBOLASER,
                 fromStrikecraft, out HardPointModel weapon);
 
             Assert.That(estimated, Is.EqualTo(applied).Within(0.001f));
@@ -891,10 +891,10 @@ namespace EmpireAtWar.Tests.Editor
         {
             UseStructureScales();
             var data = new HealthDataStub(0f) { ShipClass = ShipClass.Structure, TakesFullStructureDamage = true };
-            Assert.That(_matrix.GetStructureDamageScale(DamageType.Turbolaser, ShipClass.Structure, fromStrikecraft),
+            Assert.That(_matrix.GetStructureDamageScale(TestDamageTypes.TURBOLASER, ShipClass.Structure, fromStrikecraft),
                 Is.LessThan(1f), "Without the station flag the building scale would apply.");
 
-            (float estimated, float applied, float hullLoss) = EstimateAndApply(data, DamageType.Turbolaser,
+            (float estimated, float applied, float hullLoss) = EstimateAndApply(data, TestDamageTypes.TURBOLASER,
                 fromStrikecraft, out HardPointModel weapon);
 
             Assert.That(estimated, Is.EqualTo(applied).Within(0.001f));
@@ -907,7 +907,7 @@ namespace EmpireAtWar.Tests.Editor
             UseStructureScales();
 
             (float estimated, float applied, float hullLoss) = EstimateAndApply(new HealthDataStub(0f),
-                DamageType.Superlaser, false, out HardPointModel weapon);
+                TestDamageTypes.SUPERLASER, false, out HardPointModel weapon);
 
             Assert.That(estimated, Is.EqualTo(applied).Within(0.001f));
             Assert.That(hullLoss, Is.EqualTo(ESTIMATE_DAMAGE * weapon.HullDamageMultiplier).Within(0.001f));

@@ -23,11 +23,11 @@ namespace EmpireAtWar.Tests.Editor
             DamageMatrixData matrix = AssetDatabase.LoadAssetAtPath<DamageMatrixData>("Assets/Settings/Data/Models/Weapon/DamageMatrixData.asset");
             _options = new[]
             {
-                Option(SiteFacilityType.QuadLaserSatellite, 300f, WeaponType.DualRepeatingPointDefense),
-                Option(SiteFacilityType.TurbolaserSatellite, 500f, WeaponType.DualMediumTurboLaser),
-                Option(SiteFacilityType.IonSatellite, 400f, WeaponType.MediumIonCannon),
-                Option(SiteFacilityType.MassDriverSatellite, 1600f, WeaponType.MassDriver),
-                Option(SiteFacilityType.MissileSatellite, 1000f, WeaponType.HeavyAssaultMissile)
+                Option(SiteFacilityType.QuadLaserSatellite, 300f, TestWeapons.DUAL_REPEATING_POINT_DEFENSE),
+                Option(SiteFacilityType.TurbolaserSatellite, 500f, TestWeapons.DUAL_MEDIUM_TURBOLASER),
+                Option(SiteFacilityType.IonSatellite, 400f, TestWeapons.MEDIUM_ION_CANNON),
+                Option(SiteFacilityType.MassDriverSatellite, 1600f, TestWeapons.MASS_DRIVER),
+                Option(SiteFacilityType.MissileSatellite, 1000f, TestWeapons.HEAVY_ASSAULT_MISSILE)
             };
             EnemyDefenseOption Option(SiteFacilityType type, float price, WeaponType weapon) => new EnemyDefenseOption(type, price,
                 UnitCombatProfileFactory.Create(ShipClass.Structure, 1000f, 1000f,

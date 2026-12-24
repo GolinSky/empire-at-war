@@ -13,10 +13,9 @@ namespace EmpireAtWar.Battle.Combat
 
         public int ArtilleryRevision { get; private set; }
 
-        public void RegisterMount(WeaponHardPoint mount, WeaponFamily family, Vector3 hullPosition)
+        public void RegisterMount(WeaponHardPoint mount, bool launcher, Vector3 hullPosition)
         {
             if (mount.StrikecraftOnly) return;
-            bool launcher = family is WeaponFamily.Missile or WeaponFamily.Torpedo or WeaponFamily.IonTorpedo;
             if (!launcher && !mount.IsMainBattery) return;
 
             // The full offset bounds the planar offset even when the hull banks.

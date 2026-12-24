@@ -10,7 +10,7 @@ namespace EmpireAtWar.Battle.Health
     /// <summary>
     /// A short blast on hull hits, near the hit hardpoint with a random offset across the hull. One unit waits
     /// <see cref="IHullScorchBlastPool.UnitInterval"/> between blasts; the pool skips hidden, off-camera and
-    /// over-budget ones. Precision strikes (super weapons, Lucky Shot) show their own effects and play none.
+    /// over-budget ones. Hits that strike the hull directly (Lucky Shot) show their own effects and play none.
     /// </summary>
     public sealed class UnitHullScorchBlasts : IInitializable, ILateDisposable
     {
@@ -23,13 +23,15 @@ namespace EmpireAtWar.Battle.Health
         private readonly IHullScorchBlastPool _pool;
         private readonly IFogVisibilityFacade _fogVisibility;
         private readonly Transform _hull;
+        private readonly DamageMatrixData _damageMatrix;
         private readonly System.Random _random = new System.Random();
 
         private float _readyAt;
 
         public UnitHullScorchBlasts(IHullBlastSpots spots, IHullScorchBlastPool pool,
-            IFogVisibilityFacade fogVisibility, IEntityTransformFacade entityTransform)
+            IFogVisibilityFacade fogVisibility, IEntityTransformFacade entityTransform, DamageMatrixData damageMatrix)
         {
+            _damageMatrix = damageMatrix;
             _spots = spots;
             _pool = pool;
             _fogVisibility = fogVisibility;
@@ -42,7 +44,7 @@ namespace EmpireAtWar.Battle.Health
 
         private void HandleHullDamaged(int spotIndex, DamageType damageType)
         {
-            if (damageType == DamageType.PrecisionStrike || Time.time < _readyAt) return;
+            if (Time.time < _readyAt || _damageMatrix.StrikesHullDirectly(damageType)) return;
             if (!TryPickSpot(spotIndex, out Transform anchor, out float scale)) return;
             if (_pool.TryPlay(anchor, RandomOffset(anchor.position, scale), _fogVisibility, scale))
                 _readyAt = Time.time + _pool.UnitInterval;

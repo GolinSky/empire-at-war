@@ -88,7 +88,7 @@ namespace EmpireAtWar.Battle.Abilities
             {
                 Transform target = _target.GetFacade<IEntityTransformFacade>().Transform;
                 _shot = _effects.Get(_settings.Projectile.ShotPrefab);
-                _shot.PrepareImpact(_impacts, _target.Health(), DamageType.PrecisionStrike,
+                _shot.PrepareImpact(_impacts, _target.Health(), KnownDamageTypes.PRECISION_STRIKE,
                     _settings.Damage, _settings.Projectile.Size.x, true);
                 _remaining = _shot.Fire(_leader.Transform, target, target, Vector3.zero, _settings.Projectile);
                 _launched = true;
@@ -98,7 +98,7 @@ namespace EmpireAtWar.Battle.Abilities
             }
 
             if (_session.IsAuthority)
-                _target.GetFacade<IDamageableFacade>().ApplyDamage(_settings.Damage, DamageType.PrecisionStrike, 0);
+                _target.GetFacade<IDamageableFacade>().ApplyDamage(_settings.Damage, KnownDamageTypes.PRECISION_STRIKE, 0);
             _hit = true;
             IsComplete = true;
         }

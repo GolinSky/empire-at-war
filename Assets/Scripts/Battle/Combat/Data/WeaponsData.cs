@@ -6,7 +6,8 @@ using UnityEngine;
 namespace EmpireAtWar.Battle.Combat
 {
     /// <summary>
-    /// Single source of weapon balance: family, caliber and mount rules plus one definition per weapon.
+    /// Single source of weapon balance: family, caliber and mount rules plus one definition per weapon. A new weapon or
+    /// family is one row added here.
     /// Profiles are derived on first use, never stored.
     /// </summary>
     [CreateAssetMenu(fileName = nameof(WeaponsData), menuName = "Data/Weapon/WeaponsData")]
@@ -65,14 +66,14 @@ namespace EmpireAtWar.Battle.Combat
         {
             foreach (WeaponDefinition definition in weapons)
                 if (definition.WeaponType == weaponType) return definition;
-            throw new KeyNotFoundException($"No weapon definition for {weaponType}.");
+            throw new KeyNotFoundException($"No weapon definition for weapon id {(int)weaponType}.");
         }
 
         public WeaponFamilyRule GetFamily(WeaponFamily family)
         {
             foreach (WeaponFamilyRule rule in families)
                 if (rule.Family == family) return rule;
-            throw new KeyNotFoundException($"No weapon family rule for {family}.");
+            throw new KeyNotFoundException($"No weapon family rule for family id {(int)family}.");
         }
 
         public WeaponCaliberRule GetCaliber(WeaponCaliber caliber)

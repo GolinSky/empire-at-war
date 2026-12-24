@@ -1,6 +1,7 @@
 using System.Reflection;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Tests.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -22,9 +23,9 @@ namespace EmpireAtWar.Tests.Weapon
             {
                 WeaponProfile profile = weapons.GetProfile(definition.WeaponType);
                 if (weapons.GetFamily(profile.Family).Platform == WeaponPlatform.Squadron)
-                    Assert.That(profile.TurnRate, Is.Zero, definition.WeaponType.ToString());
+                    Assert.That(profile.TurnRate, Is.Zero, definition.Key);
                 else
-                    Assert.That(profile.TurnRate, Is.GreaterThan(0f), definition.WeaponType.ToString());
+                    Assert.That(profile.TurnRate, Is.GreaterThan(0f), definition.Key);
             }
         }
 
@@ -167,7 +168,7 @@ namespace EmpireAtWar.Tests.Weapon
         }
 
         private static WeaponProfile Profile(GameObject mount, float turnRate) =>
-            new WeaponProfile(WeaponType.Laser, "Test", WeaponFamily.Laser, DamageType.Laser, 1f, 1, 0f, 1f, 100f,
+            new WeaponProfile(TestWeapons.LASER, "Test", TestWeaponFamilies.LASER, TestDamageTypes.LASER, 1f, 1, 0f, 1f, 100f,
                 false, false, mount.AddComponent<BoltShot>(), 100f, Color.white, Vector3.one, false, false, default, default, turnRate);
 
         private static void SetBound(FloatRange range, string bound, float value) =>

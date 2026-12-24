@@ -2,6 +2,7 @@ using System.Reflection;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
+using EmpireAtWar.Tests.Editor;
 using NUnit.Framework;
 using UnityEngine;
 using Utilities.ScriptUtils.Time;
@@ -104,7 +105,7 @@ namespace EmpireAtWar.Tests.Weapon
         }
 
         private void Configure(WeaponHardPoint mount) =>
-            mount.SetData(new WeaponProfile(WeaponType.Laser, "Test", WeaponFamily.Laser, DamageType.Laser, 1f, 1, 0f, 30f,
+            mount.SetData(new WeaponProfile(TestWeapons.LASER, "Test", TestWeaponFamilies.LASER, TestDamageTypes.LASER, 1f, 1, 0f, 30f,
                     100f, false, false, _shot, 100f, Color.white, Vector3.one, false, false, default, default, 0f),
                 100f, 0f, null, null, new CombatModifiers(), null, null, null);
 

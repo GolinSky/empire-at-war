@@ -111,12 +111,12 @@ namespace EmpireAtWar.Tests.Editor
             _bombs.Advance(settings.ViewPrefab.WaveDuration);
             float fighterDamage = settings.Damage * settings.FighterDamageMultiplier;
             Assert.That(fighterDamage, Is.GreaterThan(0f));
-            Assert.That(center.Hits, Is.EqualTo(new[] { (fighterDamage, DamageType.SeismicCharge, 0),
-                (fighterDamage, DamageType.SeismicCharge, 0) }));
+            Assert.That(center.Hits, Is.EqualTo(new[] { (fighterDamage, TestDamageTypes.SEISMIC_CHARGE, 0),
+                (fighterDamage, TestDamageTypes.SEISMIC_CHARGE, 0) }));
             // Damage falls from full at the center to the edge fraction at the radius.
             Assert.That(settings.EdgeDamageFraction, Is.LessThan(1f));
             Assert.That(edge.Hits.Select(hit => (hit.Item2, hit.Item3)), Is.EqualTo(new[] {
-                (DamageType.SeismicCharge, 1), (DamageType.SeismicCharge, 1) }));
+                (TestDamageTypes.SEISMIC_CHARGE, 1), (TestDamageTypes.SEISMIC_CHARGE, 1) }));
             Assert.That(edge.Hits.Select(hit => hit.Item1),
                 Is.All.EqualTo(fighterDamage * settings.EdgeDamageFraction).Within(0.01f));
             Assert.That(movedIn.Hits.Count, Is.EqualTo(2));
@@ -547,7 +547,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             Assert.That(hull.Hits.Count, Is.EqualTo(1));
             Assert.That(hull.Hits[0].Item1, Is.EqualTo(expectedDamage).Within(0.01f));
-            Assert.That((hull.Hits[0].Item2, hull.Hits[0].Item3), Is.EqualTo((DamageType.SeismicCharge, 0)));
+            Assert.That((hull.Hits[0].Item2, hull.Hits[0].Item3), Is.EqualTo((TestDamageTypes.SEISMIC_CHARGE, 0)));
         }
 
         private Hull AddHull(PlayerId owner, float distance, float footprint)

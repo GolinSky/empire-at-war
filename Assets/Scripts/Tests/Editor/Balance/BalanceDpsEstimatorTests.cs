@@ -109,11 +109,11 @@ namespace EmpireAtWar.Tests.Editor
                 .Where(field => !field.SharedMountSource && field.Stat == "WeaponType")
                 .Select(field => (WeaponType)int.Parse(field.Read(), CultureInfo.InvariantCulture)).ToList();
             BalanceUnit unit = registry.Units.First(entry => entry.Kind == BalanceUnitKind.Ship &&
-                Mounted(entry).Any(type => weapons.GetProfile(type).DamageType == DamageType.Ion));
+                Mounted(entry).Any(type => weapons.GetProfile(type).DamageType == TestDamageTypes.ION));
             FactionType faction = TestFactionCatalog.Load().GetByKey(unit.Faction).FactionType;
-            double expected = Mounted(unit).Select(weapons.GetProfile).Where(profile => profile.DamageType == DamageType.Ion)
-                .Sum(profile => (double)profile.DamagePerSecond) * matrix.GetShipShieldMultiplier(DamageType.Ion) *
-                matrix.GetFactionDamageMultiplier(faction, DamageType.Ion);
+            double expected = Mounted(unit).Select(weapons.GetProfile).Where(profile => profile.DamageType == TestDamageTypes.ION)
+                .Sum(profile => (double)profile.DamagePerSecond) * matrix.GetShipShieldMultiplier(TestDamageTypes.ION) *
+                matrix.GetFactionDamageMultiplier(faction, TestDamageTypes.ION);
 
             using (BalanceDpsEstimator estimator = new BalanceDpsEstimator(registry))
             {
@@ -123,7 +123,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(saved.Value, Is.EqualTo(expected).Within(expected * 1e-5));
 
                 // Doubling the draft Ion vs shield value doubles the estimate.
-                BalanceField vsShield = registry.Fields.Values.Single(field => field.Stat == "matrix/" + (int)DamageType.Ion + "/vsShield");
+                BalanceField vsShield = registry.Fields.Values.Single(field => field.Stat == "matrix/" + (int)TestDamageTypes.ION + "/vsShield");
                 BalanceDraft draft = new BalanceDraft();
                 draft.SetMany(new List<BalanceSnapshot> { vsShield.Snapshot() }, new List<string>
                     { (double.Parse(vsShield.Read(), CultureInfo.InvariantCulture) * 2).ToString("R", CultureInfo.InvariantCulture) });
@@ -146,7 +146,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         private static WeaponProfile Profile(float damage, int shots, float interval, float reload) =>
-            new WeaponProfile(WeaponType.Laser, "Test", WeaponFamily.Laser, DamageType.Laser, damage, shots, interval,
+            new WeaponProfile(TestWeapons.LASER, "Test", TestWeaponFamilies.LASER, TestDamageTypes.LASER, damage, shots, interval,
                 reload, 100f, false, false, null, 100f, Color.white, Vector3.one, false, false, default, default, 0f);
     }
 }

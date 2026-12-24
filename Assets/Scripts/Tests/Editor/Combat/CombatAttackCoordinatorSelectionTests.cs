@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Tests.Editor;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -31,8 +32,8 @@ namespace EmpireAtWar.Tests.Weapon
                     GameObject hardPointObject = new GameObject("HardPoint");
                     hardPointObject.transform.SetParent(ownerObject.transform);
                     WeaponHardPoint hardPoint = hardPointObject.AddComponent<WeaponHardPoint>();
-                    hardPoint.SetData(new WeaponProfile(WeaponType.Laser, "Test", WeaponFamily.Laser,
-                        DamageType.Laser, 1f, 1, 0f, 1f, 100f, false, false, shot, 100f, Color.white,
+                    hardPoint.SetData(new WeaponProfile(TestWeapons.LASER, "Test", TestWeaponFamilies.LASER,
+                        TestDamageTypes.LASER, 1f, 1, 0f, 1f, 100f, false, false, shot, 100f, Color.white,
                         Vector3.one, false, false, default, default, 0f),
                         100f, 0f, weapon, coordinator, new CombatModifiers(), null, null, null);
                     typeof(WeaponComponent).GetField("hardPoints", BindingFlags.Instance | BindingFlags.NonPublic)

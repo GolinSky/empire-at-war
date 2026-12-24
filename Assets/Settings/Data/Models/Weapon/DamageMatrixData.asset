@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Components.AttackComponent.DamageMatrixData
   damageTypes:
   - damageType: 0
+    key: Laser
     damage:
       fighter: 2.5
       bomber: 2.1875
@@ -44,7 +45,10 @@ MonoBehaviour:
     shipShieldMultiplier: 1
     shieldPiercing: 0
     ignoresStructureScale: 0
+    strikesHullDirectly: 0
+    laser: 1
   - damageType: 1
+    key: PointDefense
     damage:
       fighter: 4
       bomber: 3.5
@@ -75,7 +79,10 @@ MonoBehaviour:
     shipShieldMultiplier: 1
     shieldPiercing: 0
     ignoresStructureScale: 0
+    strikesHullDirectly: 0
+    laser: 0
   - damageType: 11
+    key: MassDriver
     damage:
       fighter: 0.3
       bomber: 0.3
@@ -106,7 +113,10 @@ MonoBehaviour:
     shipShieldMultiplier: 1
     shieldPiercing: 1
     ignoresStructureScale: 0
+    strikesHullDirectly: 0
+    laser: 0
   - damageType: 2
+    key: Turbolaser
     damage:
       fighter: 0.3
       bomber: 0.3
@@ -137,7 +147,10 @@ MonoBehaviour:
     shipShieldMultiplier: 1
     shieldPiercing: 0
     ignoresStructureScale: 0
+    strikesHullDirectly: 0
+    laser: 0
   - damageType: 4
+    key: Ion
     damage:
       fighter: 0
       bomber: 0
@@ -168,7 +181,10 @@ MonoBehaviour:
     shipShieldMultiplier: 1
     shieldPiercing: 0
     ignoresStructureScale: 0
+    strikesHullDirectly: 0
+    laser: 0
   - damageType: 5
+    key: Missile
     damage:
       fighter: 0.5
       bomber: 0.5
@@ -199,7 +215,10 @@ MonoBehaviour:
     shipShieldMultiplier: 1
     shieldPiercing: 1
     ignoresStructureScale: 0
+    strikesHullDirectly: 0
+    laser: 0
   - damageType: 6
+    key: ProtonTorpedo
     damage:
       fighter: 0.1
       bomber: 0.1
@@ -230,7 +249,10 @@ MonoBehaviour:
     shipShieldMultiplier: 1
     shieldPiercing: 1
     ignoresStructureScale: 0
+    strikesHullDirectly: 0
+    laser: 0
   - damageType: 12
+    key: CompositeBeam
     damage:
       fighter: 1
       bomber: 1
@@ -261,7 +283,10 @@ MonoBehaviour:
     shipShieldMultiplier: 1
     shieldPiercing: 0
     ignoresStructureScale: 1
+    strikesHullDirectly: 0
+    laser: 0
   - damageType: 7
+    key: Beam
     damage:
       fighter: 0.5
       bomber: 0.5
@@ -292,7 +317,10 @@ MonoBehaviour:
     shipShieldMultiplier: 1
     shieldPiercing: 0
     ignoresStructureScale: 1
+    strikesHullDirectly: 0
+    laser: 0
   - damageType: 8
+    key: IonCannon
     damage:
       fighter: 0
       bomber: 0
@@ -323,7 +351,10 @@ MonoBehaviour:
     shipShieldMultiplier: 1
     shieldPiercing: 0
     ignoresStructureScale: 1
+    strikesHullDirectly: 0
+    laser: 0
   - damageType: 9
+    key: HypervelocityGun
     damage:
       fighter: 1
       bomber: 1
@@ -354,7 +385,10 @@ MonoBehaviour:
     shipShieldMultiplier: 1
     shieldPiercing: 0
     ignoresStructureScale: 1
+    strikesHullDirectly: 0
+    laser: 0
   - damageType: 10
+    key: PlasmaCannon
     damage:
       fighter: 0.25
       bomber: 0.25
@@ -385,7 +419,10 @@ MonoBehaviour:
     shipShieldMultiplier: 1
     shieldPiercing: 1
     ignoresStructureScale: 1
+    strikesHullDirectly: 0
+    laser: 0
   - damageType: 13
+    key: FighterLaser
     damage:
       fighter: 1.5
       bomber: 1.5
@@ -416,7 +453,10 @@ MonoBehaviour:
     shipShieldMultiplier: 0.8
     shieldPiercing: 0
     ignoresStructureScale: 0
+    strikesHullDirectly: 0
+    laser: 1
   - damageType: 14
+    key: InterceptorLaser
     damage:
       fighter: 1.5
       bomber: 1.5
@@ -447,7 +487,10 @@ MonoBehaviour:
     shipShieldMultiplier: 0.19
     shieldPiercing: 0
     ignoresStructureScale: 0
+    strikesHullDirectly: 0
+    laser: 1
   - damageType: 15
+    key: HeroLaser
     damage:
       fighter: 2
       bomber: 2
@@ -478,7 +521,10 @@ MonoBehaviour:
     shipShieldMultiplier: 0.6
     shieldPiercing: 0
     ignoresStructureScale: 0
+    strikesHullDirectly: 0
+    laser: 1
   - damageType: 16
+    key: PrecisionStrike
     damage:
       fighter: 0
       bomber: 0
@@ -509,7 +555,10 @@ MonoBehaviour:
     shipShieldMultiplier: 1
     shieldPiercing: 1
     ignoresStructureScale: 1
+    strikesHullDirectly: 1
+    laser: 0
   - damageType: 17
+    key: Superlaser
     damage:
       fighter: 1
       bomber: 1
@@ -540,7 +589,10 @@ MonoBehaviour:
     shipShieldMultiplier: 1
     shieldPiercing: 0
     ignoresStructureScale: 1
+    strikesHullDirectly: 0
+    laser: 0
   - damageType: 18
+    key: SeismicCharge
     damage:
       fighter: 1
       bomber: 1
@@ -571,6 +623,8 @@ MonoBehaviour:
     shipShieldMultiplier: 1
     shieldPiercing: 0
     ignoresStructureScale: 1
+    strikesHullDirectly: 0
+    laser: 0
   missSpread: 6
   structureDamageScale: 0.2
   strikecraftStructureDamageScale: 0.5

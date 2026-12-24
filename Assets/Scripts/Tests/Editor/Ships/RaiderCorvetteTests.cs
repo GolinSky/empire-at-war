@@ -42,7 +42,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(profiles.GetProfile(weaponType).ShotPrefab, Is.Not.Null);
             Assert.That(data.Range, Is.GreaterThanOrEqualTo(
                 data.WeaponLoadout.Max(entry => profiles.GetProfile(entry.WeaponType).Range)));
-            Assert.That(profiles.GetProfile(WeaponType.DualRepeatingPointDefense).StrikecraftOnly, Is.True);
+            Assert.That(profiles.GetProfile(TestWeapons.DUAL_REPEATING_POINT_DEFENSE).StrikecraftOnly, Is.True);
         }
 
         [Test]

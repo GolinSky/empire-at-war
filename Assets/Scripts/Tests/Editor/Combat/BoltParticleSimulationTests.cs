@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Tests.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -177,7 +178,7 @@ namespace EmpireAtWar.Tests.Weapon
                 typeof(BeamShot).GetField("hitEffect", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(shot, hit);
                 var health = new BoltTestRig.VisualHealth { HasShields = true };
                 shot.PrepareImpact(BoltTestRig.Impacts(new BoltTestRig.RecordingImpactView()),
-                    health, DamageType.Turbolaser, 1f, 1f, true);
+                    health, TestDamageTypes.TURBOLASER, 1f, 1f, true);
                 target.transform.position = Vector3.forward * 100f;
                 shot.PlayBeam(root.transform, target.transform, 10f, new WeaponProfile());
                 typeof(BeamShot).GetField("_startTime", BindingFlags.Instance | BindingFlags.NonPublic)
@@ -200,11 +201,11 @@ namespace EmpireAtWar.Tests.Weapon
             }
         }
 
-        [TestCase(WeaponFamily.Laser)]
-        [TestCase(WeaponFamily.Ion)]
-        [TestCase(WeaponFamily.Turbolaser)]
-        [TestCase(WeaponFamily.FighterLaser)]
-        [TestCase(WeaponFamily.FighterIon)]
+        [TestCase(TestWeaponFamilies.LASER)]
+        [TestCase(TestWeaponFamilies.ION)]
+        [TestCase(TestWeaponFamilies.TURBOLASER)]
+        [TestCase(TestWeaponFamilies.FIGHTER_LASER)]
+        [TestCase(TestWeaponFamilies.FIGHTER_ION)]
         public void Caliber_ChangesBoltLengthOnly_AndPreservesColor(WeaponFamily family)
         {
             var weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>(

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
@@ -24,10 +25,6 @@ namespace EmpireAtWar.Tests.Editor
         private const string FACTIONS = "Assets/Settings/Data/Factions";
         private const float HEAVY_CALIBER_RAISE = 2.86f / 2.2f;
 
-        // Orbital super weapons fire from SuperWeaponData, not from hardpoints.
-        private static readonly WeaponType[] SUPER_WEAPONS =
-            { WeaponType.PlanetaryIonCannon, WeaponType.HypervelocityGun, WeaponType.PlasmaCannon };
-
         private static WeaponsData Weapons => AssetDatabase.LoadAssetAtPath<WeaponsData>(WEAPONS);
 
         [TestCase(ShipClass.Corvette)]
@@ -42,7 +39,7 @@ namespace EmpireAtWar.Tests.Editor
                     WeaponDefinition definition = weapons.GetDefinition(entry.WeaponType);
                     string context = $"{data.name} mounts {definition.DisplayName}";
                     // The approved Procursator loadout explicitly includes triple support batteries.
-                    if (data.name == "ProcursatorShipData" && entry.WeaponType == WeaponType.ProcursatorMediumTripleTurbolaser)
+                    if (data.name == "ProcursatorShipData" && entry.WeaponType == TestWeapons.PROCURSATOR_MEDIUM_TRIPLE_TURBOLASER)
                     {
                         Assert.That(definition.Caliber, Is.EqualTo(WeaponCaliber.Medium), context);
                         Assert.That(definition.Mount, Is.EqualTo(WeaponMount.Triple), context);
@@ -50,10 +47,10 @@ namespace EmpireAtWar.Tests.Editor
                     }
                     if (shipClass == ShipClass.Corvette)
                     {
-                        Assert.That(definition.Family, Is.Not.EqualTo(WeaponFamily.Turbolaser), context);
+                        Assert.That(definition.Family, Is.Not.EqualTo(TestWeaponFamilies.TURBOLASER), context);
                         Assert.That(definition.Caliber, Is.Not.EqualTo(WeaponCaliber.Heavy), context);
                     }
-                    else if (shipClass == ShipClass.Frigate && definition.Family == WeaponFamily.Turbolaser)
+                    else if (shipClass == ShipClass.Frigate && definition.Family == TestWeaponFamilies.TURBOLASER)
                         Assert.That(definition.Caliber, Is.Not.EqualTo(WeaponCaliber.Heavy), context);
                 }
             }
@@ -74,11 +71,66 @@ namespace EmpireAtWar.Tests.Editor
         public void EveryHardpointWeapon_HasOneDefinitionAndBuildsAProfile()
         {
             WeaponsData weapons = Weapons;
-            WeaponType[] expected = ((WeaponType[])Enum.GetValues(typeof(WeaponType))).Except(SUPER_WEAPONS).ToArray();
+            WeaponType[] mounted = Loadouts().SelectMany(unit => unit.loadout).Select(entry => entry.WeaponType).ToArray();
 
-            Assert.That(weapons.Weapons.Select(definition => definition.WeaponType), Is.EquivalentTo(expected));
-            foreach (WeaponType type in expected)
-                Assert.That(weapons.GetProfile(type).DamagePerSecond, Is.GreaterThan(0f), type.ToString());
+            Assert.That(mounted, Is.SubsetOf(weapons.Weapons.Select(definition => definition.WeaponType)));
+            foreach (WeaponDefinition definition in weapons.Weapons)
+                Assert.That(weapons.GetProfile(definition.WeaponType).DamagePerSecond, Is.GreaterThan(0f), definition.Key);
+        }
+
+        [Test]
+        public void EveryRow_HasItsOwnIdAndKey()
+        {
+            WeaponsData weapons = Weapons;
+            DamageMatrixData matrix = AssetDatabase.LoadAssetAtPath<DamageMatrixData>(MATRIX);
+            // Orbital super weapons fire from SuperWeaponData, not from hardpoints.
+            WeaponType[] superWeapons = LoadAll<SuperWeaponData>().SelectMany(data =>
+                Enum.GetValues(typeof(SuperWeaponType)).Cast<SuperWeaponType>()
+                    .Select(type => data.GetProfile(type).Weapon.WeaponType)).ToArray();
+
+            Assert.That(weapons.Weapons.Select(row => row.WeaponType).Concat(superWeapons), Is.Unique);
+            Assert.That(weapons.Families.Select(row => row.Family), Is.Unique);
+            Assert.That(matrix.DamageTypes.Select(row => row.DamageType), Is.Unique);
+            Assert.That(weapons.Weapons.Select(row => row.Key), Is.Unique.And.None.Empty);
+            Assert.That(weapons.Families.Select(row => row.Key), Is.Unique.And.None.Empty);
+            Assert.That(matrix.DamageTypes.Select(row => row.Key), Is.Unique.And.None.Empty);
+        }
+
+        [Test]
+        public void EveryFamilyAndDamageTypeAWeaponNames_HasARow()
+        {
+            WeaponsData weapons = Weapons;
+            DamageMatrixData matrix = AssetDatabase.LoadAssetAtPath<DamageMatrixData>(MATRIX);
+
+            Assert.That(weapons.Weapons.Select(row => row.Family), Is.SubsetOf(weapons.Families.Select(row => row.Family)));
+            Assert.That(weapons.Weapons.Select(row => weapons.GetProfile(row.WeaponType).DamageType)
+                    .Append(KnownDamageTypes.PRECISION_STRIKE).Append(KnownDamageTypes.COMPOSITE_BEAM),
+                Is.SubsetOf(matrix.DamageTypes.Select(row => row.DamageType)));
+            Assert.That(new[] { KnownWeapons.LASER_BEAM, KnownWeapons.COMPOSITE_BEAM },
+                Is.SubsetOf(weapons.Weapons.Select(row => row.WeaponType)));
+        }
+
+        [Test]
+        public void IonWeapons_NeverFireAtStrikecraft()
+        {
+            WeaponsData weapons = Weapons;
+            foreach (WeaponDefinition definition in weapons.Weapons)
+            {
+                WeaponProfile profile = weapons.GetProfile(definition.WeaponType);
+                if (profile.DamageType is TestDamageTypes.ION or TestDamageTypes.ION_CANNON)
+                    Assert.That(profile.ShipsOnly, Is.True, definition.Key);
+            }
+        }
+
+        [Test]
+        public void SquadronWarheads_AreLaunchersOfSquadronFamilies()
+        {
+            foreach (WeaponFamilyRule family in Weapons.Families)
+            {
+                bool squadronLauncher = family.Platform == WeaponPlatform.Squadron &&
+                                        family.Traits.HasFlag(WeaponTraits.Launcher);
+                Assert.That(family.Traits.HasFlag(WeaponTraits.SquadronWarhead), Is.EqualTo(squadronLauncher), family.Key);
+            }
         }
 
         // Bolt color follows the unit's faction: the owner's when its roster lists the unit,
@@ -108,10 +160,9 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void EveryFamilyCaliberAndMount_HasExactlyOneRule()
+        public void EveryCaliberAndMount_HasExactlyOneRule()
         {
             WeaponsData weapons = Weapons;
-            Assert.That(weapons.Families.Select(rule => rule.Family), Is.EquivalentTo(Enum.GetValues(typeof(WeaponFamily))));
             Assert.That(weapons.Calibers.Select(rule => rule.Caliber), Is.EquivalentTo(Enum.GetValues(typeof(WeaponCaliber))));
             Assert.That(weapons.Mounts.Select(rule => rule.Mount), Is.EquivalentTo(Enum.GetValues(typeof(WeaponMount))));
         }
@@ -122,7 +173,7 @@ namespace EmpireAtWar.Tests.Editor
             foreach (var group in Weapons.Weapons.GroupBy(definition => (definition.Family, definition.Caliber,
                          definition.Mount, definition.Scope, definition.Faction, definition.Unit,
                          definition.DamageMultiplier, definition.ReloadMultiplier, definition.RangeMultiplier)))
-                Assert.That(group.Count(), Is.EqualTo(1), string.Join(", ", group.Select(definition => definition.WeaponType)));
+                Assert.That(group.Count(), Is.EqualTo(1), string.Join(", ", group.Select(definition => definition.Key)));
         }
 
         [Test]
@@ -130,7 +181,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             DamageMatrixData matrix = AssetDatabase.LoadAssetAtPath<DamageMatrixData>(MATRIX);
 
-            foreach (DamageType gun in new[] { DamageType.Laser, DamageType.PointDefense })
+            foreach (DamageType gun in new[] { TestDamageTypes.LASER, TestDamageTypes.POINT_DEFENSE })
             {
                 Assert.That(matrix.GetShieldMultiplier(gun), Is.LessThanOrEqualTo(1f), gun + " must not buff ship shield damage.");
                 foreach (ShipClass strikecraft in new[] { ShipClass.Fighter, ShipClass.Bomber, ShipClass.Interceptor })
@@ -148,16 +199,16 @@ namespace EmpireAtWar.Tests.Editor
         {
             WeaponFamily[] shipFamilies =
             {
-                WeaponFamily.Laser, WeaponFamily.Turbolaser, WeaponFamily.Ion, WeaponFamily.MassDriver,
-                WeaponFamily.Missile, WeaponFamily.Torpedo, WeaponFamily.IonTorpedo, WeaponFamily.PointDefense,
-                WeaponFamily.Beam,
+                TestWeaponFamilies.LASER, TestWeaponFamilies.TURBOLASER, TestWeaponFamilies.ION, TestWeaponFamilies.MASS_DRIVER,
+                TestWeaponFamilies.MISSILE, TestWeaponFamilies.TORPEDO, TestWeaponFamilies.ION_TORPEDO, TestWeaponFamilies.POINT_DEFENSE,
+                TestWeaponFamilies.BEAM,
             };
             WeaponsData weapons = Weapons;
             foreach (WeaponDefinition definition in weapons.Weapons.Where(d => shipFamilies.Contains(d.Family)))
             {
-                bool antiStrikecraft = definition.Family is WeaponFamily.Laser or WeaponFamily.PointDefense;
+                bool antiStrikecraft = definition.Family is TestWeaponFamilies.LASER or TestWeaponFamilies.POINT_DEFENSE;
                 Assert.That(weapons.GetProfile(definition.WeaponType).ShipsOnly, Is.EqualTo(!antiStrikecraft),
-                    definition.WeaponType.ToString());
+                    definition.Key);
             }
         }
 
@@ -170,12 +221,12 @@ namespace EmpireAtWar.Tests.Editor
 
             foreach (ShipClass strikecraft in new[] { ShipClass.Fighter, ShipClass.Bomber, ShipClass.Interceptor })
             {
-                Assert.That(matrix.GetDamageMultiplier(DamageType.InterceptorLaser, strikecraft),
-                    Is.EqualTo(matrix.GetDamageMultiplier(DamageType.FighterLaser, strikecraft)), strikecraft.ToString());
-                Assert.That(matrix.GetAccuracy(DamageType.InterceptorLaser, strikecraft),
-                    Is.EqualTo(matrix.GetAccuracy(DamageType.FighterLaser, strikecraft)), strikecraft.ToString());
+                Assert.That(matrix.GetDamageMultiplier(TestDamageTypes.INTERCEPTOR_LASER, strikecraft),
+                    Is.EqualTo(matrix.GetDamageMultiplier(TestDamageTypes.FIGHTER_LASER, strikecraft)), strikecraft.ToString());
+                Assert.That(matrix.GetAccuracy(TestDamageTypes.INTERCEPTOR_LASER, strikecraft),
+                    Is.EqualTo(matrix.GetAccuracy(TestDamageTypes.FIGHTER_LASER, strikecraft)), strikecraft.ToString());
             }
-            foreach (DamageType gun in new[] { DamageType.Laser, DamageType.PointDefense })
+            foreach (DamageType gun in new[] { TestDamageTypes.LASER, TestDamageTypes.POINT_DEFENSE })
             {
                 Assert.That(Effectiveness(gun, ShipClass.Fighter), Is.LessThan(Effectiveness(gun, ShipClass.Bomber)));
                 Assert.That(matrix.GetAccuracy(gun, ShipClass.Interceptor), Is.LessThan(matrix.GetAccuracy(gun, ShipClass.Fighter)));
@@ -198,7 +249,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(interceptor.ShipClass, Is.EqualTo(ShipClass.Interceptor));
             float Bolt(SquadronData data) => data.WeaponLoadout
                 .Select(entry => weapons.GetProfile(entry.WeaponType))
-                .Where(profile => profile.DamageType is DamageType.FighterLaser or DamageType.InterceptorLaser)
+                .Where(profile => profile.DamageType is TestDamageTypes.FIGHTER_LASER or TestDamageTypes.INTERCEPTOR_LASER)
                 .Max(profile => profile.Damage);
             int Price(SquadronType type) =>
                 catalog.Factions.Single(faction => faction.Squadrons.ContainsKey(type)).Squadrons[type].Price;
@@ -224,9 +275,9 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(avenger.ShipClass, Is.EqualTo(ShipClass.Interceptor));
             Assert.That(avenger.Abilities, Is.Empty);
             Assert.That(avenger.WeaponLoadout.Select(entry => entry.WeaponType),
-                Is.EquivalentTo(new[] { WeaponType.TIEAvengerLaser, WeaponType.TIEAvengerMissile }));
-            Assert.That(weapons.GetDefinition(WeaponType.TIEAvengerLaser).Family, Is.EqualTo(WeaponFamily.InterceptorLaser));
-            Assert.That(weapons.GetDefinition(WeaponType.TIEAvengerMissile).Family, Is.EqualTo(WeaponFamily.FighterMissile));
+                Is.EquivalentTo(new[] { TestWeapons.TIE_AVENGER_LASER, TestWeapons.TIE_AVENGER_MISSILE }));
+            Assert.That(weapons.GetDefinition(TestWeapons.TIE_AVENGER_LASER).Family, Is.EqualTo(TestWeaponFamilies.INTERCEPTOR_LASER));
+            Assert.That(weapons.GetDefinition(TestWeapons.TIE_AVENGER_MISSILE).Family, Is.EqualTo(TestWeaponFamilies.FIGHTER_MISSILE));
             Assert.That(RawDps(avenger, weapons), Is.GreaterThan(RawDps(interceptor, weapons))
                 .And.LessThan(RawDps(defender, weapons)));
             Assert.That(empire.Squadrons[TestUnits.TIE_AVENGER].Price,
@@ -249,8 +300,8 @@ namespace EmpireAtWar.Tests.Editor
             WeaponsData weapons = Weapons;
 
             Assert.That(belbullab.ShipClass, Is.EqualTo(ShipClass.Fighter));
-            Assert.That(belbullab.WeaponLoadout.Single().WeaponType, Is.EqualTo(WeaponType.BelbullabTripleLaser));
-            Assert.That(weapons.GetDefinition(WeaponType.BelbullabTripleLaser).Family, Is.EqualTo(WeaponFamily.FighterLaser));
+            Assert.That(belbullab.WeaponLoadout.Single().WeaponType, Is.EqualTo(TestWeapons.BELBULLAB_TRIPLE_LASER));
+            Assert.That(weapons.GetDefinition(TestWeapons.BELBULLAB_TRIPLE_LASER).Family, Is.EqualTo(TestWeaponFamilies.FIGHTER_LASER));
             Assert.That(belbullab.MemberHull, Is.GreaterThan(vulture.MemberHull));
             Assert.That(belbullab.MemberShields, Is.GreaterThan(vulture.MemberShields));
             // Lore speed: the Vulture is fast, the heavier Belbullab average.
@@ -290,22 +341,22 @@ namespace EmpireAtWar.Tests.Editor
             float Effectiveness(DamageType gun, ShipClass target) =>
                 matrix.GetDamageMultiplier(gun, target) * matrix.GetAccuracy(gun, target);
 
-            foreach (DamageType gun in Enum.GetValues(typeof(DamageType)))
+            foreach (DamageType gun in matrix.DamageTypes.Select(row => row.DamageType))
             {
-                if (gun == DamageType.HeroLaser) continue;
+                if (gun == TestDamageTypes.HERO_LASER) continue;
                 Assert.That(Effectiveness(gun, ShipClass.HeroStrikecraft),
                     Is.LessThanOrEqualTo(Effectiveness(gun, ShipClass.Fighter) * 0.5f + 0.0001f), gun.ToString());
             }
 
-            foreach (DamageType gun in new[] { DamageType.Laser, DamageType.PointDefense, DamageType.FighterLaser,
-                         DamageType.InterceptorLaser })
-                Assert.That(Effectiveness(DamageType.HeroLaser, ShipClass.HeroStrikecraft),
+            foreach (DamageType gun in new[] { TestDamageTypes.LASER, TestDamageTypes.POINT_DEFENSE, TestDamageTypes.FIGHTER_LASER,
+                         TestDamageTypes.INTERCEPTOR_LASER })
+                Assert.That(Effectiveness(TestDamageTypes.HERO_LASER, ShipClass.HeroStrikecraft),
                     Is.GreaterThan(Effectiveness(gun, ShipClass.HeroStrikecraft)), gun.ToString());
             foreach (ShipClass squadron in new[] { ShipClass.Fighter, ShipClass.Bomber, ShipClass.Interceptor })
-                Assert.That(Effectiveness(DamageType.HeroLaser, squadron),
-                    Is.GreaterThan(Effectiveness(DamageType.FighterLaser, squadron)));
-            Assert.That(Effectiveness(DamageType.HeroLaser, ShipClass.Corvette),
-                Is.GreaterThan(Effectiveness(DamageType.FighterLaser, ShipClass.Corvette)));
+                Assert.That(Effectiveness(TestDamageTypes.HERO_LASER, squadron),
+                    Is.GreaterThan(Effectiveness(TestDamageTypes.FIGHTER_LASER, squadron)));
+            Assert.That(Effectiveness(TestDamageTypes.HERO_LASER, ShipClass.Corvette),
+                Is.GreaterThan(Effectiveness(TestDamageTypes.FIGHTER_LASER, ShipClass.Corvette)));
         }
 
         [Test]
@@ -317,11 +368,11 @@ namespace EmpireAtWar.Tests.Editor
             foreach (ShipClass target in new[] { ShipClass.Fighter, ShipClass.Bomber, ShipClass.Interceptor })
             {
                 float laserEffectiveness = heavy.DamageMultiplier * heavy.DamageBias[target] *
-                    heavy.AccuracyBias[target] * matrix.GetDamageMultiplier(DamageType.Laser, target) *
-                    matrix.GetAccuracy(DamageType.Laser, target);
+                    heavy.AccuracyBias[target] * matrix.GetDamageMultiplier(TestDamageTypes.LASER, target) *
+                    matrix.GetAccuracy(TestDamageTypes.LASER, target);
                 float turboEffectiveness = heavy.DamageMultiplier * heavy.DamageBias[target] *
-                    heavy.AccuracyBias[target] * matrix.GetDamageMultiplier(DamageType.Turbolaser, target) *
-                    matrix.GetAccuracy(DamageType.Turbolaser, target);
+                    heavy.AccuracyBias[target] * matrix.GetDamageMultiplier(TestDamageTypes.TURBOLASER, target) *
+                    matrix.GetAccuracy(TestDamageTypes.TURBOLASER, target);
 
                 Assert.That(laserEffectiveness, Is.GreaterThan(turboEffectiveness * 5f), target.ToString());
                 Assert.That(turboEffectiveness, Is.LessThan(0.1f));
@@ -353,13 +404,13 @@ namespace EmpireAtWar.Tests.Editor
         // Executor range x1.5 -> x2.5 (2026-11-27): its navigation radius holds targets ~1150 from its center,
         // so x1.5 guns left about 1 in 4 mounts in reach.
         // Every weapon family range x1.5 (user 2026-12-17).
-        [TestCase(WeaponType.HeavyArtilleryRocket, 75f, 1.2f, HEAVY_CALIBER_RAISE, 4, 10f, 1608.75f)]
-        [TestCase(WeaponType.ExecutorHeavyTurbolaser, 37.5f, 1.2f, HEAVY_CALIBER_RAISE, 3, 8f, 2193.75f)]
-        [TestCase(WeaponType.ExecutorHeavyDualTurbolaser, 75f, 1.2f, HEAVY_CALIBER_RAISE, 3, 8f, 2193.75f)]
-        [TestCase(WeaponType.ExecutorHeavyDualIonCannon, 140.625f, 1.2f, HEAVY_CALIBER_RAISE, 2, 12f, 2437.5f)]
-        [TestCase(WeaponType.ExecutorMediumDualTurbolaser, 60f, 1.2f, 1f, 3, 8f, 1940.625f)]
-        [TestCase(WeaponType.ExecutorHeavyLaser, 9.375f, 1f, HEAVY_CALIBER_RAISE, 3, 1.5f, 585f)]
-        [TestCase(WeaponType.ExecutorPointDefense, 5f, 1f, 1f, 8, 2f, 345f)]
+        [TestCase(TestWeapons.HEAVY_ARTILLERY_ROCKET, 75f, 1.2f, HEAVY_CALIBER_RAISE, 4, 10f, 1608.75f)]
+        [TestCase(TestWeapons.EXECUTOR_HEAVY_TURBOLASER, 37.5f, 1.2f, HEAVY_CALIBER_RAISE, 3, 8f, 2193.75f)]
+        [TestCase(TestWeapons.EXECUTOR_HEAVY_DUAL_TURBOLASER, 75f, 1.2f, HEAVY_CALIBER_RAISE, 3, 8f, 2193.75f)]
+        [TestCase(TestWeapons.EXECUTOR_HEAVY_DUAL_ION_CANNON, 140.625f, 1.2f, HEAVY_CALIBER_RAISE, 2, 12f, 2437.5f)]
+        [TestCase(TestWeapons.EXECUTOR_MEDIUM_DUAL_TURBOLASER, 60f, 1.2f, 1f, 3, 8f, 1940.625f)]
+        [TestCase(TestWeapons.EXECUTOR_HEAVY_LASER, 9.375f, 1f, HEAVY_CALIBER_RAISE, 3, 1.5f, 585f)]
+        [TestCase(TestWeapons.EXECUTOR_POINT_DEFENSE, 5f, 1f, 1f, 8, 2f, 345f)]
         public void Executor_WeaponProfilesMatchBaseline(WeaponType type, float baselineDamage, float foldedAccuracy,
             float caliberRaise, int shots, float reload, float range)
         {
@@ -374,11 +425,11 @@ namespace EmpireAtWar.Tests.Editor
 
         // The Viscount's navigation radius keeps targets far from its center: its guns keep stock damage and reload but
         // must outrange the stock guns so most mounts reach.
-        [TestCase(WeaponType.ViscountHeavyDualTurbolaser, WeaponType.DualHeavyTurboLaser)]
-        [TestCase(WeaponType.ViscountMediumDualTurbolaser, WeaponType.DualMediumTurboLaser)]
-        [TestCase(WeaponType.ViscountMediumIonCannon, WeaponType.MediumIonCannon)]
-        [TestCase(WeaponType.ViscountMediumProtonTorpedo, WeaponType.MediumProtonTorpedo)]
-        [TestCase(WeaponType.ViscountHeavyDualIonCannon, WeaponType.HeavyDualIonCannon)]
+        [TestCase(TestWeapons.VISCOUNT_HEAVY_DUAL_TURBOLASER, TestWeapons.DUAL_HEAVY_TURBOLASER)]
+        [TestCase(TestWeapons.VISCOUNT_MEDIUM_DUAL_TURBOLASER, TestWeapons.DUAL_MEDIUM_TURBOLASER)]
+        [TestCase(TestWeapons.VISCOUNT_MEDIUM_ION_CANNON, TestWeapons.MEDIUM_ION_CANNON)]
+        [TestCase(TestWeapons.VISCOUNT_MEDIUM_PROTON_TORPEDO, TestWeapons.MEDIUM_PROTON_TORPEDO)]
+        [TestCase(TestWeapons.VISCOUNT_HEAVY_DUAL_ION_CANNON, TestWeapons.HEAVY_DUAL_ION_CANNON)]
         public void Viscount_WeaponsMatchStockDamage_AndOutrangeIt(WeaponType viscountType, WeaponType stockType)
         {
             WeaponDefinition definition = Weapons.GetDefinition(viscountType);
@@ -400,7 +451,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Mounts_MultiplyShotDamageByMountRule_AndKeepShots(WeaponMount mount, float multiplier)
         {
             WeaponsData weapons = Weapons;
-            WeaponFamilyRule family = weapons.GetFamily(WeaponFamily.Turbolaser);
+            WeaponFamilyRule family = weapons.GetFamily(TestWeaponFamilies.TURBOLASER);
             WeaponProfile single = Build(weapons, WeaponMount.Single);
             WeaponProfile mounted = Build(weapons, mount);
 
@@ -416,7 +467,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SquadronMounts_KeepFullDamagePerBarrel()
         {
             WeaponsData weapons = Weapons;
-            WeaponDefinition definition = weapons.GetDefinition(WeaponType.LightDualLaser);
+            WeaponDefinition definition = weapons.GetDefinition(TestWeapons.LIGHT_DUAL_LASER);
             float single = weapons.GetFamily(definition.Family).Damage * weapons.GetCaliber(definition.Caliber).DamageMultiplier;
 
             Assert.That(definition.Mount, Is.EqualTo(WeaponMount.Dual));
@@ -479,7 +530,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             foreach (WeaponDefinition definition in Weapons.Weapons)
             {
-                string name = definition.WeaponType.ToString();
+                string name = definition.Key;
                 bool modified = !Mathf.Approximately(definition.DamageMultiplier, 1f) ||
                                 !Mathf.Approximately(definition.ReloadMultiplier, 1f) ||
                                 !Mathf.Approximately(definition.RangeMultiplier, 1f);
@@ -500,7 +551,7 @@ namespace EmpireAtWar.Tests.Editor
                 foreach (WeaponLoadoutEntry entry in loadout)
                 {
                     WeaponDefinition definition = weapons.GetDefinition(entry.WeaponType);
-                    string context = $"{unit} mounts {definition.WeaponType}";
+                    string context = $"{unit} mounts {definition.Key}";
                     if (definition.Scope == WeaponScope.Unit)
                         Assert.That(unit, Is.EqualTo(definition.Unit), context);
                     // Retired ships keep their data but sit on no faction roster (RetiredShipRosterTests).
@@ -517,11 +568,11 @@ namespace EmpireAtWar.Tests.Editor
             foreach (ShipData data in LoadAll<ShipData>())
                 foreach (WeaponLoadoutEntry entry in data.WeaponLoadout)
                     Assert.That(weapons.GetFamily(weapons.GetDefinition(entry.WeaponType).Family).Platform,
-                        Is.EqualTo(WeaponPlatform.Ship), $"{data.name} mounts {entry.WeaponType}");
+                        Is.EqualTo(WeaponPlatform.Ship), $"{data.name} mounts {CombatLogKeys.Get(entry.WeaponType)}");
             foreach (SquadronData data in LoadAll<SquadronData>())
                 foreach (WeaponLoadoutEntry entry in data.WeaponLoadout)
                     Assert.That(weapons.GetFamily(weapons.GetDefinition(entry.WeaponType).Family).Platform,
-                        Is.EqualTo(WeaponPlatform.Squadron), $"{data.name} mounts {entry.WeaponType}");
+                        Is.EqualTo(WeaponPlatform.Squadron), $"{data.name} mounts {CombatLogKeys.Get(entry.WeaponType)}");
         }
 
         [Test]
@@ -529,7 +580,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             ShipSfxData sfx = AssetDatabase.LoadAssetAtPath<ShipSfxData>(SFX);
             foreach (WeaponDefinition definition in Weapons.Weapons)
-                Assert.DoesNotThrow(() => sfx.GetWeapon(definition.WeaponType, definition.Family), definition.WeaponType.ToString());
+                Assert.DoesNotThrow(() => sfx.GetWeapon(definition.WeaponType, definition.Family), definition.Key);
         }
 
         [Test]
@@ -547,8 +598,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             WeaponsData weapons = Weapons;
             DamageMatrixData matrix = AssetDatabase.LoadAssetAtPath<DamageMatrixData>(MATRIX);
-            WeaponProfile heavyTurbolaser = weapons.GetProfile(WeaponType.HeavyTurboLaser);
-            WeaponProfile laser = weapons.GetProfile(WeaponType.Laser);
+            WeaponProfile heavyTurbolaser = weapons.GetProfile(TestWeapons.HEAVY_TURBOLASER);
+            WeaponProfile laser = weapons.GetProfile(TestWeapons.LASER);
             List<WeaponProfile> loadout = new List<WeaponProfile> { heavyTurbolaser, heavyTurbolaser, laser, laser, laser, laser };
 
             Assert.That(WeaponEngagementRange.Calculate(loadout, ShipClass.Capital, matrix), Is.EqualTo(heavyTurbolaser.Range));
@@ -559,7 +610,7 @@ namespace EmpireAtWar.Tests.Editor
         public void PointDefenseOnly_ApproachesShipsToItsReach()
         {
             DamageMatrixData matrix = AssetDatabase.LoadAssetAtPath<DamageMatrixData>(MATRIX);
-            WeaponProfile pointDefense = Weapons.GetProfile(WeaponType.PointDefense);
+            WeaponProfile pointDefense = Weapons.GetProfile(TestWeapons.POINT_DEFENSE);
 
             Assert.That(WeaponEngagementRange.Calculate(new[] { pointDefense }, ShipClass.Capital, matrix),
                 Is.EqualTo(pointDefense.Range));
@@ -569,7 +620,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             WeaponDefinition definition = new WeaponDefinition();
             SerializedDefinition.Set(definition, mount);
-            return WeaponProfileFactory.Create(definition, weapons.GetFamily(WeaponFamily.Turbolaser),
+            return WeaponProfileFactory.Create(definition, weapons.GetFamily(TestWeaponFamilies.TURBOLASER),
                 weapons.GetCaliber(WeaponCaliber.Heavy), weapons.GetMount(mount));
         }
 

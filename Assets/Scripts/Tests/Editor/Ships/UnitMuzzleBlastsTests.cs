@@ -109,8 +109,8 @@ namespace EmpireAtWar.Tests.Editor
 
         private static WeaponProfile Profile(Vector3 size) => Profile(size, Color.white);
 
-        private static WeaponProfile Profile(Vector3 size, Color color) => new WeaponProfile(WeaponType.Laser, "Test",
-            WeaponFamily.Laser, DamageType.Laser, 1f, 1, 1f, 1f, 100f, false, false, null, 100f, color, size,
+        private static WeaponProfile Profile(Vector3 size, Color color) => new WeaponProfile(TestWeapons.LASER, "Test",
+            TestWeaponFamilies.LASER, TestDamageTypes.LASER, 1f, 1, 1f, 1f, 100f, false, false, null, 100f, color, size,
             false, false, default, default, 0f);
 
         private sealed class FireEvents : IWeaponFireEvents

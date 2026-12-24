@@ -15,7 +15,7 @@ namespace EmpireAtWar.Tests.Editor
 
         [Test]
         public void VenatorLaserBeamWeapon_IsBlue() =>
-            AssertBlue(AssetDatabase.LoadAssetAtPath<WeaponsData>(WEAPONS_PATH).GetProfile(WeaponType.LaserBeam).Color);
+            AssertBlue(AssetDatabase.LoadAssetAtPath<WeaponsData>(WEAPONS_PATH).GetProfile(KnownWeapons.LASER_BEAM).Color);
 
         [TestCase(ShipAbilityId.LaserBeam)] // Catalog entry; no ship carries it since the Imperator took Boost Weapon Power
         [TestCase(ShipAbilityId.ProtonBeam)] // Resolute (Venator class)

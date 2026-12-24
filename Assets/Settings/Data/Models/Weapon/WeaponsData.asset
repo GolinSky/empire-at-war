@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Components.AttackComponent.WeaponsData
   families:
   - family: 0
+    key: Laser
+    traits: 32
     platform: 0
     damageType: 0
     damage: 36
@@ -36,6 +38,8 @@ MonoBehaviour:
     color: {r: 1, g: 0.31, b: 0, a: 1}
     size: {x: 0.35, y: 1, z: 1}
   - family: 1
+    key: Turbolaser
+    traits: 33
     platform: 0
     damageType: 2
     damage: 96
@@ -58,6 +62,8 @@ MonoBehaviour:
     color: {r: 1, g: 0.04, b: 0, a: 1}
     size: {x: 1, y: 1, z: 1}
   - family: 2
+    key: Ion
+    traits: 33
     platform: 0
     damageType: 4
     damage: 120
@@ -80,6 +86,8 @@ MonoBehaviour:
     color: {r: 0.4, g: 0.87, b: 0.99, a: 1}
     size: {x: 0.35, y: 1, z: 1}
   - family: 3
+    key: MassDriver
+    traits: 1
     platform: 0
     damageType: 11
     damage: 210
@@ -101,6 +109,8 @@ MonoBehaviour:
     color: {r: 0.85, g: 0.9, b: 1, a: 1}
     size: {x: 0.6, y: 0.6, z: 1}
   - family: 4
+    key: Missile
+    traits: 3
     platform: 0
     damageType: 5
     damage: 256
@@ -122,6 +132,8 @@ MonoBehaviour:
     color: {r: 1, g: 0.55, b: 0.1, a: 1}
     size: {x: 1.2, y: 1.2, z: 1.2}
   - family: 5
+    key: Torpedo
+    traits: 3
     platform: 0
     damageType: 6
     damage: 288
@@ -143,6 +155,8 @@ MonoBehaviour:
     color: {r: 0.3, g: 0.6, b: 1, a: 1}
     size: {x: 9, y: 9, z: 9}
   - family: 6
+    key: IonTorpedo
+    traits: 3
     platform: 0
     damageType: 4
     damage: 102.4
@@ -164,6 +178,8 @@ MonoBehaviour:
     color: {r: 0.3, g: 0.7, b: 1, a: 1}
     size: {x: 9, y: 9, z: 9}
   - family: 7
+    key: PointDefense
+    traits: 4
     platform: 0
     damageType: 1
     damage: 16
@@ -186,6 +202,8 @@ MonoBehaviour:
     color: {r: 1, g: 0.85, b: 0.2, a: 1}
     size: {x: 1, y: 1, z: 1}
   - family: 8
+    key: Beam
+    traits: 1
     platform: 0
     damageType: 7
     damage: 640
@@ -207,6 +225,8 @@ MonoBehaviour:
     color: {r: 0.4, g: 0.87, b: 0.99, a: 1}
     size: {x: 1, y: 1, z: 1}
   - family: 20
+    key: FighterLaser
+    traits: 32
     platform: 1
     damageType: 13
     damage: 15
@@ -229,6 +249,8 @@ MonoBehaviour:
     color: {r: 1, g: 0.25, b: 0.1, a: 1}
     size: {x: 0.2, y: 0.6, z: 0.6}
   - family: 21
+    key: FighterIon
+    traits: 33
     platform: 1
     damageType: 4
     damage: 2.5999997
@@ -251,6 +273,8 @@ MonoBehaviour:
     color: {r: 0.4, g: 0.87, b: 0.99, a: 1}
     size: {x: 0.2, y: 0.6, z: 0.6}
   - family: 22
+    key: FighterMissile
+    traits: 10
     platform: 1
     damageType: 5
     damage: 32
@@ -272,6 +296,8 @@ MonoBehaviour:
     color: {r: 1, g: 0.55, b: 0.1, a: 1}
     size: {x: 1.2, y: 1.2, z: 1.2}
   - family: 23
+    key: FighterTorpedo
+    traits: 26
     platform: 1
     damageType: 6
     damage: 144
@@ -293,6 +319,8 @@ MonoBehaviour:
     color: {r: 0.3, g: 0.6, b: 1, a: 1}
     size: {x: 9, y: 9, z: 9}
   - family: 24
+    key: InterceptorLaser
+    traits: 32
     platform: 1
     damageType: 14
     damage: 15
@@ -315,6 +343,8 @@ MonoBehaviour:
     color: {r: 1, g: 0.25, b: 0.1, a: 1}
     size: {x: 0.2, y: 0.6, z: 0.6}
   - family: 25
+    key: HeroLaser
+    traits: 32
     platform: 1
     damageType: 15
     damage: 15
@@ -451,6 +481,7 @@ MonoBehaviour:
     color: {r: 0.45, g: 1, b: 0.1, a: 1}
   weapons:
   - weaponType: 86
+    key: ProcursatorMediumTripleTurbolaser
     displayName: Medium Triple Turbolaser
     family: 1
     caliber: 1
@@ -475,6 +506,7 @@ MonoBehaviour:
     overrideColor: 1
     color: {r: 0.15, g: 1, b: 0.25, a: 1}
   - weaponType: 1
+    key: TurboLaser
     displayName: Light Turbolaser
     family: 1
     caliber: 0
@@ -498,6 +530,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 2
+    key: HeavyTurboLaser
     displayName: Heavy Turbolaser
     family: 1
     caliber: 2
@@ -521,6 +554,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 3
+    key: DualHeavyTurboLaser
     displayName: Heavy Dual Turbolaser
     family: 1
     caliber: 2
@@ -544,6 +578,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 4
+    key: MediumTurboLaser
     displayName: Medium Turbolaser
     family: 1
     caliber: 1
@@ -567,6 +602,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 5
+    key: DualMediumTurboLaser
     displayName: Medium Dual Turbolaser
     family: 1
     caliber: 1
@@ -590,6 +626,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 6
+    key: ProtonTorpedo
     displayName: Light Proton Torpedo Launcher
     family: 5
     caliber: 0
@@ -613,6 +650,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 7
+    key: DualLaser
     displayName: Light Dual Laser Cannon
     family: 0
     caliber: 0
@@ -636,6 +674,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 8
+    key: Laser
     displayName: Light Laser Cannon
     family: 0
     caliber: 0
@@ -659,6 +698,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 9
+    key: DualHeavyTurboLaserDby827
     displayName: DBY-827 Heavy Turbolaser
     family: 1
     caliber: 2
@@ -685,6 +725,7 @@ MonoBehaviour:
     overrideColor: 1
     color: {r: 0.3137255, g: 0.3137255, b: 1, a: 1}
   - weaponType: 10
+    key: IonCannon
     displayName: Light Ion Cannon
     family: 2
     caliber: 0
@@ -708,6 +749,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 11
+    key: HeavyIonCannon
     displayName: Heavy Ion Cannon
     family: 2
     caliber: 2
@@ -731,6 +773,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 12
+    key: LaserBeam
     displayName: Heavy Laser Beam
     family: 8
     caliber: 2
@@ -756,6 +799,7 @@ MonoBehaviour:
     overrideColor: 1
     color: {r: 0.04, g: 0.32, b: 1, a: 1}
   - weaponType: 13
+    key: ConcussionMissile
     displayName: Light Missile Launcher
     family: 4
     caliber: 0
@@ -779,6 +823,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 97
+    key: MediumPointDefense
     displayName: Medium Point Defense Laser
     family: 7
     caliber: 1
@@ -802,6 +847,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 14
+    key: PointDefense
     displayName: Point Defense Laser
     family: 7
     caliber: 0
@@ -825,6 +871,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 15
+    key: FighterLaser
     displayName: Light Fighter Laser Cannon
     family: 20
     caliber: 0
@@ -849,6 +896,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 127
+    key: InterceptorLaser
     displayName: Light Interceptor Laser Cannon
     family: 24
     caliber: 0
@@ -872,6 +920,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 126
+    key: BobaFettTwinLaser
     displayName: Slave I Laser Cannon
     family: 25
     caliber: 0
@@ -897,6 +946,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 19
+    key: MassDriver
     displayName: Medium Mass Driver Cannon
     family: 3
     caliber: 1
@@ -920,6 +970,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 204
+    key: HeavyQuadMassDriver
     displayName: Heavy Quad Mass Driver Cannon
     family: 3
     caliber: 2
@@ -944,6 +995,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 21
+    key: HeavyFighterLaser
     displayName: Heavy Fighter Laser Cannon
     family: 20
     caliber: 2
@@ -968,6 +1020,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 22
+    key: FighterProtonTorpedo
     displayName: Light Fighter Proton Torpedo
     family: 23
     caliber: 0
@@ -991,6 +1044,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 23
+    key: MediumLaser
     displayName: Medium Laser Cannon
     family: 0
     caliber: 1
@@ -1014,6 +1068,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 24
+    key: XWingLaser
     displayName: X-Wing Laser Cannon
     family: 20
     caliber: 0
@@ -1038,6 +1093,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 26
+    key: MediumIonTorpedo
     displayName: Medium Ion Torpedo Launcher
     family: 6
     caliber: 1
@@ -1061,6 +1117,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 28
+    key: HeavyLaser
     displayName: Heavy Laser Cannon
     family: 0
     caliber: 2
@@ -1084,6 +1141,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 30
+    key: FighterConcussionMissile
     displayName: Light Fighter Missile Launcher
     family: 22
     caliber: 0
@@ -1107,6 +1165,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 32
+    key: MediumIonCannon
     displayName: Medium Ion Cannon
     family: 2
     caliber: 1
@@ -1130,6 +1189,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 34
+    key: HeavyArtilleryRocket
     displayName: Heavy Missile Launcher
     family: 4
     caliber: 2
@@ -1155,6 +1215,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 81
+    key: MC30cClusterBombLauncher
     displayName: Cluster Bomb Launcher
     family: 4
     caliber: 0
@@ -1179,6 +1240,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 82
+    key: LightQuadTurbolaser
     displayName: Light Quad Turbolaser
     family: 1
     caliber: 0
@@ -1202,6 +1264,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 36
+    key: LightDualTurbolaser
     displayName: Light Dual Turbolaser
     family: 1
     caliber: 0
@@ -1225,6 +1288,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 37
+    key: MediumDualIonCannon
     displayName: Medium Dual Ion Cannon
     family: 2
     caliber: 1
@@ -1248,6 +1312,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 45
+    key: CompositeBeam
     displayName: Composite Beam
     family: 8
     caliber: 2
@@ -1272,6 +1337,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 46
+    key: LightDualLaser
     displayName: Light Dual Fighter Laser Cannon
     family: 20
     caliber: 0
@@ -1295,6 +1361,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 47
+    key: HeavyDualIonStunner
     displayName: Heavy Dual Fighter Ion Cannon
     family: 21
     caliber: 2
@@ -1319,6 +1386,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 48
+    key: MediumProtonTorpedo
     displayName: Medium Proton Torpedo Launcher
     family: 5
     caliber: 1
@@ -1342,6 +1410,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 120
+    key: RepublicLightProtonTorpedo
     displayName: Light Proton Torpedo Launcher
     family: 5
     caliber: 0
@@ -1366,6 +1435,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 121
+    key: RepublicMediumProtonTorpedo
     displayName: Medium Proton Torpedo Launcher
     family: 5
     caliber: 1
@@ -1390,6 +1460,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 125
+    key: JangoFettLaser
     displayName: Slave I Laser Cannon
     family: 25
     caliber: 0
@@ -1415,6 +1486,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 122
+    key: BelbullabTripleLaser
     displayName: Triple Fighter Laser Cannon
     family: 20
     caliber: 0
@@ -1438,6 +1510,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 49
+    key: ExecutorHeavyTurbolaser
     displayName: Heavy Turbolaser
     family: 1
     caliber: 2
@@ -1465,6 +1538,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 50
+    key: ExecutorHeavyDualTurbolaser
     displayName: Heavy Dual Turbolaser
     family: 1
     caliber: 2
@@ -1492,6 +1566,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 51
+    key: ExecutorHeavyDualIonCannon
     displayName: Heavy Dual Ion Cannon
     family: 2
     caliber: 2
@@ -1519,6 +1594,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 53
+    key: ExecutorMediumDualTurbolaser
     displayName: Medium Dual Turbolaser
     family: 1
     caliber: 1
@@ -1546,6 +1622,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 55
+    key: MC80MediumDualTurbolaser
     displayName: MC80 Medium Dual Turbolaser
     family: 1
     caliber: 1
@@ -1569,6 +1646,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 56
+    key: MC80MediumDualIonCannon
     displayName: MC80 Medium Dual Ion Cannon
     family: 2
     caliber: 1
@@ -1592,6 +1670,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 62
+    key: DualRepeatingPointDefense
     displayName: Dual Point Defense Laser
     family: 7
     caliber: 0
@@ -1616,6 +1695,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 65
+    key: HeavyAssaultMissile
     displayName: Heavy Missile Launcher
     family: 4
     caliber: 2
@@ -1639,6 +1719,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 66
+    key: HeavyProtonTorpedo
     displayName: Heavy Proton Torpedo Launcher
     family: 5
     caliber: 2
@@ -1662,6 +1743,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 175
+    key: HeavyDualProtonTorpedo
     displayName: Heavy Dual Proton Torpedo Launcher
     family: 5
     caliber: 2
@@ -1685,6 +1767,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 67
+    key: HeavyTripleTurbolaser
     displayName: Heavy Triple Turbolaser
     family: 1
     caliber: 2
@@ -1709,6 +1792,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 69
+    key: HeavyDualLaser
     displayName: Heavy Dual Laser Cannon
     family: 0
     caliber: 2
@@ -1732,6 +1816,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 70
+    key: ISDIIOctupleTurbolaser
     displayName: ISD II Octuple Turbolaser
     family: 1
     caliber: 2
@@ -1756,6 +1841,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 71
+    key: ISDIIQuadIonCannon
     displayName: ISD II Quad Ion Cannon
     family: 2
     caliber: 2
@@ -1780,6 +1866,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 72
+    key: MediumFighterProtonTorpedo
     displayName: Medium Fighter Proton Torpedo
     family: 23
     caliber: 1
@@ -1804,6 +1891,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 79
+    key: StrikeFighterProtonTorpedo
     displayName: Strike Fighter Proton Torpedo
     family: 23
     caliber: 0
@@ -1828,6 +1916,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 80
+    key: ExecutorPointDefense
     displayName: Executor Point Defense Laser
     family: 7
     caliber: 0
@@ -1852,6 +1941,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 89
+    key: HeavyQuadTurbolaser
     displayName: Heavy Quad Turbolaser
     family: 1
     caliber: 2
@@ -1875,6 +1965,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 171
+    key: AllegianceHeavyOctupleTurbolaser
     displayName: Heavy Octuple Turbolaser
     family: 1
     caliber: 2
@@ -1899,6 +1990,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 172
+    key: AllegianceHeavyQuadTurbolaser
     displayName: Heavy Quad Turbolaser
     family: 1
     caliber: 2
@@ -1923,6 +2015,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 173
+    key: TitanHeavyQuadTurbolaser
     displayName: Heavy Quad Turbolaser
     family: 1
     caliber: 2
@@ -1947,6 +2040,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 174
+    key: TitanSiegeIonCannon
     displayName: Heavy Siege Ion Cannon
     family: 2
     caliber: 2
@@ -1970,6 +2064,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 85
+    key: HeavyOctupleTurbolaser
     displayName: Heavy Octuple Turbolaser
     family: 1
     caliber: 2
@@ -1993,6 +2088,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 90
+    key: MediumQuadTurbolaser
     displayName: Medium Quad Turbolaser
     family: 1
     caliber: 1
@@ -2016,6 +2112,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 91
+    key: HeavyDualIonCannon
     displayName: Heavy Dual Ion Cannon
     family: 2
     caliber: 2
@@ -2039,6 +2136,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 92
+    key: LightDualMissileLauncher
     displayName: Light Dual Missile Launcher
     family: 4
     caliber: 0
@@ -2062,6 +2160,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 93
+    key: MediumMissileLauncher
     displayName: Medium Missile Launcher
     family: 4
     caliber: 1
@@ -2085,6 +2184,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 94
+    key: MediumDualLaser
     displayName: Medium Dual Laser Cannon
     family: 0
     caliber: 1
@@ -2108,6 +2208,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 129
+    key: MediumQuadLaser
     displayName: Medium Quad Laser Cannon
     family: 0
     caliber: 1
@@ -2131,6 +2232,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 95
+    key: MediumDualMissileLauncher
     displayName: Medium Dual Missile Launcher
     family: 4
     caliber: 1
@@ -2154,6 +2256,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 96
+    key: ExecutorHeavyLaser
     displayName: Executor Heavy Laser Cannon
     family: 0
     caliber: 2
@@ -2178,6 +2281,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 123
+    key: FalconQuadLaser
     displayName: Falcon Quad Laser Cannon
     family: 25
     caliber: 0
@@ -2203,6 +2307,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 128
+    key: HeavyDualMissileLauncher
     displayName: Heavy Dual Missile Launcher
     family: 4
     caliber: 2
@@ -2226,6 +2331,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 130
+    key: VultureLaser
     displayName: Light Fighter Laser Cannon
     family: 20
     caliber: 0
@@ -2250,6 +2356,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 131
+    key: TIEFighterLaser
     displayName: Light Fighter Laser Cannon
     family: 20
     caliber: 0
@@ -2274,6 +2381,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 132
+    key: TIEBruteHeavyLaser
     displayName: Heavy Fighter Laser Cannon
     family: 20
     caliber: 2
@@ -2298,6 +2406,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 133
+    key: TIEAvengerLaser
     displayName: Light Interceptor Laser Cannon
     family: 24
     caliber: 0
@@ -2321,6 +2430,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 134
+    key: TIEAvengerMissile
     displayName: Light Fighter Missile Launcher
     family: 22
     caliber: 0
@@ -2345,6 +2455,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 135
+    key: ARC170HeavyLaser
     displayName: Heavy Fighter Laser Cannon
     family: 20
     caliber: 2
@@ -2369,6 +2480,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 136
+    key: ARC170Laser
     displayName: Light Fighter Laser Cannon
     family: 20
     caliber: 0
@@ -2392,6 +2504,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 137
+    key: ARC170Torpedo
     displayName: Strike Fighter Proton Torpedo
     family: 23
     caliber: 0
@@ -2415,6 +2528,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 138
+    key: V19TorrentLaser
     displayName: Light Fighter Laser Cannon
     family: 20
     caliber: 0
@@ -2439,6 +2553,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 139
+    key: TIEInterceptorInterceptorLaser
     displayName: Light Interceptor Laser Cannon
     family: 24
     caliber: 0
@@ -2463,6 +2578,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 140
+    key: VWingInterceptorLaser
     displayName: Light Interceptor Laser Cannon
     family: 24
     caliber: 0
@@ -2487,6 +2603,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 141
+    key: AWingInterceptorLaser
     displayName: Light Interceptor Laser Cannon
     family: 24
     caliber: 0
@@ -2511,6 +2628,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 142
+    key: DroidBomberLaser
     displayName: Light Fighter Laser Cannon
     family: 20
     caliber: 0
@@ -2535,6 +2653,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 143
+    key: DroidBomberTorpedo
     displayName: Light Fighter Proton Torpedo
     family: 23
     caliber: 0
@@ -2558,6 +2677,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 144
+    key: TIEBomberLaser
     displayName: Light Fighter Laser Cannon
     family: 20
     caliber: 0
@@ -2581,6 +2701,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 145
+    key: TIEBomberTorpedo
     displayName: Light Fighter Proton Torpedo
     family: 23
     caliber: 0
@@ -2605,6 +2726,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 146
+    key: TIEPunisherLaser
     displayName: Light Fighter Laser Cannon
     family: 20
     caliber: 0
@@ -2628,6 +2750,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 147
+    key: TIEPunisherTorpedo
     displayName: Light Fighter Proton Torpedo
     family: 23
     caliber: 0
@@ -2653,6 +2776,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 148
+    key: TIEPunisherMissile
     displayName: Light Fighter Missile Launcher
     family: 22
     caliber: 0
@@ -2677,6 +2801,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 149
+    key: YWingLaser
     displayName: Light Fighter Laser Cannon
     family: 20
     caliber: 0
@@ -2701,6 +2826,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 150
+    key: YWingTorpedo
     displayName: Light Fighter Proton Torpedo
     family: 23
     caliber: 0
@@ -2724,6 +2850,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 151
+    key: NTB630Laser
     displayName: Light Fighter Laser Cannon
     family: 20
     caliber: 0
@@ -2748,6 +2875,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 152
+    key: NTB630Torpedo
     displayName: Light Fighter Proton Torpedo
     family: 23
     caliber: 0
@@ -2771,6 +2899,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 153
+    key: YWingBomberDualLaser
     displayName: Light Dual Fighter Laser Cannon
     family: 20
     caliber: 0
@@ -2794,6 +2923,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 154
+    key: YWingBomberIonCannon
     displayName: Heavy Dual Fighter Ion Cannon
     family: 21
     caliber: 2
@@ -2817,6 +2947,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 155
+    key: XWingProtonTorpedo
     displayName: X-Wing Proton Torpedo
     family: 23
     caliber: 0
@@ -2840,6 +2971,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 156
+    key: LightDualIonCannon
     displayName: Light Dual Ion Cannon
     family: 2
     caliber: 0
@@ -2863,6 +2995,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 157
+    key: YWingBomberProtonTorpedo
     displayName: Medium Fighter Proton Torpedo
     family: 23
     caliber: 1
@@ -2887,6 +3020,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 158
+    key: TIEDefenderLaser
     displayName: TIE Defender Laser Cannon
     family: 20
     caliber: 0
@@ -2911,6 +3045,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 159
+    key: TIEDefenderProtonTorpedo
     displayName: TIE Defender Proton Torpedo
     family: 23
     caliber: 0
@@ -2934,6 +3069,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 160
+    key: PloKoonLaser
     displayName: Delta-7B Laser Cannon
     family: 25
     caliber: 0
@@ -2959,6 +3095,7 @@ MonoBehaviour:
     overrideColor: 1
     color: {r: 1, g: 0.19, b: 0.16, a: 1}
   - weaponType: 161
+    key: ObiWanKenobiLaser
     displayName: Eta-2 Actis Laser Cannon
     family: 25
     caliber: 0
@@ -2984,6 +3121,7 @@ MonoBehaviour:
     overrideColor: 1
     color: {r: 0.2, g: 1, b: 0.25, a: 1}
   - weaponType: 162
+    key: MaceWinduLaser
     displayName: Eta-2 Actis Laser Cannon
     family: 25
     caliber: 0
@@ -3009,6 +3147,7 @@ MonoBehaviour:
     overrideColor: 1
     color: {r: 0.2, g: 1, b: 0.25, a: 1}
   - weaponType: 163
+    key: AnakinSkywalkerLaser
     displayName: Eta-2 Actis Laser Cannon
     family: 25
     caliber: 0
@@ -3034,6 +3173,7 @@ MonoBehaviour:
     overrideColor: 1
     color: {r: 0.2, g: 1, b: 0.25, a: 1}
   - weaponType: 167
+    key: AsajjVentressLaser
     displayName: Ginivex Laser Cannon
     family: 25
     caliber: 0
@@ -3059,6 +3199,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 168
+    key: SevranceTannLaser
     displayName: Ginivex Laser Cannon
     family: 25
     caliber: 0
@@ -3084,6 +3225,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 164
+    key: DarthVaderLaser
     displayName: Vader Heavy Laser Cannon
     family: 25
     caliber: 0
@@ -3109,6 +3251,7 @@ MonoBehaviour:
     overrideColor: 1
     color: {r: 0.2, g: 1, b: 0.25, a: 1}
   - weaponType: 165
+    key: DarthVaderEscortLaser
     displayName: Vader Escort Laser Cannon
     family: 20
     caliber: 0
@@ -3134,6 +3277,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 169
+    key: LukeSkywalkerLaser
     displayName: Luke's Precision Laser Cannon
     family: 25
     caliber: 0
@@ -3159,6 +3303,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 0.2, g: 1, b: 0.25, a: 1}
   - weaponType: 170
+    key: RedSquadronEscortLaser
     displayName: Red Squadron Laser Cannon
     family: 20
     caliber: 0
@@ -3184,6 +3329,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 176
+    key: ViscountHeavyDualTurbolaser
     displayName: Heavy Dual Turbolaser
     family: 1
     caliber: 2
@@ -3210,6 +3356,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 177
+    key: ViscountMediumDualTurbolaser
     displayName: Medium Dual Turbolaser
     family: 1
     caliber: 1
@@ -3236,6 +3383,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 178
+    key: ViscountMediumIonCannon
     displayName: Medium Ion Cannon
     family: 2
     caliber: 1
@@ -3262,6 +3410,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 179
+    key: ViscountMediumProtonTorpedo
     displayName: Medium Proton Torpedo Launcher
     family: 5
     caliber: 1
@@ -3288,6 +3437,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 180
+    key: ViscountHeavyDualIonCannon
     displayName: Heavy Dual Ion Cannon
     family: 2
     caliber: 2
@@ -3314,6 +3464,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 181
+    key: A6Laser
     displayName: Light Fighter Laser Cannon
     family: 20
     caliber: 0
@@ -3337,6 +3488,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 182
+    key: CloneZ95Laser
     displayName: X-Wing Laser Cannon
     family: 20
     caliber: 0
@@ -3360,6 +3512,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 183
+    key: CloneZ95Missile
     displayName: Light Fighter Missile Launcher
     family: 22
     caliber: 0
@@ -3383,6 +3536,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 184
+    key: NabooN1Laser
     displayName: Light Fighter Laser Cannon
     family: 20
     caliber: 0
@@ -3406,6 +3560,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 185
+    key: NabooN1Torpedo
     displayName: Strike Fighter Proton Torpedo
     family: 23
     caliber: 0
@@ -3429,6 +3584,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 186
+    key: MankvimLaser
     displayName: Light Interceptor Laser Cannon
     family: 24
     caliber: 0
@@ -3452,6 +3608,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 187
+    key: TriFighterLaser
     displayName: Light Interceptor Laser Cannon
     family: 24
     caliber: 0
@@ -3475,6 +3632,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 188
+    key: CoyoteLaser
     displayName: Light Fighter Laser Cannon
     family: 20
     caliber: 0
@@ -3498,6 +3656,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 189
+    key: CoyoteTorpedo
     displayName: Light Fighter Proton Torpedo
     family: 23
     caliber: 0
@@ -3521,6 +3680,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 190
+    key: TWingLaser
     displayName: Light Interceptor Laser Cannon
     family: 24
     caliber: 0
@@ -3544,6 +3704,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 191
+    key: EWingLaser
     displayName: X-Wing Laser Cannon
     family: 20
     caliber: 0
@@ -3567,6 +3728,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 192
+    key: EWingTorpedo
     displayName: Strike Fighter Proton Torpedo
     family: 23
     caliber: 0
@@ -3590,6 +3752,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 193
+    key: BWingLaser
     displayName: Light Dual Fighter Laser Cannon
     family: 20
     caliber: 0
@@ -3613,6 +3776,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 194
+    key: BWingIonCannon
     displayName: Heavy Dual Fighter Ion Cannon
     family: 21
     caliber: 2
@@ -3636,6 +3800,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 195
+    key: BWingTorpedo
     displayName: Medium Fighter Proton Torpedo
     family: 23
     caliber: 1
@@ -3659,6 +3824,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 196
+    key: UWingLaser
     displayName: Heavy Fighter Laser Cannon
     family: 20
     caliber: 2
@@ -3682,6 +3848,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 197
+    key: StationHeavyQuadTurboLaser
     displayName: Station Heavy Quad Turbolaser
     family: 1
     caliber: 2
@@ -3706,6 +3873,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 198
+    key: StationMediumQuadTurboLaser
     displayName: Station Medium Quad Turbolaser
     family: 1
     caliber: 1
@@ -3730,6 +3898,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 199
+    key: StationHeavyMissileLauncher
     displayName: Station Heavy Missile Launcher
     family: 4
     caliber: 2
@@ -3754,6 +3923,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 200
+    key: StationMediumProtonTorpedo
     displayName: Station Medium Proton Torpedo Launcher
     family: 5
     caliber: 1
@@ -3778,6 +3948,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 201
+    key: StationQuadIonCannon
     displayName: Station Quad Ion Cannon
     family: 2
     caliber: 2
@@ -3802,6 +3973,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 202
+    key: StationPointDefense
     displayName: Station Point Defense Laser
     family: 7
     caliber: 0
@@ -3826,6 +3998,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 203
+    key: StationLaser
     displayName: Station Light Laser Cannon
     family: 0
     caliber: 0
@@ -3850,6 +4023,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 400
+    key: StarViperLaser
     displayName: Light Interceptor Laser Cannon
     family: 24
     caliber: 0
@@ -3873,6 +4047,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 411
+    key: SkiprayLaser
     displayName: Light Dual Fighter Laser Cannon
     family: 20
     caliber: 0
@@ -3897,6 +4072,7 @@ MonoBehaviour:
     overrideColor: 1
     color: {r: 0.2, g: 1, b: 0.25, a: 1}
   - weaponType: 412
+    key: SkiprayIonCannon
     displayName: Medium Dual Fighter Ion Cannon
     family: 21
     caliber: 1
@@ -3921,6 +4097,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 413
+    key: SkiprayTorpedo
     displayName: Light Dual Fighter Proton Torpedo
     family: 23
     caliber: 0
@@ -3944,6 +4121,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 220
+    key: AssaultFighterLaser
     displayName: Light Fighter Laser Cannon
     family: 20
     caliber: 0
@@ -3968,6 +4146,7 @@ MonoBehaviour:
     overrideColor: 1
     color: {r: 1, g: 0.04, b: 0, a: 1}
   - weaponType: 430
+    key: AggressorIonMegaCannon
     displayName: Ion Mega-Cannon
     family: 2
     caliber: 1
@@ -3993,6 +4172,7 @@ MonoBehaviour:
     overrideColor: 1
     color: {r: 0.35, g: 0.85, b: 1, a: 1}
   - weaponType: 431
+    key: AggressorPlasmaMegaCannon
     displayName: Plasma Mega-Cannon
     family: 3
     caliber: 1
@@ -4019,6 +4199,7 @@ MonoBehaviour:
     overrideColor: 1
     color: {r: 0.45, g: 1, b: 0.25, a: 1}
   - weaponType: 420
+    key: BosskLaser
     displayName: Hound's Tooth Laser Cannon
     family: 25
     caliber: 0
@@ -4043,6 +4224,7 @@ MonoBehaviour:
     overrideColor: 1
     color: {r: 1, g: 0.19, b: 0.16, a: 1}
   - weaponType: 421
+    key: BosskConcussionMissile
     displayName: Hound's Tooth Concussion Missile Launcher
     family: 22
     caliber: 0
@@ -4067,6 +4249,7 @@ MonoBehaviour:
     overrideColor: 0
     color: {r: 1, g: 1, b: 1, a: 1}
   - weaponType: 422
+    key: IG88Laser
     displayName: IG-2000 Laser Cannon
     family: 25
     caliber: 0

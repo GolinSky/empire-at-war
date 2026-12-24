@@ -50,7 +50,7 @@ namespace EmpireAtWar.Tests.Editor
                     .OfType<WeaponHardPoint>()), unit.Caption);
                 Assert.That(mounts.Select(mount => mount.Id).Distinct().Count(), Is.EqualTo(mounts.Length), unit.Caption);
                 Assert.That(mounts.Count(mount => weapons.GetDefinition(mount.WeaponType).Family ==
-                    WeaponFamily.PointDefense) > 0, Is.EqualTo(hasPointDefense), unit.Caption);
+                    TestWeaponFamilies.POINT_DEFENSE) > 0, Is.EqualTo(hasPointDefense), unit.Caption);
                 Assert.That(data.WeaponLoadout.Select(entry => entry.WeaponType).Distinct().Count(),
                     Is.EqualTo(data.WeaponLoadout.Count), unit.Caption);
                 Assert.That(data.WeaponLoadout.Select(entry => (entry.WeaponType, entry.Count)),
@@ -64,9 +64,9 @@ namespace EmpireAtWar.Tests.Editor
                     Assert.That(healthBindings, Does.Contain(mount), context);
                     Assert.That(definition.Caliber, Is.Not.EqualTo(WeaponCaliber.Heavy), context);
                     if (dataPath != STEALTH_DATA)
-                        Assert.That(definition.Family, Is.Not.EqualTo(WeaponFamily.Missile), context);
-                    Assert.That(definition.Family, Is.Not.EqualTo(WeaponFamily.Torpedo), context);
-                    Assert.That(definition.Family, Is.Not.EqualTo(WeaponFamily.IonTorpedo), context);
+                        Assert.That(definition.Family, Is.Not.EqualTo(TestWeaponFamilies.MISSILE), context);
+                    Assert.That(definition.Family, Is.Not.EqualTo(TestWeaponFamilies.TORPEDO), context);
+                    Assert.That(definition.Family, Is.Not.EqualTo(TestWeaponFamilies.ION_TORPEDO), context);
                     // Every corvette gun fires in the full circle (user 2026-12-23).
                     Assert.That(mount.MinYaw, Is.EqualTo(-180f), context);
                     Assert.That(mount.MaxYaw, Is.EqualTo(180f), context);

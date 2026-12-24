@@ -38,6 +38,7 @@ namespace EmpireAtWar.Battle.Combat
 
         // Set only on profiles built from the weapon rules; serialized ability and super weapon profiles keep the defaults.
         [NonSerialized] private WeaponFamily? _family;
+        [NonSerialized] private WeaponTraits _traits;
         [NonSerialized] private bool _usesFactionColor;
         [NonSerialized] private bool _hasTargetSizeBias;
         [NonSerialized] private ShipClassValues _damageBias;
@@ -56,7 +57,7 @@ namespace EmpireAtWar.Battle.Combat
             bool interceptable, ShotEffect shotPrefab, float projectileSpeed, Color color, Vector3 size,
             bool usesFactionColor, bool hasTargetSizeBias, ShipClassValues damageBias, ShipClassValues accuracyBias,
             float turnRate, TargetPreference preferredTarget = TargetPreference.Any, BeamShot beamPrefab = null,
-            float blastDamage = 0f, float blastRadius = 0f)
+            float blastDamage = 0f, float blastRadius = 0f, WeaponTraits traits = WeaponTraits.None)
         {
             this.weaponType = weaponType;
             this.displayName = displayName;
@@ -82,6 +83,7 @@ namespace EmpireAtWar.Battle.Combat
             _preferredTarget = preferredTarget;
             _blastDamage = blastDamage;
             _blastRadius = blastRadius;
+            _traits = traits;
         }
 
         public WeaponType WeaponType => weaponType;
@@ -101,7 +103,7 @@ namespace EmpireAtWar.Battle.Combat
         public Vector3 Size => size;
 
         public WeaponFamily Family => _family ?? throw new InvalidOperationException(
-            $"{weaponType} was not built from the weapon rules and has no family.");
+            $"Weapon id {(int)weaponType} was not built from the weapon rules and has no family.");
         public bool UsesFactionColor => _usesFactionColor;
         /// <summary>Degrees per second the mount turns before a salvo; 0 fires without turning.</summary>
         public float TurnRate => _turnRate;
@@ -111,27 +113,31 @@ namespace EmpireAtWar.Battle.Combat
         /// <summary>Blast reach from the hit to a hull's edge in world units.</summary>
         public float BlastRadius => _blastRadius;
 
-        /// <summary>Ion never hits strikecraft; among ship guns only lasers and point defense do.</summary>
-        public bool ShipsOnly => damageType is DamageType.Ion or DamageType.IonCannon ||
-            Family is WeaponFamily.Turbolaser or WeaponFamily.MassDriver or WeaponFamily.Missile
-                or WeaponFamily.Torpedo or WeaponFamily.IonTorpedo or WeaponFamily.Beam;
+        public WeaponTraits Traits => _traits;
 
-        public WeaponProfile WithColor(Color boltColor) => new WeaponProfile(weaponType, displayName, Family, damageType,
-            damage, shotsPerSalvo, shotInterval, reload, range, strikecraftOnly, interceptable, shotPrefab,
-            projectileSpeed, boltColor, size, false, _hasTargetSizeBias, _damageBias, _accuracyBias, _turnRate,
-            _preferredTarget, beamPrefab, _blastDamage, _blastRadius);
+        /// <summary>Ion never hits strikecraft; among ship guns only lasers and point defense do.</summary>
+        public bool ShipsOnly => (_traits & WeaponTraits.ShipsOnly) != 0;
+        /// <summary>Missiles and torpedoes, from ships and squadrons alike.</summary>
+        public bool IsLauncher => (_traits & WeaponTraits.Launcher) != 0;
+        public bool IsPointDefense => (_traits & WeaponTraits.PointDefense) != 0;
+
+        public WeaponProfile WithColor(Color boltColor)
+        {
+            WeaponProfile copy = (WeaponProfile)MemberwiseClone();
+            copy.color = boltColor;
+            copy._usesFactionColor = false;
+            return copy;
+        }
 
         public WeaponProfile WithRangeMultiplier(float multiplier)
         {
             // Point defense guards its own hull, so a ship's longer reach never extends it.
-            if (multiplier == 1f || Family == WeaponFamily.PointDefense)
+            if (multiplier == 1f || IsPointDefense)
                 return this;
 
-            return new WeaponProfile(weaponType, displayName, Family, damageType,
-                damage, shotsPerSalvo, shotInterval, reload, range * multiplier,
-                strikecraftOnly, interceptable, shotPrefab, projectileSpeed, color, size,
-                _usesFactionColor, _hasTargetSizeBias, _damageBias, _accuracyBias, _turnRate,
-                _preferredTarget, beamPrefab, _blastDamage, _blastRadius);
+            WeaponProfile copy = (WeaponProfile)MemberwiseClone();
+            copy.range = range * multiplier;
+            return copy;
         }
 
         /// <summary>A copy whose every hit deals <paramref name="multiplier"/> times the damage (ShipData.WeaponDamageMultiplier).</summary>
@@ -150,14 +156,14 @@ namespace EmpireAtWar.Battle.Combat
 
         public WeaponProfile WithWarheadMultipliers(float damageMultiplier, float reloadMultiplier)
         {
-            if (Family != WeaponFamily.FighterTorpedo && Family != WeaponFamily.FighterMissile)
+            if ((_traits & WeaponTraits.SquadronWarhead) == 0)
                 return this;
 
-            return new WeaponProfile(weaponType, displayName, Family, damageType,
-                damage * damageMultiplier, shotsPerSalvo, shotInterval, reload * reloadMultiplier,
-                range, strikecraftOnly, interceptable, shotPrefab, projectileSpeed, color, size,
-                _usesFactionColor, _hasTargetSizeBias, _damageBias, _accuracyBias, _turnRate,
-                _preferredTarget, beamPrefab, _blastDamage * damageMultiplier, _blastRadius);
+            WeaponProfile copy = (WeaponProfile)MemberwiseClone();
+            copy.damage = damage * damageMultiplier;
+            copy.reload = reload * reloadMultiplier;
+            copy._blastDamage = _blastDamage * damageMultiplier;
+            return copy;
         }
 
         /// <summary>A copy flying at <paramref name="speed"/>; keeps every other field, a missing family included.</summary>

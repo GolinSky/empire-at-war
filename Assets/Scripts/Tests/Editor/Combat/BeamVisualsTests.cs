@@ -1,5 +1,6 @@
 using System.Reflection;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Tests.Editor;
 using NUnit.Framework;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -92,7 +93,7 @@ namespace EmpireAtWar.Tests.Weapon
             var health = new BoltTestRig.VisualHealth { HasShields = true };
             BeamShot shot = CreateBeamShot();
             ImpactEffects impacts = BoltTestRig.Impacts(new BoltTestRig.RecordingImpactView());
-            shot.PrepareImpact(impacts, health, DamageType.Laser, 150f, 1f, true);
+            shot.PrepareImpact(impacts, health, TestDamageTypes.LASER, 150f, 1f, true);
             GameObject target = new GameObject("Beam target");
             target.transform.SetParent(_root.transform);
             target.transform.position = Vector3.forward * 100f;
@@ -173,7 +174,7 @@ namespace EmpireAtWar.Tests.Weapon
             var explosions = new BoltTestRig.RecordingExplosionPool();
             var impacts = BoltTestRig.Impacts(new BoltTestRig.RecordingImpactView(), explosions);
             BeamShot shot = CreateBeamShot();
-            shot.PrepareImpact(impacts, health, DamageType.Laser, 150f, 1f, hit);
+            shot.PrepareImpact(impacts, health, TestDamageTypes.LASER, 150f, 1f, hit);
             GameObject target = new GameObject("Beam target");
             target.transform.SetParent(_root.transform);
             target.transform.position = Vector3.forward * 100f;

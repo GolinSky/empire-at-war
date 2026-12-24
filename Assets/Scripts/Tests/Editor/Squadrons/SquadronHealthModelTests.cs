@@ -23,7 +23,7 @@ namespace EmpireAtWar.Tests.Editor
             // Laser: 1x vs fighters and their shields (0.5x is ship shields only). Torpedo: 1x vs fighters, pierces shields.
             _matrix = ScriptableObject.CreateInstance<DamageMatrixData>();
             JsonUtility.FromJsonOverwrite(@"{""damageTypes"":[
-                {""damageType"":0,""damage"":{""fighter"":1.0},""accuracy"":{""fighter"":1.0},""vsShield"":0.5,""shieldPiercing"":false},
+                {""damageType"":0,""laser"":true,""damage"":{""fighter"":1.0},""accuracy"":{""fighter"":1.0},""vsShield"":0.5,""shieldPiercing"":false},
                 {""damageType"":6,""damage"":{""fighter"":1.0},""accuracy"":{""fighter"":1.0},""vsShield"":1.0,""shieldPiercing"":true}
             ]}", _matrix);
         }
@@ -39,7 +39,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             SquadronHealthModel model = CreateModel(out HardPointModel[] members);
 
-            model.ApplyDamage(10f, DamageType.Laser, 1);
+            model.ApplyDamage(10f, TestDamageTypes.LASER, 1);
 
             Assert.That(model.GetMemberShields(1), Is.EqualTo(10f));
             Assert.That(model.GetMemberShields(0), Is.EqualTo(MEMBER_SHIELDS));
@@ -51,18 +51,18 @@ namespace EmpireAtWar.Tests.Editor
         public void ApplyDamage_ShieldsTakeTheHullClassMultiplierAndCarryTheRestToHull()
         {
             JsonUtility.FromJsonOverwrite(@"{""damageTypes"":[
-                {""damageType"":0,""damage"":{""fighter"":2},""vsShield"":0.5}
+                {""damageType"":0,""laser"":true,""damage"":{""fighter"":2},""vsShield"":0.5}
             ]}", _matrix);
             SquadronHealthModel model = CreateModel(out HardPointModel[] members);
 
-            model.ApplyDamage(5f, DamageType.Laser, 1);
+            model.ApplyDamage(5f, TestDamageTypes.LASER, 1);
             Assert.That(model.GetMemberShields(1), Is.EqualTo(MEMBER_SHIELDS - 10f));
             Assert.That(members[1].Health, Is.EqualTo(MEMBER_HULL));
 
-            model.ApplyDamage(10f, DamageType.Laser, 1);
+            model.ApplyDamage(10f, TestDamageTypes.LASER, 1);
             Assert.That(model.GetMemberShields(1), Is.Zero);
             Assert.That(members[1].Health, Is.EqualTo(MEMBER_HULL - 10f));
-            Assert.That(_matrix.GetShieldMultiplier(DamageType.Laser), Is.EqualTo(0.5f));
+            Assert.That(_matrix.GetShieldMultiplier(TestDamageTypes.LASER), Is.EqualTo(0.5f));
         }
 
         [Test]
@@ -70,7 +70,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             SquadronHealthModel model = CreateModel(out HardPointModel[] members);
 
-            model.ApplyDamage(MEMBER_HULL, DamageType.ProtonTorpedo, 2);
+            model.ApplyDamage(MEMBER_HULL, TestDamageTypes.PROTON_TORPEDO, 2);
 
             Assert.That(members[2].IsDestroyed, Is.True);
             Assert.That(members[0].IsDestroyed, Is.False);
@@ -88,7 +88,7 @@ namespace EmpireAtWar.Tests.Editor
 
             for (int i = 0; i < MEMBER_COUNT; i++)
             {
-                model.ApplyDamage(MEMBER_HULL, DamageType.ProtonTorpedo, i);
+                model.ApplyDamage(MEMBER_HULL, TestDamageTypes.PROTON_TORPEDO, i);
             }
 
             Assert.That(model.IsDestroyed, Is.True);
@@ -100,10 +100,10 @@ namespace EmpireAtWar.Tests.Editor
         public void ApplyDamage_IgnoresHitsOnDeadFighter()
         {
             SquadronHealthModel model = CreateModel(out _);
-            model.ApplyDamage(MEMBER_HULL, DamageType.ProtonTorpedo, 0);
+            model.ApplyDamage(MEMBER_HULL, TestDamageTypes.PROTON_TORPEDO, 0);
             float hull = model.Hull;
 
-            model.ApplyDamage(MEMBER_HULL, DamageType.ProtonTorpedo, 0);
+            model.ApplyDamage(MEMBER_HULL, TestDamageTypes.PROTON_TORPEDO, 0);
 
             Assert.That(model.Hull, Is.EqualTo(hull));
         }
@@ -112,8 +112,8 @@ namespace EmpireAtWar.Tests.Editor
         public void RegenerateShields_SkipsDeadFightersAndCapsAtMaximum()
         {
             SquadronHealthModel model = CreateModel(out _);
-            model.ApplyDamage(MEMBER_HULL, DamageType.ProtonTorpedo, 0);
-            model.ApplyDamage(20f, DamageType.Laser, 1);
+            model.ApplyDamage(MEMBER_HULL, TestDamageTypes.PROTON_TORPEDO, 0);
+            model.ApplyDamage(20f, TestDamageTypes.LASER, 1);
 
             model.RegenerateShields(1f);
 
@@ -127,7 +127,7 @@ namespace EmpireAtWar.Tests.Editor
             SquadronHealthModel model = CreateModel(out _);
             for (int i = 0; i < MEMBER_COUNT; i++)
             {
-                model.ApplyDamage(MEMBER_HULL, DamageType.ProtonTorpedo, i);
+                model.ApplyDamage(MEMBER_HULL, TestDamageTypes.PROTON_TORPEDO, i);
             }
 
             model.InitializeMembers(CreateMembers());
@@ -147,7 +147,7 @@ namespace EmpireAtWar.Tests.Editor
             SquadronHealthModel model = new SquadronHealthModel(new TestHealthData(), _matrix, modifiers);
             model.InitializeMembers(CreateMembers());
             for (int i = 0; i < MEMBER_COUNT; i++)
-                model.ApplyDamage(MEMBER_HULL * 10f, DamageType.ProtonTorpedo, i);
+                model.ApplyDamage(MEMBER_HULL * 10f, TestDamageTypes.PROTON_TORPEDO, i);
 
             modifiers.SetFleetCommand(false);
             model.InitializeMembers(CreateMembers());
@@ -167,7 +167,7 @@ namespace EmpireAtWar.Tests.Editor
             modifiers.AddShieldSuppression();
             model.SetShieldSuppressed(true);
             for (int i = 0; i < MEMBER_COUNT; i++)
-                model.ApplyDamage(MEMBER_HULL, DamageType.ProtonTorpedo, i);
+                model.ApplyDamage(MEMBER_HULL, TestDamageTypes.PROTON_TORPEDO, i);
             modifiers.RemoveShieldSuppression();
             // The health component unsubscribes before the hazard service releases a dead entity.
             model.InitializeMembers(CreateMembers());
@@ -216,7 +216,7 @@ namespace EmpireAtWar.Tests.Editor
             model.SetShieldSuppressed(true);
             model.RegenerateShields(1f);
             Assert.That(model.Shields, Is.Zero);
-            model.ApplyDamage(5f, DamageType.Laser, 0);
+            model.ApplyDamage(5f, TestDamageTypes.LASER, 0);
             Assert.That(members[0].Health, Is.LessThan(members[0].MaxHealth));
             model.SetShieldSuppressed(false);
             Assert.That(model.Shields, Is.Zero);
@@ -266,12 +266,12 @@ namespace EmpireAtWar.Tests.Editor
             var model = new SquadronHealthModel(data, _matrix, new CombatModifiers());
             HardPointModel[] members = CreateMembers();
             model.InitializeMembers(members);
-            model.ApplyDamage(MEMBER_HULL, DamageType.ProtonTorpedo, 0);
+            model.ApplyDamage(MEMBER_HULL, TestDamageTypes.PROTON_TORPEDO, 0);
             Assert.That(members[1].IsDestroyed, Is.True);
             Assert.That(members[0].Health, Is.EqualTo(3200f));
-            model.ApplyDamage(MEMBER_HULL, DamageType.ProtonTorpedo, 0);
+            model.ApplyDamage(MEMBER_HULL, TestDamageTypes.PROTON_TORPEDO, 0);
             Assert.That(members[2].IsDestroyed, Is.True);
-            model.ApplyDamage(100f, DamageType.ProtonTorpedo, 0);
+            model.ApplyDamage(100f, TestDamageTypes.PROTON_TORPEDO, 0);
             Assert.That(members[0].Health, Is.EqualTo(3100f));
         }
 
@@ -279,9 +279,9 @@ namespace EmpireAtWar.Tests.Editor
         public void ReplenishWingmen_RestoresOnlyDeadEscortsWithoutHealingSurvivors()
         {
             SquadronHealthModel model = CreateModel(out HardPointModel[] members);
-            model.ApplyDamage(10f, DamageType.ProtonTorpedo, 0);
-            model.ApplyDamage(20f, DamageType.ProtonTorpedo, 1);
-            model.ApplyDamage(MEMBER_HULL, DamageType.ProtonTorpedo, 2);
+            model.ApplyDamage(10f, TestDamageTypes.PROTON_TORPEDO, 0);
+            model.ApplyDamage(20f, TestDamageTypes.PROTON_TORPEDO, 1);
+            model.ApplyDamage(MEMBER_HULL, TestDamageTypes.PROTON_TORPEDO, 2);
             Assert.That(model.CanReplenishWingmen, Is.True);
             int oldGeneration = members[2].Generation;
 
@@ -300,8 +300,8 @@ namespace EmpireAtWar.Tests.Editor
         public void ReplenishWingmen_RequiresLivingLeaderAndNeverRevivesDeadSquadron()
         {
             SquadronHealthModel model = CreateModel(out HardPointModel[] members);
-            model.ApplyDamage(MEMBER_HULL, DamageType.ProtonTorpedo, 0);
-            model.ApplyDamage(MEMBER_HULL, DamageType.ProtonTorpedo, 1);
+            model.ApplyDamage(MEMBER_HULL, TestDamageTypes.PROTON_TORPEDO, 0);
+            model.ApplyDamage(MEMBER_HULL, TestDamageTypes.PROTON_TORPEDO, 1);
             Assert.That(model.CanReplenishWingmen, Is.False);
             model.ReplenishWingmen();
             Assert.That(members[0].IsDestroyed, Is.True);
@@ -316,7 +316,7 @@ namespace EmpireAtWar.Tests.Editor
         public void ReplenishWingmen_PreservesShieldSuppression()
         {
             SquadronHealthModel model = CreateModel(out _);
-            model.ApplyDamage(MEMBER_HULL, DamageType.ProtonTorpedo, 1);
+            model.ApplyDamage(MEMBER_HULL, TestDamageTypes.PROTON_TORPEDO, 1);
             model.SetShieldSuppressed(true);
             model.ReplenishWingmen();
             Assert.That(model.AliveCount, Is.EqualTo(MEMBER_COUNT));

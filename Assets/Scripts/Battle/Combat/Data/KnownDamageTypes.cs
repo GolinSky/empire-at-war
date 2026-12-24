@@ -1,0 +1,13 @@
+namespace EmpireAtWar.Battle.Combat
+{
+    /// <summary>
+    /// Damage types code deals by name. How a damage type behaves is never decided here: its damage matrix row holds
+    /// the multipliers and flags.
+    /// </summary>
+    public static class KnownDamageTypes
+    {
+        public const DamageType COMPOSITE_BEAM = (DamageType)12;
+        /// <summary>Precision ability damage: strikes the hull directly.</summary>
+        public const DamageType PRECISION_STRIKE = (DamageType)16;
+    }
+}

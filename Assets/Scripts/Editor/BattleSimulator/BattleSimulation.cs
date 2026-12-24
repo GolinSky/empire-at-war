@@ -140,7 +140,7 @@ namespace EmpireAtWar.Editor.BattleSimulator
             float damage = profile.Damage * profile.GetDamageBias(selected.Definition.ShipClass) *
                            source.Modifiers.DamageMultiplier *
                            _matrix.GetFactionDamageMultiplier(source.Definition.Faction, profile.DamageType) *
-                           BomberTorpedoDamage.GetMultiplier(source.Definition.ShipClass, profile.Family,
+                           BomberTorpedoDamage.GetMultiplier(source.Definition.ShipClass, profile.Traits,
                                selected.Definition.ShipClass) *
                            SiegeDamage.GetMultiplier(source.Definition.ShipClass, selected.Definition.StructureKind);
             for (int i = 0; i < ticks; i++)

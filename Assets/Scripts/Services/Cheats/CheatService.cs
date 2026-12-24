@@ -178,7 +178,7 @@ namespace EmpireAtWar.Services.Cheats
 
                 float maxHull = health.Hull / health.HullPercentage;
                 // Precision strike goes straight to the hull: no shields, no hardpoints.
-                healthFacade.ApplyDamage(maxHull * hullFraction, DamageType.PrecisionStrike, 0);
+                healthFacade.ApplyDamage(maxHull * hullFraction, KnownDamageTypes.PRECISION_STRIKE, 0);
                 damaged++;
             }
 

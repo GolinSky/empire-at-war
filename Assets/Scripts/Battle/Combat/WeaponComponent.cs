@@ -204,7 +204,7 @@ namespace EmpireAtWar.Battle.Combat
                 hardPoint.MainBatterySalvoStarted += OnMainBatterySalvoStarted;
                 hardPoint.AttackEmitted += OnAttackEmitted;
                 if (_artillery != null)
-                    _artillery.RegisterMount(hardPoint, profile.Family, _viewTransform.position);
+                    _artillery.RegisterMount(hardPoint, profile.IsLauncher, _viewTransform.position);
             }
 
             if (_artillery != null)
@@ -939,7 +939,7 @@ namespace EmpireAtWar.Battle.Combat
             float damage = profile.Damage * profile.GetDamageBias(attackData.TargetClass) *
                            _modifiers.GetDamageMultiplier(target) *
                            _damageMatrix.GetFactionDamageMultiplier(_damageFaction, profile.DamageType) *
-                           BomberTorpedoDamage.GetMultiplier(_attackerClass, profile.Family, attackData.TargetClass);
+                           BomberTorpedoDamage.GetMultiplier(_attackerClass, profile.Traits, attackData.TargetClass);
             if (SiegeDamage.HasSiegeBonus(_attackerClass) &&
                 target.TryGetFacade(out IStructureKindFacade structure))
                 damage *= SiegeDamage.GetMultiplier(_attackerClass, structure.Kind);

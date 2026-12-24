@@ -3,8 +3,8 @@ using EmpireAtWar.Battle.Entities;
 namespace EmpireAtWar.Battle.Combat
 {
     /// <summary>
-    /// Bomber squadron torpedoes hit capital-sized ships harder. Ship torpedoes (<see cref="WeaponFamily.Torpedo"/>) and
-    /// torpedoes of fighters or heroes keep their normal damage.
+    /// Bomber squadron torpedoes (<see cref="WeaponTraits.BomberTorpedo"/>) hit capital-sized ships harder. Ship
+    /// torpedoes and torpedoes of fighters or heroes keep their normal damage.
     /// </summary>
     public static class BomberTorpedoDamage
     {
@@ -12,9 +12,9 @@ namespace EmpireAtWar.Battle.Combat
         private const float BATTLE_CRUISER_MULTIPLIER = 3f;
         private const float DREADNOUGHT_MULTIPLIER = 4f;
 
-        public static float GetMultiplier(ShipClass attackerClass, WeaponFamily family, ShipClass targetClass)
+        public static float GetMultiplier(ShipClass attackerClass, WeaponTraits traits, ShipClass targetClass)
         {
-            if (attackerClass != ShipClass.Bomber || family != WeaponFamily.FighterTorpedo) return 1f;
+            if (attackerClass != ShipClass.Bomber || (traits & WeaponTraits.BomberTorpedo) == 0) return 1f;
             return targetClass switch
             {
                 ShipClass.Capital => CAPITAL_MULTIPLIER,

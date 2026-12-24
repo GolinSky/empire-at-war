@@ -62,11 +62,11 @@ namespace EmpireAtWar.Tests.Editor
                 TryGetFacade(out TFacade facade) ? facade : throw new System.InvalidOperationException(typeof(TFacade).Name);
         }
 
-        [TestCase(SiteFacilityType.QuadLaserSatellite, DefendPlatformType.QuadLaserSatellite, WeaponType.DualRepeatingPointDefense)]
-        [TestCase(SiteFacilityType.TurbolaserSatellite, DefendPlatformType.TurbolaserSatellite, WeaponType.DualMediumTurboLaser)]
-        [TestCase(SiteFacilityType.IonSatellite, DefendPlatformType.IonSatellite, WeaponType.MediumIonCannon)]
-        [TestCase(SiteFacilityType.MassDriverSatellite, DefendPlatformType.MassDriverSatellite, WeaponType.MassDriver)]
-        [TestCase(SiteFacilityType.MissileSatellite, DefendPlatformType.MissileSatellite, WeaponType.HeavyAssaultMissile)]
+        [TestCase(SiteFacilityType.QuadLaserSatellite, DefendPlatformType.QuadLaserSatellite, TestWeapons.DUAL_REPEATING_POINT_DEFENSE)]
+        [TestCase(SiteFacilityType.TurbolaserSatellite, DefendPlatformType.TurbolaserSatellite, TestWeapons.DUAL_MEDIUM_TURBOLASER)]
+        [TestCase(SiteFacilityType.IonSatellite, DefendPlatformType.IonSatellite, TestWeapons.MEDIUM_ION_CANNON)]
+        [TestCase(SiteFacilityType.MassDriverSatellite, DefendPlatformType.MassDriverSatellite, TestWeapons.MASS_DRIVER)]
+        [TestCase(SiteFacilityType.MissileSatellite, DefendPlatformType.MissileSatellite, TestWeapons.HEAVY_ASSAULT_MISSILE)]
         public void Satellite_HasRegisteredWeaponPrefabAndData(SiteFacilityType facility,
             DefendPlatformType platform, WeaponType weapon)
         {

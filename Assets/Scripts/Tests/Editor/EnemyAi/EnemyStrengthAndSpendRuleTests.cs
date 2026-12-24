@@ -125,7 +125,7 @@ namespace EmpireAtWar.Tests.Editor
             DamageMatrixData matrix =
                 AssetDatabase.LoadAssetAtPath<DamageMatrixData>("Assets/Settings/Data/Models/Weapon/DamageMatrixData.asset");
             Assert.That(matrix, Is.Not.Null);
-            var rate = new AbilityDamageRate(DamageType.Superlaser, 1000f, 50f,
+            var rate = new AbilityDamageRate(TestDamageTypes.SUPERLASER, 1000f, 50f,
                 target => target == ShipClass.Dreadnought ? 2f : 0f);
             Assert.That(rate.DamagePerSecond, Is.EqualTo(20f).Within(1e-4f));
 

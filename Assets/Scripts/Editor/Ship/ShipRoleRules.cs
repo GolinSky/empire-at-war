@@ -29,9 +29,17 @@ namespace EmpireAtWar.Editor
         /// <summary>A faction mark needs its class medians this far from the all-faction class medians on average.</summary>
         public const float FACTION_MARK_BAND = 0.1f;
 
-        public static readonly WeaponFamily[] MissileFamilies = { WeaponFamily.Missile, WeaponFamily.Torpedo };
-        public static readonly WeaponFamily[] IonFamilies = { WeaponFamily.Ion, WeaponFamily.IonTorpedo };
-        public static readonly WeaponFamily[] AntiStrikecraftFamilies = { WeaponFamily.Laser, WeaponFamily.PointDefense };
+        // Ship weapon families that share a role with another family; every other family counts alone.
+        private const WeaponFamily LASER = (WeaponFamily)0;
+        private const WeaponFamily ION = (WeaponFamily)2;
+        private const WeaponFamily MISSILE = (WeaponFamily)4;
+        private const WeaponFamily TORPEDO = (WeaponFamily)5;
+        private const WeaponFamily ION_TORPEDO = (WeaponFamily)6;
+        private const WeaponFamily POINT_DEFENSE = (WeaponFamily)7;
+
+        public static readonly WeaponFamily[] MissileFamilies = { MISSILE, TORPEDO };
+        public static readonly WeaponFamily[] IonFamilies = { ION, ION_TORPEDO };
+        public static readonly WeaponFamily[] AntiStrikecraftFamilies = { LASER, POINT_DEFENSE };
         /// <summary>Families counted together for a weapon share; every other family counts alone.</summary>
         private static readonly WeaponFamily[][] FamilyGroups = { MissileFamilies, IonFamilies, AntiStrikecraftFamilies };
         /// <summary>Abilities that make a ship a support ship.</summary>

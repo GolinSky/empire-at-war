@@ -32,7 +32,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 Color[] colors = owners.Select(owner =>
                     weapon.WithUnitBoltColor(Weapons.GetProfile(entry.WeaponType, owner)).Color).Distinct().ToArray();
-                Assert.That(colors, Has.Length.EqualTo(1), $"{ship} {entry.WeaponType}");
+                Assert.That(colors, Has.Length.EqualTo(1), $"{ship} {CombatLogKeys.Get(entry.WeaponType)}");
             }
         }
 
@@ -41,7 +41,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase("Underworld/Merciless")]
         public void PlasmaMegaCannon_KeepsItsWeaponColor(string ship)
         {
-            WeaponProfile plasma = Weapons.GetProfile(WeaponType.AggressorPlasmaMegaCannon);
+            WeaponProfile plasma = Weapons.GetProfile(TestWeapons.AGGRESSOR_PLASMA_MEGA_CANNON);
 
             Assert.That(LoadWeapon(LoadShip(ship)).WithUnitBoltColor(plasma).Color, Is.EqualTo(plasma.Color));
         }
@@ -49,7 +49,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void UnitBoltColor_ChangesOnlyTheColor()
         {
-            WeaponProfile stock = Weapons.GetProfile(WeaponType.HeavyQuadMassDriver);
+            WeaponProfile stock = Weapons.GetProfile(TestWeapons.HEAVY_QUAD_MASS_DRIVER);
             WeaponProfile colored = LoadWeapon(LoadShip("Underworld/Vengeance")).WithUnitBoltColor(stock);
 
             Assert.That(colored.Color, Is.Not.EqualTo(stock.Color));

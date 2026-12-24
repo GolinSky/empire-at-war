@@ -48,9 +48,9 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 var weapons = root.GetComponentsInChildren<WeaponHardPoint>(true).Where(point =>
-                    point.WeaponType == WeaponType.HeavyTripleTurbolaser ||
-                    point.WeaponType == WeaponType.HeavyDualIonCannon ||
-                    point.WeaponType == WeaponType.DualMediumTurboLaser).ToArray();
+                    point.WeaponType == TestWeapons.HEAVY_TRIPLE_TURBOLASER ||
+                    point.WeaponType == TestWeapons.HEAVY_DUAL_ION_CANNON ||
+                    point.WeaponType == TestWeapons.DUAL_MEDIUM_TURBOLASER).ToArray();
                 foreach (float heading in new[] { 0f, 73f })
                 {
                     root.transform.rotation = Quaternion.Euler(0f, heading, 0f);

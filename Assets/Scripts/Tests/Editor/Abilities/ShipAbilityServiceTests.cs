@@ -376,7 +376,7 @@ namespace EmpireAtWar.Tests.Editor
                 restoredService.Clear();
                 service.Advance(100f / settings.Projectile.ProjectileSpeed + 0.01f);
                 Assert.That(targetHealth.DamageReceived, Is.EqualTo(authority ? settings.Damage : 0f));
-                if (authority) Assert.That(targetHealth.LastDamageType, Is.EqualTo(DamageType.PrecisionStrike));
+                if (authority) Assert.That(targetHealth.LastDamageType, Is.EqualTo(KnownDamageTypes.PRECISION_STRIKE));
                 Assert.That(caster.Slots[0].State, Is.EqualTo(ShipAbilityState.Recovering));
                 Assert.That(caster.Slots[0].TimeLeft, Is.EqualTo(definition.RecoveryDelay));
                 service.Advance(definition.RecoveryDelay - 1f);

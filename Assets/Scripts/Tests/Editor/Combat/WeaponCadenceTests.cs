@@ -1,6 +1,7 @@
 using System.Reflection;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Tests.Editor;
 using NUnit.Framework;
 using UnityEngine;
 using Utilities.ScriptUtils.Time;
@@ -91,11 +92,11 @@ namespace EmpireAtWar.Tests.Weapon
             Assert.That(_weapon.PendingShotIntervalRatio, Is.EqualTo(1f));
         }
 
-        [TestCase(WeaponFamily.Missile)]
-        [TestCase(WeaponFamily.Torpedo)]
-        [TestCase(WeaponFamily.IonTorpedo)]
-        [TestCase(WeaponFamily.FighterMissile)]
-        [TestCase(WeaponFamily.FighterTorpedo)]
+        [TestCase(TestWeaponFamilies.MISSILE)]
+        [TestCase(TestWeaponFamilies.TORPEDO)]
+        [TestCase(TestWeaponFamilies.ION_TORPEDO)]
+        [TestCase(TestWeaponFamilies.FIGHTER_MISSILE)]
+        [TestCase(TestWeaponFamilies.FIGHTER_TORPEDO)]
         public void LauncherCadence_UsesFullSalvoAndIgnoresWeaponPower(WeaponFamily family)
         {
             WeaponProfile launcher = Profile(3, 0.2f, 4f, 450f, 172.9f, family);
@@ -154,9 +155,9 @@ namespace EmpireAtWar.Tests.Weapon
         }
 
         private WeaponProfile Profile(int shots, float interval, float reload, float range, float speed,
-            WeaponFamily family = WeaponFamily.Laser) =>
-            new WeaponProfile(WeaponType.Laser, "Cadence", family, DamageType.Laser,
+            WeaponFamily family = TestWeaponFamilies.LASER) =>
+            new WeaponProfile(TestWeapons.LASER, "Cadence", family, TestDamageTypes.LASER,
                 7f, shots, interval, reload, range, false, false, _shot, speed, Color.white,
-                Vector3.one, false, false, default, default, 0f);
+                Vector3.one, false, false, default, default, 0f, traits: TestWeaponFamilies.GetTraits(family));
     }
 }

@@ -22,6 +22,8 @@ namespace EmpireAtWar.Composition
             AssetRegistrations.RegisterShared<SuperWeaponCatalog>(builder, assets);
             AssetRegistrations.RegisterShared<WeaponsData>(builder, assets);
             AssetRegistrations.RegisterShared<DamageMatrixData>(builder, assets);
+            CombatLogKeys.Register(assets.Load<WeaponsData>(nameof(WeaponsData)),
+                assets.Load<DamageMatrixData>(nameof(DamageMatrixData)));
             AssetRegistrations.RegisterShared<LayerData>(builder, assets);
             AssetRegistrations.RegisterShared<ReinforcementData>(builder, assets);
             AssetRegistrations.RegisterShared<BattleRulesCatalog>(builder, assets);

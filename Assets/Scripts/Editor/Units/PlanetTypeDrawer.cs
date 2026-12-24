@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Map;
 using UnityEditor;
-using UnityEngine;
 
 namespace EmpireAtWar.Editor
 {
@@ -11,24 +10,8 @@ namespace EmpireAtWar.Editor
     {
         private const string CATALOG_PATH = "Assets/Settings/Data/Models/Map/PlanetCatalog.asset";
 
-        public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
-        {
-            // A planet definition declares its own id, so a new one needs a number that no catalog row has yet.
-            if (property.serializedObject.targetObject is PlanetDefinition)
-            {
-                EditorGUI.BeginChangeCheck();
-                using EditorGUI.PropertyScope scope = new EditorGUI.PropertyScope(position, label, property);
-                int id = EditorGUI.DelayedIntField(position, scope.content, property.intValue);
-                if (EditorGUI.EndChangeCheck())
-                {
-                    property.intValue = id;
-                }
-
-                return;
-            }
-
-            base.OnGUI(position, property, label);
-        }
+        protected override bool DeclaresId(SerializedProperty property) =>
+            property.serializedObject.targetObject is PlanetDefinition;
 
         protected override IEnumerable<(int Id, string Key)> ReadCatalog() =>
             AssetDatabase.LoadAssetAtPath<PlanetCatalog>(CATALOG_PATH).Planets

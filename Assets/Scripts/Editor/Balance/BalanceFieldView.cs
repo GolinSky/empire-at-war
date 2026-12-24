@@ -71,10 +71,10 @@ namespace EmpireAtWar.Editor.Balance
                 case BalanceValueKind.Enum:
                     if (field.Stat == "WeaponType")
                     {
-                        var choices = usage.WeaponIds.Select(id => Enum.GetName(field.EnumType, id)).ToList();
+                        var choices = usage.WeaponIds.Select(field.NameOf).ToList();
                         DropdownField weapon = new DropdownField(field.Label, choices, -1);
                         weapon.SetValueWithoutNotify(Display(field, value));
-                        weapon.RegisterValueChangedCallback(evt => edit(Convert.ToInt32(Enum.Parse(field.EnumType, evt.newValue)).ToString()));
+                        weapon.RegisterValueChangedCallback(evt => edit(usage.WeaponIds.First(id => field.NameOf(id) == evt.newValue).ToString()));
                         return weapon;
                     }
                     if (field.CatalogNames != null)

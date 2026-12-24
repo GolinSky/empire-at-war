@@ -87,7 +87,7 @@ namespace EmpireAtWar.Tests.Editor
         public void PreferredTarget_ComesBeforeAWeakerOtherTarget()
         {
             SimUnitDefinition shooter = BattleSimulationTests.Unit("A", 100, 0);
-            shooter.Mounts.Add(new SimMountDefinition { Profile = Profile(family: WeaponFamily.Laser, preferred: TargetPreference.Strikecraft) });
+            shooter.Mounts.Add(new SimMountDefinition { Profile = Profile(family: TestWeaponFamilies.LASER, preferred: TargetPreference.Strikecraft) });
 
             BattleResult result = Run(Setup(0f), shooter, BattleSimulationTests.Unit("B", 5, 0), Fighter("C"));
 
@@ -102,7 +102,7 @@ namespace EmpireAtWar.Tests.Editor
             setup.Distance = 1000f;
             SimUnitDefinition shooter = BattleSimulationTests.Unit("A", 100, 0);
             // Range 10 at speed 10: the shot lands after one second instead of a hundred.
-            shooter.Mounts.Add(new SimMountDefinition { Profile = Profile(family: WeaponFamily.Laser, reload: 30f) });
+            shooter.Mounts.Add(new SimMountDefinition { Profile = Profile(family: TestWeaponFamilies.LASER, reload: 30f) });
 
             Assert.That(Run(setup, shooter, Fighter("B")).Units[1].HullDamage, Is.EqualTo(10f));
             Assert.That(Run(setup, shooter, BattleSimulationTests.Unit("B", 100, 0)).Units[1].HullDamage, Is.Zero,
@@ -194,7 +194,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             SimUnitDefinition bomber = BattleSimulationTests.Unit("A", 100, 0);
             bomber.Mounts.Add(new SimMountDefinition { OncePerAttackRun = true,
-                Profile = Profile(family: WeaponFamily.FighterTorpedo, reload: reload) });
+                Profile = Profile(family: TestWeaponFamilies.FIGHTER_TORPEDO, reload: reload) });
             SquadronData flight = ScriptableObject.CreateInstance<SquadronData>();
             bomber.AttackRuns = new SimAttackRuns(flight);
             Object.DestroyImmediate(flight);
@@ -211,11 +211,12 @@ namespace EmpireAtWar.Tests.Editor
             return unit;
         }
 
-        private static WeaponProfile Profile(WeaponFamily family = WeaponFamily.Turbolaser, float reload = 1f,
+        private static WeaponProfile Profile(WeaponFamily family = TestWeaponFamilies.TURBOLASER, float reload = 1f,
             TargetPreference preferred = TargetPreference.Any, bool blast = false) =>
-            new WeaponProfile(WeaponType.TurboLaser, "Test", family, DamageType.Turbolaser, 10f, 1, 0f, reload, 10f, false, false,
+            new WeaponProfile(TestWeapons.TURBOLASER, "Test", family, TestDamageTypes.TURBOLASER, 10f, 1, 0f, reload, 10f, false, false,
                 null, 10f, Color.white, Vector3.one, false, false, default, default, 0f, preferred,
-                blastDamage: blast ? BLAST_DAMAGE : 0f, blastRadius: BLAST_RADIUS);
+                blastDamage: blast ? BLAST_DAMAGE : 0f, blastRadius: BLAST_RADIUS,
+                traits: TestWeaponFamilies.GetTraits(family));
 
         private static BattleSetup Setup(float timeLimit) =>
             // The time limit must be positive; one step completes after the shots of time zero landed.

@@ -21,7 +21,7 @@ namespace EmpireAtWar.Editor.Balance
                     using (SerializedObject sourceData = new SerializedObject(source))
                         // Generic mount templates can have an unassigned enum sentinel overridden by every unit.
                         // It has no runtime consumers and is not a canonical balance assignment.
-                        if (!users.Any() && mount.Kind == BalanceValueKind.Enum && !System.Enum.IsDefined(mount.EnumType, sourceData.FindProperty(mount.Path).intValue)) continue;
+                        if (!users.Any() && mount.Kind == BalanceValueKind.Enum && mount.NameOf(sourceData.FindProperty(mount.Path).intValue) == null) continue;
                     BalanceField shared = registry.Add(source, mount.Stat, mount.Path, BalanceFieldGroup.Hardpoints,
                         "Shared mount source / " + source.name, BalanceFieldOwner.SharedProfile, true, users, mount.EnumType,
                         mount.Minimum, mount.Maximum, mount.Positive, dependency: "source:" + GlobalObjectId.GetGlobalObjectIdSlow(source));

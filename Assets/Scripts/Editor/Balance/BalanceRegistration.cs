@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using UnityEditor;
 using UnityEngine;
@@ -17,7 +18,8 @@ namespace EmpireAtWar.Editor.Balance
         private readonly Dictionary<Object, string> _targetIdentities = new Dictionary<Object, string>();
         private readonly Dictionary<Object, List<BalanceField>> _targetFields = new Dictionary<Object, List<BalanceField>>();
         private readonly Dictionary<Type, Object> _settings = new Dictionary<Type, Object>();
-        private Dictionary<int, string> _squadronNames;
+        private readonly Dictionary<Type, IReadOnlyDictionary<int, string>> _catalogNames =
+            new Dictionary<Type, IReadOnlyDictionary<int, string>>();
 
         public IEnumerable<BalanceField> FieldsFor(Object target) => _targetFields.TryGetValue(target, out List<BalanceField> fields)
             ? fields : Enumerable.Empty<BalanceField>();
@@ -51,7 +53,7 @@ namespace EmpireAtWar.Editor.Balance
                     field = new BalanceField
                     {
                         Key = identity, Stat = key, Path = path, Target = target, Group = group, Context = context,
-                        Owner = owner, Shared = shared, Kind = kind, EnumType = enumType, CatalogNames = enumType == typeof(SquadronType) ? SquadronNames() : null, Minimum = minimum,
+                        Owner = owner, Shared = shared, Kind = kind, EnumType = enumType, CatalogNames = NamesOf(enumType), Minimum = minimum,
                         Maximum = maximum, Positive = positive, Label = ObjectNames.NicifyVariableName(key.Split('/').Last()),
                         AliasWarning = alias, Dependency = dependency
                     };
@@ -72,8 +74,32 @@ namespace EmpireAtWar.Editor.Balance
             }
         }
 
-        private Dictionary<int, string> SquadronNames() => _squadronNames ??=
-            Resolve<UnitCatalog>().Squadrons.ToDictionary(squadron => squadron.Id, squadron => squadron.Key);
+        /// <summary>Id → key from the asset that lists the ids; null when the enum itself does.</summary>
+        private IReadOnlyDictionary<int, string> NamesOf(Type idType)
+        {
+            if (idType == null) return null;
+            if (!_catalogNames.TryGetValue(idType, out IReadOnlyDictionary<int, string> names))
+            {
+                names = ReadNames(idType);
+                _catalogNames.Add(idType, names);
+            }
+
+            return names;
+        }
+
+        private IReadOnlyDictionary<int, string> ReadNames(Type idType)
+        {
+            if (idType == typeof(SquadronType))
+                return Resolve<UnitCatalog>().Squadrons.ToDictionary(squadron => squadron.Id, squadron => squadron.Key);
+            if (idType == typeof(WeaponType))
+                return Resolve<WeaponsData>().Weapons.ToDictionary(weapon => (int)weapon.WeaponType, weapon => weapon.Key);
+            if (idType == typeof(WeaponFamily))
+                return Resolve<WeaponsData>().Families.ToDictionary(family => (int)family.Family, family => family.Key);
+            if (idType == typeof(DamageType))
+                return Resolve<DamageMatrixData>().DamageTypes
+                    .ToDictionary(damageType => (int)damageType.DamageType, damageType => damageType.Key);
+            return null;
+        }
 
         public static string Auto(string name) => $"<{name}>k__BackingField";
 

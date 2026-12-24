@@ -510,7 +510,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             _recorder.Scuttle(ship, health.Hull);
             // Precision strike goes straight to the hull; twice the remaining hull and shields ends the ship.
             ship.GetFacade<IDamageableFacade>().ApplyDamage(2f * (health.Hull + health.Shields) + 1f,
-                DamageType.PrecisionStrike, 0);
+                KnownDamageTypes.PRECISION_STRIKE, 0);
         }
 
         private void PruneDeadShips(List<IShipEntity> ships)

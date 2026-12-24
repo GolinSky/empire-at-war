@@ -106,8 +106,8 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(_haze.Attempts, Is.Zero);
         }
 
-        private static WeaponProfile Profile(Vector3 size) => new WeaponProfile(WeaponType.Laser, "Test",
-            WeaponFamily.Laser, DamageType.Laser, 1f, 1, 1f, 1f, 100f, false, false, null, 100f, Color.white, size,
+        private static WeaponProfile Profile(Vector3 size) => new WeaponProfile(TestWeapons.LASER, "Test",
+            TestWeaponFamilies.LASER, TestDamageTypes.LASER, 1f, 1, 1f, 1f, 100f, false, false, null, 100f, Color.white, size,
             false, false, default, default, 0f);
 
         private sealed class FireEvents : IWeaponFireEvents

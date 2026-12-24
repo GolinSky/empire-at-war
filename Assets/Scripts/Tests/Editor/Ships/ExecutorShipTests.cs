@@ -44,8 +44,8 @@ namespace EmpireAtWar.Tests.Editor
         public void SavedWeaponProfiles_HaveShotPrefabsAndDefenseRoles()
         {
             WeaponsData profiles = AssetDatabase.LoadAssetAtPath<WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
-            Assert.That(profiles.GetProfile(WeaponType.HeavyDualMissileLauncher).Interceptable, Is.True);
-            Assert.That(profiles.GetProfile(WeaponType.ExecutorPointDefense).StrikecraftOnly, Is.True);
+            Assert.That(profiles.GetProfile(TestWeapons.HEAVY_DUAL_MISSILE_LAUNCHER).Interceptable, Is.True);
+            Assert.That(profiles.GetProfile(TestWeapons.EXECUTOR_POINT_DEFENSE).StrikecraftOnly, Is.True);
             foreach (WeaponHardPoint weapon in AssetDatabase.LoadAssetAtPath<GameObject>(VIEW).GetComponentsInChildren<WeaponHardPoint>(true))
                 Assert.That(profiles.GetProfile(weapon.WeaponType).ShotPrefab, Is.Not.Null, weapon.name);
         }

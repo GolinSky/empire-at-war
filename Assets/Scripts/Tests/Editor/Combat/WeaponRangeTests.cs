@@ -26,15 +26,15 @@ namespace EmpireAtWar.Tests.Editor
                 CombatModifiers modifiers = new CombatModifiers();
                 ArtilleryCapability artillery = new ArtilleryCapability();
                 modifiers.Changed += () => artillery.UpdateVisionMultiplier(modifiers.VisionMultiplier);
-                WeaponHardPoint missile = AddMount(hull, modifiers, WeaponFamily.Missile, DamageType.Missile,
+                WeaponHardPoint missile = AddMount(hull, modifiers, TestWeaponFamilies.MISSILE, TestDamageTypes.MISSILE,
                     700f, Vector3.back * 30f);
-                WeaponHardPoint torpedo = AddMount(hull, modifiers, WeaponFamily.IonTorpedo, DamageType.Ion,
+                WeaponHardPoint torpedo = AddMount(hull, modifiers, TestWeaponFamilies.ION_TORPEDO, TestDamageTypes.ION,
                     450f, Vector3.right * 10f);
-                WeaponHardPoint gun = AddMount(hull, modifiers, WeaponFamily.Turbolaser, DamageType.Turbolaser,
+                WeaponHardPoint gun = AddMount(hull, modifiers, TestWeaponFamilies.TURBOLASER, TestDamageTypes.TURBOLASER,
                     600f, Vector3.zero);
-                artillery.RegisterMount(missile, WeaponFamily.Missile, hull.transform.position);
-                artillery.RegisterMount(torpedo, WeaponFamily.IonTorpedo, hull.transform.position);
-                artillery.RegisterMount(gun, WeaponFamily.Turbolaser, hull.transform.position);
+                artillery.RegisterMount(missile, true, hull.transform.position);
+                artillery.RegisterMount(torpedo, true, hull.transform.position);
+                artillery.RegisterMount(gun, false, hull.transform.position);
 
                 Assert.That(artillery.GetArtilleryRange(ShipClass.Capital), Is.EqualTo(670f));
                 int revision = artillery.ArtilleryRevision;
@@ -78,13 +78,13 @@ namespace EmpireAtWar.Tests.Editor
             {
                 CombatModifiers modifiers = new CombatModifiers();
                 ArtilleryCapability artillery = new ArtilleryCapability();
-                WeaponHardPoint missile = AddMount(hull, modifiers, WeaponFamily.Missile, DamageType.Missile,
+                WeaponHardPoint missile = AddMount(hull, modifiers, TestWeaponFamilies.MISSILE, TestDamageTypes.MISSILE,
                     700f, Vector3.forward * 10f);
-                WeaponHardPoint sternMain = AddMount(hull, modifiers, WeaponFamily.Turbolaser, DamageType.Turbolaser,
+                WeaponHardPoint sternMain = AddMount(hull, modifiers, TestWeaponFamilies.TURBOLASER, TestDamageTypes.TURBOLASER,
                     500f, Vector3.back * 30f);
                 typeof(WeaponHardPoint).GetField("mainBattery", PRIVATE_INSTANCE).SetValue(sternMain, true);
-                artillery.RegisterMount(missile, WeaponFamily.Missile, hull.transform.position);
-                artillery.RegisterMount(sternMain, WeaponFamily.Turbolaser, hull.transform.position);
+                artillery.RegisterMount(missile, true, hull.transform.position);
+                artillery.RegisterMount(sternMain, false, hull.transform.position);
 
                 Assert.That(artillery.GetArtilleryRange(ShipClass.Capital), Is.EqualTo(470f));
 
@@ -105,9 +105,9 @@ namespace EmpireAtWar.Tests.Editor
             {
                 WeaponComponent weapon = hull.AddComponent<WeaponComponent>();
                 CombatModifiers modifiers = new CombatModifiers();
-                WeaponHardPoint missile = AddMount(hull, modifiers, WeaponFamily.Missile, DamageType.Missile,
+                WeaponHardPoint missile = AddMount(hull, modifiers, TestWeaponFamilies.MISSILE, TestDamageTypes.MISSILE,
                     700f, Vector3.back * 30f);
-                WeaponHardPoint gun = AddMount(hull, modifiers, WeaponFamily.Turbolaser, DamageType.Turbolaser,
+                WeaponHardPoint gun = AddMount(hull, modifiers, TestWeaponFamilies.TURBOLASER, TestDamageTypes.TURBOLASER,
                     500f, Vector3.zero);
                 typeof(WeaponComponent).GetField("hardPoints", PRIVATE_INSTANCE)
                     .SetValue(weapon, new List<WeaponHardPoint> { missile, gun });
@@ -172,7 +172,7 @@ namespace EmpireAtWar.Tests.Editor
             typeof(HardPoint).GetField("spawnDestroyedExplosion", PRIVATE_INSTANCE).SetValue(mount, false);
             WeaponProfile profile = new WeaponProfile(default, family.ToString(), family, damageType, 1f,
                 1, 0f, 1f, range, false, false, shot, 100f, Color.white, Vector3.one,
-                false, false, default, default, 0f);
+                false, false, default, default, 0f, traits: TestWeaponFamilies.GetTraits(family));
             mount.SetData(profile, range, 0f, null, null, modifiers, null, null, null);
             return mount;
         }

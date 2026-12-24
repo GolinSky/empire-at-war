@@ -47,14 +47,14 @@ namespace EmpireAtWar.Tests.Editor
         {
             GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
             WeaponHardPoint[] batteries = view.GetComponentsInChildren<WeaponHardPoint>(true)
-                .Where(w => w.WeaponType == WeaponType.ISDIIOctupleTurbolaser || w.WeaponType == WeaponType.ISDIIQuadIonCannon).ToArray();
+                .Where(w => w.WeaponType == TestWeapons.ISD_II_OCTUPLE_TURBOLASER || w.WeaponType == TestWeapons.ISD_II_QUAD_ION_CANNON).ToArray();
             Assert.That(batteries.Count(w => w.transform.localPosition.x < 0), Is.GreaterThan(0));
             Assert.That(batteries.Count(w => w.transform.localPosition.x < 0), Is.EqualTo(batteries.Count(w => w.transform.localPosition.x > 0)),
                 "Broadsides must be symmetric.");
             foreach (WeaponHardPoint battery in batteries)
             {
                 float side = battery.transform.localPosition.x < 0 ? -90f : 90f;
-                bool isOctuple = battery.WeaponType == WeaponType.ISDIIOctupleTurbolaser;
+                bool isOctuple = battery.WeaponType == TestWeapons.ISD_II_OCTUPLE_TURBOLASER;
                 Assert.That(new SerializedObject(battery).FindProperty("mainBattery").boolValue, Is.EqualTo(isOctuple), battery.name);
                 if (isOctuple)
                 {
@@ -94,15 +94,15 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(definition.Settings, Is.TypeOf<PowerToMainBatteriesSettings>());
             WeaponsData profiles = AssetDatabase.LoadAssetAtPath<WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
             // Main batteries are Heavy Octuple / Quad mounts: the family's salvo, damage scaled by the mount rule.
-            WeaponProfile heavyTurbolaser = profiles.GetProfile(WeaponType.HeavyTurboLaser);
-            WeaponProfile octuple = profiles.GetProfile(WeaponType.ISDIIOctupleTurbolaser);
+            WeaponProfile heavyTurbolaser = profiles.GetProfile(TestWeapons.HEAVY_TURBOLASER);
+            WeaponProfile octuple = profiles.GetProfile(TestWeapons.ISD_II_OCTUPLE_TURBOLASER);
             Assert.That(octuple.ShotsPerSalvo, Is.EqualTo(heavyTurbolaser.ShotsPerSalvo));
             Assert.That(octuple.Damage, Is.EqualTo(heavyTurbolaser.Damage * profiles.GetMount(WeaponMount.Octuple).DamageMultiplier).Within(0.01f));
             Assert.That(octuple.Range, Is.EqualTo(heavyTurbolaser.Range).Within(0.01f));
-            Assert.That(profiles.GetProfile(WeaponType.ISDIIQuadIonCannon).Damage,
-                Is.EqualTo(profiles.GetProfile(WeaponType.HeavyIonCannon).Damage * profiles.GetMount(WeaponMount.Quad).DamageMultiplier).Within(0.01f));
-            Assert.That(profiles.GetProfile(WeaponType.ISDIIQuadIonCannon).Range,
-                Is.EqualTo(profiles.GetProfile(WeaponType.HeavyIonCannon).Range).Within(0.01f));
+            Assert.That(profiles.GetProfile(TestWeapons.ISD_II_QUAD_ION_CANNON).Damage,
+                Is.EqualTo(profiles.GetProfile(TestWeapons.HEAVY_ION_CANNON).Damage * profiles.GetMount(WeaponMount.Quad).DamageMultiplier).Within(0.01f));
+            Assert.That(profiles.GetProfile(TestWeapons.ISD_II_QUAD_ION_CANNON).Range,
+                Is.EqualTo(profiles.GetProfile(TestWeapons.HEAVY_ION_CANNON).Range).Within(0.01f));
         }
 
         [TestCase("Assets/Prefabs/Models/Ships/Empire/Models/ISDII.prefab")]

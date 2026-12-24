@@ -57,8 +57,8 @@ namespace EmpireAtWar.Tests.Editor
                         null, PlayerId.None, null, null, owner.transform, new OfflineSession(PlayerId.None), attacker, 2L, null, null });
                 coordinator.Register(weapon);
                 var bias = new ShipClassValues(1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1.25f, 1f);
-                var profile = new WeaponProfile(WeaponType.TurboLaser, "Test", WeaponFamily.Turbolaser,
-                    DamageType.Turbolaser, 120f, 1, 0f, 1f, 100f, false, false, null, 100f, Color.white,
+                var profile = new WeaponProfile(TestWeapons.TURBOLASER, "Test", TestWeaponFamilies.TURBOLASER,
+                    TestDamageTypes.TURBOLASER, 120f, 1, 0f, 1f, 100f, false, false, null, 100f, Color.white,
                     Vector3.one, false, true, bias, default, 0f);
 
                 weapon.ApplyDamage(new TargetGroup(health, null, hardPoint, target), hardPoint, profile, 0f, 0.25f, null);

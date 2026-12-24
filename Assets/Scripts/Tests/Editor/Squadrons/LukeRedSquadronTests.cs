@@ -37,7 +37,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 Assert.That(flight.GetArrayElementAtIndex(i).objectReferenceValue, Is.EqualTo(fighters[i]));
                 Assert.That(health.GetArrayElementAtIndex(i).objectReferenceValue, Is.EqualTo(fighters[i]));
-                WeaponType expected = i == 0 ? WeaponType.LukeSkywalkerLaser : WeaponType.RedSquadronEscortLaser;
+                WeaponType expected = i == 0 ? TestWeapons.LUKE_SKYWALKER_LASER : TestWeapons.RED_SQUADRON_ESCORT_LASER;
                 Assert.That(fighters[i].GetComponentsInChildren<WeaponHardPoint>(true).Select(gun => gun.WeaponType),
                     Is.EqualTo(new[] { expected }), fighters[i].name);
             }
@@ -91,14 +91,14 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(luke.CruiseSpeed, Is.GreaterThan(0f));
             Assert.That(luke.WeaponLoadout.Select(weapon => (weapon.WeaponType, weapon.Count)), Is.EquivalentTo(new[]
             {
-                (WeaponType.LukeSkywalkerLaser, 1), (WeaponType.RedSquadronEscortLaser, luke.MemberCount - 1)
+                (TestWeapons.LUKE_SKYWALKER_LASER, 1), (TestWeapons.RED_SQUADRON_ESCORT_LASER, luke.MemberCount - 1)
             }));
             WeaponsData weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>(
                 "Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
             float dps = luke.WeaponLoadout.Sum(weapon => weapons.GetProfile(weapon.WeaponType).DamagePerSecond * weapon.Count);
-            Assert.That(weapons.GetProfile(WeaponType.LukeSkywalkerLaser).DamagePerSecond,
-                Is.GreaterThan(weapons.GetProfile(WeaponType.RedSquadronEscortLaser).DamagePerSecond));
-            Assert.That(weapons.GetProfile(WeaponType.LukeSkywalkerLaser).DamageType, Is.EqualTo(DamageType.HeroLaser),
+            Assert.That(weapons.GetProfile(TestWeapons.LUKE_SKYWALKER_LASER).DamagePerSecond,
+                Is.GreaterThan(weapons.GetProfile(TestWeapons.RED_SQUADRON_ESCORT_LASER).DamagePerSecond));
+            Assert.That(weapons.GetProfile(TestWeapons.LUKE_SKYWALKER_LASER).DamageType, Is.EqualTo(TestDamageTypes.HERO_LASER),
                 "Luke must retain hero-versus-hero damage and accuracy instead of ordinary fighter penalties.");
             foreach (string guid in AssetDatabase.FindAssets("t:SquadronData", new[] { DATA_FOLDER }))
             {

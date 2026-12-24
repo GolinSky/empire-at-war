@@ -112,6 +112,14 @@ namespace EmpireAtWar.Editor.Ship.HardPoints
             if (GUI.changed) SceneView.RepaintAll();
         }
 
+        private void DrawWeaponPicker()
+        {
+            WeaponDefinition[] weapons = EditorWeaponCatalog.LoadWeapons().Weapons.ToArray();
+            int current = System.Array.FindIndex(weapons, weapon => weapon.WeaponType == _newWeaponType);
+            int picked = EditorGUILayout.Popup("Weapon", current, weapons.Select(weapon => weapon.Key).ToArray());
+            if (picked >= 0) _newWeaponType = weapons[picked].WeaponType;
+        }
+
         private void DrawAddPanel()
         {
             EditorGUILayout.Space();
@@ -120,7 +128,7 @@ namespace EmpireAtWar.Editor.Ship.HardPoints
                 .Concat(_templates.Select(template => $"Clone: {HardPointNaming.GetGroup(template)} ({Describe(template)})"))
                 .ToArray();
             _templateIndex = Mathf.Clamp(EditorGUILayout.Popup("Template", _templateIndex, options), 0, options.Length - 1);
-            if (_templateIndex == NEW_WEAPON) _newWeaponType = (WeaponType)EditorGUILayout.EnumPopup("Weapon", _newWeaponType);
+            if (_templateIndex == NEW_WEAPON) DrawWeaponPicker();
             if (_templateIndex <= NEW_HARD_POINT)
                 _newHardPointType = (HardPointType)EditorGUILayout.EnumPopup("Type", _newHardPointType);
 
@@ -232,7 +240,7 @@ namespace EmpireAtWar.Editor.Ship.HardPoints
             HardPoint added;
             if (_templateIndex <= NEW_HARD_POINT)
             {
-                string group = _templateIndex == NEW_WEAPON ? _newWeaponType.ToString() : _newHardPointType.ToString();
+                string group = _templateIndex == NEW_WEAPON ? EditorWeaponCatalog.GetKey(_newWeaponType) : _newHardPointType.ToString();
                 WeaponType? weaponType = _templateIndex == NEW_WEAPON ? _newWeaponType : (WeaponType?)null;
                 Transform parent = _registry.HardPoints.Count > 0 ? _registry.HardPoints[0].transform.parent : _registry.Root;
                 added = _registry.AddNew(_newHardPointType, weaponType, parent,
@@ -281,6 +289,6 @@ namespace EmpireAtWar.Editor.Ship.HardPoints
         }
 
         private static string Describe(HardPoint hardPoint) =>
-            hardPoint is WeaponHardPoint weapon ? $"{weapon.WeaponType}" : $"{hardPoint.HardPointType}";
+            hardPoint is WeaponHardPoint weapon ? EditorWeaponCatalog.GetKey(weapon.WeaponType) : $"{hardPoint.HardPointType}";
     }
 }

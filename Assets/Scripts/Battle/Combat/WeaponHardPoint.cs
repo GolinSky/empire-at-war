@@ -72,8 +72,7 @@ namespace EmpireAtWar.Battle.Combat
 
         private (float reload, float interval) GetTimingMultipliers()
         {
-            bool launcher = _profile.Family is WeaponFamily.Missile or WeaponFamily.Torpedo or
-                WeaponFamily.IonTorpedo or WeaponFamily.FighterMissile or WeaponFamily.FighterTorpedo;
+            bool launcher = _profile.IsLauncher;
             float shared = _modifiers.GetFullSalvoFireDelayMultiplier(launcher || _profile.Interceptable) *
                 _modifiers.GetMainBatteryFireDelayMultiplier(mainBattery);
             float weaponPowerInterval = launcher ? 1f : _modifiers.WeaponPowerShotIntervalMultiplier;
@@ -124,7 +123,7 @@ namespace EmpireAtWar.Battle.Combat
             _strikecraftOwner = strikecraftOwner;
             _poolPrewarmer = poolPrewarmer;
             _profile = profile;
-            _isFullCircle = profile.Family == WeaponFamily.PointDefense;
+            _isFullCircle = profile.IsPointDefense;
             _maxAttackDistance = maxAttackDistance;
             _missSpread = missSpread;
             _hits = new HitAccumulator(Random.value);

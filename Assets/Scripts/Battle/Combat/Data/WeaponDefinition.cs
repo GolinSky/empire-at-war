@@ -12,6 +12,8 @@ namespace EmpireAtWar.Battle.Combat
     public sealed class WeaponDefinition
     {
         [SerializeField] private WeaponType weaponType;
+        [Tooltip("Text id in telemetry, logs and editor lists.")]
+        [SerializeField] private string key;
         [Tooltip("Player-facing weapon name, e.g. in the hardpoint tooltip.")]
         [SerializeField] private string displayName;
 
@@ -53,6 +55,7 @@ namespace EmpireAtWar.Battle.Combat
         [SerializeField] private Color color = Color.white;
 
         public WeaponType WeaponType => weaponType;
+        public string Key => key;
         public string DisplayName => displayName;
         public WeaponFamily Family => family;
         public WeaponCaliber Caliber => caliber;

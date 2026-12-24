@@ -250,7 +250,7 @@ namespace EmpireAtWar.Battle.Health
             float structureScale = _data.TakesFullStructureDamage
                 ? 1f
                 : _damageMatrix.GetStructureDamageScale(damageType, ShipClass, fromStrikecraft);
-            if (damageType == DamageType.PrecisionStrike)
+            if (_damageMatrix.StrikesHullDirectly(damageType))
             {
                 DamageHull(damage * structureScale);
                 RaiseHitEvents(hullBefore, hardPointId, damageType);

@@ -976,7 +976,7 @@ namespace EmpireAtWar.Tests.Editor
                 SuperWeaponProfile profile = data.GetProfile(type);
                 Assert.That(profile.Weapon.ShotPrefab, Is.Not.Null, type.ToString());
                 Assert.That(profile.Weapon.ShotsPerSalvo, Is.GreaterThan(0), type.ToString());
-                Assert.That(Enum.IsDefined(typeof(WeaponType), profile.Weapon.WeaponType), Is.True, type.ToString());
+                Assert.That((int)profile.Weapon.WeaponType, Is.Positive, type.ToString());
             }
         }
     }

@@ -26,8 +26,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             WeaponsData weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>(WEAPONS);
             DamageMatrixData matrix = AssetDatabase.LoadAssetAtPath<DamageMatrixData>(MATRIX);
-            WeaponProfile ion = weapons.GetProfile(WeaponType.AggressorIonMegaCannon);
-            WeaponProfile plasma = weapons.GetProfile(WeaponType.AggressorPlasmaMegaCannon);
+            WeaponProfile ion = weapons.GetProfile(TestWeapons.AGGRESSOR_ION_MEGA_CANNON);
+            WeaponProfile plasma = weapons.GetProfile(TestWeapons.AGGRESSOR_PLASMA_MEGA_CANNON);
 
             Assert.That(matrix.IsShieldPiercing(ion.DamageType), Is.False);
             Assert.That(matrix.GetShipShieldMultiplier(ion.DamageType), Is.GreaterThan(0f));
@@ -49,7 +49,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Blast_SurvivesEveryProfileCopy()
         {
             WeaponProfile plasma = AssetDatabase.LoadAssetAtPath<WeaponsData>(WEAPONS)
-                .GetProfile(WeaponType.AggressorPlasmaMegaCannon);
+                .GetProfile(TestWeapons.AGGRESSOR_PLASMA_MEGA_CANNON);
 
             foreach (WeaponProfile copy in new[]
                          { plasma.WithColor(Color.red), plasma.WithRangeMultiplier(2f), plasma.WithProjectileSpeed(1f) })
@@ -70,8 +70,8 @@ namespace EmpireAtWar.Tests.Editor
                 .Select(guid => AssetDatabase.LoadAssetAtPath<ShipData>(AssetDatabase.GUIDToAssetPath(guid)))
                 .Single(ship => ship.name == shipDataName);
             WeaponHardPoint[] mounts = WeaponLoadoutBaker.LoadShipView(data).GetComponentsInChildren<WeaponHardPoint>(true);
-            WeaponHardPoint ion = mounts.Single(mount => mount.WeaponType == WeaponType.AggressorIonMegaCannon);
-            WeaponHardPoint plasma = mounts.Single(mount => mount.WeaponType == WeaponType.AggressorPlasmaMegaCannon);
+            WeaponHardPoint ion = mounts.Single(mount => mount.WeaponType == TestWeapons.AGGRESSOR_ION_MEGA_CANNON);
+            WeaponHardPoint plasma = mounts.Single(mount => mount.WeaponType == TestWeapons.AGGRESSOR_PLASMA_MEGA_CANNON);
 
             Assert.That(GetFollower(ion), Is.SameAs(plasma));
             Assert.That(mounts.Where(mount => mount != ion).Select(GetFollower), Is.All.Null);

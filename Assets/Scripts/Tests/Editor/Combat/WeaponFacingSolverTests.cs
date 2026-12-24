@@ -494,8 +494,8 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 WeaponHardPoint mount = mountObject.AddComponent<WeaponHardPoint>();
-                WeaponProfile profile = new WeaponProfile(WeaponType.Laser, "Laser", WeaponFamily.Laser,
-                    DamageType.Laser, 10f, 1, 0f, 1f, 100f, true, false, null, 0f,
+                WeaponProfile profile = new WeaponProfile(TestWeapons.LASER, "Laser", TestWeaponFamilies.LASER,
+                    TestDamageTypes.LASER, 10f, 1, 0f, 1f, 100f, true, false, null, 0f,
                     Color.white, Vector3.one, false, false, default, default, 0f);
                 typeof(WeaponHardPoint).GetField("_profile",
                     System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)

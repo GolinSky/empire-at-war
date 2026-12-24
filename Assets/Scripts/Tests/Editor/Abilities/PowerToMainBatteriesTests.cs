@@ -97,8 +97,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             var weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>(
                 "Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
-            var profile = new WeaponProfile(WeaponType.Laser, "Test", WeaponFamily.Laser, DamageType.Laser,
-                1f, 1, 1f, 1f, 100f, false, false, weapons.GetFamily(WeaponFamily.Laser).ShotPrefab,
+            var profile = new WeaponProfile(TestWeapons.LASER, "Test", TestWeaponFamilies.LASER, TestDamageTypes.LASER,
+                1f, 1, 1f, 1f, 100f, false, false, weapons.GetFamily(TestWeaponFamilies.LASER).ShotPrefab,
                 100f, Color.white, Vector3.one, false, false, default, default, 0f);
             // Starting a salvo needs no shot visuals; only the reload and power state gate it.
             weapon.SetData(profile, 100f, 0f, null, null, modifiers, null, null, prewarmer);

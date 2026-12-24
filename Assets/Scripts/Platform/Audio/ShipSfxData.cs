@@ -102,14 +102,14 @@ namespace EmpireAtWar.Platform.Audio
             if (TryGetWeaponOverride(type, out SfxProfile sfx)) return sfx;
             foreach (WeaponFamilyAudioProfile profile in weaponFamilies)
                 if (profile.Family == family) return profile.Sfx;
-            throw new System.InvalidOperationException($"Missing weapon audio for {type} and its family {family}.");
+            throw new System.InvalidOperationException($"Missing weapon audio for {CombatLogKeys.Get(type)} and its family {CombatLogKeys.Get(family)}.");
         }
 
         /// <summary>Sound of a weapon outside the weapon families, such as a super weapon.</summary>
         public SfxProfile GetWeapon(WeaponType type)
         {
             if (TryGetWeaponOverride(type, out SfxProfile sfx)) return sfx;
-            throw new System.InvalidOperationException($"Missing weapon audio for {type}.");
+            throw new System.InvalidOperationException($"Missing weapon audio for {CombatLogKeys.Get(type)}.");
         }
 
         private bool TryGetWeaponOverride(WeaponType type, out SfxProfile sfx)

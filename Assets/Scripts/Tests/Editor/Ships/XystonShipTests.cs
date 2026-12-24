@@ -72,7 +72,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(settings.Damage, Is.GreaterThan(0f));
 
             // The superlaser's own per-class scale is the whole matchup: its matrix row is neutral against every target.
-            Assert.That(settings.DamageType, Is.EqualTo(DamageType.Superlaser));
+            Assert.That(settings.DamageType, Is.EqualTo(TestDamageTypes.SUPERLASER));
             var matrix = AssetDatabase.LoadAssetAtPath<DamageMatrixData>(AssetDatabase.GUIDToAssetPath(AssetDatabase.FindAssets("t:DamageMatrixData").Single()));
             Assert.That(matrix.GetShipShieldMultiplier(settings.DamageType), Is.EqualTo(1f));
             Assert.That(matrix.IsShieldPiercing(settings.DamageType), Is.False);

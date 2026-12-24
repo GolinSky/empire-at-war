@@ -127,7 +127,7 @@ namespace EmpireAtWar.Editor.Squadrons
             gunObject.transform.localPosition = new Vector3(0f, 0f, spec.GunForward);
             WeaponHardPoint gun = gunObject.AddComponent<WeaponHardPoint>();
             SerializedObject gunObjectData = new SerializedObject(gun);
-            gunObjectData.FindProperty("<WeaponType>k__BackingField").intValue = (int)WeaponType.FighterLaser;
+            gunObjectData.FindProperty("<WeaponType>k__BackingField").intValue = (int)EditorWeaponCatalog.Weapon("FighterLaser");
             gunObjectData.FindProperty("<HardPointType>k__BackingField").intValue = (int)HardPointType.Weapon;
             gunObjectData.FindProperty("<Id>k__BackingField").intValue = index;
             gunObjectData.FindProperty("spawnDestroyedExplosion").boolValue = false;

@@ -207,7 +207,7 @@ namespace EmpireAtWar.Tests.Editor
         public void PoolStats_SplitsShipAndFighterMissingVisualsAndListsStarvingPools()
         {
             var weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
-            WeaponProfile profile = WeaponProfileFactory.Create(new WeaponDefinition(), weapons.GetFamily(WeaponFamily.Torpedo),
+            WeaponProfile profile = WeaponProfileFactory.Create(new WeaponDefinition(), weapons.GetFamily(TestWeaponFamilies.TORPEDO),
                 weapons.GetCaliber(WeaponCaliber.Medium), weapons.GetMount(WeaponMount.Single));
             var prewarmer = new ShotPoolPrewarmer(null);
             var ship = (ShotEffectPool)prewarmer.CreateVisuals(profile, null, null, 1000);

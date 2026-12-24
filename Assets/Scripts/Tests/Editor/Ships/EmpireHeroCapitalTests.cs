@@ -77,7 +77,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             WeaponHardPoint[] isd = Weapons(ISDII_VIEW);
             WeaponHardPoint[] chimaera = Weapons(View("Chimaera"));
-            int added = Count(chimaera, WeaponType.DualMediumTurboLaser) - Count(isd, WeaponType.DualMediumTurboLaser);
+            int added = Count(chimaera, TestWeapons.DUAL_MEDIUM_TURBOLASER) - Count(isd, TestWeapons.DUAL_MEDIUM_TURBOLASER);
             Assert.That(added, Is.GreaterThan(0));
             Assert.That(chimaera.Length, Is.EqualTo(isd.Length + added), "Chimaera's only extra weapons are dual medium turbolasers.");
             Assert.That(MainBatteries(chimaera).Select(w => w.WeaponType), Is.EquivalentTo(MainBatteries(isd).Select(w => w.WeaponType)));
@@ -90,16 +90,16 @@ namespace EmpireAtWar.Tests.Editor
             WeaponHardPoint[] devastator = Weapons(View("Devastator"));
             WeaponHardPoint[] mains = MainBatteries(devastator);
             Assert.That(mains.Length, Is.EqualTo(MainBatteries(isd).Length));
-            Assert.That(Count(mains, WeaponType.ISDIIOctupleTurbolaser), Is.Zero);
-            WeaponHardPoint[] ions = mains.Where(w => w.WeaponType == WeaponType.ISDIIQuadIonCannon).ToArray();
+            Assert.That(Count(mains, TestWeapons.ISD_II_OCTUPLE_TURBOLASER), Is.Zero);
+            WeaponHardPoint[] ions = mains.Where(w => w.WeaponType == TestWeapons.ISD_II_QUAD_ION_CANNON).ToArray();
             Assert.That(ions, Is.Not.Empty);
-            Assert.That(Count(mains, WeaponType.HeavyQuadTurbolaser), Is.EqualTo(mains.Length - ions.Length));
+            Assert.That(Count(mains, TestWeapons.HEAVY_QUAD_TURBOLASER), Is.EqualTo(mains.Length - ions.Length));
             foreach (WeaponHardPoint ion in ions)
                 Assert.That(ions.Any(other => Mathf.Abs(other.transform.localPosition.x + ion.transform.localPosition.x) < 0.01f), Is.True,
                     ion.name + " must have a mirrored partner.");
             // Shield stripper: every medium ion mount is the dual variant, and it has more of them than the ISD II.
-            Assert.That(Count(devastator, WeaponType.MediumIonCannon), Is.Zero);
-            Assert.That(Count(devastator, WeaponType.MediumDualIonCannon), Is.GreaterThan(Count(isd, WeaponType.MediumIonCannon)));
+            Assert.That(Count(devastator, TestWeapons.MEDIUM_ION_CANNON), Is.Zero);
+            Assert.That(Count(devastator, TestWeapons.MEDIUM_DUAL_ION_CANNON), Is.GreaterThan(Count(isd, TestWeapons.MEDIUM_ION_CANNON)));
         }
 
         [Test]

@@ -130,6 +130,6 @@ namespace EmpireAtWar.Editor.AI
         }
 
         private static string Describe(IEnumerable<WeaponLoadoutEntry> loadout) =>
-            string.Join(", ", loadout.Select(entry => $"{entry.WeaponType}×{entry.Count}"));
+            string.Join(", ", loadout.Select(entry => $"{EditorWeaponCatalog.GetKey(entry.WeaponType)}×{entry.Count}"));
     }
 }

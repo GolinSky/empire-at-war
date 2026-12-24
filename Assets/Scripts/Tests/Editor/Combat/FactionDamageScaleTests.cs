@@ -20,9 +20,9 @@ namespace EmpireAtWar.Tests.Weapon
                 JsonUtility.FromJsonOverwrite(
                     @"{""factionDamageScales"":[{""faction"":2,""damageType"":4,""multiplier"":0.6}]}", matrix);
 
-                Assert.That(matrix.GetFactionDamageMultiplier(TestFactions.REBELLION, DamageType.Ion), Is.EqualTo(0.6f));
-                Assert.That(matrix.GetFactionDamageMultiplier(TestFactions.EMPIRE, DamageType.Ion), Is.EqualTo(1f));
-                Assert.That(matrix.GetFactionDamageMultiplier(TestFactions.REBELLION, DamageType.Turbolaser), Is.EqualTo(1f));
+                Assert.That(matrix.GetFactionDamageMultiplier(TestFactions.REBELLION, TestDamageTypes.ION), Is.EqualTo(0.6f));
+                Assert.That(matrix.GetFactionDamageMultiplier(TestFactions.EMPIRE, TestDamageTypes.ION), Is.EqualTo(1f));
+                Assert.That(matrix.GetFactionDamageMultiplier(TestFactions.REBELLION, TestDamageTypes.TURBOLASER), Is.EqualTo(1f));
             }
             finally
             {
@@ -35,8 +35,8 @@ namespace EmpireAtWar.Tests.Weapon
         {
             DamageMatrixData matrix = AssetDatabase.LoadAssetAtPath<DamageMatrixData>(MATRIX_PATH);
 
-            Assert.That(matrix.GetFactionDamageMultiplier(TestFactions.REBELLION, DamageType.Ion), Is.InRange(0f, 1f).And.LessThan(1f));
-            Assert.That(matrix.GetFactionDamageMultiplier(TestFactions.EMPIRE, DamageType.Ion), Is.EqualTo(1f));
+            Assert.That(matrix.GetFactionDamageMultiplier(TestFactions.REBELLION, TestDamageTypes.ION), Is.InRange(0f, 1f).And.LessThan(1f));
+            Assert.That(matrix.GetFactionDamageMultiplier(TestFactions.EMPIRE, TestDamageTypes.ION), Is.EqualTo(1f));
         }
     }
 }

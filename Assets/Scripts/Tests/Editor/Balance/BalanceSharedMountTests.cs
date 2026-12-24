@@ -27,7 +27,7 @@ namespace EmpireAtWar.Tests.Editor
             GameObject source = new GameObject("Mount"); WeaponHardPoint sourceMount = source.AddComponent<WeaponHardPoint>();
             using (SerializedObject serialized = new SerializedObject(sourceMount))
             {
-                serialized.FindProperty(BalanceRegistration.Auto("WeaponType")).intValue = Convert.ToInt32(Enum.GetValues(typeof(WeaponType)).GetValue(0));
+                serialized.FindProperty(BalanceRegistration.Auto("WeaponType")).intValue = (int)TestWeapons.TURBOLASER;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
             }
             GameObject owner = new GameObject("Owner");

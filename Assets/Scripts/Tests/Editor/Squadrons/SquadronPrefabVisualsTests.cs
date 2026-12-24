@@ -50,7 +50,7 @@ namespace EmpireAtWar.Tests.Editor
                 {
                     WeaponHardPoint[] mounts = fighter.GetComponentsInChildren<WeaponHardPoint>(true);
                     WeaponHardPoint[] guns = mounts.Where(mount => weapons.GetProfile(mount.WeaponType).Family is
-                        WeaponFamily.FighterLaser or WeaponFamily.InterceptorLaser or WeaponFamily.HeroLaser).ToArray();
+                        TestWeaponFamilies.FIGHTER_LASER or TestWeaponFamilies.INTERCEPTOR_LASER or TestWeaponFamilies.HERO_LASER).ToArray();
                     Assert.That(guns, Is.EqualTo(new[] { fighter.Gun }), fighter.name);
                     Assert.That(mounts.Select(mount => mount.WeaponType).Distinct().Count(),
                         Is.EqualTo(mounts.Length), fighter.name + " must not duplicate a warhead or ion channel.");
