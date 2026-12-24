@@ -23,6 +23,39 @@ tags:
 - Bring bundle duplication back to 0 and keep it there.
 - Have the battle's assets loaded before the player presses Start (menu prewarm), gated by memory.
 
+## Status (2026-12-24, end of day)
+
+Development player, 60 FPS game cap, 3 s on the setup screen, median of 3–6 runs, ms.
+
+| Transition | Baseline | Now |
+|---|---|---|
+| Start → battle visible, 2 players, Small, first battle | 2,725 | **887** |
+| Start → battle visible, 2 players, Small, later battles | 2,512 | **699** |
+| Start → battle visible, 8 players, Large, first battle | 7,420 | **1,789** |
+| Start → battle visible, 8 players, Large, later battles | 7,229 | **1,601** |
+| Skirmish screen, first open | 152 | 81 |
+| Reveal → +5 s, frames > 33 ms | 0 | 0 |
+| Process start → menu usable | 5,704 | ~5,700 (unchanged) |
+| Graphics memory, menu after launch | 975 MB | 707 MB |
+| Graphics memory, Small battle at +5 s | 2,608 MB | 2,129 MB |
+| Graphics memory, 8-player battle at +5 s | 4,871 MB | 4,368 MB |
+| Duplicated assets in bundles | 127 / 216 MB | 0 |
+
+- Commits: tooling `52d202917`, squadron budget `2d88ae7ee`, duplicates `eaaeb7d5f`, planet catalog `a88bafe54`, loading frame rate `213fde4c9`, menu preload `3c0ed7c2a`, one planet per battle `45eb78dba`, tutorial preload + picker warm-up (last commit of the day).
+- Tests: written and updated with every lever. Another session's EditMode run (19 categories, working tree up to the menu preload) had no failure in them. Not run after the planet-per-battle and tutorial changes.
+- Open, not started: online lobby preload; keep the last battle's assets for Restart (R); launch (~3.0 s engine start + ~1.8–2.2 s first render-pipeline creation, engine side); true cold-disk runs (need a PC restart).
+
+### User checks (in game)
+
+- [ ] Skirmish: change factions and planet a few times on the setup screen, open the planet picker right after a change, press Start → no freeze in the menu, battle loads.
+- [ ] Start a battle, exit to menu, start another with other factions.
+- [ ] Survival and tutorial start.
+- [ ] Load a save from the menu (restore path loads every prefab up front).
+- [ ] Battle simulation start.
+- [ ] Online: host and client start, client waits at the start gate with normal frame pacing.
+- [ ] Planets: three different planets look right in battle; superweapon origin works.
+- [ ] Loading screen animation looks right at the higher loading frame rate (vertical sync is off while it shows).
+
 ## Scope
 
 - This note owns: the Player baseline, the lever ranking, levers A, B, E, P, R, U and S.
@@ -390,8 +423,9 @@ Ranked from the 2026-12-24 Player baseline. Done since: B, C, P1, U2 (loading fr
 - [x] Callers: skirmish and survival setup screens (`Open` and every model change request; `Close` cancels).
 - [x] Off switch for measuring: `--eaw-menu-prewarm 0` (development players).
 - [x] Tests in `BattleAssetPreloaderTests`: reuse after Start with the menu cancelling, same key loads nothing more, other key releases first, cancel and a start for other assets release. Core category ran green in another session's run of the working tree.
-- [ ] Online lobby and tutorial setup screens: not wired. The lobby needs a preload key from lobby state before the host builds the battle.
-- [ ] Trap T6 stays open: the first open of the planet picker (a synchronous UI load) within ~1 s of a faction change can wait for the running preload. Not hit by the tours; needs a feel check, or the picker loaded with the setup screen.
+- [x] Tutorial setup screen wired the same way (not covered by the tours).
+- [ ] Online lobby screens: not wired. The lobby needs a preload key from lobby state before the host builds the battle, and it cannot be measured with one PC.
+- [x] Trap T6: the skirmish screen loads `PlanetSelectionPopupUi` and `PopupBlockerUi` when it first opens, so opening the picker never starts a synchronous load while battle assets load. First open of the skirmish screen 72 → 81 ms. Faction sounds are direct references (no load). Survival and tutorial screens open no popup with a load.
 - [ ] Phase 2: `DeferredPrefabKeys` on the setup screen. Not started; the reveal shows no slow frame today.
 - Failure paths: a failed request is logged and dropped, the loading screen loads again and reports the failure; a cancelled or replaced request frees its handles.
 

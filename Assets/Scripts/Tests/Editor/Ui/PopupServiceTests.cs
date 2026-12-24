@@ -5,6 +5,7 @@ using System.Reflection;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Ui.Base;
@@ -201,7 +202,8 @@ namespace EmpireAtWar.Tests.Editor
             var palette = AssetDatabase.LoadAssetAtPath<TeamColorPalette>(
                 "Assets/Settings/Data/Models/Players/TeamColorPalette.asset");
             var route = new SkirmishRouteUiController(_ui, _router, null, new TooltipServiceStub(),
-                model, palette, null, _popups, settings, null, TestFactionCatalog.Load(), new BattlePrewarmStub());
+                model, palette, null, _popups, settings, new AssetServiceStub(), TestFactionCatalog.Load(),
+                new BattlePrewarmStub());
             try
             {
                 route.Open();
@@ -344,6 +346,13 @@ namespace EmpireAtWar.Tests.Editor
             public void SetHudVisible(bool isVisible) { }
             public void SetContentLayout(bool isFaction, bool isGroup) { }
             public void SetContentVisible(bool isVisible) { }
+        }
+
+        // The setup screen only warms the picker's prefabs through it; the popups come from PrefabUiService.
+        private sealed class AssetServiceStub : IAssetService
+        {
+            public TSource Load<TSource>(string key) where TSource : UnityEngine.Object => null;
+            public TComponent LoadComponent<TComponent>(string key) where TComponent : Component => null;
         }
 
         private sealed class BattlePrewarmStub : IBattlePrewarm

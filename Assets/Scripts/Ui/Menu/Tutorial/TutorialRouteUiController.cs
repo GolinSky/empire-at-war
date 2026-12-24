@@ -26,14 +26,17 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
         private readonly TutorialSetupHintsUiController _hints;
         private readonly TooltipRequests _tooltips;
         private TooltipHoverSubscription _tooltipHover;
+        private readonly IBattlePrewarm _prewarm;
         private SkirmishUi _ui;
         private bool _isOpen;
 
         public TutorialRouteUiController(IUiService uiService, IUiCancelRouter cancelRouter, IGameFlow gameCommand,
             TutorialSetupModel model, TeamColorPalette palette, IMenuFactionSfxService factionAudio,
-            TutorialSetupHintsUiController hints, ITooltipService tooltipService, FactionCatalog factions)
+            TutorialSetupHintsUiController hints, ITooltipService tooltipService, FactionCatalog factions,
+            IBattlePrewarm prewarm)
             : base(uiService, cancelRouter)
         {
+            _prewarm = prewarm;
             _gameCommand = gameCommand;
             _model = model;
             _palette = palette;
@@ -53,6 +56,7 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
                 _ui.SetData(_palette, _factions);
                 _ui.Initialize();
                 _model.Changed += Render;
+                _model.Changed += RequestPrewarm;
                 _tooltipHover = new TooltipHoverSubscription(_ui.TooltipHover, HandleTooltipHover, _tooltips);
             }
 
@@ -60,11 +64,13 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
             _isOpen = true;
             Focus();
             _hints.Begin();
+            RequestPrewarm();
         }
 
         public void Close()
         {
             _isOpen = false;
+            _prewarm.Cancel();
             _hints.End();
             _tooltips.HideAll();
             _ui.Hide();
@@ -113,6 +119,7 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
         public void LateDispose()
         {
             _model.Changed -= Render;
+            _model.Changed -= RequestPrewarm;
             if (_tooltipHover != null) _tooltipHover.Dispose();
             if (_ui != null) _ui.Dispose();
             _tooltipHover = null;
@@ -121,6 +128,12 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
         }
 
         private void Render() => _ui.Render();
+
+        // The battle's assets start loading while the player still chooses; Start then finds them loaded.
+        private void RequestPrewarm()
+        {
+            if (_isOpen) _prewarm.Request(_model.CreateBattle());
+        }
 
         private static void RequirePlayerSlot(int slotIndex)
         {
