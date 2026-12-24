@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69cd82d15fbd57d46bb0365d222d72e0, type: 3}
+  m_Name: InterdictorStarDestroyerShipDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Battle.Entities.Ships.ShipDefinition
+  id: 217
+  key: InterdictorStarDestroyer
+  icon: {fileID: 21300000, guid: 1eb602fdb62be8f4f9214ecdb7cf4e20, type: 3}
+  view:
+    m_AssetGUID: eb4ff8dbfba09204d8932bc648131c7d
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  reinforcementPreview:
+    m_AssetGUID: f33b80a082291fb409cda3ba17776372
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  data:
+    m_AssetGUID: ae18c29e9bc540ff863dcc32caa7cb86
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  preloadView: 0

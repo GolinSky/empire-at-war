@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69cd82d15fbd57d46bb0365d222d72e0, type: 3}
+  m_Name: ImperatorShipDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Battle.Entities.Ships.ShipDefinition
+  id: 10
+  key: Imperator
+  icon: {fileID: 21300000, guid: 467453f64c3f87547aa904ce3fda10b9, type: 3}
+  view:
+    m_AssetGUID: 1ca93b69553995d468e5f76bac1210e2
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  reinforcementPreview:
+    m_AssetGUID: 1078bb84727c6ff4faa95ae4830a3f6c
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  data:
+    m_AssetGUID: 7bc708a10959cdc4997c1eb7b4d3da0a
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  preloadView: 0

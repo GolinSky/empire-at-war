@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c8a583f3b8dd074dad3fe3982213880, type: 3}
+  m_Name: BosskHoundsToothSquadronDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Battle.Entities.Squadrons.SquadronDefinition
+  id: 403
+  key: BosskHoundsTooth
+  icon: {fileID: 21300000, guid: 995c696380dd77546be2ea06f8bcf5ca, type: 3}
+  view:
+    m_AssetGUID: 3b8e735357f1d0a468e0da4e5d1d5827
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  reinforcementPreview:
+    m_AssetGUID: 353deac6e00284d4cb7b180201ad14c0
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  data:
+    m_AssetGUID: db4fc46d97324eb4cab22e47e58892d0
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0

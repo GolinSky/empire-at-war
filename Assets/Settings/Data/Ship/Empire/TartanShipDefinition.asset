@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69cd82d15fbd57d46bb0365d222d72e0, type: 3}
+  m_Name: TartanShipDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Battle.Entities.Ships.ShipDefinition
+  id: 215
+  key: Tartan
+  icon: {fileID: 21300000, guid: a18de04525e87254ebd6a359e39a58ba, type: 3}
+  view:
+    m_AssetGUID: f4383e14607b20346b0b482906dbd074
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  reinforcementPreview:
+    m_AssetGUID: 06e2a4dcc11428545b8a89cf9eeb8b9a
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  data:
+    m_AssetGUID: b4b5c1e8333cb8445972218f6cf35da9
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  preloadView: 0

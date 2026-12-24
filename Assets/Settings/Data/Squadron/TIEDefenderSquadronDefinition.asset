@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c8a583f3b8dd074dad3fe3982213880, type: 3}
+  m_Name: TIEDefenderSquadronDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Battle.Entities.Squadrons.SquadronDefinition
+  id: 207
+  key: TIEDefender
+  icon: {fileID: 21300000, guid: e18689d7f5884dd8aa29ea1e58dffee2, type: 3}
+  view:
+    m_AssetGUID: bc52f438256a6dd4aba7adc3f33bb954
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  reinforcementPreview:
+    m_AssetGUID: 68c5a6579b2a4ac4a2538e41627e1346
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  data:
+    m_AssetGUID: 29c76cf4fc3a41b8a86bfa438996928e
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0

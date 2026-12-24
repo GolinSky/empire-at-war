@@ -13,6 +13,9 @@ namespace EmpireAtWar.Battle.Entities
         public bool IsShip => _category == Category.Ship;
         public bool IsSquadron => _category == Category.Squadron;
 
+        /// <summary>Stable id inside its category; ship and squadron ids overlap, and 0 is a real unit.</summary>
+        public int Id => _type;
+
         public ShipType ShipType => IsShip
             ? (ShipType)_type
             : throw new InvalidOperationException($"{this} is not a ship type.");
@@ -30,6 +33,10 @@ namespace EmpireAtWar.Battle.Entities
         public static UnitTypeId Ship(ShipType shipType) => new UnitTypeId(Category.Ship, (int)shipType);
 
         public static UnitTypeId Squadron(SquadronType squadronType) => new UnitTypeId(Category.Squadron, (int)squadronType);
+
+        public static UnitTypeId FromShipId(int id) => new UnitTypeId(Category.Ship, id);
+
+        public static UnitTypeId FromSquadronId(int id) => new UnitTypeId(Category.Squadron, id);
 
         public bool Equals(UnitTypeId other) => _category == other._category && _type == other._type;
 

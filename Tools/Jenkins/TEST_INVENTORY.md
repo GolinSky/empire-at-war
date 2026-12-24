@@ -269,6 +269,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [TestCategoryCoverageTests.cs](../../Assets/Scripts/Tests/Editor/Core/TestCategoryCoverageTests.cs)
 - [UiLoadKeyAddressablesTests.cs](../../Assets/Scripts/Tests/Editor/Core/UiLoadKeyAddressablesTests.cs)
 - [UniqueIdGeneratorTests.cs](../../Assets/Scripts/Tests/Editor/Core/UniqueIdGeneratorTests.cs)
+- [UnitCatalogParityTests.cs](../../Assets/Scripts/Tests/Editor/Core/UnitCatalogParityTests.cs)
 - [UtilityGeometryTests.cs](../../Assets/Scripts/Tests/Editor/Core/UtilityGeometryTests.cs)
 - [VContainerCompositionTests.cs](../../Assets/Scripts/Tests/Editor/Core/VContainerCompositionTests.cs)
 
