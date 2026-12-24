@@ -9,19 +9,19 @@ namespace EmpireAtWar.Tutorial.Hints
     public sealed class ScoutUnits
     {
         private readonly IAssetService _assets;
-        private readonly ShipsData _shipsData;
+        private readonly UnitCatalog _units;
 
-        public ScoutUnits(IAssetService assets, ShipsData shipsData)
+        public ScoutUnits(IAssetService assets, UnitCatalog units)
         {
             _assets = assets;
-            _shipsData = shipsData;
+            _units = units;
         }
 
         public bool IsScout(UnitRequest request)
         {
             if (request is SquadronUnitRequest) return true;
             if (!(request is ShipUnitRequest ship)) return false;
-            ShipClass shipClass = _assets.Load<ShipData>(_shipsData.GetShipDataPath(ship.Key)).ShipClass;
+            ShipClass shipClass = _assets.Load<ShipData>(_units.GetShip(ship.Key).Data.AssetGUID).ShipClass;
             return shipClass == ShipClass.Fighter || shipClass == ShipClass.Bomber || shipClass == ShipClass.Interceptor;
         }
     }

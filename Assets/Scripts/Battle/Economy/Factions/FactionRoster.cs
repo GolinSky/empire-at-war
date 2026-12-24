@@ -32,11 +32,11 @@ namespace EmpireAtWar.Battle.Economy
             SuperWeaponCatalog superWeapons,
             BattleRules rules,
             IAssetService assets,
-            ShipsData shipsData,
+            UnitCatalog units,
             BattleFeatures features = BattleFeatures.All)
         {
             Definition = definition;
-            Ships = rules.BansShips ? GetAllowedShips(definition, rules, assets, shipsData) : definition.Ships;
+            Ships = rules.BansShips ? GetAllowedShips(definition, rules, assets, units) : definition.Ships;
             ResearchLines = rules.TrimsResearch
                 ? definition.ResearchLines.ToDictionary(line => line.Key, line => line.Value.TrimFor(line.Key, rules))
                 : definition.ResearchLines;
@@ -55,12 +55,12 @@ namespace EmpireAtWar.Battle.Economy
 
         /// <summary>A new dictionary: the definition's own is shared asset data.</summary>
         private static Dictionary<ShipType, FactionData> GetAllowedShips(FactionDefinition definition, BattleRules rules,
-            IAssetService assets, ShipsData shipsData)
+            IAssetService assets, UnitCatalog units)
         {
             var allowed = new Dictionary<ShipType, FactionData>();
             foreach (KeyValuePair<ShipType, FactionData> ship in definition.Ships)
             {
-                if (rules.Allows(assets.Load<ShipData>(shipsData.GetShipDataPath(ship.Key)).ShipClass))
+                if (rules.Allows(assets.Load<ShipData>(units.GetShip(ship.Key).Data.AssetGUID).ShipClass))
                 {
                     allowed.Add(ship.Key, ship.Value);
                 }

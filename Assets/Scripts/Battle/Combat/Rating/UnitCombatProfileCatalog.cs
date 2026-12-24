@@ -17,10 +17,8 @@ namespace EmpireAtWar.Battle.Combat
     /// </summary>
     public sealed class UnitCombatProfileCatalog
     {
-        private const string SQUADRON_DATA_POSTFIX = nameof(SquadronData);
-
         private readonly IAssetService _assetService;
-        private readonly ShipsData _shipsData;
+        private readonly UnitCatalog _units;
         private readonly WeaponsData _weaponsData;
         private readonly DamageMatrixData _damageMatrix;
         private readonly Dictionary<UnitTypeId, UnitCombatProfile> _profiles =
@@ -34,14 +32,14 @@ namespace EmpireAtWar.Battle.Combat
 
         public UnitCombatProfileCatalog(
             IAssetService assetService,
-            ShipsData shipsData,
+            UnitCatalog units,
             WeaponsData weaponsData,
             DamageMatrixData damageMatrix,
             ShipAbilityCatalog abilities = null)
         {
             _abilities = abilities;
             _assetService = assetService;
-            _shipsData = shipsData;
+            _units = units;
             _weaponsData = weaponsData;
             _damageMatrix = damageMatrix;
         }
@@ -73,7 +71,7 @@ namespace EmpireAtWar.Battle.Combat
 
         private UnitCombatProfile CreateShip(ShipType shipType)
         {
-            ShipData data = _assetService.Load<ShipData>(_shipsData.GetShipDataPath(shipType));
+            ShipData data = _assetService.Load<ShipData>(_units.GetShip(shipType).Data.AssetGUID);
             List<UnitCombatProfile> hangar = new List<UnitCombatProfile>();
             foreach ((SquadronType type, int count) in HangarCapacity.LaunchedPerBay(data))
             {
@@ -176,19 +174,19 @@ namespace EmpireAtWar.Battle.Combat
 
         public float GetShipTravelTime(ShipType shipType, float distance)
         {
-            ShipData data = _assetService.Load<ShipData>(_shipsData.GetShipDataPath(shipType));
+            ShipData data = _assetService.Load<ShipData>(_units.GetShip(shipType).Data.AssetGUID);
             return distance / data.Speed;
         }
 
         public float GetSquadronTravelTime(SquadronType squadronType, float distance)
         {
-            SquadronData data = _assetService.Load<SquadronData>(squadronType + SQUADRON_DATA_POSTFIX);
+            SquadronData data = _assetService.Load<SquadronData>(_units.GetSquadron(squadronType).Data.AssetGUID);
             return distance / data.CruiseSpeed;
         }
 
         private UnitCombatProfile CreateSquadron(SquadronType squadronType)
         {
-            SquadronData data = _assetService.Load<SquadronData>(squadronType + SQUADRON_DATA_POSTFIX);
+            SquadronData data = _assetService.Load<SquadronData>(_units.GetSquadron(squadronType).Data.AssetGUID);
             return UnitCombatProfileFactory.Create(data.ShipClass,
                 data.TotalHull,
                 data.TotalShields,

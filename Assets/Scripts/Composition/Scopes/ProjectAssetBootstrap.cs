@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Assets;
@@ -70,6 +71,7 @@ namespace EmpireAtWar.Composition
             Assets.BeginPreload<MusicAudioData>(nameof(MusicAudioData));
             Assets.BeginPreloadComponent<AudioSource>(MusicService.SOURCE_KEY);
             Assets.BeginPreload<FactionCatalog>(nameof(FactionCatalog));
+            Assets.BeginPreload<UnitCatalog>(nameof(UnitCatalog));
             Assets.BeginPreload<TooltipSettings>(nameof(TooltipSettings));
             Assets.BeginPreload<TooltipIconData>(nameof(TooltipIconData));
             Assets.BeginPreloadComponent<UiService>(nameof(UiService));

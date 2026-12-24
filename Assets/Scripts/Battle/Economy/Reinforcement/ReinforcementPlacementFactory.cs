@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Ships;
@@ -24,7 +25,7 @@ namespace EmpireAtWar.Battle.Economy
         private readonly MiningFacilityFactory _miningFacilityFactory;
         private readonly DefendPlatformFactory _defendPlatformFactory;
         private readonly SpaceStationFactory _stationFactory;
-        private readonly ShipsData _shipsData;
+        private readonly UnitCatalog _units;
         private readonly PlayerSlot _owner;
 
         public ReinforcementPlacementFactory(
@@ -39,7 +40,7 @@ namespace EmpireAtWar.Battle.Economy
             MiningFacilityFactory miningFacilityFactory,
             DefendPlatformFactory defendPlatformFactory,
             SpaceStationFactory stationFactory,
-            ShipsData shipsData,
+            UnitCatalog units,
             PlayerSlot owner)
         {
             _spawnRule = spawnRule;
@@ -53,7 +54,7 @@ namespace EmpireAtWar.Battle.Economy
             _miningFacilityFactory = miningFacilityFactory;
             _defendPlatformFactory = defendPlatformFactory;
             _stationFactory = stationFactory;
-            _shipsData = shipsData;
+            _units = units;
             _owner = owner;
         }
 
@@ -67,14 +68,16 @@ namespace EmpireAtWar.Battle.Economy
                     placement = null;
                     return false;
                 case ShipUnitRequest shipRequest:
+                    ShipDefinition ship = _units.GetShip(shipRequest.Key);
                     placement = new ShipReinforcementPlacement(_spawnRule, _previewFactory,
-                        _model, _shipFactory, LoadPreview(_data.GetSpawnPrefabKey(shipRequest.Key)), _owner.Id,
+                        _model, _shipFactory, LoadPreview(ship.ReinforcementPreview.AssetGUID), _owner.Id,
                         shipRequest.Key,
-                        _assetService.Load<ShipData>(_shipsData.GetShipDataPath(shipRequest.Key)).Height);
+                        _assetService.Load<ShipData>(ship.Data.AssetGUID).Height);
                     return true;
                 case SquadronUnitRequest squadronRequest:
+                    SquadronDefinition squadron = _units.GetSquadron(squadronRequest.Key);
                     placement = new SquadronReinforcementPlacement(_spawnRule,
-                        _previewFactory, _model, _squadronSpawner, LoadPreview(_data.GetSpawnPrefabKey(squadronRequest.Key)),
+                        _previewFactory, _model, _squadronSpawner, LoadPreview(squadron.ReinforcementPreview.AssetGUID),
                         _owner.Id, squadronRequest.Key);
                     return true;
                 case MiningFacilityUnitRequest facilityRequest:

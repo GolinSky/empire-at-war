@@ -36,24 +36,26 @@ namespace EmpireAtWar.Battle.Flow
             await assets.CompletePreloadsAsync(cancellationToken);
 
             FactionCatalog factions = assets.Load<FactionCatalog>(nameof(FactionCatalog));
-            ShipsData ships = assets.Load<ShipsData>(nameof(ShipsData));
+            UnitCatalog units = assets.Load<UnitCatalog>(nameof(UnitCatalog));
             BeginStructureData(assets);
             foreach (FactionType faction in Factions(battle))
             {
                 assets.BeginPreloadComponent<SpaceStation>(SpaceStationAssets.GetViewKey(faction));
                 foreach (ShipType ship in factions.Get(faction).Ships.Keys)
                 {
-                    assets.BeginPreload<ShipData>(ships.GetShipDataPath(ship));
-                    if (PreloadShipViewBeforeRunning(ship)) assets.BeginPreloadComponent<Ship>(ShipAssets.GetViewKey(ship));
+                    ShipDefinition definition = units.GetShip(ship);
+                    assets.BeginPreload<ShipData>(definition.Data.AssetGUID);
+                    if (definition.PreloadView) assets.BeginPreloadComponent<Ship>(definition.View.AssetGUID);
                 }
             }
-            foreach (string key in PreviewKeys(assets, battle, factions)) assets.BeginPreloadComponent<UnitSpawnView>(key);
+            foreach (string key in PreviewKeys(assets, battle, factions, units)) assets.BeginPreloadComponent<UnitSpawnView>(key);
             await assets.CompletePreloadsAsync(cancellationToken);
 
             foreach (SquadronType squadron in Squadrons(assets, battle))
             {
-                assets.BeginPreload<SquadronData>(SquadronAssets.GetDataKey(squadron));
-                assets.BeginPreloadComponent<Squadron>(SquadronAssets.GetViewKey(squadron));
+                SquadronDefinition definition = units.GetSquadron(squadron);
+                assets.BeginPreload<SquadronData>(definition.Data.AssetGUID);
+                assets.BeginPreloadComponent<Squadron>(definition.View.AssetGUID);
             }
             if (restoresSave || battle.Mode == GameMode.BattleSimulation)
             {
@@ -67,7 +69,7 @@ namespace EmpireAtWar.Battle.Flow
         public static List<string> DeferredPrefabKeys(CachedAssetService assets, BattleDefinition battle)
         {
             FactionCatalog factions = assets.Load<FactionCatalog>(nameof(FactionCatalog));
-            ShipsData ships = assets.Load<ShipsData>(nameof(ShipsData));
+            UnitCatalog units = assets.Load<UnitCatalog>(nameof(UnitCatalog));
             SpaceStationData stations = assets.Load<SpaceStationData>(nameof(SpaceStationData));
             List<string> views = new List<string>();
             List<string> wrecks = new List<string>();
@@ -75,8 +77,9 @@ namespace EmpireAtWar.Battle.Flow
             {
                 foreach (ShipType ship in factions.Get(faction).Ships.Keys)
                 {
-                    if (!PreloadShipViewBeforeRunning(ship)) views.Add(ShipAssets.GetViewKey(ship));
-                    AddWreck(wrecks, assets.Load<ShipData>(ships.GetShipDataPath(ship)).Wreck);
+                    ShipDefinition definition = units.GetShip(ship);
+                    if (!definition.PreloadView) views.Add(definition.View.AssetGUID);
+                    AddWreck(wrecks, assets.Load<ShipData>(definition.Data.AssetGUID).Wreck);
                 }
                 if (stations.TryGetWrecks(faction, out StationLevelWrecks stationWrecks))
                     foreach (UnitWreckData stationWreck in stationWrecks.Levels) AddWreck(wrecks, stationWreck);
@@ -96,9 +99,6 @@ namespace EmpireAtWar.Battle.Flow
             return views;
         }
 
-        // These two packed first-spawn waits exceeded a frame. Keep other ship views in the paced warmup.
-        private static bool PreloadShipViewBeforeRunning(ShipType ship) => ship is ShipType.CR70 or ShipType.Providence;
-
         private static HashSet<FactionType> Factions(BattleDefinition battle)
         {
             HashSet<FactionType> factions = new HashSet<FactionType>();
@@ -108,14 +108,24 @@ namespace EmpireAtWar.Battle.Flow
 
         // Reinforcement placement previews for the factions whose units the local player places: their own and any
         // hosted ally's. Other factions never show a preview, so their art stays unloaded.
-        private static HashSet<string> PreviewKeys(CachedAssetService assets, BattleDefinition battle, FactionCatalog factions)
+        private static HashSet<string> PreviewKeys(CachedAssetService assets, BattleDefinition battle, FactionCatalog factions,
+            UnitCatalog units)
         {
             ReinforcementData reinforcement = assets.Load<ReinforcementData>(nameof(ReinforcementData));
             HashSet<string> keys = new HashSet<string>();
             foreach (BattlePlayer player in battle.Players)
             {
                 if (player.Role != PlayerRole.Human && !player.IsHosted) continue;
-                keys.UnionWith(reinforcement.GetPreviewKeys(factions.Get(player.Slot.Faction)));
+                FactionDefinition faction = factions.Get(player.Slot.Faction);
+                foreach (ShipType ship in faction.Ships.Keys)
+                {
+                    keys.Add(units.GetShip(ship).ReinforcementPreview.AssetGUID);
+                }
+                foreach (SquadronType squadron in faction.Squadrons.Keys)
+                {
+                    keys.Add(units.GetSquadron(squadron).ReinforcementPreview.AssetGUID);
+                }
+                keys.UnionWith(reinforcement.GetStructurePreviewKeys(faction.FactionType));
             }
             return keys;
         }
@@ -125,7 +135,7 @@ namespace EmpireAtWar.Battle.Flow
         internal static HashSet<SquadronType> Squadrons(IAssetService assets, BattleDefinition battle)
         {
             FactionCatalog factions = assets.Load<FactionCatalog>(nameof(FactionCatalog));
-            ShipsData ships = assets.Load<ShipsData>(nameof(ShipsData));
+            UnitCatalog units = assets.Load<UnitCatalog>(nameof(UnitCatalog));
             SpaceStationData stations = assets.Load<SpaceStationData>(nameof(SpaceStationData));
             HashSet<SquadronType> squadrons = new HashSet<SquadronType>();
             foreach (FactionType faction in Factions(battle))
@@ -134,7 +144,7 @@ namespace EmpireAtWar.Battle.Flow
                 AddBay(squadrons, stations.GetHangarBay(faction));
                 foreach (ShipType ship in definition.Ships.Keys)
                 {
-                    ShipData shipData = assets.Load<ShipData>(ships.GetShipDataPath(ship));
+                    ShipData shipData = assets.Load<ShipData>(units.GetShip(ship).Data.AssetGUID);
                     if (shipData.HangarMaxActive == 0) continue;
                     foreach (HangarBay bay in shipData.HangarBays)
                         AddBay(squadrons, bay);
@@ -147,7 +157,7 @@ namespace EmpireAtWar.Battle.Flow
         private static void BeginShared(CachedAssetService assets, BattleDefinition battle, IBattlePreloadContribution ui)
         {
             assets.BeginPreload<FactionCatalog>(nameof(FactionCatalog));
-            assets.BeginPreload<ShipsData>(nameof(ShipsData));
+            assets.BeginPreload<UnitCatalog>(nameof(UnitCatalog));
             assets.BeginPreload<SpaceStationData>(nameof(SpaceStationData));
             assets.BeginPreload<StationLevelData>(nameof(StationLevelData));
             assets.BeginPreload<MiningFacilityCatalog>(nameof(MiningFacilityCatalog));

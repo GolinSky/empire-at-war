@@ -18,6 +18,7 @@ namespace EmpireAtWar.Ui.Menu.Simulation
     {
         private readonly SimulationDraft _draft;
         private readonly FactionCatalog _catalog;
+        private readonly UnitCatalog _units;
         private readonly IAssetService _assets;
         private readonly ISimulationLauncher _launcher;
         private SimulationSetupUi _ui;
@@ -27,8 +28,8 @@ namespace EmpireAtWar.Ui.Menu.Simulation
             .Where(type => type != ShipClass.Structure).OrderBy(type => type.ToString()).ToArray();
         private static readonly FactionType[] FACTIONS = (FactionType[])Enum.GetValues(typeof(FactionType));
         public SimulationSetupUiController(IUiService ui, IUiCancelRouter cancel, SimulationDraft draft,
-            FactionCatalog catalog, IAssetService assets, ISimulationLauncher launcher) : base(ui, cancel)
-        { _draft = draft; _catalog = catalog; _assets = assets; _launcher = launcher; }
+            FactionCatalog catalog, UnitCatalog units, IAssetService assets, ISimulationLauncher launcher) : base(ui, cancel)
+        { _draft = draft; _catalog = catalog; _units = units; _assets = assets; _launcher = launcher; }
         public void Open()
         {
             if (_ui == null)
@@ -100,8 +101,8 @@ namespace EmpireAtWar.Ui.Menu.Simulation
         {
             if (_classes.TryGetValue(unit, out ShipClass type)) return type;
             type = unit.IsShip
-                ? _assets.Load<ShipData>(_assets.Load<ShipsData>(nameof(ShipsData)).GetShipDataPath(unit.ShipType)).ShipClass
-                : _assets.Load<SquadronData>(unit.SquadronType + nameof(SquadronData)).ShipClass;
+                ? _assets.Load<ShipData>(_units.GetShip(unit.ShipType).Data.AssetGUID).ShipClass
+                : _assets.Load<SquadronData>(_units.GetSquadron(unit.SquadronType).Data.AssetGUID).ShipClass;
             _classes.Add(unit, type);
             return type;
         }

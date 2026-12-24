@@ -8,7 +8,6 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Vision;
 using Unity.Collections;
 using UnityEditor;
-using UnityEditor.AddressableAssets;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -25,7 +24,6 @@ namespace EmpireAtWar.Editor.Ship
     public static class WeaponPowerBeaconSetup
     {
         public const string MATERIAL_PATH = "Assets/Art/Materials/Models/AlertBeacon_Red.mat";
-        public const string SHIPS_DATA_PATH = "Assets/Settings/Data/Ship/Shared/ShipsData.asset";
         public const string GROUP_NAME = "WeaponPowerBeacons";
         public const string BEACONS_PROPERTY = "beacons";
         /// <summary>Lamps keep this share of the hull length away from engine and shield generator hardpoints.</summary>
@@ -34,6 +32,7 @@ namespace EmpireAtWar.Editor.Ship
         public const float MAX_LAMP_WORLD_SIZE = 3f;
 
         private const string MENU_PATH = "Tools/Empire At War/Units/Ships/Set Up Weapon Power Beacons";
+        private const string UNIT_CATALOG_PATH = "Assets/Settings/Data/Units/UnitCatalog.asset";
         private const string BANKING_BODY = "BankingBody";
         private const string FOG_RENDERERS_PROPERTY = "renderers";
         private const string BINDING_PROPERTY = "<WeaponPowerBeacons>k__BackingField";
@@ -61,33 +60,16 @@ namespace EmpireAtWar.Editor.Ship
         /// <summary>Views of every ship whose data has Power to Main Batteries or Boost Weapon Power.</summary>
         public static IEnumerable<string> FindRequiredViewPaths()
         {
-            ShipsData shipsData = AssetDatabase.LoadAssetAtPath<ShipsData>(SHIPS_DATA_PATH);
-            Dictionary<string, string> views = AddressableAssetSettingsDefaultObject.Settings.groups
-                .SelectMany(group => group.entries)
-                .Where(entry => entry.address.EndsWith(ShipAssets.VIEW_SUFFIX))
-                .GroupBy(entry => entry.address)
-                .ToDictionary(group => group.Key, group => group.First().AssetPath);
-            foreach (KeyValuePair<ShipType, string> ship in ShipDataPaths(shipsData))
-            {
-                ShipData data = AssetDatabase.LoadAssetAtPath<ShipData>(ship.Value);
-                if (!UsesWeaponPower(data)) continue;
-                if (views.TryGetValue(ship.Key + ShipAssets.VIEW_SUFFIX, out string view)) yield return view;
-            }
+            UnitCatalog units = AssetDatabase.LoadAssetAtPath<UnitCatalog>(UNIT_CATALOG_PATH);
+            return units.Ships
+                .Where(ship => UsesWeaponPower(AssetDatabase.LoadAssetAtPath<ShipData>(
+                    AssetDatabase.GUIDToAssetPath(ship.Data.AssetGUID))))
+                .Select(ship => AssetDatabase.GUIDToAssetPath(ship.View.AssetGUID))
+                .Distinct();
         }
 
         public static bool UsesWeaponPower(ShipData data) =>
             data.Abilities.Contains(ShipAbilityId.PowerToMainBatteries) || data.Abilities.Contains(ShipAbilityId.BoostWeaponPower);
-
-        private static IEnumerable<KeyValuePair<ShipType, string>> ShipDataPaths(ShipsData shipsData)
-        {
-            foreach (ShipType shipType in System.Enum.GetValues(typeof(ShipType)))
-            {
-                string path;
-                try { path = AssetDatabase.GUIDToAssetPath(shipsData.GetShipDataPath(shipType)); }
-                catch (KeyNotFoundException) { continue; }
-                if (!string.IsNullOrEmpty(path)) yield return new KeyValuePair<ShipType, string>(shipType, path);
-            }
-        }
 
         private static string Apply(string path)
         {

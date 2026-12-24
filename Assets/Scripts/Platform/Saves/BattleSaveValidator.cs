@@ -57,7 +57,7 @@ namespace EmpireAtWar.Platform.Saves
             DefendPlatformCatalog platforms = _assets.Load<DefendPlatformCatalog>(nameof(DefendPlatformCatalog));
             SuperWeaponCatalog superWeapons = _assets.Load<SuperWeaponCatalog>(nameof(SuperWeaponCatalog));
             StationLevelData levels = _assets.Load<StationLevelData>(nameof(StationLevelData));
-            ShipsData shipsData = _assets.Load<ShipsData>(nameof(ShipsData));
+            UnitCatalog units = _assets.Load<UnitCatalog>(nameof(UnitCatalog));
             BattleRules rules = _assets.Load<BattleRulesCatalog>(nameof(BattleRulesCatalog)).Get(definition.Ruleset);
 
             var rosters = new Dictionary<PlayerId, FactionRoster>();
@@ -67,7 +67,7 @@ namespace EmpireAtWar.Platform.Saves
                 players.Add(player.Slot.Id, player);
                 if (player.Has(BattleFeatures.Economy))
                     rosters.Add(player.Slot.Id, new FactionRoster(
-                        factions.Get(player.Slot.Faction), mines, platforms, superWeapons, rules, _assets, shipsData,
+                        factions.Get(player.Slot.Faction), mines, platforms, superWeapons, rules, _assets, units,
                         player.Features));
             }
 
@@ -92,7 +92,7 @@ namespace EmpireAtWar.Platform.Saves
             foreach (StructureSave structure in save.Structures)
                 ValidateStructure(structure, players, rosters, siteFacilities, squadrons, adoptedSquadrons);
             foreach (UnitSave unit in save.Units)
-                ValidateUnit(unit, players, rosters, factions, shipsData, squadrons, adoptedSquadrons, save.Header.Version,
+                ValidateUnit(unit, players, rosters, factions, units, squadrons, adoptedSquadrons, save.Header.Version,
                     changes);
             ValidatePlayers(save.Players, players, rosters, levels, squadrons);
             ValidateCombatAndVictory(save, players, entityIds);
@@ -271,7 +271,7 @@ namespace EmpireAtWar.Platform.Saves
         }
 
         private void ValidateUnit(UnitSave unit, IReadOnlyDictionary<PlayerId, BattlePlayer> players,
-            IReadOnlyDictionary<PlayerId, FactionRoster> rosters, FactionCatalog factions, ShipsData shipsData,
+            IReadOnlyDictionary<PlayerId, FactionRoster> rosters, FactionCatalog factions, UnitCatalog units,
             IReadOnlyDictionary<long, UnitSave> squadrons, HashSet<long> adoptedSquadrons, int saveVersion,
             SaveChanges changes)
         {
@@ -283,8 +283,9 @@ namespace EmpireAtWar.Platform.Saves
                 if (!IsFielded(factions, unit.UnitType) ||
                     (rosters.TryGetValue(unit.Owner, out FactionRoster roster) && !ShipRequestRestore.CanRestoreShip(roster, shipType)))
                     throw new InvalidDataException($"Ship {shipType} cannot be restored for {unit.Owner}.");
-                ShipData data = _assets.Load<ShipData>(shipsData.GetShipDataPath(shipType));
-                ShipEntity view = _assets.LoadComponent<ShipEntity>(ShipAssets.GetViewKey(shipType));
+                ShipDefinition ship = units.GetShip(shipType);
+                ShipData data = _assets.Load<ShipData>(ship.Data.AssetGUID);
+                ShipEntity view = _assets.LoadComponent<ShipEntity>(ship.View.AssetGUID);
                 UnitHealthSave health = FitHardPoints(unit, shipType, view.Bindings.Health[0].ShipUnits.Count, changes);
                 ValidateHardPoints(view, health, unit.Id);
                 AbilitySlotSave[] slots = MigrateShipAbilities(shipType, unit.Abilities);
@@ -316,7 +317,8 @@ namespace EmpireAtWar.Platform.Saves
             SquadronType squadronType = unit.UnitType.SquadronType;
             if (!IsFielded(factions, unit.UnitType))
                 throw new InvalidDataException($"Squadron {unit.Id} has unknown squadron type {squadronType}.");
-            SquadronData squadronData = _assets.Load<SquadronData>(SquadronAssets.GetDataKey(squadronType));
+            SquadronDefinition squadron = units.GetSquadron(squadronType);
+            SquadronData squadronData = _assets.Load<SquadronData>(squadron.Data.AssetGUID);
             AbilitySlotSave[] squadronSlots = unit.Abilities;
             if (squadronType == SquadronType.TIEAvenger && squadronSlots is { Length: 1 } &&
                 squadronSlots[0] is { Id: ShipAbilityId.BoostWeaponPower })
@@ -326,7 +328,7 @@ namespace EmpireAtWar.Platform.Saves
             }
             ValidateAbilities(squadronSlots, squadronData.Abilities, unit.Id);
             ValidateHangar(unit.Hangar, 0, squadrons, adoptedSquadrons, unit.Id);
-            int fighters = _assets.LoadComponent<Squadron>(SquadronAssets.GetViewKey(squadronType)).Bindings.SquadronHealth.FighterCount;
+            int fighters = _assets.LoadComponent<Squadron>(squadron.View.AssetGUID).Bindings.SquadronHealth.FighterCount;
             if (unit.Health == null || unit.Health.MemberHull.Length != fighters || unit.Health.MemberShields.Length != fighters)
                 throw new InvalidDataException($"Saved {unit.Health?.MemberHull.Length ?? 0} fighters; {squadronType} has {fighters}.");
         }

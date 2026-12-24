@@ -3,7 +3,6 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Ui.Base.Tooltip;
-using EmpireAtWar.Ui.Hud.ShipSelection;
 using global::VContainer;
 
 namespace EmpireAtWar.Composition
@@ -17,7 +16,6 @@ namespace EmpireAtWar.Composition
         public static void Register(IContainerBuilder builder, IAssetService assets, UnityEngine.Camera sceneCamera,
             bool isPlayerMatch)
         {
-            AssetRegistrations.RegisterShared<ShipUiData>(builder, assets);
             AssetRegistrations.RegisterShared<ShipAbilityCatalog>(builder, assets);
             builder.Register<HarmonicBombEffects>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf()
                 .WithParameter(sceneCamera);

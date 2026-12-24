@@ -15,19 +15,19 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private readonly IAssetService _assetService;
         private readonly IShipNavigationService _navigation;
         private readonly IMapModelObserver _mapModel;
-        private readonly ShipsData _shipsData;
+        private readonly UnitCatalog _units;
         private readonly Dictionary<ShipType, Profile> _profiles = new Dictionary<ShipType, Profile>();
 
         public ShipSpawnReachability(
             IAssetService assetService,
             IShipNavigationService navigation,
             IMapModelObserver mapModel,
-            ShipsData shipsData)
+            UnitCatalog units)
         {
             _assetService = assetService;
             _navigation = navigation;
             _mapModel = mapModel;
-            _shipsData = shipsData;
+            _units = units;
         }
 
         public bool IsReachable(PlayerId owner, ShipType shipType, Vector3 position)
@@ -68,7 +68,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private Profile GetProfile(ShipType shipType)
         {
             if (_profiles.TryGetValue(shipType, out Profile profile)) return profile;
-            ShipData shipData = _assetService.Load<ShipData>(_shipsData.GetShipDataPath(shipType));
+            ShipData shipData = _assetService.Load<ShipData>(_units.GetShip(shipType).Data.AssetGUID);
             profile = new Profile(shipData);
             _profiles.Add(shipType, profile);
             return profile;

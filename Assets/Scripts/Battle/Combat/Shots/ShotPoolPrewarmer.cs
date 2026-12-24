@@ -177,7 +177,7 @@ namespace EmpireAtWar.Battle.Combat
         {
             WeaponsData weapons = assets.Load<WeaponsData>(nameof(WeaponsData));
             FactionCatalog factions = assets.Load<FactionCatalog>(nameof(FactionCatalog));
-            ShipsData ships = assets.Load<ShipsData>(nameof(ShipsData));
+            UnitCatalog units = assets.Load<UnitCatalog>(nameof(UnitCatalog));
             SpaceStationData stations = assets.Load<SpaceStationData>(nameof(SpaceStationData));
             var slotsPerFaction = new Dictionary<FactionType, int>();
             foreach (var slot in battle.Slots)
@@ -192,7 +192,7 @@ namespace EmpireAtWar.Battle.Combat
                 var demand = new Dictionary<ShotEffect, int>();
                 foreach (var ship in factions.Get(faction).Ships.Keys)
                 {
-                    ShipData data = assets.Load<ShipData>(ships.GetShipDataPath(ship));
+                    ShipData data = assets.Load<ShipData>(units.GetShip(ship).Data.AssetGUID);
                     AddLoadout(data.WeaponLoadout, weapons, faction, demand);
                 }
                 foreach (string key in BattleAssetPreload.PlatformDataKeys())
@@ -204,7 +204,7 @@ namespace EmpireAtWar.Battle.Combat
             {
                 var demand = new Dictionary<ShotEffect, int>();
                 HangarBay bay = stations.GetHangarBay(faction);
-                SquadronData data = assets.Load<SquadronData>(SquadronAssets.GetDataKey(bay.SquadronType));
+                SquadronData data = assets.Load<SquadronData>(units.GetSquadron(bay.SquadronType).Data.AssetGUID);
                 var squadron = new Dictionary<ShotEffect, int>();
                 AddLoadout(data.WeaponLoadout, weapons, faction, squadron,
                     data.WarheadDamageMultiplier, data.WarheadReloadMultiplier);

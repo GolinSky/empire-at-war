@@ -20,14 +20,14 @@ namespace EmpireAtWar.Tests.Editor
     {
         private CachedAssetService _assets;
         private FactionCatalog _factions;
-        private ShipsData _shipsData;
+        private UnitCatalog _units;
 
         [SetUp]
         public void SetUp()
         {
             _assets = new CachedAssetService(new AddressableHandleLoader());
             _factions = _assets.Load<FactionCatalog>(nameof(FactionCatalog));
-            _shipsData = _assets.Load<ShipsData>(nameof(ShipsData));
+            _units = _assets.Load<UnitCatalog>(nameof(UnitCatalog));
         }
 
         [TearDown]
@@ -204,13 +204,13 @@ namespace EmpireAtWar.Tests.Editor
             _assets.Load<BattleRulesCatalog>(nameof(BattleRulesCatalog)).Get(ruleset);
 
         private ShipClass GetShipClass(ShipType ship) =>
-            _assets.Load<ShipData>(_shipsData.GetShipDataPath(ship)).ShipClass;
+            _assets.Load<ShipData>(_units.GetShip(ship).Data.AssetGUID).ShipClass;
 
         private FactionRoster CreateRoster(FactionDefinition definition, BattleRules rules) => new FactionRoster(
             definition,
             _assets.Load<MiningFacilityCatalog>(nameof(MiningFacilityCatalog)),
             _assets.Load<DefendPlatformCatalog>(nameof(DefendPlatformCatalog)),
             _assets.Load<SuperWeaponCatalog>(nameof(SuperWeaponCatalog)),
-            rules, _assets, _shipsData);
+            rules, _assets, _units);
     }
 }

@@ -37,7 +37,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
 
         private readonly FactionRoster _roster;
         private readonly IAssetService _assets;
-        private readonly ShipsData _shipsData;
+        private readonly UnitCatalog _units;
         private readonly TooltipRequests _tooltips;
         private readonly ReinforcementModel _reinforcements;
         private readonly SecondStationLevelModel _secondStation;
@@ -68,7 +68,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
             FactionRoster roster,
             ReinforcementModel reinforcements,
             IAssetService assets,
-            ShipsData shipsData, IInterfaceSfxService interfaceAudio,
+            UnitCatalog units, IInterfaceSfxService interfaceAudio,
             IBattleNotifications notifications,
             SecondStationLevelModel secondStation,
             StationLevelData stationLevels,
@@ -85,7 +85,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
             _notifications = notifications;
             _placement = placement;
             _assets = assets;
-            _shipsData = shipsData;
+            _units = units;
             _commands = commands;
             _owner = owner;
             _model = model;
@@ -154,7 +154,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
         public bool IsUnlockedAtCurrentLevel(FactionData data) => UnlockedLevel == data.AvailableLevel;
 
         public bool IsCarrier(UnitRequest request) => request is ShipUnitRequest ship &&
-            HangarCapacity.Launches(_assets.Load<ShipData>(_shipsData.GetShipDataPath(ship.Key)));
+            HangarCapacity.Launches(_assets.Load<ShipData>(_units.GetShip(ship.Key).Data.AssetGUID));
 
         public bool IsScout(UnitRequest request) => request is SquadronUnitRequest ||
             request is ShipUnitRequest && GetUnitClass(request) is
@@ -162,8 +162,8 @@ namespace EmpireAtWar.Ui.Hud.Economy
 
         public ShipClass GetUnitClass(UnitRequest request) => request switch
         {
-            SquadronUnitRequest squadron => _assets.Load<SquadronData>(squadron.Key + nameof(SquadronData)).ShipClass,
-            ShipUnitRequest ship => _assets.Load<ShipData>(_shipsData.GetShipDataPath(ship.Key)).ShipClass,
+            SquadronUnitRequest squadron => _assets.Load<SquadronData>(_units.GetSquadron(squadron.Key).Data.AssetGUID).ShipClass,
+            ShipUnitRequest ship => _assets.Load<ShipData>(_units.GetShip(ship.Key).Data.AssetGUID).ShipClass,
             _ => throw new ArgumentOutOfRangeException(nameof(request))
         };
 

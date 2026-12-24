@@ -9,17 +9,17 @@ using UnityEditor;
 namespace EmpireAtWar.Editor
 {
     /// <summary>
-    /// Every ship each faction builds, from the faction definitions and the ship data map. A ship data asset two factions
+    /// Every ship each faction builds, from the faction definitions and the unit catalog. A ship data asset two factions
     /// share appears once per faction; <see cref="ShipRoleEntry.IsOwner"/> marks the one whose folder holds it (the first
     /// faction when no folder matches), and only that entry writes its roles.
     /// </summary>
     public static class ShipRoleRoster
     {
-        private const string SHIPS_DATA_PATH = "Assets/Settings/Data/Ship/Shared/ShipsData.asset";
+        private const string UNIT_CATALOG_PATH = "Assets/Settings/Data/Units/UnitCatalog.asset";
 
         public static List<ShipRoleEntry> Load()
         {
-            ShipsData shipsData = AssetDatabase.LoadAssetAtPath<ShipsData>(SHIPS_DATA_PATH);
+            UnitCatalog units = AssetDatabase.LoadAssetAtPath<UnitCatalog>(UNIT_CATALOG_PATH);
             var found = new List<(ShipData Ship, FactionType Faction, float Price, string Path)>();
             foreach (string guid in AssetDatabase.FindAssets("t:" + nameof(FactionDefinition)))
             {
@@ -27,7 +27,7 @@ namespace EmpireAtWar.Editor
                     AssetDatabase.LoadAssetAtPath<FactionDefinition>(AssetDatabase.GUIDToAssetPath(guid));
                 foreach (KeyValuePair<ShipType, FactionData> ship in faction.Ships)
                 {
-                    string path = AssetDatabase.GUIDToAssetPath(shipsData.GetShipDataPath(ship.Key));
+                    string path = AssetDatabase.GUIDToAssetPath(units.GetShip(ship.Key).Data.AssetGUID);
                     found.Add((AssetDatabase.LoadAssetAtPath<ShipData>(path), faction.FactionType, ship.Value.Price, path));
                 }
             }

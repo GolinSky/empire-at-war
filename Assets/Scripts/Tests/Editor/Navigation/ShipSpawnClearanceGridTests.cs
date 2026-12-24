@@ -30,11 +30,11 @@ namespace EmpireAtWar.Tests.Editor
             hull.center = new Vector3(3f, 0f, -2f);
             hull.size = new Vector3(4f, 2f, 8f);
             _hullObject.SetActive(false);
-            ShipsData ships = AssetDatabase.LoadAssetAtPath<ShipsData>(
-                "Assets/Settings/Data/Ship/Shared/ShipsData.asset");
+            UnitCatalog units = AssetDatabase.LoadAssetAtPath<UnitCatalog>(
+                "Assets/Settings/Data/Units/UnitCatalog.asset");
             var assets = new TestAssets(hull);
-            _height = assets.Load<ShipData>(ships.GetShipDataPath(SHIP_TYPE)).Height;
-            _clearance = new ShipSpawnClearance(assets, new FixedFacing(), ships);
+            _height = assets.Load<ShipData>(units.GetShip(SHIP_TYPE).Data.AssetGUID).Height;
+            _clearance = new ShipSpawnClearance(assets, new FixedFacing(), units);
         }
 
         [TearDown]

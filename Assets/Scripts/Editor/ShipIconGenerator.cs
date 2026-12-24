@@ -337,6 +337,7 @@ namespace EmpireAtWar.Editor
 
                 UpdateShipUiData(generatedSprites);
                 UpdateFactionDefinitions(generatedSprites);
+                UnitDefinitionSync.Sync();
                 Debug.Log("[ShipIconGenerator] Successfully generated dead-centered 85%-fill blueprint ship icons and updated ShipUiData & faction definitions!");
             }
             finally

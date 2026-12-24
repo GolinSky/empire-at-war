@@ -55,24 +55,14 @@ namespace EmpireAtWar.Battle.Economy
         public string GetSecondStationPrefabKey(FactionType faction) =>
             secondStationWrapper.Dictionary[faction].AssetGUID;
 
-        /// <summary>Previews a player of this faction can place: its ships and squadrons plus every structure.</summary>
-        public IEnumerable<string> GetPreviewKeys(FactionDefinition faction)
+        /// <summary>Previews of every structure a player of this faction can place.</summary>
+        public IEnumerable<string> GetStructurePreviewKeys(FactionType faction)
         {
-            foreach (ShipType ship in faction.Ships.Keys)
-            {
-                if (spawnShipWrapper.Dictionary.TryGetValue(ship, out AssetReferenceGameObject preview))
-                    yield return preview.AssetGUID;
-            }
-            foreach (SquadronType squadron in faction.Squadrons.Keys)
-            {
-                if (spawnSquadronWrapper.Dictionary.TryGetValue(squadron, out AssetReferenceGameObject preview))
-                    yield return preview.AssetGUID;
-            }
             foreach (AssetReferenceGameObject preview in spawnFacilityWrapper.Dictionary.Values)
                 yield return preview.AssetGUID;
             foreach (AssetReferenceGameObject preview in defendPlatformWrapper.Dictionary.Values)
                 yield return preview.AssetGUID;
-            yield return GetSecondStationPrefabKey(faction.FactionType);
+            yield return GetSecondStationPrefabKey(faction);
         }
     }
 }

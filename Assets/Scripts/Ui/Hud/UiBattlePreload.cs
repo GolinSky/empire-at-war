@@ -23,7 +23,6 @@ namespace EmpireAtWar.Ui.Hud
             assets.BeginPreload<HardPointOverlayData>(nameof(HardPointOverlayData));
             assets.BeginPreload<TooltipSettings>(nameof(TooltipSettings));
             assets.BeginPreload<TooltipIconData>(nameof(TooltipIconData));
-            assets.BeginPreload<ShipUiData>(nameof(ShipUiData));
             assets.BeginPreload<MiniMapData>(nameof(MiniMapData));
             BeginScreens(assets, mode);
         }

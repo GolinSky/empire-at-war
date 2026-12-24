@@ -23,19 +23,19 @@ namespace EmpireAtWar.Tests.Editor
     [Category("EnemyAi")]
     public sealed class FleetJobsDataTests
     {
-        private const string SHIPS_DATA_PATH = "Assets/Settings/Data/Ship/Shared/ShipsData.asset";
+        private const string UNIT_CATALOG_PATH = "Assets/Settings/Data/Units/UnitCatalog.asset";
         private const string SQUADRON_DATA_FOLDER = "Assets/Settings/Data/Squadron/";
 
         private static readonly FleetJob[] RequiredJobs =
             { FleetJob.Line, FleetJob.Screen, FleetJob.BomberStrike, FleetJob.FighterCover };
 
         private List<FactionDefinition> _factions;
-        private ShipsData _shipsData;
+        private UnitCatalog _units;
 
         [OneTimeSetUp]
         public void Load()
         {
-            _shipsData = AssetDatabase.LoadAssetAtPath<ShipsData>(SHIPS_DATA_PATH);
+            _units = AssetDatabase.LoadAssetAtPath<UnitCatalog>(UNIT_CATALOG_PATH);
             _factions = AssetDatabase.FindAssets("t:" + nameof(FactionDefinition))
                 .Select(guid => AssetDatabase.LoadAssetAtPath<FactionDefinition>(AssetDatabase.GUIDToAssetPath(guid)))
                 .ToList();
@@ -43,7 +43,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         private ShipData Ship(UnitTypeId unit) =>
-            AssetDatabase.LoadAssetAtPath<ShipData>(AssetDatabase.GUIDToAssetPath(_shipsData.GetShipDataPath(unit.ShipType)));
+            AssetDatabase.LoadAssetAtPath<ShipData>(AssetDatabase.GUIDToAssetPath(_units.GetShip(unit.ShipType).Data.AssetGUID));
 
         private static SquadronData Squadron(UnitTypeId unit) =>
             AssetDatabase.LoadAssetAtPath<SquadronData>($"{SQUADRON_DATA_FOLDER}{unit.SquadronType}SquadronData.asset");
@@ -256,7 +256,7 @@ namespace EmpireAtWar.Tests.Editor
                 var roster = new FactionRoster(faction,
                     assets.Load<MiningFacilityCatalog>(nameof(MiningFacilityCatalog)),
                     assets.Load<DefendPlatformCatalog>(nameof(DefendPlatformCatalog)),
-                    assets.Load<SuperWeaponCatalog>(nameof(SuperWeaponCatalog)), rules, assets, _shipsData);
+                    assets.Load<SuperWeaponCatalog>(nameof(SuperWeaponCatalog)), rules, assets, _units);
                 for (int level = levels.AiFleetPlanLevel; level <= levels.MaxLevel; level++)
                 {
                     var plan = new EnemyFleetPlanModel(faction.FleetJobs);
@@ -345,7 +345,7 @@ namespace EmpireAtWar.Tests.Editor
             new FactionRoster(faction,
                 assets.Load<MiningFacilityCatalog>(nameof(MiningFacilityCatalog)),
                 assets.Load<DefendPlatformCatalog>(nameof(DefendPlatformCatalog)),
-                assets.Load<SuperWeaponCatalog>(nameof(SuperWeaponCatalog)), rules, assets, _shipsData);
+                assets.Load<SuperWeaponCatalog>(nameof(SuperWeaponCatalog)), rules, assets, _units);
 
         private static EnemyUnitUnlocks CreateUnlocks(FactionRoster roster, StationLevelData levels, int level,
             bool ownsDock) =>

@@ -41,7 +41,7 @@ namespace EmpireAtWar.Editor
         private const string SQUADRONS_FIELD = "squadrons";
         private const string ASSET_GUID_FIELD = "m_AssetGUID";
 
-        // Same two ships as BattleAssetPreload.PreloadShipViewBeforeRunning.
+        // Their packed first-spawn waits exceeded a frame; other ship views load in the paced warmup.
         private static readonly ShipType[] PRELOADED_SHIP_VIEWS = { ShipType.CR70, ShipType.Providence };
 
         [MenuItem(MENU_PATH)]
@@ -54,8 +54,13 @@ namespace EmpireAtWar.Editor
         public static string Sync()
         {
             // Every source is read and checked before the first write, so a missing one leaves no partial definition.
-            List<UnitSource> ships = ReadShips();
-            List<UnitSource> squadrons = ReadSquadrons();
+            List<UnitSource> ships;
+            List<UnitSource> squadrons;
+            using (RegistryCopies registries = new RegistryCopies())
+            {
+                ships = ReadShips(registries);
+                squadrons = ReadSquadrons(registries);
+            }
 
             int created = 0;
             int changed = 0;
@@ -77,30 +82,23 @@ namespace EmpireAtWar.Editor
                    $"{created} created, {changed} changed.";
         }
 
-        private static List<UnitSource> ReadShips()
-        {
-            ShipsData shipsData = LoadRequired<ShipsData>(SHIPS_DATA_PATH);
-            ReinforcementData previews = LoadRequired<ReinforcementData>(REINFORCEMENT_DATA_PATH);
-            ShipUiData icons = LoadRequired<ShipUiData>(SHIP_UI_DATA_PATH);
-            return Enum.GetValues(typeof(ShipType)).Cast<ShipType>().OrderBy(type => (int)type)
+        private static List<UnitSource> ReadShips(RegistryCopies registries) =>
+            Enum.GetValues(typeof(ShipType)).Cast<ShipType>().OrderBy(type => (int)type)
                 .Select(type => ReadSource<ShipData>(type.ToString(), (int)type, nameof(ShipDefinition),
-                    () => shipsData.GetShipDataPath(type), () => ResolveAddress(ShipAssets.GetViewKey(type)),
-                    () => previews.GetSpawnPrefabKey(type), () => icons.GetShipIcon(type),
+                    () => registries.Ships.GetShipDataPath(type),
+                    () => ResolveAddress(registries.Mapping, ShipAssets.GetViewKey(type)),
+                    () => registries.Previews.GetSpawnPrefabKey(type), () => registries.Icons.GetShipIcon(type),
                     PRELOADED_SHIP_VIEWS.Contains(type)))
                 .ToList();
-        }
 
-        private static List<UnitSource> ReadSquadrons()
-        {
-            ReinforcementData previews = LoadRequired<ReinforcementData>(REINFORCEMENT_DATA_PATH);
-            ShipUiData icons = LoadRequired<ShipUiData>(SHIP_UI_DATA_PATH);
-            return Enum.GetValues(typeof(SquadronType)).Cast<SquadronType>().OrderBy(type => (int)type)
+        private static List<UnitSource> ReadSquadrons(RegistryCopies registries) =>
+            Enum.GetValues(typeof(SquadronType)).Cast<SquadronType>().OrderBy(type => (int)type)
                 .Select(type => ReadSource<SquadronData>(type.ToString(), (int)type, nameof(SquadronDefinition),
-                    () => ResolveAddress(SquadronAssets.GetDataKey(type)),
-                    () => ResolveAddress(SquadronAssets.GetViewKey(type)),
-                    () => previews.GetSpawnPrefabKey(type), () => icons.GetSquadronIcon(type), false))
+                    () => ResolveAddress(registries.Mapping, SquadronAssets.GetDataKey(type)),
+                    () => ResolveAddress(registries.Mapping, SquadronAssets.GetViewKey(type)),
+                    () => registries.Previews.GetSpawnPrefabKey(type), () => registries.Icons.GetSquadronIcon(type),
+                    false))
                 .ToList();
-        }
 
         private static UnitSource ReadSource<TData>(string unit, int id, string definitionSuffix, Func<string> readData,
             Func<string> readView, Func<string> readPreview, Func<Sprite> readIcon, bool preloadView)
@@ -145,9 +143,9 @@ namespace EmpireAtWar.Editor
         }
 
         // Same order as the runtime: AssetMappingData override first, then the Addressables address.
-        private static string ResolveAddress(string address)
+        private static string ResolveAddress(AssetMappingData mapping, string address)
         {
-            string resolved = LoadRequired<AssetMappingData>(ASSET_MAPPING_PATH).GetAssetKey(address);
+            string resolved = mapping.GetAssetKey(address);
             AddressableAssetSettings settings = AddressableAssetSettingsDefaultObject.Settings;
             if (settings.FindAssetEntry(resolved) != null)
             {
@@ -232,6 +230,26 @@ namespace EmpireAtWar.Editor
         {
             TAsset asset = AssetDatabase.LoadAssetAtPath<TAsset>(path);
             return asset != null ? asset : throw new InvalidOperationException($"No {typeof(TAsset).Name} at {path}.");
+        }
+
+        // A registry builds its lookup on first read and keeps it, so rows an import tool wrote afterwards stay hidden.
+        // A copy starts without that lookup and sees them.
+        private sealed class RegistryCopies : IDisposable
+        {
+            public ShipsData Ships { get; } = Object.Instantiate(LoadRequired<ShipsData>(SHIPS_DATA_PATH));
+            public ReinforcementData Previews { get; } =
+                Object.Instantiate(LoadRequired<ReinforcementData>(REINFORCEMENT_DATA_PATH));
+            public ShipUiData Icons { get; } = Object.Instantiate(LoadRequired<ShipUiData>(SHIP_UI_DATA_PATH));
+            public AssetMappingData Mapping { get; } =
+                Object.Instantiate(LoadRequired<AssetMappingData>(ASSET_MAPPING_PATH));
+
+            public void Dispose()
+            {
+                Object.DestroyImmediate(Ships);
+                Object.DestroyImmediate(Previews);
+                Object.DestroyImmediate(Icons);
+                Object.DestroyImmediate(Mapping);
+            }
         }
 
         private readonly struct UnitSource

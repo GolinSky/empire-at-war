@@ -9,7 +9,7 @@ namespace EmpireAtWar.Battle.Entities
 {
     /// <summary>Every ship and squadron kind in the game, retired ones included (old saves still name them).</summary>
     [CreateAssetMenu(fileName = nameof(UnitCatalog), menuName = "Data/Units/Unit Catalog")]
-    public sealed class UnitCatalog : Data
+    public sealed class UnitCatalog : Data, IShipIconProvider
     {
         [SerializeField] private ShipDefinition[] ships = Array.Empty<ShipDefinition>();
         [SerializeField] private SquadronDefinition[] squadrons = Array.Empty<SquadronDefinition>();
@@ -27,9 +27,21 @@ namespace EmpireAtWar.Battle.Entities
         }
 
         public UnitDefinition Get(UnitTypeId id) =>
-            TryGet(id, out UnitDefinition definition)
+            id.IsShip ? GetShip(id.ShipType) : (UnitDefinition)GetSquadron(id.SquadronType);
+
+        public ShipDefinition GetShip(ShipType type) =>
+            TryGetShip((int)type, out ShipDefinition definition)
                 ? definition
-                : throw new KeyNotFoundException($"No unit definition for {(id.IsShip ? "ship" : "squadron")} id {id.Id}.");
+                : throw new KeyNotFoundException($"No unit definition for ship id {(int)type}.");
+
+        public SquadronDefinition GetSquadron(SquadronType type) =>
+            TryGetSquadron((int)type, out SquadronDefinition definition)
+                ? definition
+                : throw new KeyNotFoundException($"No unit definition for squadron id {(int)type}.");
+
+        public Sprite GetShipIcon(ShipType shipType) => GetShip(shipType).Icon;
+
+        public Sprite GetSquadronIcon(SquadronType squadronType) => GetSquadron(squadronType).Icon;
 
         /// <summary>False for an id no unit has, such as one read from a damaged save.</summary>
         public bool TryGet(UnitTypeId id, out UnitDefinition definition)

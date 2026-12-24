@@ -14,7 +14,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private readonly IAssetService _assetService;
         private readonly ISpawnFacing _stationFacingService;
 
-        private readonly ShipsData _shipsData;
+        private readonly UnitCatalog _units;
         private readonly Dictionary<ShipType, Hull> _hulls = new Dictionary<ShipType, Hull>();
         private readonly Dictionary<object, ShipHullFootprint> _landings =
             new Dictionary<object, ShipHullFootprint>();
@@ -25,11 +25,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public ShipSpawnClearance(
             IAssetService assetService,
             ISpawnFacing stationFacingService,
-            ShipsData shipsData)
+            UnitCatalog units)
         {
             _assetService = assetService;
             _stationFacingService = stationFacingService;
-            _shipsData = shipsData;
+            _units = units;
             _isGridCellBlocked = IsGridCellBlocked;
         }
 
@@ -139,9 +139,9 @@ namespace EmpireAtWar.Battle.Entities.Ships
                 return hull;
             }
 
-            BoxCollider collider = _assetService.LoadComponent<BoxCollider>(ShipAssets.GetViewKey(shipType));
+            BoxCollider collider = _assetService.LoadComponent<BoxCollider>(_units.GetShip(shipType).View.AssetGUID);
             Vector3 scale = collider.transform.lossyScale;
-            ShipData shipData = _assetService.Load<ShipData>(_shipsData.GetShipDataPath(shipType));
+            ShipData shipData = _assetService.Load<ShipData>(_units.GetShip(shipType).Data.AssetGUID);
             hull = new Hull(new Bounds(collider.center, collider.size), scale, shipData.Height);
             _hulls.Add(shipType, hull);
             return hull;

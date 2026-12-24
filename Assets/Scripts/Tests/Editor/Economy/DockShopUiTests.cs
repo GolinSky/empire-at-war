@@ -31,7 +31,7 @@ namespace EmpireAtWar.Tests.Editor
         private const float CREDITS = 1000000f;
 
         private CachedAssetService _assets;
-        private ShipsData _shipsData;
+        private UnitCatalog _units;
         private DockSelection _selection;
         private DockAccess _docks;
         private PurchaseLog _commands;
@@ -43,7 +43,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SetUp()
         {
             _assets = new CachedAssetService(new AddressableHandleLoader());
-            _shipsData = _assets.Load<ShipsData>(nameof(ShipsData));
+            _units = _assets.Load<UnitCatalog>(nameof(UnitCatalog));
             _selection = new DockSelection();
             _docks = new DockAccess();
             _commands = new PurchaseLog();
@@ -181,7 +181,7 @@ namespace EmpireAtWar.Tests.Editor
                 uiService: null, placement: null, cancelRouter: null, commands: _commands, owner: owner,
                 model: model, research: null, unitRequestFactory: null, routeNavigation: null,
                 tooltipService: null, economy: economy, hud: null, battleState: null, roster: roster,
-                reinforcements: null, assets: _assets, shipsData: _shipsData, interfaceAudio: null, notifications: null,
+                reinforcements: null, assets: _assets, units: _units, interfaceAudio: null, notifications: null,
                 secondStation: secondStation, stationLevels: levels, productionAccess: access,
                 productionMenusProvider: null, unitTooltips: null);
             _controller = new DockShopUiController(new ShopUiService(_ui), _selection, _docks, owner, roster,
@@ -219,13 +219,13 @@ namespace EmpireAtWar.Tests.Editor
             _assets.Load<MiningFacilityCatalog>(nameof(MiningFacilityCatalog)),
             _assets.Load<DefendPlatformCatalog>(nameof(DefendPlatformCatalog)),
             _assets.Load<SuperWeaponCatalog>(nameof(SuperWeaponCatalog)),
-            rules, _assets, _shipsData);
+            rules, _assets, _units);
 
         private BattleRules GetRules(BattleRuleset ruleset) =>
             _assets.Load<BattleRulesCatalog>(nameof(BattleRulesCatalog)).Get(ruleset);
 
         private ShipClass GetShipClass(ShipType ship) =>
-            _assets.Load<ShipData>(_shipsData.GetShipDataPath(ship)).ShipClass;
+            _assets.Load<ShipData>(_units.GetShip(ship).Data.AssetGUID).ShipClass;
 
         // The real selection needs a scene camera and pointer gestures; its dock rule is covered by CaptureSiteTests.
         private sealed class DockSelection : ICaptureSiteBuildSelection

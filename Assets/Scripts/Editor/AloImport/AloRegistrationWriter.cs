@@ -125,6 +125,7 @@ namespace EmpireAtWar.Editor.AloImport
             {
                 AssetDatabase.SaveAssets();
                 AloPublicationJournal.Checkpoint(jobDirectory, "registrations-saved", publicationPaths);
+                UnitDefinitionSync.Sync();
                 return Process(recipe, false, false, null);
             }
             return new JObject { ["shipRegistrations"] = write ? "preflight-passed" : "passed", ["unitId"] = id, ["iconKey"] = iconKey };

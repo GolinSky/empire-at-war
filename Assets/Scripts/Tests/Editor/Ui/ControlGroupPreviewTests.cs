@@ -6,7 +6,6 @@ using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Ui.Hud.Orders;
-using EmpireAtWar.Ui.Hud.ShipSelection;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
@@ -25,7 +24,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Icons_UseHeroThenStrongestDistinctTypeRegardlessOfCountsAndMemberOrder()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<FactionCatalog>("Assets/Settings/Data/Factions/Shared/FactionCatalog.asset");
-            var icons = AssetDatabase.LoadAssetAtPath<ShipUiData>("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset");
+            var icons = AssetDatabase.LoadAssetAtPath<UnitCatalog>("Assets/Settings/Data/Units/UnitCatalog.asset");
             var selector = new ControlGroupIconSelector(catalog, icons);
             var hero = new PreviewEntity(UnitTypeId.Squadron(SquadronType.DarthVaderTIEAdvanced), ShipClass.HeroStrikecraft);
             var destroyer = new PreviewEntity(UnitTypeId.Ship(ShipType.Executor), ShipClass.Dreadnought);

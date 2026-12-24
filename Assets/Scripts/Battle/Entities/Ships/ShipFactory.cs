@@ -11,17 +11,17 @@ namespace EmpireAtWar.Battle.Entities.Ships
 {
     public class ShipFactory : EntityScopeSpawner
     {
-        private readonly ShipsData _shipsData;
+        private readonly UnitCatalog _units;
         private readonly ILocalPlayer _localPlayer;
         private readonly IUniqueIdGenerator _ids;
         private readonly FactionCatalog _factions;
         private readonly IPlayerRoster _players;
 
-        public ShipFactory(IAssetService assets, LifetimeScope scope, EntityScopeOwnership ownership, ShipsData shipsData,
+        public ShipFactory(IAssetService assets, LifetimeScope scope, EntityScopeOwnership ownership, UnitCatalog units,
             ILocalPlayer localPlayer, IUniqueIdGenerator ids, FactionCatalog factions, IPlayerRoster players)
             : base(assets, scope, ownership)
         {
-            _shipsData = shipsData;
+            _units = units;
             _localPlayer = localPlayer;
             _ids = ids;
             _factions = factions;
@@ -38,9 +38,10 @@ namespace EmpireAtWar.Battle.Entities.Ships
         /// <summary>Creates a ship with a known id; a restored pose places it without a hyperspace jump.</summary>
         public IEntity Create(PlayerId owner, ShipType shipType, Vector3 position, long entityId, ShipSpawnPose pose)
         {
-            ShipData data = Assets.Load<ShipData>(_shipsData.GetShipDataPath(shipType));
+            ShipDefinition definition = _units.GetShip(shipType);
+            ShipData data = Assets.Load<ShipData>(definition.Data.AssetGUID);
             FactionType shipFaction = _factions.GetShipFaction(shipType, _players.Get(owner).Faction);
-            return SpawnEntity(Assets.LoadComponent<Ship>(ShipAssets.GetViewKey(shipType)), position, Quaternion.identity,
+            return SpawnEntity(Assets.LoadComponent<Ship>(definition.View.AssetGUID), position, Quaternion.identity,
                 (builder, view) => new ShipInstaller(view, data, _localPlayer, owner, entityId, position, shipType, pose,
                     shipFaction).Install(builder));
         }

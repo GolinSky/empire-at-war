@@ -4,7 +4,6 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
-using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Assets;
@@ -24,7 +23,6 @@ namespace EmpireAtWar.Composition
             AssetRegistrations.RegisterShared<WeaponsData>(builder, assets);
             AssetRegistrations.RegisterShared<DamageMatrixData>(builder, assets);
             AssetRegistrations.RegisterShared<LayerData>(builder, assets);
-            AssetRegistrations.RegisterShared<ShipsData>(builder, assets);
             AssetRegistrations.RegisterShared<ReinforcementData>(builder, assets);
             AssetRegistrations.RegisterShared<BattleRulesCatalog>(builder, assets);
             builder.RegisterInstance(assets.Load<BattleRulesCatalog>(nameof(BattleRulesCatalog)).Get(ruleset));

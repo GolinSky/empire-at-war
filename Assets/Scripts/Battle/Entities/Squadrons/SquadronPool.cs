@@ -34,20 +34,20 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         private readonly SquadronFactory _factory;
         private readonly PlayerSlot _owner;
         private readonly FactionCatalog _factions;
-        private readonly ShipsData _shipsData;
+        private readonly UnitCatalog _units;
         private readonly IAssetService _assetService;
         private readonly IPlayerRegistry _playerRegistry;
         private readonly Dictionary<(PlayerId, SquadronType), List<Squadron>> _despawned =
             new Dictionary<(PlayerId, SquadronType), List<Squadron>>();
         private readonly List<DyingSquadron> _dying = new List<DyingSquadron>();
 
-        public SquadronPool(SquadronFactory factory, PlayerSlot owner, FactionCatalog factions, ShipsData shipsData,
+        public SquadronPool(SquadronFactory factory, PlayerSlot owner, FactionCatalog factions, UnitCatalog units,
             IAssetService assetService, IPlayerRegistry playerRegistry)
         {
             _factory = factory;
             _owner = owner;
             _factions = factions;
-            _shipsData = shipsData;
+            _units = units;
             _assetService = assetService;
             _playerRegistry = playerRegistry;
         }
@@ -190,7 +190,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
                 foreach (SquadronType squadronType in faction.Squadrons.Keys) counts[squadronType] = BUILDABLE_PREWARM;
                 foreach (var shipType in faction.Ships.Keys)
                 {
-                    ShipData ship = _assetService.Load<ShipData>(_shipsData.GetShipDataPath(shipType));
+                    ShipData ship = _assetService.Load<ShipData>(_units.GetShip(shipType).Data.AssetGUID);
                     foreach ((SquadronType type, int count) in HangarCapacity.LaunchedPerBay(ship)) AddCount(counts, type, count);
                 }
 

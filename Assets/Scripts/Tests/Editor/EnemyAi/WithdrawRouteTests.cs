@@ -197,7 +197,7 @@ namespace EmpireAtWar.Tests.Editor
                 PlayerRoster roster = TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard);
                 PlayerSlot owner = roster.Get(TestPlayers.Enemy);
                 var catalog = new UnitCombatProfileCatalog(new ProjectAssets(),
-                    AssetDatabase.LoadAssetAtPath<ShipsData>("Assets/Settings/Data/Ship/Shared/ShipsData.asset"),
+                    AssetDatabase.LoadAssetAtPath<UnitCatalog>("Assets/Settings/Data/Units/UnitCatalog.asset"),
                     AssetDatabase.LoadAssetAtPath<WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset"),
                     AssetDatabase.LoadAssetAtPath<DamageMatrixData>(
                         "Assets/Settings/Data/Models/Weapon/DamageMatrixData.asset"));

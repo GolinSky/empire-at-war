@@ -50,7 +50,7 @@ namespace EmpireAtWar.Tests.Editor
                     preloader.Dispose();
                     Assert.That(loader.Handles.All(handle => handle.IsValid()), Is.True);
                     FactionCatalog factions = assets.Load<FactionCatalog>(nameof(FactionCatalog));
-                    ShipsData ships = assets.Load<ShipsData>(nameof(ShipsData));
+                    UnitCatalog units = assets.Load<UnitCatalog>(nameof(UnitCatalog));
                     SpaceStationData stations = assets.Load<SpaceStationData>(nameof(SpaceStationData));
                     foreach (FactionType factionType in new[] { first, second })
                     {
@@ -64,14 +64,14 @@ namespace EmpireAtWar.Tests.Editor
                         assets.LoadComponent<SpaceStationEntity>(factionType + "SpaceStationView");
                         foreach (ShipType ship in faction.Ships.Keys)
                         {
-                            ShipData data = assets.Load<ShipData>(ships.GetShipDataPath(ship));
-                            assets.LoadComponent<ShipEntity>(ship + "ShipView");
+                            ShipData data = assets.Load<ShipData>(units.GetShip(ship).Data.AssetGUID);
+                            assets.LoadComponent<ShipEntity>(units.GetShip(ship).View.AssetGUID);
                             if (data.Wreck != null) assets.LoadComponent<UnitWreckVfx>(data.Wreck.PrefabKey);
                         }
                         foreach (SquadronType squadron in faction.Squadrons.Keys)
                         {
-                            assets.Load<SquadronData>(squadron + "SquadronData");
-                            assets.LoadComponent<Squadron>(squadron + "SquadronView");
+                            assets.Load<SquadronData>(units.GetSquadron(squadron).Data.AssetGUID);
+                            assets.LoadComponent<Squadron>(units.GetSquadron(squadron).View.AssetGUID);
                         }
                         if (stations.TryGetWrecks(factionType, out var stationWrecks))
                             foreach (var stationWreck in stationWrecks.Levels)
@@ -109,13 +109,21 @@ namespace EmpireAtWar.Tests.Editor
                     int requiredCount = loader.Handles.Count;
                     List<string> deferred = BattleAssetPreload.DeferredPrefabKeys(assets, battle);
                     Assert.That(loader.Handles.Count, Is.EqualTo(requiredCount), "Deferred keys come from preloaded data.");
-                    Assert.That(deferred, Has.Some.EndsWith("ShipView"));
+                    FactionCatalog factions = assets.Load<FactionCatalog>(nameof(FactionCatalog));
+                    UnitCatalog units = assets.Load<UnitCatalog>(nameof(UnitCatalog));
+                    ShipDefinition[] ships = new[] { first, second }
+                        .SelectMany(faction => factions.Get(faction).Ships.Keys).Select(units.GetShip).ToArray();
+                    foreach (ShipDefinition ship in ships)
+                    {
+                        Assert.That(deferred.Contains(ship.View.AssetGUID), Is.EqualTo(!ship.PreloadView), ship.Key);
+                    }
                     if (first == FactionType.Republic)
                     {
-                        Assert.That(deferred, Does.Not.Contain("CR70ShipView"));
-                        Assert.That(deferred, Does.Not.Contain("ProvidenceShipView"));
-                        assets.LoadComponent<ShipEntity>("CR70ShipView");
-                        assets.LoadComponent<ShipEntity>("ProvidenceShipView");
+                        foreach (ShipType required in new[] { ShipType.CR70, ShipType.Providence })
+                        {
+                            Assert.That(units.GetShip(required).PreloadView, Is.True, required.ToString());
+                            assets.LoadComponent<ShipEntity>(units.GetShip(required).View.AssetGUID);
+                        }
                         Assert.That(loader.Handles.Count, Is.EqualTo(requiredCount));
                     }
 
@@ -125,11 +133,9 @@ namespace EmpireAtWar.Tests.Editor
                         "Required preload must not contain deferred prefabs.");
 
                     int warmedCount = loader.Handles.Count;
-                    FactionCatalog factions = assets.Load<FactionCatalog>(nameof(FactionCatalog));
-                    foreach (FactionType factionType in new[] { first, second })
+                    foreach (ShipDefinition ship in ships)
                     {
-                        foreach (ShipType ship in factions.Get(factionType).Ships.Keys)
-                            assets.LoadComponent<ShipEntity>(ship + "ShipView");
+                        assets.LoadComponent<ShipEntity>(ship.View.AssetGUID);
                     }
                     assets.LoadComponent<BoxCollider>("MiningFacilityView");
                     foreach (DefendPlatformType platform in Enum.GetValues(typeof(DefendPlatformType)))

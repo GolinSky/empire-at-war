@@ -14,17 +14,15 @@ namespace EmpireAtWar.Ui.Base.Tooltip
     /// </summary>
     public sealed class UnitSheetCatalog
     {
-        private const string SQUADRON_DATA_POSTFIX = nameof(SquadronData);
-
         private readonly FactionCatalog _factions;
-        private readonly ShipsData _ships;
+        private readonly UnitCatalog _units;
         private readonly IAssetService _assets;
         private readonly Dictionary<UnitTypeId, UnitSheet> _sheets = new Dictionary<UnitTypeId, UnitSheet>();
 
-        public UnitSheetCatalog(FactionCatalog factions, ShipsData ships, IAssetService assets)
+        public UnitSheetCatalog(FactionCatalog factions, UnitCatalog units, IAssetService assets)
         {
             _factions = factions;
-            _ships = ships;
+            _units = units;
             _assets = assets;
         }
 
@@ -38,14 +36,14 @@ namespace EmpireAtWar.Ui.Base.Tooltip
 
         private UnitSheet CreateShip(ShipType shipType)
         {
-            ShipData data = _assets.Load<ShipData>(_ships.GetShipDataPath(shipType));
+            ShipData data = _assets.Load<ShipData>(_units.GetShip(shipType).Data.AssetGUID);
             return new UnitSheet(_factions.GetShipFactionData(shipType), FindShipFaction(shipType), data.ShipClass,
                 data.Roles, data.Hull, data.Shields, data.ShieldRegenerateValue / data.ShieldRegenerateDelay, true);
         }
 
         private UnitSheet CreateSquadron(SquadronType squadronType)
         {
-            SquadronData data = _assets.Load<SquadronData>(squadronType + SQUADRON_DATA_POSTFIX);
+            SquadronData data = _assets.Load<SquadronData>(_units.GetSquadron(squadronType).Data.AssetGUID);
             return new UnitSheet(_factions.GetSquadronFactionData(squadronType), FindSquadronFaction(squadronType),
                 data.ShipClass, data.Roles, data.TotalHull, data.TotalShields,
                 data.ShieldRegenFractionPerSecond * data.TotalShields, false);

@@ -1,4 +1,5 @@
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Platform.Audio;
@@ -49,6 +50,7 @@ namespace EmpireAtWar.Composition
             builder.Register<MenuFactionSfxService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<SkirmishModel>(Lifetime.Singleton);
             builder.RegisterInstance(Assets.Load<FactionCatalog>(nameof(FactionCatalog)));
+            AssetRegistrations.RegisterShared<UnitCatalog>(builder, Assets);
             builder.Register<SimulationDraft>(Lifetime.Singleton);
             builder.Register<SimulationMenuLauncher>(Lifetime.Singleton).As<ISimulationLauncher>();
             builder.Register<SimulationSetupUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();

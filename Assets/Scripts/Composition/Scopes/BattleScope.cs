@@ -106,6 +106,7 @@ namespace EmpireAtWar.Composition
             EnemyAiRegistrations.Register(builder, Assets);
             Factions = Assets.Load<FactionCatalog>(nameof(FactionCatalog));
             builder.RegisterInstance(Factions).AsImplementedInterfaces().AsSelf();
+            AssetRegistrations.RegisterShared<UnitCatalog>(builder, Assets);
             builder.Register<PlayerScopeBootstrap>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<PlayerFactoryLookup>(Lifetime.Singleton);
             TooltipRegistrations.Register(builder, Assets);

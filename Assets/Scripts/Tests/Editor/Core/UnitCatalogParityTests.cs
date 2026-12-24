@@ -100,7 +100,13 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(_catalog.TryGet(UnitTypeId.FromShipId(UNKNOWN_ID), out _), Is.False);
             Assert.That(_catalog.TryGet(UnitTypeId.FromSquadronId(UNKNOWN_ID), out _), Is.False);
             Assert.That(_catalog.TryGetByKey(UNKNOWN_KEY, out _), Is.False);
-            Assert.Throws<KeyNotFoundException>(() => _catalog.Get(UnitTypeId.FromShipId(UNKNOWN_ID)));
+            string unknownId = UNKNOWN_ID.ToString();
+            Assert.That(() => _catalog.Get(UnitTypeId.FromShipId(UNKNOWN_ID)),
+                Throws.TypeOf<KeyNotFoundException>().With.Message.Contains(unknownId));
+            Assert.That(() => _catalog.GetShip((ShipType)UNKNOWN_ID),
+                Throws.TypeOf<KeyNotFoundException>().With.Message.Contains(unknownId));
+            Assert.That(() => _catalog.GetSquadron((SquadronType)UNKNOWN_ID),
+                Throws.TypeOf<KeyNotFoundException>().With.Message.Contains(unknownId));
         }
 
         private static void AssertSameIdentities<TEnum>(IEnumerable<UnitDefinition> definitions) where TEnum : Enum

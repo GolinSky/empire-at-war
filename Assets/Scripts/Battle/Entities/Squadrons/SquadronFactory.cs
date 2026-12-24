@@ -10,16 +10,19 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
 {
     public class SquadronFactory : EntityScopeSpawner
     {
+        private readonly UnitCatalog _units;
         private readonly ILocalPlayer _localPlayer;
         private readonly IUniqueIdGenerator _ids;
         private readonly FighterPoseBatch _poses;
         private readonly FactionCatalog _factions;
         private readonly IPlayerRoster _players;
 
-        public SquadronFactory(IAssetService assets, LifetimeScope scope, EntityScopeOwnership ownership, ILocalPlayer localPlayer,
-            IUniqueIdGenerator ids, FighterPoseBatch poses, FactionCatalog factions, IPlayerRoster players)
+        public SquadronFactory(IAssetService assets, LifetimeScope scope, EntityScopeOwnership ownership, UnitCatalog units,
+            ILocalPlayer localPlayer, IUniqueIdGenerator ids, FighterPoseBatch poses, FactionCatalog factions,
+            IPlayerRoster players)
             : base(assets, scope, ownership)
         {
+            _units = units;
             _localPlayer = localPlayer;
             _ids = ids;
             _poses = poses;
@@ -35,9 +38,10 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             long entityId)
         {
             _poses.CompletePlacement();
-            SquadronData data = Assets.Load<SquadronData>(SquadronAssets.GetDataKey(squadronType));
+            SquadronDefinition definition = _units.GetSquadron(squadronType);
+            SquadronData data = Assets.Load<SquadronData>(definition.Data.AssetGUID);
             FactionType squadronFaction = _factions.GetSquadronFaction(squadronType, _players.Get(owner).Faction);
-            return Spawn(Assets.LoadComponent<Squadron>(SquadronAssets.GetViewKey(squadronType)), position, rotation,
+            return Spawn(Assets.LoadComponent<Squadron>(definition.View.AssetGUID), position, rotation,
                 (builder, view) => new SquadronInstaller(view, data, _localPlayer, owner, entityId, position,
                     squadronType, rotation, squadronFaction).Install(builder));
         }

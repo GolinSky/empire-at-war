@@ -9,7 +9,6 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Platform.Assets;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -23,33 +22,31 @@ namespace EmpireAtWar.Editor.Balance
         public static void Register(BalanceRegistration registry, bool combatOnly = false)
         {
             FactionCatalog catalog = registry.Resolve<FactionCatalog>();
-            ShipsData ships = registry.Resolve<ShipsData>();
-            AssetMappingData mapping = registry.Resolve<AssetMappingData>();
+            UnitCatalog units = registry.Resolve<UnitCatalog>();
             foreach (FactionDefinition faction in catalog.Factions)
             {
                 using (SerializedObject serialized = new SerializedObject(faction))
                 {
-                    RegisterRoster(registry, faction, serialized, "ships", typeof(ShipType), id =>
-                        AssetDatabase.LoadAssetAtPath<ShipData>(AssetDatabase.GUIDToAssetPath(ships.GetShipDataPath((ShipType)id))), mapping, combatOnly);
-                    RegisterRoster(registry, faction, serialized, "squadrons", typeof(SquadronType), id =>
-                        BalanceAssetResolver.Load<SquadronData>(mapping.GetAssetKey(((SquadronType)id) + "SquadronData")), mapping, combatOnly);
+                    RegisterRoster(registry, faction, serialized, "ships", typeof(ShipType), id => units.GetShip((ShipType)id),
+                        id => BalanceAssetResolver.Load<ShipData>(units.GetShip((ShipType)id).Data.AssetGUID), combatOnly);
+                    RegisterRoster(registry, faction, serialized, "squadrons", typeof(SquadronType),
+                        id => units.GetSquadron((SquadronType)id),
+                        id => BalanceAssetResolver.Load<SquadronData>(units.GetSquadron((SquadronType)id).Data.AssetGUID),
+                        combatOnly);
                 }
             }
         }
 
         private static void RegisterRoster(BalanceRegistration registry, FactionDefinition faction, SerializedObject serialized,
-            string roster, Type idType, Func<int, Object> resolve, AssetMappingData mapping, bool combatOnly)
+            string roster, Type idType, Func<int, UnitDefinition> define, Func<int, Object> resolve, bool combatOnly)
         {
             foreach (SerializedProperty entry in BalanceRegistration.Keyed(serialized, roster + ".keyValue"))
             {
                 int id = entry.FindPropertyRelative("key").intValue;
                 if (!Enum.IsDefined(idType, id)) throw new InvalidOperationException($"Unknown roster ID: {faction.name}/{id}");
                 Object data = resolve(id);
-                if (data == null) throw new MissingReferenceException($"Unmapped roster data: {faction.name}/{roster}/{id}");
                 BalanceUnitKind kind = roster == "ships" ? BalanceUnitKind.Ship : BalanceUnitKind.Squadron;
-                string prefabKey = Enum.GetName(idType, id) + kind + "View";
-                GameObject prefab = BalanceAssetResolver.Load<GameObject>(mapping.GetAssetKey(prefabKey));
-                if (prefab == null) throw new MissingReferenceException($"Unmapped prefab: {prefabKey}");
+                GameObject prefab = BalanceAssetResolver.Load<GameObject>(define(id).View.AssetGUID);
                 SerializedProperty value = entry.FindPropertyRelative("value");
                 BalanceUnit unit = new BalanceUnit
                 {

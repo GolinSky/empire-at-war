@@ -567,7 +567,7 @@ namespace EmpireAtWar.Tests.Editor
                 uiService: null, placement: null, cancelRouter: null, commands: null, owner: null,
                 model: model, research: null, unitRequestFactory: null, routeNavigation: null,
                 tooltipService: null, economy: null, hud: null, battleState: null, roster: null,
-                reinforcements: null, assets: null, shipsData: null, interfaceAudio: null, notifications: null,
+                reinforcements: null, assets: null, units: null, interfaceAudio: null, notifications: null,
                 secondStation: new SecondStationLevelModel(), stationLevels: null, productionAccess: new OwnBaseAccess(),
                 productionMenusProvider: null, unitTooltips: null);
         }
