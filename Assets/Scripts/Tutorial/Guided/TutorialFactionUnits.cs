@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
 
@@ -11,9 +10,9 @@ namespace EmpireAtWar.Tutorial.Guided
     public sealed class TutorialFactionUnits
     {
         [SerializeField] private FactionType faction;
-        [SerializeField] private SurvivalWaveEntry[] units = new SurvivalWaveEntry[0];
+        [SerializeField] private TutorialUnitEntry[] units = new TutorialUnitEntry[0];
 
         public FactionType Faction => faction;
-        public IReadOnlyList<SurvivalWaveEntry> Units => units;
+        public IReadOnlyList<TutorialUnitEntry> Units => units;
     }
 }

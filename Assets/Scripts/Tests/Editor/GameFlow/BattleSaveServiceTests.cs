@@ -496,7 +496,7 @@ namespace EmpireAtWar.Tests.Editor
                 .WithHangar(HangarSave.Create(savedReserve, 4f, new[]
                 {
                     LaunchedSquadronSave.Create(RELEASED_ID, 0), LaunchedSquadronSave.Create(WING_ID, 1)
-                }, savedBays));
+                }, savedBays.Select(HangarBaySave.From).ToArray()));
             UnitSave Wing(long id, SquadronType type)
             {
                 SquadronData data = assets.Load<SquadronData>(assets.Load<UnitCatalog>(nameof(UnitCatalog)).GetSquadron(type).Data.AssetGUID);

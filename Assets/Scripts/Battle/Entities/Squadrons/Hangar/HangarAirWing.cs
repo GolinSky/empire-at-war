@@ -38,12 +38,23 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         public HangarSave Capture()
         {
             int[] reserve = new int[_model.BayCount];
-            for (int i = 0; i < reserve.Length; i++) reserve[i] = _model.GetReserve(i);
+            for (int i = 0; i < reserve.Length; i++)
+            {
+                reserve[i] = _model.GetReserve(i);
+            }
+
             LaunchedSquadronSave[] launched = new LaunchedSquadronSave[_launched.Count];
             for (int i = 0; i < launched.Length; i++)
+            {
                 launched[i] = LaunchedSquadronSave.Create(_launched[i].Squadron.EntityId, _launched[i].Bay);
-            var bays = new HangarBay[_data.HangarBays.Count];
-            for (int i = 0; i < bays.Length; i++) bays[i] = _data.HangarBays[i];
+            }
+
+            var bays = new HangarBaySave[_data.HangarBays.Count];
+            for (int i = 0; i < bays.Length; i++)
+            {
+                bays[i] = HangarBaySave.From(_data.HangarBays[i]);
+            }
+
             return HangarSave.Create(reserve, _model.Cooldown, launched, bays);
         }
 

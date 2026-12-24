@@ -24,17 +24,18 @@ namespace EmpireAtWar.Platform.Saves
                 return null;
             }
             if (saved == null)
-                return HangarSave.Create(StartingStock(bays), 0f, Array.Empty<LaunchedSquadronSave>(), Copy(bays));
+                return HangarSave.Create(StartingStock(bays), 0f, Array.Empty<LaunchedSquadronSave>(), ToSave(bays));
             if (saved.Reserve == null)
                 throw new InvalidDataException($"Saved hangar on entity {entityId} has no bay reserves.");
-            bool hasShape = saved.Bays.Length > 0;
-            if (hasShape && saved.Bays.Length != saved.Reserve.Length)
+            HangarBay[] savedBays = Array.ConvertAll(saved.Bays, save => save.ToBay());
+            bool hasShape = savedBays.Length > 0;
+            if (hasShape && savedBays.Length != saved.Reserve.Length)
                 throw new InvalidDataException(
-                    $"Saved hangar on entity {entityId} lists {saved.Bays.Length} bays but {saved.Reserve.Length} reserves.");
-            if (hasShape ? SameShape(saved.Bays, bays) : saved.Reserve.Length == bays.Count)
+                    $"Saved hangar on entity {entityId} lists {savedBays.Length} bays but {saved.Reserve.Length} reserves.");
+            if (hasShape ? SameShape(savedBays, bays) : saved.Reserve.Length == bays.Count)
                 return saved;
 
-            int[] savedToCurrent = hasShape ? MatchByType(saved.Bays, bays) : MatchByPosition(saved.Reserve.Length, bays.Count);
+            int[] savedToCurrent = hasShape ? MatchByType(savedBays, bays) : MatchByPosition(saved.Reserve.Length, bays.Count);
             int[] reserve = StartingStock(bays);
             for (int savedBay = 0; savedBay < savedToCurrent.Length; savedBay++)
             {
@@ -45,7 +46,7 @@ namespace EmpireAtWar.Platform.Saves
                 if (bay < 0) continue;
                 // Without the saved starting stock the spent count is unknown: keep what was left, within the new stock.
                 reserve[bay] = hasShape
-                    ? Math.Max(0, bays[bay].Reserve - Math.Max(0, saved.Bays[savedBay].Reserve - remaining))
+                    ? Math.Max(0, bays[bay].Reserve - Math.Max(0, savedBays[savedBay].Reserve - remaining))
                     : Math.Min(remaining, bays[bay].Reserve);
             }
 
@@ -58,7 +59,7 @@ namespace EmpireAtWar.Platform.Saves
                 if (bay < 0) releasedSquadrons++;
                 else launched.Add(LaunchedSquadronSave.Create(squadron.SquadronId, bay));
             }
-            return HangarSave.Create(reserve, saved.Cooldown, launched.ToArray(), Copy(bays));
+            return HangarSave.Create(reserve, saved.Cooldown, launched.ToArray(), ToSave(bays));
         }
 
         private static bool SameShape(HangarBay[] saved, IReadOnlyList<HangarBay> bays)
@@ -101,11 +102,15 @@ namespace EmpireAtWar.Platform.Saves
             return stock;
         }
 
-        private static HangarBay[] Copy(IReadOnlyList<HangarBay> bays)
+        private static HangarBaySave[] ToSave(IReadOnlyList<HangarBay> bays)
         {
-            var copy = new HangarBay[bays.Count];
-            for (int i = 0; i < copy.Length; i++) copy[i] = bays[i];
-            return copy;
+            var saved = new HangarBaySave[bays.Count];
+            for (int i = 0; i < saved.Length; i++)
+            {
+                saved[i] = HangarBaySave.From(bays[i]);
+            }
+
+            return saved;
         }
     }
 }

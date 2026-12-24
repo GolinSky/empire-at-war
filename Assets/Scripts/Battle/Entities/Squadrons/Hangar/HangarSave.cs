@@ -14,17 +14,17 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         [SerializeField] private int[] reserve = Array.Empty<int>();
         [SerializeField] private float cooldown;
         [SerializeField] private LaunchedSquadronSave[] launched = Array.Empty<LaunchedSquadronSave>();
-        [SerializeField] private HangarBay[] bays = Array.Empty<HangarBay>();
+        [SerializeField] private HangarBaySave[] bays = Array.Empty<HangarBaySave>();
 
         public int[] Reserve => reserve;
         public float Cooldown => cooldown;
         public LaunchedSquadronSave[] Launched => launched;
-        public HangarBay[] Bays => bays;
+        public HangarBaySave[] Bays => bays;
 
         public static HangarSave Create(int[] reserve, float cooldown, LaunchedSquadronSave[] launched) =>
             new HangarSave { reserve = reserve, cooldown = cooldown, launched = launched };
 
-        public static HangarSave Create(int[] reserve, float cooldown, LaunchedSquadronSave[] launched, HangarBay[] bays) =>
+        public static HangarSave Create(int[] reserve, float cooldown, LaunchedSquadronSave[] launched, HangarBaySave[] bays) =>
             new HangarSave { reserve = reserve, cooldown = cooldown, launched = launched, bays = bays };
     }
 }

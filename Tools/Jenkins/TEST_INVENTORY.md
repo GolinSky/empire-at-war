@@ -42,7 +42,7 @@ Counts are fixture source files carrying a category on the class or on one of it
 | `Economy` | 16 |
 | `EditorPlayMode` | 6 |
 | `EnemyAi` | 47 |
-| `GameFlow` | 19 |
+| `GameFlow` | 20 |
 | `Health` | 15 |
 | `Map` | 20 |
 | `MapExhaustive` | 2 |
@@ -339,7 +339,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [TeamAssaultPlanTests.cs](../../Assets/Scripts/Tests/Editor/EnemyAi/TeamAssaultPlanTests.cs)
 - [WithdrawRouteTests.cs](../../Assets/Scripts/Tests/Editor/EnemyAi/WithdrawRouteTests.cs)
 
-### GameFlow (19)
+### GameFlow (20)
 
 - [AutosaveScheduleTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/AutosaveScheduleTests.cs)
 - [BattleDefinitionTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/BattleDefinitionTests.cs)
@@ -351,6 +351,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [ControlGroupSaveTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/ControlGroupSaveTests.cs)
 - [EliminationOutcomeRuleTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/EliminationOutcomeRuleTests.cs)
 - [GameFlowTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/GameFlowTests.cs)
+- [HangarSaveFormatTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/HangarSaveFormatTests.cs)
 - [JsonSettingsRepositoryTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/JsonSettingsRepositoryTests.cs)
 - [MatchSessionTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/MatchSessionTests.cs)
 - [OnlineBattleLifetimeTests.cs](../../Assets/Scripts/Tests/Editor/GameFlow/OnlineBattleLifetimeTests.cs)

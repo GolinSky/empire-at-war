@@ -142,7 +142,7 @@ namespace EmpireAtWar.Tutorial.Guided
         private static List<UnitTypeId> Expand(TutorialFactionUnits units)
         {
             List<UnitTypeId> expanded = new List<UnitTypeId>();
-            foreach (SurvivalWaveEntry entry in units.Units)
+            foreach (TutorialUnitEntry entry in units.Units)
                 for (int count = 0; count < entry.Quantity; count++)
                     expanded.Add(entry.Unit);
             return expanded;

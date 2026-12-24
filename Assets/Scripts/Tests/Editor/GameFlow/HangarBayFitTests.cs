@@ -15,12 +15,14 @@ namespace EmpireAtWar.Tests.Editor
 
         private static HangarBay Bay(SquadronType type, int reserve) => new HangarBay(type, reserve, 1);
 
+        private static HangarBaySave[] ToSave(HangarBay[] bays) => bays.Select(HangarBaySave.From).ToArray();
+
         [Test]
         public void Fit_SameBays_ReturnsSavedHangar()
         {
             HangarBay[] bays = { Bay(SquadronType.TIEFighter, 5), Bay(SquadronType.TIEBomber, 4) };
             HangarSave saved = HangarSave.Create(new[] { 2, 4 }, 3f,
-                new[] { LaunchedSquadronSave.Create(7, 0) }, bays.ToArray());
+                new[] { LaunchedSquadronSave.Create(7, 0) }, ToSave(bays));
 
             Assert.That(HangarBayFit.Fit(saved, bays, CARRIER_ID, out int released), Is.SameAs(saved));
             Assert.That(released, Is.Zero);
@@ -36,7 +38,7 @@ namespace EmpireAtWar.Tests.Editor
             HangarSave saved = HangarSave.Create(new[] { 3, 4, 1 }, 2.5f, new[]
             {
                 LaunchedSquadronSave.Create(10, 1), LaunchedSquadronSave.Create(11, 2)
-            }, savedBays);
+            }, ToSave(savedBays));
             HangarBay[] bays = { Bay(SquadronType.TIEFighter, 8), Bay(SquadronType.TIEInterceptor, 3) };
 
             HangarSave fitted = HangarBayFit.Fit(saved, bays, CARRIER_ID, out int released);
@@ -47,7 +49,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(fitted.Launched.Single().SquadronId, Is.EqualTo(11));
             Assert.That(fitted.Launched.Single().Bay, Is.EqualTo(1));
             Assert.That(released, Is.EqualTo(1));
-            Assert.That(fitted.Bays.Select(bay => bay.SquadronType), Is.EqualTo(bays.Select(bay => bay.SquadronType)));
+            Assert.That(fitted.Bays.Select(bay => bay.ToBay()), Is.EqualTo(bays));
             Assert.That(saved.Reserve, Is.EqualTo(new[] { 3, 4, 1 }), "The saved hangar is not changed.");
         }
 
@@ -55,7 +57,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Fit_TwoBaysOfOneType_UsesEachSavedBayOnceAndFillsNewBay()
         {
             HangarBay[] savedBays = { Bay(SquadronType.XWing, 4), Bay(SquadronType.XWing, 4) };
-            HangarSave saved = HangarSave.Create(new[] { 1, 2 }, 0f, Array.Empty<LaunchedSquadronSave>(), savedBays);
+            HangarSave saved = HangarSave.Create(new[] { 1, 2 }, 0f, Array.Empty<LaunchedSquadronSave>(), ToSave(savedBays));
             HangarBay[] bays = { Bay(SquadronType.AWing, 3), Bay(SquadronType.XWing, 4), Bay(SquadronType.XWing, 4) };
 
             HangarSave fitted = HangarBayFit.Fit(saved, bays, CARRIER_ID, out _);
@@ -115,7 +117,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Fit_CorruptHangar_Throws()
         {
             HangarBay[] bays = { Bay(SquadronType.XWing, 4) };
-            HangarSave mismatched = HangarSave.Create(new[] { 1, 2 }, 0f, Array.Empty<LaunchedSquadronSave>(), bays);
+            HangarSave mismatched = HangarSave.Create(new[] { 1, 2 }, 0f, Array.Empty<LaunchedSquadronSave>(), ToSave(bays));
             HangarSave negative = HangarSave.Create(new[] { -1, 2 }, 0f, Array.Empty<LaunchedSquadronSave>());
             HangarSave badBay = HangarSave.Create(new[] { 1, 2 }, 0f, new[] { LaunchedSquadronSave.Create(40, 5) });
 
