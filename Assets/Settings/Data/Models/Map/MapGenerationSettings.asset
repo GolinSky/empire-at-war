@@ -26,7 +26,7 @@ MonoBehaviour:
         <AdditionalZoneStationDistance>k__BackingField: 1100
         <DockStationDistance>k__BackingField: 1100
         <DockCount>k__BackingField: 1
-        <DockSpacing>k__BackingField: 1000
+        <DockSideBand>k__BackingField: 600
         <StationCornerJitter>k__BackingField: 180
         <SurvivalMiningSiteCount>k__BackingField: 6
         <FreeSatelliteCount>k__BackingField: 2
@@ -63,7 +63,7 @@ MonoBehaviour:
         <AdditionalZoneStationDistance>k__BackingField: 1300
         <DockStationDistance>k__BackingField: 1400
         <DockCount>k__BackingField: 2
-        <DockSpacing>k__BackingField: 1400
+        <DockSideBand>k__BackingField: 600
         <StationCornerJitter>k__BackingField: 240
         <SurvivalMiningSiteCount>k__BackingField: 8
         <FreeSatelliteCount>k__BackingField: 6
@@ -99,8 +99,8 @@ MonoBehaviour:
         <AdditionalZoneEdgeBand>k__BackingField: 1400
         <AdditionalZoneStationDistance>k__BackingField: 1500
         <DockStationDistance>k__BackingField: 1800
-        <DockCount>k__BackingField: 4
-        <DockSpacing>k__BackingField: 1400
+        <DockCount>k__BackingField: 2
+        <DockSideBand>k__BackingField: 600
         <StationCornerJitter>k__BackingField: 360
         <SurvivalMiningSiteCount>k__BackingField: 12
         <FreeSatelliteCount>k__BackingField: 10

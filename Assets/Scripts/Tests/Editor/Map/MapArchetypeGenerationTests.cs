@@ -265,10 +265,10 @@ namespace EmpireAtWar.Tests.Editor
             foreach (PlayerSlot player in players)
                 Assert.That(PlanarGeometry.Distance(dock.Center, layout.GetStationPosition(player.Id)),
                     Is.GreaterThanOrEqualTo(size.DockStationDistance), context + " dock station");
-            foreach (SiteSpot other in layout.Sites)
-                if (other.Kind == CaptureSiteKind.Dock && other.PointId != dock.PointId)
-                    Assert.That(PlanarGeometry.Distance(dock.Center, other.Center),
-                        Is.GreaterThanOrEqualTo(size.DockSpacing), context + " dock spacing");
+            // Two docks are side docks: each sits just outside a base.
+            if (layout.Sites.Count(site => site.Kind == CaptureSiteKind.Dock) > 1)
+                Assert.That(players.Min(player => PlanarGeometry.Distance(dock.Center, layout.GetStationPosition(player.Id))),
+                    Is.LessThanOrEqualTo(size.DockStationDistance + size.DockSideBand), context + " side dock base distance");
             float nearest = size.MinLaneWidth * 0.5f + _dockRadius;
             Assert.That(layout.Lanes.Min(lane => PlanarGeometry.DistanceToPolyline(dock.Center, lane.Points)),
                 Is.InRange(nearest - 0.1f, nearest + DockPlacer.LANE_BAND_WIDTH + 0.1f), context + " dock lane distance");

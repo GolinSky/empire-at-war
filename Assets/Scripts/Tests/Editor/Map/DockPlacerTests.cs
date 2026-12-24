@@ -23,9 +23,9 @@ namespace EmpireAtWar.Tests.Editor
         private static readonly FieldVolume[] NO_WALLS = Array.Empty<FieldVolume>();
         private static readonly Vector3[] OPPOSITE_CORNERS = { new Vector3(-1600f, 0f, 1600f), new Vector3(1600f, 0f, -1600f) };
         private static readonly MapLane[] CENTER_LANE = { Lane(new Vector3(-1500f, 0f, 0f), new Vector3(1500f, 0f, 0f)) };
-        // A Large map with room for many docks: the lane runs along the line equally far from both stations.
-        private static readonly Vector3[] FAR_CORNERS = { new Vector3(-4000f, 0f, 4000f), new Vector3(4000f, 0f, -4000f) };
-        private static readonly MapLane[] DIAGONAL_LANE = { Lane(new Vector3(-4000f, 0f, -4000f), new Vector3(4000f, 0f, 4000f)) };
+        // A Medium map: one lane from base to base, so each base has spots beside it and so has the middle.
+        private static readonly Vector3[] FAR_CORNERS = { new Vector3(-2500f, 0f, 2500f), new Vector3(2500f, 0f, -2500f) };
+        private static readonly MapLane[] LANE_BETWEEN_BASES = { Lane(FAR_CORNERS[0], FAR_CORNERS[1]) };
 
         private MapGenerationSettings _settings;
         private MapSizeSettings _size;
@@ -124,61 +124,72 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void TryPlace_PlacesEveryFurtherDockApart_OnASpotEquallyFarFromBothTeams([NUnit.Framework.Range(0, 4)] int seed)
+        public void TryPlace_InATwoSidedBattle_PutsOneDockJustOutsideEachBase([NUnit.Framework.Range(0, 4)] int seed)
         {
-            MapSizeSettings size = _settings.GetSize(MapSize.Large);
+            MapSizeSettings size = _settings.GetSize(MapSize.Medium);
             Assume.That(size.DockCount, Is.GreaterThan(1));
             var nodes = new List<MapNode>();
             var approaches = new List<MapLane>();
 
-            Assert.That(Place(size, FAR_CORNERS, DIAGONAL_LANE, seed, MapSpec.NO_DOCK_LIMIT, nodes, approaches), Is.True);
+            Assert.That(Place(size, FAR_CORNERS, LANE_BETWEEN_BASES, seed, MapSpec.NO_DOCK_LIMIT, nodes, approaches), Is.True);
 
-            Assert.That(nodes.Count, Is.InRange(2, size.DockCount));
-            Assert.That(approaches.Count, Is.EqualTo(nodes.Count));
-            Assert.That(nodes.Select(node => node.PointId).Distinct().Count(), Is.EqualTo(nodes.Count));
-            for (int i = 0; i < nodes.Count; i++)
+            Assert.That(nodes.Count, Is.EqualTo(2));
+            Assert.That(approaches.Count, Is.EqualTo(2));
+            Assert.That(nodes[0].PointId, Is.Not.EqualTo(nodes[1].PointId));
+            for (int i = 0; i < 2; i++)
             {
+                float own = PlanarGeometry.Distance(nodes[i].Center, FAR_CORNERS[i]);
+                float enemy = PlanarGeometry.Distance(nodes[i].Center, FAR_CORNERS[1 - i]);
                 Assert.That(nodes[i].Kind, Is.EqualTo(MapNodeKind.DockSite));
-                Assert.That(DistanceRatio(nodes[i].Center, FAR_CORNERS), Is.LessThanOrEqualTo(DockPlacer.FAIR_DISTANCE_RATIO));
+                Assert.That(own, Is.InRange(size.DockStationDistance, size.DockStationDistance + size.DockSideBand));
+                Assert.That(enemy, Is.GreaterThanOrEqualTo(own * DockPlacer.SIDE_DISTANCE_RATIO));
                 Assert.That(approaches[i].Points[0], Is.EqualTo(nodes[i].Center));
-                for (int j = 0; j < i; j++)
-                    Assert.That(PlanarGeometry.Distance(nodes[i].Center, nodes[j].Center),
-                        Is.GreaterThanOrEqualTo(size.DockSpacing));
             }
+            // Neither side's dock is clearly nearer to its base than the other's.
+            float first = PlanarGeometry.Distance(nodes[0].Center, FAR_CORNERS[0]);
+            float second = PlanarGeometry.Distance(nodes[1].Center, FAR_CORNERS[1]);
+            Assert.That(Mathf.Max(first, second), Is.LessThanOrEqualTo(Mathf.Min(first, second) * DockPlacer.FAIR_DISTANCE_RATIO));
         }
 
         [Test]
-        public void TryPlace_WithALimitOfOne_PlacesTheFirstOfSeveralDocks([NUnit.Framework.Range(0, 4)] int seed)
+        public void TryPlace_WithALimitOfOne_PlacesOneSharedDock([NUnit.Framework.Range(0, 4)] int seed)
         {
-            // A save from when every map had one dock rebuilds exactly that dock.
-            MapSizeSettings size = _settings.GetSize(MapSize.Large);
+            // A save from when every map had one dock rebuilds that dock, not the two side docks.
+            MapSizeSettings size = _settings.GetSize(MapSize.Medium);
             Assume.That(size.DockCount, Is.GreaterThan(1));
-            var single = new List<MapNode>();
-            var several = new List<MapNode>();
-
-            Place(size, FAR_CORNERS, DIAGONAL_LANE, seed, 1, single, new List<MapLane>());
-            Place(size, FAR_CORNERS, DIAGONAL_LANE, seed, MapSpec.NO_DOCK_LIMIT, several, new List<MapLane>());
-
-            Assert.That(single.Count, Is.EqualTo(1));
-            Assert.That(several.Count, Is.GreaterThan(1));
-            Assert.That(several[0].Center, Is.EqualTo(single[0].Center));
-        }
-
-        [Test]
-        public void TryPlace_WithoutAnEqualSpot_PlacesOnlyTheFirstDock()
-        {
-            // The lane has room for two docks, all of it far nearer to the first station.
-            MapSizeSettings size = _settings.GetSize(MapSize.Large);
-            Assume.That(size.DockCount, Is.GreaterThan(1));
-            Vector3[] stations = { new Vector3(-4000f, 0f, -500f), new Vector3(4000f, 0f, 4000f) };
-            MapLane[] lanes = { Lane(new Vector3(-4000f, 0f, -4000f), new Vector3(-1000f, 0f, -4000f)) };
-            Assume.That(size.DockSpacing, Is.LessThan(3000f));
             var nodes = new List<MapNode>();
 
-            Assert.That(Place(size, stations, lanes, 0, MapSpec.NO_DOCK_LIMIT, nodes, new List<MapLane>()), Is.True);
+            Assert.That(Place(size, FAR_CORNERS, LANE_BETWEEN_BASES, seed, 1, nodes, new List<MapLane>()), Is.True);
 
             Assert.That(nodes.Count, Is.EqualTo(1));
-            Assert.That(DistanceRatio(nodes[0].Center, stations), Is.GreaterThan(DockPlacer.FAIR_DISTANCE_RATIO));
+            Assert.That(DistanceRatio(nodes[0].Center, FAR_CORNERS), Is.LessThanOrEqualTo(DockPlacer.FAIR_DISTANCE_RATIO));
+        }
+
+        [Test]
+        public void TryPlace_InAFreeForAll_PlacesOneSharedDock()
+        {
+            MapSizeSettings size = _settings.GetSize(MapSize.Medium);
+            Assume.That(size.DockCount, Is.GreaterThan(1));
+            Vector3[] stations = { FAR_CORNERS[0], FAR_CORNERS[1], new Vector3(2500f, 0f, 2500f) };
+            var nodes = new List<MapNode>();
+
+            Assert.That(Place(size, stations, LANE_BETWEEN_BASES, 0, MapSpec.NO_DOCK_LIMIT, nodes, new List<MapLane>()), Is.True);
+
+            Assert.That(nodes.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TryPlace_WhenOnlyOneSideHasASpotNearItsBase_PlacesOneSharedDock()
+        {
+            // The only lane passes the first base; a dock there alone would favor that side.
+            MapSizeSettings size = _settings.GetSize(MapSize.Medium);
+            Assume.That(size.DockCount, Is.GreaterThan(1));
+            MapLane[] lanes = { Lane(new Vector3(-2500f, 0f, 700f), new Vector3(-1200f, 0f, 700f)) };
+            var nodes = new List<MapNode>();
+
+            Assert.That(Place(size, FAR_CORNERS, lanes, 0, MapSpec.NO_DOCK_LIMIT, nodes, new List<MapLane>()), Is.True);
+
+            Assert.That(nodes.Count, Is.EqualTo(1));
         }
 
         [Test]

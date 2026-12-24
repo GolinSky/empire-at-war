@@ -17,8 +17,8 @@ using Random = System.Random;
 /// Checks the Merchant Space Docks without the test runner.
 /// Sweep: <c>unity command script run --file Tools/MapLayout/DockLayoutSweep.cs --entry DockLayoutSweep.Sweep
 /// --args '["Small","2","4"]' --timeout 590</c> (size, fewest and most players). Trial:
-/// <c>--entry DockLayoutSweep.Trial --args '["Large","4","1800","2","3"]'</c> runs the same sweep with another dock
-/// count and spacing, on a copy of the settings. Large takes over 590 s for all rosters: sweep two or three player
+/// <c>--entry DockLayoutSweep.Trial --args '["Large","2","600","2","3"]'</c> runs the same sweep with another dock
+/// count and side band, on a copy of the settings. Large takes over 590 s for all rosters: sweep two or three player
 /// counts per run. Every run also writes its report to <c>Logs/DockLayoutSweep/</c>.
 /// Fingerprints: <c>--entry DockLayoutSweep.Fingerprints --args '["out.txt","0"]'</c> writes one hash per layout
 /// generated with that dock limit (0 = no dock, 1 = the single dock of older saves); compare the files of two code
@@ -40,7 +40,7 @@ public static class DockLayoutSweep
     public static string Sweep(string sizeName, string fromPlayers, string toPlayers) =>
         Run((MapSize)Enum.Parse(typeof(MapSize), sizeName), LoadSettings(), int.Parse(fromPlayers), int.Parse(toPlayers), "sweep");
 
-    public static string Trial(string sizeName, string count, string spacing, string fromPlayers, string toPlayers)
+    public static string Trial(string sizeName, string count, string band, string fromPlayers, string toPlayers)
     {
         MapGenerationSettings settings = UnityEngine.Object.Instantiate(LoadSettings());
         try
@@ -51,11 +51,11 @@ public static class DockLayoutSweep
             {
                 SerializedProperty size = sizes.GetArrayElementAtIndex(i);
                 size.FindPropertyRelative("value.<DockCount>k__BackingField").intValue = int.Parse(count, CultureInfo.InvariantCulture);
-                size.FindPropertyRelative("value.<DockSpacing>k__BackingField").floatValue = float.Parse(spacing, CultureInfo.InvariantCulture);
+                size.FindPropertyRelative("value.<DockSideBand>k__BackingField").floatValue = float.Parse(band, CultureInfo.InvariantCulture);
             }
             serialized.ApplyModifiedPropertiesWithoutUndo();
             return Run((MapSize)Enum.Parse(typeof(MapSize), sizeName), settings, int.Parse(fromPlayers), int.Parse(toPlayers),
-                $"trial-{count}-{spacing}");
+                $"trial-{count}-{band}");
         }
         finally
         {
@@ -68,14 +68,14 @@ public static class DockLayoutSweep
         MapFeatureRadii radii = CreateRadii();
         MapLayoutGenerator generator = new MapLayoutGenerator(settings, radii);
         StringBuilder report = new StringBuilder();
-        report.AppendLine("archetype/players: layouts, failures | docks placed (count x layouts) | layouts whose stations differ from the one-dock map | nearest station min-max | valid spots min-max | fair docks/docks | lane min-max | open ground min | dock gap min");
+        report.AppendLine("archetype/players: layouts, failures | docks placed (count x layouts) | layouts whose stations differ from the one-dock map | nearest station min-max | valid spots min-max | shared docks equally far/shared docks | lane min-max | open ground min | dock gap min | side dock: nearest enemy station min");
         int layouts = 0, failures = 0;
         List<string> problems = new List<string>();
         SortedDictionary<int, int> totalPlaced = new SortedDictionary<int, int>();
         foreach (PlanetType planet in PLANETS)
         for (int count = Math.Max(2, fromPlayers); count <= Math.Min(toPlayers, Math.Min(MapSizeSettings.MaxPlayers(mapSize), settings.Profiles.Get(planet).Archetype.MaximumPlayers)); count++)
         {
-            Range station = new Range(), spots = new Range(), laneRange = new Range(), open = new Range(), gap = new Range();
+            Range station = new Range(), spots = new Range(), laneRange = new Range(), open = new Range(), gap = new Range(), enemy = new Range();
             SortedDictionary<int, int> placed = new SortedDictionary<int, int>();
             int cases = 0, failed = 0, fair = 0, docks = 0, moved = 0;
             foreach (bool freeForAll in count == 2 ? new[] { false } : new[] { false, true })
@@ -105,16 +105,21 @@ public static class DockLayoutSweep
                 if (check.Docks.Count > 1) gap.Add(check.SmallestDockGap);
                 foreach (DockCheck dock in check.Docks)
                 {
-                    docks++;
                     station.Add(dock.NearestStation);
                     laneRange.Add(dock.LaneDistance);
                     open.Add(dock.OpenGround);
+                    if (check.Docks.Count > 1)
+                    {
+                        enemy.Add(dock.NearestOtherSide);
+                        continue;
+                    }
+                    docks++;
                     if (dock.IsFair) fair++;
                 }
             }
             layouts += cases;
             failures += failed;
-            report.AppendLine($"{settings.Profiles.Get(planet).Archetype.Kind}/{count}: {cases}, {failed} | {Format(placed)} | {moved} | {station} | {spots} | {fair}/{docks} | {laneRange} | {open.Min:F0} | {gap.Min:F0}");
+            report.AppendLine($"{settings.Profiles.Get(planet).Archetype.Kind}/{count}: {cases}, {failed} | {Format(placed)} | {moved} | {station} | {spots} | {fair}/{docks} | {laneRange} | {open.Min:F0} | {gap.Min:F0} | {enemy.Min:F0}");
         }
         report.AppendLine($"{mapSize}: {layouts} layouts, {failures} failed, {problems.Count} problems, docks placed {Format(totalPlaced)}");
         foreach (string problem in problems) report.AppendLine("PROBLEM " + problem);
@@ -183,6 +188,10 @@ public static class DockLayoutSweep
     private sealed class DockCheck
     {
         public SiteSpot Site;
+        /// <summary>Team of the nearest station.</summary>
+        public TeamId Side;
+        /// <summary>Nearest station of any other team.</summary>
+        public float NearestOtherSide;
         public float NearestStation;
         public float LaneDistance;
         /// <summary>Smallest gap between a field volume and the line from dock to lane.</summary>
@@ -221,8 +230,10 @@ public static class DockLayoutSweep
                 settings.GetStationRadius(player.Faction))).ToArray();
             foreach (SiteSpot site in layout.Sites.Where(site => site.Kind == CaptureSiteKind.Dock))
             {
-                float[] teams = players.GroupBy(player => player.Team).Select(team =>
-                    team.Min(player => PlanarGeometry.Distance(site.Center, layout.GetStationPosition(player.Id)))).ToArray();
+                var sides = players.GroupBy(player => player.Team).Select(team => (Team: team.Key, Distance:
+                    team.Min(player => PlanarGeometry.Distance(site.Center, layout.GetStationPosition(player.Id)))))
+                    .OrderBy(side => side.Distance).ToArray();
+                float[] teams = sides.Select(side => side.Distance).ToArray();
                 MapLane nearest = layout.Lanes.OrderBy(lane => PlanarGeometry.DistanceToPolyline(site.Center, lane.Points)).First();
                 Vector3[] approach = { site.Center, PlanarGeometry.GetClosestPoint(site.Center, nearest.Points) };
                 foreach (DockCheck other in Docks)
@@ -230,6 +241,8 @@ public static class DockLayoutSweep
                 Docks.Add(new DockCheck
                 {
                     Site = site,
+                    Side = sides[0].Team,
+                    NearestOtherSide = teams[1],
                     NearestStation = teams.Min(),
                     IsFair = teams.Max() <= teams.Min() * DockPlacer.FAIR_DISTANCE_RATIO,
                     LaneDistance = layout.Lanes.Min(lane => PlanarGeometry.DistanceToPolyline(site.Center, lane.Points)),
@@ -246,12 +259,21 @@ public static class DockLayoutSweep
             if (Docks.Count < 1 || Docks.Count > _size.DockCount ||
                 _layout.Sites.Skip(others).Any(site => site.Kind != CaptureSiteKind.Dock))
                 yield return $"expected 1 to {_size.DockCount} docks, last in the site list; got {Docks.Count}";
-            if (Docks.Count > 1 && SmallestDockGap < _size.DockSpacing) yield return $"docks {SmallestDockGap:F0} apart";
+            if (Docks.Count == 2)
+            {
+                if (Docks[0].Side == Docks[1].Side) yield return "both docks are near the same side";
+                float nearer = Mathf.Min(Docks[0].NearestStation, Docks[1].NearestStation);
+                float farther = Mathf.Max(Docks[0].NearestStation, Docks[1].NearestStation);
+                if (farther > nearer * DockPlacer.FAIR_DISTANCE_RATIO) yield return $"side docks {nearer:F0} and {farther:F0} from their bases";
+            }
             for (int i = 0; i < Docks.Count; i++)
             {
                 DockCheck dock = Docks[i];
                 Vector3 center = dock.Site.Center;
-                if (i > 0 && !dock.IsFair) yield return $"dock {i + 1} is nearer to one team";
+                if (Docks.Count == 2 && dock.NearestStation > _size.DockStationDistance + _size.DockSideBand + 0.1f)
+                    yield return $"side dock {dock.NearestStation:F0} from its base";
+                if (Docks.Count == 2 && dock.NearestOtherSide < dock.NearestStation * DockPlacer.SIDE_DISTANCE_RATIO)
+                    yield return $"side dock {dock.NearestStation:F0} from its base, {dock.NearestOtherSide:F0} from the enemy";
                 if (dock.NearestStation < _size.DockStationDistance) yield return $"station at {dock.NearestStation:F0}";
                 if (dock.LaneDistance < corridor + radius - 0.1f || dock.LaneDistance > corridor + radius + DockPlacer.LANE_BAND_WIDTH + 0.1f)
                     yield return $"lane at {dock.LaneDistance:F0}";

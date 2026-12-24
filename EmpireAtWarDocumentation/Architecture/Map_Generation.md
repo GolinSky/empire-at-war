@@ -30,14 +30,14 @@ verification: "Satellite pad expansion: Unity compile 0 errors; scripted
 
 ### Merchant Space Dock (2026-12-22, commit `309b826ef`)
 
-- `DockPlacer`; `MapNodeKind.DockSite` nodes on a Skirmish map: 1 … `min(MapSpec.DockLimit, MapSizeSettings.DockCount)` (targets 1 / 2 / 4 since 2026-12-24); no asteroid pocket; own `PointId` each; `CreateSites` appends them **last** → older site indices keep their meaning.
-- Dock 1 is guaranteed. Dock 2+ needs an equal-distance spot (×1.2) ≥ `DockSpacing` (1,400) from every dock; none → fewer docks, never a failed attempt. Free-for-all rosters end with 1 dock (only the center is equally far from 3+ sides).
+- `DockPlacer`; `MapNodeKind.DockSite` nodes on a Skirmish map: 1 or 2 (`min(MapSpec.DockLimit, MapSizeSettings.DockCount)`; `DockCount` 1 / 2 / 2 since 2026-12-24); no asteroid pocket; own `PointId` each; `CreateSites` appends them **last** → older site indices keep their meaning.
+- Side docks (count 2, exactly 2 teams): one dock per side, `DockStationDistance` … `+ DockSideBand` (600) from the side's nearest station, every other station ≥ ×1.5 farther; the two docks' own and enemy distances match within ×1.2. No such pair, 3+ teams or count 1 → one shared dock (equal-distance spots preferred), which is the only guaranteed one.
 - Order: after hazards, before `FreeSatellitePlacer` and `AsteroidFieldBuilder.Build`. Own RNG `hazardSeed ^ 0x444F434B` → stations, relays, lanes and hazards of a seed stay the same.
 - All valid spots of a 100-unit grid are collected, then one is drawn; spots where every team's nearest station is within ×1.2 of the closest team's are preferred. No spot → the attempt fails (`dock=` in the failure message).
 - Checks: ≥ `MapSizeSettings.DockStationDistance` (1,100 / 1,400 / 1,800) from every station; lane distance `MinLaneWidth / 2 + hull` … `+ 400` (510–910); outside relay circles; 150 clear of other sites; planet obstacle and structural walls + hull + `MinLaneWidth / 2`; reserved walls + `ZoneClearance`; hazard `SignedDistance > hull + CellSize`; no reserved or structural wall between dock and lane.
 - Hull radius 150 from the prefab (`CaptureSiteComponent.HullRadius` → `MapFeatureRadii.Dock`); capture radius 600 is separate. Dock-to-lane is passed to the field builder as an extra lane, so fields keep the approach open; `layout.Lanes` does not contain it.
 - `SkirmishSetupSave.dockLimit`: missing and `hasDock` missing → 0 → `MapLayoutGenerator` skips `DockPlacer` → layout hash-equal to before the dock (105 layouts checked 2026-12-22); missing and `hasDock` true (saves of 2026-12-22/23) → 1 → the single dock; new battles write `MapSpec.NO_DOCK_LIMIT`. Survival, Tutorial and the Simulator have no dock.
-- Sweep tool: `Tools/MapLayout/DockLayoutSweep.cs`, reports in `Logs/DockLayoutSweep/`. 2026-12-24: 567 layouts, 0 failures; docks placed Small 105×1; Medium 109×1, 80×2; Large 140×1, 33×2, 29×3, 71×4. Tightest: Open Field, Small, 4 players → 1 spot; Twin Pass, Small, 4 players → never a fair spot.
+- Sweep tool: `Tools/MapLayout/DockLayoutSweep.cs`, reports in `Logs/DockLayoutSweep/`. 2026-12-24: 567 layouts, 0 failures; every two-sided Medium (105) and Large (147) layout got 2 side docks, every free-for-all (210) and Small (105) layout 1 shared dock. Tightest: Open Field, Small, 4 players → 1 spot; Twin Pass, Small, 4 players → never a fair spot.
 - Plan: [[TODOs/Features/Merchant_Space_Dock]].
 
 ### Free satellite pads

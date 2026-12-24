@@ -25,7 +25,8 @@ namespace EmpireAtWar.Platform.Networking
         // 8: the lobby snapshot and the battle setup carry the skirmish ruleset.
         // 10: a fifth faction (FactionType.Underworld) can be picked.
         // 11: the battle setup carries a dock limit; Medium and Large maps hold several Merchant Space Docks.
-        internal const int LOBBY_PROTOCOL_VERSION = 11;
+        // 12: on Medium and Large maps the two docks of a two-sided battle sit near the sides' stations.
+        internal const int LOBBY_PROTOCOL_VERSION = 12;
         private const float CONNECT_TIMEOUT_SECONDS = 30f;
         private const float KICK_DISCONNECT_DELAY = 0.5f;
 

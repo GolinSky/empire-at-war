@@ -13,7 +13,7 @@ tags:
 # Merchant Space Dock
 
 ## Goal
-- Neutral **Merchant Space Docks** on every Skirmish map: Small 1, Medium up to 2, Large up to 4 (user, 2026-12-24; one per map before). Capture one → buy ships that no station sells.
+- Neutral **Merchant Space Docks** on every Skirmish map (user, 2026-12-24): Small → 1 shared dock; Medium and Large two-sided battles → one dock near each side's station; free-for-all → 1 shared dock. Capture one → buy ships that no station sells.
 - The dock can change owner any number of times. It can never be destroyed.
 - Map generation puts it at a random place, far from every station.
 - Import two pirate ships for it: Interceptor Frigate, IPV-1.
@@ -77,7 +77,7 @@ Free-space scan on current layouts: 7 archetypes; Small 2/3/4, Medium 6, Large 8
 | `DockStationDistance` (new, `MapSizeSettings`) | 1,100 | 1,400 | 1,800 |
 
 - Solid radius 150 → model scale ≈ 0.7 (native 411 × 432 × 473).
-- One dock per map until 2026-12-24; now → `Several Docks` below.
+- One dock per map until 2026-12-24; now → `Side Docks` below.
 - Beside a lane, never on it: distance to the nearest lane = 510–910. That keeps the 720 minimum corridor open.
 - Outside every relay circle; 150 clear of every site; `radius + 360` clear of the planet obstacle; outside hazards and reserved walls.
 - Collect **all** valid spots on a 100-unit grid, then pick one at random. Avoid: random attempts → 9 spots on a Small map are easy to miss.
@@ -93,7 +93,37 @@ Free-space scan on current layouts: 7 archetypes; Small 2/3/4, Medium 6, Large 8
 - `CreateSites`: append the dock **last** → old site indices keep their meaning.
 - `MapFeatureRadii`: add the dock radius from its prefab.
 
-## Several Docks (user, 2026-12-24)
+## Side Docks (user, 2026-12-24, replaces `Several Docks`)
+- User: "I don't like location of the dock - on middle and bigger maps let's spawn one near player or ally station and one near enemy station".
+- User's choices: Medium and Large → 2 docks, one per side, just outside the base; free-for-all keeps 1 shared dock; Small unchanged (1 shared dock).
+
+| Setting (`MapSizeSettings`) | Small | Medium | Large |
+|---|---:|---:|---:|
+| `DockCount` (`Range(1, 2)`) | 1 | 2 | 2 |
+| `DockSideBand` | 600 (unused) | 600 | 600 |
+
+### Rules (`DockPlacer.TryPlace`)
+- Side docks when `min(DockLimit, DockCount) > 1` **and** the battle has exactly 2 teams.
+- Side spot = valid dock spot with `own ≤ DockStationDistance + DockSideBand` (Medium 1,400–2,000, Large 1,800–2,400 from the side's nearest station) and `enemy ≥ own × SIDE_DISTANCE_RATIO` (1.5).
+- Pair: a first-side spot counts only with a partner on the other side whose `own` and `enemy` distances are both within ×1.2 (`FAIR_DISTANCE_RATIO`); best match wins. One pair is drawn at random.
+- No pair, 3+ teams, `DockCount` 1 or `DockLimit` 1 → one shared dock by the old rule (equal-distance spots preferred, else any; none → the attempt fails). `DockLimit` 1 draws nothing before the old single draw → one-dock saves rebuild their dock.
+- Removed: `DockSpacing` and the extra middle docks of the morning (commit `adee040d0`).
+- Dock order in `MapLayout.Sites`: first team's dock (team of the first station), then the other; both last.
+- Gameplay: each side has a dock at its door → the dock stock is no longer a contested middle objective in two-sided battles. AI unchanged (wants every dock it does not own).
+- `LOBBY_PROTOCOL_VERSION` 11 → 12. Saves made between `adee040d0` and this change on Medium or Large (a few hours, dev machine only) rebuild with other docks → not supported.
+
+### Measured 2026-12-24 (`Tools/MapLayout/DockLayoutSweep.cs`, 7 archetypes, seeds 0/7/19)
+| Size | Layouts | Failed | Two-sided: 2 side docks | Free-for-all: 1 shared dock |
+|---|---:|---:|---:|---:|
+| Small (2–4 players) | 105 | 0 | – (105 × 1 dock) | – |
+| Medium (2–6) | 189 | 0 | 105 of 105 | 84 of 84 |
+| Large (2–8) | 273 | 0 | 147 of 147 | 126 of 126 |
+
+- 0 placement problems; 0 layouts whose stations differ from the one-dock map (no extra layout attempts).
+- Side docks: own station 1,401–2,000 (Medium), 1,801–2,400 (Large); nearest enemy station ≥ 3,091 (Medium), ≥ 4,913 (Large); the two docks ≥ 1,487 (Medium), ≥ 2,707 (Large) apart. Closest pairs are team maps with neighbouring enemy bases.
+- Status: compile 0 errors. `DockPlacerTests` (4 tests rewritten) and `MapArchetypeGenerationTests` changed: **not run**. Not played.
+
+## Several Docks (user, 2026-12-24, morning; superseded the same day)
 - Request: 2 docks in the middle, 3–4 on Large; the extra docks optional, not required.
 - User's choices: Small 1, Medium 2, Large 4; fewer when no room. No setup-screen setting.
 
