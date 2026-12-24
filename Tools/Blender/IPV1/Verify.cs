@@ -28,8 +28,8 @@ public static class VerifyIPV1
     {
         var log = new List<string>();
         void Check(bool condition, string what) { if (!condition) throw new InvalidOperationException("FAILED: " + what); log.Add("ok " + what); }
-        var type = (ShipType)Enum.Parse(typeof(ShipType), "IPV1");
-        Check((int)type == ID, "ShipType.IPV1 = " + ID);
+        var type = EditorUnitCatalog.Load().Ships.Single(ship => ship.Key == "IPV1").TypeId.ShipType;
+        Check((int)type == ID, "IPV1 ship id = " + ID);
         var data = AssetDatabase.LoadAssetAtPath<ShipData>(DATA);
         var view = AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
 

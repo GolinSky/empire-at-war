@@ -156,7 +156,7 @@ public static class VerifyInvincible
         var icon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Textures/Ui/Icons/ShipIcon/Separatist/InvincibleIcon.png");
         Require(icon != null, "Invincible icon missing.");
         AssetDatabase.TryGetGUIDAndLocalFileIdentifier(icon, out string iconGuid, out long iconId); string iconKey = iconGuid + ":" + iconId;
-        int shipId = (int)ShipType.Invincible;
+        int shipId = (int)KnownShips.INVINCIBLE;
         Require(Row(Load("Assets/Settings/Data/Ship/Shared/ShipsData.asset").FindProperty("shipsData.keyValue"), shipId).FindPropertyRelative("m_AssetGUID").stringValue == AssetDatabase.AssetPathToGUID(DATA), "Ship data registration.");
         Require(Row(Load("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset").FindProperty("shipIconWrapper.keyValue"), shipId).objectReferenceValue == icon, "HUD icon registration.");
         Require(Row(Load("Assets/Settings/Data/Reinforcement/ReinforcementData.asset").FindProperty("spawnShipWrapper.keyValue"), shipId).objectReferenceValue == spawn, "Placement registration.");
@@ -174,10 +174,10 @@ public static class VerifyInvincible
         {
             var faction = Load(AssetDatabase.GUIDToAssetPath(guid)); var rows = faction.FindProperty("ships.keyValue");
             int count = Enumerable.Range(0, rows.arraySize).Count(i => rows.GetArrayElementAtIndex(i).FindPropertyRelative("key").intValue == shipId);
-            Require(count == (faction.FindProperty("factionType").intValue == (int)FactionType.Separatist ? 1 : 0), "Invincible must occur only once in Separatist roster.");
+            Require(count == (faction.FindProperty("factionType").intValue == (int)KnownFactions.SEPARATIST ? 1 : 0), "Invincible must occur only once in Separatist roster.");
             if (count == 0) continue;
             separatistRosters++;
-            var unit = Row(rows, shipId); var donor = Row(rows, (int)ShipType.Providence);
+            var unit = Row(rows, shipId); var donor = Row(rows, (int)KnownShips.PROVIDENCE);
             Require(unit.FindPropertyRelative("iconKey").stringValue == iconKey && unit.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue == icon, "Faction icon binding.");
             Require(AssetDatabase.GetAssetPath(unit.FindPropertyRelative("matchups").objectReferenceValue) == "Assets/Settings/Data/Tooltip/Matchups/InvincibleMatchups.asset", "Own matchup data.");
             foreach (string field in new[] {"<MaxCount>k__BackingField", "<AvailableLevel>k__BackingField", "<BuildTime>k__BackingField", "isHero"})

@@ -32,11 +32,11 @@ public static class AotrCapitalsVerify
 
     private static readonly (ShipType Type, string Folder, float Length, int HardPoints, int Hangars, bool Hero)[] SHIPS =
     {
-        (ShipType.TaggeBattlecruiser, UNDERWORLD, 336f, 40, 1, false),
-        (ShipType.Dorbulla, UNDERWORLD, 180f, 38, 1, false),
-        (ShipType.Qunaalac, UNDERWORLD, 140f, 24, 0, false),
-        (ShipType.Bloodstar, UNDERWORLD, 138f, 35, 1, true),
-        (ShipType.MandalorianKeldabe, PIRATE, 165f, 30, 0, false),
+        (KnownShips.TAGGE_BATTLECRUISER, UNDERWORLD, 336f, 40, 1, false),
+        (KnownShips.DORBULLA, UNDERWORLD, 180f, 38, 1, false),
+        (KnownShips.QUNAALAC, UNDERWORLD, 140f, 24, 0, false),
+        (KnownShips.BLOODSTAR, UNDERWORLD, 138f, 35, 1, true),
+        (KnownShips.MANDALORIAN_KELDABE, PIRATE, 165f, 30, 0, false),
     };
 
     public static string Run()
@@ -46,7 +46,7 @@ public static class AotrCapitalsVerify
         var report = new StringBuilder();
         foreach (var (type, folder, length, hardPoints, hangars, hero) in SHIPS)
         {
-            _ship = type.ToString();
+            _ship = EditorUnitCatalog.Load().GetShip(type).Key;
             report.AppendLine(CheckShip(type, folder, length, hardPoints, hangars, hero));
         }
         _ship = "roles";
@@ -56,12 +56,12 @@ public static class AotrCapitalsVerify
 
     private static string CheckShip(ShipType type, string folder, float length, int hardPoints, int hangars, bool hero)
     {
-        string view = $"Assets/Prefabs/Models/Ships/{folder}/View/{type}ShipView.prefab";
-        string visual = $"Assets/Prefabs/Models/Ships/{folder}/Models/{type}.prefab";
-        string preview = $"Assets/Prefabs/Ui/Reinforcement/{type}ReinforcementView.prefab";
-        string wreck = $"Assets/Prefabs/Models/Wrecks/{type}WreckView.prefab";
-        string dataPath = $"{SETTINGS}Data/Ship/{folder}/{type}ShipData.asset";
-        string iconPath = $"Assets/Art/Textures/Ui/Icons/ShipIcon/{folder}/{type}Icon.png";
+        string view = $"Assets/Prefabs/Models/Ships/{folder}/View/{_ship}ShipView.prefab";
+        string visual = $"Assets/Prefabs/Models/Ships/{folder}/Models/{_ship}.prefab";
+        string preview = $"Assets/Prefabs/Ui/Reinforcement/{_ship}ReinforcementView.prefab";
+        string wreck = $"Assets/Prefabs/Models/Wrecks/{_ship}WreckView.prefab";
+        string dataPath = $"{SETTINGS}Data/Ship/{folder}/{_ship}ShipData.asset";
+        string iconPath = $"Assets/Art/Textures/Ui/Icons/ShipIcon/{folder}/{_ship}Icon.png";
         var root = AssetDatabase.LoadAssetAtPath<GameObject>(view);
         var data = AssetDatabase.LoadAssetAtPath<ShipData>(dataPath);
         var icon = AssetDatabase.LoadAssetAtPath<Sprite>(iconPath);
@@ -92,11 +92,11 @@ public static class AotrCapitalsVerify
         MeshRenderer[] hull = root.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.sharedMaterial != null && r.sharedMaterial.shader.name == "EmpireAtWar/Ship Lit").ToArray();
         Bounds bounds = hull.Select(r => r.bounds).Aggregate((a, b) => { a.Encapsulate(b); return a; });
         Expect(Mathf.Abs(bounds.size.z - length) < 0.5f, "hull length " + bounds.size.z);
-        Expect(hull.All(r => r.sharedMaterial.name.StartsWith(type + "_", StringComparison.Ordinal)), "own hull materials");
+        Expect(hull.All(r => r.sharedMaterial.name.StartsWith(_ship + "_", StringComparison.Ordinal)), "own hull materials");
         Expect(UnitHelperMeshStripper.FindHelpers(new[] { view, visual, preview, wreck }, new string[0]).All(h => h.BlockedBy != null), "no strippable helper meshes");
 
         // Data
-        Expect(data.name == type + "ShipData" && data.Wreck != null && data.Wreck.name == type + "WreckData", "data identity");
+        Expect(data.name == _ship + "ShipData" && data.Wreck != null && data.Wreck.name == _ship + "WreckData", "data identity");
         Expect(data.WeaponLoadout.SelectMany(row => Enumerable.Repeat(row.WeaponType, row.Count)).OrderBy(w => w)
             .SequenceEqual(weapons.Select(w => w.WeaponType).OrderBy(w => w)), "loadout matches mounts");
         Expect((data.HangarBays.Count > 0) == (hangars > 0), "hangar bays");
@@ -114,8 +114,8 @@ public static class AotrCapitalsVerify
         foreach (string rows in new[] { "ships", "shipVoices" }) Expect(Row("Data/Models/Audio/ShipSfxData.asset", rows, type) != null, "sound row " + rows);
         var settings = AddressableAssetSettingsDefaultObject.Settings;
         string views = folder == PIRATE ? "View" : folder + "UnitViews";
-        foreach (var (path, group, address) in new[] { (view, views, type + "ShipView"), (preview, views, type + "ReinforcementView"),
-            (wreck, views, type + "WreckView"), (dataPath, "Data", type + "ShipData"), (iconPath, "SharedIcons", iconPath) })
+        foreach (var (path, group, address) in new[] { (view, views, _ship + "ShipView"), (preview, views, _ship + "ReinforcementView"),
+            (wreck, views, _ship + "WreckView"), (dataPath, "Data", _ship + "ShipData"), (iconPath, "SharedIcons", iconPath) })
         {
             var entry = settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(path));
             Expect(entry != null && entry.parentGroup.Name == group && entry.address == address, "addressable " + address);
@@ -140,7 +140,7 @@ public static class AotrCapitalsVerify
             }
         }
 
-        return $"{type}: size {bounds.size:F1}, {units.Count} hardpoints; hull {data.Hull:F0}, shields {data.Shields:F0}, {damage:F0} x {data.WeaponDamageMultiplier} = " +
+        return $"{_ship}: size {bounds.size:F1}, {units.Count} hardpoints; hull {data.Hull:F0}, shields {data.Shields:F0}, {damage:F0} x {data.WeaponDamageMultiplier} = " +
                $"{damage * data.WeaponDamageMultiplier:F0} damage/s, radar {radar}, roles {data.Roles}; price {unit.Price}, {unit.BuildTime} s, level {unit.AvailableLevel}, limit {unit.MaxCount}";
     }
 

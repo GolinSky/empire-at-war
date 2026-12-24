@@ -17,7 +17,7 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
     {
         public const int PLAYER_SLOT = 0;
         private const int OPPONENT_SLOT = 1;
-        public const FactionType DEFAULT_FACTION = FactionType.Republic;
+        public const FactionType DEFAULT_FACTION = KnownFactions.REPUBLIC;
 
         private readonly SkirmishSlotSetup[] _slots;
 

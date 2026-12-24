@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Entities;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -16,6 +17,7 @@ namespace EmpireAtWar.Editor.Balance
         private readonly Dictionary<Object, string> _targetIdentities = new Dictionary<Object, string>();
         private readonly Dictionary<Object, List<BalanceField>> _targetFields = new Dictionary<Object, List<BalanceField>>();
         private readonly Dictionary<Type, Object> _settings = new Dictionary<Type, Object>();
+        private Dictionary<int, string> _squadronNames;
 
         public IEnumerable<BalanceField> FieldsFor(Object target) => _targetFields.TryGetValue(target, out List<BalanceField> fields)
             ? fields : Enumerable.Empty<BalanceField>();
@@ -49,7 +51,7 @@ namespace EmpireAtWar.Editor.Balance
                     field = new BalanceField
                     {
                         Key = identity, Stat = key, Path = path, Target = target, Group = group, Context = context,
-                        Owner = owner, Shared = shared, Kind = kind, EnumType = enumType, Minimum = minimum,
+                        Owner = owner, Shared = shared, Kind = kind, EnumType = enumType, CatalogNames = enumType == typeof(SquadronType) ? SquadronNames() : null, Minimum = minimum,
                         Maximum = maximum, Positive = positive, Label = ObjectNames.NicifyVariableName(key.Split('/').Last()),
                         AliasWarning = alias, Dependency = dependency
                     };
@@ -69,6 +71,9 @@ namespace EmpireAtWar.Editor.Balance
                 return field;
             }
         }
+
+        private Dictionary<int, string> SquadronNames() => _squadronNames ??=
+            Resolve<UnitCatalog>().Squadrons.ToDictionary(squadron => squadron.Id, squadron => squadron.Key);
 
         public static string Auto(string name) => $"<{name}>k__BackingField";
 

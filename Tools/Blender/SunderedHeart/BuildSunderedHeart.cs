@@ -421,7 +421,7 @@ public static class SunderedHeartBuilder
     public static string Register()
     {
         RequireEditMode();
-        const int TYPE = (int)ShipType.SunderedHeart;
+        const int TYPE = (int)KnownShips.SUNDERED_HEART;
         var icon = AssetDatabase.LoadAssetAtPath<Sprite>(ICON);
         if (!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(icon, out string iconGuid, out long localId))
             throw new InvalidOperationException("Missing icon sprite " + ICON);
@@ -472,7 +472,7 @@ public static class SunderedHeartBuilder
 
         // Engine, alarm and explosion sounds of the corvette; Voices adds the captain's lines.
         var audio = Load("Assets/Settings/Data/Models/Audio/ShipSfxData.asset");
-        CloneRow(audio.FindProperty("ships.keyValue"), (int)ShipType.CorellianCorvette, TYPE);
+        CloneRow(audio.FindProperty("ships.keyValue"), (int)KnownShips.CORELLIAN_CORVETTE, TYPE);
         Save(audio);
 
         var faction = Load(FACTION);
@@ -505,7 +505,7 @@ public static class SunderedHeartBuilder
         fleetJob.FindPropertyRelative("squadron").intValue = 0;
         Save(jobs);
         AssetDatabase.SaveAssets();
-        string sync = ShipReinforcementPreviewSync.Sync(ShipType.SunderedHeart, AssetDatabase.LoadAssetAtPath<GameObject>(VIEW));
+        string sync = ShipReinforcementPreviewSync.Sync(KnownShips.SUNDERED_HEART, AssetDatabase.LoadAssetAtPath<GameObject>(VIEW));
         return $"Registered {NAME} {TYPE}; preview sync: {sync}";
     }
 
@@ -531,10 +531,10 @@ public static class SunderedHeartBuilder
             importer.SaveAndReimport();
         }
 
-        const int TYPE = (int)ShipType.SunderedHeart;
+        const int TYPE = (int)KnownShips.SUNDERED_HEART;
         var audio = Load("Assets/Settings/Data/Models/Audio/ShipSfxData.asset");
         SerializedProperty rows = audio.FindProperty("shipVoices.keyValue");
-        CloneRow(rows, (int)ShipType.CorellianCorvette, TYPE);
+        CloneRow(rows, (int)KnownShips.CORELLIAN_CORVETTE, TYPE);
         SerializedProperty voices = Entry(rows, TYPE);
         foreach (string action in VOICE_ACTIONS)
         {

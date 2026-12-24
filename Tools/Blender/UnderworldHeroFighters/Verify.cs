@@ -29,9 +29,9 @@ public static class HeroFighterVerify
     public static object Run()
     {
         _passed.Clear();
-        object bossk = Check("BosskHoundsTooth", SquadronType.BosskHoundsTooth,
+        object bossk = Check("BosskHoundsTooth", KnownSquadrons.BOSSK_HOUNDS_TOOTH,
             new[] { WeaponType.BosskLaser, WeaponType.BosskConcussionMissile }, new ShipAbilityId[0]);
-        object ig88 = Check("IG88IG2000", SquadronType.IG88IG2000, new[] { WeaponType.IG88Laser }, new[] { ShipAbilityId.IonShot });
+        object ig88 = Check("IG88IG2000", KnownSquadrons.IG88_IG2000, new[] { WeaponType.IG88Laser }, new[] { ShipAbilityId.IonShot });
         Render();
         return new { passed = _passed.Count, bossk, ig88, render = OUTPUT + "Peers.png" };
     }

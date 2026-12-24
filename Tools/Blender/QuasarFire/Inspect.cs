@@ -76,7 +76,7 @@ public static class InspectQuasarFire
         Check(data.FindProperty("abilities").GetArrayElementAtIndex(0).intValue==(int)ShipAbilityId.FighterReinforcements,"Ability assignment");
         var settings=AddressableAssetSettingsDefaultObject.Settings;
         foreach(string path in new[]{VIEW,DATA})Check(settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(path)).address==Path.GetFileNameWithoutExtension(path),"Addressable");
-        int id=(int)ShipType.QuasarFire;
+        int id=(int)KnownShips.QUASAR_FIRE;
         var faction=new SerializedObject(AssetDatabase.LoadAssetAtPath<UnityEngine.Object>("Assets/Settings/Data/Factions/Rebellion/RebellionFaction.asset"));
         var row=Row(faction.FindProperty("ships.keyValue"),id).FindPropertyRelative("value");
         Check(row.FindPropertyRelative("<Price>k__BackingField").intValue==2400 && row.FindPropertyRelative("<BuildTime>k__BackingField").intValue==35,"Roster balance");

@@ -1,7 +1,7 @@
-using System;
 using System.Text;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Editor.Rendering;
 using EmpireAtWar.Platform.Assets;
 using UnityEditor;
@@ -29,12 +29,13 @@ namespace EmpireAtWar.Editor
         public static void SyncAll()
         {
             StringBuilder report = new StringBuilder("Ship reinforcement previews synced:\n");
-            foreach (ShipType shipType in Enum.GetValues(typeof(ShipType)))
+            foreach (ShipDefinition ship in EditorUnitCatalog.Load().Ships)
             {
+                ShipType shipType = ship.TypeId.ShipType;
                 GameObject shipView = LoadShipView(shipType);
                 // Variant ship types without their own view reuse another ship's preview.
                 if (shipView == null) continue;
-                report.AppendLine($"{shipType}: {Sync(shipType, shipView)}");
+                report.AppendLine($"{ship.Key}: {Sync(shipType, shipView)}");
             }
 
             Debug.Log(report.ToString());
@@ -97,7 +98,7 @@ namespace EmpireAtWar.Editor
             AssetMappingData mappings = AssetDatabase.LoadAssetAtPath<AssetMappingData>(ASSET_MAPPING_PATH);
             // An unmapped name comes back unchanged, resolves to no path and loads null.
             return AssetDatabase.LoadAssetAtPath<GameObject>(
-                AssetDatabase.GUIDToAssetPath(mappings.GetAssetKey(shipType + ShipAssets.VIEW_SUFFIX)));
+                AssetDatabase.GUIDToAssetPath(mappings.GetAssetKey(EditorUnitCatalog.Load().GetShip(shipType).Key + ShipAssets.VIEW_SUFFIX)));
         }
 
         public static bool IsMatch(Bounds preview, Bounds ship)

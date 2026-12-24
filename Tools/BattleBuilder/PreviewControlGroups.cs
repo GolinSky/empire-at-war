@@ -78,9 +78,9 @@ public static class PreviewControlGroups
                     "Assets/Settings/Data/Models/ShipUi/ShipUiData.asset");
                 view.Show();
                 for (int slot = 0; slot < 10; slot++) view.RenderSlot(slot, 0, null, null, false);
-                view.RenderSlot(1, 12, icons.GetShipIcon(ShipType.Venator), icons.GetShipIcon(ShipType.Acclamator), false);
-                view.RenderSlot(3, 5, icons.GetShipIcon(ShipType.ISDII), null, true);
-                view.RenderSlot(0, 7, icons.GetShipIcon(ShipType.Executor), null, false);
+                view.RenderSlot(1, 12, icons.GetShipIcon(KnownShips.VENATOR), icons.GetShipIcon(KnownShips.ACCLAMATOR), false);
+                view.RenderSlot(3, 5, icons.GetShipIcon(KnownShips.ISDII), null, true);
+                view.RenderSlot(0, 7, icons.GetShipIcon(KnownShips.EXECUTOR), null, false);
             }
             Canvas.ForceUpdateCanvases();
             camera.Render();

@@ -72,8 +72,8 @@ namespace EmpireAtWar.Editor.Balance
                     {
                         SerializedProperty tier = tiers.GetArrayElementAtIndex(level - 1);
                         string key = "research/" + id + "/level/" + level + "/";
-                        BalanceUnit owner = new BalanceUnit { Id = faction.FactionType + "/research/" + id + "/level/" + level,
-                            Name = faction.FactionType + " / " + (ResearchType)id + " / Tier " + level, Faction = faction.FactionType.ToString(), Kind = BalanceUnitKind.Research };
+                        BalanceUnit owner = new BalanceUnit { Id = faction.Key + "/research/" + id + "/level/" + level,
+                            Name = faction.Key + " / " + (ResearchType)id + " / Tier " + level, Faction = faction.Key, Kind = BalanceUnitKind.Research };
                         BalanceUnitAdapter.Economy(registry, serialized, tier.propertyPath + ".factionData.", key, owner, false);
                         foreach (SerializedProperty effect in BalanceRegistration.Elements(tier.FindPropertyRelative("effects")))
                         {

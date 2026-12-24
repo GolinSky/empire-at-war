@@ -64,10 +64,10 @@ namespace EmpireAtWar.Editor.Balance
                 SerializedProperty value = entry.FindPropertyRelative("data");
                 BalanceUnit unit = new BalanceUnit
                 {
-                    Id = faction.FactionType + "/" + roster + "/" + id,
+                    Id = faction.Key + "/" + roster + "/" + id,
                     Name = value.FindPropertyRelative(BalanceRegistration.Auto("Name")).stringValue,
                     Icon = (Sprite)value.FindPropertyRelative(BalanceRegistration.Auto("Icon")).objectReferenceValue,
-                    Faction = faction.FactionType.ToString(), Kind = kind, Data = data, Prefab = prefab,
+                    Faction = faction.Key, Kind = kind, Data = data, Prefab = prefab,
                     Class = data is ShipData ship ? ship.ShipClass.ToString() : ((SquadronData)data).ShipClass.ToString()
                 };
                 registry.Units.Add(unit);
@@ -166,10 +166,11 @@ namespace EmpireAtWar.Editor.Balance
             int bayIndex = 0;
             foreach (SerializedProperty entry in BalanceRegistration.Elements(entries))
             {
-                int squadronType = entry.FindPropertyRelative("squadronType").intValue;
+                var squadronType = (SquadronType)entry.FindPropertyRelative("squadronType").intValue;
+                string squadronKey = registry.Resolve<UnitCatalog>().GetSquadron(squadronType).Key;
                 foreach (string name in new[] { "squadronType", "reserve", "maxActive" })
                     registry.Add(data, key + "/bay/" + bayIndex + "/" + name, entry.propertyPath + "." + name,
-                        BalanceFieldGroup.Hangar, unit.Name + " / Bay " + (bayIndex + 1) + " / " + ((SquadronType)squadronType),
+                        BalanceFieldGroup.Hangar, unit.Name + " / Bay " + (bayIndex + 1) + " / " + squadronKey,
                         BalanceFieldOwner.UnitData, unit.Kind == BalanceUnitKind.Structure, new[] { unit },
                         name == "squadronType" ? typeof(SquadronType) : null);
                 bayIndex++;

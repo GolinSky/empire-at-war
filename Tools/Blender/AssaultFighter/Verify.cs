@@ -56,12 +56,12 @@ public static class AssaultFighterVerify
             Check(!AssetDatabase.GetDependencies(path, true).Any(p => p.Contains("TWing") || p.Contains("AWing") || p.Contains("/A6")), "no donor dependency: " + path);
 
         var definition = weapons.GetDefinition(WeaponType.AssaultFighterLaser);
-        Check(definition.Scope == WeaponScope.Unit && definition.Unit == "AssaultFighter" && definition.Faction == FactionType.Underworld, "unit-scoped weapon");
+        Check(definition.Scope == WeaponScope.Unit && definition.Unit == "AssaultFighter" && definition.Faction == KnownFactions.UNDERWORLD, "unit-scoped weapon");
         Check(weapons.Weapons.Count(w => w.WeaponType == WeaponType.AssaultFighterLaser) == 1 && weapons.GetDefinition(WeaponType.HeavyQuadMassDriver).DisplayName.Contains("Mass Driver"), "one weapon row, id 204 intact");
-        var profile = weapons.GetProfile(WeaponType.AssaultFighterLaser, FactionType.Underworld);
+        var profile = weapons.GetProfile(WeaponType.AssaultFighterLaser, KnownFactions.UNDERWORLD);
         Check(profile.Color.r > .9f && profile.Color.g < .1f, "red bolt");
         var roster = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/Settings/Data/Factions/Underworld/UnderworldFaction.asset")).FindProperty("squadrons.keyValue");
-        var unit = Value(roster, (int)SquadronType.AssaultFighter);
+        var unit = Value(roster, (int)KnownSquadrons.ASSAULT_FIGHTER);
         Check(unit.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue == icon, "roster icon");
         var ui = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset"));
         Check(Value(ui.FindProperty("squadronIconWrapper.keyValue"), 402).objectReferenceValue == icon, "HUD icon");
@@ -72,7 +72,7 @@ public static class AssaultFighterVerify
         var mapping = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/Settings/AssetMappingData.asset")).FindProperty("assetMappings.keyValue");
         foreach (string path in new[] { VIEW, DATA })
             Check(Rows(mapping).Single(r => r.FindPropertyRelative("key").stringValue == Path.GetFileNameWithoutExtension(path)).FindPropertyRelative("value.m_AssetGUID").stringValue == AssetDatabase.AssetPathToGUID(path), "mapping " + path);
-        var sounds = AssetDatabase.LoadAssetAtPath<EmpireAtWar.Platform.Audio.ShipSfxData>("Assets/Settings/Data/Models/Audio/ShipSfxData.asset").GetUnit(SquadronType.AssaultFighter);
+        var sounds = AssetDatabase.LoadAssetAtPath<EmpireAtWar.Platform.Audio.ShipSfxData>("Assets/Settings/Data/Models/Audio/ShipSfxData.asset").GetUnit(KnownSquadrons.ASSAULT_FIGHTER);
         Check(sounds.Engine.HasClip && sounds.Explosion.HasClip, "sounds");
         var settings = UnityEditor.AddressableAssets.AddressableAssetSettingsDefaultObject.Settings;
         foreach (var (path, address, group) in new[] { (VIEW, "AssaultFighterSquadronView", "UnderworldUnitViews"), (PREVIEW, "AssaultFighterReinforcementView", "UnderworldUnitViews"), (DATA, "AssaultFighterSquadronData", "Data"), (ICON, ICON, "SharedIcons") })

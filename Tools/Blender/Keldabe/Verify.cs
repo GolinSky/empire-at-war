@@ -82,7 +82,7 @@ public static class KeldabeVerify
         Expect(hangarConfig.FindProperty("bayHardPoints").arraySize == 0 && hangarConfig.FindProperty("bayLaunchPoints").arraySize == 0, "one shared bay");
         var roster4 = AssetDatabase.LoadAssetAtPath<EmpireAtWar.Battle.Economy.FactionDefinition>("Assets/Settings/Data/Factions/Underworld/UnderworldFaction.asset");
         Expect(data.HangarBays.Select(b => (b.SquadronType, b.Reserve, b.MaxActive)).SequenceEqual(new[]
-            { (SquadronType.AssaultFighter, 5, 1), (SquadronType.StarViper, 3, 1), (SquadronType.SkiprayBlastboat, 4, 1) }) &&
+            { (KnownSquadrons.ASSAULT_FIGHTER, 5, 1), (KnownSquadrons.STAR_VIPER, 3, 1), (KnownSquadrons.SKIPRAY_BLASTBOAT, 4, 1) }) &&
                data.HangarBays.All(b => roster4.Squadrons.ContainsKey(b.SquadronType)), "hangar bays");
         Expect(HangarCapacity.MaxLaunched(data) == 3 && data.HangarInitialDelay == 4f && data.HangarLaunchInterval == 1f, "hangar cap and timers");
         Expect(data.Roles.HasFlag(UnitRole.Carrier), "carrier role");

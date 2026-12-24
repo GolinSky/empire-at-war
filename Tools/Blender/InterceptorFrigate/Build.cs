@@ -43,7 +43,7 @@ public static class InterceptorFrigateBuilder
     private const string DONOR_WRECK = "Assets/Settings/Data/Models/Wrecks/Rebellion/CD273WreckData.asset";
     private const string DONOR_PREVIEW = "Assets/Prefabs/Ui/Reinforcement/CD273ReinforcementView.prefab";
     // The source unit uses the Nebulon-B engine loops; CD-273 has no sound rows of its own.
-    private const int SOUND_DONOR = (int)ShipType.NebulonB;
+    private const int SOUND_DONOR = (int)KnownShips.NEBULON_B;
     // Vanilla puts it above the Nebulon-B (273 against 209 units; 63 in this project). Kept under that hull and the heavier
     // Interceptor IV (63), and just above CD-273 (53), because this is a cheaper frigate.
     private const float LENGTH = 58f;

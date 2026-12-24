@@ -42,7 +42,7 @@ namespace EmpireAtWar.Editor
         private const string ASSET_GUID_FIELD = "m_AssetGUID";
 
         // Their packed first-spawn waits exceeded a frame; other ship views load in the paced warmup.
-        private static readonly ShipType[] PRELOADED_SHIP_VIEWS = { ShipType.CR70, ShipType.Providence };
+        private static readonly ShipType[] PRELOADED_SHIP_VIEWS = { KnownShips.CR70, KnownShips.PROVIDENCE };
 
         [MenuItem(MENU_PATH)]
         public static void SyncFromMenu()

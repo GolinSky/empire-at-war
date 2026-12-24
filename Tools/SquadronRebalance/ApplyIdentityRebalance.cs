@@ -57,22 +57,22 @@ public static class ApplyIdentityRebalance
     // Squadron prices; regular squadrons also get build time = price / 40 s.
     private static readonly Dictionary<SquadronType, int> Prices = new()
     {
-        [SquadronType.AWing] = 750, [SquadronType.XWing] = 500, [SquadronType.YWingBomber] = 600,
-        [SquadronType.ARC170] = 450, [SquadronType.YWing] = 550, [SquadronType.NTB630] = 500,
-        [SquadronType.V19Torrent] = 400, [SquadronType.VWing] = 625,
-        [SquadronType.Belbullab22] = 350, [SquadronType.DroidBomber] = 400, [SquadronType.Vulture] = 300,
-        [SquadronType.HyenaBomber] = 475,
-        [SquadronType.TIEFighter] = 350, [SquadronType.TIEBomber] = 450, [SquadronType.TIEAvenger] = 500,
-        [SquadronType.TIEInterceptor] = 550, [SquadronType.TIEBrute] = 400, [SquadronType.TIEPunisher] = 550,
-        [SquadronType.TIEDefender] = 1000,
+        [KnownSquadrons.A_WING] = 750, [KnownSquadrons.X_WING] = 500, [KnownSquadrons.Y_WING_BOMBER] = 600,
+        [KnownSquadrons.ARC170] = 450, [KnownSquadrons.Y_WING] = 550, [KnownSquadrons.NTB630] = 500,
+        [KnownSquadrons.V19_TORRENT] = 400, [KnownSquadrons.V_WING] = 625,
+        [KnownSquadrons.BELBULLAB22] = 350, [KnownSquadrons.DROID_BOMBER] = 400, [KnownSquadrons.VULTURE] = 300,
+        [KnownSquadrons.HYENA_BOMBER] = 475,
+        [KnownSquadrons.TIE_FIGHTER] = 350, [KnownSquadrons.TIE_BOMBER] = 450, [KnownSquadrons.TIE_AVENGER] = 500,
+        [KnownSquadrons.TIE_INTERCEPTOR] = 550, [KnownSquadrons.TIE_BRUTE] = 400, [KnownSquadrons.TIE_PUNISHER] = 550,
+        [KnownSquadrons.TIE_DEFENDER] = 1000,
     };
 
     // Heroes: price only, build time kept.
     private static readonly Dictionary<SquadronType, int> HeroPrices = new()
     {
-        [SquadronType.ObiWanKenobiEta2] = 1600, [SquadronType.MaceWinduEta2] = 1600,
-        [SquadronType.AnakinSkywalkerEta2] = 1600, [SquadronType.JangoFettSlaveI] = 1700,
-        [SquadronType.AsajjVentressGinivex] = 1700, [SquadronType.SevranceTannGinivex] = 1700,
+        [KnownSquadrons.OBI_WAN_KENOBI_ETA2] = 1600, [KnownSquadrons.MACE_WINDU_ETA2] = 1600,
+        [KnownSquadrons.ANAKIN_SKYWALKER_ETA2] = 1600, [KnownSquadrons.JANGO_FETT_SLAVE_I] = 1700,
+        [KnownSquadrons.ASAJJ_VENTRESS_GINIVEX] = 1700, [KnownSquadrons.SEVRANCE_TANN_GINIVEX] = 1700,
     };
 
     public static object Apply()

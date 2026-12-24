@@ -12,10 +12,10 @@ namespace EmpireAtWar.Battle.Economy
         internal static ShipUnitRequest RestoreShipRequest(IUnitRequestFactory factory, FactionRoster roster,
             FactionCatalog factions, ShipType shipType) =>
             factory.ConstructUnitRequest(IsLegacyRebelQuasar(roster, shipType)
-                ? factions.Get(FactionType.Empire).Ships[shipType]
+                ? factions.Get(KnownFactions.EMPIRE).Ships[shipType]
                 : roster.Ships[shipType], shipType);
 
         private static bool IsLegacyRebelQuasar(FactionRoster roster, ShipType shipType) =>
-            roster.FactionType == FactionType.Rebellion && shipType == ShipType.QuasarFire;
+            roster.FactionType == KnownFactions.REBELLION && shipType == KnownShips.QUASAR_FIRE;
     }
 }

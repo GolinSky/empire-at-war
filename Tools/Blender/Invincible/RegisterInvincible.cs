@@ -10,7 +10,7 @@ using UnityEngine;
 
 public static class RegisterInvincible
 {
-    const int SHIP_ID = (int)ShipType.Invincible;
+    const int SHIP_ID = (int)KnownShips.INVINCIBLE;
     const string VIEW = "Assets/Prefabs/Models/Ships/Separatist/InvincibleShipView.prefab";
     const string DATA = "Assets/Settings/Data/Ship/Separatist/InvincibleShipData.asset";
     const string WRECK = "Assets/Prefabs/Models/Wrecks/InvincibleWreckView.prefab";
@@ -82,7 +82,7 @@ public static class RegisterInvincible
 
         var faction = Load("Assets/Settings/Data/Factions/Separatist/SeparatistFaction.asset");
         var roster = faction.FindProperty("ships.keyValue");
-        var donor = Entry(roster, (int)ShipType.Providence);
+        var donor = Entry(roster, (int)KnownShips.PROVIDENCE);
         int[] rosterValues = new[] {"MaxCount", "AvailableLevel", "Price", "BuildTime", "UnitCapacity"}
             .Select(field => donor.FindPropertyRelative("<" + field + ">k__BackingField").intValue).ToArray();
         bool isHero = donor.FindPropertyRelative("isHero").boolValue;

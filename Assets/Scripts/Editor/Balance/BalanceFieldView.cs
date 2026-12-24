@@ -77,6 +77,13 @@ namespace EmpireAtWar.Editor.Balance
                         weapon.RegisterValueChangedCallback(evt => edit(Convert.ToInt32(Enum.Parse(field.EnumType, evt.newValue)).ToString()));
                         return weapon;
                     }
+                    if (field.CatalogNames != null)
+                    {
+                        DropdownField unit = new DropdownField(field.Label, field.CatalogNames.Values.ToList(), -1);
+                        unit.SetValueWithoutNotify(Display(field, value));
+                        unit.RegisterValueChangedCallback(evt => edit(field.CatalogNames.First(row => row.Value == evt.newValue).Key.ToString()));
+                        return unit;
+                    }
                     EnumField enumeration = new EnumField(field.Label, (Enum)Enum.ToObject(field.EnumType, int.Parse(value)));
                     enumeration.RegisterValueChangedCallback(evt => edit(Convert.ToInt32(evt.newValue).ToString()));
                     return enumeration;
@@ -101,8 +108,8 @@ namespace EmpireAtWar.Editor.Balance
         }
 
         public static string Display(BalanceField field, string value) => field.Kind == BalanceValueKind.Enum
-            ? Enum.GetName(field.EnumType, int.Parse(value)) : field.Kind == BalanceValueKind.EnumSet
-                ? string.Join(", ", value.Length == 0 ? Array.Empty<string>() : value.Split(',').Select(id => Enum.GetName(field.EnumType, int.Parse(id)))) : value;
+            ? field.NameOf(int.Parse(value)) : field.Kind == BalanceValueKind.EnumSet
+                ? string.Join(", ", value.Length == 0 ? Array.Empty<string>() : value.Split(',').Select(id => field.NameOf(int.Parse(id)))) : value;
 
         public static void Details(VisualElement panel, BalanceField field, BalanceDraftUsage usage)
         {

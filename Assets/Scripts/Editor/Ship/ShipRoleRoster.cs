@@ -20,7 +20,7 @@ namespace EmpireAtWar.Editor
         public static List<ShipRoleEntry> Load()
         {
             UnitCatalog units = AssetDatabase.LoadAssetAtPath<UnitCatalog>(UNIT_CATALOG_PATH);
-            var found = new List<(ShipData Ship, FactionType Faction, float Price, string Path)>();
+            var found = new List<(ShipData Ship, FactionType Faction, string FactionKey, float Price, string Path)>();
             foreach (string guid in AssetDatabase.FindAssets("t:" + nameof(FactionDefinition)))
             {
                 FactionDefinition faction =
@@ -28,13 +28,14 @@ namespace EmpireAtWar.Editor
                 foreach (KeyValuePair<ShipType, FactionData> ship in faction.Ships)
                 {
                     string path = AssetDatabase.GUIDToAssetPath(units.GetShip(ship.Key).Data.AssetGUID);
-                    found.Add((AssetDatabase.LoadAssetAtPath<ShipData>(path), faction.FactionType, ship.Value.Price, path));
+                    found.Add((AssetDatabase.LoadAssetAtPath<ShipData>(path), faction.FactionType, faction.Key,
+                        ship.Value.Price, path));
                 }
             }
             var entries = new List<ShipRoleEntry>();
             foreach (var group in found.GroupBy(entry => entry.Ship))
             {
-                var owner = group.FirstOrDefault(entry => entry.Path.Contains("/" + entry.Faction + "/"));
+                var owner = group.FirstOrDefault(entry => entry.Path.Contains("/" + entry.FactionKey + "/"));
                 if (owner.Ship == null) owner = group.First();
                 foreach (var entry in group)
                     entries.Add(new ShipRoleEntry(entry.Ship, entry.Faction, entry.Price,

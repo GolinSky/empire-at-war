@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Entities.Squadrons;
-using EmpireAtWar.Battle.Players;
 using UnityEngine.UIElements;
 
 namespace EmpireAtWar.Editor.Balance
@@ -83,7 +83,7 @@ namespace EmpireAtWar.Editor.Balance
             BalanceEditorController controller, BalanceDraftUsage usage)
         {
             VisualElement card = Card(scroll, station.Name, station.Faction + " · one bay per faction, no ship cap");
-            int faction = (int)Enum.Parse(typeof(FactionType), station.Faction);
+            int faction = (int)registry.Resolve<FactionCatalog>().GetByKey(station.Faction).FactionType;
             Dictionary<string, BalanceField> fields = registry.FieldsFor(station.Data).Where(field => field.Group == BalanceFieldGroup.Hangar)
                 .ToDictionary(field => field.Stat);
             VisualElement settings = new VisualElement();

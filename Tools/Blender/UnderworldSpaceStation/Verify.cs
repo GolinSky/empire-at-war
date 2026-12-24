@@ -71,7 +71,7 @@ public static class UnderworldStationVerify
         }
 
         var station = Load<SpaceStationData>("Assets/Settings/Data/Models/SpaceStation/SpaceStationData.asset");
-        Require(station.TryGetWrecks(FactionType.Underworld, out StationLevelWrecks wrecks), "wrecks");
+        Require(station.TryGetWrecks(KnownFactions.UNDERWORLD, out StationLevelWrecks wrecks), "wrecks");
         var own = new List<string> { VIEW, "Assets/Prefabs/Ui/Reinforcement/UnderworldSecondStationReinforcementView.prefab" };
         for (int level = 1; level <= 5; level++)
         {
@@ -81,8 +81,8 @@ public static class UnderworldStationVerify
             own.Add(path);
             own.Add(AssetDatabase.GetAssetPath(wrecks.Get(level)));
         }
-        var bay = station.GetHangarBay(FactionType.Underworld);
-        Require(bay.SquadronType == SquadronType.AssaultFighter, "hangar squadron");
+        var bay = station.GetHangarBay(KnownFactions.UNDERWORLD);
+        Require(bay.SquadronType == KnownSquadrons.ASSAULT_FIGHTER, "hangar squadron");
 
         var settings = AddressableAssetSettingsDefaultObject.Settings;
         foreach (string path in own.Where(p => p.EndsWith(".prefab")))
@@ -90,15 +90,15 @@ public static class UnderworldStationVerify
             var entry = settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(path));
             Require(entry != null && entry.parentGroup.Name == "UnderworldUnitViews" && entry.address == Path.GetFileNameWithoutExtension(path), "address " + path);
         }
-        string icon = Load<StationLevelData>("Assets/Settings/Data/Factions/Shared/StationLevelData.asset").GetStationIconKey(FactionType.Underworld);
+        string icon = Load<StationLevelData>("Assets/Settings/Data/Factions/Shared/StationLevelData.asset").GetStationIconKey(KnownFactions.UNDERWORLD);
         string iconPath = AssetDatabase.GUIDToAssetPath(icon.Split(':')[0]);
         Require(iconPath.EndsWith("Underworld/" + NAME + "Icon.png") && settings.FindAssetEntry(icon.Split(':')[0])?.parentGroup.Name == "SharedIcons", "icon " + iconPath);
         Require(Reference("Assets/Settings/AssetMappingData.asset", "assetMappings.keyValue", NAME + "View") == VIEW, "view mapping");
-        Require(Reference("Assets/Settings/Data/Reinforcement/ReinforcementData.asset", "secondStationWrapper.keyValue", FactionType.Underworld) == own[1], "second station preview");
+        Require(Reference("Assets/Settings/Data/Reinforcement/ReinforcementData.asset", "secondStationWrapper.keyValue", KnownFactions.UNDERWORLD) == own[1], "second station preview");
         foreach (string path in own)
             foreach (string dependency in AssetDatabase.GetDependencies(path, true))
                 Require(!new[] { "Empire", "Republic", "Rebel", "Cis", "Separatist" }.Any(f => dependency.Contains(f + "SpaceStation") || dependency.Contains(f + "ionSpaceStation")), path + " → " + dependency);
-        float radius = Load<EmpireAtWar.Battle.Map.MapGenerationSettings>("Assets/Settings/Data/Models/Map/MapGenerationSettings.asset").GetStationRadius(FactionType.Underworld);
+        float radius = Load<EmpireAtWar.Battle.Map.MapGenerationSettings>("Assets/Settings/Data/Models/Map/MapGenerationSettings.asset").GetStationRadius(KnownFactions.UNDERWORLD);
         Bounds hull = ((StationLevelArt)models[4]).HullBounds;
         float corner = new Vector2(Mathf.Max(-hull.min.x, hull.max.x), Mathf.Max(-hull.min.z, hull.max.z)).magnitude;
         Require(radius >= corner, "station radius");

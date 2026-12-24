@@ -13,7 +13,7 @@ using UnityEngine;
 
 public static class RegisterRecusantDreadnought
 {
-    const int SHIP_ID = (int)ShipType.RecusantDreadnought;
+    const int SHIP_ID = (int)KnownShips.RECUSANT_DREADNOUGHT;
     const string SHIP_NAME = "Recusant Dreadnought";
     const string VIEW = "Assets/Prefabs/Models/Ships/Separatist/View/RecusantDreadnoughtShipView.prefab";
     const string PREVIEW = "Assets/Prefabs/Ui/Reinforcement/RecusantDreadnoughtReinforcementView.prefab";
@@ -65,7 +65,7 @@ public static class RegisterRecusantDreadnought
         abilities.arraySize = 1;
         abilities.GetArrayElementAtIndex(0).intValue = (int)ShipAbilityId.BoostWeaponPower;
         var bays = data.FindProperty("hangarBays");
-        var squadrons = new[] { SquadronType.Vulture, SquadronType.Belbullab22 };
+        var squadrons = new[] { KnownSquadrons.VULTURE, KnownSquadrons.BELBULLAB22 };
         bays.arraySize = squadrons.Length;
         for (int i = 0; i < squadrons.Length; i++)
         {
@@ -139,7 +139,7 @@ public static class RegisterRecusantDreadnought
         var audio = Load<ShipSfxData>("Assets/Settings/Data/Models/Audio/ShipSfxData.asset");
         var audioData = new SerializedObject(audio);
         Row(audioData.FindProperty("ships.keyValue"), SHIP_ID).FindPropertyRelative("value").boxedValue =
-            audio.GetUnit(ShipType.Providence);
+            audio.GetUnit(KnownShips.PROVIDENCE);
         Save(audioData);
         AssetDatabase.SaveAssets();
         return "Registered CIS Recusant Dreadnought (114), with 29 baked weapon mounts, Heavy Capital data, and faction view, wreck, preview, icon and audio bindings.";

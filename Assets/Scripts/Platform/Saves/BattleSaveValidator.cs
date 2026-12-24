@@ -321,7 +321,7 @@ namespace EmpireAtWar.Platform.Saves
             SquadronDefinition squadron = units.GetSquadron(squadronType);
             SquadronData squadronData = _assets.Load<SquadronData>(squadron.Data.AssetGUID);
             AbilitySlotSave[] squadronSlots = unit.Abilities;
-            if (squadronType == SquadronType.TIEAvenger && squadronSlots is { Length: 1 } &&
+            if (squadronType == KnownSquadrons.TIE_AVENGER && squadronSlots is { Length: 1 } &&
                 squadronSlots[0] is { Id: ShipAbilityId.BoostWeaponPower })
             {
                 squadronSlots = Array.Empty<AbilitySlotSave>();
@@ -367,78 +367,78 @@ namespace EmpireAtWar.Platform.Saves
         {
             if (slots == null || slots.Length == 0)
             {
-                if (shipType is ShipType.Secutor or ShipType.Keldabe)
+                if (shipType is KnownShips.SECUTOR or KnownShips.KELDABE)
                     return new[]
                     {
                         AbilitySlotSave.Ready(ShipAbilityId.BoostShieldPower),
                         AbilitySlotSave.Ready(ShipAbilityId.BoostWeaponPower)
                     };
-                if (shipType == ShipType.Aggressor)
+                if (shipType == KnownShips.AGGRESSOR)
                     return new[] { AbilitySlotSave.Ready(ShipAbilityId.FullSalvo) };
                 return slots;
             }
             return shipType switch
             {
-                ShipType.QuasarFire when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.BoostWeaponPower } &&
+                KnownShips.QUASAR_FIRE when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.BoostWeaponPower } &&
                     slots[1] is { Id: ShipAbilityId.TractorBeam } => new[] { slots[0] },
-                ShipType.HomeOne when slots.Length == 2 && slots[0] is { Id: LEGACY_HOME_ONE_CONCENTRATE_FIRE } &&
+                KnownShips.HOME_ONE when slots.Length == 2 && slots[0] is { Id: LEGACY_HOME_ONE_CONCENTRATE_FIRE } &&
                     slots[1] is { Id: ShipAbilityId.BoostShieldPower }
                     => new[] { slots[0].WithId(ShipAbilityId.ConcentrateFire), slots[1] },
-                ShipType.BothanAssaultCruiser when slots[0] is { Id: LEGACY_BOTHAN_COORDINATED_ASSAULT } &&
+                KnownShips.BOTHAN_ASSAULT_CRUISER when slots[0] is { Id: LEGACY_BOTHAN_COORDINATED_ASSAULT } &&
                     (slots.Length == 1 || (slots.Length == 2 && slots[1] is { Id: ShipAbilityId.TractorBeam }))
                     => new[] { slots[0].WithId(ShipAbilityId.FullSalvo) },
-                ShipType.MC30c when slots.Length == 1 && slots[0] is { Id: LEGACY_MC30C_TORPEDO_SALVO }
+                KnownShips.MC30C when slots.Length == 1 && slots[0] is { Id: LEGACY_MC30C_TORPEDO_SALVO }
                     => new[] { slots[0].WithId(ShipAbilityId.FullSalvo) },
-                ShipType.Victory or ShipType.Lupus or ShipType.Recalcitrant
+                KnownShips.VICTORY or KnownShips.LUPUS or KnownShips.RECALCITRANT
                     when slots.Length == 1 &&
                     slots[0] is { Id: ShipAbilityId.BoostWeaponPower }
                     => new[] { slots[0].WithId(ShipAbilityId.FullSalvo) },
-                ShipType.Peleset when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.BoostShieldPower } &&
+                KnownShips.PELESET when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.BoostShieldPower } &&
                     slots[1] is { Id: ShipAbilityId.BoostWeaponPower }
                     => new[] { slots[0], slots[1].WithId(ShipAbilityId.FullSalvo) },
-                ShipType.Xyston when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.XystonSuperlaser } &&
+                KnownShips.XYSTON when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.XystonSuperlaser } &&
                     slots[1] is { Id: ShipAbilityId.TractorBeam }
                     => new[] { slots[0], AbilitySlotSave.Ready(ShipAbilityId.FullSalvo) },
-                ShipType.Xyston when slots.Length == 3 && slots[0] is { Id: ShipAbilityId.XystonSuperlaser } &&
+                KnownShips.XYSTON when slots.Length == 3 && slots[0] is { Id: ShipAbilityId.XystonSuperlaser } &&
                     slots[1] is { Id: ShipAbilityId.TractorBeam } && slots[2] is { Id: ShipAbilityId.FullSalvo }
                     => new[] { slots[0], slots[2] },
-                ShipType.Executor when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.ExecutorLaserBeam } &&
+                KnownShips.EXECUTOR when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.ExecutorLaserBeam } &&
                     slots[1] is { Id: ShipAbilityId.TractorBeam }
                     => new[] { slots[1], AbilitySlotSave.Ready(ShipAbilityId.BoostWeaponPower) },
-                ShipType.Executor when slots.Length == 3 && slots[0] is { Id: ShipAbilityId.ExecutorLaserBeam } &&
+                KnownShips.EXECUTOR when slots.Length == 3 && slots[0] is { Id: ShipAbilityId.ExecutorLaserBeam } &&
                     slots[1] is { Id: ShipAbilityId.TractorBeam } && slots[2] is { Id: ShipAbilityId.BoostWeaponPower }
                     => new[] { slots[1], slots[2] },
-                ShipType.ArquitensImperialCruiser when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.FullSalvo }
+                KnownShips.ARQUITENS_IMPERIAL_CRUISER when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.FullSalvo }
                     => new[] { slots[0].WithId(ShipAbilityId.BoostWeaponPower) },
-                ShipType.ImperialVenator when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.ImperialVenatorIntensifyFirepower }
+                KnownShips.IMPERIAL_VENATOR when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.ImperialVenatorIntensifyFirepower }
                     => new[] { slots[0].WithId(ShipAbilityId.PowerToMainBatteries) },
-                ShipType.NebulonB when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.BoostShieldPower }
+                KnownShips.NEBULON_B when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.BoostShieldPower }
                     => new[] { slots[0], AbilitySlotSave.Ready(ShipAbilityId.BoostWeaponPower) },
-                ShipType.Allegiance when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.PowerToMainBatteries } &&
+                KnownShips.ALLEGIANCE when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.PowerToMainBatteries } &&
                     slots[1] is { Id: ShipAbilityId.TractorBeam }
                     => new[] { slots[0].WithId(ShipAbilityId.BoostShieldPower), slots[1] },
-                ShipType.InterdictorStarDestroyer when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.BoostWeaponPower }
+                KnownShips.INTERDICTOR_STAR_DESTROYER when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.BoostWeaponPower }
                     => new[] { slots[0].WithId(ShipAbilityId.DauntlessSensorJamming), AbilitySlotSave.Ready(ShipAbilityId.Interdict) },
-                ShipType.InterdictorStarDestroyer when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.BoostWeaponPower } &&
+                KnownShips.INTERDICTOR_STAR_DESTROYER when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.BoostWeaponPower } &&
                     slots[1] is { Id: ShipAbilityId.DauntlessSensorJamming }
                     => new[] { slots[1], AbilitySlotSave.Ready(ShipAbilityId.Interdict) },
-                ShipType.HeavyDreadnought when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.Assault }
+                KnownShips.HEAVY_DREADNOUGHT when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.Assault }
                     => new[] { slots[0], AbilitySlotSave.Ready(ShipAbilityId.DauntlessSensorJamming) },
-                ShipType.Munificent when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.BoostWeaponPower }
+                KnownShips.MUNIFICENT when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.BoostWeaponPower }
                     => new[] { slots[0], AbilitySlotSave.Ready(ShipAbilityId.DauntlessSensorJamming) },
-                ShipType.Praetor when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.FullSalvo }
+                KnownShips.PRAETOR when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.FullSalvo }
                     => new[] { slots[0].WithId(ShipAbilityId.BoostWeaponPower), AbilitySlotSave.Ready(ShipAbilityId.BoostShieldPower) },
-                ShipType.Praetor when (slots.Length == 2 ||
+                KnownShips.PRAETOR when (slots.Length == 2 ||
                     (slots.Length == 3 && slots[2] is { Id: ShipAbilityId.BoostWeaponPower })) &&
                     slots[0] is { Id: ShipAbilityId.FullSalvo } && slots[1] is { Id: ShipAbilityId.BoostShieldPower }
                     => new[] { slots[0].WithId(ShipAbilityId.BoostWeaponPower), slots[1] },
-                ShipType.MC80Justice or ShipType.AssaultFrigateMkII when slots.Length == 1 &&
+                KnownShips.MC80_JUSTICE or KnownShips.ASSAULT_FRIGATE_MK_II when slots.Length == 1 &&
                     slots[0] is { Id: ShipAbilityId.BoostShieldPower }
                     => new[] { slots[0].WithId(ShipAbilityId.BoostWeaponPower) },
-                ShipType.MonCalCruiser or ShipType.MC80bRemonda when slots.Length == 1 &&
+                KnownShips.MON_CAL_CRUISER or KnownShips.MC80B_REMONDA when slots.Length == 1 &&
                     slots[0] is { Id: ShipAbilityId.BoostShieldPower }
                     => new[] { slots[0], AbilitySlotSave.Ready(ShipAbilityId.BoostWeaponPower) },
-                ShipType.Venator or ShipType.VenatorII when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.BoostShieldPower } &&
+                KnownShips.VENATOR or KnownShips.VENATOR_II when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.BoostShieldPower } &&
                     slots[1] is { Id: ShipAbilityId.BoostWeaponPower }
                     => new[] { slots[0], slots[1].WithId(ShipAbilityId.PowerToMainBatteries) },
                 _ => slots

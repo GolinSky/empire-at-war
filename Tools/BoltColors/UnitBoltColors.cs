@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
-using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Battle.Economy;
 using UnityEditor;
 using UnityEngine;
 
@@ -15,6 +15,7 @@ public static class UnitBoltColors
 {
     private const string MODELS = "Assets/Prefabs/Models/";
     private const string WEAPONS = "Assets/Settings/Data/Models/Weapon/WeaponsData.asset";
+    private const string FACTIONS = "Assets/Settings/Data/Factions/Shared/FactionCatalog.asset";
 
     private static readonly Color RED = new Color(1f, 0.19f, 0.16f);
     private static readonly Color GREEN = new Color(0.2f, 1f, 0.25f);
@@ -79,6 +80,7 @@ public static class UnitBoltColors
     public static object Report()
     {
         WeaponsData weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>(WEAPONS);
+        FactionCatalog factions = AssetDatabase.LoadAssetAtPath<FactionCatalog>(FACTIONS);
         var lines = new List<string>();
         foreach (string unit in UNITS.Keys)
         {
@@ -86,8 +88,8 @@ public static class UnitBoltColors
             WeaponComponent weapon = view.GetComponentsInChildren<WeaponComponent>(true).Single();
             foreach (var mounts in view.GetComponentsInChildren<WeaponHardPoint>(true).GroupBy(mount => mount.WeaponType))
             {
-                IEnumerable<string> colors = ((FactionType[])Enum.GetValues(typeof(FactionType)))
-                    .Select(owner => weapon.WithUnitBoltColor(weapons.GetProfile(mounts.Key, owner)).Color)
+                IEnumerable<string> colors = factions.Factions
+                    .Select(owner => weapon.WithUnitBoltColor(weapons.GetProfile(mounts.Key, owner.FactionType)).Color)
                     .Distinct().Select(color => $"({color.r:0.##}, {color.g:0.##}, {color.b:0.##})");
                 lines.Add($"{unit.Split('/').Last()} | {mounts.Count()} x {mounts.Key} | {string.Join(" / ", colors)}");
             }

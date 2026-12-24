@@ -10,9 +10,9 @@ namespace EmpireAtWar.Ui.Menu.Survival
         private const int NO_ALLY = -1;
 
         public event Action Changed;
-        public FactionType PlayerFaction { get; private set; } = FactionType.Republic;
+        public FactionType PlayerFaction { get; private set; } = KnownFactions.REPUBLIC;
         public FactionType? AllyFaction { get; private set; }
-        public FactionType EnemyFaction { get; private set; } = FactionType.Separatist;
+        public FactionType EnemyFaction { get; private set; } = KnownFactions.SEPARATIST;
         public MapSize MapSize { get; private set; } = MapSize.Small;
         public EnemyAiDifficulty Difficulty { get; private set; } = EnemyAiDifficulty.Medium;
         public bool SuperWeapons { get; private set; } = true;

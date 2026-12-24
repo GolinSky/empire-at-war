@@ -29,14 +29,14 @@ public static class ProfileTeamAi
     {
         var players = new List<PlayerSlot>
         {
-            new PlayerSlot(new PlayerId(0), new TeamId(0), FactionType.Republic,
+            new PlayerSlot(new PlayerId(0), new TeamId(0), KnownFactions.REPUBLIC,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0)
         };
         for (int i = 1; i <= aiCount; i++)
         {
             bool enemy = i % 2 == 1;
             players.Add(new PlayerSlot(new PlayerId(i), new TeamId(enemy ? 1 : 0),
-                enemy ? FactionType.Separatist : FactionType.Republic,
+                enemy ? KnownFactions.SEPARATIST : KnownFactions.REPUBLIC,
                 PlayerController.Ai, EnemyAiDifficulty.UltraHard, i));
         }
         var builder = SkirmishPreset.Create(players, PlanetType.Coruscant, MapSize.Large,

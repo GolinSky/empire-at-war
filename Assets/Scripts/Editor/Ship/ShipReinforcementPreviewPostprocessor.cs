@@ -14,16 +14,14 @@ namespace EmpireAtWar.Editor
         private static void OnPostprocessAllAssets(
             string[] importedAssets, string[] deletedAssets, string[] movedAssets, string[] movedFromAssetPaths)
         {
-            List<ShipType> changed = new List<ShipType>();
+            List<string> changed = new List<string>();
             foreach (string path in importedAssets)
             {
                 if (!path.EndsWith(ShipAssets.VIEW_SUFFIX + PREFAB_EXTENSION, StringComparison.Ordinal))
                     continue;
 
                 string name = Path.GetFileNameWithoutExtension(path);
-                string shipName = name.Substring(0, name.Length - ShipAssets.VIEW_SUFFIX.Length);
-                if (Enum.TryParse(shipName, out ShipType shipType))
-                    changed.Add(shipType);
+                changed.Add(name.Substring(0, name.Length - ShipAssets.VIEW_SUFFIX.Length));
             }
 
             if (changed.Count == 0) return;
@@ -31,11 +29,16 @@ namespace EmpireAtWar.Editor
             // Saving another prefab during this import callback would nest imports.
             EditorApplication.delayCall += () =>
             {
-                foreach (ShipType shipType in changed)
+                UnitCatalog units = EditorUnitCatalog.Load();
+                foreach (string shipKey in changed)
                 {
+                    if (!units.TryGetByKey(shipKey, out UnitDefinition unit) || !unit.TypeId.IsShip)
+                        continue;
+
+                    ShipType shipType = unit.TypeId.ShipType;
                     string result = ShipReinforcementPreviewSync.Sync(shipType, ShipReinforcementPreviewSync.LoadShipView(shipType));
                     if (result != ShipReinforcementPreviewSync.IN_SYNC)
-                        UnityEngine.Debug.Log($"{shipType} reinforcement preview refit to its ship view: {result}");
+                        UnityEngine.Debug.Log($"{shipKey} reinforcement preview refit to its ship view: {result}");
                 }
             };
         }

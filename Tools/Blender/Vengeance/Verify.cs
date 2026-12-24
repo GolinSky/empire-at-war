@@ -126,18 +126,18 @@ public static class VerifyVengeance
             var entry = settings.FindAssetEntry(Guid(path));
             Check(entry != null && entry.parentGroup.Name == group && entry.address == address, "Addressable " + path);
         }
-        Check(AssetDatabase.LoadAssetAtPath<ShipsData>("Assets/Settings/Data/Ship/Shared/ShipsData.asset").GetShipDataPath(ShipType.Vengeance) == Guid(DATA), "ShipsData");
+        Check(AssetDatabase.LoadAssetAtPath<ShipsData>("Assets/Settings/Data/Ship/Shared/ShipsData.asset").GetShipDataPath(KnownShips.VENGEANCE) == Guid(DATA), "ShipsData");
         Check(AssetDatabase.GetAssetPath(WeaponLoadoutBaker.LoadShipView(data)) == VIEW, "AssetMapping view");
-        Check(ShipReinforcementPreviewSync.GetPreviewPath(ShipType.Vengeance) == PREVIEW, "Preview mapping");
+        Check(ShipReinforcementPreviewSync.GetPreviewPath(KnownShips.VENGEANCE) == PREVIEW, "Preview mapping");
         var preview = AssetDatabase.LoadAssetAtPath<GameObject>(PREVIEW);
         Check(ShipReinforcementPreviewSync.IsMatch(ShipReinforcementPreviewSync.MeasureModel(preview.transform),
             ShipReinforcementPreviewSync.MeasureModel(root.transform)), "Preview size");
         var icon = AssetDatabase.LoadAssetAtPath<Sprite>(ICON);
         var faction = AssetDatabase.LoadAssetAtPath<FactionDefinition>("Assets/Settings/Data/Factions/Underworld/UnderworldFaction.asset");
-        Check(faction.Ships.TryGetValue(ShipType.Vengeance, out FactionData unit), "Faction row");
+        Check(faction.Ships.TryGetValue(KnownShips.VENGEANCE, out FactionData unit), "Faction row");
         Check(unit.Price == 4800 && unit.BuildTime == 29 && unit.UnitCapacity == 4 && unit.Icon == icon && !unit.IsHero && !unit.IsUnique, "Faction values");
         _report.AppendLine($"  roster: level {unit.AvailableLevel}, max {unit.MaxCount}, roles {data.Roles}");
-        Check(AssetDatabase.LoadAssetAtPath<EmpireAtWar.Ui.Hud.ShipSelection.ShipUiData>("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset").GetShipIcon(ShipType.Vengeance) == icon, "Ship icon");
+        Check(AssetDatabase.LoadAssetAtPath<EmpireAtWar.Ui.Hud.ShipSelection.ShipUiData>("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset").GetShipIcon(KnownShips.VENGEANCE) == icon, "Ship icon");
         var tooltips = new SerializedObject(AssetDatabase.LoadMainAssetAtPath("Assets/Settings/Data/Tooltip/TooltipIconData.asset")).FindProperty("icons");
         Check(Enumerable.Range(0, tooltips.arraySize).Count(i => tooltips.GetArrayElementAtIndex(i).FindPropertyRelative("key").stringValue == unit.IconKey &&
             tooltips.GetArrayElementAtIndex(i).FindPropertyRelative("sprite").objectReferenceValue == icon) == 1, "Tooltip icon");

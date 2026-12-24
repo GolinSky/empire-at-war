@@ -59,34 +59,34 @@ namespace EmpireAtWar.Platform.Saves
         // Bay order and starting stock before this lineup change.
         private static int[] GetVersion5Stock(ShipType shipType) => shipType switch
         {
-            ShipType.Resurgent => new[] { 6, 4, 7 },
-            ShipType.ISDI or ShipType.ISDII or ShipType.Chimaera or ShipType.Devastator => new[] { 5, 3, 4 },
-            ShipType.ImperialVenator => new[] { 5, 4, 3 },
-            ShipType.InterdictorStarDestroyer => new[] { 15 },
-            ShipType.Gladiator => new[] { 3, 2, 2, 2, 2, 2 },
-            ShipType.QuasarFire => new[] { 3, 2, 2 },
-            ShipType.HomeOne or ShipType.ViscountDreadnought => new[] { 7, 6, 5 },
-            ShipType.ViscountPrototype => new[] { 11, 9 },
-            ShipType.MC80Independence => new[] { 5, 5, 4 },
-            ShipType.Endurance or ShipType.MC80Justice => new[] { 4, 3, 2 },
-            ShipType.BothanAssaultCruiser or ShipType.Liberator or ShipType.NebulonB => new[] { 2, 2, 1 },
+            KnownShips.RESURGENT => new[] { 6, 4, 7 },
+            KnownShips.ISDI or KnownShips.ISDII or KnownShips.CHIMAERA or KnownShips.DEVASTATOR => new[] { 5, 3, 4 },
+            KnownShips.IMPERIAL_VENATOR => new[] { 5, 4, 3 },
+            KnownShips.INTERDICTOR_STAR_DESTROYER => new[] { 15 },
+            KnownShips.GLADIATOR => new[] { 3, 2, 2, 2, 2, 2 },
+            KnownShips.QUASAR_FIRE => new[] { 3, 2, 2 },
+            KnownShips.HOME_ONE or KnownShips.VISCOUNT_DREADNOUGHT => new[] { 7, 6, 5 },
+            KnownShips.VISCOUNT_PROTOTYPE => new[] { 11, 9 },
+            KnownShips.MC80_INDEPENDENCE => new[] { 5, 5, 4 },
+            KnownShips.ENDURANCE or KnownShips.MC80_JUSTICE => new[] { 4, 3, 2 },
+            KnownShips.BOTHAN_ASSAULT_CRUISER or KnownShips.LIBERATOR or KnownShips.NEBULON_B => new[] { 2, 2, 1 },
             _ => Array.Empty<int>()
         };
 
         // Starting reserves before the rebalance, in their original serialized bay order.
         private static int[] GetVersion4Stock(ShipType shipType) => shipType switch
         {
-            ShipType.Wavecrest => new[] { 3 },
-            ShipType.Bulwark => new[] { 4, 2 },
-            ShipType.Gladiator => new[] { 10, 10, 10, 10, 10, 10 },
-            ShipType.Executor or ShipType.BothanAssaultCruiser or ShipType.CorellianBattlecruiser or
-                ShipType.Dauntless or ShipType.HomeOne or ShipType.MC75Profundity or ShipType.MC80Independence or
-                ShipType.Nebula or ShipType.QuasarFire or ShipType.Imperator or ShipType.Mandator or ShipType.Resolute or
-                ShipType.Rothana => new[] { 20, 20 },
-            ShipType.Invincible or ShipType.Lucrehulk or ShipType.Providence => new[] { 20, 20, 20 },
-            ShipType.Acclamator or ShipType.AcclamatorAssault or ShipType.Captor or ShipType.Endurance or
-                ShipType.ImperialVenator or ShipType.Liberator or ShipType.Venator or ShipType.VenatorII => new[] { 40, 40, 40 },
-            ShipType.ISDI or ShipType.ISDII => new[] { 80, 80, 80 },
+            KnownShips.WAVECREST => new[] { 3 },
+            KnownShips.BULWARK => new[] { 4, 2 },
+            KnownShips.GLADIATOR => new[] { 10, 10, 10, 10, 10, 10 },
+            KnownShips.EXECUTOR or KnownShips.BOTHAN_ASSAULT_CRUISER or KnownShips.CORELLIAN_BATTLECRUISER or
+                KnownShips.DAUNTLESS or KnownShips.HOME_ONE or KnownShips.MC75_PROFUNDITY or KnownShips.MC80_INDEPENDENCE or
+                KnownShips.NEBULA or KnownShips.QUASAR_FIRE or KnownShips.IMPERATOR or KnownShips.MANDATOR or KnownShips.RESOLUTE or
+                KnownShips.ROTHANA => new[] { 20, 20 },
+            KnownShips.INVINCIBLE or KnownShips.LUCREHULK or KnownShips.PROVIDENCE => new[] { 20, 20, 20 },
+            KnownShips.ACCLAMATOR or KnownShips.ACCLAMATOR_ASSAULT or KnownShips.CAPTOR or KnownShips.ENDURANCE or
+                KnownShips.IMPERIAL_VENATOR or KnownShips.LIBERATOR or KnownShips.VENATOR or KnownShips.VENATOR_II => new[] { 40, 40, 40 },
+            KnownShips.ISDI or KnownShips.ISDII => new[] { 80, 80, 80 },
             _ => Array.Empty<int>()
         };
     }

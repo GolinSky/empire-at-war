@@ -28,7 +28,7 @@ public static class SkiprayVerify
     private const string DATA = "Assets/Settings/Data/Squadron/" + STEM + "SquadronData.asset";
     private const string ICON = "Assets/Art/Textures/Ui/Icons/SquadronIcon/Underworld/" + STEM + "Icon.png";
     private const string OUTPUT = "Temp/SquadronImport/" + STEM + "/Previews/";
-    private const int UNIT_ID = (int)SquadronType.SkiprayBlastboat;
+    private const int UNIT_ID = (int)KnownSquadrons.SKIPRAY_BLASTBOAT;
     private const int RENDER_LAYER = 31;
     private static readonly WeaponType[] WEAPONS = { WeaponType.SkiprayLaser, WeaponType.SkiprayIonCannon, WeaponType.SkiprayTorpedo };
 
@@ -77,15 +77,15 @@ public static class SkiprayVerify
             Check(weapons.GetDefinition(station).Unit != STEM, station + " untouched");
         Check(!weapons.Weapons.GroupBy(d => (d.Family, d.Caliber, d.Mount, d.Scope, d.Faction, d.Unit, d.DamageMultiplier, d.ReloadMultiplier, d.RangeMultiplier))
             .Any(g => g.Count() > 1), "no shared taxonomy");
-        var profiles = WEAPONS.Select(type => weapons.GetProfile(type, FactionType.Underworld)).ToArray();
+        var profiles = WEAPONS.Select(type => weapons.GetProfile(type, KnownFactions.UNDERWORLD)).ToArray();
         Check(profiles[0].Color.g > profiles[0].Color.r && profiles[0].Color.g > profiles[0].Color.b, "laser bolts are green");
 
         var faction = AssetDatabase.LoadAssetAtPath<FactionDefinition>("Assets/Settings/Data/Factions/Underworld/UnderworldFaction.asset");
-        var entry = faction.Squadrons[SquadronType.SkiprayBlastboat];
+        var entry = faction.Squadrons[KnownSquadrons.SKIPRAY_BLASTBOAT];
         var icon = AssetDatabase.LoadAssetAtPath<Sprite>(ICON);
         AssetDatabase.TryGetGUIDAndLocalFileIdentifier(icon, out string iconGuid, out long iconId);
         Check(entry.Icon == icon && entry.IconKey == iconGuid + ":" + iconId, "roster entry uses the Skipray icon");
-        Check(faction.FleetJobs.Entries.Count(e => e.Unit.IsSquadron && e.Unit.SquadronType == SquadronType.SkiprayBlastboat) == 1, "one AI job entry");
+        Check(faction.FleetJobs.Entries.Count(e => e.Unit.IsSquadron && e.Unit.SquadronType == KnownSquadrons.SKIPRAY_BLASTBOAT) == 1, "one AI job entry");
         var image = (UnityEngine.UI.Image)new SerializedObject(bindings.SquadronIcon).FindProperty("iconImage").objectReferenceValue;
         Check(image.sprite == icon, "marker icon");
 
@@ -95,7 +95,7 @@ public static class SkiprayVerify
         Check(Rows("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset", "squadronIconWrapper.keyValue", UNIT_ID, "value").objectReferenceValue == icon, "HUD icon");
         Check(Rows("Assets/Settings/Data/Tooltip/TooltipIconData.asset", "icons", iconGuid + ":" + iconId, "sprite").objectReferenceValue == icon, "tooltip icon");
         Rows("Assets/Settings/Data/Models/Audio/ShipSfxData.asset", "squadrons.keyValue", UNIT_ID, "value");
-        var sfx = AssetDatabase.LoadAssetAtPath<ShipSfxData>("Assets/Settings/Data/Models/Audio/ShipSfxData.asset").GetUnit(SquadronType.SkiprayBlastboat);
+        var sfx = AssetDatabase.LoadAssetAtPath<ShipSfxData>("Assets/Settings/Data/Models/Audio/ShipSfxData.asset").GetUnit(KnownSquadrons.SKIPRAY_BLASTBOAT);
         Check(sfx.Engine.HasClip && sfx.Explosion.HasClip, "engine and explosion sounds");
         foreach (var (path, address, group) in new[] { (VIEW, STEM + "SquadronView", "UnderworldUnitViews"), (PREVIEW, STEM + "ReinforcementView", "UnderworldUnitViews"),
             (DATA, STEM + "SquadronData", "Data"), (ICON, ICON, "SharedIcons") })

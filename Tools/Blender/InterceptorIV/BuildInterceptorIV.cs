@@ -48,7 +48,7 @@ public static class InterceptorIVBuilder
     private const string DONOR_WRECK = "Assets/Settings/Data/Models/Wrecks/Rebellion/CD273WreckData.asset";
     private const string DONOR_PREVIEW = "Assets/Prefabs/Ui/Reinforcement/CD273ReinforcementView.prefab";
     // The source unit uses the Nebulon-B engine loops; CD-273 has no sound rows of its own.
-    private const int SOUND_DONOR = (int)ShipType.NebulonB;
+    private const int SOUND_DONOR = (int)KnownShips.NEBULON_B;
     // User 2026-12-23: 78 units (first import: 600 m x 0.105 = 63). Peers: Interceptor Frigate 58, Quasar Fire 70.
     private const float LENGTH = 78f;
     private const string SHIP_LIT = "EmpireAtWar/Ship Lit";
@@ -59,8 +59,8 @@ public static class InterceptorIVBuilder
     // One bay per row. HangarMaxActive = the active slots of all bays, as on the other carriers.
     private static readonly HangarBay[] HANGAR_BAYS =
     {
-        new HangarBay(SquadronType.AssaultFighter, 4, 1),
-        new HangarBay(SquadronType.StarViper, 2, 1),
+        new HangarBay(KnownSquadrons.ASSAULT_FIGHTER, 4, 1),
+        new HangarBay(KnownSquadrons.STAR_VIPER, 2, 1),
     };
     private const float HANGAR_INITIAL_DELAY = 4f, HANGAR_LAUNCH_INTERVAL = 1f;
     // The flat belly plate between the wing pods (hull surface at y -6.3); squadrons appear below it.

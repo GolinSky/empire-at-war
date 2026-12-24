@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Editor.Balance;
 using UnityEditor;
 using UnityEngine;
@@ -36,7 +36,7 @@ namespace EmpireAtWar.Editor.BattleSimulator
         public SimUnitDefinition Build(BalanceUnit unit)
         {
             var definition = new SimUnitDefinition { Id = unit.Id, Name = unit.Name,
-                Faction = (FactionType)Enum.Parse(typeof(FactionType), unit.Faction) };
+                Faction = _registry.Resolve<FactionCatalog>().GetByKey(unit.Faction).FactionType };
             Object copy = Copy(unit.Data);
             var bindings = new Dictionary<Object, int>();
             // ShipData.WeaponDamageMultiplier scales every hit of a ship in battle (WeaponComponent); squadrons have none.

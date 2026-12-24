@@ -16,7 +16,7 @@ using UnityEngine.SceneManagement;
 
 namespace EmpireAtWar.Editor.Squadrons
 {
-    /// <summary>Generates the "{SquadronType}SquadronView" prefabs from a fighter model.</summary>
+    /// <summary>Generates the "{unit key}SquadronView" prefabs from a fighter model.</summary>
     [EditorToolInfo("Rebuilds squadron view prefabs from the builder specifications. Build Squadron Views covers Delta-7 and Belbullab-22; A-Wing has a separate command.")]
     public static class SquadronViewPrefabBuilder
     {
@@ -34,10 +34,10 @@ namespace EmpireAtWar.Editor.Squadrons
         [MenuItem("Tools/Empire At War/Units/Squadrons/Build Squadron Views")]
         public static void BuildAll()
         {
-            Build(new SquadronViewSpec(type: SquadronType.Delta7,
+            Build(new SquadronViewSpec(type: KnownSquadrons.DELTA7,
                 modelPath: "Assets/Art/Models/RepublicShips/Delta7/Delta7.obj", memberCount: 5, modelScale: 0.306f,
                 modelEuler: Vector3.zero, modelOffset: new Vector3(0f, -0.551f, 0f), gunForward: 1.98f));
-            Build(new SquadronViewSpec(type: SquadronType.Belbullab22,
+            Build(new SquadronViewSpec(type: KnownSquadrons.BELBULLAB22,
                 modelPath: "Assets/Art/Models/SeparatistShips/Belbullab22/Belbullab22.obj", memberCount: 4, modelScale: 0.244f,
                 modelEuler: new Vector3(0f, 180f, 0f), modelOffset: new Vector3(0f, -0.095f, -0.196f), gunForward: 1.96f));
             BuildAWing();
@@ -47,7 +47,7 @@ namespace EmpireAtWar.Editor.Squadrons
         [MenuItem("Tools/Empire At War/Units/Squadrons/Build A-Wing Squadron View")]
         public static void BuildAWing()
         {
-            Build(new SquadronViewSpec(type: SquadronType.AWing,
+            Build(new SquadronViewSpec(type: KnownSquadrons.A_WING,
                 modelPath: "Assets/Art/Models/RepublicShips/AWing/AWing.dae", memberCount: 6, modelScale: 0.00015f,
                 modelEuler: new Vector3(0f, 270f, 0f), modelOffset: new Vector3(0.036f, 0.041f, -0.309f), gunForward: 1.6f));
             AssetDatabase.SaveAssets();
@@ -56,7 +56,7 @@ namespace EmpireAtWar.Editor.Squadrons
         public static void Build(SquadronViewSpec spec)
         {
             Scene scene = EditorSceneManager.NewPreviewScene();
-            GameObject root = new GameObject($"{spec.Type}SquadronView");
+            GameObject root = new GameObject($"{EditorUnitCatalog.Load().GetSquadron(spec.Type).Key}SquadronView");
             SceneManager.MoveGameObjectToScene(root, scene);
             try
             {

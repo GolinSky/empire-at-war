@@ -22,10 +22,10 @@ using Object = UnityEngine.Object;
 public static class ProfundityBuilder
 {
     private const string NAME = "Profundity";
-    private const int BASE_TYPE = (int)ShipType.MC75Profundity;
-    private const int TYPE = (int)ShipType.Profundity;
+    private const int BASE_TYPE = (int)KnownShips.MC75_PROFUNDITY;
+    private const int TYPE = (int)KnownShips.PROFUNDITY;
     // Mon Calamari crew lines; the MC75 itself has none and uses the faction voice.
-    private const int VOICE_DONOR = (int)ShipType.MC80Independence;
+    private const int VOICE_DONOR = (int)KnownShips.MC80_INDEPENDENCE;
 
     private const float HULL = 37500f;
     private const float SHIELDS = 15000f;

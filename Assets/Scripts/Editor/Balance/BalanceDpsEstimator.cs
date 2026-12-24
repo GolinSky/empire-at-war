@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
-using EmpireAtWar.Battle.Players;
 using UnityEditor;
 
 namespace EmpireAtWar.Editor.Balance
@@ -31,6 +31,7 @@ namespace EmpireAtWar.Editor.Balance
         private readonly BalanceWeaponPreview _weapons;
         private readonly Dictionary<string, BalanceField> _matrix;
         private readonly DamageMatrixData _matrixAsset;
+        private readonly FactionCatalog _factions;
         // Not a balance editor field, so it is read from the saved asset.
         private readonly float _ionShipShieldMultiplier;
 
@@ -39,6 +40,7 @@ namespace EmpireAtWar.Editor.Balance
             _registry = registry;
             _weapons = new BalanceWeaponPreview(registry);
             _matrixAsset = registry.Resolve<DamageMatrixData>();
+            _factions = registry.Resolve<FactionCatalog>();
             _matrix = registry.FieldsFor(_matrixAsset).ToDictionary(field => field.Stat);
             _ionShipShieldMultiplier = ReadShipShieldMultiplier(_matrixAsset, DamageType.Ion);
         }
@@ -64,8 +66,8 @@ namespace EmpireAtWar.Editor.Balance
 
         // Shared and neutral units have no faction and fire at the unscaled rate.
         private float FactionIonScale(BalanceUnit unit) =>
-            Enum.TryParse(unit.Faction, out FactionType faction)
-                ? _matrixAsset.GetFactionDamageMultiplier(faction, DamageType.Ion)
+            _factions.TryGetByKey(unit.Faction, out FactionDefinition faction)
+                ? _matrixAsset.GetFactionDamageMultiplier(faction.FactionType, DamageType.Ion)
                 : 1f;
 
         private static float ReadShipShieldMultiplier(DamageMatrixData matrix, DamageType damageType)

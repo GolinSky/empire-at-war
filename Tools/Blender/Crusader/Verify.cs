@@ -14,7 +14,7 @@ using UnityEngine;
 /// <summary>Read-only audit of the saved Crusader assets and registrations. Run with --entry CrusaderVerify.Run.</summary>
 public static class CrusaderVerify
 {
-    private const int TYPE = (int)ShipType.Crusader;
+    private const int TYPE = (int)KnownShips.CRUSADER;
     private const string VISUAL = "Assets/Prefabs/Models/Ships/Underworld/Models/Crusader.prefab";
     private const string VIEW = "Assets/Prefabs/Models/Ships/Underworld/View/CrusaderShipView.prefab";
     private const string DATA = "Assets/Settings/Data/Ship/Underworld/CrusaderShipData.asset";

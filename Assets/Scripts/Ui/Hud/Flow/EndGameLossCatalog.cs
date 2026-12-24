@@ -51,7 +51,7 @@ namespace EmpireAtWar.Ui.Hud.Flow
                 case BattleLossKind.Squadron:
                     var squadron = loss.UnitType.SquadronType;
                     // The legacy Delta-7 has an icon but no faction roster entry.
-                    if (squadron == SquadronType.Delta7)
+                    if (squadron == KnownSquadrons.DELTA7)
                         return ("Delta-7", _icons.GetSquadronIcon(squadron), loss.Count);
                     return _factions.TryGetSquadronFactionData(squadron, out FactionData squadronData)
                         ? Describe(squadronData, _icons.GetSquadronIcon(squadron), loss.Count)

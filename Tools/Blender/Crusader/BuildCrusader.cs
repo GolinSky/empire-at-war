@@ -24,7 +24,7 @@ using Object = UnityEngine.Object;
 public static class CrusaderBuilder
 {
     private const string NAME = "Crusader";
-    private const int SHIP_TYPE = (int)ShipType.Crusader;
+    private const int SHIP_TYPE = (int)KnownShips.CRUSADER;
     private const string FBX = "Assets/Art/Models/UnderworldShips/Crusader/Crusader.fbx";
     private const string GLOW_MESH = "Assets/Art/Models/UnderworldShips/Crusader/Crusader_EngineGlow.asset";
     private const string TEXTURES = "Assets/Art/Textures/Models/UnderworldShips/Crusader/Crusader_";
@@ -45,7 +45,7 @@ public static class CrusaderBuilder
     private const string DONOR_DATA = "Assets/Settings/Data/Ship/Empire/TartanShipData.asset";
     private const string DONOR_WRECK = "Assets/Settings/Data/Models/Wrecks/Empire/TartanWreckData.asset";
     private const string DONOR_PREVIEW = "Assets/Prefabs/Ui/Reinforcement/TartanReinforcementView.prefab";
-    private const int SOUND_DONOR = (int)ShipType.CorellianCorvette;
+    private const int SOUND_DONOR = (int)KnownShips.CORELLIAN_CORVETTE;
 
     private const string HULL_MESH = "UV_CrusaderClassCorvette_LOD1"; // LOD1 is the full 1,482-triangle hull, LOD0 the reduced one
     private const string ENGINE_BONE = "p_CrusaderEngines";
@@ -592,7 +592,7 @@ public static class CrusaderBuilder
         shipData.FindProperty("roles").intValue = (int)roles;
         Save(shipData);
         AssetDatabase.SaveAssets();
-        string synced = ShipReinforcementPreviewSync.Sync(ShipType.Crusader, AssetDatabase.LoadAssetAtPath<GameObject>(VIEW));
+        string synced = ShipReinforcementPreviewSync.Sync(KnownShips.CRUSADER, AssetDatabase.LoadAssetAtPath<GameObject>(VIEW));
         AssetDatabase.SaveAssets();
         return $"Registered; roles={roles}; damage/s={ShipRoleRules.TotalDamage(data, weapons):F1}; preview sync: {synced}";
     }

@@ -40,7 +40,7 @@ public static class UnderworldStationBuilder
     // Tools/ShipLights/FarNear.cs: average 0.0082 light per hull pixel at 1, target 0.010.
     private const float LIGHT_COLOR = 1.1f;
     private const int LEVELS = 5;
-    private const int FACTION = (int)FactionType.Underworld;
+    private const int FACTION = (int)KnownFactions.UNDERWORLD;
 
     // Source mount id → weapon and unlock level (anchors: Tools/Blender/SpaceStations/Underworld.json).
     private static readonly (WeaponType Type, int Level)[] SOURCE_WEAPONS =
@@ -385,7 +385,7 @@ public static class UnderworldStationBuilder
         var station = LoadSerialized("Assets/Settings/Data/Models/SpaceStation/SpaceStationData.asset");
         Assign(Row(station.FindProperty("levelWrecks.keyValue"), FACTION).FindPropertyRelative("levels"), wrecks);
         // Cheap layer at the TIE Fighter's price, so it keeps the TIE Fighter's reserve and active count.
-        Row(station.FindProperty("hangarBays.keyValue"), FACTION).FindPropertyRelative("squadronType").intValue = (int)SquadronType.AssaultFighter;
+        Row(station.FindProperty("hangarBays.keyValue"), FACTION).FindPropertyRelative("squadronType").intValue = (int)KnownSquadrons.ASSAULT_FIGHTER;
         Save(station);
 
         var levels = LoadSerialized("Assets/Settings/Data/Factions/Shared/StationLevelData.asset");

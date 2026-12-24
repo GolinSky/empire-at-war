@@ -25,7 +25,7 @@ public static class InterceptorIVVerify
     private const string PREVIEW = "Assets/Prefabs/Ui/Reinforcement/InterceptorIVReinforcementView.prefab";
     private const string WRECK = "Assets/Prefabs/Models/Wrecks/InterceptorIVWreckView.prefab";
     private const string ICON = "Assets/Art/Textures/Ui/Icons/ShipIcon/Underworld/InterceptorIVIcon.png";
-    private const int SHIP_TYPE = (int)ShipType.InterceptorIV;
+    private const int SHIP_TYPE = (int)KnownShips.INTERCEPTOR_IV;
 
     public static string Run()
     {
@@ -73,7 +73,7 @@ public static class InterceptorIVVerify
         Expect(hangarConfig.FindProperty("bayHardPoints").arraySize == 0 && hangarConfig.FindProperty("bayLaunchPoints").arraySize == 0, "one shared bay");
         var roster4 = AssetDatabase.LoadAssetAtPath<EmpireAtWar.Battle.Economy.FactionDefinition>("Assets/Settings/Data/Factions/Underworld/UnderworldFaction.asset");
         Expect(data.HangarBays.Select(b => (b.SquadronType, b.Reserve, b.MaxActive)).SequenceEqual(new[]
-            { (SquadronType.AssaultFighter, 4, 1), (SquadronType.StarViper, 2, 1) }) && data.HangarBays.All(b => roster4.Squadrons.ContainsKey(b.SquadronType)), "hangar bays");
+            { (KnownSquadrons.ASSAULT_FIGHTER, 4, 1), (KnownSquadrons.STAR_VIPER, 2, 1) }) && data.HangarBays.All(b => roster4.Squadrons.ContainsKey(b.SquadronType)), "hangar bays");
         Expect(HangarCapacity.MaxLaunched(data) == 2 && data.HangarInitialDelay == 4f && data.HangarLaunchInterval == 1f, "hangar cap and timers");
         Expect(data.Roles.HasFlag(UnitRole.Carrier), "carrier role");
         Expect(data.WeaponLoadout.Select(e => (e.WeaponType, e.Count))

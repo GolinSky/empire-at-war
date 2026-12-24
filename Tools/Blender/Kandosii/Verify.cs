@@ -27,7 +27,7 @@ public static class KandosiiVerify
     private const string DATA = "Assets/Settings/Data/Ship/Underworld/KandosiiShipData.asset";
     private const string ICON = "Assets/Art/Textures/Ui/Icons/ShipIcon/Underworld/KandosiiIcon.png";
     private const string SETTINGS = "Assets/Settings/";
-    private const int TYPE = (int)ShipType.Kandosii;
+    private const int TYPE = (int)KnownShips.KANDOSII;
     private static readonly List<string> _failures = new List<string>();
     private static int _checks;
 
@@ -95,7 +95,7 @@ public static class KandosiiVerify
         Expect(data.Hull > 0f && data.Shields == 0f && data.HardPointBudgetMultiplier == 1.5f && data.WeaponDamageMultiplier > 1f, "no shields, armored hull");
         Expect(data.Abilities.SequenceEqual(new[] { ShipAbilityId.BoostWeaponPower }), "abilities");
         Expect(data.WeaponLoadout.Select(row => (row.WeaponType, row.Count)).SequenceEqual(LOADOUT), "loadout matches mounts");
-        Expect(data.HangarBays.Count == 1 && data.HangarBays[0].SquadronType == SquadronType.StarViper && HangarCapacity.MaxLaunched(data) == 1, "hangar bays");
+        Expect(data.HangarBays.Count == 1 && data.HangarBays[0].SquadronType == KnownSquadrons.STAR_VIPER && HangarCapacity.MaxLaunched(data) == 1, "hangar bays");
         float radar = new SerializedObject(data).FindProperty("<Range>k__BackingField").floatValue;
         Expect(weapons.All(w => profiles.GetProfile(w.WeaponType).Range <= radar), "radar reaches the longest gun");
         Expect(data.Roles != UnitRole.None, "roles set");
@@ -103,8 +103,8 @@ public static class KandosiiVerify
 
         var icon = AssetDatabase.LoadAssetAtPath<Sprite>(ICON);
         var faction = AssetDatabase.LoadAssetAtPath<FactionDefinition>(SETTINGS + "Data/Factions/Underworld/UnderworldFaction.asset");
-        Expect(faction.Ships.TryGetValue(ShipType.Kandosii, out FactionData unit) && unit.Icon == icon && !unit.IsHero && unit.Price > 0 && unit.BuildTime > 0, "roster row");
-        Expect(AssetDatabase.GUIDToAssetPath(AssetDatabase.LoadAssetAtPath<ShipsData>(SETTINGS + "Data/Ship/Shared/ShipsData.asset").GetShipDataPath(ShipType.Kandosii)) == DATA, "ShipsData");
+        Expect(faction.Ships.TryGetValue(KnownShips.KANDOSII, out FactionData unit) && unit.Icon == icon && !unit.IsHero && unit.Price > 0 && unit.BuildTime > 0, "roster row");
+        Expect(AssetDatabase.GUIDToAssetPath(AssetDatabase.LoadAssetAtPath<ShipsData>(SETTINGS + "Data/Ship/Shared/ShipsData.asset").GetShipDataPath(KnownShips.KANDOSII)) == DATA, "ShipsData");
         Expect(Row(SETTINGS + "Data/Reinforcement/ReinforcementData.asset", "spawnShipWrapper.keyValue", TYPE)?.FindPropertyRelative("value.m_AssetGUID").stringValue == AssetDatabase.AssetPathToGUID(PREVIEW), "placement preview");
         Expect(Row(SETTINGS + "Data/Models/ShipUi/ShipUiData.asset", "shipIconWrapper.keyValue", TYPE)?.FindPropertyRelative("value").objectReferenceValue == icon, "HUD icon");
         foreach (string rows in new[] { "ships.keyValue", "shipVoices.keyValue" })

@@ -51,7 +51,7 @@ public static class KandosiiBuilder
     private const string DONOR_WRECK = "Assets/Settings/Data/Models/Wrecks/Separatist/BulwarkIIWreckData.asset";
     private const string DONOR_PREVIEW = "Assets/Prefabs/Ui/Reinforcement/BulwarkIIReinforcementView.prefab";
     // The other Mandalorian capital: same engine, alarm and death sounds, same voice set.
-    private const ShipType AUDIO_DONOR = ShipType.Keldabe;
+    private const ShipType AUDIO_DONOR = KnownShips.KELDABE;
 
     private const string SHIP_LIT = "EmpireAtWar/Ship Lit";
     private static readonly string[] HULL_PARTS = { "Fore", "Aft", "Turret", "Hangar" };
@@ -89,7 +89,7 @@ public static class KandosiiBuilder
     private const string FULL_NAME = "Kandosii-type Dreadnaught";
     private const string ROLE = "Capital / Armored battle line";
     // The mod carries one Fang Fighter squadron and one in reserve; the StarViper is the faction's interceptor.
-    private static readonly HangarBay[] HANGAR_BAYS = { new HangarBay(SquadronType.StarViper, 3, 1) };
+    private static readonly HangarBay[] HANGAR_BAYS = { new HangarBay(KnownSquadrons.STAR_VIPER, 3, 1) };
     // Squadrons appear this far above the hangar hardpoint, clear of the engine pods.
     private const float HANGAR_LAUNCH_DISTANCE = 12f;
 
@@ -663,7 +663,7 @@ public static class KandosiiBuilder
 
     public static string Register()
     {
-        const int TYPE = (int)ShipType.Kandosii;
+        const int TYPE = (int)KnownShips.KANDOSII;
         var icon = AssetDatabase.LoadAssetAtPath<Sprite>(ICON);
         if (!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(icon, out string iconGuid, out long localId))
             throw new InvalidOperationException("Missing icon sprite " + ICON);
@@ -747,7 +747,7 @@ public static class KandosiiBuilder
         fleetJob.FindPropertyRelative("squadron").intValue = 0;
         Save(jobs);
         AssetDatabase.SaveAssets();
-        string synced = ShipReinforcementPreviewSync.Sync(ShipType.Kandosii, AssetDatabase.LoadAssetAtPath<GameObject>(VIEW));
+        string synced = ShipReinforcementPreviewSync.Sync(KnownShips.KANDOSII, AssetDatabase.LoadAssetAtPath<GameObject>(VIEW));
         return $"Registered Kandosii {TYPE}; preview sync: {synced}";
     }
 

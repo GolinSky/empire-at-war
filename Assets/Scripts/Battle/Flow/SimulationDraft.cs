@@ -5,8 +5,8 @@ namespace EmpireAtWar.Battle.Flow
 {
     public sealed class SimulationDraft
     {
-        public FactionType FactionA { get; set; } = FactionType.Republic;
-        public FactionType FactionB { get; set; } = FactionType.Separatist;
+        public FactionType FactionA { get; set; } = KnownFactions.REPUBLIC;
+        public FactionType FactionB { get; set; } = KnownFactions.SEPARATIST;
         public List<SimulationFleetEntry> FleetA { get; } = new();
         public List<SimulationFleetEntry> FleetB { get; } = new();
         public float Distance { get; set; } = 2000;

@@ -104,16 +104,16 @@ public static class AotrCapitalsBuilder
     {
         ["TaggeBattlecruiser"] = new Definition
         {
-            Type = ShipType.TaggeBattlecruiser, DisplayName = "Tagge", FullName = "Tagge Battlecruiser",
+            Type = KnownShips.TAGGE_BATTLECRUISER, DisplayName = "Tagge", FullName = "Tagge Battlecruiser",
             LightIntensity = 2.15f, Role = "Battlecruiser / Heavy broadside", Class = ShipClass.BattleCruiser,
             // 183 units wide: above 12 degrees its wingtips reach the Low tier's hulls (DH-Omni, Bloodstar, Keldabe).
             Height = ShipHeightTier.Lowest, Bank = 12f,
             Hull = 100000f, Shields = 100000f, Speed = 22f, Turn = 6f, Damage = 1.8f, Range = 1275f, RegenTier = 4,
             IgnoresMapObstacles = true, Price = 18000, BuildTime = 81, Capacity = 20, Level = 5, MaxCount = 3,
             Abilities = new[] { ShipAbilityId.BoostWeaponPower, ShipAbilityId.TractorBeam },
-            Bays = new[] { new HangarBay(SquadronType.AssaultFighter, 6, 1), new HangarBay(SquadronType.StarViper, 5, 1),
-                new HangarBay(SquadronType.SkiprayBlastboat, 5, 1) },
-            AudioDonor = ShipType.Aggressor, Job = FleetJob.Anchor, Grade = FleetJobGrade.Quality,
+            Bays = new[] { new HangarBay(KnownSquadrons.ASSAULT_FIGHTER, 6, 1), new HangarBay(KnownSquadrons.STAR_VIPER, 5, 1),
+                new HangarBay(KnownSquadrons.SKIPRAY_BLASTBOAT, 5, 1) },
+            AudioDonor = KnownShips.AGGRESSOR, Job = FleetJob.Anchor, Grade = FleetJobGrade.Quality,
             Guns = new[]
             {
                 new Guns("QuadTurbolaser", WeaponType.HeavyQuadTurbolaser, Yaw.Side, Push.None, 105f, true,
@@ -142,13 +142,13 @@ public static class AotrCapitalsBuilder
         },
         ["Dorbulla"] = new Definition
         {
-            Type = ShipType.Dorbulla, DisplayName = "Dor'bulla", FullName = "Dor'bulla-class Capital Ship",
+            Type = KnownShips.DORBULLA, DisplayName = "Dor'bulla", FullName = "Dor'bulla-class Capital Ship",
             LightIntensity = 3.4f, Role = "Capital / Shielded carrier", Hull = 32000f, Shields = 24000f, Speed = 28f, Turn = 12f, Damage = 1f,
             Price = 5500, BuildTime = 45, Capacity = 8, Level = 3, MaxCount = 10,
             Abilities = new[] { ShipAbilityId.BoostShieldPower },
-            Bays = new[] { new HangarBay(SquadronType.AssaultFighter, 4, 1), new HangarBay(SquadronType.StarViper, 3, 1),
-                new HangarBay(SquadronType.SkiprayBlastboat, 3, 1) },
-            AudioDonor = ShipType.Aggressor, Job = FleetJob.CapitalCarrier, Grade = FleetJobGrade.Standard,
+            Bays = new[] { new HangarBay(KnownSquadrons.ASSAULT_FIGHTER, 4, 1), new HangarBay(KnownSquadrons.STAR_VIPER, 3, 1),
+                new HangarBay(KnownSquadrons.SKIPRAY_BLASTBOAT, 3, 1) },
+            AudioDonor = KnownShips.AGGRESSOR, Job = FleetJob.CapitalCarrier, Grade = FleetJobGrade.Standard,
             Guns = new[]
             {
                 new Guns("HeavyTurbolaser", WeaponType.DualHeavyTurboLaser, Yaw.Fore, Push.None, 90f, true,
@@ -176,11 +176,11 @@ public static class AotrCapitalsBuilder
         },
         ["Qunaalac"] = new Definition
         {
-            Type = ShipType.Qunaalac, DisplayName = "Qunaalac", FullName = "Qunaalac-class Destroyer",
+            Type = KnownShips.QUNAALAC, DisplayName = "Qunaalac", FullName = "Qunaalac-class Destroyer",
             LightIntensity = 2.4f, SailIntensity = 1f, Role = "Capital / Fast attack", Hull = 25000f, Shields = 22000f, Speed = 38f, Turn = 18f, Damage = 1.7f,
             Price = 6000, BuildTime = 50, Capacity = 8, Level = 4, MaxCount = 10,
             Abilities = new[] { ShipAbilityId.Pursuit },
-            AudioDonor = ShipType.Keldabe, Job = FleetJob.Line, Grade = FleetJobGrade.Quality,
+            AudioDonor = KnownShips.KELDABE, Job = FleetJob.Line, Grade = FleetJobGrade.Quality,
             Guns = new[]
             {
                 new Guns("HeavyTurbolaser", WeaponType.DualHeavyTurboLaser, Yaw.Side, Push.None, 105f, true,
@@ -203,14 +203,14 @@ public static class AotrCapitalsBuilder
         // Bar-Kooda's flagship: the mod builds one and gives it a fleet-wide command bonus.
         ["Bloodstar"] = new Definition
         {
-            Type = ShipType.Bloodstar, DisplayName = "Bloodstar", FullName = "Bloodstar (Bar-Kooda)",
+            Type = KnownShips.BLOODSTAR, DisplayName = "Bloodstar", FullName = "Bloodstar (Bar-Kooda)",
             Role = "Hero capital ship / Command carrier", Hero = true,
             Hull = 55000f, Shields = 35000f, Speed = 26f, Turn = 10f, Damage = 1.5f,
             Price = 12000, BuildTime = 63, Capacity = 10, Level = 4, MaxCount = 1,
             Abilities = new[] { ShipAbilityId.ConcentrateFire, ShipAbilityId.BoostShieldPower },
-            Bays = new[] { new HangarBay(SquadronType.AssaultFighter, 5, 1), new HangarBay(SquadronType.StarViper, 4, 1),
-                new HangarBay(SquadronType.SkiprayBlastboat, 5, 1) },
-            AudioDonor = ShipType.Aggressor, Job = FleetJob.Anchor, Grade = FleetJobGrade.Quality,
+            Bays = new[] { new HangarBay(KnownSquadrons.ASSAULT_FIGHTER, 5, 1), new HangarBay(KnownSquadrons.STAR_VIPER, 4, 1),
+                new HangarBay(KnownSquadrons.SKIPRAY_BLASTBOAT, 5, 1) },
+            AudioDonor = KnownShips.AGGRESSOR, Job = FleetJob.Anchor, Grade = FleetJobGrade.Quality,
             LightIntensity = 1.6f,
             Guns = new[]
             {
@@ -235,8 +235,8 @@ public static class AotrCapitalsBuilder
         ["MandalorianKeldabe"] = new Definition
         {
             LightIntensity = 1.33f,
-            Type = ShipType.MandalorianKeldabe, Hull = 56000f, Shields = 32000f, Speed = 28f, Turn = 15f, Damage = 2f,
-            HardPointBudget = 1f, Abilities = new[] { ShipAbilityId.BoostWeaponPower }, AudioDonor = ShipType.Keldabe,
+            Type = KnownShips.MANDALORIAN_KELDABE, Hull = 56000f, Shields = 32000f, Speed = 28f, Turn = 15f, Damage = 2f,
+            HardPointBudget = 1f, Abilities = new[] { ShipAbilityId.BoostWeaponPower }, AudioDonor = KnownShips.KELDABE,
             Guns = new[]
             {
                 new Guns("HeavyTurbolaser", WeaponType.DualHeavyTurboLaser, Yaw.Side, Push.None, 105f, true,

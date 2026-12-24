@@ -23,7 +23,7 @@ namespace EmpireAtWar.Editor.Balance
             AssetMappingData mapping = registry.Resolve<AssetMappingData>();
             foreach (FactionDefinition faction in registry.Resolve<FactionCatalog>().Factions)
             {
-                Structure(registry, faction, registry.Resolve<SpaceStationData>(), "Station", "Space station", faction.FactionType + "SpaceStationView", mapping);
+                Structure(registry, faction, registry.Resolve<SpaceStationData>(), "Station", "Space station", faction.Key + "SpaceStationView", mapping);
                 foreach (MiningFacilityType id in faction.MiningFacilities)
                     Buildable(registry, faction, registry.Resolve<MiningFacilityCatalog>(), (int)id,
                         BalanceAssetResolver.Load<MiningFacilityData>(mapping.GetAssetKey(nameof(MiningFacilityData))), "Mining facility", "MiningFacilityView", mapping);
@@ -58,7 +58,7 @@ namespace EmpireAtWar.Editor.Balance
         private static BalanceUnit Structure(BalanceRegistration registry, FactionDefinition faction, Object data, string id,
             string name, string prefabKey, AssetMappingData mapping)
         {
-            BalanceUnit unit = new BalanceUnit { Id = faction.FactionType + "/" + id, Name = name, Faction = faction.FactionType.ToString(),
+            BalanceUnit unit = new BalanceUnit { Id = faction.Key + "/" + id, Name = name, Faction = faction.Key,
                 Class = "Structure", Kind = BalanceUnitKind.Structure, Data = data };
             registry.Units.Add(unit);
             if (prefabKey.Length != 0)
@@ -118,9 +118,10 @@ namespace EmpireAtWar.Editor.Balance
                 foreach (SerializedProperty bay in BalanceRegistration.Keyed(serialized, "hangarBays.keyValue"))
                 {
                     int faction = bay.FindPropertyRelative("key").intValue;
+                    string factionKey = registry.Resolve<FactionCatalog>().Get((FactionType)faction).Key;
                     foreach (string name in new[] { "squadronType", "reserve", "maxActive" })
-                        registry.Add(station, "hangar/" + faction + "/" + name, bay.propertyPath + ".value." + name, BalanceFieldGroup.Hangar, "Station " + (FactionType)faction,
-                            BalanceFieldOwner.FactionEntry, false, users.Where(unit => unit.Faction == ((FactionType)faction).ToString()),
+                        registry.Add(station, "hangar/" + faction + "/" + name, bay.propertyPath + ".value." + name, BalanceFieldGroup.Hangar, "Station " + factionKey,
+                            BalanceFieldOwner.FactionEntry, false, users.Where(unit => unit.Faction == factionKey),
                             name == "squadronType" ? typeof(SquadronType) : null);
                 }
             }

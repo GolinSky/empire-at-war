@@ -225,7 +225,7 @@ public static class VerifyMerciless
         foreach (WeaponType type in new[] { WeaponType.AggressorIonMegaCannon, WeaponType.AggressorPlasmaMegaCannon })
         {
             WeaponDefinition definition = weapons.GetDefinition(type);
-            expect(definition.Scope == WeaponScope.Faction && definition.Faction == FactionType.Underworld && definition.Unit == "", type + " scope");
+            expect(definition.Scope == WeaponScope.Faction && definition.Faction == KnownFactions.UNDERWORLD && definition.Unit == "", type + " scope");
         }
 
         SerializedProperty voices = Row(SETTINGS + "Models/Audio/ShipSfxData.asset", "shipVoices", SHIP_TYPE);

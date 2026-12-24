@@ -155,7 +155,7 @@ public static class StarViperIntegration
         var tooltip = Load("Assets/Settings/Data/Tooltip/TooltipIconData.asset");
         var weapons = Load("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
         var audio = Load("Assets/Settings/Data/Models/Audio/ShipSfxData.asset");
-        const int id = (int)SquadronType.StarViper;
+        const int id = (int)KnownSquadrons.STAR_VIPER;
         string view = PREFABS + STEM + "SquadronView.prefab";
 
         foreach (string asset in new[] { view, dataPath })
@@ -190,7 +190,7 @@ public static class StarViperIntegration
         weapon.boxedValue = JsonUtility.FromJson<WeaponDefinition>(JsonUtility.ToJson(source));
         weapon.FindPropertyRelative("weaponType").intValue = (int)WeaponType.StarViperLaser;
         weapon.FindPropertyRelative("unit").stringValue = STEM;
-        weapon.FindPropertyRelative("faction").intValue = (int)FactionType.Underworld;
+        weapon.FindPropertyRelative("faction").intValue = (int)KnownFactions.UNDERWORLD;
         weapon.FindPropertyRelative("damageMultiplier").floatValue = LASER_DAMAGE;
         weapon.FindPropertyRelative("reason").stringValue =
             "Advanced-layer squadron damage target; one channel fires both cannons.";
@@ -202,7 +202,7 @@ public static class StarViperIntegration
         var sounds = audio.FindProperty("squadrons.keyValue");
         if (!Enumerable.Range(0, sounds.arraySize).Any(i => sounds.GetArrayElementAtIndex(i).FindPropertyRelative("key").intValue == id))
             Row(sounds, "key", id).FindPropertyRelative("value").boxedValue =
-                ((ShipSfxData)audio.targetObject).GetUnit(SquadronType.EWing);
+                ((ShipSfxData)audio.targetObject).GetUnit(KnownSquadrons.E_WING);
         // The enemy AI buys fighters by fleet job; A-Wing and E-Wing hold the same job and grade.
         var jobs = Load("Assets/Settings/Data/AI/FleetJobs/UnderworldFleetJobs.asset");
         var job = Row(jobs.FindProperty("entries"), "squadron", id);

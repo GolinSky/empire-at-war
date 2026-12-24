@@ -32,9 +32,9 @@ namespace EmpireAtWar.Battle.Flow
 
         public static BattleDefinition Default() => Create(new[]
         {
-            new PlayerSlot(new PlayerId(0), new TeamId(0), FactionType.Republic,
+            new PlayerSlot(new PlayerId(0), new TeamId(0), KnownFactions.REPUBLIC,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0),
-            new PlayerSlot(new PlayerId(1), new TeamId(1), FactionType.Separatist,
+            new PlayerSlot(new PlayerId(1), new TeamId(1), KnownFactions.SEPARATIST,
                 PlayerController.Ai, EnemyAiDifficulty.Medium, 1)
         }, PlanetType.Coruscant, MapSize.Small, BattleVictoryCondition.DestroyEnemyFleet, 1000f, true,
             BattleRuleset.Standard, NewMapSeed(), MapSpec.NO_DOCK_LIMIT).Build();

@@ -14,7 +14,7 @@ using UnityEngine;
 
 public static class DiamondImportBuilder
 {
-    const int SHIP_ID = (int)ShipType.Diamond; // 117
+    const int SHIP_ID = (int)KnownShips.DIAMOND; // 117
     const float LENGTH = 70f;
 
     const string FBX = "Assets/Art/Models/SeparatistShips/Diamond/Diamond.fbx";

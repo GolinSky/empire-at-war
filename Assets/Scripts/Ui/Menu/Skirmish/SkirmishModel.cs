@@ -18,14 +18,14 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         private readonly IStartingMoneyData _startingMoney;
         private readonly SkirmishSlotSetup[] _slots =
         {
-            new SkirmishSlotSetup(SkirmishSlotOccupant.Human, FactionType.Republic, 0, 0),
-            new SkirmishSlotSetup(SkirmishSlotOccupant.AiMedium, FactionType.Separatist, 1, 1),
-            new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, FactionType.Republic, 0, 2),
-            new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, FactionType.Separatist, 1, 3),
-            new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, FactionType.Republic, 0, 4),
-            new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, FactionType.Separatist, 1, 5),
-            new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, FactionType.Republic, 0, 6),
-            new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, FactionType.Separatist, 1, 7)
+            new SkirmishSlotSetup(SkirmishSlotOccupant.Human, KnownFactions.REPUBLIC, 0, 0),
+            new SkirmishSlotSetup(SkirmishSlotOccupant.AiMedium, KnownFactions.SEPARATIST, 1, 1),
+            new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, KnownFactions.REPUBLIC, 0, 2),
+            new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, KnownFactions.SEPARATIST, 1, 3),
+            new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, KnownFactions.REPUBLIC, 0, 4),
+            new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, KnownFactions.SEPARATIST, 1, 5),
+            new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, KnownFactions.REPUBLIC, 0, 6),
+            new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, KnownFactions.SEPARATIST, 1, 7)
         };
 
         public event Action Changed;

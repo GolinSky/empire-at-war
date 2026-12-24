@@ -38,13 +38,13 @@ public static class DockShopUiBuilder
 
     private static readonly (string Faction, ShipType[] Ships)[] DOCK_SHIPS =
     {
-        ("Empire", new[] { ShipType.Allegiance, ShipType.Titan, ShipType.InterceptorFrigate, ShipType.IPV1, ShipType.MandalorianKeldabe }),
-        ("Republic", new[] { ShipType.Rothana, ShipType.InterceptorFrigate, ShipType.IPV1, ShipType.MandalorianKeldabe }),
-        ("Rebellion", new[] { ShipType.BothanAssaultCruiser, ShipType.MC50, ShipType.Endurance, ShipType.CD273,
-            ShipType.InterceptorFrigate, ShipType.IPV1, ShipType.MandalorianKeldabe }),
-        ("Separatist", new[] { ShipType.Lupus, ShipType.Diamond, ShipType.PatrolFrigate, ShipType.Bulwark,
-            ShipType.InterceptorFrigate, ShipType.IPV1, ShipType.MandalorianKeldabe }),
-        ("Underworld", new[] { ShipType.InterceptorFrigate, ShipType.IPV1, ShipType.MandalorianKeldabe })
+        ("Empire", new[] { KnownShips.ALLEGIANCE, KnownShips.TITAN, KnownShips.INTERCEPTOR_FRIGATE, KnownShips.IPV1, KnownShips.MANDALORIAN_KELDABE }),
+        ("Republic", new[] { KnownShips.ROTHANA, KnownShips.INTERCEPTOR_FRIGATE, KnownShips.IPV1, KnownShips.MANDALORIAN_KELDABE }),
+        ("Rebellion", new[] { KnownShips.BOTHAN_ASSAULT_CRUISER, KnownShips.MC50, KnownShips.ENDURANCE, KnownShips.CD273,
+            KnownShips.INTERCEPTOR_FRIGATE, KnownShips.IPV1, KnownShips.MANDALORIAN_KELDABE }),
+        ("Separatist", new[] { KnownShips.LUPUS, KnownShips.DIAMOND, KnownShips.PATROL_FRIGATE, KnownShips.BULWARK,
+            KnownShips.INTERCEPTOR_FRIGATE, KnownShips.IPV1, KnownShips.MANDALORIAN_KELDABE }),
+        ("Underworld", new[] { KnownShips.INTERCEPTOR_FRIGATE, KnownShips.IPV1, KnownShips.MANDALORIAN_KELDABE })
     };
 
     public static string SetDockShips()
@@ -55,7 +55,7 @@ public static class DockShopUiBuilder
         {
             FactionDefinition definition = LoadFaction(faction);
             foreach (ShipType ship in ships)
-                if (!definition.Ships.ContainsKey(ship)) throw new InvalidOperationException($"{faction} has no {ship}.");
+                if (!definition.Ships.ContainsKey(ship)) throw new InvalidOperationException($"{faction} has no {units.GetShip(ship).Key}.");
             var data = new SerializedObject(definition);
             SerializedProperty list = data.FindProperty("merchantShips");
             list.arraySize = ships.Length;
@@ -282,7 +282,7 @@ public static class DockShopUiBuilder
         public const float CREDITS = 6500f;
         public bool TryPurchaseShip(UnitRequest request) => false;
         public bool IsUnlocked(UnitRequest request) => request.FactionData.AvailableLevel <= 3;
-        public bool IsQueued(UnitRequest request) => request is ShipUnitRequest { Key: ShipType.CD273 };
+        public bool IsQueued(UnitRequest request) => request is ShipUnitRequest { Key: KnownShips.CD273 };
         public bool IsLimitReached(UnitRequest request) => false;
         public void Close() { }
     }

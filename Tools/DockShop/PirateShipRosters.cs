@@ -46,17 +46,17 @@ public static class PirateShipRosters
     {
         new Offer
         {
-            Ship = ShipType.InterceptorFrigate, Name = "Interceptor Frigate", Role = "Line frigate / Medium turbolasers",
+            Ship = KnownShips.INTERCEPTOR_FRIGATE, Name = "Interceptor Frigate", Role = "Line frigate / Medium turbolasers",
             Price = 1800, BuildTime = 25, Population = 4, MaxCount = 10, Job = FleetJob.Line
         },
         new Offer
         {
-            Ship = ShipType.IPV1, Name = "IPV-1", Role = "Screener / Patrol corvette",
+            Ship = KnownShips.IPV1, Name = "IPV-1", Role = "Screener / Patrol corvette",
             Price = 1000, BuildTime = 18, Population = 3, MaxCount = 10, Job = FleetJob.Screen
         },
         new Offer
         {
-            Ship = ShipType.MandalorianKeldabe, Name = "Mandalorian Keldabe", Role = "Capital / Heavy gun line",
+            Ship = KnownShips.MANDALORIAN_KELDABE, Name = "Mandalorian Keldabe", Role = "Capital / Heavy gun line",
             Price = 9000, BuildTime = 58, Population = 8, MaxCount = 3, Level = 4, Job = FleetJob.Anchor,
             Grade = FleetJobGrade.Standard, UnderworldGrade = FleetJobGrade.Quality
         }
@@ -125,7 +125,7 @@ public static class PirateShipRosters
             {
                 FactionData entry = faction.Ships[offer.Ship];
                 FleetJobEntry job = faction.FleetJobs.Entries.Single(row => row.Unit.Equals(UnitTypeId.Ship(offer.Ship)));
-                report.AppendLine($"{seller} {offer.Ship}: '{entry.DisplayName}' / '{entry.Name}' / '{entry.Role}' {entry.Price}, " +
+                report.AppendLine($"{seller} {Key(offer)}: '{entry.DisplayName}' / '{entry.Name}' / '{entry.Role}' {entry.Price}, " +
                     $"{entry.BuildTime} s, population {entry.UnitCapacity}, level {entry.AvailableLevel}, limit {entry.MaxCount}, " +
                     $"unique {entry.IsUnique}, icon {entry.Icon.name}, dock {faction.DockShips.Contains(offer.Ship)}, {job.Job} {job.Grade}");
             }
@@ -135,7 +135,7 @@ public static class PirateShipRosters
             AssetDatabase.ImportAsset(DataPath(offer), ImportAssetOptions.ForceUpdate);
             var data = AssetDatabase.LoadAssetAtPath<ShipData>(DataPath(offer));
             ShipRoleEntry owner = ShipRoleRoster.Load().Single(entry => entry.Ship == data && entry.IsOwner);
-            report.AppendLine($"{offer.Ship}: roles {data.Roles} (compared as {owner.Faction}), " +
+            report.AppendLine($"{Key(offer)}: roles {data.Roles} (compared as {owner.Faction}), " +
                 $"picks strikecraft {ShipEngagement.PicksStrikecraft(data.Roles, data.ShipClass)}");
         }
         return report.ToString();
@@ -143,7 +143,7 @@ public static class PirateShipRosters
 
     private static void WriteEntry(SerializedProperty row, Offer offer)
     {
-        string iconPath = $"{ICONS}{offer.Ship}Icon.png";
+        string iconPath = $"{ICONS}{Key(offer)}Icon.png";
         var icon = AssetDatabase.LoadAssetAtPath<Sprite>(iconPath);
         if (icon == null || !AssetDatabase.TryGetGUIDAndLocalFileIdentifier(icon, out string guid, out long localId))
             throw new InvalidOperationException("Missing icon sprite " + iconPath);
@@ -181,7 +181,9 @@ public static class PirateShipRosters
 
     private static string JobsPath(string faction) => $"{FLEET_JOBS}{faction}FleetJobs.asset";
 
-    private static string DataPath(Offer offer) => $"{SHIP_DATA}{offer.Ship}ShipData.asset";
+    private static string Key(Offer offer) => EditorUnitCatalog.Load().GetShip(offer.Ship).Key;
+
+    private static string DataPath(Offer offer) => $"{SHIP_DATA}{Key(offer)}ShipData.asset";
 
     private static ScriptableObject Load(string path) => AssetDatabase.LoadAssetAtPath<ScriptableObject>(path);
 

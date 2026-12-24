@@ -160,7 +160,7 @@ public static class DockLayoutSweep
     }
 
     private static PlayerSlot[] CreatePlayers(int count, bool freeForAll) => Enumerable.Range(0, count).Select(i =>
-        new PlayerSlot(new PlayerId(i), new TeamId(freeForAll ? i : i % 2), i % 2 == 0 ? FactionType.Republic : FactionType.Separatist,
+        new PlayerSlot(new PlayerId(i), new TeamId(freeForAll ? i : i % 2), i % 2 == 0 ? KnownFactions.REPUBLIC : KnownFactions.SEPARATIST,
             i == 0 ? PlayerController.Human : PlayerController.Ai, EnemyAiDifficulty.Medium, i)).ToArray();
 
     private static string Fingerprint(MapLayout layout, int players)

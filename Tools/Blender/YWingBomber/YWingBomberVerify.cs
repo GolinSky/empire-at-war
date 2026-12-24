@@ -28,8 +28,8 @@ public static class YWingBomberVerify
                     broken.Add(component.GetType().Name+"."+property.propertyPath);
         }
         var ability=AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>("Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(ShipAbilityId.IonShot);
-        var roster=AssetDatabase.LoadAssetAtPath<FactionCatalog>("Assets/Settings/Data/Factions/Shared/FactionCatalog.asset").GetSquadronFactionData(SquadronType.YWingBomber);
-        var preview=AssetDatabase.LoadAssetAtPath<ReinforcementData>("Assets/Settings/Data/Reinforcement/ReinforcementData.asset").GetSpawnPrefab(SquadronType.YWingBomber);
+        var roster=AssetDatabase.LoadAssetAtPath<FactionCatalog>("Assets/Settings/Data/Factions/Shared/FactionCatalog.asset").GetSquadronFactionData(KnownSquadrons.Y_WING_BOMBER);
+        var preview=AssetDatabase.LoadAssetAtPath<ReinforcementData>("Assets/Settings/Data/Reinforcement/ReinforcementData.asset").GetSpawnPrefab(KnownSquadrons.Y_WING_BOMBER);
         var weapons=AssetDatabase.LoadAssetAtPath<WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
         var result=new {
             fighters=fighters.Length, guns=guns.GroupBy(g=>g.WeaponType).Select(g=>new{type=g.Key.ToString(),count=g.Count()}).ToArray(),

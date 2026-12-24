@@ -18,8 +18,8 @@ public static class AssaultFighterRegister
     private const string DATA = "Assets/Settings/Data/Squadron/AssaultFighterSquadronData.asset";
     private const string PREVIEW = "Assets/Prefabs/Ui/Reinforcement/AssaultFighterReinforcementView.prefab";
     private const string ICON = "Assets/Art/Textures/Ui/Icons/SquadronIcon/Underworld/AssaultFighterIcon.png";
-    private const int SQUADRON = (int)SquadronType.AssaultFighter;
-    private const int SFX_DONOR = (int)SquadronType.TWing;
+    private const int SQUADRON = (int)KnownSquadrons.ASSAULT_FIGHTER;
+    private const int SFX_DONOR = (int)KnownSquadrons.T_WING;
 
     public static object Apply()
     {
@@ -35,7 +35,7 @@ public static class AssaultFighterRegister
         weapon.FindPropertyRelative("caliber").intValue = (int)WeaponCaliber.Light;
         weapon.FindPropertyRelative("mount").intValue = 1;
         weapon.FindPropertyRelative("scope").intValue = (int)WeaponScope.Unit;
-        weapon.FindPropertyRelative("faction").intValue = (int)FactionType.Underworld;
+        weapon.FindPropertyRelative("faction").intValue = (int)KnownFactions.UNDERWORLD;
         weapon.FindPropertyRelative("unit").stringValue = STEM;
         weapon.FindPropertyRelative("damageMultiplier").floatValue = 4.1f;
         weapon.FindPropertyRelative("reloadMultiplier").floatValue = 1f;

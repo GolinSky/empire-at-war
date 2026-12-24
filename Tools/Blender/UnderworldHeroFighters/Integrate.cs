@@ -52,7 +52,7 @@ public static class HeroFighterIntegration
     // Plo Koon's tier: price 1,200, 4,100 hull + shields, 265 nominal damage/s. Source split 500 hull / 650 shields.
     private static readonly Hero BOSSK = new Hero
     {
-        Stem = "BosskHoundsTooth", Type = SquadronType.BosskHoundsTooth, DisplayName = "Hound's Tooth",
+        Stem = "BosskHoundsTooth", Type = KnownSquadrons.BOSSK_HOUNDS_TOOTH, DisplayName = "Hound's Tooth",
         FullName = "Bossk \u2014 Hound's Tooth", Role = "Hero freighter / Missile attack runs", DataDonor = "JangoFettSlaveI",
         Hull = 1800f, Shields = 2300f, Cruise = 72.8f, Combat = 78f, Acceleration = 54f, TurnRate = 215f, BankAngle = 50f,
         NavigationRadius = 7f, RegenDelay = 2f, Level = 2, Price = 1200, BuildTime = 22,
@@ -72,7 +72,7 @@ public static class HeroFighterIntegration
     // Slave I's tier: price 1,700, 8,000 hull + shields, 400 nominal damage/s. Source split 750 hull / 500 shields.
     private static readonly Hero IG88 = new Hero
     {
-        Stem = "IG88IG2000", Type = SquadronType.IG88IG2000, DisplayName = "IG-2000",
+        Stem = "IG88IG2000", Type = KnownSquadrons.IG88_IG2000, DisplayName = "IG-2000",
         FullName = "IG-88 \u2014 IG-2000", Role = "Hero / Fighter hunter", DataDonor = "BobaFettSlaveI",
         Hull = 4800f, Shields = 3200f, Cruise = 64f, Combat = 69f, Acceleration = 52f, TurnRate = 240f, BankAngle = 60f,
         NavigationRadius = 6f, RegenDelay = 1f, Level = 3, Price = 1700, BuildTime = 22,
@@ -254,7 +254,7 @@ public static class HeroFighterIntegration
             row.FindPropertyRelative("weaponType").intValue = (int)weapon.Type;
             row.FindPropertyRelative("displayName").stringValue = weapon.Name;
             row.FindPropertyRelative("scope").intValue = (int)WeaponScope.Unit;
-            row.FindPropertyRelative("faction").intValue = (int)FactionType.Underworld;
+            row.FindPropertyRelative("faction").intValue = (int)KnownFactions.UNDERWORLD;
             row.FindPropertyRelative("unit").stringValue = hero.Stem;
             row.FindPropertyRelative("damageMultiplier").floatValue = weapon.Damage;
             row.FindPropertyRelative("reloadMultiplier").floatValue = 1f;
@@ -301,7 +301,7 @@ public static class HeroFighterIntegration
         var audio = Serialized("Assets/Settings/Data/Models/Audio/ShipSfxData.asset");
         SerializedProperty sounds = audio.FindProperty("squadrons.keyValue");
         if (!Enumerable.Range(0, sounds.arraySize).Any(i => sounds.GetArrayElementAtIndex(i).FindPropertyRelative("key").intValue == id))
-            Row(sounds, "key", id).FindPropertyRelative("value").boxedValue = ((ShipSfxData)audio.targetObject).GetUnit(SquadronType.BobaFettSlaveI);
+            Row(sounds, "key", id).FindPropertyRelative("value").boxedValue = ((ShipSfxData)audio.targetObject).GetUnit(KnownSquadrons.BOBA_FETT_SLAVE_I);
         Save(audio);
 
         var settings = AddressableAssetSettingsDefaultObject.Settings;

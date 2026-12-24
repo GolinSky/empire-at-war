@@ -15,8 +15,8 @@ public static class SimulationSmoke
     public static SimulationSetup Setup(bool replace = false)
     {
         var catalog = AssetDatabase.LoadAssetAtPath<FactionCatalog>(AssetDatabase.GUIDToAssetPath(AssetDatabase.FindAssets("t:FactionCatalog").Single()));
-        var a = replace ? FactionType.Empire : FactionType.Republic;
-        var b = FactionType.Separatist;
+        var a = replace ? KnownFactions.EMPIRE : KnownFactions.REPUBLIC;
+        var b = KnownFactions.SEPARATIST;
         var shipA = catalog.Get(a).Ships.OrderBy(pair => pair.Value.Price).First().Key;
         var shipB = catalog.Get(b).Ships.OrderBy(pair => pair.Value.Price).First().Key;
         return new SimulationSetup(a, b, new[] { new SimulationFleetEntry(UnitTypeId.Ship(shipA), 2),

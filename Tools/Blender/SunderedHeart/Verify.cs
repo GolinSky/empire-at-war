@@ -24,7 +24,7 @@ public static class VerifySunderedHeart
     const string ICON = "Assets/Art/Textures/Ui/Icons/ShipIcon/Rebellion/SunderedHeartIcon.png";
     const string HULL = "Assets/Art/Materials/Models/RebellionShips/SunderedHeart/SunderedHeart_Hull.mat";
     const string WRECK_HULL = "Assets/Art/Materials/Wrecks/Rebellion/SunderedHeart/SunderedHeart_Hull_Wreck.mat";
-    const ShipType TYPE = ShipType.SunderedHeart;
+    const ShipType TYPE = KnownShips.SUNDERED_HEART;
 
     public static string Main()
     {

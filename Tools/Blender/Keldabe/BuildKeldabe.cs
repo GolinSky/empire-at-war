@@ -50,7 +50,7 @@ public static class KeldabeBuilder
     private const string DONOR_WRECK = "Assets/Settings/Data/Models/Wrecks/Separatist/BulwarkIIWreckData.asset";
     private const string DONOR_PREVIEW = "Assets/Prefabs/Ui/Reinforcement/BulwarkIIReinforcementView.prefab";
     // Vanilla gives the Keldabe the Calamari engine and death sounds; the voice comes from the faction row.
-    private const ShipType AUDIO_DONOR = ShipType.MonCalCruiser;
+    private const ShipType AUDIO_DONOR = KnownShips.MON_CAL_CRUISER;
 
     private const string SHIP_LIT = "EmpireAtWar/Ship Lit";
     private const float RING_VISIBLE_FRACTION = 1038f / 1254f;
@@ -82,9 +82,9 @@ public static class KeldabeBuilder
     // Bays of the ISD I: fighters, interceptors, bombers. HangarMaxActive = the active slots of all bays.
     private static readonly HangarBay[] HANGAR_BAYS =
     {
-        new HangarBay(SquadronType.AssaultFighter, 5, 1),
-        new HangarBay(SquadronType.StarViper, 3, 1),
-        new HangarBay(SquadronType.SkiprayBlastboat, 4, 1),
+        new HangarBay(KnownSquadrons.ASSAULT_FIGHTER, 5, 1),
+        new HangarBay(KnownSquadrons.STAR_VIPER, 3, 1),
+        new HangarBay(KnownSquadrons.SKIPRAY_BLASTBOAT, 4, 1),
     };
     // Inside the sloped front face of the ventral keel, under the neck root; the hardpoint drops to the hull surface.
     private static readonly Vector3 HANGAR_INSIDE = new Vector3(0f, 0f, 17f);
@@ -664,7 +664,7 @@ public static class KeldabeBuilder
 
     public static string Register()
     {
-        const int TYPE = (int)ShipType.Keldabe;
+        const int TYPE = (int)KnownShips.KELDABE;
         var icon = AssetDatabase.LoadAssetAtPath<Sprite>(ICON);
         if (!AssetDatabase.TryGetGUIDAndLocalFileIdentifier(icon, out string iconGuid, out long localId))
             throw new InvalidOperationException("Missing icon sprite " + ICON);
@@ -748,7 +748,7 @@ public static class KeldabeBuilder
         fleetJob.FindPropertyRelative("squadron").intValue = 0;
         Save(jobs);
         AssetDatabase.SaveAssets();
-        string synced = ShipReinforcementPreviewSync.Sync(ShipType.Keldabe, AssetDatabase.LoadAssetAtPath<GameObject>(VIEW));
+        string synced = ShipReinforcementPreviewSync.Sync(KnownShips.KELDABE, AssetDatabase.LoadAssetAtPath<GameObject>(VIEW));
         return $"Registered Keldabe {TYPE}; preview sync: {synced}";
     }
 

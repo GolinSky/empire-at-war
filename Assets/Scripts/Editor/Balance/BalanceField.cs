@@ -21,6 +21,8 @@ namespace EmpireAtWar.Editor.Balance
         public string Path;
         public BalanceValueKind Kind;
         public Type EnumType;
+        /// <summary>Id → name when an asset catalog lists the ids; null when <see cref="EnumType"/> does.</summary>
+        public IReadOnlyDictionary<int, string> CatalogNames;
         public double Minimum;
         public double Maximum = double.PositiveInfinity;
         public bool Positive;
@@ -61,6 +63,19 @@ namespace EmpireAtWar.Editor.Balance
             return local != null ? local.After : source != null ? source.After : saved ?? Read();
         }
 
+        /// <summary>Null for an id nothing defines.</summary>
+        public string NameOf(int id)
+        {
+            if (CatalogNames == null)
+            {
+                return Enum.GetName(EnumType, id);
+            }
+
+            return CatalogNames.TryGetValue(id, out string name) ? name : null;
+        }
+
+        private bool IsKnownId(int id) => CatalogNames?.ContainsKey(id) ?? Enum.IsDefined(EnumType, id);
+
         public string Read()
         {
             using (SerializedObject serialized = new SerializedObject(Target)) return BalanceValue.Read(Property(serialized), Kind);
@@ -74,7 +89,7 @@ namespace EmpireAtWar.Editor.Balance
                 string[] tokens = Kind == BalanceValueKind.EnumSet && value.Length == 0 ? Array.Empty<string>() : value.Split(',');
                 if (tokens.Distinct().Count() != tokens.Length) return "Duplicate canonical enum IDs.";
                 foreach (string token in tokens)
-                    if (!int.TryParse(token, out int id) || !Enum.IsDefined(EnumType, id)) return "Unknown canonical enum ID.";
+                    if (!int.TryParse(token, out int id) || !IsKnownId(id)) return "Unknown canonical enum ID.";
                 return "";
             }
             if (!double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double number)

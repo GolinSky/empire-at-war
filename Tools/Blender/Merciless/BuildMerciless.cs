@@ -385,7 +385,7 @@ public static class MercilessBuilder
             SerializedProperty row = Enumerable.Range(0, rows.arraySize).Select(rows.GetArrayElementAtIndex)
                 .Single(r => r.FindPropertyRelative("weaponType").intValue == (int)type);
             row.FindPropertyRelative("scope").intValue = (int)WeaponScope.Faction;
-            row.FindPropertyRelative("faction").intValue = (int)FactionType.Underworld;
+            row.FindPropertyRelative("faction").intValue = (int)KnownFactions.UNDERWORLD;
             row.FindPropertyRelative("unit").stringValue = string.Empty;
             SerializedProperty reason = row.FindPropertyRelative("reason");
             reason.stringValue = reason.stringValue.Replace("Aggressor superweapon:", "Superweapon of the Aggressor and the Merciless:");

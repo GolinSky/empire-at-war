@@ -38,11 +38,12 @@ namespace EmpireAtWar.Editor.AloImport
             if (definition == null) throw new InvalidOperationException("Missing explicit registration contract.");
             JToken identity = recipe["identity"]["unit"];
             int id = (int)identity["value"];
-            if ((string)identity["enum"] != nameof(ShipType) || Enum.GetName(typeof(ShipType), id) != (string)identity["name"])
-                throw new InvalidOperationException("INPUT_CHANGED: compiled ship identity differs from recipe.");
+            if ((string)identity["enum"] != nameof(ShipType) ||
+                !EditorUnitCatalog.Load().TryGetShip(id, out ShipDefinition unit) || unit.Key != (string)identity["name"])
+                throw new InvalidOperationException("INPUT_CHANGED: ship definition differs from recipe.");
             var registries = _registryFields.ToDictionary(field => field, field => Load((string)definition[field]));
             var faction = (FactionDefinition)registries["factionGuid"].targetObject;
-            if (faction.FactionType.ToString() != (string)recipe["identity"]["faction"])
+            if (faction.Key != (string)recipe["identity"]["faction"])
                 throw new InvalidOperationException("OUTPUT_CONFLICT: faction registry differs from recipe routing.");
             string PathFor(string roleField) => (string)recipe["integration"]["outputs"].Single(output =>
                 (string)output["role"] == (string)definition[roleField])["path"];

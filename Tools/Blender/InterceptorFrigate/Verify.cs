@@ -58,7 +58,7 @@ public static class InterceptorFrigateVerify
         var beacons = Find("WeaponPowerBeaconComponent");
         Expect(new SerializedObject(Find("EntityBindings")).FindProperty("<WeaponPowerBeacons>k__BackingField").objectReferenceValue == beacons &&
                Refs(beacons, "beacons").Count is >= 3 and <= 7, "alert lamps");
-        Expect(Enum.GetName(typeof(ShipType), SHIP_TYPE) == "InterceptorFrigate", "ShipType 500 is not compiled yet");
+        Expect(EditorUnitCatalog.Load().GetShip((ShipType)SHIP_TYPE).Key == "InterceptorFrigate", "ship 500 definition");
 
         HardPoint[] points = view.GetComponentsInChildren<HardPoint>(true);
         WeaponHardPoint[] weapons = points.OfType<WeaponHardPoint>().ToArray();
@@ -168,7 +168,7 @@ public static class InterceptorFrigateVerify
         Expect(Yaml("Data/Tooltip/TooltipIconData.asset").Contains("key: " + Guid(ICON) + ":21300000"), "TooltipIconData");
         foreach (string row in new[] { "ships.keyValue", "shipVoices.keyValue" })
         {
-            SerializedProperty mine = Row("Data/Models/Audio/ShipSfxData.asset", row, SHIP_TYPE), donor = Row("Data/Models/Audio/ShipSfxData.asset", row, (int)ShipType.NebulonB);
+            SerializedProperty mine = Row("Data/Models/Audio/ShipSfxData.asset", row, SHIP_TYPE), donor = Row("Data/Models/Audio/ShipSfxData.asset", row, (int)KnownShips.NEBULON_B);
             Expect(SerializedProperty.DataEquals(mine, donor), "sounds " + row);
         }
         // Through the runtime lookups, not only the serialized rows.

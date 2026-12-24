@@ -27,7 +27,7 @@ public static class SkiprayIntegration
     private const string PREVIEW = "Assets/Prefabs/Ui/Reinforcement/" + STEM + "ReinforcementView.prefab";
     private const string DATA = "Assets/Settings/Data/Squadron/" + STEM + "SquadronData.asset";
     private const string ICON = "Assets/Art/Textures/Ui/Icons/SquadronIcon/Underworld/" + STEM + "Icon.png";
-    private const int UNIT_ID = (int)SquadronType.SkiprayBlastboat;
+    private const int UNIT_ID = (int)KnownSquadrons.SKIPRAY_BLASTBOAT;
     private const int MEMBERS = 3;
     private const float SPACING = 6f;
     // Lore size against the ARC-170: 25 m / 12.71 m. The visual prefab is already 4.02 units long.
@@ -114,7 +114,7 @@ public static class SkiprayIntegration
         Save(tooltip);
 
         var audio = Serialized("Assets/Settings/Data/Models/Audio/ShipSfxData.asset");
-        var donorSfx = ((ShipSfxData)audio.targetObject).GetUnit(SquadronType.BWing);
+        var donorSfx = ((ShipSfxData)audio.targetObject).GetUnit(KnownSquadrons.B_WING);
         // An existing row stays: Tools/Audio/ApplyUnderworldVoices.cs owns its ready line.
         var sounds = audio.FindProperty("squadrons.keyValue");
         if (!Enumerable.Range(0, sounds.arraySize).Any(i => sounds.GetArrayElementAtIndex(i).FindPropertyRelative("key").intValue == UNIT_ID))
@@ -257,7 +257,7 @@ public static class SkiprayIntegration
         row.FindPropertyRelative("caliber").intValue = (int)caliber;
         row.FindPropertyRelative("mount").intValue = (int)mount;
         row.FindPropertyRelative("scope").intValue = (int)WeaponScope.Unit;
-        row.FindPropertyRelative("faction").intValue = (int)FactionType.Underworld;
+        row.FindPropertyRelative("faction").intValue = (int)KnownFactions.UNDERWORLD;
         row.FindPropertyRelative("unit").stringValue = STEM;
         row.FindPropertyRelative("damageMultiplier").floatValue = damage;
         row.FindPropertyRelative("reason").stringValue = reason;

@@ -18,7 +18,7 @@ public static class LukeIntegration
     private const string DATA = "Assets/Settings/Data/Squadron/";
     private const string ICON = "Assets/Art/Textures/Ui/Icons/SquadronIcon/Rebellion/LukeRedSquadronIcon.png";
     private const string PREVIEW = "Assets/Prefabs/Ui/Reinforcement/LukeRedSquadronReinforcementView.prefab";
-    private const int UNIT_ID = (int)SquadronType.LukeRedSquadron;
+    private const int UNIT_ID = (int)KnownSquadrons.LUKE_RED_SQUADRON;
 
     public static object Apply()
     {
@@ -202,7 +202,7 @@ public static class LukeIntegration
             row.boxedValue = JsonUtility.FromJson<WeaponDefinition>(JsonUtility.ToJson(source));
             row.FindPropertyRelative("weaponType").intValue = (int)item.Item1;
             row.FindPropertyRelative("unit").stringValue = STEM;
-            row.FindPropertyRelative("faction").intValue = (int)FactionType.Rebellion;
+            row.FindPropertyRelative("faction").intValue = (int)KnownFactions.REBELLION;
             row.FindPropertyRelative("overrideColor").boolValue = false;
             row.FindPropertyRelative("displayName").stringValue = item.Item1 == WeaponType.LukeSkywalkerLaser ? "Luke's Precision Laser Cannon" : "Red Squadron Laser Cannon";
             row.FindPropertyRelative("damageMultiplier").floatValue = source.DamageMultiplier * item.Item2 / donorDps;
@@ -210,7 +210,7 @@ public static class LukeIntegration
                 ? "Four source-mounted lasers deliver 450 raw DPS; five escorts add 200 for 650 total."
                 : "Twenty escort lasers deliver 200 raw DPS; Luke's four lasers add 450 for 650 total.";
         }
-        var donor = ((ShipSfxData)audio.targetObject).GetUnit(SquadronType.XWing);
+        var donor = ((ShipSfxData)audio.targetObject).GetUnit(KnownSquadrons.X_WING);
         Row(audio.FindProperty("squadrons.keyValue"), UNIT_ID).FindPropertyRelative("value").boxedValue = donor;
         foreach (var so in new[] { mapping, reinforcement, faction, ui, tooltip, weapons, audio }) Save(so);
         var settings = UnityEditor.AddressableAssets.AddressableAssetSettingsDefaultObject.Settings;

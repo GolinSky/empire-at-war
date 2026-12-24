@@ -16,9 +16,9 @@ public static class SetupCrowdedBattle
     {
         var players = new[]
         {
-            new PlayerSlot(new PlayerId(0), new TeamId(0), FactionType.Republic,
+            new PlayerSlot(new PlayerId(0), new TeamId(0), KnownFactions.REPUBLIC,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0),
-            new PlayerSlot(new PlayerId(1), new TeamId(1), FactionType.Separatist,
+            new PlayerSlot(new PlayerId(1), new TeamId(1), KnownFactions.SEPARATIST,
                 PlayerController.Ai, EnemyAiDifficulty.UltraHard, 1)
         };
         var builder = SkirmishPreset.Create(players, PlanetType.Coruscant, MapSize.Small,
@@ -89,7 +89,7 @@ public static class SetupCrowdedBattle
                 if (!cheats.ForceSpawnShipAtDefaultZone(new EmpireAtWar.Battle.Economy.ShipUnitRequest(ship.Value, ship.Key)))
                     continue;
                 population += ship.Value.UnitCapacity;
-                spawned.Add(ship.Key.ToString());
+                spawned.Add(EmpireAtWar.Battle.Entities.UnitKeys.Get(ship.Key));
                 await Awaitable.NextFrameAsync();
             }
         }

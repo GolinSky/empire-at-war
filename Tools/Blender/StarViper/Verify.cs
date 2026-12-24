@@ -62,16 +62,16 @@ public static class StarViperVerify
         var weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
         Check("one weapon definition", weapons.Weapons.Count(w => w.WeaponType == WeaponType.StarViperLaser) == 1);
         var profile = weapons.GetProfile(WeaponType.StarViperLaser);
-        Color bolt = weapons.GetFactionColor(FactionType.Underworld);
+        Color bolt = weapons.GetFactionColor(KnownFactions.UNDERWORLD);
         Check("green bolts", bolt.g > bolt.r && bolt.g > bolt.b);
 
         var faction = AssetDatabase.LoadAssetAtPath<FactionDefinition>("Assets/Settings/Data/Factions/Underworld/UnderworldFaction.asset");
-        var entry = faction.Squadrons[SquadronType.StarViper];
+        var entry = faction.Squadrons[KnownSquadrons.STAR_VIPER];
         Check("roster icon", entry.Icon == icon);
         AssetDatabase.TryGetGUIDAndLocalFileIdentifier(icon, out string iconGuid, out long localId);
         Check("roster icon key", entry.IconKey == iconGuid + ":" + localId);
         Check("tooltip icon", Rows("Assets/Settings/Data/Tooltip/TooltipIconData.asset", "icons").Where(r => r.FindPropertyRelative("key").stringValue == entry.IconKey).Single().FindPropertyRelative("sprite").objectReferenceValue == icon);
-        const int id = (int)SquadronType.StarViper;
+        const int id = (int)KnownSquadrons.STAR_VIPER;
         Check("HUD icon", Rows("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset", "squadronIconWrapper.keyValue").Where(r => r.FindPropertyRelative("key").intValue == id).Single().FindPropertyRelative("value").objectReferenceValue == icon);
         Check("placement preview", Rows("Assets/Settings/Data/Reinforcement/ReinforcementData.asset", "spawnSquadronWrapper.keyValue").Where(r => r.FindPropertyRelative("key").intValue == id).Single().FindPropertyRelative("value.m_AssetGUID").stringValue == AssetDatabase.AssetPathToGUID(PREVIEW));
         foreach (string path in new[] { VIEW, DATA })

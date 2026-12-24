@@ -26,20 +26,22 @@ namespace EmpireAtWar.Editor
             WeaponsData weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>(WEAPONS_PATH);
             List<ShipRoleEntry> roster = ShipRoleRoster.Load();
             var report = new StringBuilder();
+            var factionKeys = new Dictionary<FactionType, string>();
             foreach (string guid in AssetDatabase.FindAssets("t:" + nameof(FactionDefinition)))
             {
                 FactionDefinition faction =
                     AssetDatabase.LoadAssetAtPath<FactionDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+                factionKeys.Add(faction.FactionType, faction.Key);
                 List<ShipRoleEntry> fleet = roster.Where(entry => entry.Faction == faction.FactionType).ToList();
                 UnitRole marks = ShipRoleRules.ProposeFactionMarks(fleet, roster);
                 Write(faction, "shipMarks", marks);
-                report.AppendLine($"{faction.FactionType} marks: {marks}");
+                report.AppendLine($"{faction.Key} marks: {marks}");
             }
             foreach (ShipRoleEntry entry in roster.Where(entry => entry.IsOwner))
             {
                 UnitRole roles = ShipRoleRules.Propose(entry, ShipRoleRoster.ClassMates(roster, entry), weapons);
                 Write(entry.Ship, "roles", roles);
-                report.AppendLine($"{entry.Faction} {entry.Ship.name} ({entry.Ship.ShipClass}): {roles}");
+                report.AppendLine($"{factionKeys[entry.Faction]} {entry.Ship.name} ({entry.Ship.ShipClass}): {roles}");
             }
             AssetDatabase.SaveAssets();
             Debug.Log($"[ShipRoleProposal] {roster.Count(entry => entry.IsOwner)} ships.\n{report}");
