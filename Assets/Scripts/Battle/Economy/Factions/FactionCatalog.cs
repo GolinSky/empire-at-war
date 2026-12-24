@@ -21,6 +21,42 @@ namespace EmpireAtWar.Battle.Economy
             throw new KeyNotFoundException($"No faction definition for {factionType}.");
         }
 
+        public FactionDefinition Get(FactionId id) =>
+            TryGet(id, out FactionDefinition definition)
+                ? definition
+                : throw new KeyNotFoundException($"No faction definition for {id}.");
+
+        /// <summary>False for <see cref="FactionId.None"/> and for an id no faction has.</summary>
+        public bool TryGet(FactionId id, out FactionDefinition definition)
+        {
+            foreach (FactionDefinition faction in factions)
+            {
+                if (faction.Id == id)
+                {
+                    definition = faction;
+                    return true;
+                }
+            }
+
+            definition = null;
+            return false;
+        }
+
+        public bool TryGetByKey(string key, out FactionDefinition definition)
+        {
+            foreach (FactionDefinition faction in factions)
+            {
+                if (faction.Key == key)
+                {
+                    definition = faction;
+                    return true;
+                }
+            }
+
+            definition = null;
+            return false;
+        }
+
         public FactionData GetShipFactionData(ShipType shipType) =>
             TryGetShipFactionData(shipType, out FactionData data)
                 ? data

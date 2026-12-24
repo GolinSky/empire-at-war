@@ -297,7 +297,10 @@
   - 2026-12-24: plan 01 started (user: "do it") → [[TODOs/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data|plan 01]] with two inventory companions.
     - U1 `8d0b939f8`: 142 unit definitions + `UnitCatalog` + sync tool + parity test (additive).
     - U2a-i `eb044d0ca`: runtime loads unit data, views, icons, previews through the catalog (41 files). Compile clean; tests updated, not run; not yet played.
-    - Next: U2a-ii delete old registries → U2b split hangar save DTO → U2c asset fields → U3 type swap → U4 delete enums; then factions F1–F8.
+    - U2b `db51fdfdb`: hangar saves and tutorial rows use their own plain data types; JSON byte-identical.
+    - F1: `FactionId` + `key` / `displayName` on the 5 faction definitions (additive).
+    - Tests 2026-12-24 (user request): `Composition` 53/53, `Core` 214/214, `GameFlow` 299/299. Other categories not run.
+    - Next: U2a-ii delete old registries → U2c asset fields (needs other sessions' `ShipData` edits committed) → U3 type swap → U4 delete enums; factions F2–F8.
     - Pending user: one skirmish, one simulation setup screen, load one save.
 
 - [ ] **Clean Architecture review: structure, contracts, naming (analysis → synthesis → refactor waves)** → [[TODOs/Refactoring/Clean_Architecture_Review|Clean Architecture Review]]; module plans in `TODOs/Refactoring/Clean_Architecture_Review/` (22); guidance [[Rules/CLEAN_ARCHITECTURE_RULES]], [[Rules/CLEAN_ARCHITECTURE_AGENT_CHECKLIST]]

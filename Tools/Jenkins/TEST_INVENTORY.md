@@ -253,6 +253,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [EntityFactoryLifecycleTests.cs](../../Assets/Scripts/Tests/Editor/Core/EntityFactoryLifecycleTests.cs)
 - [EntityLocatorTests.cs](../../Assets/Scripts/Tests/Editor/Core/EntityLocatorTests.cs)
 - [EntityOwnershipLifecycleTests.cs](../../Assets/Scripts/Tests/Editor/Core/EntityOwnershipLifecycleTests.cs)
+- [FactionCatalogIdentityTests.cs](../../Assets/Scripts/Tests/Editor/Core/FactionCatalogIdentityTests.cs)
 - [LifecycleContractTests.cs](../../Assets/Scripts/Tests/Editor/Core/LifecycleContractTests.cs)
 - [MetallicSmoothnessPackerTests.cs](../../Assets/Scripts/Tests/Editor/Core/MetallicSmoothnessPackerTests.cs)
 - [MirrorMessageIdSnapshotTests.cs](../../Assets/Scripts/Tests/Editor/Core/MirrorMessageIdSnapshotTests.cs)

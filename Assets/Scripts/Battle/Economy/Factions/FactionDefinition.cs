@@ -16,6 +16,10 @@ namespace EmpireAtWar.Battle.Economy
     public class FactionDefinition : Data
     {
         [SerializeField] private FactionType factionType;
+        [Tooltip("Text id, unique over factions.")]
+        [SerializeField] private string key;
+        [Tooltip("Name the player reads.")]
+        [SerializeField] private string displayName;
         [SerializeField] private FactionDataWrapper ships;
         [SerializeField] private SquadronFactionDataWrapper squadrons;
         [SerializeField] private FactionResearchWrapper research;
@@ -38,6 +42,9 @@ namespace EmpireAtWar.Battle.Economy
         [SerializeField] private ShipType[] dockShips = Array.Empty<ShipType>();
 
         public FactionType FactionType => factionType;
+        public FactionId Id => FactionId.FromInt((int)factionType);
+        public string Key => key;
+        public string DisplayName => displayName;
         public Dictionary<ShipType, FactionData> Ships => ships.Dictionary;
         public Dictionary<SquadronType, FactionData> Squadrons => squadrons.Dictionary;
         public Dictionary<ResearchType, ResearchLineData> ResearchLines => research.Dictionary;

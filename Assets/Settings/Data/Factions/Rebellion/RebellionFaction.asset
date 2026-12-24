@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: RebellionFaction
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Models.Factions.FactionDefinition
   factionType: 2
+  key: Rebellion
+  displayName: Rebellion
   ships:
     keyValue:
     - key: 300

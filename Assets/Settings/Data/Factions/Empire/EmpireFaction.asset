@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: EmpireFaction
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Models.Factions.FactionDefinition
   factionType: 3
+  key: Empire
+  displayName: Empire
   ships:
     keyValue:
     - key: 202

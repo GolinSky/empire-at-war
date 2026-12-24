@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: UnderworldFaction
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Models.Factions.FactionDefinition
   factionType: 4
+  key: Underworld
+  displayName: Underworld
   ships:
     keyValue:
     - key: 401

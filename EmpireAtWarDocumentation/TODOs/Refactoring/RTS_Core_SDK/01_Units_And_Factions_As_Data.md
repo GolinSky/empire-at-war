@@ -52,7 +52,7 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Owner plan → [[TODOs/Refactorin
 
 ## Steps: factions
 
-- [ ] F1 `FactionId`, definition `key` / `displayName`, catalog lookups (3 C#, 5 assets).
+- [x] F1 `FactionId` (`Battle/Players`, `default` = `None`), definition `key` / `displayName` / `Id`, catalog `Get/TryGet(FactionId)`, `TryGetByKey`; 5 assets gained 2 lines each; `FactionCatalogIdentityTests` (`Core`). 2026-12-24. Catalog index lookup left for F2.
 - [ ] F2 Names and dropdowns read the catalog (~20 files). Dropdown index = enum int in 4 menu files → index by catalog order explicitly.
 - [ ] F3 Tutorial opponent and menu selection clip → definition (6 C#, 6 assets).
 - [ ] F4 Station addresses, telemetry, analytics, logs use `key` (16). **Before F5** (a missed `ToString()` would print a number; `fleet_report.py` then finds no jobs, no error).
@@ -105,3 +105,6 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Owner plan → [[TODOs/Refactorin
   - Verified by main agent: all 19 Addressables groups have `m_IncludeGUIDInCatalog: 1` → GUID keys resolve in player builds.
   - Open: `Tools/Blender/*/Register.cs` write the registries without a sync → run `Tools/Units/Sync Unit Definitions From Enums` after such an import. ALO import journal does not roll back definition assets.
   - Pending user: one skirmish (ships and squadrons spawn, icons, placement previews, hangar launches), one battle-simulation setup screen, load one save.
+- 2026-12-24: U2b done, commit `db51fdfdb`: `HangarBaySave` for `HangarSave.bays`, `TutorialUnitEntry` for tutorial rows; JSON byte-identical (script), 24 tutorial rows unchanged. For U2c: `HangarBaySave.ToBay()` casts int → enum and will need the catalog once `HangarBay` holds a definition.
+- 2026-12-24: F1 done (commit in the Progress line below).
+- 2026-12-24 test run (user request), EditMode, explicit off, on U1 + U2a-i + U2b + F1: `Composition` 53/53 (150 s), `Core` 214/214, `GameFlow` 299/299. Covers `RealEntityCompositionTests`, `DependencyDirectionTests`, `UnitCatalogParityTests`, `FactionCatalogIdentityTests`, `HangarSaveFormatTests`. Not run: `Ships`, `Squadrons`, `Economy`, `EnemyAi`, `Ui`, `Navigation`, `Networking`.
