@@ -5,6 +5,10 @@ created: "2026-10-29\r"
 ---
 # User Acceptance Queue
 
+## Player Exit Crash
+
+- [ ] [[Review/Bugs/Player_Exit_Crash]] — Release build made after 2026-12-24: quit from the main menu and from a battle; Windows Event Viewer → Application shows no new `Application Error` for `EmpireAtWar.exe`
+
 ## Enemy AI Station Assault Gate
 
 - [ ] [[Review/Bugs/Enemy_AI_Station_Assault_Gate_And_Center_Hold]] — 2v2 battle (same factions): enemy and ally attack the station mid-game, assaults last > 30 s, no 1–2 ship raids, `Hold/intercept` not the top loss cause, a station damaged before minute 25. Then run `battle_gates.py` on the new battle.
