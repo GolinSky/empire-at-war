@@ -53,6 +53,7 @@ namespace EmpireAtWar.Views.Cheats
 
         private float _windowVisibility;
         private UiHitTest _uiHitTest;
+        private FactionCatalog _factionCatalog;
         private GUIStyle _windowStyle;
         private GUIStyle _hintStyle;
         private GUISkin _skin;
@@ -124,7 +125,7 @@ namespace EmpireAtWar.Views.Cheats
             for (int index = 0; index < factions.Count; index++)
             {
                 _factions[index] = factions[index];
-                _factionNames[index] = factions[index].GetDisplayName();
+                _factionNames[index] = _factionCatalog.Get(factions[index]).DisplayName;
             }
 
             _selectedFaction = 0;
@@ -210,7 +211,7 @@ namespace EmpireAtWar.Views.Cheats
             _moneyAmount = GUILayout.TextField(_moneyAmount, 16);
             foreach (PlayerSlot enemy in _enemies)
             {
-                if (GUILayout.Button($"Add Money: {enemy.Id} ({enemy.Faction.GetDisplayName()})", GUILayout.Height(BUTTON_HEIGHT)))
+                if (GUILayout.Button($"Add Money: {enemy.Id} ({_factionCatalog.Get(enemy.Faction).DisplayName})", GUILayout.Height(BUTTON_HEIGHT)))
                     AddEnemyMoneyRequested?.Invoke(enemy.Id, _moneyAmount);
             }
             GUILayout.Space(8f);
@@ -219,7 +220,7 @@ namespace EmpireAtWar.Views.Cheats
             GUILayout.Space(8f);
             foreach (PlayerSlot enemy in _enemies)
             {
-                if (GUILayout.Button($"Level Up Station: {enemy.Id} ({enemy.Faction.GetDisplayName()})", GUILayout.Height(BUTTON_HEIGHT)))
+                if (GUILayout.Button($"Level Up Station: {enemy.Id} ({_factionCatalog.Get(enemy.Faction).DisplayName})", GUILayout.Height(BUTTON_HEIGHT)))
                     LevelUpEnemyStationRequested?.Invoke(enemy.Id);
             }
             if (GUILayout.Button("Level Up All Enemy Stations", GUILayout.Height(BUTTON_HEIGHT)))
@@ -227,8 +228,9 @@ namespace EmpireAtWar.Views.Cheats
         }
 
         [Inject]
-        private void Construct(UiHitTest uiHitTest)
+        private void Construct(UiHitTest uiHitTest, FactionCatalog factionCatalog)
         {
+            _factionCatalog = factionCatalog;
             _uiHitTest = uiHitTest;
             _uiHitTest.RegisterOverlay(IsPointerOverWindow);
         }
@@ -478,7 +480,7 @@ namespace EmpireAtWar.Views.Cheats
             GUILayout.Label("Spawn one of every ship at your default zone");
             foreach (FactionType faction in _factions)
             {
-                if (GUILayout.Button($"Spawn All {faction.GetDisplayName()} Ships", GUILayout.Height(BUTTON_HEIGHT)))
+                if (GUILayout.Button($"Spawn All {_factionCatalog.Get(faction).DisplayName} Ships", GUILayout.Height(BUTTON_HEIGHT)))
                     SpawnAllShipsRequested?.Invoke(faction);
             }
             GUILayout.Space(8f);

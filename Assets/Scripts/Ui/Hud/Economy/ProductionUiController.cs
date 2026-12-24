@@ -212,7 +212,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
 
         public void Tick()
         {
-            _hud.SetProductionStatus(_model.FactionType.GetDisplayName(), _model.CurrentLevel);
+            _hud.SetProductionStatus(_roster.Definition.DisplayName, _model.CurrentLevel);
             _hud.SetProductionMenusAvailable(_isTooltipActive && _productionAccess.CanProduce && !_isBattleEnded);
             if (_ui != null) _ui.RefreshAvailability(_economy.Money, _isBattleEnded);
         }

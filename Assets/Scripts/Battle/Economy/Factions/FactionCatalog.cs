@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
@@ -56,6 +57,39 @@ namespace EmpireAtWar.Battle.Economy
             definition = null;
             return false;
         }
+
+        public bool Contains(FactionType factionType)
+        {
+            foreach (FactionDefinition faction in factions)
+            {
+                if (faction.FactionType == factionType)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>The faction's place in <see cref="Factions"/>, which is also its row in every faction dropdown.</summary>
+        public int IndexOf(FactionType factionType)
+        {
+            for (int index = 0; index < factions.Length; index++)
+            {
+                if (factions[index].FactionType == factionType)
+                {
+                    return index;
+                }
+            }
+
+            throw new KeyNotFoundException($"No faction definition for {factionType}.");
+        }
+
+        /// <summary>The faction in a dropdown row; the reverse of <see cref="IndexOf"/>.</summary>
+        public FactionDefinition At(int index) => factions[index];
+
+        /// <summary>Dropdown rows in <see cref="Factions"/> order.</summary>
+        public string[] GetDisplayNames() => Array.ConvertAll(factions, faction => faction.DisplayName);
 
         public FactionData GetShipFactionData(ShipType shipType) =>
             TryGetShipFactionData(shipType, out FactionData data)

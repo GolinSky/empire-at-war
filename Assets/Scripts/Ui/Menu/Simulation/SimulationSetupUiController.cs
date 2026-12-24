@@ -26,7 +26,6 @@ namespace EmpireAtWar.Ui.Menu.Simulation
         private readonly Dictionary<UnitTypeId, ShipClass> _classes = new();
         private static readonly ShipClass[] UNIT_CLASSES = Enum.GetValues(typeof(ShipClass)).Cast<ShipClass>()
             .Where(type => type != ShipClass.Structure).OrderBy(type => type.ToString()).ToArray();
-        private static readonly FactionType[] FACTIONS = (FactionType[])Enum.GetValues(typeof(FactionType));
         public SimulationSetupUiController(IUiService ui, IUiCancelRouter cancel, SimulationDraft draft,
             FactionCatalog catalog, UnitCatalog units, IAssetService assets, ISimulationLauncher launcher) : base(ui, cancel)
         { _draft = draft; _catalog = catalog; _units = units; _assets = assets; _launcher = launcher; }
@@ -35,7 +34,7 @@ namespace EmpireAtWar.Ui.Menu.Simulation
             if (_ui == null)
             {
                 _ui = CreateUi<SimulationSetupUi>(); _ui.AssignPresenter(this);
-                _ui.Initialize(UNIT_CLASSES.Select(UnitLabels.Of).Prepend("All types").ToArray());
+                _ui.Initialize(_catalog.GetDisplayNames(), UNIT_CLASSES.Select(UnitLabels.Of).Prepend("All types").ToArray());
             }
             if (_launcher.Current != null) _draft.Load(_launcher.Current);
             _launcher.Pause();
@@ -61,8 +60,8 @@ namespace EmpireAtWar.Ui.Menu.Simulation
         }
         public void SelectFaction(int side, int index)
         {
-            if (side == 0) { _draft.FactionA = FACTIONS[index]; _draft.FleetA.Clear(); }
-            else { _draft.FactionB = FACTIONS[index]; _draft.FleetB.Clear(); }
+            if (side == 0) { _draft.FactionA = _catalog.At(index).FactionType; _draft.FleetA.Clear(); }
+            else { _draft.FactionB = _catalog.At(index).FactionType; _draft.FleetB.Clear(); }
             SelectUnitType(side, 0);
             RenderFleet(side);
             RenderValues();
@@ -74,7 +73,7 @@ namespace EmpireAtWar.Ui.Menu.Simulation
             var roster = definition.Ships.Keys.Select(UnitTypeId.Ship)
                 .Concat(definition.Squadrons.Keys.Select(UnitTypeId.Squadron));
             _choices[side] = roster.Where(unit => index == 0 || ClassOf(unit) == UNIT_CLASSES[index - 1]).ToArray();
-            _ui.RenderPicker(side, Array.IndexOf(FACTIONS, faction), index,
+            _ui.RenderPicker(side, _catalog.IndexOf(faction), index,
                 _choices[side].Select(unit => DataFor(definition, unit)).ToArray());
         }
         public void AddUnit(int side, int unit, int quantity)

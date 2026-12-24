@@ -33,10 +33,9 @@ namespace EmpireAtWar.Ui.Menu.Simulation
         public override UiSlot Slot => UiSlot.Modal;
 
         public void AssignPresenter(ISimulationSetupPresenter presenter) => _presenter = presenter;
-        public void Initialize(string[] typeNames)
+        public void Initialize(string[] factionNames, string[] typeNames)
         {
             if (_initialized) return;
-            string[] factionNames = FactionDisplayNames.GetAll();
             foreach (var dropdown in factions) Fill(dropdown, factionNames);
             foreach (var dropdown in unitTypes) Fill(dropdown, typeNames);
             factions[0].onValueChanged.AddListener(FactionA); factions[1].onValueChanged.AddListener(FactionB);

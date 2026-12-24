@@ -5,6 +5,7 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Players;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 
 namespace EmpireAtWar.Tests.Editor
 {
@@ -14,6 +15,7 @@ namespace EmpireAtWar.Tests.Editor
     {
         private const string CATALOG_PATH = "Assets/Settings/Data/Factions/Shared/FactionCatalog.asset";
         private const int UNKNOWN_ID = int.MaxValue - 1;
+        private const int GAP_ID = 40;
         private const string UNKNOWN_KEY = "NoSuchFaction";
 
         private FactionCatalog _catalog;
@@ -45,15 +47,66 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void DisplayNames_MatchTheEnumDisplayNames()
+        public void DisplayNames_AreUniqueAndNotEmpty()
         {
-            foreach (FactionType member in Enum.GetValues(typeof(FactionType)))
-            {
-                string displayName = _catalog.Get(member).DisplayName;
+            Assert.That(_catalog.Factions.Select(definition => definition.DisplayName), Is.Unique);
+            Assert.That(_catalog.Factions.Any(definition => string.IsNullOrWhiteSpace(definition.DisplayName)), Is.False);
+        }
 
-                Assert.That(displayName, Is.Not.Null.And.Not.Empty, member.ToString());
-                Assert.That(displayName, Is.EqualTo(member.GetDisplayName()), member.ToString());
+        [Test]
+        public void ListRows_FollowTheCatalogOrder()
+        {
+            string[] names = _catalog.GetDisplayNames();
+
+            Assert.That(names.Length, Is.EqualTo(_catalog.Factions.Count));
+            for (int index = 0; index < names.Length; index++)
+            {
+                FactionDefinition definition = _catalog.Factions[index];
+
+                Assert.That(names[index], Is.EqualTo(definition.DisplayName), definition.Key);
+                Assert.That(_catalog.At(index), Is.SameAs(definition), definition.Key);
+                Assert.That(_catalog.IndexOf(definition.FactionType), Is.EqualTo(index), definition.Key);
+                Assert.That(_catalog.Contains(definition.FactionType), Is.True, definition.Key);
             }
+        }
+
+        [Test]
+        public void ListRows_WorkForAnIdThatIsNotTheRowNumber()
+        {
+            var first = ScriptableObject.CreateInstance<FactionDefinition>();
+            var added = ScriptableObject.CreateInstance<FactionDefinition>();
+            var catalog = ScriptableObject.CreateInstance<FactionCatalog>();
+            try
+            {
+                JsonUtility.FromJsonOverwrite("{\"factionType\":0,\"displayName\":\"First\"}", first);
+                JsonUtility.FromJsonOverwrite("{\"factionType\":" + GAP_ID + ",\"displayName\":\"Added\"}", added);
+                var serialized = new SerializedObject(catalog);
+                SerializedProperty factions = serialized.FindProperty("factions");
+                factions.arraySize = 2;
+                factions.GetArrayElementAtIndex(0).objectReferenceValue = first;
+                factions.GetArrayElementAtIndex(1).objectReferenceValue = added;
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+
+                Assert.That(catalog.GetDisplayNames(), Is.EqualTo(new[] { "First", "Added" }));
+                Assert.That(catalog.IndexOf((FactionType)GAP_ID), Is.EqualTo(1));
+                Assert.That(catalog.At(1), Is.SameAs(added));
+                Assert.That(catalog.Contains((FactionType)GAP_ID), Is.True);
+                Assert.That(catalog.Contains((FactionType)1), Is.False);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(catalog);
+                UnityEngine.Object.DestroyImmediate(added);
+                UnityEngine.Object.DestroyImmediate(first);
+            }
+        }
+
+        [Test]
+        public void EnumLookups_RejectUnknownFactions()
+        {
+            Assert.That(_catalog.Contains((FactionType)UNKNOWN_ID), Is.False);
+            Assert.That(_catalog.Contains((FactionType)(-1)), Is.False);
+            Assert.That(() => _catalog.IndexOf((FactionType)UNKNOWN_ID), Throws.TypeOf<KeyNotFoundException>());
         }
 
         [Test]

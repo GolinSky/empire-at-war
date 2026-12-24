@@ -1,5 +1,6 @@
 using EmpireAtWar.Platform.Input;
 using System;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
@@ -20,6 +21,7 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
         private readonly IGameFlow _gameCommand;
         private readonly TutorialSetupModel _model;
         private readonly TeamColorPalette _palette;
+        private readonly FactionCatalog _factions;
         private readonly IMenuFactionSfxService _factionAudio;
         private readonly TutorialSetupHintsUiController _hints;
         private readonly TooltipRequests _tooltips;
@@ -29,12 +31,13 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
 
         public TutorialRouteUiController(IUiService uiService, IUiCancelRouter cancelRouter, IGameFlow gameCommand,
             TutorialSetupModel model, TeamColorPalette palette, IMenuFactionSfxService factionAudio,
-            TutorialSetupHintsUiController hints, ITooltipService tooltipService)
+            TutorialSetupHintsUiController hints, ITooltipService tooltipService, FactionCatalog factions)
             : base(uiService, cancelRouter)
         {
             _gameCommand = gameCommand;
             _model = model;
             _palette = palette;
+            _factions = factions;
             _factionAudio = factionAudio;
             _hints = hints;
             _tooltips = new TooltipRequests(tooltipService);
@@ -47,7 +50,7 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
                 _ui = CreateUi<SkirmishUi>();
                 _ui.SetModel(_model);
                 _ui.AssignPresenter(this);
-                _ui.SetData(_palette);
+                _ui.SetData(_palette, _factions);
                 _ui.Initialize();
                 _model.Changed += Render;
                 _tooltipHover = new TooltipHoverSubscription(_ui.TooltipHover, HandleTooltipHover, _tooltips);
@@ -77,7 +80,7 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
         public void SelectSlotFaction(int slotIndex, int factionIndex)
         {
             RequirePlayerSlot(slotIndex);
-            FactionType faction = (FactionType)factionIndex;
+            FactionType faction = _factions.At(factionIndex).FactionType;
             bool changed = faction != _model.PlayerFaction;
             _model.SelectPlayerFaction(faction);
             if (changed) _factionAudio.PlaySelection(faction);

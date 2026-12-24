@@ -9,11 +9,13 @@ namespace EmpireAtWar.Ui.Hud.Shared
     {
         private readonly OnlineMatchService _online;
         private readonly IPlayerRoster _roster;
+        private readonly FactionCatalog _factions;
 
-        public PlayerDisplayNames(OnlineMatchService online, IPlayerRoster roster)
+        public PlayerDisplayNames(OnlineMatchService online, IPlayerRoster roster, FactionCatalog factions)
         {
             _online = online;
             _roster = roster;
+            _factions = factions;
         }
 
         public string Get(PlayerId player)
@@ -21,7 +23,7 @@ namespace EmpireAtWar.Ui.Hud.Shared
             foreach (var member in _online.Members)
                 if (member.SlotIndex == player.Index) return member.Name;
             PlayerSlot slot = _roster.Get(player);
-            return slot.IsAi ? $"{slot.Faction.GetDisplayName()} AI" : $"Player {player.Index + 1}";
+            return slot.IsAi ? $"{_factions.Get(slot.Faction).DisplayName} AI" : $"Player {player.Index + 1}";
         }
     }
 }

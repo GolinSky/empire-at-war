@@ -141,11 +141,14 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             if (SkirmishLobbySeating.SeatMembers(_slots, members)) Changed?.Invoke();
         }
 
-        /// <summary>Host: a member's own row choices; false when no row holds the member or a value is invalid.</summary>
+        /// <summary>
+        /// Host: a member's own row choices; false when no row holds the member or the team or color is invalid.
+        /// The caller checks the faction against the faction catalog.
+        /// </summary>
         public bool TryEditMemberSlot(int memberId, FactionType faction, int team, int colorIndex)
         {
             int slotIndex = Array.FindIndex(_slots, slot => slot.MemberId == memberId);
-            if (slotIndex < 0 || !Enum.IsDefined(typeof(FactionType), faction) || team < 0 || team >= TeamCount ||
+            if (slotIndex < 0 || team < 0 || team >= TeamCount ||
                 colorIndex < 0 || colorIndex >= LineupRules.MAX_TEAM_COLORS) return false;
             _slots[slotIndex].Faction = faction;
             _slots[slotIndex].Team = team;

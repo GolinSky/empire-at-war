@@ -200,7 +200,7 @@ namespace EmpireAtWar.Tests.Editor
             var palette = AssetDatabase.LoadAssetAtPath<TeamColorPalette>(
                 "Assets/Settings/Data/Models/Players/TeamColorPalette.asset");
             var route = new SkirmishRouteUiController(_ui, _router, null, new TooltipServiceStub(),
-                model, palette, null, _popups, settings, null);
+                model, palette, null, _popups, settings, null, TestFactionCatalog.Load());
             try
             {
                 route.Open();
@@ -290,8 +290,10 @@ namespace EmpireAtWar.Tests.Editor
                 ? new OnlineSkirmishLobbyUiController(_ui, _router, online,
                     AssetDatabase.LoadAssetAtPath<TeamColorPalette>(
                         "Assets/Settings/Data/Models/Players/TeamColorPalette.asset"), null, new TooltipServiceStub(),
-                    steam, _popups, _confirm, new FakeSettingsService(), TestStartingMoney.Default, null)
-                : new OnlineSurvivalLobbyUiController(_ui, _router, online, steam, _confirm, new TooltipServiceStub());
+                    steam, _popups, _confirm, new FakeSettingsService(), TestStartingMoney.Default, null,
+                    TestFactionCatalog.Load())
+                : new OnlineSurvivalLobbyUiController(_ui, _router, online, steam, _confirm, new TooltipServiceStub(),
+                    TestFactionCatalog.Load());
             ((IInitializable)lobby).Initialize();
             return lobby;
         }

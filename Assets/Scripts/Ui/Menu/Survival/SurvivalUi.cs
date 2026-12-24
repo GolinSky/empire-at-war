@@ -32,6 +32,7 @@ namespace EmpireAtWar.Ui.Menu.Survival
         [SerializeField] private TooltipHoverView tooltipHover;
         private SurvivalModel _model;
         private ISurvivalPresenter _presenter;
+        private FactionCatalog _factions;
         private MapSize[] _mapSizes = (MapSize[])Enum.GetValues(typeof(MapSize));
         private bool _initialized;
 
@@ -47,13 +48,16 @@ namespace EmpireAtWar.Ui.Menu.Survival
         public void SetModel(SurvivalModel model) => _model = model;
         public void AssignPresenter(ISurvivalPresenter presenter) => _presenter = presenter;
 
+        /// <summary>Factions offered in the dropdowns; call before <see cref="Initialize"/>.</summary>
+        public void SetFactions(FactionCatalog factions) => _factions = factions;
+
         /// <summary>Map sizes offered in the dropdown; call before <see cref="Initialize"/>.</summary>
         public void SetMapSizes(MapSize[] sizes) => _mapSizes = sizes;
 
         public void Initialize()
         {
             if (_initialized) return;
-            string[] factionNames = FactionDisplayNames.GetAll();
+            string[] factionNames = _factions.GetDisplayNames();
             Fill(playerFaction, factionNames);
             Fill(enemyFaction, factionNames);
             List<string> allies = new List<string> { "None" };
@@ -80,10 +84,10 @@ namespace EmpireAtWar.Ui.Menu.Survival
 
         public void Render()
         {
-            playerFaction.SetValueWithoutNotify(SurvivalFactionOptions.IndexOf(_model.PlayerFaction));
+            playerFaction.SetValueWithoutNotify(_factions.IndexOf(_model.PlayerFaction));
             allyFaction.SetValueWithoutNotify(_model.AllyFaction.HasValue
-                ? SurvivalFactionOptions.IndexOf(_model.AllyFaction.Value) + 1 : 0);
-            enemyFaction.SetValueWithoutNotify(SurvivalFactionOptions.IndexOf(_model.EnemyFaction));
+                ? _factions.IndexOf(_model.AllyFaction.Value) + 1 : 0);
+            enemyFaction.SetValueWithoutNotify(_factions.IndexOf(_model.EnemyFaction));
             mapSize.SetValueWithoutNotify(Array.IndexOf(_mapSizes, _model.MapSize));
             difficulty.SetValueWithoutNotify((int)_model.Difficulty);
             superWeapons.SetIsOnWithoutNotify(_model.SuperWeapons);

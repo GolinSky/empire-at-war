@@ -1,5 +1,6 @@
 using EmpireAtWar.Platform.Input;
 using System;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
@@ -15,15 +16,18 @@ namespace EmpireAtWar.Ui.Menu.Survival
         private readonly SurvivalModel _model;
         private readonly IGameFlow _gameCommand;
         private readonly IMenuFactionSfxService _factionAudio;
+        private readonly FactionCatalog _factions;
         private readonly TooltipRequests _tooltips;
         private TooltipHoverSubscription _tooltipHover;
         private SurvivalUi _ui;
         public SurvivalRouteUiController(IUiService uiService, IUiCancelRouter cancelRouter, SurvivalModel model,
-            IGameFlow gameCommand, IMenuFactionSfxService factionAudio, ITooltipService tooltipService) : base(uiService, cancelRouter)
+            IGameFlow gameCommand, IMenuFactionSfxService factionAudio, ITooltipService tooltipService,
+            FactionCatalog factions) : base(uiService, cancelRouter)
         {
             _model = model;
             _gameCommand = gameCommand;
             _factionAudio = factionAudio;
+            _factions = factions;
             _tooltips = new TooltipRequests(tooltipService);
         }
 
@@ -36,6 +40,7 @@ namespace EmpireAtWar.Ui.Menu.Survival
                 _ui = CreateUi<SurvivalUi>();
                 _ui.SetModel(_model);
                 _ui.AssignPresenter(this);
+                _ui.SetFactions(_factions);
                 _ui.Initialize();
                 _tooltipHover = new TooltipHoverSubscription(_ui.TooltipHover, HandleTooltipHover, _tooltips);
                 _model.Changed += Render;
@@ -53,13 +58,13 @@ namespace EmpireAtWar.Ui.Menu.Survival
         protected override bool HandleCancel() { Close(); return true; }
         public void SelectPlayer(int index)
         {
-            FactionType faction = SurvivalFactionOptions.FactionAt(index);
+            FactionType faction = _factions.At(index).FactionType;
             bool changed = _model.PlayerFaction != faction;
             _model.SelectPlayer(faction);
             if (changed) _factionAudio.PlaySelection(faction);
         }
-        public void SelectAlly(int index) => _model.SelectAlly(index == 0 ? null : SurvivalFactionOptions.FactionAt(index - 1));
-        public void SelectEnemy(int index) => _model.SelectEnemy(SurvivalFactionOptions.FactionAt(index));
+        public void SelectAlly(int index) => _model.SelectAlly(index == 0 ? null : _factions.At(index - 1).FactionType);
+        public void SelectEnemy(int index) => _model.SelectEnemy(_factions.At(index).FactionType);
         public void SelectMapSize(MapSize size) => _model.SelectMapSize(size);
         public void SelectDifficulty(int index) => _model.SelectDifficulty((EnemyAiDifficulty)index);
         public void SelectSuperWeapons(bool enabled) => _model.SelectSuperWeapons(enabled);

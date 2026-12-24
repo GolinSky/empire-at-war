@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
@@ -156,9 +158,10 @@ namespace EmpireAtWar.Tests.Editor
                 SkirmishUi popup = root.GetComponent<SkirmishUi>();
                 SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
                 popup.SetModel(model);
-                popup.AssignPresenter(new SkirmishPresenterStub(model));
+                FactionCatalog factions = TestFactionCatalog.Load();
+                popup.AssignPresenter(new SkirmishPresenterStub(model, factions));
                 TeamColorPalette teamColors = AssetDatabase.LoadAssetAtPath<TeamColorPalette>(PALETTE_PATH);
-                popup.SetData(teamColors);
+                popup.SetData(teamColors, factions);
                 popup.Initialize();
                 model.Changed += popup.Render;
 
@@ -188,6 +191,11 @@ namespace EmpireAtWar.Tests.Editor
 
                 Assert.That(model.Slots[2].Occupant, Is.EqualTo(SkirmishSlotOccupant.AiHard));
                 Assert.That(thirdFaction.interactable, Is.True);
+                Assert.That(thirdFaction.options.Select(option => option.text), Is.EqualTo(factions.GetDisplayNames()));
+                Assert.That(thirdFaction.value, Is.EqualTo(factions.IndexOf(model.Slots[2].Faction)));
+                int lastFaction = factions.Factions.Count - 1;
+                thirdFaction.value = lastFaction;
+                Assert.That(model.Slots[2].Faction, Is.EqualTo(factions.At(lastFaction).FactionType));
                 Assert.That(thirdEdge.enabled, Is.True);
                 Assert.That(thirdEdge.color, Is.EqualTo(teamColors.GetColor(model.Slots[2].ColorIndex)));
                 Color normalOccupantFill = thirdOccupantBackground.color;
@@ -284,7 +292,7 @@ namespace EmpireAtWar.Tests.Editor
                     };
                     int initialIndex = alreadyHuman ? 0
                         : initialOccupant == SkirmishSlotOccupant.Vacant ? 5 : (int)initialOccupant;
-                    row.Render(slot, Color.white, "Blue", new SkirmishSlotRowState("Slot", "HUMAN",
+                    row.Render(slot, 0, Color.white, "Blue", new SkirmishSlotRowState("Slot", "HUMAN",
                         alreadyHuman ? humanOptions : vacantOptions, initialIndex,
                         true, true, true, null));
                     int commands = 0;
@@ -303,7 +311,7 @@ namespace EmpireAtWar.Tests.Editor
                     slot.Occupant = SkirmishSlotOccupant.Human;
                     // Same display name/options must still invalidate a replaced member's popup.
                     slot.MemberId = revokeEditing ? 1 : 2;
-                    row.Render(slot, Color.white, "Blue", new SkirmishSlotRowState("Friend", "HUMAN",
+                    row.Render(slot, 0, Color.white, "Blue", new SkirmishSlotRowState("Friend", "HUMAN",
                         humanOptions, 0, !revokeEditing, true, true, null));
 
                     Assert.That(dropdown.interactable, Is.False, "Old popup must not reopen during its fade.");
@@ -360,10 +368,12 @@ namespace EmpireAtWar.Tests.Editor
         private sealed class SkirmishPresenterStub : ISkirmishPresenter
         {
             private readonly SkirmishModel _model;
+            private readonly FactionCatalog _factions;
 
-            public SkirmishPresenterStub(SkirmishModel model)
+            public SkirmishPresenterStub(SkirmishModel model, FactionCatalog factions)
             {
                 _model = model;
+                _factions = factions;
             }
 
             public void Close() { }
@@ -375,7 +385,7 @@ namespace EmpireAtWar.Tests.Editor
                 _model.SelectSlotOccupant(slotIndex, (SkirmishSlotOccupant)occupantIndex);
 
             public void SelectSlotFaction(int slotIndex, int factionIndex) =>
-                _model.SelectSlotFaction(slotIndex, (FactionType)factionIndex);
+                _model.SelectSlotFaction(slotIndex, _factions.At(factionIndex).FactionType);
 
             public void SelectSlotTeam(int slotIndex, int teamIndex) =>
                 _model.SelectSlotTeam(slotIndex, teamIndex);

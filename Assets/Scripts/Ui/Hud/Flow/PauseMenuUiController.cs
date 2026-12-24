@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using System;
@@ -29,6 +30,7 @@ namespace EmpireAtWar.Ui.Hud.Flow
 
         private BattleState _state;
         private readonly BattleDefinition _battle;
+        private readonly FactionCatalog _factions;
         private readonly BattleSaveActions _saves;
         private readonly ISaveGameRoute _saveGameRoute;
         private readonly IInputLock _inputLock;
@@ -45,10 +47,11 @@ namespace EmpireAtWar.Ui.Hud.Flow
             INotifier<BattleState> battleState,
             ITooltipService tooltipService, BattleSaveActions saves,
             ISaveGameRoute saveGameRoute, IInputLock inputLock, BattleDefinition battle,
-            IMatchSession session, ISkirmishFlow flow) : base(uiService, cancelRouter)
+            IMatchSession session, ISkirmishFlow flow, FactionCatalog factions) : base(uiService, cancelRouter)
         {
             _session = session;
             _flow = flow;
+            _factions = factions;
             _cancelRouter = cancelRouter;
             _settingsRoute = settingsRoute;
             _battleState = battleState;
@@ -68,7 +71,7 @@ namespace EmpireAtWar.Ui.Hud.Flow
             _ui.SetSavingAvailable(_saves.IsSupported && !_session.IsOnline);
             // Online, only the host restarts; every client then reloads with it.
             _ui.SetRestartAvailable(_session.IsAuthority);
-            _ui.SetEnemyDifficulty(BattleOpponentLabels.Format(_battle, _session.LocalPlayerId, aiOnly: true));
+            _ui.SetEnemyDifficulty(BattleOpponentLabels.Format(_battle, _factions, _session.LocalPlayerId, aiOnly: true));
             _tooltipHover = new TooltipHoverSubscription(
                 _ui.TooltipHover, HandleTooltipHover, _tooltips);
             _ui.SetMenuVisible(false);

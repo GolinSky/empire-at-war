@@ -1,7 +1,7 @@
-using System;
+using System.Linq;
 using SurvivalModel = EmpireAtWar.Ui.Menu.Survival.SurvivalModel;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Flow;
-using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Ui.Menu.Survival;
 using NUnit.Framework;
 using TMPro;
@@ -22,9 +22,11 @@ namespace EmpireAtWar.Tests.Editor
             {
                 SurvivalUi view = root.GetComponent<SurvivalUi>();
                 SurvivalModel model = new SurvivalModel();
-                SurvivalRouteUiController presenter = new SurvivalRouteUiController(null, null, model, null, null, null);
+                FactionCatalog factions = TestFactionCatalog.Load();
+                SurvivalRouteUiController presenter = new SurvivalRouteUiController(null, null, model, null, null, null, factions);
                 view.SetModel(model);
                 view.AssignPresenter(presenter);
+                view.SetFactions(factions);
                 view.Initialize();
                 SerializedObject fields = new SerializedObject(view);
                 foreach (string field in new[] { "closeButton", "startButton", "playerFaction", "allyFaction",
@@ -32,11 +34,12 @@ namespace EmpireAtWar.Tests.Editor
                     Assert.That(fields.FindProperty(field).objectReferenceValue, Is.Not.Null, field);
                 Assert.That(((Button)fields.FindProperty("startButton").objectReferenceValue).interactable, Is.True);
                 TMP_Dropdown enemies = (TMP_Dropdown)fields.FindProperty("enemyFaction").objectReferenceValue;
-                Assert.That(enemies.options[(int)FactionType.Separatist].text, Is.EqualTo("Confederation"));
+                Assert.That(enemies.options.Select(option => option.text), Is.EqualTo(factions.GetDisplayNames()));
+                Assert.That(enemies.value, Is.EqualTo(factions.IndexOf(model.EnemyFaction)));
                 TMP_Dropdown allies = (TMP_Dropdown)fields.FindProperty("allyFaction").objectReferenceValue;
-                Assert.That(allies.options.Count, Is.EqualTo(Enum.GetValues(typeof(FactionType)).Length + 1));
+                Assert.That(allies.options.Count, Is.EqualTo(factions.Factions.Count + 1));
                 allies.value = 1;
-                Assert.That(model.AllyFaction.HasValue, Is.True);
+                Assert.That(model.AllyFaction, Is.EqualTo(factions.At(0).FactionType));
                 Toggle toggle = (Toggle)fields.FindProperty("superWeapons").objectReferenceValue;
                 toggle.isOn = false;
                 Assert.That(model.CreateBattle().HasFeature(BattleFeatures.SuperWeapons), Is.False);

@@ -85,7 +85,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             colorButton.onClick.RemoveListener(RequestColor);
         }
 
-        public void Render(SkirmishSlotSetup slot, Color playerColor, string colorName, SkirmishSlotRowState state)
+        public void Render(SkirmishSlotSetup slot, int factionIndex, Color playerColor, string colorName, SkirmishSlotRowState state)
         {
             bool optionsChanged = !_occupantOptions.SequenceEqual(state.OccupantOptions);
             if (occupantDropdown.IsExpanded && (optionsChanged || _memberId != slot.MemberId ||
@@ -114,7 +114,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             titleText.text = state.Title;
             roleText.text = state.Role;
             occupantDropdown.SetValueWithoutNotify(state.OccupantIndex);
-            factionDropdown.SetValueWithoutNotify((int)slot.Faction);
+            factionDropdown.SetValueWithoutNotify(factionIndex);
             teamDropdown.SetValueWithoutNotify(slot.Team);
             string hex = ColorUtility.ToHtmlStringRGB(playerColor);
             colorLabel.text = $"<mark=#{hex}FF padding=\"0,0,-20,-20\">  </mark>  {colorName}";

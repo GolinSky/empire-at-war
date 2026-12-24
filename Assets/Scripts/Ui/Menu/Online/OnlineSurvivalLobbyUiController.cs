@@ -1,5 +1,6 @@
 using EmpireAtWar.Platform.Input;
 using System;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using System.Collections.Generic;
@@ -31,6 +32,7 @@ namespace EmpireAtWar.Ui.Menu.Online
         private readonly OnlineMatchService _online;
         private readonly ISteamPopupService _steamPopups;
         private readonly IConfirmPopupService _confirmPopups;
+        private readonly FactionCatalog _factions;
         // The lobby keeps its own setup so the offline Survival screen is untouched.
         private readonly SurvivalModel _model = new SurvivalModel();
         private readonly TooltipRequests _tooltips;
@@ -42,12 +44,14 @@ namespace EmpireAtWar.Ui.Menu.Online
         private string _appliedSetup = string.Empty;
 
         public OnlineSurvivalLobbyUiController(IUiService uiService, IUiCancelRouter cancelRouter,
-            OnlineMatchService online, ISteamPopupService steamPopups, IConfirmPopupService confirmPopups, ITooltipService tooltipService)
+            OnlineMatchService online, ISteamPopupService steamPopups, IConfirmPopupService confirmPopups, ITooltipService tooltipService,
+            FactionCatalog factions)
             : base(uiService, cancelRouter)
         {
             _confirmPopups = confirmPopups;
             _online = online;
             _steamPopups = steamPopups;
+            _factions = factions;
             _tooltips = new TooltipRequests(tooltipService);
         }
 
@@ -85,6 +89,7 @@ namespace EmpireAtWar.Ui.Menu.Online
                 _ui.SetModel(_model);
                 _ui.SetMapSizes(COOP_MAP_SIZES);
                 _ui.AssignPresenter(this);
+                _ui.SetFactions(_factions);
                 _ui.Initialize();
                 _tooltipHover = new TooltipHoverSubscription(_ui.TooltipHover, HandleTooltipHover, _tooltips);
                 _ui.InviteRequested += InviteFriends;
@@ -147,9 +152,9 @@ namespace EmpireAtWar.Ui.Menu.Online
         }
 
         // Settings are the host's; clients cannot open these controls.
-        public void SelectPlayer(int index) => _model.SelectPlayer(SurvivalFactionOptions.FactionAt(index));
-        public void SelectAlly(int index) => _model.SelectAlly(index == 0 ? null : SurvivalFactionOptions.FactionAt(index - 1));
-        public void SelectEnemy(int index) => _model.SelectEnemy(SurvivalFactionOptions.FactionAt(index));
+        public void SelectPlayer(int index) => _model.SelectPlayer(_factions.At(index).FactionType);
+        public void SelectAlly(int index) => _model.SelectAlly(index == 0 ? null : _factions.At(index - 1).FactionType);
+        public void SelectEnemy(int index) => _model.SelectEnemy(_factions.At(index).FactionType);
         public void SelectMapSize(MapSize size) => _model.SelectMapSize(size);
         public void SelectDifficulty(int index) => _model.SelectDifficulty((EnemyAiDifficulty)index);
         public void SelectSuperWeapons(bool enabled) => _model.SelectSuperWeapons(enabled);

@@ -34,6 +34,7 @@ namespace EmpireAtWar.Ui.Menu.Online
         private readonly IConfirmPopupService _confirmPopups;
         private readonly ISettingsService _settings;
         private readonly IAssetService _assets;
+        private readonly FactionCatalog _factions;
         private readonly SkirmishPlanetPicker _planetPicker;
         private TooltipHoverSubscription _tooltipHover;
         // The lobby keeps its own setup so the offline Skirmish screen is untouched.
@@ -49,12 +50,13 @@ namespace EmpireAtWar.Ui.Menu.Online
             OnlineMatchService online, TeamColorPalette palette, IMenuFactionSfxService factionAudio,
             ITooltipService tooltipService, ISteamPopupService steamPopups, IPopupService popups,
             IConfirmPopupService confirmPopups, ISettingsService settings, IStartingMoneyData startingMoney,
-            IAssetService assets)
+            IAssetService assets, FactionCatalog factions)
             : base(uiService, cancelRouter)
         {
             _model = new SkirmishModel(startingMoney);
             _settings = settings;
             _assets = assets;
+            _factions = factions;
             _confirmPopups = confirmPopups;
             _tooltips = new TooltipRequests(tooltipService);
             _online = online;
@@ -101,7 +103,7 @@ namespace EmpireAtWar.Ui.Menu.Online
                 _ui = CreateUi<SkirmishUi>();
                 _ui.SetModel(_model);
                 _ui.AssignPresenter(this);
-                _ui.SetData(_palette);
+                _ui.SetData(_palette, _factions);
                 _ui.SetAvatarSource(this);
                 _ui.Initialize();
                 _ui.InviteRequested += InviteFriends;
@@ -207,10 +209,20 @@ namespace EmpireAtWar.Ui.Menu.Online
         public void SelectSlotFaction(int slotIndex, int factionIndex)
         {
             SkirmishSlotSetup slot = _model.Slots[slotIndex];
-            if (_model.IsLocalSlot(slotIndex) && slot.Faction != (FactionType)factionIndex)
-                _factionAudio.PlaySelection((FactionType)factionIndex);
-            if (IsHost) _model.SelectSlotFaction(slotIndex, (FactionType)factionIndex);
-            else _online.SendSlotEdit(factionIndex, slot.Team, slot.ColorIndex);
+            FactionType faction = _factions.At(factionIndex).FactionType;
+            if (_model.IsLocalSlot(slotIndex) && slot.Faction != faction)
+            {
+                _factionAudio.PlaySelection(faction);
+            }
+
+            if (IsHost)
+            {
+                _model.SelectSlotFaction(slotIndex, faction);
+            }
+            else
+            {
+                _online.SendSlotEdit((int)faction, slot.Team, slot.ColorIndex);
+            }
         }
 
         public void SelectSlotTeam(int slotIndex, int teamIndex)
@@ -284,8 +296,15 @@ namespace EmpireAtWar.Ui.Menu.Online
             _ui.Render();
         }
 
-        private void ApplyMemberEdit(int connectionId, LobbySlotEditMessage edit) =>
-            _model.TryEditMemberSlot(connectionId, (FactionType)edit.Faction, edit.Team, edit.Color);
+        private void ApplyMemberEdit(int connectionId, LobbySlotEditMessage edit)
+        {
+            FactionType faction = (FactionType)edit.Faction;
+            // The value comes from another PC: an edit with an unknown faction is ignored.
+            if (_factions.Contains(faction))
+            {
+                _model.TryEditMemberSlot(connectionId, faction, edit.Team, edit.Color);
+            }
+        }
 
         // The online route swaps this screen for the new mode's screen.
         private void SwitchMode(LobbyMode mode) => _online.SwitchLobbyMode(mode);

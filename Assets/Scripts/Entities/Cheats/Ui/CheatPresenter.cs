@@ -260,12 +260,13 @@ namespace EmpireAtWar.Presenters.Cheats
         private void SpawnAllShips(FactionType faction)
         {
             int spawned = 0;
-            Dictionary<ShipType, FactionData> ships = _factionCatalog.Get(faction).Ships;
+            FactionDefinition definition = _factionCatalog.Get(faction);
+            Dictionary<ShipType, FactionData> ships = definition.Ships;
             foreach (ShipType type in ships.Keys)
             {
                 if (_cheatService.ForceSpawnShipAtDefaultZone(CreateRequest(faction, type))) spawned++;
             }
-            _view.SetStatus($"Spawned {spawned} of {ships.Count} {faction.GetDisplayName()} ships; others had no valid spawn position.");
+            _view.SetStatus($"Spawned {spawned} of {ships.Count} {definition.DisplayName} ships; others had no valid spawn position.");
         }
 
         private void AddPlatformReinforcement(DefendPlatformType type)

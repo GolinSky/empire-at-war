@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Audio;
@@ -85,14 +86,15 @@ namespace EmpireAtWar.Tests.Editor
         {
             var model = new SkirmishModel(TestStartingMoney.Default);
             var audio = new SelectionAudio();
-            var controller = new SkirmishRouteUiController(null, null, null, null, model, null, audio, new UnexpectedPopupService(), null, null);
-            controller.SelectSlotFaction(0, (int)FactionType.Republic);
-            controller.SelectSlotFaction(1, (int)FactionType.Empire);
+            FactionCatalog factions = TestFactionCatalog.Load();
+            var controller = new SkirmishRouteUiController(null, null, null, null, model, null, audio, new UnexpectedPopupService(), null, null, factions);
+            controller.SelectSlotFaction(0, factions.IndexOf(FactionType.Republic));
+            controller.SelectSlotFaction(1, factions.IndexOf(FactionType.Empire));
             Assert.That(audio.Count, Is.Zero);
-            controller.SelectSlotFaction(0, (int)FactionType.Empire);
+            controller.SelectSlotFaction(0, factions.IndexOf(FactionType.Empire));
             Assert.That(audio.Count, Is.EqualTo(1));
             Assert.That(audio.Faction, Is.EqualTo(FactionType.Empire));
-            controller.SelectSlotFaction(0, (int)FactionType.Empire);
+            controller.SelectSlotFaction(0, factions.IndexOf(FactionType.Empire));
             Assert.That(audio.Count, Is.EqualTo(1));
         }
 
@@ -101,12 +103,13 @@ namespace EmpireAtWar.Tests.Editor
         {
             var model = new SurvivalModel();
             var audio = new SelectionAudio();
-            var controller = new SurvivalRouteUiController(null, null, model, null, audio, null);
-            controller.SelectPlayer((int)FactionType.Republic);
-            controller.SelectEnemy((int)FactionType.Empire);
-            controller.SelectAlly((int)FactionType.Empire + 1);
+            FactionCatalog factions = TestFactionCatalog.Load();
+            var controller = new SurvivalRouteUiController(null, null, model, null, audio, null, factions);
+            controller.SelectPlayer(factions.IndexOf(FactionType.Republic));
+            controller.SelectEnemy(factions.IndexOf(FactionType.Empire));
+            controller.SelectAlly(factions.IndexOf(FactionType.Empire) + 1);
             Assert.That(audio.Count, Is.Zero);
-            controller.SelectPlayer((int)FactionType.Rebellion);
+            controller.SelectPlayer(factions.IndexOf(FactionType.Rebellion));
             Assert.That(audio.Count, Is.EqualTo(1));
             Assert.That(audio.Faction, Is.EqualTo(FactionType.Rebellion));
         }
@@ -116,7 +119,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var model = new SkirmishModel(TestStartingMoney.Default);
             var audio = new SelectionAudio();
-            _ = new SkirmishRouteUiController(null, null, null, null, model, null, audio, new UnexpectedPopupService(), null, null);
+            _ = new SkirmishRouteUiController(null, null, null, null, model, null, audio, new UnexpectedPopupService(), null, null, TestFactionCatalog.Load());
             model.SelectSlotFaction(0, FactionType.Empire);
             Assert.That(audio.Count, Is.Zero);
         }

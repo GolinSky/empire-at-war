@@ -57,7 +57,7 @@ namespace EmpireAtWar.Ui.Hud.Flow
                         ? Describe(squadronData, _icons.GetSquadronIcon(squadron), loss.Count)
                         : (RetiredUnitName(squadron.ToString()), _icons.GetSquadronIcon(squadron), loss.Count);
                 case BattleLossKind.SpaceStation:
-                    return ($"{loss.StationFaction.GetDisplayName()} Space Station (Level {loss.StationLevel})",
+                    return ($"{_factions.Get(loss.StationFaction).DisplayName} Space Station (Level {loss.StationLevel})",
                         _stations.GetSecondStationFactionData(loss.StationFaction).Icon, loss.Count);
                 case BattleLossKind.DefendPlatform:
                     if (loss.DefendPlatformType == DefendPlatformType.BattleAsteroid)

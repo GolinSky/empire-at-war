@@ -49,6 +49,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         [SerializeField] private CanvasGroup startGameContent;
         [SerializeField] private TooltipHoverView tooltipHover;
         private TeamColorPalette _palette;
+        private FactionCatalog _factions;
         private string _offlineStartLabel;
         private string _lobbyStatus = string.Empty;
         private ISkirmishAvatarSource _avatars;
@@ -76,12 +77,12 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
                 return;
             }
 
-            if (_model == null || _presenter == null || _palette == null)
+            if (_model == null || _presenter == null || _palette == null || _factions == null)
             {
                 throw new InvalidOperationException("Skirmish UI dependencies must be set before initialization.");
             }
 
-            string[] factionOptions = FactionDisplayNames.GetAll();
+            string[] factionOptions = _factions.GetDisplayNames();
             string[] teamOptions = CreateTeamOptions(_model.TeamCount);
             colorPalette.Initialize(_palette);
             colorPalette.ColorSelected += SelectColor;
@@ -165,9 +166,10 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             _presenter = presenter;
         }
 
-        public void SetData(TeamColorPalette palette)
+        public void SetData(TeamColorPalette palette, FactionCatalog factions)
         {
             _palette = palette;
+            _factions = factions;
         }
 
         /// <summary>Online lobby: Steam avatars for the members' rows.</summary>
@@ -228,7 +230,8 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             for (int i = 0; i < slotRows.Length; i++)
             {
                 SkirmishSlotSetup slot = _model.Slots[i];
-                slotRows[i].Render(slot, _palette.GetColor(slot.ColorIndex), _palette.GetName(slot.ColorIndex),
+                slotRows[i].Render(slot, _factions.IndexOf(slot.Faction), _palette.GetColor(slot.ColorIndex),
+                    _palette.GetName(slot.ColorIndex),
                     CreateRowState(i));
             }
 

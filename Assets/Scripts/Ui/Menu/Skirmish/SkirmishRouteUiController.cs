@@ -1,5 +1,6 @@
 using EmpireAtWar.Platform.Input;
 using System;
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
@@ -24,6 +25,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         private readonly SkirmishModel _model;
         private readonly ISettingsService _settings;
         private readonly IAssetService _assets;
+        private readonly FactionCatalog _factions;
         private readonly TooltipRequests _tooltips;
         private TooltipHoverSubscription _tooltipHover;
 
@@ -36,10 +38,11 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             ITooltipService tooltipService,
             SkirmishModel model, TeamColorPalette teamColorPalette,
             IMenuFactionSfxService factionAudio, IPopupService popups, ISettingsService settings,
-            IAssetService assets) : base(uiService, cancelRouter)
+            IAssetService assets, FactionCatalog factions) : base(uiService, cancelRouter)
         {
             _settings = settings;
             _assets = assets;
+            _factions = factions;
             _planetPicker = new SkirmishPlanetPicker(uiService, popups);
             _teamColorPalette = teamColorPalette;
             _factionAudio = factionAudio;
@@ -71,7 +74,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
                 _ui = CreateUi<SkirmishUi>();
                 _ui.SetModel(_model);
                 _ui.AssignPresenter(this);
-                _ui.SetData(_teamColorPalette);
+                _ui.SetData(_teamColorPalette, _factions);
                 _ui.Initialize();
                 _ui.PlanetSelectionRequested += OpenPlanetPicker;
                 _model.Changed += Render;
@@ -134,8 +137,9 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         public void SelectSlotFaction(int slotIndex, int factionIndex)
         {
             SkirmishSlotSetup slot = _model.Slots[slotIndex];
-            bool changed = slot.IsHuman && slot.Faction != (FactionType)factionIndex;
-            _model.SelectSlotFaction(slotIndex, (FactionType)factionIndex);
+            FactionType faction = _factions.At(factionIndex).FactionType;
+            bool changed = slot.IsHuman && slot.Faction != faction;
+            _model.SelectSlotFaction(slotIndex, faction);
             if (changed) _factionAudio.PlaySelection(slot.Faction);
         }
 

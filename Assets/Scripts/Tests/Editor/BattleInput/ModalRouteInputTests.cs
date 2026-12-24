@@ -56,7 +56,8 @@ namespace EmpireAtWar.Tests.Editor
         private void InitializePauseMenu(BattleDefinition battle)
         {
             _pause = new PauseMenuUiController(_ui, _cancelRouter, null, _state,
-                null, _saveActions, _save, _inputLock, battle, new OfflineSession(PlayerId.None), new SkirmishFlowStub());
+                null, _saveActions, _save, _inputLock, battle, new OfflineSession(PlayerId.None), new SkirmishFlowStub(),
+                TestFactionCatalog.Load());
             _pause.Initialize();
         }
 
