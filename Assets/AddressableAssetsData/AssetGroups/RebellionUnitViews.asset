@@ -135,6 +135,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4faddb92ac7c2d942a68b22007b1420a
+    m_Address: ProfundityShipView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 532a740159cffbd46a317fa64a34529e
     m_Address: NebulaReinforcementView
     m_ReadOnly: 0
@@ -377,6 +382,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b32b5a7adb5158d43b8e207f1a0d5e4a
     m_Address: MonCalCruiserReinforcementView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b66a737c9902d0f49955e2d000111d74
+    m_Address: ProfundityReinforcementView
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

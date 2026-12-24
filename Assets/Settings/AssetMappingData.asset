@@ -2415,3 +2415,17 @@ MonoBehaviour:
         m_SubObjectType: 
         m_SubObjectGUID: 
         m_EditorAssetChanged: 0
+    - key: ProfundityShipView
+      value:
+        m_AssetGUID: 4faddb92ac7c2d942a68b22007b1420a
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
+    - key: ProfundityShipData
+      value:
+        m_AssetGUID: c2d5f1eff47f62b4ca8c62e7c52a1ccb
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0

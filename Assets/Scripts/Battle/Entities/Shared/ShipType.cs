@@ -91,6 +91,7 @@ namespace EmpireAtWar.Battle.Entities
         ViscountPrototype = 331,
         ViscountDreadnought = 332,
         SunderedHeart = 333,
+        Profundity = 334,
 
         //underworld
         Crusader = 400,

@@ -81,13 +81,13 @@ MonoBehaviour:
           type: 3}
     - key: 304
       value:
-        displayName: Profundity
+        displayName: MC75
         description: 
         role: Torpedo capital ship / Shield disabler
         iconKey: 80ed7da538f88cc41a288cdfeecf753a:21300000
         isHero: 0
         isUnique: 0
-        <Name>k__BackingField: MC75 Profundity
+        <Name>k__BackingField: MC75 Star Cruiser
         <MaxCount>k__BackingField: 3
         <AvailableLevel>k__BackingField: 4
         <Price>k__BackingField: 5000
@@ -414,6 +414,22 @@ MonoBehaviour:
         <BuildTime>k__BackingField: 58
         <UnitCapacity>k__BackingField: 8
         <Icon>k__BackingField: {fileID: 21300000, guid: 03a9f5aeb3e3203498199f29a68e2469,
+          type: 3}
+    - key: 334
+      value:
+        displayName: Profundity
+        description: 
+        role: Hero cruiser / Torpedoes and shield disabler
+        iconKey: 80ed7da538f88cc41a288cdfeecf753a:21300000
+        isHero: 1
+        isUnique: 0
+        <Name>k__BackingField: Profundity / Admiral Raddus
+        <MaxCount>k__BackingField: 1
+        <AvailableLevel>k__BackingField: 4
+        <Price>k__BackingField: 9000
+        <BuildTime>k__BackingField: 55
+        <UnitCapacity>k__BackingField: 8
+        <Icon>k__BackingField: {fileID: 21300000, guid: 80ed7da538f88cc41a288cdfeecf753a,
           type: 3}
   squadrons:
     keyValue:

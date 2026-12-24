@@ -52,7 +52,7 @@ Counts are fixture source files carrying a category on the class or on one of it
 | `Navigation` | 31 |
 | `NavigationExhaustive` | 1 |
 | `Networking` | 18 |
-| `Ships` | 46 |
+| `Ships` | 47 |
 | `Simulation` | 7 |
 | `Squadrons` | 24 |
 | `Ui` | 46 |
@@ -473,6 +473,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [MC30cPrefabTests.cs](../../Assets/Scripts/Tests/Editor/Ships/MC30cPrefabTests.cs)
 - [ProcursatorShipTests.cs](../../Assets/Scripts/Tests/Editor/Ships/ProcursatorShipTests.cs)
 - [RaiderCorvetteTests.cs](../../Assets/Scripts/Tests/Editor/Ships/RaiderCorvetteTests.cs)
+- [RebellionHeroCruiserTests.cs](../../Assets/Scripts/Tests/Editor/Ships/RebellionHeroCruiserTests.cs)
 - [ResurgentShipTests.cs](../../Assets/Scripts/Tests/Editor/Ships/ResurgentShipTests.cs)
 - [SeparatistHeroCapitalTests.cs](../../Assets/Scripts/Tests/Editor/Ships/SeparatistHeroCapitalTests.cs)
 - [ShipAssetIntegrityTests.cs](../../Assets/Scripts/Tests/Editor/Ships/ShipAssetIntegrityTests.cs)

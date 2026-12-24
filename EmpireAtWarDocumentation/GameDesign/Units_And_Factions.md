@@ -38,6 +38,7 @@ verification: Checked faction roster entries, 7-tier warship class ladder, 27
 - CR90: `Corvette`, anti-fighter/anti-bomber. Base hull/shields `600/600`, speed `35` units/s. Eight baked `Laser` and two `PointDefense` mounts.
 - CR90 purchase: `1,250` credits, `20 s`, level `1`, population `3`, maximum `10`. No hangar bays. Power to Engines uses `BoostEnginePower` (ID `4`).
 - Sundered Heart (2026-12-24): Rebel hero `Corvette`, one at a time, no abilities yet → [[AssetPipeline/Imports/Sundered Heart Import]].
+- Profundity (2026-12-24): Rebel hero version of the MC75, same `HeavyCruiser` hull and guns, one at a time; Full Salvo + Power to Shields; the normal ship is now shown as `MC75` → [[AssetPipeline/Imports/MC75 Profundity Import]].
 - Underworld (2026-12-24): Tagge `BattleCruiser`, Dor'bulla and Qunaalac `Capital`, Bloodstar hero `Capital`; Mandalorian Keldabe `Capital` at the merchant dock for every faction → [[AssetPipeline/Imports/AotR Capitals Import]].
 - Vulture: `Fighter` with `13` members, each `44` hull and `0` shields. Base combined hull `572`, cruise/combat speed `43.2/48` units/s, and `13` baked weapon mounts (one laser per fighter).
 - Endurance: three hangar bays with `8` reserve and `2` maximum active squadrons each.

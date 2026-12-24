@@ -555,6 +555,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c2d5f1eff47f62b4ca8c62e7c52a1ccb
+    m_Address: ProfundityShipData
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c518047910b28c04c9329ac0f24d7cbb
     m_Address: QuasarFireShipData
     m_ReadOnly: 0

@@ -31,7 +31,7 @@ public static class RegisterMC75
         value.FindPropertyRelative("description").stringValue="MC75 capital ship armed with proton and ion torpedoes, close-range turbolasers, heavy lasers and point defense. Full Salvo triples torpedo fire rate while slowing its other weapons for 20 seconds. Carries X-Wing and Y-Wing squadrons.";
         value.FindPropertyRelative("role").stringValue="Torpedo capital ship / Shield disabler";
         value.FindPropertyRelative("iconKey").stringValue=iconKey;value.FindPropertyRelative("isHero").boolValue=false;
-        value.FindPropertyRelative("<Name>k__BackingField").stringValue="MC75 Profundity";
+        value.FindPropertyRelative("<Name>k__BackingField").stringValue="MC75 Star Cruiser";
         value.FindPropertyRelative("<MaxCount>k__BackingField").intValue=3;
         value.FindPropertyRelative("<AvailableLevel>k__BackingField").intValue=3;
         value.FindPropertyRelative("<Price>k__BackingField").intValue=13000;

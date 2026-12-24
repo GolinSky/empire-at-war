@@ -45,6 +45,15 @@ reviewed: 2026-10-20
 - Unity imports and compilation complete; no MC75 import/serialization errors. Unrelated concurrent TIE Avenger builder logged a float-property error. Main menu scene remained clean.
 - No automated tests or Play Mode run. Runtime and balance acceptance → [[TODOs/User_Acceptance_Queue]].
 
+## Hero: Profundity (2026-12-24)
+- `ShipType.Profundity = 334`, name "Profundity / Admiral Raddus". The normal ship's display name changed `Profundity` → `MC75`.
+- `ProfundityShipView` and `ProfundityReinforcementView` are prefab variants of the MC75's; model, icon, wreck and hardpoints (`34`) are shared → MC75 prefab changes reach the hero.
+- Hull `37,500` (MC75 `25,000`), shields `15,000` (`10,000`), damage ×`1.5` (`1,002` → `1,503`/s). Speed, class and hangar as the MC75.
+- Abilities: Full Salvo + Power to Shields (`BoostShieldPower`).
+- Price `9,000`, level `4`, build `55 s`, capacity `8`, max `1`. Voices: Mon Calamari crew set. AI job: `Line`, `Quality`.
+- Values and registration: `Tools/Blender/MC75Profundity/BuildHero.cs`; safe to run again. It does not copy later MC75 data changes into the hero data.
+- Verified: compile, saved asset checks. Tests (`RebellionHeroCruiserTests`) and battle not run.
+
 ## Files
 - Installed source: `D:/SteamLibrary/steamapps/workshop/content/32470/1397421866/Data/ART/MODELS/RV_Profundity.ALO`; XML `SpaceUnitsCapital.xml`, `Hardpoints_Rebel_Space.xml`.
 - Tools: `Tools/Blender/prepare_mc75_profundity.py`, `export_mc75_profundity.py`, `MC75Profundity/{BuildArt,BuildGameplay,Register,Render,Inspect}.cs`.

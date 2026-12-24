@@ -679,3 +679,10 @@ MonoBehaviour:
         m_SubObjectType: 
         m_SubObjectGUID: 
         m_EditorAssetChanged: 0
+    - key: 334
+      value:
+        m_AssetGUID: c2d5f1eff47f62b4ca8c62e7c52a1ccb
+        m_SubObjectName: 
+        m_SubObjectType: 
+        m_SubObjectGUID: 
+        m_EditorAssetChanged: 0
