@@ -57,7 +57,7 @@ namespace EmpireAtWar.Tests.Editor
             FactionData factionData = new FactionData();
             SetBackingField(factionData, nameof(FactionData.MaxCount), 1);
             SetBackingField(factionData, nameof(FactionData.BuildTime), 10);
-            return new ShipUnitRequest(factionData, ShipType.Venator);
+            return new ShipUnitRequest(factionData, TestUnits.VENATOR);
         }
 
         private static void SetBackingField<T>(object target, string propertyName, T value)

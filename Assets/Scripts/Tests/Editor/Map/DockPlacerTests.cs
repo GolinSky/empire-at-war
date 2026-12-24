@@ -274,10 +274,10 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         private static MapStation[] Stations(IReadOnlyList<Vector3> positions) => positions.Select((position, index) =>
-            new MapStation(FactionType.Republic, new PlayerId(index), position, 396f)).ToArray();
+            new MapStation(TestFactions.REPUBLIC, new PlayerId(index), position, 396f)).ToArray();
 
         private static PlayerSlot[] Players(int count) => Enumerable.Range(0, count).Select(index => new PlayerSlot(
-            new PlayerId(index), new TeamId(index), FactionType.Republic, PlayerController.Ai, EnemyAiDifficulty.Medium,
+            new PlayerId(index), new TeamId(index), TestFactions.REPUBLIC, PlayerController.Ai, EnemyAiDifficulty.Medium,
             index)).ToArray();
 
         private static MapLane Lane(Vector3 start, Vector3 end) => new MapLane(new[] { start, end });

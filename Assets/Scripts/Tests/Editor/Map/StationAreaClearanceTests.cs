@@ -12,14 +12,15 @@ namespace EmpireAtWar.Tests.Editor
     [Category("Map")]
     public sealed class StationAreaClearanceTests
     {
-        [TestCase(FactionType.Republic)]
-        [TestCase(FactionType.Empire)]
-        [TestCase(FactionType.Rebellion)]
-        [TestCase(FactionType.Separatist)]
-        [TestCase(FactionType.Underworld)]
+        [TestCase(TestFactions.REPUBLIC)]
+        [TestCase(TestFactions.EMPIRE)]
+        [TestCase(TestFactions.REBELLION)]
+        [TestCase(TestFactions.SEPARATIST)]
+        [TestCase(TestFactions.UNDERWORLD)]
         public void StationPrefab_BindsItsHullBoxAsNavigationHull(FactionType faction)
         {
-            string path = $"Assets/Prefabs/Models/Stations/{faction}/{faction}SpaceStationView.prefab";
+            string key = FactionLogKeys.Get(faction);
+            string path = $"Assets/Prefabs/Models/Stations/{key}/{key}SpaceStationView.prefab";
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             StationEntity station = prefab.GetComponent<StationEntity>();
             // Level meshes carry concave MeshColliders for pointer picks; the hull box is the only other collider.
@@ -43,9 +44,9 @@ namespace EmpireAtWar.Tests.Editor
                 BoxCollider hull = station.AddComponent<BoxCollider>();
                 hull.center = new Vector3(0f, 5f, 0f);
                 hull.size = new Vector3(100f, 20f, 100f);
-                var facade = new StationFootprintFacade(settings, FactionType.Republic, hull);
+                var facade = new StationFootprintFacade(settings, TestFactions.REPUBLIC, hull);
 
-                Assert.That(facade.NavigationRadius, Is.EqualTo(settings.GetStationRadius(FactionType.Republic)));
+                Assert.That(facade.NavigationRadius, Is.EqualTo(settings.GetStationRadius(TestFactions.REPUBLIC)));
                 Assert.That(facade.HullBottom, Is.EqualTo(-45f));
                 Assert.That(facade.HullTop, Is.EqualTo(-25f));
 
@@ -103,7 +104,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         private static PlayerSlot Player(int id, int team) => new PlayerSlot(new PlayerId(id), new TeamId(team),
-            FactionType.Republic, PlayerController.Ai, EnemyAiDifficulty.Medium, id);
+            TestFactions.REPUBLIC, PlayerController.Ai, EnemyAiDifficulty.Medium, id);
 
         private static MapStation Station(PlayerSlot player, float x) =>
             new MapStation(player.Faction, player.Id, new Vector3(x, 0f, 0f), 100f);

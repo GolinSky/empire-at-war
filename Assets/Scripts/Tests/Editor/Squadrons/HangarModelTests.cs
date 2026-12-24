@@ -23,7 +23,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Upgrade_RepairsHangarAndResumesReserveLaunches(bool individualBay)
         {
             var root = new GameObject("Hangar repair test");
-            var data = new TestHangarData(new HangarBay(SquadronType.Delta7, 3, 1));
+            var data = new TestHangarData(new HangarBay(TestUnits.DELTA7, 3, 1));
             var health = new HealthModel(data, null, new CombatModifiers(), new HardPointHealthBudget());
             var hardPointModel = new HardPointModel(HardPointType.Hangar, 0);
             health.InitializeHardPoints(new[] { hardPointModel });
@@ -76,7 +76,7 @@ namespace EmpireAtWar.Tests.Editor
             var root = new GameObject("Replacement request test");
             try
             {
-                var data = new TestHangarData(new HangarBay(SquadronType.Delta7, 3, 1));
+                var data = new TestHangarData(new HangarBay(TestUnits.DELTA7, 3, 1));
                 var model = new HangarModel(data);
                 Assert.That(model.TryLaunch(INITIAL_DELAY, out _), Is.True);
                 model.SquadronLost(0);
@@ -164,7 +164,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SquadronLost_FastLauncherWaitsFiveSecondsFromTheLostLaunch()
         {
-            var model = new HangarModel(new TestHangarData(new HangarBay(SquadronType.Delta7, 2, 1))
+            var model = new HangarModel(new TestHangarData(new HangarBay(TestUnits.DELTA7, 2, 1))
             {
                 HangarLaunchInterval = 1f
             });
@@ -194,8 +194,8 @@ namespace EmpireAtWar.Tests.Editor
         public void SquadronLost_DoesNotDelayAnotherBaysScheduledLaunch()
         {
             var model = new HangarModel(new TestHangarData(
-                new HangarBay(SquadronType.XWing, 2, 1),
-                new HangarBay(SquadronType.YWing, 2, 1)));
+                new HangarBay(TestUnits.X_WING, 2, 1),
+                new HangarBay(TestUnits.Y_WING, 2, 1)));
             Assert.That(model.TryLaunch(INITIAL_DELAY, out _), Is.True);
             model.AdvanceCooldown(LAUNCH_INTERVAL - 1f);
 
@@ -209,7 +209,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void TwoSlotBay_WaitsUntilOldestLaunchLeavesFiveSecondWindow()
         {
-            var model = new HangarModel(new TestHangarData(new HangarBay(SquadronType.Delta7, 5, 2))
+            var model = new HangarModel(new TestHangarData(new HangarBay(TestUnits.DELTA7, 5, 2))
             {
                 HangarLaunchInterval = 1f
             });
@@ -259,9 +259,9 @@ namespace EmpireAtWar.Tests.Editor
         public void DisableBay_StopsOnlyItsLaunches()
         {
             var model = new HangarModel(new TestHangarData(
-                new HangarBay(SquadronType.XWing, 3, 1),
-                new HangarBay(SquadronType.YWing, 3, 1),
-                new HangarBay(SquadronType.AWing, 3, 1)));
+                new HangarBay(TestUnits.X_WING, 3, 1),
+                new HangarBay(TestUnits.Y_WING, 3, 1),
+                new HangarBay(TestUnits.A_WING, 3, 1)));
 
             model.DisableBay(0);
             Assert.That(model.TryLaunch(INITIAL_DELAY, out int bay), Is.True);
@@ -277,8 +277,8 @@ namespace EmpireAtWar.Tests.Editor
         public void DisableBay_AllDestroyedStopsLaunchingAndReplacement()
         {
             var model = new HangarModel(new TestHangarData(
-                new HangarBay(SquadronType.XWing, 3, 1),
-                new HangarBay(SquadronType.YWing, 3, 1)));
+                new HangarBay(TestUnits.X_WING, 3, 1),
+                new HangarBay(TestUnits.Y_WING, 3, 1)));
             model.TryLaunch(INITIAL_DELAY, out _);
 
             model.DisableBay(0);
@@ -292,15 +292,15 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         private static HangarModel CreateModel(int reserve, int maxActive) =>
-            new HangarModel(new TestHangarData(new HangarBay(SquadronType.Delta7, reserve, maxActive)));
+            new HangarModel(new TestHangarData(new HangarBay(TestUnits.DELTA7, reserve, maxActive)));
 
         [Test]
         public void PendingLaunchCount_UsesFreeSlotsAndStockOfOperationalBays()
         {
             var model = new HangarModel(new TestHangarData(
-                new HangarBay(SquadronType.XWing, 6, 2),
-                new HangarBay(SquadronType.YWing, 1, 2),
-                new HangarBay(SquadronType.TIEFighter, 0, 0)));
+                new HangarBay(TestUnits.X_WING, 6, 2),
+                new HangarBay(TestUnits.Y_WING, 1, 2),
+                new HangarBay(TestUnits.TIE_FIGHTER, 0, 0)));
             Assert.That(model.PendingLaunchCount, Is.EqualTo(3));
 
             model.TryLaunchImmediately(out _);
@@ -322,8 +322,8 @@ namespace EmpireAtWar.Tests.Editor
         public void PendingLaunchCount_RestoredOverCapWingDoesNotSubtractOtherBays()
         {
             var model = new HangarModel(new TestHangarData(
-                new HangarBay(SquadronType.XWing, 3, 1),
-                new HangarBay(SquadronType.YWing, 3, 1)));
+                new HangarBay(TestUnits.X_WING, 3, 1),
+                new HangarBay(TestUnits.Y_WING, 3, 1)));
             model.AdoptLaunched(0);
             model.AdoptLaunched(0);
             Assert.That(model.PendingLaunchCount, Is.EqualTo(1));
@@ -359,8 +359,8 @@ namespace EmpireAtWar.Tests.Editor
         public void HangarMaxActiveZero_DisablesAllLaunchesAndPendingCount()
         {
             var data = new TestHangarData(
-                new HangarBay(SquadronType.XWing, 4, 2),
-                new HangarBay(SquadronType.YWing, 2, 1))
+                new HangarBay(TestUnits.X_WING, 4, 2),
+                new HangarBay(TestUnits.Y_WING, 2, 1))
             {
                 HangarMaxActive = 0
             };
@@ -377,9 +377,9 @@ namespace EmpireAtWar.Tests.Editor
         public void HangarMaxActiveOne_RotatesBaysOneAtATimeAsSquadronsDie()
         {
             var data = new TestHangarData(
-                new HangarBay(SquadronType.Vulture, 4, 2),
-                new HangarBay(SquadronType.DroidBomber, 2, 1),
-                new HangarBay(SquadronType.Belbullab22, 2, 1))
+                new HangarBay(TestUnits.VULTURE, 4, 2),
+                new HangarBay(TestUnits.DROID_BOMBER, 2, 1),
+                new HangarBay(TestUnits.BELBULLAB22, 2, 1))
             {
                 HangarMaxActive = 1
             };

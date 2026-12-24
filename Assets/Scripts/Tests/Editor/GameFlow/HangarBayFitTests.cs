@@ -20,7 +20,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Fit_SameBays_ReturnsSavedHangar()
         {
-            HangarBay[] bays = { Bay(SquadronType.TIEFighter, 5), Bay(SquadronType.TIEBomber, 4) };
+            HangarBay[] bays = { Bay(TestUnits.TIE_FIGHTER, 5), Bay(TestUnits.TIE_BOMBER, 4) };
             HangarSave saved = HangarSave.Create(new[] { 2, 4 }, 3f,
                 new[] { LaunchedSquadronSave.Create(7, 0) }, ToSave(bays));
 
@@ -33,13 +33,13 @@ namespace EmpireAtWar.Tests.Editor
         {
             HangarBay[] savedBays =
             {
-                Bay(SquadronType.TIEFighter, 5), Bay(SquadronType.TIEBomber, 4), Bay(SquadronType.TIEInterceptor, 3)
+                Bay(TestUnits.TIE_FIGHTER, 5), Bay(TestUnits.TIE_BOMBER, 4), Bay(TestUnits.TIE_INTERCEPTOR, 3)
             };
             HangarSave saved = HangarSave.Create(new[] { 3, 4, 1 }, 2.5f, new[]
             {
                 LaunchedSquadronSave.Create(10, 1), LaunchedSquadronSave.Create(11, 2)
             }, ToSave(savedBays));
-            HangarBay[] bays = { Bay(SquadronType.TIEFighter, 8), Bay(SquadronType.TIEInterceptor, 3) };
+            HangarBay[] bays = { Bay(TestUnits.TIE_FIGHTER, 8), Bay(TestUnits.TIE_INTERCEPTOR, 3) };
 
             HangarSave fitted = HangarBayFit.Fit(saved, bays, CARRIER_ID, out int released);
 
@@ -56,9 +56,9 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Fit_TwoBaysOfOneType_UsesEachSavedBayOnceAndFillsNewBay()
         {
-            HangarBay[] savedBays = { Bay(SquadronType.XWing, 4), Bay(SquadronType.XWing, 4) };
+            HangarBay[] savedBays = { Bay(TestUnits.X_WING, 4), Bay(TestUnits.X_WING, 4) };
             HangarSave saved = HangarSave.Create(new[] { 1, 2 }, 0f, Array.Empty<LaunchedSquadronSave>(), ToSave(savedBays));
-            HangarBay[] bays = { Bay(SquadronType.AWing, 3), Bay(SquadronType.XWing, 4), Bay(SquadronType.XWing, 4) };
+            HangarBay[] bays = { Bay(TestUnits.A_WING, 3), Bay(TestUnits.X_WING, 4), Bay(TestUnits.X_WING, 4) };
 
             HangarSave fitted = HangarBayFit.Fit(saved, bays, CARRIER_ID, out _);
 
@@ -72,7 +72,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 LaunchedSquadronSave.Create(20, 0), LaunchedSquadronSave.Create(21, 2)
             });
-            HangarBay[] bays = { Bay(SquadronType.XWing, 4), Bay(SquadronType.YWing, 4) };
+            HangarBay[] bays = { Bay(TestUnits.X_WING, 4), Bay(TestUnits.Y_WING, 4) };
 
             HangarSave fitted = HangarBayFit.Fit(saved, bays, CARRIER_ID, out int released);
 
@@ -85,7 +85,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Fit_SaveWithoutBayTypesAndSameCount_ReturnsSavedHangar()
         {
             HangarSave saved = HangarSave.Create(new[] { 1, 2 }, 0f, Array.Empty<LaunchedSquadronSave>());
-            HangarBay[] bays = { Bay(SquadronType.XWing, 4), Bay(SquadronType.YWing, 4) };
+            HangarBay[] bays = { Bay(TestUnits.X_WING, 4), Bay(TestUnits.Y_WING, 4) };
 
             Assert.That(HangarBayFit.Fit(saved, bays, CARRIER_ID, out _), Is.SameAs(saved));
         }
@@ -105,7 +105,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Fit_HangarAdded_StartsEveryBayFull()
         {
-            HangarBay[] bays = { Bay(SquadronType.XWing, 4), Bay(SquadronType.YWing, 2) };
+            HangarBay[] bays = { Bay(TestUnits.X_WING, 4), Bay(TestUnits.Y_WING, 2) };
 
             HangarSave fitted = HangarBayFit.Fit(null, bays, CARRIER_ID, out _);
 
@@ -116,7 +116,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Fit_CorruptHangar_Throws()
         {
-            HangarBay[] bays = { Bay(SquadronType.XWing, 4) };
+            HangarBay[] bays = { Bay(TestUnits.X_WING, 4) };
             HangarSave mismatched = HangarSave.Create(new[] { 1, 2 }, 0f, Array.Empty<LaunchedSquadronSave>(), ToSave(bays));
             HangarSave negative = HangarSave.Create(new[] { -1, 2 }, 0f, Array.Empty<LaunchedSquadronSave>());
             HangarSave badBay = HangarSave.Create(new[] { 1, 2 }, 0f, new[] { LaunchedSquadronSave.Create(40, 5) });

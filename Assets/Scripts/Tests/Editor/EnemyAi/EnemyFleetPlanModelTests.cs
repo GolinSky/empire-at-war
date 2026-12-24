@@ -14,12 +14,12 @@ namespace EmpireAtWar.Tests.Editor
     {
         private const int ROOM = 1000;
 
-        private static readonly UnitTypeId Arquitens = UnitTypeId.Ship(ShipType.Arquitens);
-        private static readonly UnitTypeId Pelta = UnitTypeId.Ship(ShipType.Pelta);
-        private static readonly UnitTypeId Victory = UnitTypeId.Ship(ShipType.Victory);
-        private static readonly UnitTypeId Carrack = UnitTypeId.Ship(ShipType.Carrack);
-        private static readonly UnitTypeId Mandator = UnitTypeId.Ship(ShipType.Mandator);
-        private static readonly UnitTypeId YWing = UnitTypeId.Squadron(EmpireAtWar.Battle.Entities.SquadronType.YWing);
+        private static readonly UnitTypeId Arquitens = UnitTypeId.Ship(TestUnits.ARQUITENS);
+        private static readonly UnitTypeId Pelta = UnitTypeId.Ship(TestUnits.PELTA);
+        private static readonly UnitTypeId Victory = UnitTypeId.Ship(TestUnits.VICTORY);
+        private static readonly UnitTypeId Carrack = UnitTypeId.Ship(TestUnits.CARRACK);
+        private static readonly UnitTypeId Mandator = UnitTypeId.Ship(TestUnits.MANDATOR);
+        private static readonly UnitTypeId YWing = UnitTypeId.Squadron(TestUnits.Y_WING);
 
         private static float[] NeutralWeights() =>
             Enumerable.Repeat(1f, EnemyFleetPlanModel.JobCount).ToArray();
@@ -56,9 +56,9 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(pick.Unit, Is.EqualTo(Carrack));
         }
 
-        [TestCase(2, 100000f, ShipType.Pelta)]
-        [TestCase(3, 2000f, ShipType.Pelta)]
-        [TestCase(3, 5000f, ShipType.Arquitens)]
+        [TestCase(2, 100000f, TestUnits.PELTA)]
+        [TestCase(3, 2000f, TestUnits.PELTA)]
+        [TestCase(3, 5000f, TestUnits.ARQUITENS)]
         public void Grade_StepsDownByLevelAndMoney(int level, float spend, ShipType expected)
         {
             var jobs = new TestFleetJobs()
@@ -96,8 +96,8 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         // D6: a richer fleet uses last-resort units only while the job has no unlocked entry of its own.
-        [TestCase(4, ShipType.Victory, 0)]
-        [TestCase(3, ShipType.Arquitens, 1)]
+        [TestCase(4, TestUnits.VICTORY, 0)]
+        [TestCase(3, TestUnits.ARQUITENS, 1)]
         public void RichFleet_UsesLastResortOnlyWithoutAnUnlockedOwnEntry(int level, ShipType expected,
             int ownedArquitensCounted)
         {
@@ -520,8 +520,8 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(pick.Unit, Is.EqualTo(Pelta));
         }
 
-        [TestCase(2, ShipType.Pelta)]
-        [TestCase(3, ShipType.Victory)]
+        [TestCase(2, TestUnits.PELTA)]
+        [TestCase(3, TestUnits.VICTORY)]
         public void FullCarrierJob_BuysExtrasOnlyOnceLineIsFilledALot(int ownedLine, ShipType expected)
         {
             var jobs = new TestFleetJobs()
@@ -680,8 +680,8 @@ namespace EmpireAtWar.Tests.Editor
         // Plan Step 3 (battle 20261208_162443: 2,000 Cheap ships bought at 676/s income): the grade follows money +
         // income. A Standard ship within the grade reach is picked although the spend limit pays only the Cheap one;
         // out of reach (low income) the Cheap one is picked.
-        [TestCase(100f, ShipType.Arquitens, TestName = "Grade_StandardWithinReachAboveTheSpendLimit_IsPicked")]
-        [TestCase(10f, ShipType.Pelta, TestName = "Grade_StandardOutOfReach_TakesTheCheapShip")]
+        [TestCase(100f, TestUnits.ARQUITENS, TestName = "Grade_StandardWithinReachAboveTheSpendLimit_IsPicked")]
+        [TestCase(10f, TestUnits.PELTA, TestName = "Grade_StandardOutOfReach_TakesTheCheapShip")]
         public void Grade_FollowsMoneyAndIncome(float incomePerSecond, ShipType expected)
         {
             const float MONEY = 2000f;
@@ -698,7 +698,7 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(Select(plan, units, out FleetPlanPick pick, MONEY, reach: reach), Is.True);
             Assert.That(pick.Unit, Is.EqualTo(UnitTypeId.Ship(expected)), $"reach {reach}");
-            if (expected == ShipType.Arquitens)
+            if (expected == TestUnits.ARQUITENS)
             {
                 Assert.That(plan.TryGetSkippedCheap(pick, units, MONEY, ROOM, out UnitTypeId cheap), Is.True,
                     "The money alone steps down to Cheap.");
@@ -707,8 +707,8 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         // From the late station level the wait for a better grade is the late one.
-        [TestCase(3, ShipType.Pelta)]
-        [TestCase(4, ShipType.Arquitens)]
+        [TestCase(3, TestUnits.PELTA)]
+        [TestCase(4, TestUnits.ARQUITENS)]
         public void GradeReach_UsesTheLateWait_FromTheLateStationLevel(int stationLevel, ShipType expected)
         {
             const float MONEY = 2000f;
@@ -732,7 +732,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Grade_WingJob_IgnoresTheGradeReach()
         {
-            UnitTypeId tie = UnitTypeId.Squadron(EmpireAtWar.Battle.Entities.SquadronType.TIEFighter);
+            UnitTypeId tie = UnitTypeId.Squadron(TestUnits.TIE_FIGHTER);
             var jobs = new TestFleetJobs { StandardWaitSeconds = 30f }
                 .Add(FleetJob.FighterCover, FleetJobGrade.Standard, YWing)
                 .Add(FleetJob.FighterCover, FleetJobGrade.Cheap, tie)
@@ -1014,9 +1014,9 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(pick.FitsCapacity, Is.EqualTo(expectedFits));
         }
 
-        private static readonly UnitTypeId Isd = UnitTypeId.Ship(ShipType.ISDII);
-        private static readonly UnitTypeId Devastator = UnitTypeId.Ship(ShipType.Devastator);
-        private static readonly UnitTypeId Chimaera = UnitTypeId.Ship(ShipType.Chimaera);
+        private static readonly UnitTypeId Isd = UnitTypeId.Ship(TestUnits.ISDII);
+        private static readonly UnitTypeId Devastator = UnitTypeId.Ship(TestUnits.DEVASTATOR);
+        private static readonly UnitTypeId Chimaera = UnitTypeId.Ship(TestUnits.CHIMAERA);
 
         /// <summary>
         /// CapitalCarrier: a Quality ship and two Quality heroes; Line: a Cheap ship, count 2 so one owned Pelta keeps
@@ -1134,8 +1134,8 @@ namespace EmpireAtWar.Tests.Editor
 
         // A hero that lacks only room holds its job away from station pressure (picked unfitting and kept); under
         // pressure the fitting entry is taken.
-        [TestCase(true, ShipType.Devastator, false)]
-        [TestCase(false, ShipType.ISDII, true)]
+        [TestCase(true, TestUnits.DEVASTATOR, false)]
+        [TestCase(false, TestUnits.ISDII, true)]
         public void HeroFirst_HeroLackingRoom_IsWaitedForAwayFromPressure(bool waitForRoom, ShipType expected,
             bool fits)
         {
@@ -1166,7 +1166,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(better, Is.EqualTo(Isd));
         }
 
-        private static readonly UnitTypeId HomeOne = UnitTypeId.Ship(ShipType.HomeOne);
+        private static readonly UnitTypeId HomeOne = UnitTypeId.Ship(TestUnits.HOME_ONE);
 
         // Run J ("bought if possible"): a missing hero in reach wins the job comparison, also against a job whose
         // need × weight scores far higher.

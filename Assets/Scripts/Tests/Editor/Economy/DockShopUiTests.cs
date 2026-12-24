@@ -81,7 +81,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Shop_WithoutDockShips_ShowsTheEmptyText()
         {
             FactionDefinition definition = Object.Instantiate(
-                _assets.Load<FactionCatalog>(nameof(FactionCatalog)).Get(FactionType.Rebellion));
+                _assets.Load<FactionCatalog>(nameof(FactionCatalog)).Get(TestFactions.REBELLION));
             try
             {
                 TestFactionRosters.SetDockShips(definition);
@@ -210,7 +210,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         private FactionRoster CreateStandardRoster() => CreateRoster(
-            _assets.Load<FactionCatalog>(nameof(FactionCatalog)).Get(FactionType.Rebellion), GetRules(BattleRuleset.Standard));
+            _assets.Load<FactionCatalog>(nameof(FactionCatalog)).Get(TestFactions.REBELLION), GetRules(BattleRuleset.Standard));
 
         private FactionRoster CreateRoster(FactionDefinition definition, BattleRules rules) => new FactionRoster(
             definition,

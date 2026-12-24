@@ -359,7 +359,7 @@ namespace EmpireAtWar.Tests.Editor
                 setModel.Invoke(clientObserver, new object[] { clientHealth });
                 Entity ship = new Entity(hostObserver, hostEntities, new IEntityFacade[]
                 {
-                    new EntityTransformFacade(root.transform), new UnitTypeFacade(UnitTypeId.Ship(ShipType.Nebula)),
+                    new EntityTransformFacade(root.transform), new UnitTypeFacade(UnitTypeId.Ship(TestUnits.NEBULA)),
                     new ShipDestroyFacade(hostHealth)
                 }, TestPlayers.Ally, SHIP_ID, Array.Empty<IPooledEntityEvents>());
                 Entity replica = new Entity(clientObserver, clientEntities, new IEntityFacade[]

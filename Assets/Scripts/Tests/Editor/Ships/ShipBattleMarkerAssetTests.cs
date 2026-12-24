@@ -49,34 +49,34 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        [TestCase(ShipType.RaiderCorvette)]
-        [TestCase(ShipType.Tartan)]
-        [TestCase(ShipType.CorellianCorvette)]
-        [TestCase(ShipType.SunderedHeart)]
-        [TestCase(ShipType.Crusader)]
-        [TestCase(ShipType.InterceptorIV)]
-        [TestCase(ShipType.InterceptorFrigate)]
-        [TestCase(ShipType.CD273)]
-        [TestCase(ShipType.CR70)]
-        [TestCase(ShipType.Carrack)]
-        [TestCase(ShipType.StealthCorvette)]
-        [TestCase(ShipType.PatrolFrigate)]
-        [TestCase(ShipType.C9979)]
-        [TestCase(ShipType.Centax)]
-        [TestCase(ShipType.Pelta)]
-        [TestCase(ShipType.Lupus)]
-        [TestCase(ShipType.QuasarFire)]
-        [TestCase(ShipType.Arquitens)]
-        [TestCase(ShipType.ArquitensImperialCruiser)]
-        [TestCase(ShipType.MC30c)]
-        [TestCase(ShipType.Vengeance)]
-        [TestCase(ShipType.IPV1)]
+        [TestCase(TestUnits.RAIDER_CORVETTE)]
+        [TestCase(TestUnits.TARTAN)]
+        [TestCase(TestUnits.CORELLIAN_CORVETTE)]
+        [TestCase(TestUnits.SUNDERED_HEART)]
+        [TestCase(TestUnits.CRUSADER)]
+        [TestCase(TestUnits.INTERCEPTOR_IV)]
+        [TestCase(TestUnits.INTERCEPTOR_FRIGATE)]
+        [TestCase(TestUnits.CD273)]
+        [TestCase(TestUnits.CR70)]
+        [TestCase(TestUnits.CARRACK)]
+        [TestCase(TestUnits.STEALTH_CORVETTE)]
+        [TestCase(TestUnits.PATROL_FRIGATE)]
+        [TestCase(TestUnits.C9979)]
+        [TestCase(TestUnits.CENTAX)]
+        [TestCase(TestUnits.PELTA)]
+        [TestCase(TestUnits.LUPUS)]
+        [TestCase(TestUnits.QUASAR_FIRE)]
+        [TestCase(TestUnits.ARQUITENS)]
+        [TestCase(TestUnits.ARQUITENS_IMPERIAL_CRUISER)]
+        [TestCase(TestUnits.MC30C)]
+        [TestCase(TestUnits.VENGEANCE)]
+        [TestCase(TestUnits.IPV1)]
         public void SmallShip_OptsInAndUsesItsCatalogIcon(ShipType shipType)
         {
             Assert.That(GetShipData(shipType).ShowBattleMarker, Is.True);
             var icons = AssetDatabase.LoadAssetAtPath<ShipUiData>(SHIP_UI_DATA);
             Assert.That(AssetDatabase.GetAssetPath(icons.GetShipIcon(shipType)),
-                Does.EndWith($"/{shipType}Icon.png"));
+                Does.EndWith($"/{UnitKeys.Get(shipType)}Icon.png"));
         }
 
         [Test]
@@ -95,16 +95,16 @@ namespace EmpireAtWar.Tests.Editor
                     }
 
                     heroes++;
-                    Assert.That(GetShipData(ship.Key).ShowBattleMarker, Is.True, ship.Key.ToString());
-                    Assert.That(icons.GetShipIcon(ship.Key) != null, Is.True, ship.Key.ToString());
+                    Assert.That(GetShipData(ship.Key).ShowBattleMarker, Is.True, UnitKeys.Get(ship.Key));
+                    Assert.That(icons.GetShipIcon(ship.Key) != null, Is.True, UnitKeys.Get(ship.Key));
                 }
             }
 
             Assert.That(heroes, Is.GreaterThan(0));
         }
 
-        [TestCase(ShipType.Venator)]
-        [TestCase(ShipType.NebulonB)]
+        [TestCase(TestUnits.VENATOR)]
+        [TestCase(TestUnits.NEBULON_B)]
         public void OtherShip_HasBattleMarkerDisabled(ShipType shipType)
         {
             Assert.That(GetShipData(shipType).ShowBattleMarker, Is.False);

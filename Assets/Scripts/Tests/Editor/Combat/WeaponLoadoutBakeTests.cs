@@ -5,7 +5,6 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
-using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Editor.AI;
 using NUnit.Framework;
 using UnityEditor;
@@ -103,8 +102,8 @@ namespace EmpireAtWar.Tests.Editor
             UnitCombatProfile neutral = UnitCombatProfileFactory.Create(ShipClass.Capital, 1000f, 1000f, loadout,
                 weapons, matrix, Array.Empty<UnitCombatProfile>());
             UnitCombatProfile rebel = UnitCombatProfileFactory.Create(ShipClass.Capital, 1000f, 1000f, loadout,
-                weapons, matrix, Array.Empty<UnitCombatProfile>(), faction: FactionType.Rebellion);
-            float scale = matrix.GetFactionDamageMultiplier(FactionType.Rebellion, DamageType.Ion);
+                weapons, matrix, Array.Empty<UnitCombatProfile>(), faction: TestFactions.REBELLION);
+            float scale = matrix.GetFactionDamageMultiplier(TestFactions.REBELLION, DamageType.Ion);
 
             Assert.That(rebel.ShieldDps(ShipClass.Capital),
                 Is.EqualTo(neutral.ShieldDps(ShipClass.Capital) * scale).Within(0.001f));

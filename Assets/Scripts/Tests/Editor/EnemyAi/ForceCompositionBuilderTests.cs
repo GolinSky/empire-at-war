@@ -25,9 +25,9 @@ namespace EmpireAtWar.Tests.Editor
                 new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
             var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                 .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog);
-            profiles.Add(UnitTypeId.Squadron(SquadronType.Vulture), profile);
+            profiles.Add(UnitTypeId.Squadron(TestUnits.VULTURE), profile);
             HostileIntelModel intel = new HostileIntelModel();
-            intel.Report(new HostileSighting(1, UnitTypeId.Squadron(SquadronType.Vulture), TestPlayers.Human,
+            intel.Report(new HostileSighting(1, UnitTypeId.Squadron(TestUnits.VULTURE), TestPlayers.Human,
                 new FormationPoint(0f, 0f), HULL, SHIELDS, 1f, seenAt: 0f));
             var entities = new EntityLocator();
             ForceCompositionBuilder builder = new ForceCompositionBuilder(entities, catalog, new AiWorldSnapshot(entities));

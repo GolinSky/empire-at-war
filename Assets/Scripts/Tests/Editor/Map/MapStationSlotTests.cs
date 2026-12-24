@@ -231,8 +231,8 @@ namespace EmpireAtWar.Tests.Editor
             PlayerSlot[] players = CreatePlayers(2);
             MapStation[] stations =
             {
-                new MapStation(FactionType.Republic, players[0].Id, new Vector3(-120f, 0f, 0f), 10f),
-                new MapStation(FactionType.Republic, players[1].Id, new Vector3(120f, 0f, 0f), 10f)
+                new MapStation(TestFactions.REPUBLIC, players[0].Id, new Vector3(-120f, 0f, 0f), 10f),
+                new MapStation(TestFactions.REPUBLIC, players[1].Id, new Vector3(120f, 0f, 0f), 10f)
             };
             List<MapNode> nodes = new List<MapNode>
             {
@@ -260,8 +260,8 @@ namespace EmpireAtWar.Tests.Editor
             PlayerSlot[] players = CreatePlayers(2);
             MapStation[] stations =
             {
-                new MapStation(FactionType.Republic, players[0].Id, new Vector3(-120f, 0f, 0f), 10f),
-                new MapStation(FactionType.Republic, players[1].Id, new Vector3(120f, 0f, 0f), 10f)
+                new MapStation(TestFactions.REPUBLIC, players[0].Id, new Vector3(-120f, 0f, 0f), 10f),
+                new MapStation(TestFactions.REPUBLIC, players[1].Id, new Vector3(120f, 0f, 0f), 10f)
             };
             List<MapNode> nodes = new List<MapNode>
             {
@@ -324,7 +324,7 @@ namespace EmpireAtWar.Tests.Editor
             List<PlayerSlot> players = new List<PlayerSlot>();
             for (int team = 0; team < teamSizes.Length; team++)
             for (int member = 0; member < teamSizes[team]; member++)
-                players.Add(new PlayerSlot(new PlayerId(players.Count), new TeamId(team), FactionType.Republic,
+                players.Add(new PlayerSlot(new PlayerId(players.Count), new TeamId(team), TestFactions.REPUBLIC,
                     players.Count == 0 ? PlayerController.Human : PlayerController.Ai, EnemyAiDifficulty.Medium,
                     players.Count));
             return players.ToArray();
@@ -334,7 +334,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             PlayerSlot[] players = new PlayerSlot[count];
             for (int i = 0; i < count; i++)
-                players[i] = new PlayerSlot(new PlayerId(i), new TeamId(i % 2), FactionType.Republic,
+                players[i] = new PlayerSlot(new PlayerId(i), new TeamId(i % 2), TestFactions.REPUBLIC,
                     i == 0 ? PlayerController.Human : PlayerController.Ai, EnemyAiDifficulty.Medium, i);
             return players;
         }

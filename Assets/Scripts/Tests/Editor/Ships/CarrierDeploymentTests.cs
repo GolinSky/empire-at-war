@@ -3,6 +3,7 @@ using System.Linq;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Entities;
 using NUnit.Framework;
 using UnityEditor;
 
@@ -27,13 +28,13 @@ namespace EmpireAtWar.Tests.Editor
                     if (!HangarCapacity.Launches(data)) continue;
 
                     carrierCount++;
-                    string carrier = $"{faction.FactionType} {entry.Key}";
+                    string carrier = $"{faction.Key} {UnitKeys.Get(entry.Key)}";
                     foreach (HangarBay bay in data.HangarBays)
                     {
                         Assert.That(faction.Squadrons.ContainsKey(bay.SquadronType), Is.True,
-                            $"{carrier}: {bay.SquadronType} is outside the faction roster");
-                        Assert.That(bay.Reserve, Is.Positive, $"{carrier}: {bay.SquadronType} reserve");
-                        Assert.That(bay.MaxActive, Is.Positive, $"{carrier}: {bay.SquadronType} active slots");
+                            $"{carrier}: {UnitKeys.Get(bay.SquadronType)} is outside the faction roster");
+                        Assert.That(bay.Reserve, Is.Positive, $"{carrier}: {UnitKeys.Get(bay.SquadronType)} reserve");
+                        Assert.That(bay.MaxActive, Is.Positive, $"{carrier}: {UnitKeys.Get(bay.SquadronType)} active slots");
                     }
 
                     var model = new HangarModel(data);

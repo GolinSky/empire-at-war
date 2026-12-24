@@ -72,7 +72,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(data.GetMusicList(SceneType.Battle, (FactionType)keys[index]).Select(track => AssetDatabase.GUIDToAssetPath(track.AssetGUID)),
                     Is.EquivalentTo(expectedBattle), $"Runtime faction {keys[index]}");
             }
-            Assert.That(keys, Is.EquivalentTo((int[])Enum.GetValues(typeof(FactionType))));
+            Assert.That(keys, Is.EquivalentTo(TestFactionCatalog.Load().Factions.Select(faction => (int)faction.FactionType)));
         }
 
         [Test]

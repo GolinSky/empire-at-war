@@ -19,7 +19,7 @@ namespace EmpireAtWar.Tests.Editor
     [Category("BattleInput")]
     public sealed class PlayerCommandSinkTests
     {
-        private static readonly UnitTypeFacade SHIP_TYPE = new UnitTypeFacade(UnitTypeId.Ship(ShipType.Venator));
+        private static readonly UnitTypeFacade SHIP_TYPE = new UnitTypeFacade(UnitTypeId.Ship(TestUnits.VENATOR));
 
         private EntityLocator _entities;
         private RecordingOrders _orders;
@@ -204,7 +204,7 @@ namespace EmpireAtWar.Tests.Editor
             var squadron = new RecordingDeath(TestPlayers.Human);
             var deadShip = new RecordingDeath(TestPlayers.Human, alreadyDestroyed: true);
             var shipWithoutFacade = new RecordingDeath(TestPlayers.Human);
-            AddDestroyTarget(3, squadron, new UnitTypeFacade(UnitTypeId.Squadron(SquadronType.Delta7)), squadron);
+            AddDestroyTarget(3, squadron, new UnitTypeFacade(UnitTypeId.Squadron(TestUnits.DELTA7)), squadron);
             AddDestroyTarget(4, deadShip, SHIP_TYPE, deadShip);
             AddDestroyTarget(5, shipWithoutFacade, SHIP_TYPE);
 

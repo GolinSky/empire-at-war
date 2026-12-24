@@ -76,11 +76,11 @@ namespace EmpireAtWar.Tests.Editor
         public void EveryFactionHasCompleteAnnouncerAndBorrowsRebellionExceptConstruction()
         {
             InterfaceSfxData data = AssetDatabase.LoadAssetAtPath<InterfaceSfxData>(DATA_PATH);
-            foreach (FactionType faction in Enum.GetValues(typeof(FactionType)))
+            foreach (FactionDefinition faction in TestFactionCatalog.Load().Factions)
             {
-                FactionAnnouncerSet set = data.GetAnnouncer(faction);
+                FactionAnnouncerSet set = data.GetAnnouncer(faction.FactionType);
                 foreach (PropertyInfo property in typeof(FactionAnnouncerSet).GetProperties())
-                    Assert.That(property.GetValue(set), Is.InstanceOf<AudioClip>(), faction + "." + property.Name);
+                    Assert.That(property.GetValue(set), Is.InstanceOf<AudioClip>(), faction.Key + "." + property.Name);
             }
             foreach (PropertyInfo property in typeof(FactionAnnouncerSet).GetProperties())
             {
@@ -88,27 +88,27 @@ namespace EmpireAtWar.Tests.Editor
                     property.Name == nameof(FactionAnnouncerSet.MiningCaptured) ||
                     property.Name == nameof(FactionAnnouncerSet.UnitProduction) ||
                     property.Name == nameof(FactionAnnouncerSet.BuildingStarted)) continue;
-                Assert.That(property.GetValue(data.GetAnnouncer(FactionType.Republic)),
-                    Is.SameAs(property.GetValue(data.GetAnnouncer(FactionType.Rebellion))), property.Name);
-                Assert.That(property.GetValue(data.GetAnnouncer(FactionType.Separatist)),
-                    Is.SameAs(property.GetValue(data.GetAnnouncer(FactionType.Rebellion))), property.Name);
+                Assert.That(property.GetValue(data.GetAnnouncer(TestFactions.REPUBLIC)),
+                    Is.SameAs(property.GetValue(data.GetAnnouncer(TestFactions.REBELLION))), property.Name);
+                Assert.That(property.GetValue(data.GetAnnouncer(TestFactions.SEPARATIST)),
+                    Is.SameAs(property.GetValue(data.GetAnnouncer(TestFactions.REBELLION))), property.Name);
             }
         }
 
-        [TestCase(FactionType.Republic, "I000_EHD4613_ENG")]
-        [TestCase(FactionType.Separatist, "I000_RHD4706_ENG")]
-        [TestCase(FactionType.Rebellion, "I000_RHD4713_ENG")]
-        [TestCase(FactionType.Empire, "I000_EHD4606_ENG")]
+        [TestCase(TestFactions.REPUBLIC, "I000_EHD4613_ENG")]
+        [TestCase(TestFactions.SEPARATIST, "I000_RHD4706_ENG")]
+        [TestCase(TestFactions.REBELLION, "I000_RHD4713_ENG")]
+        [TestCase(TestFactions.EMPIRE, "I000_EHD4606_ENG")]
         public void UnitProductionClipsAreSplitAcrossFourFactions(FactionType faction, string clipName)
         {
             InterfaceSfxData data = AssetDatabase.LoadAssetAtPath<InterfaceSfxData>(DATA_PATH);
             Assert.That(data.GetAnnouncer(faction).UnitProduction.name, Is.EqualTo(clipName));
         }
 
-        [TestCase(FactionType.Republic, "I000_EHD4616_ENG")]
-        [TestCase(FactionType.Empire, "I000_EHD4616_ENG")]
-        [TestCase(FactionType.Separatist, "I000_RHD4718_ENG")]
-        [TestCase(FactionType.Rebellion, "I000_RHD4718_ENG")]
+        [TestCase(TestFactions.REPUBLIC, "I000_EHD4616_ENG")]
+        [TestCase(TestFactions.EMPIRE, "I000_EHD4616_ENG")]
+        [TestCase(TestFactions.SEPARATIST, "I000_RHD4718_ENG")]
+        [TestCase(TestFactions.REBELLION, "I000_RHD4718_ENG")]
         public void BuildingStartedClipsMatchFaction(FactionType faction, string clipName)
         {
             InterfaceSfxData data = AssetDatabase.LoadAssetAtPath<InterfaceSfxData>(DATA_PATH);
@@ -448,7 +448,7 @@ namespace EmpireAtWar.Tests.Editor
         public void DefeatPlaysOnceAndSuppressesLaterNotifications()
         {
             var result = new BattleResult(Array.Empty<FactionType>(), BattleOutcome.EnemyVictory,
-                default, default, FactionType.Republic, 0, 1, false, true);
+                default, default, TestFactions.REPUBLIC, 0, 1, false, true);
             _announcer.UpdateState(result);
             _announcer.UpdateState(result);
             InvokeEconomy("HandleCapacityRejected");
@@ -460,7 +460,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SimulationResultNeverAnnouncesDefeat()
         {
             _announcer.UpdateState(new BattleResult(Array.Empty<FactionType>(), BattleOutcome.EnemyVictory,
-                default, default, FactionType.Republic, 0, 1, false, true, GameMode.BattleSimulation));
+                default, default, TestFactions.REPUBLIC, 0, 1, false, true, GameMode.BattleSimulation));
             Assert.That(_audio.Clips, Is.Empty);
         }
 

@@ -75,7 +75,7 @@ namespace EmpireAtWar.Tests.Editor
         // Every slot gets the faction with the largest station, the most crowded Small roster.
         private PlayerSlot[] CreateLargeStationPlayers(bool freeForAll)
         {
-            FactionType largest = ((FactionType[])System.Enum.GetValues(typeof(FactionType)))
+            FactionType largest = TestFactionCatalog.Load().Factions.Select(faction => faction.FactionType)
                 .OrderByDescending(faction => _settings.GetStationRadius(faction)).First();
             PlayerSlot[] players = new PlayerSlot[4];
             for (int i = 0; i < players.Length; i++)

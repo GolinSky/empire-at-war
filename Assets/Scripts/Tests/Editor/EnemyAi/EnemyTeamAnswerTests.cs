@@ -515,7 +515,7 @@ namespace EmpireAtWar.Tests.Editor
                 speed: SHIP_SPEED, price: 1000f);
             // Test data only: the catalog has no public way to take a profile without the shipped data assets.
             ((Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog).GetField("_profiles", PRIVATE)
-                .GetValue(catalog)).Add(UnitTypeId.Ship(ShipType.Venator), profile);
+                .GetValue(catalog)).Add(UnitTypeId.Ship(TestUnits.VENATOR), profile);
             var zones = new ZoneSource();
             if (centerZone.HasValue)
             {
@@ -645,7 +645,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 StubEntity ship = Add(id, owner, position, hull, ShipClass.Capital);
                 ship.HasUnitType = true;
-                ship.UnitTypeId = UnitTypeId.Ship(ShipType.Venator);
+                ship.UnitTypeId = UnitTypeId.Ship(TestUnits.VENATOR);
                 return ship;
             }
 

@@ -74,8 +74,8 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(new SkirmishModel(TestStartingMoney.Default).CreateBattle().Map.DockLimit,
                 Is.EqualTo(MapSpec.NO_DOCK_LIMIT));
             Assert.That(SkirmishPreset.Default().Map.DockLimit, Is.EqualTo(MapSpec.NO_DOCK_LIMIT));
-            Assert.That(TutorialPreset.Create(FactionType.Republic, FactionType.Separatist, 0, 1).Map.DockLimit, Is.Zero);
-            Assert.That(SurvivalPreset.Create(new SurvivalSettings(FactionType.Empire, null, FactionType.Rebellion,
+            Assert.That(TutorialPreset.Create(TestFactions.REPUBLIC, TestFactions.SEPARATIST, 0, 1).Map.DockLimit, Is.Zero);
+            Assert.That(SurvivalPreset.Create(new SurvivalSettings(TestFactions.EMPIRE, null, TestFactions.REBELLION,
                 MapSize.Medium, EnemyAiDifficulty.Hard, true)).Build().Map.DockLimit, Is.Zero);
         }
 
@@ -102,8 +102,8 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(false, false)]
         public void Survival_JsonRoundTrip_RebuildsEqualDefinition(bool ally, bool superWeapons)
         {
-            BattleDefinition battle = SurvivalPreset.Create(new SurvivalSettings(FactionType.Empire,
-                ally ? FactionType.Republic : (FactionType?)null, FactionType.Rebellion, MapSize.Medium,
+            BattleDefinition battle = SurvivalPreset.Create(new SurvivalSettings(TestFactions.EMPIRE,
+                ally ? TestFactions.REPUBLIC : (FactionType?)null, TestFactions.REBELLION, MapSize.Medium,
                 EnemyAiDifficulty.Hard, superWeapons)).Build();
 
             AssertSameDefinition(battle, RoundTrip(battle));
@@ -112,9 +112,9 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Simulation_IsNotSaved()
         {
-            SimulationFleetEntry[] fleet = { new SimulationFleetEntry(UnitTypeId.Ship(ShipType.Venator), 1) };
-            BattleDefinition battle = SimulationPreset.Create(new SimulationSetup(FactionType.Empire,
-                FactionType.Rebellion, fleet, fleet, 1000f, 60f, false)).Build();
+            SimulationFleetEntry[] fleet = { new SimulationFleetEntry(UnitTypeId.Ship(TestUnits.VENATOR), 1) };
+            BattleDefinition battle = SimulationPreset.Create(new SimulationSetup(TestFactions.EMPIRE,
+                TestFactions.REBELLION, fleet, fleet, 1000f, 60f, false)).Build();
 
             Assert.Throws<InvalidOperationException>(() => BattleSetupSave.From(battle));
         }

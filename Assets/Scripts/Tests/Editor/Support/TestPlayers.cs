@@ -20,8 +20,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             return new PlayerRoster(new[]
             {
-                CreateSlot(Human, HUMAN_TEAM, FactionType.Republic, PlayerController.Human),
-                CreateSlot(Enemy, ENEMY_TEAM, FactionType.Separatist, PlayerController.Ai, enemyDifficulty)
+                CreateSlot(Human, HUMAN_TEAM, TestFactions.REPUBLIC, PlayerController.Human),
+                CreateSlot(Enemy, ENEMY_TEAM, TestFactions.SEPARATIST, PlayerController.Ai, enemyDifficulty)
             });
         }
 
@@ -30,10 +30,10 @@ namespace EmpireAtWar.Tests.Editor
         {
             return new PlayerRoster(new[]
             {
-                CreateSlot(Human, HUMAN_TEAM, FactionType.Republic, PlayerController.Human),
-                CreateSlot(Enemy, ENEMY_TEAM, FactionType.Separatist, PlayerController.Ai),
-                CreateSlot(Ally, HUMAN_TEAM, FactionType.Republic, PlayerController.Ai),
-                CreateSlot(SecondEnemy, ENEMY_TEAM, FactionType.Separatist, PlayerController.Ai)
+                CreateSlot(Human, HUMAN_TEAM, TestFactions.REPUBLIC, PlayerController.Human),
+                CreateSlot(Enemy, ENEMY_TEAM, TestFactions.SEPARATIST, PlayerController.Ai),
+                CreateSlot(Ally, HUMAN_TEAM, TestFactions.REPUBLIC, PlayerController.Ai),
+                CreateSlot(SecondEnemy, ENEMY_TEAM, TestFactions.SEPARATIST, PlayerController.Ai)
             });
         }
 

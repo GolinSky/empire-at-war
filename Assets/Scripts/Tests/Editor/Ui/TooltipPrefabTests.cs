@@ -1,7 +1,6 @@
 using System.Linq;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Tooltip;
 using NUnit.Framework;
@@ -64,11 +63,11 @@ namespace EmpireAtWar.Tests.Editor
                 .FindProperty("icons").arraySize;
             var rules = AssetDatabase.LoadAssetAtPath<MatchupRules>(MATCHUP_RULES_PATH);
             foreach (MatchupGroup group in rules.Groups)
-            foreach (FactionType viewer in System.Enum.GetValues(typeof(FactionType)))
+            foreach (FactionDefinition viewer in TestFactionCatalog.Load().Factions)
             {
-                int shown = group.Icons.Count(icon => icon.Faction != viewer) +
+                int shown = group.Icons.Count(icon => icon.Faction != viewer.FactionType) +
                             (string.IsNullOrEmpty(group.NeutralIconKey) ? 0 : 1);
-                Assert.That(shown, Is.InRange(1, slots), group.Label + " seen by " + viewer);
+                Assert.That(shown, Is.InRange(1, slots), group.Label + " seen by " + viewer.Key);
             }
             foreach (MatchupGroup group in rules.Groups)
             {

@@ -336,9 +336,9 @@ namespace EmpireAtWar.Editor
                     }
                 }
 
+                UpdateUnitDefinitions(generatedSprites);
                 UpdateShipUiData(generatedSprites);
                 UpdateFactionDefinitions(generatedSprites);
-                UnitDefinitionSync.Sync();
                 Debug.Log("[ShipIconGenerator] Successfully generated dead-centered 85%-fill blueprint ship icons and updated ShipUiData & faction definitions!");
             }
             finally
@@ -497,6 +497,18 @@ namespace EmpireAtWar.Editor
 
             serializedModel.ApplyModifiedProperties();
             EditorUtility.SetDirty(modelAsset);
+        }
+
+        // Runs first: a ship without a definition throws here, before any registry changes.
+        private static void UpdateUnitDefinitions(Dictionary<ShipType, Sprite> generatedSprites)
+        {
+            UnitCatalog units = EditorUnitCatalog.Load();
+            foreach (KeyValuePair<ShipType, Sprite> generated in generatedSprites)
+            {
+                SerializedObject definition = new SerializedObject(units.GetShip(generated.Key));
+                definition.FindProperty("icon").objectReferenceValue = generated.Value;
+                definition.ApplyModifiedPropertiesWithoutUndo();
+            }
         }
 
         private static void UpdateFactionDefinitions(Dictionary<ShipType, Sprite> generatedSprites)

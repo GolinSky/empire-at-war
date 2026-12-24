@@ -128,9 +128,9 @@ namespace EmpireAtWar.Tests.Editor
             MapLayoutGenerator generator = new MapLayoutGenerator(settings, new MapFeatureRadii(270f, 120f, 540f, 150f));
             PlayerSlot[] players =
             {
-                new PlayerSlot(new PlayerId(0), new TeamId(0), FactionType.Republic,
+                new PlayerSlot(new PlayerId(0), new TeamId(0), TestFactions.REPUBLIC,
                     PlayerController.Human, EnemyAiDifficulty.Medium, 0),
-                new PlayerSlot(new PlayerId(1), new TeamId(1), FactionType.Separatist,
+                new PlayerSlot(new PlayerId(1), new TeamId(1), TestFactions.SEPARATIST,
                     PlayerController.Ai, EnemyAiDifficulty.Medium, 1)
             };
             MapLayout first = generator.Generate(MapSize.Medium, players, new Random(7), 7, PlanetType.Hoth, MapSpec.NO_DOCK_LIMIT);
@@ -152,9 +152,9 @@ namespace EmpireAtWar.Tests.Editor
             MapLayoutGenerator generator = new MapLayoutGenerator(settings, new MapFeatureRadii(270f, 120f, 540f, 150f));
             PlayerSlot[] players =
             {
-                new PlayerSlot(new PlayerId(0), new TeamId(0), FactionType.Republic,
+                new PlayerSlot(new PlayerId(0), new TeamId(0), TestFactions.REPUBLIC,
                     PlayerController.Human, EnemyAiDifficulty.Medium, 0),
-                new PlayerSlot(new PlayerId(1), new TeamId(1), FactionType.Separatist,
+                new PlayerSlot(new PlayerId(1), new TeamId(1), TestFactions.SEPARATIST,
                     PlayerController.Ai, EnemyAiDifficulty.Medium, 1)
             };
             MapLayout layout = generator.Generate(MapSize.Medium, players, new Random(137), 137, PlanetType.AbregadoRae, MapSpec.NO_DOCK_LIMIT);
@@ -192,9 +192,9 @@ namespace EmpireAtWar.Tests.Editor
 
         private static PlayerSlot[] CreateDuel() => new[]
         {
-            new PlayerSlot(new PlayerId(0), new TeamId(0), FactionType.Republic,
+            new PlayerSlot(new PlayerId(0), new TeamId(0), TestFactions.REPUBLIC,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0),
-            new PlayerSlot(new PlayerId(1), new TeamId(1), FactionType.Separatist,
+            new PlayerSlot(new PlayerId(1), new TeamId(1), TestFactions.SEPARATIST,
                 PlayerController.Ai, EnemyAiDifficulty.Medium, 1)
         };
 

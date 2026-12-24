@@ -16,8 +16,8 @@ namespace EmpireAtWar.Tests.Editor
 
         private static readonly ShipType[] RETIRED_SHIPS =
         {
-            ShipType.Peleset,
-            ShipType.Recalcitrant
+            TestUnits.PELESET,
+            TestUnits.RECALCITRANT
         };
 
         [Test]
@@ -30,7 +30,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 foreach (ShipType ship in RETIRED_SHIPS)
                 {
-                    Assert.That(faction.Ships.ContainsKey(ship), Is.False, $"{faction.name} lists {ship}");
+                    Assert.That(faction.Ships.ContainsKey(ship), Is.False, $"{faction.name} lists {UnitKeys.Get(ship)}");
                 }
             }
         }

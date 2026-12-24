@@ -228,7 +228,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         private void ReportHostile(FormationPoint position) =>
-            _intel.Get(_owner.Team).Report(new HostileSighting(123, UnitTypeId.Ship(ShipType.Venator),
+            _intel.Get(_owner.Team).Report(new HostileSighting(123, UnitTypeId.Ship(TestUnits.VENATOR),
                 TestPlayers.Enemy, position, 100f, 0f, 1f, BattleClock.CurrentElapsed));
 
         private void Update() =>

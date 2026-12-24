@@ -15,7 +15,7 @@ namespace EmpireAtWar.Tests.Editor
     [Category("Navigation")]
     public sealed class ShipSpawnClearanceGridTests
     {
-        private const ShipType SHIP_TYPE = ShipType.ISDI;
+        private const ShipType SHIP_TYPE = TestUnits.ISDI;
         private GameObject _hullObject;
         private GameObject _obstacleObject;
         private ShipSpawnClearance _clearance;

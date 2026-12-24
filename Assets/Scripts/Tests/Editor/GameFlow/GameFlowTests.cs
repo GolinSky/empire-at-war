@@ -111,7 +111,7 @@ namespace EmpireAtWar.Tests.Editor
             var validator = new BattleSaveValidator(assets, mapSettings);
             var controller = new GameFlow(scenes, _model, validator);
             var definition = SkirmishPreset.Default();
-            var badUnit = UnitSave.Create(1L, new PlayerId(0), UnitTypeId.Ship(ShipType.Venator),
+            var badUnit = UnitSave.Create(1L, new PlayerId(0), UnitTypeId.Ship(TestUnits.VENATOR),
                 Vector3.zero, Quaternion.identity,
                 UnitHealthSave.ForShip(1f, 1f, new[] { 1f }),
                 UnitOrderSave.From(new UnitOrderModel()));
@@ -130,7 +130,7 @@ namespace EmpireAtWar.Tests.Editor
         // Every slot plays the same faction: mirror matches are allowed now that stations are keyed by player.
         private static PlayerSlot CreateSlot(int index, int team, PlayerController controller)
         {
-            return new PlayerSlot(new PlayerId(index), new TeamId(team), FactionType.Republic, controller,
+            return new PlayerSlot(new PlayerId(index), new TeamId(team), TestFactions.REPUBLIC, controller,
                 EnemyAiDifficulty.Medium, index);
         }
 

@@ -26,7 +26,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             ShipData data = LoadShip(ship);
             WeaponComponent weapon = LoadWeapon(data);
-            FactionType[] owners = (FactionType[])Enum.GetValues(typeof(FactionType));
+            FactionType[] owners = TestFactionCatalog.Load().Factions.Select(faction => faction.FactionType).ToArray();
 
             foreach (WeaponLoadoutEntry entry in data.WeaponLoadout)
             {

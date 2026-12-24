@@ -15,7 +15,7 @@ namespace EmpireAtWar.Tests.Editor
     {
         // Sold at the Merchant Space Dock to every faction; no faction's own.
         private static readonly ShipType[] PIRATE_SHIPS =
-            { ShipType.InterceptorFrigate, ShipType.IPV1, ShipType.MandalorianKeldabe };
+            { TestUnits.INTERCEPTOR_FRIGATE, TestUnits.IPV1, TestUnits.MANDALORIAN_KELDABE };
 
         [Test]
         public void ComposedWaves_FieldEveryUnlockedShipFromTheAttackerRoster_ExceptThePirateShips()
@@ -30,7 +30,7 @@ namespace EmpireAtWar.Tests.Editor
                     var ships = entries.Where(entry => entry.Unit.IsShip).ToArray();
                     Assert.That(ships.Select(entry => entry.Unit.ShipType), Is.EquivalentTo(faction.Ships
                         .Where(entry => entry.Value.AvailableLevel <= wave && !PIRATE_SHIPS.Contains(entry.Key))
-                        .Select(entry => entry.Key)), $"{faction.FactionType}, wave {wave}");
+                        .Select(entry => entry.Key)), $"{faction.Key}, wave {wave}");
                     Assert.That(entries.All(entry => entry.Quantity > 0), Is.True);
                     foreach (var ship in ships.Where(entry => faction.Ships[entry.Unit.ShipType].IsUnique))
                         Assert.That(ship.Quantity, Is.EqualTo(1), ship.Unit.ToString());
@@ -56,7 +56,7 @@ namespace EmpireAtWar.Tests.Editor
                 ShipType[] ownDockShips = faction.DockShips.Except(PIRATE_SHIPS).ToArray();
                 Assert.That(composer.Compose(faction.FactionType, SurvivalModel.WAVE_COUNT)
                     .Where(entry => entry.Unit.IsShip).Select(entry => entry.Unit.ShipType),
-                    Is.SupersetOf(ownDockShips), faction.FactionType.ToString());
+                    Is.SupersetOf(ownDockShips), faction.Key);
             }
 
             Assert.That(catalog.Factions.Any(faction => faction.DockShips.Except(PIRATE_SHIPS).Any()), Is.True,
@@ -96,7 +96,7 @@ namespace EmpireAtWar.Tests.Editor
                     {
                         Assert.That(actual.Compose(faction.FactionType, wave).Select(entry => (entry.Unit, entry.Quantity)),
                             Is.EqualTo(expected.Compose(faction.FactionType, wave).Select(entry => (entry.Unit, entry.Quantity))),
-                            $"{faction.FactionType}, wave {wave}");
+                            $"{faction.Key}, wave {wave}");
                     }
                 }
             }
@@ -136,7 +136,7 @@ namespace EmpireAtWar.Tests.Editor
         public void StationLossDuringPreparation_EndsSurvival()
         {
             SurvivalModel model = new SurvivalModel();
-            SurvivalOutcomeRule rule = new SurvivalOutcomeRule(model, SurvivalPreset.Create(new SurvivalSettings(FactionType.Empire, null, FactionType.Rebellion, MapSize.Small, EnemyAiDifficulty.Medium, false)).Build(),
+            SurvivalOutcomeRule rule = new SurvivalOutcomeRule(model, SurvivalPreset.Create(new SurvivalSettings(TestFactions.EMPIRE, null, TestFactions.REBELLION, MapSize.Small, EnemyAiDifficulty.Medium, false)).Build(),
                 new OfflineSession(new PlayerId(0)));
             Assert.That(rule.Evaluate(default, new[] {
                 new PlayerBattleState(new PlayerId(0), new TeamId(0), 10, false, false)

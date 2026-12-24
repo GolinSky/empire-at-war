@@ -33,7 +33,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Research_RestoreAll_StopsAtTheLineLastTierForOlderSavesWithMoreTiers()
         {
-            FactionRoster roster = CreateRoster(FactionType.Empire);
+            FactionRoster roster = CreateRoster(TestFactions.EMPIRE);
             FactionResearchModel research = new FactionResearchModel(roster);
             int tierCount = roster.ResearchLines[ResearchType.OrbitalWeapons].Tiers.Length;
 
@@ -46,7 +46,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void UnitRequest_EveryKind_RebuildsTheSameRequestFromFactionData()
         {
-            FactionRoster roster = CreateRoster(FactionType.Empire);
+            FactionRoster roster = CreateRoster(TestFactions.EMPIRE);
             StationLevelData levels = AssetDatabase.FindAssets("t:StationLevelData")
                 .Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<StationLevelData>).First();
             UnitRequestFactory factory = new UnitRequestFactory();
@@ -87,12 +87,12 @@ namespace EmpireAtWar.Tests.Editor
 
             faction.RestoreQueue(new[]
             {
-                new ProductionQueueItem(new ShipUnitRequest(hero, ShipType.HomeOne), 12f),
+                new ProductionQueueItem(new ShipUnitRequest(hero, TestUnits.HOME_ONE), 12f),
                 new ProductionQueueItem(mine, 5f)
             });
 
             Assert.That(faction.QueuedItems.Select(item => item.RemainingBuildTime), Is.EqualTo(new[] { 12f, 5f }));
-            Assert.That(faction.IsUniqueReserved(UnitTypeId.Ship(ShipType.HomeOne)), Is.True);
+            Assert.That(faction.IsUniqueReserved(UnitTypeId.Ship(TestUnits.HOME_ONE)), Is.True);
             Assert.That(faction.CanQueueUnit(mine), Is.False, "The queued facility holds the only structure slot.");
         }
 
@@ -100,7 +100,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Reserve_ListsWaitingRequestsUntilPlaced()
         {
             ReinforcementModel reinforcements = new ReinforcementModel(null);
-            SquadronUnitRequest squadron = new SquadronUnitRequest(CreateFactionData(1, 1), SquadronType.XWing);
+            SquadronUnitRequest squadron = new SquadronUnitRequest(CreateFactionData(1, 1), TestUnits.X_WING);
 
             reinforcements.AddReinforcement(squadron);
             reinforcements.AddReinforcement(squadron);
@@ -116,11 +116,11 @@ namespace EmpireAtWar.Tests.Editor
         public void PlacedSquadrons_ListsOnlyLivingPlacedSquadrons()
         {
             ReinforcementModel reinforcements = new ReinforcementModel(null);
-            reinforcements.UpdateSquadronData(new SquadronUnitRequest(CreateFactionData(1, 1), SquadronType.XWing));
+            reinforcements.UpdateSquadronData(new SquadronUnitRequest(CreateFactionData(1, 1), TestUnits.X_WING));
 
-            reinforcements.AddUnitCapacity(SquadronType.XWing, 7);
-            reinforcements.AddUnitCapacity(SquadronType.XWing, 8);
-            reinforcements.RemoveUnitCapacity(SquadronType.XWing, 7);
+            reinforcements.AddUnitCapacity(TestUnits.X_WING, 7);
+            reinforcements.AddUnitCapacity(TestUnits.X_WING, 8);
+            reinforcements.RemoveUnitCapacity(TestUnits.X_WING, 7);
 
             Assert.That(reinforcements.PlacedSquadrons, Is.EqualTo(new long[] { 8 }));
         }
@@ -143,11 +143,11 @@ namespace EmpireAtWar.Tests.Editor
         {
             EnemyBuildQueue builds = new EnemyBuildQueue();
             FactionData data = CreateFactionData(1, 10);
-            ShipUnitRequest first = new ShipUnitRequest(data, ShipType.Venator);
+            ShipUnitRequest first = new ShipUnitRequest(data, TestUnits.VENATOR);
             DefendPlatformUnitRequest second = new DefendPlatformUnitRequest(data, DefendPlatformType.Xq6);
             builds.Add(first, 2f);
             builds.Add(second, 2f);
-            builds.Add(new ShipUnitRequest(data, ShipType.Acclamator), 5f);
+            builds.Add(new ShipUnitRequest(data, TestUnits.ACCLAMATOR), 5f);
             System.Collections.Generic.List<UnitRequest> finished = new System.Collections.Generic.List<UnitRequest>();
 
             builds.Advance(2f, finished.Add);
@@ -161,15 +161,15 @@ namespace EmpireAtWar.Tests.Editor
         {
             EnemyBuildQueue builds = new EnemyBuildQueue();
             FactionData data = CreateFactionData(3, 10);
-            var venator = new ShipUnitRequest(data, ShipType.Venator);
+            var venator = new ShipUnitRequest(data, TestUnits.VENATOR);
             builds.Add(venator, 20f);
             builds.Add(venator, 55f);
-            builds.Add(new ShipUnitRequest(data, ShipType.Acclamator), 90f);
+            builds.Add(new ShipUnitRequest(data, TestUnits.ACCLAMATOR), 90f);
 
-            Assert.That(builds.GetRemainingTime(ShipType.Venator.ToString()), Is.EqualTo(75f));
+            Assert.That(builds.GetRemainingTime(UnitKeys.Get(TestUnits.VENATOR)), Is.EqualTo(75f));
             builds.Advance(5f, _ => { });
-            Assert.That(builds.GetRemainingTime(ShipType.Venator.ToString()), Is.EqualTo(70f));
-            Assert.That(builds.GetRemainingTime(ShipType.Acclamator.ToString()), Is.EqualTo(85f));
+            Assert.That(builds.GetRemainingTime(UnitKeys.Get(TestUnits.VENATOR)), Is.EqualTo(70f));
+            Assert.That(builds.GetRemainingTime(UnitKeys.Get(TestUnits.ACCLAMATOR)), Is.EqualTo(85f));
         }
 
         [Test]
@@ -240,8 +240,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             EnemyBuildQueue restored = new EnemyBuildQueue();
             FactionData data = CreateFactionData(2, 10);
-            ShipUnitRequest first = new ShipUnitRequest(data, ShipType.Venator);
-            ShipUnitRequest second = new ShipUnitRequest(data, ShipType.Venator);
+            ShipUnitRequest first = new ShipUnitRequest(data, TestUnits.VENATOR);
+            ShipUnitRequest second = new ShipUnitRequest(data, TestUnits.VENATOR);
             restored.Add(first, 3f);
             restored.Add(second, 7f);
             System.Collections.Generic.List<UnitRequest> finished = new System.Collections.Generic.List<UnitRequest>();
@@ -275,7 +275,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(false)]
         public void AiSuperWeapon_SaveLoad_ResumesPaidChargeAndCompletesOrRefundsOnce(bool hasStation)
         {
-            FactionRoster roster = CreateRoster(FactionType.Empire);
+            FactionRoster roster = CreateRoster(TestFactions.EMPIRE);
             var option = roster.SuperWeapons.First();
             EnemyFactionModel faction = new EnemyFactionModel(null, roster) { CurrentLevel = option.Value.AvailableLevel };
             PlayerSlot owner = TestPlayers.CreateDuel().Get(TestPlayers.Enemy);
@@ -324,7 +324,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Enemy_DoesNotSpendMoreThanItsShareOfEarningsOnSuperWeapons()
         {
-            FactionRoster roster = CreateRoster(FactionType.Empire);
+            FactionRoster roster = CreateRoster(TestFactions.EMPIRE);
             var option = roster.SuperWeapons.First();
             EnemyFactionModel faction = new EnemyFactionModel(null, roster) { CurrentLevel = option.Value.AvailableLevel };
             EconomyModel economy = new EconomyModel(null, option.Value.Price * 3f);
@@ -345,7 +345,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(false)]
         public void AiSuperWeapon_DefersPurchaseForPriorityConstructionOrCriticalStation(bool priorityConstruction)
         {
-            FactionRoster roster = CreateRoster(FactionType.Empire);
+            FactionRoster roster = CreateRoster(TestFactions.EMPIRE);
             var option = roster.SuperWeapons.First();
             EnemyFactionModel faction = new EnemyFactionModel(null, roster) { CurrentLevel = option.Value.AvailableLevel };
             float startingMoney = option.Value.Price * 10f;
@@ -382,7 +382,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void AiSuperWeapon_LegacyChargingSave_RestartsPaidChargeWithoutSpending()
         {
-            FactionRoster roster = CreateRoster(FactionType.Empire);
+            FactionRoster roster = CreateRoster(TestFactions.EMPIRE);
             var option = roster.SuperWeapons.First();
             PlayerSlot owner = TestPlayers.CreateDuel().Get(TestPlayers.Enemy);
             SuperWeaponModel model = new SuperWeaponModel();
@@ -405,7 +405,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void AiSuperWeapon_SharesSevenPipelinesWithNormalBuilds()
         {
-            FactionRoster roster = CreateRoster(FactionType.Empire);
+            FactionRoster roster = CreateRoster(TestFactions.EMPIRE);
             var option = roster.SuperWeapons.First();
             EnemyFactionModel faction = new EnemyFactionModel(null, roster) { CurrentLevel = option.Value.AvailableLevel };
             float startingMoney = option.Value.Price * 10f;

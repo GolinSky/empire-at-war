@@ -40,8 +40,10 @@ namespace EmpireAtWar.Editor.AloImport
             int id = (int)identity["value"];
             if ((string)identity["enum"] != nameof(ShipType) ||
                 !EditorUnitCatalog.Load().TryGetShip(id, out ShipDefinition unit) || unit.Key != (string)identity["name"])
-                throw new InvalidOperationException("INPUT_CHANGED: ship definition differs from recipe.");
+                throw new InvalidOperationException("INPUT_CHANGED: the unit catalog has no ship definition with the recipe's id and key.");
             var registries = _registryFields.ToDictionary(field => field, field => Load((string)definition[field]));
+            // The game loads units through their definition, so it is written, journaled and verified like the registries.
+            registries.Add("unitDefinition", Load(AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(unit))));
             var faction = (FactionDefinition)registries["factionGuid"].targetObject;
             if (faction.Key != (string)recipe["identity"]["faction"])
                 throw new InvalidOperationException("OUTPUT_CONFLICT: faction registry differs from recipe routing.");
@@ -93,6 +95,10 @@ namespace EmpireAtWar.Editor.AloImport
             Reference(Row(registries["shipUiGuid"].FindProperty("shipIconWrapper.keyValue"), id, write).FindPropertyRelative("value"), icon);
             Reference(Row(registries["tooltipGuid"].FindProperty("icons"), iconKey, write).FindPropertyRelative("sprite"), icon);
             AssetReference(Row(registries["reinforcementGuid"].FindProperty("spawnShipWrapper.keyValue"), id, write).FindPropertyRelative("value"), AssetDatabase.AssetPathToGUID(placement));
+            Reference(registries["unitDefinition"].FindProperty("icon"), icon);
+            AssetReference(registries["unitDefinition"].FindProperty("data"), AssetDatabase.AssetPathToGUID(data));
+            AssetReference(registries["unitDefinition"].FindProperty("view"), AssetDatabase.AssetPathToGUID(view));
+            AssetReference(registries["unitDefinition"].FindProperty("reinforcementPreview"), AssetDatabase.AssetPathToGUID(placement));
             foreach (var item in addressables.Where(item => item.Path != placement))
                 AssetReference(Row(registries["assetMappingGuid"].FindProperty("assetMappings.keyValue"), Path.GetFileNameWithoutExtension(item.Path), write)
                     .FindPropertyRelative("value"), AssetDatabase.AssetPathToGUID(item.Path));
@@ -127,7 +133,6 @@ namespace EmpireAtWar.Editor.AloImport
             {
                 AssetDatabase.SaveAssets();
                 AloPublicationJournal.Checkpoint(jobDirectory, "registrations-saved", publicationPaths);
-                UnitDefinitionSync.Sync();
                 return Process(recipe, false, false, null);
             }
             return new JObject { ["shipRegistrations"] = write ? "preflight-passed" : "passed", ["unitId"] = id, ["iconKey"] = iconKey };

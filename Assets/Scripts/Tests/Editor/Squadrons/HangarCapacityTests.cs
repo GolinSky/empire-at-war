@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using NUnit.Framework;
 
@@ -11,8 +10,8 @@ namespace EmpireAtWar.Tests.Editor
     {
         private static readonly HangarBay[] TWO_BAYS =
         {
-            new HangarBay(SquadronType.AWing, reserve: 6, maxActive: 3),
-            new HangarBay(SquadronType.YWing, reserve: 4, maxActive: 2)
+            new HangarBay(TestUnits.A_WING, reserve: 6, maxActive: 3),
+            new HangarBay(TestUnits.Y_WING, reserve: 4, maxActive: 2)
         };
 
         [Test]
@@ -32,7 +31,7 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(HangarCapacity.MaxLaunched(data), Is.EqualTo(4));
             Assert.That(HangarCapacity.LaunchedPerBay(data).ToArray(),
-                Is.EqualTo(new[] { (SquadronType.AWing, 3), (SquadronType.YWing, 1) }));
+                Is.EqualTo(new[] { (TestUnits.A_WING, 3), (TestUnits.Y_WING, 1) }));
         }
 
         [Test]

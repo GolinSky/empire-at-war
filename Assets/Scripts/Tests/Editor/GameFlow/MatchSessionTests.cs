@@ -14,14 +14,14 @@ namespace EmpireAtWar.Tests.Editor
     {
         private static PlayerSlot[] TwoHumans() => new[]
         {
-            new PlayerSlot(new PlayerId(0), new TeamId(0), FactionType.Republic, PlayerController.Human, EnemyAiDifficulty.Medium, 0),
-            new PlayerSlot(new PlayerId(1), new TeamId(1), FactionType.Separatist, PlayerController.Human, EnemyAiDifficulty.Medium, 1)
+            new PlayerSlot(new PlayerId(0), new TeamId(0), TestFactions.REPUBLIC, PlayerController.Human, EnemyAiDifficulty.Medium, 0),
+            new PlayerSlot(new PlayerId(1), new TeamId(1), TestFactions.SEPARATIST, PlayerController.Human, EnemyAiDifficulty.Medium, 1)
         };
 
         private static PlayerSlot[] TwoAis() => new[]
         {
-            new PlayerSlot(new PlayerId(0), new TeamId(0), FactionType.Republic, PlayerController.Ai, EnemyAiDifficulty.Medium, 0),
-            new PlayerSlot(new PlayerId(1), new TeamId(1), FactionType.Separatist, PlayerController.Ai, EnemyAiDifficulty.Medium, 1)
+            new PlayerSlot(new PlayerId(0), new TeamId(0), TestFactions.REPUBLIC, PlayerController.Ai, EnemyAiDifficulty.Medium, 0),
+            new PlayerSlot(new PlayerId(1), new TeamId(1), TestFactions.SEPARATIST, PlayerController.Ai, EnemyAiDifficulty.Medium, 1)
         };
 
         [Test]
@@ -144,10 +144,10 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void AiAllyWithoutHumanHost_IsRejected()
         {
-            BattleDefinitionBuilder builder = SurvivalPreset.Create(new SurvivalSettings(FactionType.Republic, null,
-                FactionType.Separatist, MapSize.Small, EnemyAiDifficulty.Medium, true));
+            BattleDefinitionBuilder builder = SurvivalPreset.Create(new SurvivalSettings(TestFactions.REPUBLIC, null,
+                TestFactions.SEPARATIST, MapSize.Small, EnemyAiDifficulty.Medium, true));
             BattlePlayer attacker = builder.Players[1];
-            builder.Players[1] = new BattlePlayer(new PlayerSlot(new PlayerId(1), new TeamId(0), FactionType.Republic,
+            builder.Players[1] = new BattlePlayer(new PlayerSlot(new PlayerId(1), new TeamId(0), TestFactions.REPUBLIC,
                 PlayerController.Ai, EnemyAiDifficulty.Medium, 1), PlayerRole.AiAlly, BattleFeatures.All);
             builder.Players.Add(new BattlePlayer(new PlayerSlot(new PlayerId(2), attacker.Slot.Team, attacker.Slot.Faction,
                 PlayerController.Ai, EnemyAiDifficulty.Medium, 2), PlayerRole.WaveAttacker, BattleFeatures.None));

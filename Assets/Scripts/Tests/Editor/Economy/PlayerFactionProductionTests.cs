@@ -148,14 +148,14 @@ namespace EmpireAtWar.Tests.Editor
             ProductionModel model = CreateModel();
             FactionData factionData = CreateFactionData(maxCount: 1, buildTime: 10);
             typeof(FactionData).GetField(flag, PRIVATE_INSTANCE).SetValue(factionData, true);
-            ShipUnitRequest request = new ShipUnitRequest(factionData, ShipType.HomeOne);
+            ShipUnitRequest request = new ShipUnitRequest(factionData, TestUnits.HOME_ONE);
 
             model.QueueUnit(request);
             model.Advance(10f);
 
             Assert.That(model.GetProductionQueueSnapshots(), Is.Empty);
             Assert.That(model.CanQueueUnit(request), Is.False, "A built unique ship is in reserve or deployed.");
-            model.SetUniqueReserved(UnitTypeId.Ship(ShipType.HomeOne), false);
+            model.SetUniqueReserved(UnitTypeId.Ship(TestUnits.HOME_ONE), false);
             Assert.That(model.CanQueueUnit(request), Is.True, "A destroyed unique ship can be rebuilt.");
         }
 
@@ -184,8 +184,8 @@ namespace EmpireAtWar.Tests.Editor
                     bool isDreadnought = data.ShipClass == ShipClass.Dreadnought;
                     if (isDreadnought) dreadnoughts++;
                     Assert.That(ship.Value.IsUnique, Is.EqualTo(isDreadnought || ship.Value.IsHero),
-                        $"{definition.FactionType} {ship.Key}: only heroes and dreadnoughts are limited to one.");
-                    if (isDreadnought) Assert.That(ship.Value.IsHero, Is.False, $"{ship.Key} is a dreadnought, not a hero.");
+                        $"{definition.Key} {UnitKeys.Get(ship.Key)}: only heroes and dreadnoughts are limited to one.");
+                    if (isDreadnought) Assert.That(ship.Value.IsHero, Is.False, $"{UnitKeys.Get(ship.Key)} is a dreadnought, not a hero.");
                 }
             }
 
@@ -284,7 +284,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 "Mining" => new MiningFacilityUnitRequest(data, MiningFacilityType.CommonMiner),
                 "Platform" => new DefendPlatformUnitRequest(data, DefendPlatformType.Xq6),
-                _ => new ShipUnitRequest(data, ShipType.HomeOne)
+                _ => new ShipUnitRequest(data, TestUnits.HOME_ONE)
             };
             model.QueueUnit(request);
             bool limitDuringNotification = false;
@@ -339,12 +339,12 @@ namespace EmpireAtWar.Tests.Editor
                 typeof(FactionData).GetField("isHero", PRIVATE_INSTANCE).SetValue(heroData, true);
                 roster.MiningFacilities.Add(MiningFacilityType.CommonMiner, structureData);
                 roster.DefendPlatforms.Add(DefendPlatformType.Xq6, structureData);
-                roster.Ships.Add(ShipType.HomeOne, heroData);
+                roster.Ships.Add(TestUnits.HOME_ONE, heroData);
                 UnitRequest[] requests =
                 {
                     new MiningFacilityUnitRequest(structureData, MiningFacilityType.CommonMiner),
                     new DefendPlatformUnitRequest(structureData, DefendPlatformType.Xq6),
-                    new ShipUnitRequest(heroData, ShipType.HomeOne)
+                    new ShipUnitRequest(heroData, TestUnits.HOME_ONE)
                 };
                 StationLevelData levels = AssetDatabase.LoadAssetAtPath<StationLevelData>(
                     "Assets/Settings/Data/Factions/Shared/StationLevelData.asset");

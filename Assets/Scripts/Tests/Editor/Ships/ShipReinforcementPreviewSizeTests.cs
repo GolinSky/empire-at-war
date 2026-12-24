@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Editor;
 using NUnit.Framework;
@@ -18,7 +19,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             List<string> mismatches = new List<string>();
             int checkedShips = 0;
-            foreach (ShipType shipType in Enum.GetValues(typeof(ShipType)))
+            foreach (ShipType shipType in EditorUnitCatalog.Load().Ships.Select(ship => ship.TypeId.ShipType))
             {
                 GameObject shipView = ShipReinforcementPreviewSync.LoadShipView(shipType);
                 if (shipView == null) continue;
@@ -28,7 +29,7 @@ namespace EmpireAtWar.Tests.Editor
                 Bounds ship = ShipReinforcementPreviewSync.MeasureModel(shipView.transform);
                 Bounds hologram = ShipReinforcementPreviewSync.MeasureModel(preview.transform);
                 if (!ShipReinforcementPreviewSync.IsMatch(hologram, ship))
-                    mismatches.Add($"{shipType}: preview {hologram} vs ship {ship}");
+                    mismatches.Add($"{UnitKeys.Get(shipType)}: preview {hologram} vs ship {ship}");
                 checkedShips++;
             }
 

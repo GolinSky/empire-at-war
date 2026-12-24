@@ -45,7 +45,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void HostileShipInTheHeldZone_BuildsOneBattleAsteroid_ThenMines()
         {
-            Report(UnitTypeId.Ship(ShipType.Venator));
+            Report(UnitTypeId.Ship(TestUnits.VENATOR));
 
             Assert.That(_controller.ChooseSpotFacility(_spot, out _), Is.EqualTo(SiteFacilityType.BattleAsteroid));
             _otherSpot.FacilityType = SiteFacilityType.BattleAsteroid;
@@ -58,12 +58,12 @@ namespace EmpireAtWar.Tests.Editor
         {
             for (int i = 0; i < EnemySiteConstructionController.HELD_ATTACK_WINGS - 1; i++)
             {
-                Report(UnitTypeId.Squadron(SquadronType.XWing));
+                Report(UnitTypeId.Squadron(TestUnits.X_WING));
             }
 
             Assert.That(_controller.ChooseSpotFacility(_spot, out _), Is.EqualTo(SiteFacilityType.Mining));
 
-            Report(UnitTypeId.Squadron(SquadronType.XWing));
+            Report(UnitTypeId.Squadron(TestUnits.X_WING));
             Assert.That(_controller.ChooseSpotFacility(_spot, out _), Is.EqualTo(SiteFacilityType.BattleAsteroid));
         }
 

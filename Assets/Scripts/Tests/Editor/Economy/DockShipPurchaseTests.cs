@@ -37,7 +37,7 @@ namespace EmpireAtWar.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            _roster = new FactionRoster(Load<FactionCatalog>().Get(FactionType.Rebellion), Load<MiningFacilityCatalog>(),
+            _roster = new FactionRoster(Load<FactionCatalog>().Get(TestFactions.REBELLION), Load<MiningFacilityCatalog>(),
                 Load<DefendPlatformCatalog>(), Load<SuperWeaponCatalog>(), new BattleRules(100), null, null);
             _levels = Load<StationLevelData>();
             _docks = new TestDockAccess();

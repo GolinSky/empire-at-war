@@ -20,8 +20,8 @@ namespace EmpireAtWar.Tests.Editor
     [Category("Core")]
     public sealed class PlayerCoreInstallerTests
     {
-        [TestCase(FactionType.Republic)]
-        [TestCase(FactionType.Separatist)]
+        [TestCase(TestFactions.REPUBLIC)]
+        [TestCase(TestFactions.SEPARATIST)]
         public void RegisterPlayerServices_ResolvesPlayerModelWithSelectedFaction(FactionType factionType)
         {
             using TestAssetService assets = new TestAssetService();

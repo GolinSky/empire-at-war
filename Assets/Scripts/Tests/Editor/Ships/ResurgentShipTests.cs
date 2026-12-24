@@ -78,16 +78,16 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SavedRegistrations_ResolveOwnAssetsAndIcons()
         {
-            Assert.That((int)ShipType.Resurgent, Is.EqualTo(221));
+            Assert.That((int)TestUnits.RESURGENT, Is.EqualTo(221));
             ShipsData ships = AssetDatabase.LoadAssetAtPath<ShipsData>("Assets/Settings/Data/Ship/Shared/ShipsData.asset");
-            Assert.That(ships.GetShipDataPath(ShipType.Resurgent), Is.EqualTo(AssetDatabase.AssetPathToGUID(DATA)));
+            Assert.That(ships.GetShipDataPath(TestUnits.RESURGENT), Is.EqualTo(AssetDatabase.AssetPathToGUID(DATA)));
             foreach (string path in new[] { VIEW, DATA })
                 Assert.That(AddressableAssetSettingsDefaultObject.Settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(path)).address,
                     Is.EqualTo(System.IO.Path.GetFileNameWithoutExtension(path)));
             Sprite icon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Textures/Ui/Icons/ShipIcon/Empire/ResurgentIcon.png");
             Assert.That(icon, Is.Not.Null);
             Assert.That(AssetDatabase.LoadAssetAtPath<FactionDefinition>("Assets/Settings/Data/Factions/Empire/EmpireFaction.asset")
-                .Ships[ShipType.Resurgent].Icon, Is.EqualTo(icon));
+                .Ships[TestUnits.RESURGENT].Icon, Is.EqualTo(icon));
             Assert.That(Entry("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset", "shipIconWrapper.keyValue").objectReferenceValue, Is.EqualTo(icon));
             Assert.That(AssetDatabase.GUIDToAssetPath(Entry("Assets/Settings/Data/Reinforcement/ReinforcementData.asset", "spawnShipWrapper.keyValue")
                     .FindPropertyRelative("m_AssetGUID").stringValue),
@@ -125,7 +125,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             SerializedProperty array = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>(path)).FindProperty(field);
             return Enumerable.Range(0, array.arraySize).Select(array.GetArrayElementAtIndex)
-                .Single(p => p.FindPropertyRelative("key").intValue == (int)ShipType.Resurgent).FindPropertyRelative("value");
+                .Single(p => p.FindPropertyRelative("key").intValue == (int)TestUnits.RESURGENT).FindPropertyRelative("value");
         }
     }
 }

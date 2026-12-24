@@ -276,7 +276,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Opening_BuysMinersAndEarlyResearchThenContinuesProductionDuringUpgrade(EnemyAiDifficulty difficulty)
         {
             var battleRules = new BattleRules(MAX_UNIT_CAPACITY);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.PatrolFrigate, ShipType.C9979);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.PATROL_FRIGATE, TestUnits.C9979);
             var clock = new BattleClock(null);
             try
             {
@@ -397,20 +397,20 @@ namespace EmpireAtWar.Tests.Editor
 
         [TestCase(
             EnemyAiDifficulty.Easy,
-            ShipType.Arquitens,
-            ShipType.Venator)]
+            TestUnits.ARQUITENS,
+            TestUnits.VENATOR)]
         [TestCase(
             EnemyAiDifficulty.Medium,
-            ShipType.Arquitens,
-            ShipType.Venator)]
+            TestUnits.ARQUITENS,
+            TestUnits.VENATOR)]
         [TestCase(
             EnemyAiDifficulty.Hard,
-            ShipType.Venator,
-            ShipType.Arquitens)]
+            TestUnits.VENATOR,
+            TestUnits.ARQUITENS)]
         [TestCase(
             EnemyAiDifficulty.UltraHard,
-            ShipType.Venator,
-            ShipType.Arquitens)]
+            TestUnits.VENATOR,
+            TestUnits.ARQUITENS)]
         public void PreferredShipAtLimit_SelectsAnotherAvailableShip(
             EnemyAiDifficulty difficulty,
             ShipType preferredShip,
@@ -418,10 +418,10 @@ namespace EmpireAtWar.Tests.Editor
         {
             BattleRules battleRules = new BattleRules(MAX_UNIT_CAPACITY);
             FactionDefinition definition =
-                CopyDefinition(FactionType.Republic, ShipType.Arquitens, ShipType.Venator);
+                CopyDefinition(TestFactions.REPUBLIC, TestUnits.ARQUITENS, TestUnits.VENATOR);
             // Both ships sit inside the tier span (the station's level and one below).
-            SetBackingField(definition.Ships[ShipType.Arquitens], nameof(FactionData.AvailableLevel), 4);
-            SetBackingField(definition.Ships[ShipType.Venator], nameof(FactionData.AvailableLevel), 5);
+            SetBackingField(definition.Ships[TestUnits.ARQUITENS], nameof(FactionData.AvailableLevel), 4);
+            SetBackingField(definition.Ships[TestUnits.VENATOR], nameof(FactionData.AvailableLevel), 5);
 
             try
             {
@@ -490,11 +490,11 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        [TestCase(5000f, ShipType.Recusant, false)]
+        [TestCase(5000f, TestUnits.RECUSANT, false)]
         [TestCase(1500f, null, false)]
         [TestCase(0f, null, false)]
         // Round 6 (G4): a one-ship fleet buys the best ship that fits and is paid for now instead of saving.
-        [TestCase(5000f, ShipType.Munificent, true)]
+        [TestCase(5000f, TestUnits.MUNIFICENT, true)]
         public void UltraHardRebuild_BuysTheBestShipItCanPayNowAndRechecksLosses(
             float money,
             ShipType? expectedShip,
@@ -502,12 +502,12 @@ namespace EmpireAtWar.Tests.Editor
         {
             BattleRules battleRules = new BattleRules(MAX_UNIT_CAPACITY);
             FactionDefinition definition =
-                CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
-            SetBackingField(definition.Ships[ShipType.Munificent], nameof(FactionData.BuildTime), 20);
-            SetBackingField(definition.Ships[ShipType.Recusant], nameof(FactionData.BuildTime), 30);
+                CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
+            SetBackingField(definition.Ships[TestUnits.MUNIFICENT], nameof(FactionData.BuildTime), 20);
+            SetBackingField(definition.Ships[TestUnits.RECUSANT], nameof(FactionData.BuildTime), 30);
             // Both ships sit inside the tier span (the station's level and one below).
-            SetBackingField(definition.Ships[ShipType.Munificent], nameof(FactionData.AvailableLevel), 4);
-            SetBackingField(definition.Ships[ShipType.Recusant], nameof(FactionData.AvailableLevel), 5);
+            SetBackingField(definition.Ships[TestUnits.MUNIFICENT], nameof(FactionData.AvailableLevel), 4);
+            SetBackingField(definition.Ships[TestUnits.RECUSANT], nameof(FactionData.AvailableLevel), 5);
 
             try
             {
@@ -520,10 +520,10 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveDefensePlatform(factionModel, unitLimitModel);
                 ReserveCaptureWings(factionModel, unitLimitModel);
                 FactionData existingShipData =
-                    factionModel.ShipFactionData[ShipType.Munificent];
+                    factionModel.ShipFactionData[TestUnits.MUNIFICENT];
                 Assert.That(
                     unitLimitModel.TryReserve(
-                        GetUnitId<ShipUnitRequest>(ShipType.Munificent.ToString()),
+                        GetUnitId<ShipUnitRequest>(UnitKeys.Get(TestUnits.MUNIFICENT)),
                         existingShipData.MaxCount,
                         existingShipData.UnitCapacity,
                         MAX_UNIT_CAPACITY),
@@ -567,7 +567,7 @@ namespace EmpireAtWar.Tests.Editor
                     unitLimitModel.CurrentUnitCapacity - existingShipData.UnitCapacity;
                 if (capacityBlocked)
                 {
-                    Assert.That(factionModel.ShipFactionData[ShipType.Recusant].UnitCapacity,
+                    Assert.That(factionModel.ShipFactionData[TestUnits.RECUSANT].UnitCapacity,
                         Is.GreaterThan(existingShipData.UnitCapacity));
                     unitLimitModel.Adopt(capacityHolder, heldCapacity);
                 }
@@ -595,7 +595,7 @@ namespace EmpireAtWar.Tests.Editor
                     Assert.That(purchaseProcessor.RequestCount, Is.EqualTo(1));
 
                     unitLimitModel.Release(
-                        GetUnitId<ShipUnitRequest>(ShipType.Munificent.ToString()),
+                        GetUnitId<ShipUnitRequest>(UnitKeys.Get(TestUnits.MUNIFICENT)),
                         existingShipData.UnitCapacity);
                     strategy.Tick(0f);
                     scheduler.Step(0f);
@@ -603,7 +603,7 @@ namespace EmpireAtWar.Tests.Editor
                     Assert.That(purchaseProcessor.RequestCount, Is.EqualTo(2));
                     Assert.That(
                         ((ShipUnitRequest)purchaseProcessor.LastRequest).Key,
-                        Is.EqualTo(ShipType.Munificent));
+                        Is.EqualTo(TestUnits.MUNIFICENT));
                 }
                 else
                 {
@@ -628,13 +628,13 @@ namespace EmpireAtWar.Tests.Editor
             // Room for the whole fleet, so only money decides.
             BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition =
-                CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
-            SetBackingField(definition.Ships[ShipType.Munificent], nameof(FactionData.BuildTime), 20);
-            SetBackingField(definition.Ships[ShipType.Recusant], nameof(FactionData.BuildTime), 30);
-            SetBackingField(definition.Ships[ShipType.Munificent], nameof(FactionData.Price), 3000);
-            SetBackingField(definition.Ships[ShipType.Recusant], nameof(FactionData.Price), 4000);
-            SetBackingField(definition.Ships[ShipType.Munificent], nameof(FactionData.AvailableLevel), cheapShipLevel);
-            SetBackingField(definition.Ships[ShipType.Recusant], nameof(FactionData.AvailableLevel), 5);
+                CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
+            SetBackingField(definition.Ships[TestUnits.MUNIFICENT], nameof(FactionData.BuildTime), 20);
+            SetBackingField(definition.Ships[TestUnits.RECUSANT], nameof(FactionData.BuildTime), 30);
+            SetBackingField(definition.Ships[TestUnits.MUNIFICENT], nameof(FactionData.Price), 3000);
+            SetBackingField(definition.Ships[TestUnits.RECUSANT], nameof(FactionData.Price), 4000);
+            SetBackingField(definition.Ships[TestUnits.MUNIFICENT], nameof(FactionData.AvailableLevel), cheapShipLevel);
+            SetBackingField(definition.Ships[TestUnits.RECUSANT], nameof(FactionData.AvailableLevel), 5);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -644,8 +644,8 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveDefensePlatform(factionModel, limits);
                 ReserveCaptureWings(factionModel, limits);
                 // A small fleet: its size no longer decides, only what is attacked.
-                FactionData munificent = factionModel.ShipFactionData[ShipType.Munificent];
-                limits.Adopt(GetUnitId<ShipUnitRequest>(ShipType.Munificent.ToString()), munificent.UnitCapacity);
+                FactionData munificent = factionModel.ShipFactionData[TestUnits.MUNIFICENT];
+                limits.Adopt(GetUnitId<ShipUnitRequest>(UnitKeys.Get(TestUnits.MUNIFICENT)), munificent.UnitCapacity);
 
                 var purchases = new RecordingPurchaseProcessor();
                 var entities = new EntityLocator();
@@ -685,7 +685,7 @@ namespace EmpireAtWar.Tests.Editor
                 if (buysNow)
                 {
                     Assert.That(purchases.LastRequest, Is.TypeOf<ShipUnitRequest>());
-                    Assert.That(((ShipUnitRequest)purchases.LastRequest).Key, Is.EqualTo(ShipType.Munificent));
+                    Assert.That(((ShipUnitRequest)purchases.LastRequest).Key, Is.EqualTo(TestUnits.MUNIFICENT));
                 }
                 else
                 {
@@ -705,9 +705,9 @@ namespace EmpireAtWar.Tests.Editor
         public void ChoiceThatDoesNotFit_BuysTheFittingShipOnlyWhenMoneyCoversBoth(bool moneyForBoth)
         {
             FactionDefinition definition =
-                CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
-            FactionData small = definition.Ships[ShipType.Munificent];
-            FactionData big = definition.Ships[ShipType.Recusant];
+                CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
+            FactionData small = definition.Ships[TestUnits.MUNIFICENT];
+            FactionData big = definition.Ships[TestUnits.RECUSANT];
             SetBackingField(small, nameof(FactionData.BuildTime), 20);
             SetBackingField(big, nameof(FactionData.BuildTime), 30);
             SetBackingField(small, nameof(FactionData.Price), 3000);
@@ -729,7 +729,7 @@ namespace EmpireAtWar.Tests.Editor
                 // A fleet of 10 that beats what it knows may save; the big ship (fewer copies) is the choice.
                 for (int i = 0; i < 10; i++)
                 {
-                    limits.Adopt(GetUnitId<ShipUnitRequest>(ShipType.Munificent.ToString()), small.UnitCapacity);
+                    limits.Adopt(GetUnitId<ShipUnitRequest>(UnitKeys.Get(TestUnits.MUNIFICENT)), small.UnitCapacity);
                 }
                 // Room for the small ship only, in the fleet and in the held reserve beyond it.
                 int maxUnitCapacity = limits.CurrentUnitCapacity + small.UnitCapacity;
@@ -743,12 +743,12 @@ namespace EmpireAtWar.Tests.Editor
                     new StructurePlacementServiceStub(), new OperationalProductionAccess(),
                     UniformValueCatalog(definition));
 
-                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Any(ship => ship.Key == ShipType.Recusant),
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Any(ship => ship.Key == TestUnits.RECUSANT),
                     Is.False, "The ship that does not fit is never queued.");
                 if (moneyForBoth)
                 {
                     Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().FirstOrDefault()?.Key,
-                        Is.EqualTo(ShipType.Munificent));
+                        Is.EqualTo(TestUnits.MUNIFICENT));
                 }
                 else
                 {
@@ -769,9 +769,9 @@ namespace EmpireAtWar.Tests.Editor
         {
             BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition =
-                CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
-            FactionData cruiser = definition.Ships[ShipType.Munificent];
-            FactionData capital = definition.Ships[ShipType.Recusant];
+                CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
+            FactionData cruiser = definition.Ships[TestUnits.MUNIFICENT];
+            FactionData capital = definition.Ships[TestUnits.RECUSANT];
             SetBackingField(cruiser, nameof(FactionData.AvailableLevel), 2);
             SetBackingField(capital, nameof(FactionData.AvailableLevel), 5);
             SetBackingField(cruiser, nameof(FactionData.Price), 3000);
@@ -786,8 +786,8 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveCaptureWings(factionModel, limits);
                 var purchases = new RecordingPurchaseProcessor();
                 var jobs = new TestFleetJobs()
-                    .Add(FleetJob.Anchor, FleetJobGrade.Quality, UnitTypeId.Ship(ShipType.Recusant))
-                    .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(ShipType.Munificent))
+                    .Add(FleetJob.Anchor, FleetJobGrade.Quality, UnitTypeId.Ship(TestUnits.RECUSANT))
+                    .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(TestUnits.MUNIFICENT))
                     .Count(FleetBudgetTier.Poor, FleetJob.Anchor, 1)
                     .Count(FleetBudgetTier.Poor, FleetJob.Line, 2);
 
@@ -797,9 +797,9 @@ namespace EmpireAtWar.Tests.Editor
                     new EnemyFleetPlanModel(jobs));
 
                 ShipUnitRequest[] ships = purchases.Purchases.OfType<ShipUnitRequest>().ToArray();
-                Assert.That(ships.Any(ship => ship.Key == ShipType.Recusant), Is.False,
+                Assert.That(ships.Any(ship => ship.Key == TestUnits.RECUSANT), Is.False,
                     "A stationless capital never lands.");
-                Assert.That(ships.Any(ship => ship.Key == ShipType.Munificent), Is.True);
+                Assert.That(ships.Any(ship => ship.Key == TestUnits.MUNIFICENT), Is.True);
             }
             finally
             {
@@ -812,7 +812,7 @@ namespace EmpireAtWar.Tests.Editor
         public void FleetPlan_BuysBomberWingsWithoutAKnownHostileMine()
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -821,10 +821,10 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
                 ReserveCaptureWings(factionModel, limits);
-                FactionData cruiser = definition.Ships[ShipType.Munificent];
+                FactionData cruiser = definition.Ships[TestUnits.MUNIFICENT];
                 for (int i = 0; i < 3; i++)
                 {
-                    limits.Adopt(UnitLimitKey.For<ShipUnitRequest>(ShipType.Munificent.ToString()), cruiser.UnitCapacity);
+                    limits.Adopt(UnitLimitKey.For<ShipUnitRequest>(UnitKeys.Get(TestUnits.MUNIFICENT)), cruiser.UnitCapacity);
                 }
 
                 UnitCombatProfileCatalog catalog = UniformValueCatalog(definition);
@@ -833,7 +833,7 @@ namespace EmpireAtWar.Tests.Editor
                 SquadronType bomber = definition.Squadrons.Keys.First(key =>
                     key != captureWing && !definition.Squadrons[key].IsHero);
                 var jobs = new TestFleetJobs()
-                    .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(ShipType.Munificent))
+                    .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(TestUnits.MUNIFICENT))
                     .Add(FleetJob.BomberStrike, FleetJobGrade.Quality, UnitTypeId.Squadron(bomber))
                     .Count(FleetBudgetTier.Poor, FleetJob.Line, 1)
                     .Count(FleetBudgetTier.Poor, FleetJob.BomberStrike, 5);
@@ -857,12 +857,12 @@ namespace EmpireAtWar.Tests.Editor
         // counter pick) skips a ship whose job holds 1.5 × its target and buys the next candidate; under the limit the
         // old choice stands. Every job at the limit: FallbackPick_EveryJobAtItsLimit_BuysNoShip_UntilAShipIsLost. The
         // balance pick prefers the Munificent (Line): the Recusant (Anchor) is worth a hundredth per credit.
-        [TestCase(2, 0, ShipType.Munificent, TestName = "FallbackPick_JobBelowItsLimit_KeepsTheBalanceChoice")]
-        [TestCase(3, 0, ShipType.Recusant, TestName = "FallbackPick_JobAtItsLimit_BuysTheNextCandidate")]
+        [TestCase(2, 0, TestUnits.MUNIFICENT, TestName = "FallbackPick_JobBelowItsLimit_KeepsTheBalanceChoice")]
+        [TestCase(3, 0, TestUnits.RECUSANT, TestName = "FallbackPick_JobAtItsLimit_BuysTheNextCandidate")]
         public void FallbackPick_RespectsTheFleetPlanJobLimit(int lineOwned, int anchorOwned, ShipType expected)
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -890,7 +890,7 @@ namespace EmpireAtWar.Tests.Editor
         public void FallbackPick_EveryJobAtItsLimit_BuysNoShip_UntilAShipIsLost()
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -905,8 +905,8 @@ namespace EmpireAtWar.Tests.Editor
 
                 Assert.That(held.Purchases.OfType<ShipUnitRequest>(), Is.Empty, PurchaseIds(held));
 
-                FactionData line = definition.Ships[ShipType.Munificent];
-                limits.Release(UnitLimitKey.For<ShipUnitRequest>(ShipType.Munificent.ToString()), line.UnitCapacity);
+                FactionData line = definition.Ships[TestUnits.MUNIFICENT];
+                limits.Release(UnitLimitKey.For<ShipUnitRequest>(UnitKeys.Get(TestUnits.MUNIFICENT)), line.UnitCapacity);
                 var resumed = new RecordingPurchaseProcessor { IsUpgradingStation = true };
 
                 RunOneEvaluation(definition, factionModel, limits, battleRules, 50000f, resumed,
@@ -914,7 +914,7 @@ namespace EmpireAtWar.Tests.Editor
                     new StateProviderStub { FleetEmergency = true }, fleetPlan);
 
                 Assert.That(resumed.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).FirstOrDefault(),
-                    Is.EqualTo(ShipType.Munificent), PurchaseIds(resumed));
+                    Is.EqualTo(TestUnits.MUNIFICENT), PurchaseIds(resumed));
             }
             finally
             {
@@ -925,13 +925,13 @@ namespace EmpireAtWar.Tests.Editor
         // Support job (plan Step 2): a ship with Support and Line is over the limit only when both are full, so a full
         // Support job does not block a Line purchase; a Support-only ship (Interdictor) at the Poor count 0 is never
         // bought outside the plan either.
-        [TestCase(2, FleetJob.Anchor, 1, ShipType.Munificent, TestName = "FallbackPick_FullSupport_StillBuysTheShipForItsOpenLineJob")]
+        [TestCase(2, FleetJob.Anchor, 1, TestUnits.MUNIFICENT, TestName = "FallbackPick_FullSupport_StillBuysTheShipForItsOpenLineJob")]
         [TestCase(3, FleetJob.Support, 0, null, TestName = "FallbackPick_SupportOnlyShip_AtPoorCountZero_IsNotBought")]
         public void FallbackPick_SupportJobLimit(int lineOwned, FleetJob recusantJob, int munificentSupport,
             ShipType? expected)
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -968,7 +968,7 @@ namespace EmpireAtWar.Tests.Editor
         public void FallbackPick_CriticalStation_IgnoresTheJobLimit()
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -977,8 +977,8 @@ namespace EmpireAtWar.Tests.Editor
                     3, 0);
                 // No defender arrives before the loss (the station stays critical); the quicker Munificent goes as the
                 // late defender although Line is full.
-                SetBackingField(definition.Ships[ShipType.Munificent], nameof(FactionData.BuildTime), 500);
-                SetBackingField(definition.Ships[ShipType.Recusant], nameof(FactionData.BuildTime), 1000);
+                SetBackingField(definition.Ships[TestUnits.MUNIFICENT], nameof(FactionData.BuildTime), 500);
+                SetBackingField(definition.Ships[TestUnits.RECUSANT], nameof(FactionData.BuildTime), 1000);
                 var pressure = new EnemyStationPressureTracker();
                 pressure.Update(1, 1000f, 1000f, 0f);
                 pressure.Update(1, 499f, 1000f, 1f);
@@ -1021,7 +1021,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 Assert.That(pressure.IsStationCritical, Is.True);
                 Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).FirstOrDefault(),
-                    Is.EqualTo(ShipType.Munificent), PurchaseIds(purchases));
+                    Is.EqualTo(TestUnits.MUNIFICENT), PurchaseIds(purchases));
             }
             finally
             {
@@ -1040,15 +1040,15 @@ namespace EmpireAtWar.Tests.Editor
         public void PlanPick_CheapShipWaitsForAStandardShipInReach(bool stationPressure, bool urgent, bool inReach)
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 var limits = new EnemyUnitLimitModel();
                 EnemyFleetPlanModel fleetPlan = GradeReachFleetPlan(definition, factionModel, limits,
                     out TestFleetJobs jobs);
-                FactionData cheap = definition.Ships[ShipType.Munificent];
-                FactionData standard = definition.Ships[ShipType.Recusant];
+                FactionData cheap = definition.Ships[TestUnits.MUNIFICENT];
+                FactionData standard = definition.Ships[TestUnits.RECUSANT];
                 float money = 1.5f * cheap.Price;
                 // Urgent saves money + 30 s of income: the Standard ship lies beyond that, inside the late wait.
                 float incomeToReach = (standard.Price - money) / jobs.StandardWaitSecondsLate;
@@ -1077,11 +1077,11 @@ namespace EmpireAtWar.Tests.Editor
                 ShipType[] ships = purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).ToArray();
                 if (inReach)
                 {
-                    Assert.That(ships, Has.No.Member(ShipType.Munificent), PurchaseIds(purchases));
+                    Assert.That(ships, Has.No.Member(TestUnits.MUNIFICENT), PurchaseIds(purchases));
                 }
                 else
                 {
-                    Assert.That(ships.FirstOrDefault(), Is.EqualTo(ShipType.Munificent), PurchaseIds(purchases));
+                    Assert.That(ships.FirstOrDefault(), Is.EqualTo(TestUnits.MUNIFICENT), PurchaseIds(purchases));
                 }
             }
             finally
@@ -1099,15 +1099,15 @@ namespace EmpireAtWar.Tests.Editor
         public void FallbackPick_CheapShipWaitsForAStandardShipInReach(bool critical, bool inReach, bool expectCheap)
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 var limits = new EnemyUnitLimitModel();
                 EnemyFleetPlanModel fleetPlan = GradeReachFleetPlan(definition, factionModel, limits,
                     out TestFleetJobs jobs);
-                FactionData cheap = definition.Ships[ShipType.Munificent];
-                FactionData standard = definition.Ships[ShipType.Recusant];
+                FactionData cheap = definition.Ships[TestUnits.MUNIFICENT];
+                FactionData standard = definition.Ships[TestUnits.RECUSANT];
                 float money = 1.5f * cheap.Price;
                 float incomeToReach = (standard.Price - money) / jobs.StandardWaitSecondsLate;
                 var income = new IncomeRateStub { IncomePerSecond = inReach ? 1.5f * incomeToReach : 0.5f * incomeToReach };
@@ -1131,18 +1131,18 @@ namespace EmpireAtWar.Tests.Editor
                 scheduler.Step(TICK_SECONDS);
 
                 Assert.That(pressure.IsStationCritical, Is.EqualTo(critical));
-                Assert.That(fleetPlan.IsCheapGradeWaiting(UnitTypeId.Ship(ShipType.Munificent),
+                Assert.That(fleetPlan.IsCheapGradeWaiting(UnitTypeId.Ship(TestUnits.MUNIFICENT),
                         fleetPlan.GetGradeReach(money, income.IncomePerSecond, factionModel.CurrentLevel), 1000, true,
                         out _, out UnitTypeId better), Is.EqualTo(inReach));
                 ShipType[] ships = purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).ToArray();
                 if (expectCheap)
                 {
-                    Assert.That(ships.FirstOrDefault(), Is.EqualTo(ShipType.Munificent), PurchaseIds(purchases));
+                    Assert.That(ships.FirstOrDefault(), Is.EqualTo(TestUnits.MUNIFICENT), PurchaseIds(purchases));
                 }
                 else
                 {
-                    Assert.That(better, Is.EqualTo(UnitTypeId.Ship(ShipType.Recusant)));
-                    Assert.That(ships, Has.No.Member(ShipType.Munificent), PurchaseIds(purchases));
+                    Assert.That(better, Is.EqualTo(UnitTypeId.Ship(TestUnits.RECUSANT)));
+                    Assert.That(ships, Has.No.Member(TestUnits.MUNIFICENT), PurchaseIds(purchases));
                 }
             }
             finally
@@ -1163,14 +1163,14 @@ namespace EmpireAtWar.Tests.Editor
         public void BusyBetterShip_HoldsTheCheapShipOfItsJob(string busy, bool stationPressure, bool fleetEmergency)
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 var limits = new EnemyUnitLimitModel();
                 EnemyFleetPlanModel fleetPlan = GradeReachFleetPlan(definition, factionModel, limits,
                     out _);
-                FactionData standard = definition.Ships[ShipType.Recusant];
+                FactionData standard = definition.Ships[TestUnits.RECUSANT];
                 float money = 2f * standard.Price;
                 var pressure = new EnemyStationPressureTracker();
                 if (stationPressure)
@@ -1179,7 +1179,7 @@ namespace EmpireAtWar.Tests.Editor
                 }
 
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
-                string recusant = ShipType.Recusant.ToString();
+                string recusant = UnitKeys.Get(TestUnits.RECUSANT);
                 if (busy == "waitingBuild")
                 {
                     purchases.WaitingBuilds.Add(recusant);
@@ -1202,7 +1202,7 @@ namespace EmpireAtWar.Tests.Editor
                 ShipType[] ships = purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).ToArray();
                 if (stationPressure)
                 {
-                    Assert.That(ships.FirstOrDefault(), Is.EqualTo(ShipType.Munificent), PurchaseIds(purchases));
+                    Assert.That(ships.FirstOrDefault(), Is.EqualTo(TestUnits.MUNIFICENT), PurchaseIds(purchases));
                 }
                 else
                 {
@@ -1223,7 +1223,7 @@ namespace EmpireAtWar.Tests.Editor
         public void OrderUpgrade_CheapOrderBelowHalfBuilt_IsCancelledForTheBetterShip()
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -1241,7 +1241,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 Assert.That(purchases.Cancelled, Is.EqualTo(new[] { cheapOrder }), "The lowest progress goes first.");
                 Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key),
-                    Is.EqualTo(new[] { ShipType.Recusant }), PurchaseIds(purchases));
+                    Is.EqualTo(new[] { TestUnits.RECUSANT }), PurchaseIds(purchases));
             }
             finally
             {
@@ -1259,7 +1259,7 @@ namespace EmpireAtWar.Tests.Editor
         public void OrderUpgrade_GuardHoldsTheCancel(string guard)
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -1270,7 +1270,7 @@ namespace EmpireAtWar.Tests.Editor
                 QueueCheapOrder(purchases, definition, guard == "progress" ? EnemyOrderUpgradePurchase.CANCEL_MAX_PROGRESS : 0.2f);
                 if (guard == "betterBusy")
                 {
-                    purchases.RunningBuilds.Add(ShipType.Recusant.ToString());
+                    purchases.RunningBuilds.Add(UnitKeys.Get(TestUnits.RECUSANT));
                 }
 
                 var pressure = new EnemyStationPressureTracker();
@@ -1303,7 +1303,7 @@ namespace EmpireAtWar.Tests.Editor
         public void OrderUpgrade_SecondCancel_WaitsForTheHold()
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -1341,7 +1341,7 @@ namespace EmpireAtWar.Tests.Editor
         public void OrderUpgrade_CancelledType_IsNotReboughtWithinTheRebuyTime()
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -1360,7 +1360,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 scheduler.Step(TICK_SECONDS);
                 Assume.That(purchases.Cancelled, Has.Count.EqualTo(1));
-                purchases.RunningBuilds.Add(ShipType.Recusant.ToString());
+                purchases.RunningBuilds.Add(UnitKeys.Get(TestUnits.RECUSANT));
 
                 for (float now = TICK_SECONDS; now < EnemyPurchaseRules.CANCELLED_UNIT_REBUY_SECONDS; now += TICK_SECONDS)
                 {
@@ -1368,10 +1368,10 @@ namespace EmpireAtWar.Tests.Editor
                     scheduler.Step(TICK_SECONDS);
                 }
 
-                Assert.That(CountShips(purchases, ShipType.Munificent), Is.Zero, PurchaseIds(purchases));
+                Assert.That(CountShips(purchases, TestUnits.MUNIFICENT), Is.Zero, PurchaseIds(purchases));
                 clock.Restore(EnemyPurchaseRules.CANCELLED_UNIT_REBUY_SECONDS);
                 scheduler.Step(TICK_SECONDS);
-                Assert.That(CountShips(purchases, ShipType.Munificent), Is.Positive,
+                Assert.That(CountShips(purchases, TestUnits.MUNIFICENT), Is.Positive,
                     "Bought again once the rebuy time passed. " + PurchaseIds(purchases));
             }
             finally
@@ -1389,7 +1389,7 @@ namespace EmpireAtWar.Tests.Editor
             const float BATTLE_SECONDS = 600f;
             const float AVAILABILITY_PERIOD = 60f;
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -1401,7 +1401,7 @@ namespace EmpireAtWar.Tests.Editor
                 EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules,
                     ORDER_UPGRADE_MONEY, purchases, new StructurePlacementServiceStub(),
                     UniformValueCatalog(definition), out _, fleetPlan: fleetPlan, incomeRate: new IncomeRateStub());
-                string recusant = ShipType.Recusant.ToString();
+                string recusant = UnitKeys.Get(TestUnits.RECUSANT);
                 var cancelTimes = new List<float>();
                 for (float now = 0f; now < BATTLE_SECONDS; now += TICK_SECONDS)
                 {
@@ -1449,7 +1449,7 @@ namespace EmpireAtWar.Tests.Editor
         public void OrderUpgrade_BetterShipIsTheKeptPick_IsBoughtThroughTheSwap()
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -1466,7 +1466,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 scheduler.Step(TICK_SECONDS);
                 Assume.That(factionModel.SavedShipPrice,
-                    Is.EqualTo((float)definition.Ships[ShipType.Recusant].Price), "The plan keeps the Recusant.");
+                    Is.EqualTo((float)definition.Ships[TestUnits.RECUSANT].Price), "The plan keeps the Recusant.");
                 Assume.That(purchases.RequestCount, Is.Zero, PurchaseIds(purchases));
 
                 economy.Money = ORDER_UPGRADE_MONEY;
@@ -1475,7 +1475,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 Assert.That(purchases.Cancelled, Is.EqualTo(new[] { cheapOrder }));
                 Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key),
-                    Is.EqualTo(new[] { ShipType.Recusant }), PurchaseIds(purchases));
+                    Is.EqualTo(new[] { TestUnits.RECUSANT }), PurchaseIds(purchases));
             }
             finally
             {
@@ -1493,7 +1493,7 @@ namespace EmpireAtWar.Tests.Editor
         private static ShipUnitRequest QueueCheapOrder(RecordingPurchaseProcessor purchases,
             FactionDefinition definition, float progress)
         {
-            var order = new ShipUnitRequest(definition.Ships[ShipType.Munificent], ShipType.Munificent);
+            var order = new ShipUnitRequest(definition.Ships[TestUnits.MUNIFICENT], TestUnits.MUNIFICENT);
             purchases.Queue.Add(new EnemyPendingBuild(order, (1f - progress) * ORDER_BUILD_SECONDS));
             return order;
         }
@@ -1507,8 +1507,8 @@ namespace EmpireAtWar.Tests.Editor
             EnemyFactionModel factionModel, EnemyUnitLimitModel limits,
             int ownShips)
         {
-            FactionData cheap = definition.Ships[ShipType.Munificent];
-            FactionData standard = definition.Ships[ShipType.Recusant];
+            FactionData cheap = definition.Ships[TestUnits.MUNIFICENT];
+            FactionData standard = definition.Ships[TestUnits.RECUSANT];
             foreach (FactionData ship in new[] { cheap, standard })
             {
                 SetBackingField(ship, nameof(FactionData.AvailableLevel), 5);
@@ -1524,10 +1524,10 @@ namespace EmpireAtWar.Tests.Editor
             ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
             ReserveDefensePlatform(factionModel, limits);
             ReserveCaptureWings(factionModel, limits);
-            AdoptShips(limits, ShipType.Munificent, cheap, ownShips);
+            AdoptShips(limits, TestUnits.MUNIFICENT, cheap, ownShips);
             var jobs = new TestFleetJobs { StandardWaitSeconds = 30f, StandardWaitSecondsLate = 90f, LateStationLevel = 4 }
-                .Add(FleetJob.Line, FleetJobGrade.Standard, UnitTypeId.Ship(ShipType.Recusant))
-                .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(ShipType.Munificent))
+                .Add(FleetJob.Line, FleetJobGrade.Standard, UnitTypeId.Ship(TestUnits.RECUSANT))
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(TestUnits.MUNIFICENT))
                 .Count(FleetBudgetTier.Poor, FleetJob.Line, 10);
             return new EnemyFleetPlanModel(jobs);
         }
@@ -1541,8 +1541,8 @@ namespace EmpireAtWar.Tests.Editor
             EnemyFactionModel factionModel, EnemyUnitLimitModel limits,
             out TestFleetJobs jobs)
         {
-            FactionData cheap = definition.Ships[ShipType.Munificent];
-            FactionData standard = definition.Ships[ShipType.Recusant];
+            FactionData cheap = definition.Ships[TestUnits.MUNIFICENT];
+            FactionData standard = definition.Ships[TestUnits.RECUSANT];
             foreach (FactionData ship in new[] { cheap, standard })
             {
                 SetBackingField(ship, nameof(FactionData.AvailableLevel), 5);
@@ -1558,15 +1558,15 @@ namespace EmpireAtWar.Tests.Editor
             ReserveDefensePlatform(factionModel, limits);
             ReserveCaptureWings(factionModel, limits);
             jobs = new TestFleetJobs { StandardWaitSeconds = 30f, StandardWaitSecondsLate = 90f, LateStationLevel = 4 }
-                .Add(FleetJob.Line, FleetJobGrade.Standard, UnitTypeId.Ship(ShipType.Recusant))
-                .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(ShipType.Munificent))
+                .Add(FleetJob.Line, FleetJobGrade.Standard, UnitTypeId.Ship(TestUnits.RECUSANT))
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(TestUnits.MUNIFICENT))
                 .Count(FleetBudgetTier.Poor, FleetJob.Line, 2);
             return new EnemyFleetPlanModel(jobs);
         }
 
         // groupRoster rows label each ship by its first own fleet job and grade from the faction's job list.
-        [TestCase(FactionType.Empire)]
-        [TestCase(FactionType.Rebellion)]
+        [TestCase(TestFactions.EMPIRE)]
+        [TestCase(TestFactions.REBELLION)]
         public void FleetJobLabel_IsTheFirstOwnJobOfTheFactionJobList(FactionType faction)
         {
             FactionDefinition definition = UnityEngine.Object.Instantiate(LoadSharedData<FactionCatalog>().Get(faction));
@@ -1583,11 +1583,11 @@ namespace EmpireAtWar.Tests.Editor
                     if (own.Length > 0)
                     {
                         labelled++;
-                        Assert.That(label, Is.EqualTo($"{own[0].Job}:{own[0].Grade.ToString()[0]}"), ship.ToString());
+                        Assert.That(label, Is.EqualTo($"{own[0].Job}:{own[0].Grade.ToString()[0]}"), UnitKeys.Get(ship));
                     }
                     else if (entries.All(entry => !entry.Unit.Equals(UnitTypeId.Ship(ship))))
                     {
-                        Assert.That(label, Is.EqualTo("unlisted"), ship.ToString());
+                        Assert.That(label, Is.EqualTo("unlisted"), UnitKeys.Get(ship));
                     }
                 }
 
@@ -1610,8 +1610,8 @@ namespace EmpireAtWar.Tests.Editor
             EnemyUnitLimitModel limits, int lineOwned, int anchorOwned,
             FleetJob recusantJob = FleetJob.Anchor, int munificentSupport = 0)
         {
-            FactionData line = definition.Ships[ShipType.Munificent];
-            FactionData anchor = definition.Ships[ShipType.Recusant];
+            FactionData line = definition.Ships[TestUnits.MUNIFICENT];
+            FactionData anchor = definition.Ships[TestUnits.RECUSANT];
             foreach (FactionData ship in new[] { line, anchor })
             {
                 SetBackingField(ship, nameof(FactionData.AvailableLevel), 5);
@@ -1625,8 +1625,8 @@ namespace EmpireAtWar.Tests.Editor
             ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
             ReserveDefensePlatform(factionModel, limits);
             ReserveCaptureWings(factionModel, limits);
-            AdoptShips(limits, ShipType.Munificent, line, lineOwned);
-            AdoptShips(limits, ShipType.Recusant, anchor, anchorOwned);
+            AdoptShips(limits, TestUnits.MUNIFICENT, line, lineOwned);
+            AdoptShips(limits, TestUnits.RECUSANT, anchor, anchorOwned);
             SquadronType captureWing = factionModel.SquadronFactionData.First().Key;
             SquadronType bomber = definition.Squadrons.Keys.First(key => key != captureWing &&
                 !definition.Squadrons[key].IsHero && definition.Squadrons[key].AvailableLevel <= 1);
@@ -1634,13 +1634,13 @@ namespace EmpireAtWar.Tests.Editor
             if (munificentSupport > 0)
             {
                 // Listed before its Line row: the limit must not judge the Munificent by its first job alone.
-                jobs.Add(FleetJob.Support, FleetJobGrade.Quality, UnitTypeId.Ship(ShipType.Munificent))
+                jobs.Add(FleetJob.Support, FleetJobGrade.Quality, UnitTypeId.Ship(TestUnits.MUNIFICENT))
                     .Count(FleetBudgetTier.Poor, FleetJob.Support, munificentSupport);
             }
 
             return new EnemyFleetPlanModel(jobs
-                .Add(recusantJob, FleetJobGrade.Quality, UnitTypeId.Ship(ShipType.Recusant))
-                .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(ShipType.Munificent))
+                .Add(recusantJob, FleetJobGrade.Quality, UnitTypeId.Ship(TestUnits.RECUSANT))
+                .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(TestUnits.MUNIFICENT))
                 .Add(FleetJob.BomberStrike, FleetJobGrade.Quality, UnitTypeId.Squadron(bomber))
                 .Count(FleetBudgetTier.Poor, FleetJob.Anchor, 1)
                 .Count(FleetBudgetTier.Poor, FleetJob.Line, 2)
@@ -1653,7 +1653,7 @@ namespace EmpireAtWar.Tests.Editor
             UnitCombatProfileCatalog catalog = UniformValueCatalog(definition);
             var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                 .GetField("_profiles", PRIVATE_INSTANCE).GetValue(catalog);
-            float value = definition.Ships[ShipType.Recusant].Price / 100f;
+            float value = definition.Ships[TestUnits.RECUSANT].Price / 100f;
             float[] rates = new float[ForceComposition.ClassSlots];
             foreach (ShipClass target in new[] { ShipClass.Corvette, ShipClass.Frigate, ShipClass.Cruiser,
                          ShipClass.HeavyCruiser, ShipClass.Capital, ShipClass.BattleCruiser, ShipClass.Dreadnought })
@@ -1661,7 +1661,7 @@ namespace EmpireAtWar.Tests.Editor
                 rates[(int)target] = value;
             }
 
-            profiles[UnitTypeId.Ship(ShipType.Recusant)] = new UnitCombatProfile(ShipClass.Frigate, value, 0f, rates,
+            profiles[UnitTypeId.Ship(TestUnits.RECUSANT)] = new UnitCombatProfile(ShipClass.Frigate, value, 0f, rates,
                 new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
                 Array.Empty<UnitCombatProfile>());
             return catalog;
@@ -1674,22 +1674,22 @@ namespace EmpireAtWar.Tests.Editor
         public void HeroShip_IsBoughtOnceTheMinimumFleetStands(bool hasMinimumFleet)
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Empire, ShipType.VictoryI, ShipType.Devastator);
+            FactionDefinition definition = CopyDefinition(TestFactions.EMPIRE, TestUnits.VICTORY_I, TestUnits.DEVASTATOR);
             try
             {
-                Assume.That(definition.Ships[ShipType.Devastator].IsHero, "Devastator is an Empire hero ship.");
+                Assume.That(definition.Ships[TestUnits.DEVASTATOR].IsHero, "Devastator is an Empire hero ship.");
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 factionModel.CurrentLevel = 5;
                 var limits = new EnemyUnitLimitModel();
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
                 ReserveCaptureWings(factionModel, limits);
-                FactionData victory = definition.Ships[ShipType.VictoryI];
-                AdoptShips(limits, ShipType.VictoryI, victory, hasMinimumFleet ? 3 : 0);
+                FactionData victory = definition.Ships[TestUnits.VICTORY_I];
+                AdoptShips(limits, TestUnits.VICTORY_I, victory, hasMinimumFleet ? 3 : 0);
                 // The hero's job has no count in the tier and Line stands at its target: hero first still buys it.
                 var fleetPlan = new EnemyFleetPlanModel(new TestFleetJobs()
-                    .Add(FleetJob.CapitalCarrier, FleetJobGrade.Quality, UnitTypeId.Ship(ShipType.Devastator))
-                    .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(ShipType.VictoryI))
+                    .Add(FleetJob.CapitalCarrier, FleetJobGrade.Quality, UnitTypeId.Ship(TestUnits.DEVASTATOR))
+                    .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(TestUnits.VICTORY_I))
                     .Count(FleetBudgetTier.Poor, FleetJob.Line, 3));
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
 
@@ -1697,7 +1697,7 @@ namespace EmpireAtWar.Tests.Editor
                     new StructurePlacementServiceStub(), new OperationalProductionAccess(),
                     UniformValueCatalog(definition), fleetPlan: fleetPlan);
 
-                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Any(ship => ship.Key == ShipType.Devastator),
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Any(ship => ship.Key == TestUnits.DEVASTATOR),
                     Is.EqualTo(hasMinimumFleet), PurchaseIds(purchases));
             }
             finally
@@ -1712,8 +1712,8 @@ namespace EmpireAtWar.Tests.Editor
         public void StationlessAi_BuysNoAssaultCapitalEvenWithAnEscortBody()
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Recusant);
-            FactionData capital = definition.Ships[ShipType.Recusant];
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.RECUSANT);
+            FactionData capital = definition.Ships[TestUnits.RECUSANT];
             SetBackingField(capital, nameof(FactionData.AvailableLevel), 5);
             SetBackingField(capital, nameof(FactionData.Price), 8000);
             try
@@ -1731,7 +1731,7 @@ namespace EmpireAtWar.Tests.Editor
                     RoleCatalog(definition, UnitRole.None),
                     new StateProviderStub { ActiveShipCount = EnemyForwardSpawnAnchors.CAPITAL_ESCORT_SHIPS });
 
-                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Any(ship => ship.Key == ShipType.Recusant),
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Any(ship => ship.Key == TestUnits.RECUSANT),
                     Is.False);
             }
             finally
@@ -1755,7 +1755,7 @@ namespace EmpireAtWar.Tests.Editor
                     rates[(int)target] = ship.Value.Price;
                 }
 
-                bool isCruiser = ship.Key == ShipType.Munificent;
+                bool isCruiser = ship.Key == TestUnits.MUNIFICENT;
                 profiles.Add(UnitTypeId.Ship(ship.Key), new UnitCombatProfile(
                     isCruiser ? ShipClass.Cruiser : ShipClass.Capital, ship.Value.Price, 0f, rates,
                     new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
@@ -1772,7 +1772,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition =
-                CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+                CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -1781,10 +1781,10 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
                 ReserveCaptureWings(factionModel, limits);
-                FactionData munificent = factionModel.ShipFactionData[ShipType.Munificent];
+                FactionData munificent = factionModel.ShipFactionData[TestUnits.MUNIFICENT];
                 for (int i = 0; i < 10; i++)
                 {
-                    limits.Adopt(GetUnitId<ShipUnitRequest>(ShipType.Munificent.ToString()), munificent.UnitCapacity);
+                    limits.Adopt(GetUnitId<ShipUnitRequest>(UnitKeys.Get(TestUnits.MUNIFICENT)), munificent.UnitCapacity);
                 }
 
                 var purchases = new RecordingPurchaseProcessor { HasPlatformInProgress = inProgress };
@@ -1806,7 +1806,7 @@ namespace EmpireAtWar.Tests.Editor
         public void PlatformInProgress_AtTheUnitCap_DoesNotBlockTheNextPlatform()
         {
             FactionDefinition definition =
-                CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+                CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -1815,10 +1815,10 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
                 ReserveCaptureWings(factionModel, limits);
-                FactionData munificent = factionModel.ShipFactionData[ShipType.Munificent];
+                FactionData munificent = factionModel.ShipFactionData[TestUnits.MUNIFICENT];
                 for (int i = 0; i < 10; i++)
                 {
-                    limits.Adopt(GetUnitId<ShipUnitRequest>(ShipType.Munificent.ToString()), munificent.UnitCapacity);
+                    limits.Adopt(GetUnitId<ShipUnitRequest>(UnitKeys.Get(TestUnits.MUNIFICENT)), munificent.UnitCapacity);
                 }
 
                 // The reserve fleets are full too: the used capacity is exactly the purchase limit
@@ -1830,7 +1830,7 @@ namespace EmpireAtWar.Tests.Editor
                     KeyValuePair<SquadronType, FactionData> padding = factionModel.SquadronFactionData
                         .FirstOrDefault(wing => wing.Value.UnitCapacity % FLEETS == gap % FLEETS);
                     Assert.That(padding.Value, Is.Not.Null, "A wing whose capacity closes the gap to the limit.");
-                    limits.Adopt(UnitLimitKey.For<SquadronUnitRequest>(padding.Key.ToString()), padding.Value.UnitCapacity);
+                    limits.Adopt(UnitLimitKey.For<SquadronUnitRequest>(UnitKeys.Get(padding.Key)), padding.Value.UnitCapacity);
                 }
                 Assert.That(limits.CurrentUnitCapacity % FLEETS, Is.Zero);
                 BattleRules battleRules = new BattleRules(limits.CurrentUnitCapacity / FLEETS);
@@ -1854,7 +1854,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition =
-                CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+                CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -1863,10 +1863,10 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
                 ReserveCaptureWings(factionModel, limits);
-                FactionData munificent = factionModel.ShipFactionData[ShipType.Munificent];
+                FactionData munificent = factionModel.ShipFactionData[TestUnits.MUNIFICENT];
                 for (int i = 0; i < 10; i++)
                 {
-                    limits.Adopt(GetUnitId<ShipUnitRequest>(ShipType.Munificent.ToString()), munificent.UnitCapacity);
+                    limits.Adopt(GetUnitId<ShipUnitRequest>(UnitKeys.Get(TestUnits.MUNIFICENT)), munificent.UnitCapacity);
                 }
 
                 float platformPrice = factionModel.DefendPlatforms.Values.Max(platform => platform.Price);
@@ -1891,8 +1891,8 @@ namespace EmpireAtWar.Tests.Editor
         public void AssaultCapital_IsBoughtOnlyWithAnOwnStationOrABodyToLandBeside(bool ownStation)
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Recusant);
-            SetBackingField(definition.Ships[ShipType.Recusant], nameof(FactionData.AvailableLevel), 4);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.RECUSANT);
+            SetBackingField(definition.Ships[TestUnits.RECUSANT], nameof(FactionData.AvailableLevel), 4);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -1906,12 +1906,12 @@ namespace EmpireAtWar.Tests.Editor
                     Is.LessThan(EnemyForwardSpawnAnchors.CAPITAL_ESCORT_SHIPS), "Too few ships to escort a landing.");
 
                 RunOneEvaluation(definition, factionModel, limits, battleRules,
-                    definition.Ships[ShipType.Recusant].Price * 4f, purchases, new StructurePlacementServiceStub(),
+                    definition.Ships[TestUnits.RECUSANT].Price * 4f, purchases, new StructurePlacementServiceStub(),
                     // An allied base still produces when the own station is gone.
                     new OperationalProductionAccess { HasHostBaseOverride = ownStation },
                     UniformValueCatalog(definition, ShipClass.Capital));
 
-                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Any(ship => ship.Key == ShipType.Recusant),
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Any(ship => ship.Key == TestUnits.RECUSANT),
                     Is.EqualTo(ownStation));
             }
             finally
@@ -1974,7 +1974,7 @@ namespace EmpireAtWar.Tests.Editor
         public void CombatResearch_WaitsWhileTheActiveLimitIsReached(int running, bool expectsResearch)
         {
             BattleRules battleRules = new BattleRules(MAX_UNIT_CAPACITY);
-            FactionDefinition definition = CopyDefinition(FactionType.Empire);
+            FactionDefinition definition = CopyDefinition(TestFactions.EMPIRE);
 
             try
             {
@@ -2060,7 +2060,7 @@ namespace EmpireAtWar.Tests.Editor
         public void StationIncomeResearch_WinsOverAvailableMiningResearch_AndQueuesOnce()
         {
             BattleRules battleRules = new BattleRules(MAX_UNIT_CAPACITY);
-            FactionDefinition definition = CopyDefinition(FactionType.Empire);
+            FactionDefinition definition = CopyDefinition(TestFactions.EMPIRE);
 
             try
             {
@@ -2134,8 +2134,8 @@ namespace EmpireAtWar.Tests.Editor
         public void CriticalStation_BuysTimelySquadronElseALateShip(bool hasUnlockedShip, bool timely)
         {
             BattleRules battleRules = new BattleRules(MAX_UNIT_CAPACITY);
-            FactionDefinition definition = CopyDefinition(FactionType.Republic,
-                hasUnlockedShip ? new[] { ShipType.Arquitens } : Array.Empty<ShipType>());
+            FactionDefinition definition = CopyDefinition(TestFactions.REPUBLIC,
+                hasUnlockedShip ? new[] { TestUnits.ARQUITENS } : Array.Empty<ShipType>());
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -2219,7 +2219,7 @@ namespace EmpireAtWar.Tests.Editor
         public void StationlessRecovery_DoesNotOrderAReplacementStation()
         {
             var battleRules = new BattleRules(0);
-            FactionDefinition definition = CopyDefinition(FactionType.Republic, Array.Empty<ShipType>());
+            FactionDefinition definition = CopyDefinition(TestFactions.REPUBLIC, Array.Empty<ShipType>());
             try
             {
                 var purchases = new RecordingPurchaseProcessor();
@@ -2261,13 +2261,13 @@ namespace EmpireAtWar.Tests.Editor
             int level, int reservedCorvettes, bool stationCritical)
         {
             var battleRules = new BattleRules(MAX_UNIT_CAPACITY);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.C9979, ShipType.Munificent);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.C9979, TestUnits.MUNIFICENT);
             try
             {
-                SetBackingField(definition.Ships[ShipType.C9979], nameof(FactionData.AvailableLevel), 1);
-                SetBackingField(definition.Ships[ShipType.C9979], nameof(FactionData.Price), 1200);
-                SetBackingField(definition.Ships[ShipType.Munificent], nameof(FactionData.AvailableLevel), 2);
-                SetBackingField(definition.Ships[ShipType.Munificent], nameof(FactionData.Price), 3000);
+                SetBackingField(definition.Ships[TestUnits.C9979], nameof(FactionData.AvailableLevel), 1);
+                SetBackingField(definition.Ships[TestUnits.C9979], nameof(FactionData.Price), 1200);
+                SetBackingField(definition.Ships[TestUnits.MUNIFICENT], nameof(FactionData.AvailableLevel), 2);
+                SetBackingField(definition.Ships[TestUnits.MUNIFICENT], nameof(FactionData.Price), 3000);
 
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 factionModel.CurrentLevel = level;
@@ -2275,10 +2275,10 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
                 ReserveCaptureWings(factionModel, limits);
-                FactionData c9979 = factionModel.ShipFactionData[ShipType.C9979];
+                FactionData c9979 = factionModel.ShipFactionData[TestUnits.C9979];
                 for (int i = 0; i < reservedCorvettes; i++)
                 {
-                    limits.Adopt(GetUnitId<ShipUnitRequest>(ShipType.C9979.ToString()), c9979.UnitCapacity);
+                    limits.Adopt(GetUnitId<ShipUnitRequest>(UnitKeys.Get(TestUnits.C9979)), c9979.UnitCapacity);
                 }
 
                 var catalog = new UnitCombatProfileCatalog(null, null, null, null);
@@ -2286,10 +2286,10 @@ namespace EmpireAtWar.Tests.Editor
                     .GetField("_profiles", PRIVATE_INSTANCE).GetValue(catalog);
                 float[] rates = new float[ForceComposition.ClassSlots];
                 rates[(int)ShipClass.Frigate] = 10f;
-                profiles[UnitTypeId.Ship(ShipType.C9979)] = new UnitCombatProfile(
+                profiles[UnitTypeId.Ship(TestUnits.C9979)] = new UnitCombatProfile(
                     ShipClass.Corvette, 100f, 0f, rates, new float[ForceComposition.ClassSlots],
                     new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
-                profiles[UnitTypeId.Ship(ShipType.Munificent)] = new UnitCombatProfile(
+                profiles[UnitTypeId.Ship(TestUnits.MUNIFICENT)] = new UnitCombatProfile(
                     ShipClass.Frigate, 300f, 0f, rates, new float[ForceComposition.ClassSlots],
                     new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
                 AddSquadronProfiles(catalog, definition);
@@ -2336,7 +2336,7 @@ namespace EmpireAtWar.Tests.Editor
                 scheduler.Step(0f);
 
                 Assert.That(pressure.IsStationCritical, Is.EqualTo(stationCritical));
-                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Any(ship => ship.Key == ShipType.C9979),
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Any(ship => ship.Key == TestUnits.C9979),
                     Is.False, "A level-1 corvette is never bought from level 2, a station emergency included.");
             }
             finally
@@ -2370,7 +2370,7 @@ namespace EmpireAtWar.Tests.Editor
             var wing = model.SquadronFactionData.First();
             for (int i = 0; i < 3; i++)
             {
-                limits.Adopt(UnitLimitKey.For<SquadronUnitRequest>(wing.Key.ToString()), wing.Value.UnitCapacity);
+                limits.Adopt(UnitLimitKey.For<SquadronUnitRequest>(UnitKeys.Get(wing.Key)), wing.Value.UnitCapacity);
             }
         }
 
@@ -2410,7 +2410,7 @@ namespace EmpireAtWar.Tests.Editor
         public void CaptureWings_AreTheCheapestFighter_PlusAnInterceptorOnlyWithSpareMoney(bool spareMoney)
         {
             var battleRules = new BattleRules(MAX_UNIT_CAPACITY);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.PatrolFrigate, ShipType.C9979);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.PATROL_FRIGATE, TestUnits.C9979);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -2493,13 +2493,13 @@ namespace EmpireAtWar.Tests.Editor
         public void HeroWing_IsBoughtOnceTheMinimumFleetStands(bool hasMinimumFleet)
         {
             var battleRules = new BattleRules(MAX_UNIT_CAPACITY);
-            FactionDefinition definition = CopyDefinition(FactionType.Empire, ShipType.Tartan);
+            FactionDefinition definition = CopyDefinition(TestFactions.EMPIRE, TestUnits.TARTAN);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 factionModel.CurrentLevel = 5;
                 SquadronType hero = definition.Squadrons.Keys.FirstOrDefault(key =>
-                    key == SquadronType.DarthVaderTIEAdvanced || key == SquadronType.BobaFettSlaveI);
+                    key == TestUnits.DARTH_VADER_TIE_ADVANCED || key == TestUnits.BOBA_FETT_SLAVE_I);
                 Assume.That(definition.Squadrons.ContainsKey(hero), "The Empire fields a hero wing.");
                 UnitCombatProfileCatalog catalog = UniformValueCatalog(definition);
                 var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
@@ -2508,12 +2508,12 @@ namespace EmpireAtWar.Tests.Editor
                     new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
                     new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
                 var unitLimits = new EnemyUnitLimitModel();
-                FactionData tartan = definition.Ships[ShipType.Tartan];
+                FactionData tartan = definition.Ships[TestUnits.TARTAN];
                 if (hasMinimumFleet)
                 {
                     for (int i = 0; i < 3; i++)
                     {
-                        unitLimits.Adopt(UnitLimitKey.For<ShipUnitRequest>(ShipType.Tartan.ToString()), tartan.UnitCapacity);
+                        unitLimits.Adopt(UnitLimitKey.For<ShipUnitRequest>(UnitKeys.Get(TestUnits.TARTAN)), tartan.UnitCapacity);
                     }
                 }
 
@@ -2564,13 +2564,13 @@ namespace EmpireAtWar.Tests.Editor
         public void HeroWings_DoNotCountAsCaptureWings()
         {
             var battleRules = new BattleRules(MAX_UNIT_CAPACITY);
-            FactionDefinition definition = CopyDefinition(FactionType.Empire, ShipType.Tartan);
+            FactionDefinition definition = CopyDefinition(TestFactions.EMPIRE, TestUnits.TARTAN);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 factionModel.CurrentLevel = 5;
                 SquadronType[] heroes = definition.Squadrons.Keys.Where(key =>
-                    key == SquadronType.DarthVaderTIEAdvanced || key == SquadronType.BobaFettSlaveI).ToArray();
+                    key == TestUnits.DARTH_VADER_TIE_ADVANCED || key == TestUnits.BOBA_FETT_SLAVE_I).ToArray();
                 Assume.That(heroes, Is.Not.Empty, "The Empire fields a hero wing.");
                 SquadronType fighter = definition.Squadrons.Keys.First(key => Array.IndexOf(heroes, key) < 0);
                 UnitCombatProfileCatalog catalog = UniformValueCatalog(definition);
@@ -2582,7 +2582,7 @@ namespace EmpireAtWar.Tests.Editor
                     profiles[UnitTypeId.Squadron(hero)] = new UnitCombatProfile(ShipClass.HeroStrikecraft, 100f, 0f,
                         new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
                         new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
-                    unitLimits.Adopt(UnitLimitKey.For<SquadronUnitRequest>(hero.ToString()),
+                    unitLimits.Adopt(UnitLimitKey.For<SquadronUnitRequest>(UnitKeys.Get(hero)),
                         definition.Squadrons[hero].UnitCapacity);
                 }
 
@@ -2590,14 +2590,14 @@ namespace EmpireAtWar.Tests.Editor
                 // the hero wings the old count reached it.
                 for (int i = 0; i < 2; i++)
                 {
-                    unitLimits.Adopt(UnitLimitKey.For<SquadronUnitRequest>(fighter.ToString()),
+                    unitLimits.Adopt(UnitLimitKey.For<SquadronUnitRequest>(UnitKeys.Get(fighter)),
                         definition.Squadrons[fighter].UnitCapacity);
                 }
 
-                FactionData tartan = definition.Ships[ShipType.Tartan];
+                FactionData tartan = definition.Ships[TestUnits.TARTAN];
                 for (int i = 0; i < 3; i++)
                 {
-                    unitLimits.Adopt(UnitLimitKey.For<ShipUnitRequest>(ShipType.Tartan.ToString()), tartan.UnitCapacity);
+                    unitLimits.Adopt(UnitLimitKey.For<ShipUnitRequest>(UnitKeys.Get(TestUnits.TARTAN)), tartan.UnitCapacity);
                 }
 
                 // Every mine stands: a missing mine would take the tick before any wing.
@@ -2710,7 +2710,7 @@ namespace EmpireAtWar.Tests.Editor
         /// </summary>
         private sealed class StealthScoutScene : IDisposable
         {
-            public const ShipType SCOUT = ShipType.StealthCorvette;
+            public const ShipType SCOUT = TestUnits.STEALTH_CORVETTE;
 
             private readonly FactionDefinition _definition;
             private readonly FleetJobsData _emptyJobs;
@@ -2725,7 +2725,7 @@ namespace EmpireAtWar.Tests.Editor
 
             public StealthScoutScene(bool hasData)
             {
-                _definition = CopyDefinition(FactionType.Republic, SCOUT, ShipType.Venator);
+                _definition = CopyDefinition(TestFactions.REPUBLIC, SCOUT, TestUnits.VENATOR);
                 foreach (SquadronType squadron in new List<SquadronType>(_definition.Squadrons.Keys))
                 {
                     _definition.Squadrons.Remove(squadron);
@@ -2777,15 +2777,15 @@ namespace EmpireAtWar.Tests.Editor
             {
                 for (int i = 0; i < 3; i++)
                 {
-                    Limits.Adopt(UnitLimitKey.For<ShipUnitRequest>(ShipType.Venator.ToString()),
-                        _definition.Ships[ShipType.Venator].UnitCapacity);
+                    Limits.Adopt(UnitLimitKey.For<ShipUnitRequest>(UnitKeys.Get(TestUnits.VENATOR)),
+                        _definition.Ships[TestUnits.VENATOR].UnitCapacity);
                 }
             }
 
             /// <summary>The scout is alive or queued (true), or gone (false).</summary>
             public void SetScoutReserved(bool reserved)
             {
-                UnitLimitKey key = UnitLimitKey.For<ShipUnitRequest>(SCOUT.ToString());
+                UnitLimitKey key = UnitLimitKey.For<ShipUnitRequest>(UnitKeys.Get(SCOUT));
                 if (reserved)
                 {
                     Limits.Adopt(key, ScoutCapacity);
@@ -2815,7 +2815,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SecondStationBelowTheMainLevel_IsUpgraded(int secondLevel, bool expectUpgrade)
         {
             var battleRules = new BattleRules(MAX_UNIT_CAPACITY);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.PatrolFrigate, ShipType.C9979);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.PATROL_FRIGATE, TestUnits.C9979);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -2887,13 +2887,13 @@ namespace EmpireAtWar.Tests.Editor
         public void TickOrder_PatrolWingTakesTheTick_TheHeroWingFollowsOnTheNextTick()
         {
             var battleRules = new BattleRules(MAX_UNIT_CAPACITY);
-            FactionDefinition definition = CopyDefinition(FactionType.Empire, ShipType.Tartan);
+            FactionDefinition definition = CopyDefinition(TestFactions.EMPIRE, TestUnits.TARTAN);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 factionModel.CurrentLevel = 5;
                 SquadronType hero = definition.Squadrons.Keys.FirstOrDefault(key =>
-                    key == SquadronType.DarthVaderTIEAdvanced || key == SquadronType.BobaFettSlaveI);
+                    key == TestUnits.DARTH_VADER_TIE_ADVANCED || key == TestUnits.BOBA_FETT_SLAVE_I);
                 Assume.That(definition.Squadrons.ContainsKey(hero), "The Empire fields a hero wing.");
                 UnitCombatProfileCatalog catalog = UniformValueCatalog(definition);
                 var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
@@ -2902,7 +2902,7 @@ namespace EmpireAtWar.Tests.Editor
                     new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
                     new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
                 var limits = new EnemyUnitLimitModel();
-                AdoptShips(limits, ShipType.Tartan, definition.Ships[ShipType.Tartan], 3);
+                AdoptShips(limits, TestUnits.TARTAN, definition.Ships[TestUnits.TARTAN], 3);
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
                 EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules,
                     1000000f, purchases, new StructurePlacementServiceStub(), catalog, out _,
@@ -2931,23 +2931,23 @@ namespace EmpireAtWar.Tests.Editor
         public void HeroShip_IsNeverBoughtOutsideTheFleetPlan(bool fleetEmergency)
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Empire, ShipType.VictoryI, ShipType.Devastator);
+            FactionDefinition definition = CopyDefinition(TestFactions.EMPIRE, TestUnits.VICTORY_I, TestUnits.DEVASTATOR);
             try
             {
-                Assume.That(definition.Ships[ShipType.Devastator].IsHero, "Devastator is an Empire hero ship.");
+                Assume.That(definition.Ships[TestUnits.DEVASTATOR].IsHero, "Devastator is an Empire hero ship.");
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 factionModel.CurrentLevel = 5;
                 var limits = new EnemyUnitLimitModel();
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
                 ReserveCaptureWings(factionModel, limits);
-                AdoptShips(limits, ShipType.VictoryI, definition.Ships[ShipType.VictoryI], 3);
+                AdoptShips(limits, TestUnits.VICTORY_I, definition.Ships[TestUnits.VICTORY_I], 3);
                 // No job list (plan off: noJobs), or a job list with the hero beside a fleet emergency (plan off:
                 // emergency): the fallback and counter paths buy, and they refuse heroes.
                 EnemyFleetPlanModel fleetPlan = fleetEmergency
                     ? new EnemyFleetPlanModel(new TestFleetJobs()
-                        .Add(FleetJob.CapitalCarrier, FleetJobGrade.Quality, UnitTypeId.Ship(ShipType.Devastator))
-                        .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(ShipType.VictoryI))
+                        .Add(FleetJob.CapitalCarrier, FleetJobGrade.Quality, UnitTypeId.Ship(TestUnits.DEVASTATOR))
+                        .Add(FleetJob.Line, FleetJobGrade.Cheap, UnitTypeId.Ship(TestUnits.VICTORY_I))
                         .Count(FleetBudgetTier.Poor, FleetJob.Line, 6))
                     : null;
                 var purchases = new RecordingPurchaseProcessor { IsUpgradingStation = true };
@@ -2957,7 +2957,7 @@ namespace EmpireAtWar.Tests.Editor
                     UniformValueCatalog(definition), new StateProviderStub { FleetEmergency = fleetEmergency },
                     fleetPlan);
 
-                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Any(ship => ship.Key == ShipType.Devastator),
+                Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Any(ship => ship.Key == TestUnits.DEVASTATOR),
                     Is.False, PurchaseIds(purchases));
             }
             finally
@@ -2972,7 +2972,7 @@ namespace EmpireAtWar.Tests.Editor
         public void CapFlag_TheTickAfterTheUnitCapSelectsTheSamePlatformTierAgain()
         {
             FactionDefinition definition =
-                CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+                CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -3008,7 +3008,7 @@ namespace EmpireAtWar.Tests.Editor
         public void CapFlag_TheAllySiegeGateOpensOnTheTickAfterTheUnitCap()
         {
             FactionDefinition definition =
-                CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+                CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -3047,7 +3047,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition =
-                CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+                CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -3056,7 +3056,7 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
                 ReserveCaptureWings(factionModel, limits);
-                AdoptShips(limits, ShipType.Munificent, factionModel.ShipFactionData[ShipType.Munificent], 10);
+                AdoptShips(limits, TestUnits.MUNIFICENT, factionModel.ShipFactionData[TestUnits.MUNIFICENT], 10);
                 var purchases = new RecordingPurchaseProcessor();
                 var squadrons = new PatrolWingCommander();
                 EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, 1e7f,
@@ -3103,7 +3103,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition =
-                CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+                CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -3113,7 +3113,7 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
                 ReserveCaptureWings(factionModel, limits);
-                AdoptShips(limits, ShipType.Munificent, factionModel.ShipFactionData[ShipType.Munificent], 3);
+                AdoptShips(limits, TestUnits.MUNIFICENT, factionModel.ShipFactionData[TestUnits.MUNIFICENT], 3);
                 var purchases = new RecordingPurchaseProcessor();
                 var placement = new CountingPlacement { HasDefensePosition = false, HasSecondStationPosition = true };
                 EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, 1e7f,
@@ -3135,7 +3135,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SecondStationLevel_IsBoughtBeforeAShipAndEndsTheTick()
         {
             var battleRules = new BattleRules(MAX_UNIT_CAPACITY);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.PatrolFrigate, ShipType.C9979);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.PATROL_FRIGATE, TestUnits.C9979);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -3172,7 +3172,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SecondStationReserve_IsHeldBeforeAPayableShip()
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -3180,14 +3180,14 @@ namespace EmpireAtWar.Tests.Editor
                 Assume.That(factionModel.HasSecondStationLevel, "Level 5 unlocks the second station.");
                 int stationPrice = factionModel.SecondStationData.Price;
                 Assume.That(stationPrice, Is.GreaterThanOrEqualTo(8));
-                FactionData munificent = factionModel.ShipFactionData[ShipType.Munificent];
+                FactionData munificent = factionModel.ShipFactionData[TestUnits.MUNIFICENT];
                 SetBackingField(munificent, nameof(FactionData.Price), stationPrice / 4);
                 SetBackingField(munificent, nameof(FactionData.AvailableLevel), 5);
                 var limits = new EnemyUnitLimitModel();
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
                 ReserveCaptureWings(factionModel, limits);
-                AdoptShips(limits, ShipType.Munificent, munificent, 3);
+                AdoptShips(limits, TestUnits.MUNIFICENT, munificent, 3);
                 var purchases = new RecordingPurchaseProcessor();
                 EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules,
                     stationPrice - 1f, purchases, new StructurePlacementServiceStub(), UniformValueCatalog(definition),
@@ -3211,7 +3211,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition =
-                CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+                CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -3220,7 +3220,7 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
                 ReserveCaptureWings(factionModel, limits);
-                AdoptShips(limits, ShipType.Munificent, factionModel.ShipFactionData[ShipType.Munificent], 10);
+                AdoptShips(limits, TestUnits.MUNIFICENT, factionModel.ShipFactionData[TestUnits.MUNIFICENT], 10);
                 var purchases = new RecordingPurchaseProcessor
                 {
                     PriorityConstructionPending = true,
@@ -3249,9 +3249,9 @@ namespace EmpireAtWar.Tests.Editor
         {
             BattleRules battleRules = new BattleRules(1000);
             FactionDefinition definition =
-                CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
-            FactionData cruiser = definition.Ships[ShipType.Munificent];
-            FactionData capital = definition.Ships[ShipType.Recusant];
+                CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
+            FactionData cruiser = definition.Ships[TestUnits.MUNIFICENT];
+            FactionData capital = definition.Ships[TestUnits.RECUSANT];
             SetBackingField(cruiser, nameof(FactionData.AvailableLevel), 4);
             SetBackingField(capital, nameof(FactionData.AvailableLevel), 5);
             SetBackingField(cruiser, nameof(FactionData.BuildTime), 20);
@@ -3265,7 +3265,7 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveDefensePlatform(factionModel, limits);
                 ReserveCaptureWings(factionModel, limits);
                 // Three capitals already stand, so the balance choice is the cruiser.
-                AdoptShips(limits, ShipType.Recusant, capital, 3);
+                AdoptShips(limits, TestUnits.RECUSANT, capital, 3);
                 var purchases = new RecordingPurchaseProcessor();
                 EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules, 1e6f,
                     purchases, new StructurePlacementServiceStub(), RoleCatalog(definition, UnitRole.None), out _,
@@ -3276,11 +3276,11 @@ namespace EmpireAtWar.Tests.Editor
                 ShipUnitRequest[] ships = purchases.Purchases.OfType<ShipUnitRequest>().ToArray();
                 if (buysCapital)
                 {
-                    Assert.That(ships.FirstOrDefault()?.Key, Is.EqualTo(ShipType.Recusant), PurchaseIds(purchases));
+                    Assert.That(ships.FirstOrDefault()?.Key, Is.EqualTo(TestUnits.RECUSANT), PurchaseIds(purchases));
                 }
                 else
                 {
-                    Assert.That(ships.Any(ship => ship.Key == ShipType.Recusant), Is.False, PurchaseIds(purchases));
+                    Assert.That(ships.Any(ship => ship.Key == TestUnits.RECUSANT), Is.False, PurchaseIds(purchases));
                 }
             }
             finally
@@ -3296,8 +3296,8 @@ namespace EmpireAtWar.Tests.Editor
         public void SurplusShips_StopWhenAPurchaseSpendsNothing(float pricesOfMoney, int expectedShips)
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Recusant);
-            SetBackingField(definition.Ships[ShipType.Recusant], nameof(FactionData.AvailableLevel), 4);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.RECUSANT);
+            SetBackingField(definition.Ships[TestUnits.RECUSANT], nameof(FactionData.AvailableLevel), 4);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -3309,7 +3309,7 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveCaptureWings(factionModel, limits);
                 var purchases = new RecordingPurchaseProcessor();
                 EnemyAiScheduler scheduler = StartStrategy(definition, factionModel, limits, battleRules,
-                    definition.Ships[ShipType.Recusant].Price * pricesOfMoney, purchases,
+                    definition.Ships[TestUnits.RECUSANT].Price * pricesOfMoney, purchases,
                     new StructurePlacementServiceStub(), UniformValueCatalog(definition, ShipClass.Capital), out _);
 
                 scheduler.Step(TICK_SECONDS);
@@ -3329,7 +3329,7 @@ namespace EmpireAtWar.Tests.Editor
         public void ParallelInterceptor_LeavesTheMissingMinersPrice(bool moneyForBoth)
         {
             var battleRules = new BattleRules(MAX_UNIT_CAPACITY);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.PatrolFrigate, ShipType.C9979);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.PATROL_FRIGATE, TestUnits.C9979);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -3394,7 +3394,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SavedMoney_CaptureWingBesideTheKeptPick_WaitsBelowTheFloor(bool aboveFloor)
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -3434,7 +3434,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SavedMoney_FleetEmergency_KeepsAReachableKeptPick(bool reachable)
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -3459,7 +3459,7 @@ namespace EmpireAtWar.Tests.Editor
                 ShipType[] ships = purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).ToArray();
                 if (!reachable)
                 {
-                    Assert.That(ships, Has.Member(ShipType.Munificent), PurchaseIds(purchases));
+                    Assert.That(ships, Has.Member(TestUnits.MUNIFICENT), PurchaseIds(purchases));
                     return;
                 }
 
@@ -3469,7 +3469,7 @@ namespace EmpireAtWar.Tests.Editor
                 economy.Money = SAVED_MONEY_KEPT_PRICE;
                 scheduler.Step(TICK_SECONDS);
                 Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).FirstOrDefault(),
-                    Is.EqualTo(ShipType.Recusant), PurchaseIds(purchases));
+                    Is.EqualTo(TestUnits.RECUSANT), PurchaseIds(purchases));
             }
             finally
             {
@@ -3484,7 +3484,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SavedMoney_Exceptions_BuyBesideTheKeptPick(bool critical)
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -3503,8 +3503,8 @@ namespace EmpireAtWar.Tests.Editor
                 if (critical)
                 {
                     // Nothing arrives before the loss: the quicker Munificent goes as the late defender.
-                    SetBackingField(definition.Ships[ShipType.Munificent], nameof(FactionData.BuildTime), 500);
-                    SetBackingField(definition.Ships[ShipType.Recusant], nameof(FactionData.BuildTime), 1000);
+                    SetBackingField(definition.Ships[TestUnits.MUNIFICENT], nameof(FactionData.BuildTime), 500);
+                    SetBackingField(definition.Ships[TestUnits.RECUSANT], nameof(FactionData.BuildTime), 1000);
                     pressure.Update(1, 1000f, 1000f, 0f);
                     pressure.Update(1, 499f, 1000f, 1f);
                     pressure.Update(1, 490f, 1000f, 4f);
@@ -3520,7 +3520,7 @@ namespace EmpireAtWar.Tests.Editor
                 if (critical)
                 {
                     Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key),
-                        Has.Member(ShipType.Munificent), PurchaseIds(purchases));
+                        Has.Member(TestUnits.MUNIFICENT), PurchaseIds(purchases));
                 }
                 else
                 {
@@ -3538,7 +3538,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SavedMoney_TheKeptPickIsBoughtOnceTheMoneyPaysIt()
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -3557,7 +3557,7 @@ namespace EmpireAtWar.Tests.Editor
                 scheduler.Step(TICK_SECONDS);
 
                 Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).FirstOrDefault(),
-                    Is.EqualTo(ShipType.Recusant), PurchaseIds(purchases));
+                    Is.EqualTo(TestUnits.RECUSANT), PurchaseIds(purchases));
             }
             finally
             {
@@ -3572,8 +3572,8 @@ namespace EmpireAtWar.Tests.Editor
         public void SavedMoney_KeptDockShip_FollowsTheDock(bool dockLost)
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
-            TestFactionRosters.SetDockShips(definition, ShipType.Recusant);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
+            TestFactionRosters.SetDockShips(definition, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -3604,7 +3604,7 @@ namespace EmpireAtWar.Tests.Editor
                 scheduler.Step(TICK_SECONDS);
 
                 Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).FirstOrDefault(),
-                    Is.EqualTo(dockLost ? ShipType.Munificent : ShipType.Recusant), PurchaseIds(purchases));
+                    Is.EqualTo(dockLost ? TestUnits.MUNIFICENT : TestUnits.RECUSANT), PurchaseIds(purchases));
                 Assert.That(factionModel.SavedShipPrice, Is.Zero, "Nothing is saved for any more.");
                 Assert.That(factionModel.IsDockNeeded, Is.EqualTo(dockLost),
                     "The Line job's only ship is sold at the dock: production reports the need to the battle side.");
@@ -3623,9 +3623,9 @@ namespace EmpireAtWar.Tests.Editor
         public void DockShip_IsBoughtOutsideThePlanOnlyWithTheDock(bool critical, bool ownsDock)
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent);
-            TestFactionRosters.SetDockShips(definition, ShipType.Munificent);
-            FactionData ship = definition.Ships[ShipType.Munificent];
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT);
+            TestFactionRosters.SetDockShips(definition, TestUnits.MUNIFICENT);
+            FactionData ship = definition.Ships[TestUnits.MUNIFICENT];
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -3634,7 +3634,7 @@ namespace EmpireAtWar.Tests.Editor
                 ReserveEconomicFloor(factionModel, limits, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, limits);
                 ReserveCaptureWings(factionModel, limits);
-                AdoptShips(limits, ShipType.Munificent, ship, 3);
+                AdoptShips(limits, TestUnits.MUNIFICENT, ship, 3);
                 var pressure = new EnemyStationPressureTracker();
                 if (critical)
                 {
@@ -3669,8 +3669,8 @@ namespace EmpireAtWar.Tests.Editor
         public void Level1_BuysTheInterceptorFrigateOnlyWithTheDock(bool ownsDock)
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Empire, ShipType.InterceptorFrigate);
-            Assert.That(definition.DockShips, Has.Member(ShipType.InterceptorFrigate));
+            FactionDefinition definition = CopyDefinition(TestFactions.EMPIRE, TestUnits.INTERCEPTOR_FRIGATE);
+            Assert.That(definition.DockShips, Has.Member(TestUnits.INTERCEPTOR_FRIGATE));
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -3703,7 +3703,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SavedMoney_SecondStationBesideTheKeptPick_WaitsBelowTheFloor(bool aboveFloor)
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -3740,7 +3740,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SavedMoney_KeptPickRenewedEveryTick_StillBuysMinersLevelsAndFirstPlatforms(string purchase)
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -3802,7 +3802,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SavedMoney_PayableKeptPick_IsBoughtBeforeAFlooredSpender_ThenTheFloorEnds(string spender)
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -3854,7 +3854,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 scheduler.Step(TICK_SECONDS);
                 Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Select(ship => ship.Key).FirstOrDefault(),
-                    Is.EqualTo(ShipType.Recusant), PurchaseIds(purchases));
+                    Is.EqualTo(TestUnits.RECUSANT), PurchaseIds(purchases));
                 Assert.That(CountSpenderPurchases(purchases, spender), Is.Zero, PurchaseIds(purchases));
 
                 scheduler.Step(TICK_SECONDS);
@@ -3873,7 +3873,7 @@ namespace EmpireAtWar.Tests.Editor
         public void HeroWing_IsBoughtWhileAFleetPlanPickIsKept()
         {
             BattleRules battleRules = new BattleRules(1000);
-            FactionDefinition definition = CopyDefinition(FactionType.Separatist, ShipType.Munificent, ShipType.Recusant);
+            FactionDefinition definition = CopyDefinition(TestFactions.SEPARATIST, TestUnits.MUNIFICENT, TestUnits.RECUSANT);
             try
             {
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
@@ -3931,8 +3931,8 @@ namespace EmpireAtWar.Tests.Editor
             EnemyFactionModel factionModel, EnemyUnitLimitModel limits,
             int ownShips, int keptPrice, out IncomeRateStub income, int missingMiners = 0, bool ownsPlatform = true)
         {
-            FactionData fallback = definition.Ships[ShipType.Munificent];
-            FactionData kept = definition.Ships[ShipType.Recusant];
+            FactionData fallback = definition.Ships[TestUnits.MUNIFICENT];
+            FactionData kept = definition.Ships[TestUnits.RECUSANT];
             foreach (FactionData ship in new[] { fallback, kept })
             {
                 SetBackingField(ship, nameof(FactionData.AvailableLevel), 4);
@@ -3953,9 +3953,9 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             ReserveCaptureWings(factionModel, limits);
-            AdoptShips(limits, ShipType.Munificent, fallback, ownShips);
+            AdoptShips(limits, TestUnits.MUNIFICENT, fallback, ownShips);
             var jobs = new TestFleetJobs { WaveSeconds = 100f }
-                .Add(FleetJob.Line, FleetJobGrade.Standard, UnitTypeId.Ship(ShipType.Recusant))
+                .Add(FleetJob.Line, FleetJobGrade.Standard, UnitTypeId.Ship(TestUnits.RECUSANT))
                 .Count(FleetBudgetTier.Poor, FleetJob.Line, 2);
             income = new IncomeRateStub { IncomePerSecond = keptPrice / jobs.WaveSeconds };
             return new EnemyFleetPlanModel(jobs);
@@ -3966,7 +3966,7 @@ namespace EmpireAtWar.Tests.Editor
             var wing = model.SquadronFactionData.First();
             for (int i = 0; i < 3; i++)
             {
-                limits.Release(UnitLimitKey.For<SquadronUnitRequest>(wing.Key.ToString()), wing.Value.UnitCapacity);
+                limits.Release(UnitLimitKey.For<SquadronUnitRequest>(UnitKeys.Get(wing.Key)), wing.Value.UnitCapacity);
             }
         }
 
@@ -4019,7 +4019,7 @@ namespace EmpireAtWar.Tests.Editor
         /// </summary>
         private static BattleRules FillToTheUnitCap(EnemyFactionModel factionModel, EnemyUnitLimitModel limits)
         {
-            AdoptShips(limits, ShipType.Munificent, factionModel.ShipFactionData[ShipType.Munificent], 10);
+            AdoptShips(limits, TestUnits.MUNIFICENT, factionModel.ShipFactionData[TestUnits.MUNIFICENT], 10);
             const int FLEETS = 1 + EnemyPurchaseMath.RESERVE_FLEETS;
             if (limits.CurrentUnitCapacity % FLEETS != 0)
             {
@@ -4027,7 +4027,7 @@ namespace EmpireAtWar.Tests.Editor
                 KeyValuePair<SquadronType, FactionData> padding = factionModel.SquadronFactionData
                     .FirstOrDefault(wing => wing.Value.UnitCapacity % FLEETS == gap % FLEETS);
                 Assert.That(padding.Value, Is.Not.Null, "A wing whose capacity closes the gap to the limit.");
-                limits.Adopt(UnitLimitKey.For<SquadronUnitRequest>(padding.Key.ToString()), padding.Value.UnitCapacity);
+                limits.Adopt(UnitLimitKey.For<SquadronUnitRequest>(UnitKeys.Get(padding.Key)), padding.Value.UnitCapacity);
             }
 
             Assert.That(limits.CurrentUnitCapacity % FLEETS, Is.Zero);
@@ -4038,7 +4038,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             for (int i = 0; i < count; i++)
             {
-                limits.Adopt(UnitLimitKey.For<ShipUnitRequest>(ship.ToString()), data.UnitCapacity);
+                limits.Adopt(UnitLimitKey.For<ShipUnitRequest>(UnitKeys.Get(ship)), data.UnitCapacity);
             }
         }
 

@@ -28,8 +28,8 @@ namespace EmpireAtWar.Tests.Editor
         [SetUp]
         public void SetUp()
         {
-            _republic = CreateFaction(FactionType.Republic);
-            _empire = CreateFaction(FactionType.Empire);
+            _republic = CreateFaction(TestFactions.REPUBLIC);
+            _empire = CreateFaction(TestFactions.EMPIRE);
             _catalog = ScriptableObject.CreateInstance<FactionCatalog>();
             typeof(FactionCatalog).GetField("factions", BindingFlags.Instance | BindingFlags.NonPublic)
                 .SetValue(_catalog, new[] { _republic, _empire });
@@ -55,38 +55,38 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Initialize_SharedShipTypeAcceptsDistinctFactionDataAndSelectsFirstFaction()
         {
-            Assert.That(_republic.Ships[ShipType.Tector], Is.Not.SameAs(_empire.Ships[ShipType.Tector]));
+            Assert.That(_republic.Ships[TestUnits.TECTOR], Is.Not.SameAs(_empire.Ships[TestUnits.TECTOR]));
 
             Assert.DoesNotThrow(() => _presenter.Initialize());
 
-            Assert.That(_view.Factions, Is.EqualTo(new[] { FactionType.Republic, FactionType.Empire }));
-            Assert.That(_view.Ships, Is.EqualTo(new[] { ShipType.Tector }));
-            _view.RequestReinforcement(ShipType.Tector);
-            Assert.That(_service.Reinforcements[0].FactionData, Is.SameAs(_republic.Ships[ShipType.Tector]));
+            Assert.That(_view.Factions, Is.EqualTo(new[] { TestFactions.REPUBLIC, TestFactions.EMPIRE }));
+            Assert.That(_view.Ships, Is.EqualTo(new[] { TestUnits.TECTOR }));
+            _view.RequestReinforcement(TestUnits.TECTOR);
+            Assert.That(_service.Reinforcements[0].FactionData, Is.SameAs(_republic.Ships[TestUnits.TECTOR]));
         }
 
-        [TestCase(FactionType.Empire)]
-        [TestCase(FactionType.Republic)]
+        [TestCase(TestFactions.EMPIRE)]
+        [TestCase(TestFactions.REPUBLIC)]
         public void SingleShipActions_UseSelectedFactionsData(FactionType selectedFaction)
         {
             _presenter.Initialize();
-            _view.SelectFaction(FactionType.Empire);
+            _view.SelectFaction(TestFactions.EMPIRE);
             _view.SelectFaction(selectedFaction);
 
-            _view.RequestReinforcement(ShipType.Tector);
-            _view.RequestSpawn(ShipType.Tector);
+            _view.RequestReinforcement(TestUnits.TECTOR);
+            _view.RequestSpawn(TestUnits.TECTOR);
 
-            FactionData expected = _catalog.Get(selectedFaction).Ships[ShipType.Tector];
+            FactionData expected = _catalog.Get(selectedFaction).Ships[TestUnits.TECTOR];
             Assert.That(_service.Reinforcements, Has.Count.EqualTo(1));
             Assert.That(_service.Spawns, Has.Count.EqualTo(1));
-            Assert.That(_service.Reinforcements[0].Key, Is.EqualTo(ShipType.Tector));
-            Assert.That(_service.Spawns[0].Key, Is.EqualTo(ShipType.Tector));
+            Assert.That(_service.Reinforcements[0].Key, Is.EqualTo(TestUnits.TECTOR));
+            Assert.That(_service.Spawns[0].Key, Is.EqualTo(TestUnits.TECTOR));
             Assert.That(_service.Reinforcements[0].FactionData, Is.SameAs(expected));
             Assert.That(_service.Spawns[0].FactionData, Is.SameAs(expected));
         }
 
-        [TestCase(FactionType.Republic, FactionType.Empire)]
-        [TestCase(FactionType.Empire, FactionType.Republic)]
+        [TestCase(TestFactions.REPUBLIC, TestFactions.EMPIRE)]
+        [TestCase(TestFactions.EMPIRE, TestFactions.REPUBLIC)]
         public void SpawnAll_UsesRequestedFactionWithoutChangingSingleShipSelection(
             FactionType selectedFaction, FactionType requestedFaction)
         {
@@ -94,14 +94,14 @@ namespace EmpireAtWar.Tests.Editor
             _view.SelectFaction(selectedFaction);
 
             _view.RequestSpawnAll(requestedFaction);
-            _view.RequestSpawn(ShipType.Tector);
+            _view.RequestSpawn(TestUnits.TECTOR);
 
             Assert.That(_service.Spawns, Has.Count.EqualTo(2));
-            Assert.That(_service.Spawns[0].Key, Is.EqualTo(ShipType.Tector));
+            Assert.That(_service.Spawns[0].Key, Is.EqualTo(TestUnits.TECTOR));
             Assert.That(_service.Spawns[0].FactionData,
-                Is.SameAs(_catalog.Get(requestedFaction).Ships[ShipType.Tector]));
+                Is.SameAs(_catalog.Get(requestedFaction).Ships[TestUnits.TECTOR]));
             Assert.That(_service.Spawns[1].FactionData,
-                Is.SameAs(_catalog.Get(selectedFaction).Ships[ShipType.Tector]));
+                Is.SameAs(_catalog.Get(selectedFaction).Ships[TestUnits.TECTOR]));
         }
 
         [Test]
@@ -121,7 +121,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var faction = ScriptableObject.CreateInstance<FactionDefinition>();
             JsonUtility.FromJsonOverwrite("{\"factionType\":" + (int)type + "}", faction);
-            TestFactionRosters.SetShips(faction, ShipType.Tector);
+            TestFactionRosters.SetShips(faction, TestUnits.TECTOR);
             return faction;
         }
 

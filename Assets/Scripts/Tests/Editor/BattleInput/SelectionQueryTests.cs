@@ -479,7 +479,7 @@ namespace EmpireAtWar.Tests.Editor
                 Id = id;
                 _extraFacade = extraFacade;
                 _selection = new FakeSelection(selectionType, worldPosition);
-                _unitType = isUnit ? new UnitTypeFacade(UnitTypeId.Ship(ShipType.Venator)) : null;
+                _unitType = isUnit ? new UnitTypeFacade(UnitTypeId.Ship(TestUnits.VENATOR)) : null;
             }
 
             public TCommand GetFacade<TCommand>() where TCommand : IEntityFacade

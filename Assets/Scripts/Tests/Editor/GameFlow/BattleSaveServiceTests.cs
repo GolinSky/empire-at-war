@@ -126,9 +126,9 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Capture_Simulation_IsRefused()
         {
-            SimulationFleetEntry[] fleet = { new SimulationFleetEntry(UnitTypeId.Ship(ShipType.Venator), 1) };
-            BattleDefinition battle = SimulationPreset.Create(new SimulationSetup(FactionType.Empire,
-                FactionType.Rebellion, fleet, fleet, 1000f, 60f, false)).Build();
+            SimulationFleetEntry[] fleet = { new SimulationFleetEntry(UnitTypeId.Ship(TestUnits.VENATOR), 1) };
+            BattleDefinition battle = SimulationPreset.Create(new SimulationSetup(TestFactions.EMPIRE,
+                TestFactions.REBELLION, fleet, fleet, 1000f, 60f, false)).Build();
             _state.SetState(BattleState.Running);
             BattleSaveService service = CreateService(battle);
 
@@ -282,7 +282,7 @@ namespace EmpireAtWar.Tests.Editor
                 Does.Contain("Saved production request"));
             Assert.That(Assert.Throws<InvalidDataException>(
                     () => validator.Validate(CreateSave(classic, ship), classic)).Message,
-                Does.Contain($"Ship {banned.Key} cannot be restored"));
+                Does.Contain($"Ship {UnitKeys.Get(banned.Key)} cannot be restored"));
         }
 
         [Test]
@@ -324,8 +324,8 @@ namespace EmpireAtWar.Tests.Editor
             BattleSetupSave.From(battle), CameraPoseSave.Create(Vector3.zero, Quaternion.identity, 500f), units,
             Array.Empty<StructureSave>());
 
-        [TestCase(ShipType.Gladiator, new[] { 2, 1, 2, 2, 2, 1 }, 5, 2, 1)]
-        [TestCase(ShipType.ViscountPrototype, new[] { 10, 8 }, 1, 3, 1)]
+        [TestCase(TestUnits.GLADIATOR, new[] { 2, 1, 2, 2, 2, 1 }, 5, 2, 1)]
+        [TestCase(TestUnits.VISCOUNT_PROTOTYPE, new[] { 10, 8 }, 1, 3, 1)]
         public void HangarMigration_Version5ResizesBaysAndKeepsActiveWings(
             ShipType type, int[] oldReserve, int oldBay, int newBayCount, int expectedBay)
         {
@@ -334,7 +334,7 @@ namespace EmpireAtWar.Tests.Editor
             UnitSave ship = UnitSave.Create(1, TestPlayers.Human, UnitTypeId.Ship(type), Vector3.zero,
                 Quaternion.identity, UnitHealthSave.ForShip(1f, 1f, Array.Empty<float>()), null)
                 .WithHangar(HangarSave.Create(oldReserve, 6f, new[] { LaunchedSquadronSave.Create(SQUADRON_ID, oldBay) }));
-            HangarBay[] bays = Enumerable.Repeat(new HangarBay(SquadronType.AWing, NEW_STOCK, 1), newBayCount).ToArray();
+            HangarBay[] bays = Enumerable.Repeat(new HangarBay(TestUnits.A_WING, NEW_STOCK, 1), newBayCount).ToArray();
 
             Assert.That(HangarStockMigration.TryMigrate(ship, bays, BattleSaveHeader.PRE_CARRIER_LINEUP_VERSION,
                 out HangarSave migrated), Is.True);
@@ -354,7 +354,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             using var assets = new CachedAssetService(new AddressableHandleLoader());
             BattleDefinition defaults = SkirmishPreset.Default();
-            var rebel = new PlayerSlot(TestPlayers.Human, new TeamId(0), FactionType.Rebellion,
+            var rebel = new PlayerSlot(TestPlayers.Human, new TeamId(0), TestFactions.REBELLION,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { rebel, defaults.Slots[1] }, defaults.Map.Planet,
                 defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, MapSpec.NO_DOCK_LIMIT).Build();
@@ -368,11 +368,11 @@ namespace EmpireAtWar.Tests.Editor
             int hardpointCount = assets.LoadComponent<ShipEntity>("QuasarFireShipView")
                 .Bindings.Health[0].ShipUnits.Count;
             int memberCount = assets.LoadComponent<Squadron>("XWingSquadronView").Bindings.SquadronHealth.FighterCount;
-            UnitSave ship = UnitSave.Create(1, rebel.Id, UnitTypeId.Ship(ShipType.QuasarFire), Vector3.zero,
+            UnitSave ship = UnitSave.Create(1, rebel.Id, UnitTypeId.Ship(TestUnits.QUASAR_FIRE), Vector3.zero,
                 Quaternion.identity, UnitHealthSave.ForShip(1f, 1f, new float[hardpointCount]), null)
                 .WithAbilities(shipData.Abilities.Select(SaveAbility).ToArray())
                 .WithHangar(HangarSave.Create(new[] { 19, 17 }, 6f, new[] { LaunchedSquadronSave.Create(2, 0) }));
-            UnitSave squadron = UnitSave.Create(2, rebel.Id, UnitTypeId.Squadron(SquadronType.XWing), Vector3.zero,
+            UnitSave squadron = UnitSave.Create(2, rebel.Id, UnitTypeId.Squadron(TestUnits.X_WING), Vector3.zero,
                 Quaternion.identity, UnitHealthSave.ForSquadron(new float[memberCount], new float[memberCount]), null)
                 .WithAbilities(squadronData.Abilities.Select(SaveAbility).ToArray());
             BattleSaveHeader header = BattleSaveHeader.Create(GameMode.Skirmish, BattleSaveSlot.Quicksave,
@@ -382,8 +382,8 @@ namespace EmpireAtWar.Tests.Editor
                 CameraPoseSave.Create(Vector3.zero, Quaternion.identity, 500f), new[] { ship, squadron },
                 Array.Empty<StructureSave>());
             FactionCatalog factions = assets.Load<FactionCatalog>(nameof(FactionCatalog));
-            var quasar = new ShipUnitRequest(factions.Get(FactionType.Empire).Ships[ShipType.QuasarFire],
-                ShipType.QuasarFire);
+            var quasar = new ShipUnitRequest(factions.Get(TestFactions.EMPIRE).Ships[TestUnits.QUASAR_FIRE],
+                TestUnits.QUASAR_FIRE);
             PlayerSave rebelState = PlayerSave.Create(rebel.Id);
             rebelState.Production = new[] { UnitRequestSave.From(quasar, 12f) };
             rebelState.Reserve = new[] { UnitRequestSave.From(quasar) };
@@ -413,10 +413,10 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         // Positive: the prefab gained hardpoints since the save; negative: it lost them.
-        [TestCase(ShipType.CD273, FactionType.Rebellion, 2)]
-        [TestCase(ShipType.DHOmni, FactionType.Separatist, 1)]
-        [TestCase(ShipType.Invincible, FactionType.Separatist, -2)]
-        [TestCase(ShipType.Secutor, FactionType.Republic, -1)]
+        [TestCase(TestUnits.CD273, TestFactions.REBELLION, 2)]
+        [TestCase(TestUnits.DH_OMNI, TestFactions.SEPARATIST, 1)]
+        [TestCase(TestUnits.INVINCIBLE, TestFactions.SEPARATIST, -2)]
+        [TestCase(TestUnits.SECUTOR, TestFactions.REPUBLIC, -1)]
         public void Validator_FitsChangedHardpointCountOnceAndPreservesExistingDamage(
             ShipType shipType, FactionType faction, int addedCount)
         {
@@ -452,7 +452,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(ship.Health.HardPoints, Is.SameAs(originalHardPoints));
 
             save.ObservedBases = Array.Empty<int>();
-            Assert.That(validator.Validate(save, battle).Single(), Does.StartWith($"{shipType}:").And.Contain("hardpoints"));
+            Assert.That(validator.Validate(save, battle).Single(), Does.StartWith($"{UnitKeys.Get(shipType)}:").And.Contain("hardpoints"));
             UnitHealthSave migrated = ship.Health;
             Assert.That(validator.Validate(save, battle), Is.Empty);
             Assert.That(ship.Health, Is.SameAs(migrated));
@@ -468,7 +468,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             using var assets = new CachedAssetService(new AddressableHandleLoader());
             BattleDefinition defaults = SkirmishPreset.Default();
-            var rebel = new PlayerSlot(TestPlayers.Human, new TeamId(0), FactionType.Rebellion,
+            var rebel = new PlayerSlot(TestPlayers.Human, new TeamId(0), TestFactions.REBELLION,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { rebel, defaults.Slots[1] }, defaults.Map.Planet,
                 defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, MapSpec.NO_DOCK_LIMIT).Build();
@@ -482,7 +482,7 @@ namespace EmpireAtWar.Tests.Editor
             int hardpointCount = assets.LoadComponent<ShipEntity>("QuasarFireShipView").Bindings.Health[0].ShipUnits.Count;
 
             // Saved before an extra bay of a kind the carrier no longer holds was removed from the front of the hangar.
-            SquadronType retiredType = new[] { SquadronType.XWing, SquadronType.YWing, SquadronType.AWing, SquadronType.TIEFighter }
+            SquadronType retiredType = new[] { TestUnits.X_WING, TestUnits.Y_WING, TestUnits.A_WING, TestUnits.TIE_FIGHTER }
                 .First(type => shipData.HangarBays.All(bay => bay.SquadronType != type));
             HangarBay retired = new HangarBay(retiredType, 3, 1);
             HangarBay[] savedBays = shipData.HangarBays.Prepend(retired).ToArray();
@@ -490,7 +490,7 @@ namespace EmpireAtWar.Tests.Editor
             savedReserve[1] = Math.Max(0, first.Reserve - 1);
             const long WING_ID = 2;
             const long RELEASED_ID = 3;
-            UnitSave ship = UnitSave.Create(1, rebel.Id, UnitTypeId.Ship(ShipType.QuasarFire), Vector3.zero,
+            UnitSave ship = UnitSave.Create(1, rebel.Id, UnitTypeId.Ship(TestUnits.QUASAR_FIRE), Vector3.zero,
                 Quaternion.identity, UnitHealthSave.ForShip(1f, 1f, new float[hardpointCount]), null)
                 .WithAbilities(shipData.Abilities.Select(SaveAbility).ToArray())
                 .WithHangar(HangarSave.Create(savedReserve, 4f, new[]
@@ -527,53 +527,53 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(ship.Hangar, Is.SameAs(fitted));
         }
 
-        [TestCase(ShipType.MC50, FactionType.Rebellion, (ShipAbilityId)40, ShipAbilityId.BoostWeaponPower,
+        [TestCase(TestUnits.MC50, TestFactions.REBELLION, (ShipAbilityId)40, ShipAbilityId.BoostWeaponPower,
             ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.QuasarFire, FactionType.Rebellion, ShipAbilityId.BoostWeaponPower,
+        [TestCase(TestUnits.QUASAR_FIRE, TestFactions.REBELLION, ShipAbilityId.BoostWeaponPower,
             ShipAbilityId.BoostWeaponPower, ShipAbilityId.TractorBeam, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.HomeOne, FactionType.Rebellion, (ShipAbilityId)16, ShipAbilityId.ConcentrateFire,
+        [TestCase(TestUnits.HOME_ONE, TestFactions.REBELLION, (ShipAbilityId)16, ShipAbilityId.ConcentrateFire,
             ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostShieldPower, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.BothanAssaultCruiser, FactionType.Rebellion, (ShipAbilityId)42, ShipAbilityId.FullSalvo,
+        [TestCase(TestUnits.BOTHAN_ASSAULT_CRUISER, TestFactions.REBELLION, (ShipAbilityId)42, ShipAbilityId.FullSalvo,
             ShipAbilityId.TractorBeam, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.BothanAssaultCruiser, FactionType.Rebellion, (ShipAbilityId)42, ShipAbilityId.FullSalvo,
+        [TestCase(TestUnits.BOTHAN_ASSAULT_CRUISER, TestFactions.REBELLION, (ShipAbilityId)42, ShipAbilityId.FullSalvo,
             ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.MC30c, FactionType.Rebellion, (ShipAbilityId)36, ShipAbilityId.FullSalvo,
+        [TestCase(TestUnits.MC30C, TestFactions.REBELLION, (ShipAbilityId)36, ShipAbilityId.FullSalvo,
             ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.Victory, FactionType.Republic, ShipAbilityId.BoostWeaponPower, ShipAbilityId.FullSalvo,
+        [TestCase(TestUnits.VICTORY, TestFactions.REPUBLIC, ShipAbilityId.BoostWeaponPower, ShipAbilityId.FullSalvo,
             ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.ArquitensImperialCruiser, FactionType.Empire, ShipAbilityId.FullSalvo, ShipAbilityId.BoostWeaponPower,
+        [TestCase(TestUnits.ARQUITENS_IMPERIAL_CRUISER, TestFactions.EMPIRE, ShipAbilityId.FullSalvo, ShipAbilityId.BoostWeaponPower,
             ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.Lupus, FactionType.Separatist, ShipAbilityId.BoostWeaponPower, ShipAbilityId.FullSalvo,
+        [TestCase(TestUnits.LUPUS, TestFactions.SEPARATIST, ShipAbilityId.BoostWeaponPower, ShipAbilityId.FullSalvo,
             ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.Xyston, FactionType.Empire, ShipAbilityId.XystonSuperlaser, ShipAbilityId.XystonSuperlaser,
+        [TestCase(TestUnits.XYSTON, TestFactions.EMPIRE, ShipAbilityId.XystonSuperlaser, ShipAbilityId.XystonSuperlaser,
             ShipAbilityId.TractorBeam, ShipAbilityId.FullSalvo, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.Xyston, FactionType.Empire, ShipAbilityId.XystonSuperlaser, ShipAbilityId.XystonSuperlaser,
+        [TestCase(TestUnits.XYSTON, TestFactions.EMPIRE, ShipAbilityId.XystonSuperlaser, ShipAbilityId.XystonSuperlaser,
             ShipAbilityId.TractorBeam, ShipAbilityId.FullSalvo, ShipAbilityId.FullSalvo, ShipAbilityId.None)]
-        [TestCase(ShipType.ImperialVenator, FactionType.Empire, ShipAbilityId.ImperialVenatorIntensifyFirepower,
+        [TestCase(TestUnits.IMPERIAL_VENATOR, TestFactions.EMPIRE, ShipAbilityId.ImperialVenatorIntensifyFirepower,
             ShipAbilityId.PowerToMainBatteries, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.NebulonB, FactionType.Rebellion, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostShieldPower,
+        [TestCase(TestUnits.NEBULON_B, TestFactions.REBELLION, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostShieldPower,
             ShipAbilityId.None, ShipAbilityId.BoostWeaponPower, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.Allegiance, FactionType.Empire, ShipAbilityId.PowerToMainBatteries, ShipAbilityId.BoostShieldPower,
+        [TestCase(TestUnits.ALLEGIANCE, TestFactions.EMPIRE, ShipAbilityId.PowerToMainBatteries, ShipAbilityId.BoostShieldPower,
             ShipAbilityId.TractorBeam, ShipAbilityId.TractorBeam, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.InterdictorStarDestroyer, FactionType.Empire, ShipAbilityId.BoostWeaponPower,
+        [TestCase(TestUnits.INTERDICTOR_STAR_DESTROYER, TestFactions.EMPIRE, ShipAbilityId.BoostWeaponPower,
             ShipAbilityId.DauntlessSensorJamming, ShipAbilityId.None, ShipAbilityId.Interdict, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.Praetor, FactionType.Republic, ShipAbilityId.FullSalvo, ShipAbilityId.BoostWeaponPower,
+        [TestCase(TestUnits.PRAETOR, TestFactions.REPUBLIC, ShipAbilityId.FullSalvo, ShipAbilityId.BoostWeaponPower,
             ShipAbilityId.None, ShipAbilityId.BoostShieldPower, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.Praetor, FactionType.Republic, ShipAbilityId.FullSalvo, ShipAbilityId.BoostWeaponPower,
+        [TestCase(TestUnits.PRAETOR, TestFactions.REPUBLIC, ShipAbilityId.FullSalvo, ShipAbilityId.BoostWeaponPower,
             ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostShieldPower, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.Praetor, FactionType.Republic, ShipAbilityId.FullSalvo, ShipAbilityId.BoostWeaponPower,
+        [TestCase(TestUnits.PRAETOR, TestFactions.REPUBLIC, ShipAbilityId.FullSalvo, ShipAbilityId.BoostWeaponPower,
             ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostWeaponPower, ShipAbilityId.None)]
-        [TestCase(ShipType.MC80Justice, FactionType.Rebellion, ShipAbilityId.BoostShieldPower,
+        [TestCase(TestUnits.MC80_JUSTICE, TestFactions.REBELLION, ShipAbilityId.BoostShieldPower,
             ShipAbilityId.BoostWeaponPower, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.AssaultFrigateMkII, FactionType.Rebellion, ShipAbilityId.BoostShieldPower,
+        [TestCase(TestUnits.ASSAULT_FRIGATE_MK_II, TestFactions.REBELLION, ShipAbilityId.BoostShieldPower,
             ShipAbilityId.BoostWeaponPower, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.MC80bRemonda, FactionType.Rebellion, ShipAbilityId.BoostShieldPower,
+        [TestCase(TestUnits.MC80B_REMONDA, TestFactions.REBELLION, ShipAbilityId.BoostShieldPower,
             ShipAbilityId.BoostShieldPower, ShipAbilityId.None, ShipAbilityId.BoostWeaponPower, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.MonCalCruiser, FactionType.Rebellion, ShipAbilityId.BoostShieldPower,
+        [TestCase(TestUnits.MON_CAL_CRUISER, TestFactions.REBELLION, ShipAbilityId.BoostShieldPower,
             ShipAbilityId.BoostShieldPower, ShipAbilityId.None, ShipAbilityId.BoostWeaponPower, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.Venator, FactionType.Republic, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostShieldPower,
+        [TestCase(TestUnits.VENATOR, TestFactions.REPUBLIC, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostShieldPower,
             ShipAbilityId.BoostWeaponPower, ShipAbilityId.PowerToMainBatteries, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(ShipType.VenatorII, FactionType.Republic, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostShieldPower,
+        [TestCase(TestUnits.VENATOR_II, TestFactions.REPUBLIC, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostShieldPower,
             ShipAbilityId.BoostWeaponPower, ShipAbilityId.PowerToMainBatteries, ShipAbilityId.None, ShipAbilityId.None)]
         public void Validator_MigratesLegacyShipLoadoutsAndPreservesCooldown(ShipType shipType, FactionType faction,
             ShipAbilityId savedPrimary, ShipAbilityId expectedPrimary, ShipAbilityId savedSecondary,
@@ -586,8 +586,8 @@ namespace EmpireAtWar.Tests.Editor
             BattleDefinition battle = SkirmishPreset.Create(new[] { human, defaults.Slots[1] }, defaults.Map.Planet,
                 defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, MapSpec.NO_DOCK_LIMIT).Build();
             ShipData data = assets.Load<ShipData>(assets.Load<UnitCatalog>(nameof(UnitCatalog)).GetShip(shipType).Data.AssetGUID);
-            var hardPoints = assets.LoadComponent<ShipEntity>(shipType + "ShipView").Bindings.Health[0].ShipUnits;
-            bool interdictor = shipType == ShipType.InterdictorStarDestroyer;
+            var hardPoints = assets.LoadComponent<ShipEntity>(UnitKeys.Get(shipType) + "ShipView").Bindings.Health[0].ShipUnits;
+            bool interdictor = shipType == TestUnits.INTERDICTOR_STAR_DESTROYER;
             const int LEGACY_INTERDICTOR_HARDPOINT_COUNT = 23;
             if (interdictor)
             {
@@ -650,17 +650,17 @@ namespace EmpireAtWar.Tests.Editor
         {
             using var assets = new CachedAssetService(new AddressableHandleLoader());
             BattleDefinition defaults = SkirmishPreset.Default();
-            var human = new PlayerSlot(TestPlayers.Human, new TeamId(0), FactionType.Empire,
+            var human = new PlayerSlot(TestPlayers.Human, new TeamId(0), TestFactions.EMPIRE,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { human, defaults.Slots[1] }, defaults.Map.Planet,
                 defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, MapSpec.NO_DOCK_LIMIT).Build();
-            ShipData data = assets.Load<ShipData>(assets.Load<UnitCatalog>(nameof(UnitCatalog)).GetShip(ShipType.InterdictorStarDestroyer).Data.AssetGUID);
+            ShipData data = assets.Load<ShipData>(assets.Load<UnitCatalog>(nameof(UnitCatalog)).GetShip(TestUnits.INTERDICTOR_STAR_DESTROYER).Data.AssetGUID);
             int hardPointCount = assets.LoadComponent<ShipEntity>("InterdictorStarDestroyerShipView").Bindings.Health[0].ShipUnits.Count;
             AbilitySlotSave legacyBoost = JsonUtility.FromJson<AbilitySlotSave>(
                 $"{{\"id\":{(int)ShipAbilityId.BoostWeaponPower},\"state\":{(int)ShipAbilityState.Recovering},\"timeLeft\":19}}");
             AbilitySlotSave legacyJamming = JsonUtility.FromJson<AbilitySlotSave>(
                 $"{{\"id\":{(int)ShipAbilityId.DauntlessSensorJamming},\"state\":{(int)ShipAbilityState.Recovering},\"timeLeft\":12}}");
-            UnitSave ship = UnitSave.Create(1, human.Id, UnitTypeId.Ship(ShipType.InterdictorStarDestroyer), Vector3.zero,
+            UnitSave ship = UnitSave.Create(1, human.Id, UnitTypeId.Ship(TestUnits.INTERDICTOR_STAR_DESTROYER), Vector3.zero,
                     Quaternion.identity, UnitHealthSave.ForShip(0.5f, 0.25f, Enumerable.Repeat(1f, hardPointCount).ToArray()), null)
                 .WithAbilities(new[] { legacyBoost, legacyJamming })
                 .WithHangar(HangarSave.Create(data.HangarBays.Select(bay => bay.Reserve).ToArray(), 0f,
@@ -691,11 +691,11 @@ namespace EmpireAtWar.Tests.Editor
         {
             using var assets = new CachedAssetService(new AddressableHandleLoader());
             BattleDefinition defaults = SkirmishPreset.Default();
-            var human = new PlayerSlot(TestPlayers.Human, new TeamId(0), FactionType.Empire,
+            var human = new PlayerSlot(TestPlayers.Human, new TeamId(0), TestFactions.EMPIRE,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { human, defaults.Slots[1] }, defaults.Map.Planet,
                 defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, MapSpec.NO_DOCK_LIMIT).Build();
-            ShipData data = assets.Load<ShipData>(assets.Load<UnitCatalog>(nameof(UnitCatalog)).GetShip(ShipType.Executor).Data.AssetGUID);
+            ShipData data = assets.Load<ShipData>(assets.Load<UnitCatalog>(nameof(UnitCatalog)).GetShip(TestUnits.EXECUTOR).Data.AssetGUID);
             int hardPointCount = assets.LoadComponent<ShipEntity>("ExecutorShipView").Bindings.Health[0].ShipUnits.Count;
             AbilitySlotSave laserBeam = AbilitySlotSave.Ready(ShipAbilityId.ExecutorLaserBeam);
             AbilitySlotSave tractorBeam = JsonUtility.FromJson<AbilitySlotSave>(
@@ -703,7 +703,7 @@ namespace EmpireAtWar.Tests.Editor
             AbilitySlotSave[] savedAbilities = savedBoostWeaponPower
                 ? new[] { laserBeam, tractorBeam, AbilitySlotSave.Ready(ShipAbilityId.BoostWeaponPower) }
                 : new[] { laserBeam, tractorBeam };
-            UnitSave ship = UnitSave.Create(1, human.Id, UnitTypeId.Ship(ShipType.Executor), Vector3.zero,
+            UnitSave ship = UnitSave.Create(1, human.Id, UnitTypeId.Ship(TestUnits.EXECUTOR), Vector3.zero,
                     Quaternion.identity, UnitHealthSave.ForShip(0.5f, 0.25f, Enumerable.Repeat(1f, hardPointCount).ToArray()), null)
                 .WithAbilities(savedAbilities)
                 .WithHangar(HangarSave.Create(data.HangarBays.Select(bay => bay.Reserve).ToArray(), 0f,
@@ -726,8 +726,8 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         // Saved before the ship gained its sensor array hardpoint (last in ShipUnits) and Sensor Jamming.
-        [TestCase(ShipType.HeavyDreadnought, FactionType.Republic, ShipAbilityId.Assault)]
-        [TestCase(ShipType.Munificent, FactionType.Separatist, ShipAbilityId.BoostWeaponPower)]
+        [TestCase(TestUnits.HEAVY_DREADNOUGHT, TestFactions.REPUBLIC, ShipAbilityId.Assault)]
+        [TestCase(TestUnits.MUNIFICENT, TestFactions.SEPARATIST, ShipAbilityId.BoostWeaponPower)]
         public void Validator_SaveFromBeforeSensorArray_AddsReadySensorJammingAndFullHealthSensor(
             ShipType shipType, FactionType faction, ShipAbilityId keptAbility)
         {
@@ -770,9 +770,9 @@ namespace EmpireAtWar.Tests.Editor
                 Is.EqualTo(damage.Concat(Enumerable.Repeat(1f, hardPoints.Count - sensorIndex))));
         }
 
-        [TestCase(ShipType.Secutor, FactionType.Republic, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostWeaponPower)]
-        [TestCase(ShipType.Aggressor, FactionType.Underworld, ShipAbilityId.FullSalvo)]
-        [TestCase(ShipType.Keldabe, FactionType.Underworld, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostWeaponPower)]
+        [TestCase(TestUnits.SECUTOR, TestFactions.REPUBLIC, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostWeaponPower)]
+        [TestCase(TestUnits.AGGRESSOR, TestFactions.UNDERWORLD, ShipAbilityId.FullSalvo)]
+        [TestCase(TestUnits.KELDABE, TestFactions.UNDERWORLD, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostWeaponPower)]
         public void Validator_AddsReadyAbilitiesToShipsSavedWithoutAny(ShipType shipType, FactionType faction,
             params ShipAbilityId[] expected)
         {
@@ -782,7 +782,7 @@ namespace EmpireAtWar.Tests.Editor
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { human, defaults.Slots[1] }, defaults.Map.Planet,
                 defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, MapSpec.NO_DOCK_LIMIT).Build();
-            int hardPointCount = assets.LoadComponent<ShipEntity>(shipType + "ShipView").Bindings.Health[0].ShipUnits.Count;
+            int hardPointCount = assets.LoadComponent<ShipEntity>(UnitKeys.Get(shipType) + "ShipView").Bindings.Health[0].ShipUnits.Count;
             ShipData data = assets.Load<ShipData>(
                 assets.Load<UnitCatalog>(nameof(UnitCatalog)).GetShip(shipType).Data.AssetGUID);
             HangarSave hangar = data.HangarBays.Count == 0 ? null : HangarSave.Create(data.HangarBays.Select(bay => bay.Reserve).ToArray(), 1f,
@@ -812,12 +812,12 @@ namespace EmpireAtWar.Tests.Editor
         {
             using var assets = new CachedAssetService(new AddressableHandleLoader());
             BattleDefinition defaults = SkirmishPreset.Default();
-            var empire = new PlayerSlot(TestPlayers.Human, new TeamId(0), FactionType.Empire,
+            var empire = new PlayerSlot(TestPlayers.Human, new TeamId(0), TestFactions.EMPIRE,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { empire, defaults.Slots[1] }, defaults.Map.Planet,
                 defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, MapSpec.NO_DOCK_LIMIT).Build();
             int members = assets.LoadComponent<Squadron>("TIEAvengerSquadronView").Bindings.SquadronHealth.FighterCount;
-            UnitSave avenger = UnitSave.Create(1, empire.Id, UnitTypeId.Squadron(SquadronType.TIEAvenger),
+            UnitSave avenger = UnitSave.Create(1, empire.Id, UnitTypeId.Squadron(TestUnits.TIE_AVENGER),
                 Vector3.zero, Quaternion.identity, UnitHealthSave.ForSquadron(new float[members], new float[members]), null)
                 .WithAbilities(new[] { AbilitySlotSave.Ready(ShipAbilityId.BoostWeaponPower) });
             BattleSave save = BattleSave.Create(BattleSaveHeader.Create(GameMode.Skirmish, BattleSaveSlot.Quicksave,
@@ -839,11 +839,11 @@ namespace EmpireAtWar.Tests.Editor
         {
             using var assets = new CachedAssetService(new AddressableHandleLoader());
             BattleDefinition defaults = SkirmishPreset.Default();
-            var rebel = new PlayerSlot(TestPlayers.Human, new TeamId(0), FactionType.Rebellion,
+            var rebel = new PlayerSlot(TestPlayers.Human, new TeamId(0), TestFactions.REBELLION,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { rebel, defaults.Slots[1] }, defaults.Map.Planet,
                 defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, MapSpec.NO_DOCK_LIMIT).Build();
-            UnitSave falcon = UnitSave.Create(1, rebel.Id, UnitTypeId.Squadron(SquadronType.HanSoloMillenniumFalcon),
+            UnitSave falcon = UnitSave.Create(1, rebel.Id, UnitTypeId.Squadron(TestUnits.HAN_SOLO_MILLENNIUM_FALCON),
                 Vector3.zero, Quaternion.identity, UnitHealthSave.ForSquadron(new[] { 1f }, new[] { 1f }), null);
             ShipAbilityDefinition definition = assets.Load<ShipAbilityCatalog>(nameof(ShipAbilityCatalog)).Get(ShipAbilityId.Invulnerability);
             falcon.WithAbilities(new[] { AbilitySlotSave.From(new ShipAbilitySlot(null, definition, ShipAbilityId.Invulnerability)) });
@@ -900,8 +900,8 @@ namespace EmpireAtWar.Tests.Editor
             using var assets = new CachedAssetService(new AddressableHandleLoader());
             MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(
                 "Assets/Settings/Data/Models/Map/MapGenerationSettings.asset");
-            BattleDefinition definition = SurvivalPreset.Create(new SurvivalSettings(FactionType.Empire, null,
-                FactionType.Rebellion, MapSize.Small, EnemyAiDifficulty.Medium, true)).Build();
+            BattleDefinition definition = SurvivalPreset.Create(new SurvivalSettings(TestFactions.EMPIRE, null,
+                TestFactions.REBELLION, MapSize.Small, EnemyAiDifficulty.Medium, true)).Build();
             BattleSaveHeader header = BattleSaveHeader.Create(GameMode.Survival, BattleSaveSlot.Quicksave,
                 DateTime.UtcNow, 10f, GameSpeed.Normal);
             BattleSave save = BattleSave.Create(header, BattleSetupSave.From(definition),
@@ -921,8 +921,8 @@ namespace EmpireAtWar.Tests.Editor
             using var assets = new CachedAssetService(new AddressableHandleLoader());
             MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(
                 "Assets/Settings/Data/Models/Map/MapGenerationSettings.asset");
-            BattleDefinition definition = SurvivalPreset.Create(new SurvivalSettings(FactionType.Empire, null,
-                FactionType.Rebellion, MapSize.Small, EnemyAiDifficulty.Medium, true)).Build();
+            BattleDefinition definition = SurvivalPreset.Create(new SurvivalSettings(TestFactions.EMPIRE, null,
+                TestFactions.REBELLION, MapSize.Small, EnemyAiDifficulty.Medium, true)).Build();
             BattleSaveHeader header = BattleSaveHeader.Create(GameMode.Survival, BattleSaveSlot.Quicksave,
                 DateTime.UtcNow, 10f, GameSpeed.Normal);
             BattleSave save = BattleSave.Create(header, BattleSetupSave.From(definition),
@@ -930,9 +930,9 @@ namespace EmpireAtWar.Tests.Editor
                 Array.Empty<UnitSave>(), Array.Empty<StructureSave>());
             // The legacy Delta-7 is a defined type that no roster fields, so the squadron factory cannot spawn it.
             Assert.That(assets.Load<FactionCatalog>(nameof(FactionCatalog))
-                .TryGetSquadronFactionData(SquadronType.Delta7, out _), Is.False);
+                .TryGetSquadronFactionData(TestUnits.DELTA7, out _), Is.False);
             save.Survival = SurvivalSave.Create(1, SurvivalPhase.Preparation, 0f, 0,
-                new[] { UnitTypeSave.From(UnitTypeId.Squadron(SquadronType.Delta7)) }, 0, 0f);
+                new[] { UnitTypeSave.From(UnitTypeId.Squadron(TestUnits.DELTA7)) }, 0, 0f);
             save.CaptureSites = Enumerable.Range(0, 24).Select(_ => CaptureSiteSave.Create(
                 PlayerId.None, CaptureSiteState.Neutral, PlayerId.None, 0f, SiteFacilityType.Mining, 0f, 0L)).ToArray();
 

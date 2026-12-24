@@ -14,11 +14,11 @@ namespace EmpireAtWar.Tests.Editor
     [Category("Health")]
     public sealed class UnitWreckAssetDependencyTests
     {
-        [TestCase(FactionType.Empire)]
-        [TestCase(FactionType.Republic)]
-        [TestCase(FactionType.Separatist)]
-        [TestCase(FactionType.Rebellion)]
-        [TestCase(FactionType.Underworld)]
+        [TestCase(TestFactions.EMPIRE)]
+        [TestCase(TestFactions.REPUBLIC)]
+        [TestCase(TestFactions.SEPARATIST)]
+        [TestCase(TestFactions.REBELLION)]
+        [TestCase(TestFactions.UNDERWORLD)]
         public void StationDestruction_SelectsItsFactionWreckForEachLevel(FactionType faction)
         {
             var station = AssetDatabase.LoadAssetAtPath<SpaceStationData>(
@@ -27,9 +27,9 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(wrecks.Levels, Has.Length.EqualTo(5));
             for (int level = 1; level < 5; level++)
                 Assert.That(AssetDatabase.GUIDToAssetPath(wrecks.Get(level).PrefabKey),
-                    Is.EqualTo($"Assets/Prefabs/Models/Wrecks/{faction}SpaceStationLevel{level}WreckView.prefab"));
+                    Is.EqualTo($"Assets/Prefabs/Models/Wrecks/{FactionLogKeys.Get(faction)}SpaceStationLevel{level}WreckView.prefab"));
             Assert.That(AssetDatabase.GUIDToAssetPath(wrecks.Get(5).PrefabKey),
-                Is.EqualTo($"Assets/Prefabs/Models/Wrecks/{faction}SpaceStationWreckView.prefab"));
+                Is.EqualTo($"Assets/Prefabs/Models/Wrecks/{FactionLogKeys.Get(faction)}SpaceStationWreckView.prefab"));
         }
 
         [Test]

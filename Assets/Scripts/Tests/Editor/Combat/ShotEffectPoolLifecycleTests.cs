@@ -4,6 +4,7 @@ using System.Reflection;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Tests.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -112,8 +113,8 @@ namespace EmpireAtWar.Tests.Weapon
             ShotEffect prefab = Profile().ShotPrefab;
             System.Func<FactionType, Dictionary<ShotEffect, int>> demand =
                 _ => new Dictionary<ShotEffect, int> { { prefab, 5 } };
-            var one = new Dictionary<FactionType, int> { { FactionType.Republic, 1 } };
-            var many = new Dictionary<FactionType, int> { { FactionType.Republic, 3 }, { FactionType.Empire, 2 } };
+            var one = new Dictionary<FactionType, int> { { TestFactions.REPUBLIC, 1 } };
+            var many = new Dictionary<FactionType, int> { { TestFactions.REPUBLIC, 3 }, { TestFactions.EMPIRE, 2 } };
             Assert.That(ShotPoolPrewarmer.BuildStock(many, demand)[prefab],
                 Is.GreaterThan(ShotPoolPrewarmer.BuildStock(one, demand)[prefab]));
         }

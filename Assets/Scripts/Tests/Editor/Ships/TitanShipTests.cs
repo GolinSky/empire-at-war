@@ -6,7 +6,6 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Core;
 using EmpireAtWar.Editor.Balance;
 using EmpireAtWar.Editor.BattleSimulator;
@@ -34,8 +33,8 @@ namespace EmpireAtWar.Tests.Editor
             foreach (var entry in data.WeaponLoadout)
             {
                 var definition = weapons.GetDefinition(entry.WeaponType);
-                if (definition.Scope == WeaponScope.Unit) Assert.That(definition.Unit, Is.EqualTo(nameof(ShipType.Titan)));
-                if (definition.Scope == WeaponScope.Faction) Assert.That(definition.Faction, Is.EqualTo(FactionType.Empire));
+                if (definition.Scope == WeaponScope.Unit) Assert.That(definition.Unit, Is.EqualTo(UnitKeys.Get(TestUnits.TITAN)));
+                if (definition.Scope == WeaponScope.Faction) Assert.That(definition.Faction, Is.EqualTo(TestFactions.EMPIRE));
                 Assert.That(data.Range, Is.GreaterThanOrEqualTo(weapons.GetProfile(entry.WeaponType).Range));
             }
         }

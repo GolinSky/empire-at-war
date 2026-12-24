@@ -26,7 +26,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 var result = new BattleResult(Array.Empty<FactionType>(), outcome,
-                    BattleVictoryCondition.DestroyEnemyFleet, PlanetType.MonCalamari, FactionType.Republic,
+                    BattleVictoryCondition.DestroyEnemyFleet, PlanetType.MonCalamari, TestFactions.REPUBLIC,
                     0, 0, false, false, durationSeconds: 1013);
                 ui.ShowResult(result, new[] { ("Venator", icon, 2) }, Array.Empty<(string, Sprite, int)>());
 

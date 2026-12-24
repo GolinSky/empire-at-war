@@ -222,7 +222,7 @@ namespace EmpireAtWar.Tests.Editor
         public void FleetCondition_ReserveKeepsPlayerAliveUntilLastUnitIsConsumed()
         {
             ReinforcementModel reserve = new ReinforcementModel(null);
-            ShipUnitRequest request = new ShipUnitRequest(new FactionData(), ShipType.Venator);
+            ShipUnitRequest request = new ShipUnitRequest(new FactionData(), TestUnits.VENATOR);
             PlayerRegistry registry = new PlayerRegistry();
             registry.RegisterReinforcementReserve(TestPlayers.Human, reserve);
             EliminationOutcomeRule model = new EliminationOutcomeRule();

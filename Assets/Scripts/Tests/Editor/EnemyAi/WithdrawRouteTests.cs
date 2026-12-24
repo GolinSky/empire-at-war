@@ -178,7 +178,7 @@ namespace EmpireAtWar.Tests.Editor
         /// </summary>
         private sealed class Scene
         {
-            private static readonly UnitTypeId SHIP = UnitTypeId.Ship(ShipType.Venator);
+            private static readonly UnitTypeId SHIP = UnitTypeId.Ship(TestUnits.VENATOR);
 
             private readonly EnemyStrategicContextBuilder _builder;
             private readonly EntityLocator _locator = new EntityLocator();
@@ -283,7 +283,7 @@ namespace EmpireAtWar.Tests.Editor
             public IEntityStatus Status { get; }
             public PlayerId Owner => TestPlayers.Human;
             public Transform Transform { get; }
-            public UnitTypeId UnitTypeId => UnitTypeId.Ship(ShipType.Venator);
+            public UnitTypeId UnitTypeId => UnitTypeId.Ship(TestUnits.VENATOR);
             public float WeaponRange { get; set; }
             public float RadarRange => WeaponRange;
             public GameEntity Target => null;

@@ -7,9 +7,9 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Editor.Balance;
 using EmpireAtWar.Editor.BattleSimulator;
+using EmpireAtWar.Editor;
 using EmpireAtWar.Ui.Base.Tooltip;
 using NUnit.Framework;
 using UnityEditor;
@@ -85,19 +85,19 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Registrations_ResolveOwnAssets()
         {
-            Assert.That(System.Enum.IsDefined(typeof(ShipType), 213), Is.True);
+            Assert.That(EditorUnitCatalog.Load().TryGetShip(213, out _), Is.True);
             var ships = AssetDatabase.LoadAssetAtPath<ShipsData>("Assets/Settings/Data/Ship/Shared/ShipsData.asset");
             Assert.That(ships.GetShipDataPath((ShipType)213), Is.EqualTo(AssetDatabase.AssetPathToGUID(DATA)));
             foreach (var path in new[] {VIEW, DATA})
                 Assert.That(AddressableAssetSettingsDefaultObject.Settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(path)).address,
                     Is.EqualTo(System.IO.Path.GetFileNameWithoutExtension(path)));
             var faction = AssetDatabase.LoadAssetAtPath<FactionDefinition>("Assets/Settings/Data/Factions/Empire/EmpireFaction.asset");
-            Assert.That(faction.Ships[ShipType.Allegiance].Icon,
+            Assert.That(faction.Ships[TestUnits.ALLEGIANCE].Icon,
                 Is.EqualTo(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Textures/Ui/Icons/ShipIcon/Empire/AllegianceIcon.png")));
             var data = AssetDatabase.LoadAssetAtPath<ShipData>(DATA);
             var strong = new List<TooltipIcon>();
             UnitMatchupResolver.Resolve(AssetDatabase.LoadAssetAtPath<MatchupRules>("Assets/Settings/Data/Units/MatchupRules.asset"),
-                data.ShipClass, data.Roles, FactionType.Empire, strong, new List<TooltipIcon>());
+                data.ShipClass, data.Roles, TestFactions.EMPIRE, strong, new List<TooltipIcon>());
             Assert.That(strong.Select(row => row.Label), Does.Contain("Capital ships"));
         }
 

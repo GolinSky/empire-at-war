@@ -56,8 +56,8 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Simulation_RestartsEndedThroughLoadingAndRestoresRequestedSpeed()
         {
-            var entry = new SimulationFleetEntry(UnitTypeId.Ship(ShipType.Venator), 1);
-            var setup = new SimulationSetup(FactionType.Republic, FactionType.Separatist,
+            var entry = new SimulationFleetEntry(UnitTypeId.Ship(TestUnits.VENATOR), 1);
+            var setup = new SimulationSetup(TestFactions.REPUBLIC, TestFactions.SEPARATIST,
                 new[] { entry }, new[] { entry }, 1000, 30, true);
             var state = new SkirmishStateModel();
             var flow = new BattleOrchestrator(_gameCommand, new CompletedStartupStub(), _inputLock,
@@ -153,8 +153,8 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Simulation_FailedRestartExitsToMenuAndRestoresTime()
         {
-            var entry = new SimulationFleetEntry(UnitTypeId.Ship(ShipType.Venator), 1);
-            var setup = new SimulationSetup(FactionType.Republic, FactionType.Separatist,
+            var entry = new SimulationFleetEntry(UnitTypeId.Ship(TestUnits.VENATOR), 1);
+            var setup = new SimulationSetup(TestFactions.REPUBLIC, TestFactions.SEPARATIST,
                 new[] { entry }, new[] { entry }, 1000, 30, false);
             var state = new SkirmishStateModel();
             var flow = new BattleOrchestrator(_gameCommand, new CompletedStartupStub(), _inputLock,

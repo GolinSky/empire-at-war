@@ -110,7 +110,7 @@ namespace EmpireAtWar.Tests.Editor
                 .Select(field => (WeaponType)int.Parse(field.Read(), CultureInfo.InvariantCulture)).ToList();
             BalanceUnit unit = registry.Units.First(entry => entry.Kind == BalanceUnitKind.Ship &&
                 Mounted(entry).Any(type => weapons.GetProfile(type).DamageType == DamageType.Ion));
-            FactionType faction = (FactionType)System.Enum.Parse(typeof(FactionType), unit.Faction);
+            FactionType faction = TestFactionCatalog.Load().GetByKey(unit.Faction).FactionType;
             double expected = Mounted(unit).Select(weapons.GetProfile).Where(profile => profile.DamageType == DamageType.Ion)
                 .Sum(profile => (double)profile.DamagePerSecond) * matrix.GetShipShieldMultiplier(DamageType.Ion) *
                 matrix.GetFactionDamageMultiplier(faction, DamageType.Ion);

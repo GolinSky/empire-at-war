@@ -198,7 +198,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 int team = i < firstTeamSize ? 0 : firstTeamSize == 2 ? 1 + (i - firstTeamSize) / 2 : 1;
                 players[i] = new PlayerSlot(new PlayerId(i), new TeamId(team),
-                    i % 2 == 0 ? FactionType.Republic : FactionType.Separatist,
+                    i % 2 == 0 ? TestFactions.REPUBLIC : TestFactions.SEPARATIST,
                     i == 0 ? PlayerController.Human : PlayerController.Ai, EnemyAiDifficulty.Medium, i);
             }
             MapLayout layout = _generator.Generate(size, players, new Random(19), 19, planet, MapSpec.NO_DOCK_LIMIT);
@@ -220,7 +220,7 @@ namespace EmpireAtWar.Tests.Editor
             PlayerSlot[] players = new PlayerSlot[count];
             for (int i = 0; i < count; i++)
                 players[i] = new PlayerSlot(new PlayerId(i), new TeamId(freeForAll ? i : i % 2),
-                    i % 2 == 0 ? FactionType.Republic : FactionType.Separatist,
+                    i % 2 == 0 ? TestFactions.REPUBLIC : TestFactions.SEPARATIST,
                     i == 0 ? PlayerController.Human : PlayerController.Ai, EnemyAiDifficulty.Medium, i);
             return players;
         }

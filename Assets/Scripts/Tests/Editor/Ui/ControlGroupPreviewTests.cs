@@ -26,19 +26,19 @@ namespace EmpireAtWar.Tests.Editor
             var catalog = AssetDatabase.LoadAssetAtPath<FactionCatalog>("Assets/Settings/Data/Factions/Shared/FactionCatalog.asset");
             var icons = AssetDatabase.LoadAssetAtPath<UnitCatalog>("Assets/Settings/Data/Units/UnitCatalog.asset");
             var selector = new ControlGroupIconSelector(catalog, icons);
-            var hero = new PreviewEntity(UnitTypeId.Squadron(SquadronType.DarthVaderTIEAdvanced), ShipClass.HeroStrikecraft);
-            var destroyer = new PreviewEntity(UnitTypeId.Ship(ShipType.Executor), ShipClass.Dreadnought);
-            var fighter = new PreviewEntity(UnitTypeId.Squadron(SquadronType.TIEFighter), ShipClass.Fighter);
+            var hero = new PreviewEntity(UnitTypeId.Squadron(TestUnits.DARTH_VADER_TIE_ADVANCED), ShipClass.HeroStrikecraft);
+            var destroyer = new PreviewEntity(UnitTypeId.Ship(TestUnits.EXECUTOR), ShipClass.Dreadnought);
+            var fighter = new PreviewEntity(UnitTypeId.Squadron(TestUnits.TIE_FIGHTER), ShipClass.Fighter);
             var members = new List<IEntity> { fighter, fighter, fighter, destroyer, destroyer, hero };
             selector.Select(members, out Sprite first, out Sprite second);
-            Assert.That(first, Is.SameAs(icons.GetSquadronIcon(SquadronType.DarthVaderTIEAdvanced)));
-            Assert.That(second, Is.SameAs(icons.GetShipIcon(ShipType.Executor)));
+            Assert.That(first, Is.SameAs(icons.GetSquadronIcon(TestUnits.DARTH_VADER_TIE_ADVANCED)));
+            Assert.That(second, Is.SameAs(icons.GetShipIcon(TestUnits.EXECUTOR)));
             members.Reverse();
             selector.Select(members, out Sprite reversedFirst, out Sprite reversedSecond);
             Assert.That(reversedFirst, Is.SameAs(first));
             Assert.That(reversedSecond, Is.SameAs(second));
             selector.Select(new IEntity[] { fighter, fighter }, out first, out second);
-            Assert.That(first, Is.SameAs(icons.GetSquadronIcon(SquadronType.TIEFighter)));
+            Assert.That(first, Is.SameAs(icons.GetSquadronIcon(TestUnits.TIE_FIGHTER)));
             Assert.That(second, Is.Null, "A single type must not fill both preview icons.");
         }
 
@@ -46,8 +46,8 @@ namespace EmpireAtWar.Tests.Editor
         public void HeroSquadron_PrecedesDreadnought()
         {
             Assert.That(ControlGroupIconPriority.Compare(
-                UnitTypeId.Squadron(SquadronType.DarthVaderTIEAdvanced), ShipClass.HeroStrikecraft, true,
-                UnitTypeId.Ship(ShipType.Executor), ShipClass.Dreadnought, false), Is.LessThan(0));
+                UnitTypeId.Squadron(TestUnits.DARTH_VADER_TIE_ADVANCED), ShipClass.HeroStrikecraft, true,
+                UnitTypeId.Ship(TestUnits.EXECUTOR), ShipClass.Dreadnought, false), Is.LessThan(0));
         }
 
         [TestCase(ShipClass.Dreadnought, ShipClass.BattleCruiser)]
@@ -62,16 +62,16 @@ namespace EmpireAtWar.Tests.Editor
         public void ClassStrength_PrecedesTypeOrdinal(ShipClass stronger, ShipClass weaker)
         {
             Assert.That(ControlGroupIconPriority.Compare(
-                UnitTypeId.Ship(ShipType.ISDII), stronger, false,
-                UnitTypeId.Ship(ShipType.Venator), weaker, false), Is.LessThan(0));
+                UnitTypeId.Ship(TestUnits.ISDII), stronger, false,
+                UnitTypeId.Ship(TestUnits.VENATOR), weaker, false), Is.LessThan(0));
         }
 
         [Test]
         public void SameClass_UsesStableTypeOrdering()
         {
             Assert.That(ControlGroupIconPriority.Compare(
-                UnitTypeId.Squadron(SquadronType.XWing), ShipClass.Fighter, false,
-                UnitTypeId.Squadron(SquadronType.Vulture), ShipClass.Fighter, false), Is.GreaterThan(0));
+                UnitTypeId.Squadron(TestUnits.X_WING), ShipClass.Fighter, false,
+                UnitTypeId.Squadron(TestUnits.VULTURE), ShipClass.Fighter, false), Is.GreaterThan(0));
         }
 
         [Test]

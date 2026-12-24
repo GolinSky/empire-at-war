@@ -15,10 +15,10 @@ namespace EmpireAtWar.Tests.Editor
         public void TrackedPick_IsKeptUntilTheTimeout()
         {
             var saving = new FleetPlanSaving();
-            saving.Track(Pick(ShipType.DHOmni), 10f);
+            saving.Track(Pick(TestUnits.DH_OMNI), 10f);
 
             Assert.That(saving.TryGet(10f + FleetPlanSaving.TIMEOUT_SECONDS - 1f, out FleetPlanPick kept), Is.True);
-            Assert.That(kept.Unit, Is.EqualTo(UnitTypeId.Ship(ShipType.DHOmni)));
+            Assert.That(kept.Unit, Is.EqualTo(UnitTypeId.Ship(TestUnits.DH_OMNI)));
             Assert.That(saving.TryGet(10f + FleetPlanSaving.TIMEOUT_SECONDS, out _), Is.False);
             Assert.That(saving.TryGet(11f, out _), Is.False, "A timed-out pick does not come back.");
         }
@@ -27,8 +27,8 @@ namespace EmpireAtWar.Tests.Editor
         public void TrackingTheSameUnitAgain_KeepsTheClock()
         {
             var saving = new FleetPlanSaving();
-            saving.Track(Pick(ShipType.DHOmni), 0f);
-            saving.Track(Pick(ShipType.DHOmni), FleetPlanSaving.TIMEOUT_SECONDS - 1f);
+            saving.Track(Pick(TestUnits.DH_OMNI), 0f);
+            saving.Track(Pick(TestUnits.DH_OMNI), FleetPlanSaving.TIMEOUT_SECONDS - 1f);
 
             Assert.That(saving.TryGet(FleetPlanSaving.TIMEOUT_SECONDS, out _), Is.False);
         }
@@ -37,11 +37,11 @@ namespace EmpireAtWar.Tests.Editor
         public void AnotherUnit_RestartsTheClock_AndClearEndsTheSaving()
         {
             var saving = new FleetPlanSaving();
-            saving.Track(Pick(ShipType.DHOmni), 0f);
-            saving.Track(Pick(ShipType.Providence), FleetPlanSaving.TIMEOUT_SECONDS - 1f);
+            saving.Track(Pick(TestUnits.DH_OMNI), 0f);
+            saving.Track(Pick(TestUnits.PROVIDENCE), FleetPlanSaving.TIMEOUT_SECONDS - 1f);
 
             Assert.That(saving.TryGet(FleetPlanSaving.TIMEOUT_SECONDS, out FleetPlanPick kept), Is.True);
-            Assert.That(kept.Unit, Is.EqualTo(UnitTypeId.Ship(ShipType.Providence)));
+            Assert.That(kept.Unit, Is.EqualTo(UnitTypeId.Ship(TestUnits.PROVIDENCE)));
             saving.Clear();
             Assert.That(saving.TryGet(FleetPlanSaving.TIMEOUT_SECONDS, out _), Is.False);
         }

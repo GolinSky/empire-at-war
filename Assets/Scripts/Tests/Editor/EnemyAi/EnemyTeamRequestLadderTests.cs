@@ -180,7 +180,7 @@ namespace EmpireAtWar.Tests.Editor
                 new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>(), speed: 30f, price: 1000f);
             // Test data only: the catalog has no public way to take a profile without the shipped data assets.
             ((Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog).GetField("_profiles", PRIVATE)
-                .GetValue(catalog)).Add(UnitTypeId.Ship(ShipType.Venator), profile);
+                .GetValue(catalog)).Add(UnitTypeId.Ship(TestUnits.VENATOR), profile);
             return new Scene(catalog, profile, _views, _disposals, _clock);
         }
 
@@ -284,7 +284,7 @@ namespace EmpireAtWar.Tests.Editor
             private void Report(float now)
             {
                 Vector3 position = _hostile.Transform.position;
-                _intel.Get(_owner.Team).Report(new HostileSighting(HOSTILE_ID, UnitTypeId.Ship(ShipType.Venator),
+                _intel.Get(_owner.Team).Report(new HostileSighting(HOSTILE_ID, UnitTypeId.Ship(TestUnits.VENATOR),
                     TestPlayers.Human, new FormationPoint(position.x, position.z), _hostileHull, 0f, 1f, now));
             }
 
@@ -294,7 +294,7 @@ namespace EmpireAtWar.Tests.Editor
                 _views.Add(view);
                 view.transform.position = position;
                 var entity = new TestEntity(id, owner, new TestHealthModel { Hull = hull }, view.transform)
-                    { IsUnit = true, UnitTypeId = UnitTypeId.Ship(ShipType.Venator) };
+                    { IsUnit = true, UnitTypeId = UnitTypeId.Ship(TestUnits.VENATOR) };
                 _entities.AddEntity(entity);
                 return entity;
             }

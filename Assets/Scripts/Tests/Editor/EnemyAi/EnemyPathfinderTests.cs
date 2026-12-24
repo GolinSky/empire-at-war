@@ -118,7 +118,7 @@ namespace EmpireAtWar.Tests.Editor
         private static EnemyFactionModel CreateFaction(out ShipType cheap, out ShipType dear)
         {
             var catalog = AssetDatabase.LoadAssetAtPath<FactionCatalog>(SHARED_DATA + "FactionCatalog.asset");
-            var roster = new FactionRoster(catalog.Get(FactionType.Empire),
+            var roster = new FactionRoster(catalog.Get(TestFactions.EMPIRE),
                 AssetDatabase.LoadAssetAtPath<MiningFacilityCatalog>(SHARED_DATA + "MiningFacilityCatalog.asset"),
                 AssetDatabase.LoadAssetAtPath<DefendPlatformCatalog>(SHARED_DATA + "DefendPlatformCatalog.asset"),
                 AssetDatabase.LoadAssetAtPath<SuperWeaponCatalog>(SHARED_DATA + "SuperWeaponCatalog.asset"),
@@ -168,7 +168,7 @@ namespace EmpireAtWar.Tests.Editor
                 var catalog = new UnitCombatProfileCatalog(null, null, null, null);
                 var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                     .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog);
-                profiles.Add(UnitTypeId.Squadron(SquadronType.Vulture), new UnitCombatProfile(ShipClass.Fighter, 1f, 0f,
+                profiles.Add(UnitTypeId.Squadron(TestUnits.VULTURE), new UnitCombatProfile(ShipClass.Fighter, 1f, 0f,
                     Array.Empty<float>(), Array.Empty<float>(), Array.Empty<float>(), Array.Empty<UnitCombatProfile>()));
                 var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
                 Commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(), null, locator,
@@ -179,7 +179,7 @@ namespace EmpireAtWar.Tests.Editor
                 {
                     var wing = new Wing(i);
                     locator.AddEntity(wing);
-                    Commander.Track(wing, SquadronType.Vulture);
+                    Commander.Track(wing, TestUnits.VULTURE);
                     Commander.Assignments.CenterGroup.Members.Add(wing);
                 }
             }
@@ -198,7 +198,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool IsDestroyed { get; private set; }
             public bool HasUnits => true;
             public ShipClass ShipClass => ShipClass.Fighter;
-            public UnitTypeId UnitTypeId => UnitTypeId.Squadron(SquadronType.Vulture);
+            public UnitTypeId UnitTypeId => UnitTypeId.Squadron(TestUnits.VULTURE);
             public Vector3 WorldPosition => Vector3.zero;
             public bool IsEngaging => false;
             public float IdleLeashRadius => 0f;

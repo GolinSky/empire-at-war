@@ -34,14 +34,14 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(entry.address, Is.EqualTo(System.IO.Path.GetFileNameWithoutExtension(path)), path);
             }
 
-            Assert.That(AssetDatabase.LoadAssetAtPath<ShipsData>(SHIPS).GetShipDataPath(ShipType.Profundity),
+            Assert.That(AssetDatabase.LoadAssetAtPath<ShipsData>(SHIPS).GetShipDataPath(TestUnits.PROFUNDITY),
                 Is.EqualTo(AssetDatabase.AssetPathToGUID(DATA)));
             var faction = AssetDatabase.LoadAssetAtPath<FactionDefinition>(FACTION);
-            FactionData hero = faction.Ships[ShipType.Profundity];
+            FactionData hero = faction.Ships[TestUnits.PROFUNDITY];
             Assert.That(hero.IsHero, Is.True);
             Assert.That(hero.MaxCount, Is.EqualTo(1));
-            Assert.That(hero.DisplayName, Is.Not.EqualTo(faction.Ships[ShipType.MC75Profundity].DisplayName));
-            Assert.That(faction.FleetJobs.Entries.Any(entry => entry.Unit.Equals(UnitTypeId.Ship(ShipType.Profundity))), Is.True);
+            Assert.That(hero.DisplayName, Is.Not.EqualTo(faction.Ships[TestUnits.MC75_PROFUNDITY].DisplayName));
+            Assert.That(faction.FleetJobs.Entries.Any(entry => entry.Unit.Equals(UnitTypeId.Ship(TestUnits.PROFUNDITY))), Is.True);
         }
 
         [Test]

@@ -803,7 +803,7 @@ namespace EmpireAtWar.Tests.Editor
             Scene scene = CreateScene();
             scene.AddShip(2, TestPlayers.Human, Vector3.right * 300f, 1000f, report: false);
             StubEntity station = scene.AddStation(10, TestPlayers.Human, Vector3.right * 600f, 5000f);
-            station.UnitTypeId = UnitTypeId.Ship(ShipType.Venator);
+            station.UnitTypeId = UnitTypeId.Ship(TestUnits.VENATOR);
             station.HasUnitType = true;
             var service = new TeamHostileIntelService(scene.Locator, scene.Vision, scene.Roster, scene.Intel, scene.World);
             service.RegisterPlayer(scene.Roster.Get(TestPlayers.Enemy));
@@ -857,7 +857,7 @@ namespace EmpireAtWar.Tests.Editor
                 0f, damage, damage, new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>(),
                 speed: SHIP_SPEED, price: 1000f);
             ((Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog).GetField("_profiles", PRIVATE)
-                .GetValue(catalog)).Add(UnitTypeId.Ship(ShipType.Venator), profile);
+                .GetValue(catalog)).Add(UnitTypeId.Ship(TestUnits.VENATOR), profile);
             return new Scene(roster, catalog, _views, fogEnabled) { Profile = profile };
         }
 
@@ -891,7 +891,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 StubEntity ship = Add(id, owner, position, hull, ShipClass.Capital);
                 ship.HasUnitType = true;
-                ship.UnitTypeId = UnitTypeId.Ship(ShipType.Venator);
+                ship.UnitTypeId = UnitTypeId.Ship(TestUnits.VENATOR);
                 if (report && owner != TestPlayers.Enemy)
                 {
                     Intel.Get(Roster.Get(TestPlayers.Enemy).Team).Report(new HostileSighting(id, ship.UnitTypeId, owner,

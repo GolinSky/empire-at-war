@@ -64,32 +64,32 @@ namespace EmpireAtWar.Tests.Editor
                 HangarComponent hangar = ship.View.Bindings.Hangar;
                 if (hangar == null)
                 {
-                    violations.Add($"{ship.Type}: data lists {bayCount} bays but EntityBindings.Hangar is empty");
+                    violations.Add($"{UnitKeys.Get(ship.Type)}: data lists {bayCount} bays but EntityBindings.Hangar is empty");
                     continue;
                 }
 
                 // Mirrors HangarComponent.Initialize, which throws on these at spawn.
                 var serialized = new SerializedObject(hangar);
                 if (serialized.FindProperty("launchPoint").objectReferenceValue == null)
-                    violations.Add($"{ship.Type}: hangar launchPoint is empty");
+                    violations.Add($"{UnitKeys.Get(ship.Type)}: hangar launchPoint is empty");
                 Object[] launchPoints = Elements(serialized.FindProperty("bayLaunchPoints"));
                 if (launchPoints.Length != 0 && launchPoints.Length != bayCount)
-                    violations.Add($"{ship.Type}: {launchPoints.Length} bay launch points for {bayCount} bays");
+                    violations.Add($"{UnitKeys.Get(ship.Type)}: {launchPoints.Length} bay launch points for {bayCount} bays");
                 if (launchPoints.Any(point => point == null))
-                    violations.Add($"{ship.Type}: a bay launch point is empty");
+                    violations.Add($"{UnitKeys.Get(ship.Type)}: a bay launch point is empty");
                 var healthUnits = new HashSet<HardPoint>(ship.View.Bindings.Health
                     .SelectMany(health => health.ShipUnits));
                 var hangarHardPoint = (HardPoint)serialized.FindProperty("hangarHardPoint").objectReferenceValue;
                 if (hangarHardPoint == null || !healthUnits.Contains(hangarHardPoint) ||
                     hangarHardPoint.HardPointType != HardPointType.Hangar)
-                    violations.Add($"{ship.Type}: hangarHardPoint is not a Hangar health unit");
+                    violations.Add($"{UnitKeys.Get(ship.Type)}: hangarHardPoint is not a Hangar health unit");
                 Object[] bayHardPoints = Elements(serialized.FindProperty("bayHardPoints"));
                 if (bayHardPoints.Length != 0 && bayHardPoints.Length != bayCount)
-                    violations.Add($"{ship.Type}: {bayHardPoints.Length} bay hardpoints for {bayCount} bays");
+                    violations.Add($"{UnitKeys.Get(ship.Type)}: {bayHardPoints.Length} bay hardpoints for {bayCount} bays");
                 foreach (Object bay in bayHardPoints)
                     if (!(bay is HardPoint point) || !healthUnits.Contains(point) ||
                         point.HardPointType != HardPointType.Hangar)
-                        violations.Add($"{ship.Type}: bay hardpoint {(bay == null ? "<empty>" : bay.name)} " +
+                        violations.Add($"{UnitKeys.Get(ship.Type)}: bay hardpoint {(bay == null ? "<empty>" : bay.name)} " +
                             "is not a Hangar health unit");
             }
 
@@ -113,11 +113,11 @@ namespace EmpireAtWar.Tests.Editor
                 var type = (ShipType)entries.GetArrayElementAtIndex(i).FindPropertyRelative("key").intValue;
                 string dataPath = AssetDatabase.GUIDToAssetPath(catalog.GetShipDataPath(type));
                 var data = AssetDatabase.LoadAssetAtPath<ShipData>(dataPath);
-                Assert.That(data, Is.Not.Null, $"{type}: ShipData {dataPath}");
-                string viewPath = RenameSafetyLookup.ResolveAssetPath(type + SHIP_VIEW_SUFFIX);
+                Assert.That(data, Is.Not.Null, $"{UnitKeys.Get(type)}: ShipData {dataPath}");
+                string viewPath = RenameSafetyLookup.ResolveAssetPath(UnitKeys.Get(type) + SHIP_VIEW_SUFFIX);
                 var view = AssetDatabase.LoadAssetAtPath<GameObject>(viewPath).GetComponent<ShipEntity>();
-                Assert.That(view, Is.Not.Null, $"{type}: Ship component on {viewPath}");
-                Assert.That(view.Bindings, Is.Not.Null, $"{type}: EntityBindings on {viewPath}");
+                Assert.That(view, Is.Not.Null, $"{UnitKeys.Get(type)}: Ship component on {viewPath}");
+                Assert.That(view.Bindings, Is.Not.Null, $"{UnitKeys.Get(type)}: EntityBindings on {viewPath}");
                 ships.Add(new CatalogShip(type, data, view));
             }
             Assert.That(ships, Is.Not.Empty);

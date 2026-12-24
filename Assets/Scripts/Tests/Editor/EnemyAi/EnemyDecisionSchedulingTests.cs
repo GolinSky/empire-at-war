@@ -201,7 +201,7 @@ namespace EmpireAtWar.Tests.Editor
                     .GetField("_workHandle", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(commander);
                 SetShipClock(scheduler, handle, 0f, 4f);
                 var hostile = new TestEntity(7, TestPlayers.Human, new TestHealthModel { ShipClass = ShipClass.Capital },
-                    CreateTransform()) { IsUnit = true, UnitTypeId = UnitTypeId.Ship(ShipType.Venator) };
+                    CreateTransform()) { IsUnit = true, UnitTypeId = UnitTypeId.Ship(TestUnits.VENATOR) };
 
                 entities.AddEntity(hostile);
                 entities.RemoveEntity(hostile);
@@ -332,7 +332,7 @@ namespace EmpireAtWar.Tests.Editor
                     CreateTransform())
                 {
                     IsUnit = true,
-                    UnitTypeId = UnitTypeId.Ship(ShipType.Venator)
+                    UnitTypeId = UnitTypeId.Ship(TestUnits.VENATOR)
                 };
                 var hostileBase = new TestEntity(2, TestPlayers.Human, new TestHealthModel { ShipClass = ShipClass.Structure },
                     CreateTransform())
@@ -350,7 +350,7 @@ namespace EmpireAtWar.Tests.Editor
                     CreateTransform())
                 {
                     IsUnit = true,
-                    UnitTypeId = UnitTypeId.Ship(ShipType.Venator)
+                    UnitTypeId = UnitTypeId.Ship(TestUnits.VENATOR)
                 };
 
                 entities.AddEntity(ownShip);
@@ -386,7 +386,7 @@ namespace EmpireAtWar.Tests.Editor
             var catalog = new UnitCombatProfileCatalog(null, null, null, null);
             var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                 .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog);
-            UnitTypeId vulture = UnitTypeId.Squadron(SquadronType.Vulture);
+            UnitTypeId vulture = UnitTypeId.Squadron(TestUnits.VULTURE);
             profiles.Add(vulture, new UnitCombatProfile(ShipClass.Fighter, 100f, 50f,
                 new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
                 new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>()));
@@ -425,7 +425,7 @@ namespace EmpireAtWar.Tests.Editor
                     CreateTransform())
                 {
                     IsUnit = true,
-                    UnitTypeId = UnitTypeId.Ship(ShipType.Venator)
+                    UnitTypeId = UnitTypeId.Ship(TestUnits.VENATOR)
                 };
                 entities.AddEntity(hostile);
 
@@ -469,7 +469,7 @@ namespace EmpireAtWar.Tests.Editor
             var catalog = new UnitCombatProfileCatalog(null, null, null, null);
             var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                 .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog);
-            UnitTypeId venator = UnitTypeId.Ship(ShipType.Venator);
+            UnitTypeId venator = UnitTypeId.Ship(TestUnits.VENATOR);
             profiles.Add(venator, new UnitCombatProfile(ShipClass.Capital, 100f, 0f,
                 new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
                 new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>()));
@@ -576,8 +576,8 @@ namespace EmpireAtWar.Tests.Editor
             var catalog = new UnitCombatProfileCatalog(null, null, null, null);
             var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                 .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog);
-            UnitTypeId venator = UnitTypeId.Ship(ShipType.Venator);
-            UnitTypeId scoutType = UnitTypeId.Ship(ShipType.StealthCorvette);
+            UnitTypeId venator = UnitTypeId.Ship(TestUnits.VENATOR);
+            UnitTypeId scoutType = UnitTypeId.Ship(TestUnits.STEALTH_CORVETTE);
             foreach (UnitTypeId type in new[] { venator, scoutType })
             {
                 profiles.Add(type, new UnitCombatProfile(ShipClass.Capital, 100f, 0f,
@@ -611,7 +611,7 @@ namespace EmpireAtWar.Tests.Editor
                 new EnemyStrategicDecisionModel(), builder, new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance),
                 owner, patrol, patrolShips, battleState, scheduler, UnlimitedFocusFireSlots.Instance,
                 new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips(),
-                new EnemyStealthScout(patrol, null, new TestStealthScoutShip(ShipType.StealthCorvette), entities, orders,
+                new EnemyStealthScout(patrol, null, new TestStealthScoutShip(TestUnits.STEALTH_CORVETTE), entities, orders,
                     owner));
 
             TestShip scout = null;

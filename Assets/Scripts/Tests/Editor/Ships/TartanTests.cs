@@ -82,7 +82,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SavedRegistrations_ResolveOwnDataIconsPlacementAndWreck()
         {
-            Assert.That(AssetDatabase.LoadAssetAtPath<ShipsData>("Assets/Settings/Data/Ship/Shared/ShipsData.asset").GetShipDataPath(ShipType.Tartan), Is.EqualTo(AssetDatabase.AssetPathToGUID(DATA)));
+            Assert.That(AssetDatabase.LoadAssetAtPath<ShipsData>("Assets/Settings/Data/Ship/Shared/ShipsData.asset").GetShipDataPath(TestUnits.TARTAN), Is.EqualTo(AssetDatabase.AssetPathToGUID(DATA)));
             foreach (string path in new[] { VIEW, DATA })
                 Assert.That(AddressableAssetSettingsDefaultObject.Settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(path)).address, Is.EqualTo(System.IO.Path.GetFileNameWithoutExtension(path)));
             Sprite icon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Textures/Ui/Icons/ShipIcon/Empire/TartanIcon.png");
@@ -130,7 +130,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var array = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>(path)).FindProperty(field);
             return Enumerable.Range(0, array.arraySize).Select(array.GetArrayElementAtIndex)
-                .Single(p => p.FindPropertyRelative("key").intValue == (int)ShipType.Tartan).FindPropertyRelative("value");
+                .Single(p => p.FindPropertyRelative("key").intValue == (int)TestUnits.TARTAN).FindPropertyRelative("value");
         }
 
     }

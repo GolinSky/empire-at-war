@@ -63,7 +63,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         private static HostileSighting Sighting(long id = 1, float seenAt = 0f, float hull = 100f, float x = 0f) =>
-            new HostileSighting(id, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human, new FormationPoint(x, 0f),
+            new HostileSighting(id, UnitTypeId.Ship(TestUnits.VENATOR), TestPlayers.Human, new FormationPoint(x, 0f),
                 hull, 0f, 1f, seenAt);
     }
 }

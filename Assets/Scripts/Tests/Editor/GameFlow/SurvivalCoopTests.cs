@@ -38,13 +38,13 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         private static BattleDefinition Coop(MapSize size, FactionType? ally, params FactionType[] coopHumans) =>
-            SurvivalPreset.Create(new SurvivalSettings(FactionType.Republic, ally, FactionType.Separatist, size,
+            SurvivalPreset.Create(new SurvivalSettings(TestFactions.REPUBLIC, ally, TestFactions.SEPARATIST, size,
                 EnemyAiDifficulty.Medium, true, coopHumans)).Build();
 
         [Test]
         public void Preset_CoopHumansShareTheDefenderTeam_AndTheAllyIsHostedByPlayerZero()
         {
-            BattleDefinition battle = Coop(MapSize.Medium, FactionType.Republic, FactionType.Separatist);
+            BattleDefinition battle = Coop(MapSize.Medium, TestFactions.REPUBLIC, TestFactions.SEPARATIST);
 
             Assert.That(battle.Players.Select(player => player.Role), Is.EqualTo(new[]
                 { PlayerRole.Human, PlayerRole.Human, PlayerRole.AiAlly, PlayerRole.WaveAttacker }));
@@ -55,8 +55,8 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Preset_WithoutCoopHumans_KeepsTheOfflineLineup()
         {
-            BattleDefinition battle = SurvivalPreset.Create(new SurvivalSettings(FactionType.Republic, FactionType.Republic,
-                FactionType.Separatist, MapSize.Small, EnemyAiDifficulty.Medium, true)).Build();
+            BattleDefinition battle = SurvivalPreset.Create(new SurvivalSettings(TestFactions.REPUBLIC, TestFactions.REPUBLIC,
+                TestFactions.SEPARATIST, MapSize.Small, EnemyAiDifficulty.Medium, true)).Build();
 
             Assert.That(battle.Players.Select(player => player.Role), Is.EqualTo(new[]
                 { PlayerRole.Human, PlayerRole.AiAlly, PlayerRole.WaveAttacker }));
@@ -66,7 +66,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Layout_SingleHuman_StationStaysAtTheCenter()
         {
-            BattleDefinition battle = Coop(MapSize.Small, FactionType.Republic);
+            BattleDefinition battle = Coop(MapSize.Small, TestFactions.REPUBLIC);
             MapLayout layout = new SurvivalLayoutGenerator(_settings, _radii).Generate(battle);
             MapSizeSettings size = _settings.GetSize(MapSize.Small);
             Vector2 middle = (size.Bounds.Min + size.Bounds.Max) * 0.5f;
@@ -79,7 +79,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Preset_CoopOnSmallMap_IsRejected()
         {
-            Assert.Throws<System.ArgumentException>(() => Coop(MapSize.Small, null, FactionType.Separatist));
+            Assert.Throws<System.ArgumentException>(() => Coop(MapSize.Small, null, TestFactions.SEPARATIST));
         }
 
         [TestCase(MapSize.Medium, 1)]
@@ -87,7 +87,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(MapSize.Large, 2)]
         public void Layout_CoopHumans_GetSeparateStationsClearOfSitesAndZones(MapSize mapSize, int extraHumans)
         {
-            FactionType[] coop = Enumerable.Repeat(FactionType.Separatist, extraHumans).ToArray();
+            FactionType[] coop = Enumerable.Repeat(TestFactions.SEPARATIST, extraHumans).ToArray();
             BattleDefinition battle = Coop(mapSize, null, coop);
             MapLayout layout = new SurvivalLayoutGenerator(_settings, _radii).Generate(battle);
             float radius = battle.Humans.Max(human => _settings.GetStationRadius(human.Slot.Faction));
@@ -112,7 +112,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Outcome_DefendersLoseOnlyWhenEveryHumanStationHasFallen()
         {
-            BattleDefinition battle = Coop(MapSize.Medium, null, FactionType.Separatist);
+            BattleDefinition battle = Coop(MapSize.Medium, null, TestFactions.SEPARATIST);
             SurvivalModel model = new SurvivalModel();
             SurvivalOutcomeRule rule = new SurvivalOutcomeRule(model, battle, new OfflineSession(new PlayerId(0)));
 
@@ -127,7 +127,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Outcome_ClientNeverDecidesDefeat_ItFollowsTheHostPhase()
         {
-            BattleDefinition battle = Coop(MapSize.Medium, null, FactionType.Separatist);
+            BattleDefinition battle = Coop(MapSize.Medium, null, TestFactions.SEPARATIST);
             SurvivalModel model = new SurvivalModel();
             SurvivalOutcomeRule rule = new SurvivalOutcomeRule(model, battle, new ClientSession());
 

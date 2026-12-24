@@ -3,7 +3,6 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
-using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Ui.Hud.ShipSelection;
 using NUnit.Framework;
 using UnityEditor;
@@ -14,16 +13,16 @@ namespace EmpireAtWar.Tests.Editor
     [Category("Squadrons")]
     public sealed class SeparatistGinivexHeroTests
     {
-        [TestCase(SquadronType.AsajjVentressGinivex, WeaponType.AsajjVentressLaser)]
-        [TestCase(SquadronType.SevranceTannGinivex, WeaponType.SevranceTannLaser)]
+        [TestCase(TestUnits.ASAJJ_VENTRESS_GINIVEX, WeaponType.AsajjVentressLaser)]
+        [TestCase(TestUnits.SEVRANCE_TANN_GINIVEX, WeaponType.SevranceTannLaser)]
         public void Heroes_AreUniqueSeparatistSingleFightersWithoutAbilities(
             SquadronType type, WeaponType weaponType)
         {
             var catalog = AssetDatabase.LoadAssetAtPath<FactionCatalog>(AssetDatabase.GUIDToAssetPath(
                 AssetDatabase.FindAssets("t:FactionCatalog").Single()));
             Assert.That(catalog.Factions.Where(faction => faction.Squadrons.ContainsKey(type))
-                .Select(faction => faction.FactionType), Is.EqualTo(new[] { FactionType.Separatist }));
-            FactionData entry = catalog.Get(FactionType.Separatist).Squadrons[type];
+                .Select(faction => faction.FactionType), Is.EqualTo(new[] { TestFactions.SEPARATIST }));
+            FactionData entry = catalog.Get(TestFactions.SEPARATIST).Squadrons[type];
             Assert.That(entry.IsHero, Is.True);
             Assert.That(entry.MaxCount, Is.EqualTo(1));
             Assert.That(entry.AvailableLevel, Is.GreaterThan(0));
@@ -32,13 +31,13 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(entry.UnitCapacity, Is.GreaterThan(0));
             Assert.That(entry.Icon, Is.Not.Null);
             Assert.That(AssetDatabase.GetAssetPath(entry.Icon),
-                Is.EqualTo($"Assets/Art/Textures/Ui/Icons/SquadronIcon/Separatist/{type}Icon.tga"));
+                Is.EqualTo($"Assets/Art/Textures/Ui/Icons/SquadronIcon/Separatist/{UnitKeys.Get(type)}Icon.tga"));
             Assert.That(entry.IconKey, Is.Not.Empty);
             var ui = AssetDatabase.LoadAssetAtPath<ShipUiData>("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset");
             Assert.That(ui.GetSquadronIcon(type), Is.EqualTo(entry.Icon));
 
             var data = AssetDatabase.LoadAssetAtPath<SquadronData>(
-                $"Assets/Settings/Data/Squadron/{type}SquadronData.asset");
+                $"Assets/Settings/Data/Squadron/{UnitKeys.Get(type)}SquadronData.asset");
             Assert.That(data, Is.Not.Null);
             Assert.That(data.MemberCount, Is.EqualTo(1));
             Assert.That(data.MemberHull, Is.GreaterThan(0f));
@@ -50,7 +49,7 @@ namespace EmpireAtWar.Tests.Editor
                 Is.EqualTo(new[] { (weaponType, 1) }));
 
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
-                $"Assets/Prefabs/Models/Squadrons/{type}SquadronView.prefab");
+                $"Assets/Prefabs/Models/Squadrons/{UnitKeys.Get(type)}SquadronView.prefab");
             Assert.That(prefab, Is.Not.Null);
             var flight = new SerializedObject(prefab.GetComponentInChildren<SquadronFlightComponent>(true));
             var health = new SerializedObject(prefab.GetComponentInChildren<SquadronHealthComponent>(true));
@@ -73,7 +72,7 @@ namespace EmpireAtWar.Tests.Editor
                 Is.EquivalentTo(guns));
 
             Assert.That(AssetDatabase.LoadAssetAtPath<GameObject>(
-                $"Assets/Prefabs/Ui/Reinforcement/{type}ReinforcementView.prefab"), Is.Not.Null);
+                $"Assets/Prefabs/Ui/Reinforcement/{UnitKeys.Get(type)}ReinforcementView.prefab"), Is.Not.Null);
         }
     }
 }

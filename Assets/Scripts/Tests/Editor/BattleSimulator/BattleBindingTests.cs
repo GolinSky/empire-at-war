@@ -38,7 +38,7 @@ namespace EmpireAtWar.Tests.Editor
             TestContext.WriteLine($"Roster {registry.Units.Count}; ships {ships}; squadrons {squadrons}");
             Assert.That(ships, Is.GreaterThanOrEqualTo(3)); Assert.That(squadrons, Is.GreaterThanOrEqualTo(1));
             Assert.That(registry.Units.Select(u => u.Faction).Distinct().Count(),
-                Is.EqualTo(Enum.GetValues(typeof(FactionType)).Length));
+                Is.EqualTo(TestFactionCatalog.Load().Factions.Count));
         }
 
         [Test]
@@ -83,7 +83,7 @@ namespace EmpireAtWar.Tests.Editor
                 foreach (BalanceUnit unit in registry.Units)
                 {
                     SimUnitDefinition definition = factory.Build(unit);
-                    Assert.That(definition.Faction.ToString(), Is.EqualTo(unit.Faction), unit.Caption);
+                    Assert.That(FactionLogKeys.Get(definition.Faction), Is.EqualTo(unit.Faction), unit.Caption);
                     var expected = new List<(WeaponHardPoint mount, WeaponProfile profile)>();
                     foreach (WeaponComponent component in unit.Components.OfType<WeaponComponent>())
                     {

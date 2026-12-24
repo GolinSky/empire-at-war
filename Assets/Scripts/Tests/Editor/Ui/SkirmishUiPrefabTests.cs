@@ -286,7 +286,7 @@ namespace EmpireAtWar.Tests.Editor
                     string[] humanOptions = { "Friend", "Kick" };
                     string[] vacantOptions = { "Closed", "AI Easy", "AI Medium", "AI Hard", "AI Ultra Hard", "Open" };
                     bool alreadyHuman = initialOccupant == SkirmishSlotOccupant.Human;
-                    var slot = new SkirmishSlotSetup(initialOccupant, FactionType.Republic, 0, 0)
+                    var slot = new SkirmishSlotSetup(initialOccupant, TestFactions.REPUBLIC, 0, 0)
                     {
                         MemberId = alreadyHuman ? 1 : SkirmishModel.NO_MEMBER
                     };

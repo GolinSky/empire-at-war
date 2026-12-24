@@ -180,7 +180,7 @@ namespace EmpireAtWar.Tests.Editor
             HostileIntelModel intel = registry.Get(owner.Team);
             long id = 1;
             void Seen(PlayerId by, Vector3 at, float seenAt) => intel.Report(new HostileSighting(id++,
-                UnitTypeId.Ship(ShipType.Venator), by, new FormationPoint(at.x, at.z), 100f, 0f, 1f, seenAt));
+                UnitTypeId.Ship(TestUnits.VENATOR), by, new FormationPoint(at.x, at.z), 100f, 0f, 1f, seenAt));
             Seen(TestPlayers.Human, centers[0], stale);
             Seen(TestPlayers.Human, centers[0], NOW);
             Seen(TestPlayers.Human, centers[0], NOW);

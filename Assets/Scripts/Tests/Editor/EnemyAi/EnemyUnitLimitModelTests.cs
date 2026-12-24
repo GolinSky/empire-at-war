@@ -1,7 +1,6 @@
 using System.Reflection;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.EnemyAi;
-using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using NUnit.Framework;
 
@@ -149,12 +148,12 @@ namespace EmpireAtWar.Tests.Editor
             FactionData ship = CreateData(maxCount: 1, unitCapacity: 1);
             for (int i = 0; i < ship.MaxCount + 2; i++)
             {
-                Assert.That(model.TryReserve(new ShipUnitRequest(ship, ShipType.Venator), 100), Is.True,
+                Assert.That(model.TryReserve(new ShipUnitRequest(ship, TestUnits.VENATOR), 100), Is.True,
                     "MaxCount does not limit a ship type.");
             }
 
             FactionData hero = CreateData(maxCount: 1, unitCapacity: 1, isHero: true);
-            var heroRequest = new ShipUnitRequest(hero, ShipType.Recusant);
+            var heroRequest = new ShipUnitRequest(hero, TestUnits.RECUSANT);
             Assert.That(model.TryReserve(heroRequest, 100), Is.True);
             Assert.That(model.TryReserve(heroRequest, 100), Is.False, "A hero exists once while queued or alive.");
             model.Release(heroRequest);
@@ -186,7 +185,7 @@ namespace EmpireAtWar.Tests.Editor
             FactionData ship = CreateData(maxCount: 10, unitCapacity: 3);
             int maxCapacity = ship.UnitCapacity * 2 - 1;
 
-            Assert.That(model.TryReserve(new ShipUnitRequest(ship, ShipType.Venator), maxCapacity), Is.True);
+            Assert.That(model.TryReserve(new ShipUnitRequest(ship, TestUnits.VENATOR), maxCapacity), Is.True);
             Assert.That(model.TryReserve(new SquadronUnitRequest(ship, default), maxCapacity), Is.False);
             Assert.That(model.CurrentUnitCapacity, Is.EqualTo(ship.UnitCapacity));
         }
@@ -207,8 +206,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             var model = new EnemyUnitLimitModel();
             FactionData ship = CreateData(maxCount: 10, unitCapacity: 3);
-            var landed = new ShipUnitRequest(ship, ShipType.Venator);
-            var held = new ShipUnitRequest(ship, ShipType.Venator);
+            var landed = new ShipUnitRequest(ship, TestUnits.VENATOR);
+            var held = new ShipUnitRequest(ship, TestUnits.VENATOR);
             Assert.That(model.TryReserve(landed, 100), Is.True);
             Assert.That(model.TryReserve(held, 100), Is.True);
 
@@ -233,7 +232,7 @@ namespace EmpireAtWar.Tests.Editor
             var model = new EnemyUnitLimitModel();
             FactionData data = CreateData(maxCount: 1, unitCapacity: 1);
             typeof(FactionData).GetField(uniqueFlag, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(data, true);
-            var request = new ShipUnitRequest(data, ShipType.Venator);
+            var request = new ShipUnitRequest(data, TestUnits.VENATOR);
 
             Assert.That(data.IsUnique, Is.True);
             Assert.That(model.TryReserve(request, 100), Is.True);

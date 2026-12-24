@@ -94,14 +94,14 @@ namespace EmpireAtWar.Tests.Editor
                     foreach (ShipType ship in faction.Ships.Keys)
                     {
                         FactionType resolved = catalog.GetShipFaction(ship, owner.FactionType);
-                        Assert.That(catalog.Get(resolved).Ships.ContainsKey(ship), ship.ToString());
-                        if (owner == faction) Assert.That(resolved, Is.EqualTo(owner.FactionType), ship.ToString());
+                        Assert.That(catalog.Get(resolved).Ships.ContainsKey(ship), UnitKeys.Get(ship));
+                        if (owner == faction) Assert.That(resolved, Is.EqualTo(owner.FactionType), UnitKeys.Get(ship));
                     }
                     foreach (SquadronType squadron in faction.Squadrons.Keys)
                     {
                         FactionType resolved = catalog.GetSquadronFaction(squadron, owner.FactionType);
-                        Assert.That(catalog.Get(resolved).Squadrons.ContainsKey(squadron), squadron.ToString());
-                        if (owner == faction) Assert.That(resolved, Is.EqualTo(owner.FactionType), squadron.ToString());
+                        Assert.That(catalog.Get(resolved).Squadrons.ContainsKey(squadron), UnitKeys.Get(squadron));
+                        if (owner == faction) Assert.That(resolved, Is.EqualTo(owner.FactionType), UnitKeys.Get(squadron));
                     }
                 }
             }
@@ -182,11 +182,11 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        [TestCase(SquadronType.XWing, SquadronType.AWing)]
-        [TestCase(SquadronType.ARC170, SquadronType.VWing)]
-        [TestCase(SquadronType.V19Torrent, SquadronType.VWing)]
-        [TestCase(SquadronType.TIEFighter, SquadronType.TIEInterceptor)]
-        [TestCase(SquadronType.TIEBrute, SquadronType.TIEInterceptor)]
+        [TestCase(TestUnits.X_WING, TestUnits.A_WING)]
+        [TestCase(TestUnits.ARC170, TestUnits.V_WING)]
+        [TestCase(TestUnits.V19_TORRENT, TestUnits.V_WING)]
+        [TestCase(TestUnits.TIE_FIGHTER, TestUnits.TIE_INTERCEPTOR)]
+        [TestCase(TestUnits.TIE_BRUTE, TestUnits.TIE_INTERCEPTOR)]
         public void SquadronRoles_InterceptorsHitHarder_FightersAreTougherSlowerAndCheaper(
             SquadronType fighterType, SquadronType interceptorType)
         {
@@ -214,9 +214,9 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void TIEAvenger_IsTheFastestTIEAndFitsBetweenInterceptorAndDefender()
         {
-            SquadronData avenger = LoadSquadron(SquadronType.TIEAvenger);
-            SquadronData interceptor = LoadSquadron(SquadronType.TIEInterceptor);
-            SquadronData defender = LoadSquadron(SquadronType.TIEDefender);
+            SquadronData avenger = LoadSquadron(TestUnits.TIE_AVENGER);
+            SquadronData interceptor = LoadSquadron(TestUnits.TIE_INTERCEPTOR);
+            SquadronData defender = LoadSquadron(TestUnits.TIE_DEFENDER);
             FactionDefinition empire = AssetDatabase.LoadAssetAtPath<FactionDefinition>(
                 FACTIONS + "/Empire/EmpireFaction.asset");
             WeaponsData weapons = Weapons;
@@ -229,23 +229,23 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(weapons.GetDefinition(WeaponType.TIEAvengerMissile).Family, Is.EqualTo(WeaponFamily.FighterMissile));
             Assert.That(RawDps(avenger, weapons), Is.GreaterThan(RawDps(interceptor, weapons))
                 .And.LessThan(RawDps(defender, weapons)));
-            Assert.That(empire.Squadrons[SquadronType.TIEAvenger].Price,
-                Is.GreaterThan(empire.Squadrons[SquadronType.TIEInterceptor].Price)
-                    .And.LessThan(empire.Squadrons[SquadronType.TIEDefender].Price));
+            Assert.That(empire.Squadrons[TestUnits.TIE_AVENGER].Price,
+                Is.GreaterThan(empire.Squadrons[TestUnits.TIE_INTERCEPTOR].Price)
+                    .And.LessThan(empire.Squadrons[TestUnits.TIE_DEFENDER].Price));
             foreach (SquadronType peer in empire.Squadrons.Keys.Where(type =>
-                         type.ToString().StartsWith("TIE", StringComparison.Ordinal) && type != SquadronType.TIEAvenger))
+                         UnitKeys.Get(type).StartsWith("TIE", StringComparison.Ordinal) && type != TestUnits.TIE_AVENGER))
             {
                 SquadronData data = LoadSquadron(peer);
-                Assert.That(avenger.CruiseSpeed, Is.GreaterThan(data.CruiseSpeed), peer.ToString());
-                Assert.That(avenger.CombatSpeed, Is.GreaterThan(data.CombatSpeed), peer.ToString());
+                Assert.That(avenger.CruiseSpeed, Is.GreaterThan(data.CruiseSpeed), UnitKeys.Get(peer));
+                Assert.That(avenger.CombatSpeed, Is.GreaterThan(data.CombatSpeed), UnitKeys.Get(peer));
             }
         }
 
         [Test]
         public void Belbullab_IsAHeavyFighterWithItsOwnFighterLaser()
         {
-            SquadronData belbullab = LoadSquadron(SquadronType.Belbullab22);
-            SquadronData vulture = LoadSquadron(SquadronType.Vulture);
+            SquadronData belbullab = LoadSquadron(TestUnits.BELBULLAB22);
+            SquadronData vulture = LoadSquadron(TestUnits.VULTURE);
             WeaponsData weapons = Weapons;
 
             Assert.That(belbullab.ShipClass, Is.EqualTo(ShipClass.Fighter));
@@ -256,23 +256,23 @@ namespace EmpireAtWar.Tests.Editor
             // Lore speed: the Vulture is fast, the heavier Belbullab average.
             Assert.That(belbullab.CruiseSpeed, Is.LessThan(vulture.CruiseSpeed));
             Assert.That(belbullab.CombatSpeed, Is.LessThan(vulture.CombatSpeed));
-            Assert.That(RawDps(belbullab, weapons), Is.GreaterThanOrEqualTo(RawDps(LoadSquadron(SquadronType.ARC170), weapons)));
+            Assert.That(RawDps(belbullab, weapons), Is.GreaterThanOrEqualTo(RawDps(LoadSquadron(TestUnits.ARC170), weapons)));
         }
 
         private static float RawDps(SquadronData data, WeaponsData weapons) =>
             data.WeaponLoadout.Sum(entry => weapons.GetProfile(entry.WeaponType).DamagePerSecond * entry.Count);
 
         // Elite fighters (Delta-7, TIE Defender) are deliberately tougher than bombers and stay out of this rule.
-        [TestCase(SquadronType.YWingBomber, SquadronType.XWing)]
-        [TestCase(SquadronType.YWing, SquadronType.ARC170)]
-        [TestCase(SquadronType.YWing, SquadronType.V19Torrent)]
-        [TestCase(SquadronType.NTB630, SquadronType.ARC170)]
-        [TestCase(SquadronType.NTB630, SquadronType.V19Torrent)]
-        [TestCase(SquadronType.TIEBomber, SquadronType.TIEFighter)]
-        [TestCase(SquadronType.TIEBomber, SquadronType.TIEBrute)]
-        [TestCase(SquadronType.TIEPunisher, SquadronType.TIEFighter)]
-        [TestCase(SquadronType.HyenaBomber, SquadronType.Vulture)]
-        [TestCase(SquadronType.DroidBomber, SquadronType.Vulture)]
+        [TestCase(TestUnits.Y_WING_BOMBER, TestUnits.X_WING)]
+        [TestCase(TestUnits.Y_WING, TestUnits.ARC170)]
+        [TestCase(TestUnits.Y_WING, TestUnits.V19_TORRENT)]
+        [TestCase(TestUnits.NTB630, TestUnits.ARC170)]
+        [TestCase(TestUnits.NTB630, TestUnits.V19_TORRENT)]
+        [TestCase(TestUnits.TIE_BOMBER, TestUnits.TIE_FIGHTER)]
+        [TestCase(TestUnits.TIE_BOMBER, TestUnits.TIE_BRUTE)]
+        [TestCase(TestUnits.TIE_PUNISHER, TestUnits.TIE_FIGHTER)]
+        [TestCase(TestUnits.HYENA_BOMBER, TestUnits.VULTURE)]
+        [TestCase(TestUnits.DROID_BOMBER, TestUnits.VULTURE)]
         public void SquadronRoles_BombersAreTougherThanFighters(SquadronType bomberType, SquadronType fighterType)
         {
             SquadronData bomber = LoadSquadron(bomberType);
@@ -365,7 +365,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             WeaponDefinition definition = Weapons.GetDefinition(type);
             WeaponProfile profile = Weapons.GetProfile(type);
-            if (definition.Scope == WeaponScope.Unit) Assert.That(definition.Unit, Is.EqualTo(nameof(ShipType.Executor)));
+            if (definition.Scope == WeaponScope.Unit) Assert.That(definition.Unit, Is.EqualTo(UnitKeys.Get(TestUnits.EXECUTOR)));
 
             float baselineDps = baselineDamage * foldedAccuracy * caliberRaise * shots / reload;
             Assert.That(profile.DamagePerSecond, Is.EqualTo(baselineDps).Within(baselineDps * 0.001f));
@@ -386,7 +386,7 @@ namespace EmpireAtWar.Tests.Editor
             WeaponProfile stock = Weapons.GetProfile(stockType);
 
             Assert.That(definition.Scope, Is.EqualTo(WeaponScope.Unit));
-            Assert.That(definition.Unit, Is.EqualTo(nameof(ShipType.ViscountDreadnought)));
+            Assert.That(definition.Unit, Is.EqualTo(UnitKeys.Get(TestUnits.VISCOUNT_DREADNOUGHT)));
             Assert.That(viscount.DamagePerSecond, Is.EqualTo(stock.DamagePerSecond).Within(stock.DamagePerSecond * 0.001f));
             Assert.That(viscount.ShotPrefab, Is.EqualTo(stock.ShotPrefab));
             Assert.That(viscount.Range, Is.GreaterThan(stock.Range));
@@ -589,8 +589,8 @@ namespace EmpireAtWar.Tests.Editor
             Dictionary<string, List<FactionType>> owners = new Dictionary<string, List<FactionType>>();
             foreach (FactionDefinition faction in LoadAll<FactionDefinition>(FACTIONS))
             {
-                foreach (string unit in faction.Ships.Keys.Select(type => type.ToString())
-                             .Concat(faction.Squadrons.Keys.Select(type => type.ToString())))
+                foreach (string unit in faction.Ships.Keys.Select(type => UnitKeys.Get(type))
+                             .Concat(faction.Squadrons.Keys.Select(type => UnitKeys.Get(type))))
                 {
                     if (!owners.TryGetValue(unit, out List<FactionType> factions))
                         owners.Add(unit, factions = new List<FactionType>());
@@ -602,7 +602,7 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         private static SquadronData LoadSquadron(SquadronType type) =>
-            AssetDatabase.LoadAssetAtPath<SquadronData>($"Assets/Settings/Data/Squadron/{type}SquadronData.asset");
+            AssetDatabase.LoadAssetAtPath<SquadronData>($"Assets/Settings/Data/Squadron/{UnitKeys.Get(type)}SquadronData.asset");
 
         private static IEnumerable<T> LoadAll<T>(string folder = "Assets/Settings/Data") where T : UnityEngine.Object =>
             AssetDatabase.FindAssets("t:" + typeof(T).Name, new[] { folder })

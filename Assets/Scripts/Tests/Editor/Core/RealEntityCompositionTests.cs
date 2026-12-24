@@ -164,8 +164,8 @@ namespace EmpireAtWar.Tests.Editor
                 if (ReferenceEquals(builder.ApplicationOrigin, _project))
                     builder.RegisterInstance<ISettingsRepository>(new MemorySettings());
             })) _project.Build();
-            _project.Session.Battle = SurvivalPreset.Create(new SurvivalSettings(FactionType.Republic,
-                FactionType.Republic, FactionType.Separatist, MapSize.Small,
+            _project.Session.Battle = SurvivalPreset.Create(new SurvivalSettings(TestFactions.REPUBLIC,
+                TestFactions.REPUBLIC, TestFactions.SEPARATIST, MapSize.Small,
                 EnemyAiDifficulty.Medium, true)).Build();
             var authored = new SerializedObject(_battle);
             authored.FindProperty("reinforcementZoneData").objectReferenceValue = AssetDatabase.GetDependencies(BATTLE_SCENE_PATH)
@@ -387,7 +387,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SquadronPrewarm_LeavesTheFalconAvailableForPurchase()
         {
             var setup = new SkirmishModel(TestStartingMoney.Default);
-            setup.SelectSlotFaction(0, FactionType.Rebellion);
+            setup.SelectSlotFaction(0, TestFactions.REBELLION);
             BuildSaveProject(setup.CreateBattle());
             BuildSaveBattle();
             HumanPlayerScope player = _battle.GetComponentsInChildren<HumanPlayerScope>(true).Single();
@@ -395,10 +395,10 @@ namespace EmpireAtWar.Tests.Editor
             using var slices = GetPrewarmSlices(pool, CancellationToken.None);
             while (slices.MoveNext())
                 Assert.That(slices.Current.transform.parent.GetComponent<EntityScope>().Container.Resolve<SquadronType>(),
-                    Is.Not.EqualTo(SquadronType.HanSoloMillenniumFalcon));
+                    Is.Not.EqualTo(TestUnits.HAN_SOLO_MILLENNIUM_FALCON));
 
             var model = player.Container.Resolve<ProductionModel>();
-            Assert.That(model.IsUniqueReserved(UnitTypeId.Squadron(SquadronType.HanSoloMillenniumFalcon)), Is.False);
+            Assert.That(model.IsUniqueReserved(UnitTypeId.Squadron(TestUnits.HAN_SOLO_MILLENNIUM_FALCON)), Is.False);
         }
 
         [Test]
@@ -449,7 +449,7 @@ namespace EmpireAtWar.Tests.Editor
             BuildSaveBattle();
             HumanPlayerScope player = _battle.GetComponentsInChildren<HumanPlayerScope>(true).Single();
             player.Container.Resolve<SpaceStationFactory>().Create(player.Container.Resolve<PlayerSlot>().Id,
-                FactionType.Republic, Vector3.zero);
+                TestFactions.REPUBLIC, Vector3.zero);
             _battle.Container.Resolve<SkirmishStateModel>().SetState(BattleState.Running);
             BattleSave saved = BattleSave.FromJson(
                 _battle.Container.Resolve<BattleSaveService>().Capture(BattleSaveSlot.Quicksave).ToJson());
@@ -615,8 +615,8 @@ namespace EmpireAtWar.Tests.Editor
                 "The shield boost must not end the running ability.");
         }
 
-        [TestCase(ShipType.Resurgent)]
-        [TestCase(ShipType.ISDII)]
+        [TestCase(TestUnits.RESURGENT)]
+        [TestCase(TestUnits.ISDII)]
         public void PlayerAutoPower_MainBatteriesUsesNormalLifecycle(ShipType shipType)
         {
             using AutoPowerRuntime runtime = CreateAutoPowerRuntime(shipType);
@@ -639,7 +639,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(batteries.State, Is.EqualTo(ShipAbilityState.Ready));
         }
 
-        private AutoPowerRuntime CreateAutoPowerRuntime(ShipType shipType = ShipType.Acclamator)
+        private AutoPowerRuntime CreateAutoPowerRuntime(ShipType shipType = TestUnits.ACCLAMATOR)
         {
             BuildSaveProject();
             MapLayout layout = BuildSaveBattle();
@@ -649,7 +649,7 @@ namespace EmpireAtWar.Tests.Editor
             PlayerSlot enemySlot = enemy.Container.Resolve<PlayerSlot>();
             Vector3 origin = layout.GetStationPosition(humanSlot.Id);
             ShipEntity ship = ShipView(human.Container.Resolve<ShipFactory>().Create(humanSlot.Id, shipType, origin));
-            ShipEntity hostile = ShipView(enemy.Container.Resolve<ShipFactory>().Create(enemySlot.Id, ShipType.Providence,
+            ShipEntity hostile = ShipView(enemy.Container.Resolve<ShipFactory>().Create(enemySlot.Id, TestUnits.PROVIDENCE,
                 origin + Vector3.forward * 100f));
             // Skip hyperspace transit so the real weapon mounts and candidates are within engagement range.
             ship.transform.position = origin;
@@ -735,7 +735,7 @@ namespace EmpireAtWar.Tests.Editor
             MapLayout layout = BuildSaveBattle();
             HumanPlayerScope human = _battle.GetComponentsInChildren<HumanPlayerScope>(true).Single();
             PlayerSlot owner = human.Container.Resolve<PlayerSlot>();
-            ShipEntity ship = ShipView(human.Container.Resolve<ShipFactory>().Create(owner.Id, ShipType.Xyston,
+            ShipEntity ship = ShipView(human.Container.Resolve<ShipFactory>().Create(owner.Id, TestUnits.XYSTON,
                 layout.GetStationPosition(owner.Id)));
             IEntity entity = _battle.Container.Resolve<IEntityLocator>().GetEntity(ship.EntityId);
             IAbilityCasterFacade abilities = entity.GetFacade<IAbilityCasterFacade>();
@@ -746,10 +746,10 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(entity.GetFacade<ICompositeBeamFacade>().Muzzle, Is.EqualTo(ship.CompositeBeamMuzzle));
         }
 
-        [TestCase(ShipType.Resurgent)]
-        [TestCase(ShipType.ISDII)]
-        [TestCase(ShipType.HeavyDreadnought)]
-        [TestCase(ShipType.Munificent)]
+        [TestCase(TestUnits.RESURGENT)]
+        [TestCase(TestUnits.ISDII)]
+        [TestCase(TestUnits.HEAVY_DREADNOUGHT)]
+        [TestCase(TestUnits.MUNIFICENT)]
         [Category("Abilities")]
         public void SpawnedShip_EveryAbilityIsPressable(ShipType shipType)
         {
@@ -774,7 +774,7 @@ namespace EmpireAtWar.Tests.Editor
             MapLayout layout = BuildSaveBattle();
             HumanPlayerScope human = _battle.GetComponentsInChildren<HumanPlayerScope>(true).Single();
             PlayerSlot owner = human.Container.Resolve<PlayerSlot>();
-            ShipEntity ship = ShipView(human.Container.Resolve<ShipFactory>().Create(owner.Id, ShipType.Acclamator,
+            ShipEntity ship = ShipView(human.Container.Resolve<ShipFactory>().Create(owner.Id, TestUnits.ACCLAMATOR,
                 layout.GetStationPosition(owner.Id)));
             EntityScope scope = ship.transform.parent.GetComponent<EntityScope>();
             IEntity entity = _battle.Container.Resolve<IEntityLocator>().GetEntity(ship.EntityId);
@@ -808,7 +808,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipAbilityService abilities = _battle.Container.Resolve<ShipAbilityService>();
             Vector3 origin = layout.GetStationPosition(slot.Id);
 
-            ShipEntity ship = ShipView(human.Container.Resolve<ShipFactory>().Create(slot.Id, ShipType.Acclamator, origin));
+            ShipEntity ship = ShipView(human.Container.Resolve<ShipFactory>().Create(slot.Id, TestUnits.ACCLAMATOR, origin));
             EntityScope shipScope = ship.transform.parent.GetComponent<EntityScope>();
             IEntity shipEntity = locator.GetEntity(ship.EntityId);
             IShipAutoPowerFacade autoPower = shipEntity.GetFacade<IShipAutoPowerFacade>();
@@ -995,8 +995,8 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SurvivalAttackers_HaveOnlyLifecycleMarkersAndCompleteTheWaveAfterDespawn()
         {
-            BuildSaveProject(SurvivalPreset.Create(new SurvivalSettings(FactionType.Republic, null,
-                FactionType.Separatist, MapSize.Small, EnemyAiDifficulty.Medium,
+            BuildSaveProject(SurvivalPreset.Create(new SurvivalSettings(TestFactions.REPUBLIC, null,
+                TestFactions.SEPARATIST, MapSize.Small, EnemyAiDifficulty.Medium,
                 false)).Build());
             MapLayout layout = BuildSaveBattle();
             HumanPlayerScope human = _battle.GetComponentsInChildren<HumanPlayerScope>(true).Single();
@@ -1033,8 +1033,8 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SurvivalAttackers_ResumeAssaultAfterTheirOrderIsStopped()
         {
-            BuildSaveProject(SurvivalPreset.Create(new SurvivalSettings(FactionType.Republic, null,
-                FactionType.Separatist, MapSize.Small, EnemyAiDifficulty.Medium,
+            BuildSaveProject(SurvivalPreset.Create(new SurvivalSettings(TestFactions.REPUBLIC, null,
+                TestFactions.SEPARATIST, MapSize.Small, EnemyAiDifficulty.Medium,
                 false)).Build());
             MapLayout layout = BuildSaveBattle();
             HumanPlayerScope human = _battle.GetComponentsInChildren<HumanPlayerScope>(true).Single();
@@ -1069,8 +1069,8 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SurvivalAttackers_ProfileRepeatedCompletedOrders()
         {
-            BuildSaveProject(SurvivalPreset.Create(new SurvivalSettings(FactionType.Republic, null,
-                FactionType.Separatist, MapSize.Small, EnemyAiDifficulty.Medium,
+            BuildSaveProject(SurvivalPreset.Create(new SurvivalSettings(TestFactions.REPUBLIC, null,
+                TestFactions.SEPARATIST, MapSize.Small, EnemyAiDifficulty.Medium,
                 false)).Build());
             MapLayout layout = BuildSaveBattle();
             HumanPlayerScope human = _battle.GetComponentsInChildren<HumanPlayerScope>(true).Single();
@@ -1182,8 +1182,8 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SavedSurvival_ResumesTheWaveInProgressWithoutQueuingItAgain()
         {
-            BuildSaveProject(SurvivalPreset.Create(new SurvivalSettings(FactionType.Republic, null,
-                FactionType.Separatist, MapSize.Small, EnemyAiDifficulty.Medium,
+            BuildSaveProject(SurvivalPreset.Create(new SurvivalSettings(TestFactions.REPUBLIC, null,
+                TestFactions.SEPARATIST, MapSize.Small, EnemyAiDifficulty.Medium,
                 false)).Build());
             MapLayout layout = BuildSaveBattle();
             HumanPlayerScope human = _battle.GetComponentsInChildren<HumanPlayerScope>(true).Single();
@@ -1332,7 +1332,7 @@ namespace EmpireAtWar.Tests.Editor
                         Assert.That(player.Container.TryGetRegistration(typeof(FactionResearchModel), out _), Is.False);
                         Assert.That(player.Container.TryGetRegistration(typeof(EconomyModel), out _), Is.False);
                     }
-                    ShipEntity ship = ShipView(player.Container.Resolve<ShipFactory>().Create(slot.Id, ShipType.Arquitens,
+                    ShipEntity ship = ShipView(player.Container.Resolve<ShipFactory>().Create(slot.Id, TestUnits.ARQUITENS,
                         layout.GetStationPosition(slot.Id)));
                     AssertEntity(ship, player, slot);
                 }
@@ -1352,7 +1352,7 @@ namespace EmpireAtWar.Tests.Editor
                     "Local humans and AI must each have exactly one simulation cooldown ticker.");
                 PlayerSlot slot = player.Container.Resolve<PlayerSlot>();
                 Vector3 origin = map.GetStationPosition(slot.Id);
-                ShipEntity ship = ShipView(player.Container.Resolve<ShipFactory>().Create(slot.Id, ShipType.Acclamator, origin));
+                ShipEntity ship = ShipView(player.Container.Resolve<ShipFactory>().Create(slot.Id, TestUnits.ACCLAMATOR, origin));
                 EntityScope shipScope = AssertEntity(ship, player, slot);
                 shipScopes.Add(shipScope);
                 ShipData data = shipScope.Container.Resolve<ShipData>();

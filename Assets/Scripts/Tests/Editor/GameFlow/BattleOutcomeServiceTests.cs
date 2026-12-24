@@ -26,7 +26,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var slots = new PlayerSlot[8];
             for (int i = 0; i < slots.Length; i++)
-                slots[i] = new PlayerSlot(new PlayerId(i), new TeamId(i == 0 ? 0 : 1), FactionType.Republic,
+                slots[i] = new PlayerSlot(new PlayerId(i), new TeamId(i == 0 ? 0 : 1), TestFactions.REPUBLIC,
                     i == 0 ? PlayerController.Human : PlayerController.Ai, EnemyAiDifficulty.Medium, i);
             var roster = new PlayerRoster(slots);
             var entities = new EntityLocator();
@@ -103,7 +103,7 @@ namespace EmpireAtWar.Tests.Editor
             var enemyBase = new Unit(2, TestPlayers.Enemy, true);
             entities.AddEntity(enemyBase);
             entities.AddEntity(new Entity(new Health(), entities,
-                new[] { new UnitTypeFacade(UnitTypeId.Squadron(SquadronType.Delta7)) }, TestPlayers.Enemy, 3,
+                new[] { new UnitTypeFacade(UnitTypeId.Squadron(TestUnits.DELTA7)) }, TestPlayers.Enemy, 3,
                 Array.Empty<IPooledEntityEvents>()));
 
             Assert.That(victory.Evaluate(BattleVictoryCondition.DestroyEnemyFleet, Collect(service), new TeamId(0)),
@@ -141,9 +141,9 @@ namespace EmpireAtWar.Tests.Editor
             var roster = TestPlayers.CreateDuel();
             var registry = new PlayerRegistry();
             var reserve = new ReinforcementModel(null);
-            var request = new ShipUnitRequest(new FactionData(), ShipType.Venator);
+            var request = new ShipUnitRequest(new FactionData(), TestUnits.VENATOR);
             registry.RegisterReinforcementReserve(TestPlayers.Enemy, reserve);
-            reserve.AddReinforcement(new SquadronUnitRequest(new FactionData(), SquadronType.Delta7));
+            reserve.AddReinforcement(new SquadronUnitRequest(new FactionData(), TestUnits.DELTA7));
             reserve.AddReinforcement(request);
             var service = new BattleOutcomeService(null, new ShipService(), new EntityLocator(), roster,
                 TestPlayers.CreateLocalPlayer(roster), registry, null, new EliminationOutcomeRule(),
@@ -221,7 +221,7 @@ namespace EmpireAtWar.Tests.Editor
             var entities = new EntityLocator();
             var state = new SkirmishStateModel();
             var tracker = new BattleLossTracker(entities, TestPlayers.CreateLocalPlayer(TestPlayers.CreateTeamGame()), state);
-            var venator = new UnitTypeFacade(UnitTypeId.Ship(ShipType.Venator));
+            var venator = new UnitTypeFacade(UnitTypeId.Ship(TestUnits.VENATOR));
             var local = CreateEntity(entities, 1, TestPlayers.Human, venator);
             local.Initialize();
             tracker.Initialize();
@@ -233,7 +233,7 @@ namespace EmpireAtWar.Tests.Editor
             var ally = CreateEntity(entities, 3, TestPlayers.Ally, venator);
             var opposingFleet = CreateEntity(entities, 4, TestPlayers.SecondEnemy, venator);
             var squadron = CreateEntity(entities, 5, TestPlayers.Enemy,
-                new UnitTypeFacade(UnitTypeId.Squadron(SquadronType.Delta7)));
+                new UnitTypeFacade(UnitTypeId.Squadron(TestUnits.DELTA7)));
             var neutral = CreateEntity(entities, 6, PlayerId.None, venator);
             foreach (Entity entity in new[] { ally, opposingFleet, squadron, neutral })
                 entity.Initialize();
@@ -254,7 +254,7 @@ namespace EmpireAtWar.Tests.Editor
             ((Health)late.Status).Destroy();
 
             BattleUnitLoss playerLoss = tracker.GetPlayerLosses().Single();
-            Assert.That(playerLoss.UnitType, Is.EqualTo(UnitTypeId.Ship(ShipType.Venator)));
+            Assert.That(playerLoss.UnitType, Is.EqualTo(UnitTypeId.Ship(TestUnits.VENATOR)));
             Assert.That(playerLoss.Count, Is.EqualTo(2));
             Assert.That(tracker.GetEnemyLosses().Single(loss => loss.Kind == BattleLossKind.Ship).Count, Is.EqualTo(1));
             Assert.That(tracker.GetEnemyLosses().Single(loss => loss.Kind == BattleLossKind.Squadron).Count, Is.EqualTo(2));
@@ -271,7 +271,7 @@ namespace EmpireAtWar.Tests.Editor
             var host = new BattleLossTracker(hostEntities, TestPlayers.CreateLocalPlayer(roster), hostState);
             host.Initialize();
             hostState.SetState(BattleState.Running);
-            var venator = new UnitTypeFacade(UnitTypeId.Ship(ShipType.Venator));
+            var venator = new UnitTypeFacade(UnitTypeId.Ship(TestUnits.VENATOR));
             long id = 1;
             foreach (PlayerId owner in new[] { TestPlayers.Human, TestPlayers.Ally, TestPlayers.Enemy })
             {
@@ -311,7 +311,7 @@ namespace EmpireAtWar.Tests.Editor
             tracker.Initialize();
             var level = new SecondStationLevelModel();
             var station = CreateEntity(entities, 1, TestPlayers.Human,
-                new StructureKindFacade(StructureKind.SecondStation, (int)FactionType.Republic), new StationLevelFacade(level));
+                new StructureKindFacade(StructureKind.SecondStation, (int)TestFactions.REPUBLIC), new StationLevelFacade(level));
             var platform = CreateEntity(entities, 2, TestPlayers.Enemy,
                 new StructureKindFacade(StructureKind.DefendPlatform, (int)DefendPlatformType.GolanIII));
             station.Initialize();
@@ -328,7 +328,7 @@ namespace EmpireAtWar.Tests.Editor
 
             BattleUnitLoss stationLoss = tracker.GetPlayerLosses().Single();
             Assert.That(stationLoss.Kind, Is.EqualTo(BattleLossKind.SpaceStation));
-            Assert.That(stationLoss.StationFaction, Is.EqualTo(FactionType.Republic));
+            Assert.That(stationLoss.StationFaction, Is.EqualTo(TestFactions.REPUBLIC));
             Assert.That(stationLoss.StationLevel, Is.EqualTo(3));
             Assert.That(stationLoss.Count, Is.EqualTo(1));
             var rebuiltPlatform = CreateEntity(entities, 3, TestPlayers.Enemy,
@@ -374,7 +374,7 @@ namespace EmpireAtWar.Tests.Editor
                 Id = id;
                 Owner = owner;
                 _isBase = isBase;
-                _shipType = !isBase && isShip ? new UnitTypeFacade(UnitTypeId.Ship(ShipType.Venator)) : null;
+                _shipType = !isBase && isShip ? new UnitTypeFacade(UnitTypeId.Ship(TestUnits.VENATOR)) : null;
             }
             public T GetFacade<T>() where T : IEntityFacade => EmpireAtWar.Tests.Editor.TestHealthFacade.TryGet(Status, out T healthFacade) ? healthFacade :
                 throw new NotSupportedException();

@@ -26,9 +26,9 @@ namespace EmpireAtWar.Tests.Editor
                 new ClearAtAnyHeight(), new BattleClock(new SkirmishStateModel()), new CenteredSpawnFacing());
             var units = new List<Vector3> { UNIT };
 
-            Assert.That(spawnPoints.TryGetSpawnPositionNearUnits(TestPlayers.Enemy, ShipType.Munificent, units,
+            Assert.That(spawnPoints.TryGetSpawnPositionNearUnits(TestPlayers.Enemy, TestUnits.MUNIFICENT, units,
                 Vector3.zero, ShipLandingFacing.Station, out Vector3 first, out _), Is.True);
-            Assert.That(spawnPoints.TryGetSpawnPositionNearUnits(TestPlayers.Enemy, ShipType.Recusant, units,
+            Assert.That(spawnPoints.TryGetSpawnPositionNearUnits(TestPlayers.Enemy, TestUnits.RECUSANT, units,
                 Vector3.zero, ShipLandingFacing.Station, out Vector3 second, out _), Is.True);
 
             float planar = new Vector2(first.x - second.x, first.z - second.z).magnitude;
@@ -45,10 +45,10 @@ namespace EmpireAtWar.Tests.Editor
                 clearance, new BattleClock(new SkirmishStateModel()), new CenteredSpawnFacing());
             var units = new List<Vector3> { UNIT };
 
-            Assert.That(spawnPoints.TryGetSpawnPositionNearUnits(TestPlayers.Enemy, ShipType.Munificent, units,
+            Assert.That(spawnPoints.TryGetSpawnPositionNearUnits(TestPlayers.Enemy, TestUnits.MUNIFICENT, units,
                 Vector3.zero, ShipLandingFacing.Station, out _, out _), Is.False);
             ShipLandingFacing towardEnemy = ShipLandingFacing.Toward(enemy);
-            Assert.That(spawnPoints.TryGetSpawnPositionNearUnits(TestPlayers.Enemy, ShipType.Munificent, units,
+            Assert.That(spawnPoints.TryGetSpawnPositionNearUnits(TestPlayers.Enemy, TestUnits.MUNIFICENT, units,
                 Vector3.zero, towardEnemy, out Vector3 position, out _), Is.True);
 
             Quaternion landing = spawnPoints.GetLandingRotation(TestPlayers.Enemy, position, towardEnemy,

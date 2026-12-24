@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace EmpireAtWar.Tests.Editor
 {
-    // While FactionType and the faction definitions both exist, they must name the same factions.
+    // Saves and online matches carry a faction's id, addresses and telemetry its key: neither may change.
     [Category("Core")]
     public sealed class FactionCatalogIdentityTests
     {
@@ -30,14 +30,13 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void Catalog_HasExactlyOneDefinitionPerEnumMember()
+        public void Catalog_KeepsTheIdAndKeyOfEveryReleasedFaction()
         {
-            string[] expected = Enum.GetValues(typeof(FactionType)).Cast<FactionType>()
-                .Select(member => $"{(int)member} {member}").ToArray();
+            string[] released = { "0 Republic", "1 Separatist", "2 Rebellion", "3 Empire", "4 Underworld" };
             string[] actual = _catalog.Factions
                 .Select(definition => $"{definition.Id.Value} {definition.Key}").ToArray();
 
-            Assert.That(actual, Is.EquivalentTo(expected));
+            Assert.That(actual, Is.SupersetOf(released));
         }
 
         [Test]

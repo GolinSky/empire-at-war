@@ -52,7 +52,7 @@ namespace EmpireAtWar.Tests.Editor
             _hazards.Blocks = true;
             Assert.That(_rule.IsOpen(TestPlayers.Human, Vector3.zero), Is.False);
             Assert.That(_rule.IsOpen(TestPlayers.Enemy, Vector3.zero), Is.False);
-            Assert.That(_rule.CanSpawnShip(TestPlayers.Human, ShipType.Arquitens, Vector3.zero), Is.False);
+            Assert.That(_rule.CanSpawnShip(TestPlayers.Human, TestUnits.ARQUITENS, Vector3.zero), Is.False);
             Assert.That(_rule.CanSpawnStructure(TestPlayers.Human, Vector3.zero), Is.False);
             _hazards.Blocks = false;
             Assert.That(_rule.IsOpen(TestPlayers.Human, Vector3.zero), Is.True);
@@ -101,11 +101,11 @@ namespace EmpireAtWar.Tests.Editor
         public void StationDefenseLaunch_IgnoresHostileInfluenceButStillRespectsNeutralBlockers()
         {
             _blockers.Register(BattleAreaLayer.SpawnBlock, TestPlayers.Enemy, CreateTransform(Vector3.zero), 200f);
-            Assert.That(_rule.CanSpawnShip(TestPlayers.Human, ShipType.Arquitens, Vector3.zero), Is.False);
-            Assert.That(_rule.CanLaunchStationDefenseShip(TestPlayers.Human, ShipType.Arquitens, Vector3.zero), Is.True);
+            Assert.That(_rule.CanSpawnShip(TestPlayers.Human, TestUnits.ARQUITENS, Vector3.zero), Is.False);
+            Assert.That(_rule.CanLaunchStationDefenseShip(TestPlayers.Human, TestUnits.ARQUITENS, Vector3.zero), Is.True);
 
             _blockers.Register(BattleAreaLayer.SpawnBlock, PlayerId.None, CreateTransform(Vector3.zero), 200f);
-            Assert.That(_rule.CanLaunchStationDefenseShip(TestPlayers.Human, ShipType.Arquitens, Vector3.zero), Is.False);
+            Assert.That(_rule.CanLaunchStationDefenseShip(TestPlayers.Human, TestUnits.ARQUITENS, Vector3.zero), Is.False);
         }
 
         [Test]
@@ -113,11 +113,11 @@ namespace EmpireAtWar.Tests.Editor
         {
             _clearance.IsClearResult = false;
 
-            Assert.That(_rule.CanSpawnShip(TestPlayers.Human, ShipType.Arquitens, Vector3.zero), Is.False);
+            Assert.That(_rule.CanSpawnShip(TestPlayers.Human, TestUnits.ARQUITENS, Vector3.zero), Is.False);
 
             _clearance.IsClearResult = true;
 
-            Assert.That(_rule.CanSpawnShip(TestPlayers.Human, ShipType.Arquitens, Vector3.zero), Is.True);
+            Assert.That(_rule.CanSpawnShip(TestPlayers.Human, TestUnits.ARQUITENS, Vector3.zero), Is.True);
         }
 
         [Test]
@@ -131,7 +131,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             _reachability.IsReachableResult = false;
 
-            Assert.That(_rule.CanSpawnShip(TestPlayers.Human, ShipType.Arquitens, Vector3.zero), Is.False);
+            Assert.That(_rule.CanSpawnShip(TestPlayers.Human, TestUnits.ARQUITENS, Vector3.zero), Is.False);
             Assert.That(_rule.IsOpen(TestPlayers.Human, Vector3.zero), Is.True);
         }
 
@@ -151,7 +151,7 @@ namespace EmpireAtWar.Tests.Editor
             _blockers.Register(BattleAreaLayer.StructureExclusion, TestPlayers.Human, relay, 10f);
             _blockers.Register(BattleAreaLayer.StructureExclusion, PlayerId.None, site, 10f);
 
-            Assert.That(_rule.CanSpawnShip(TestPlayers.Human, ShipType.Arquitens, Vector3.zero), Is.True);
+            Assert.That(_rule.CanSpawnShip(TestPlayers.Human, TestUnits.ARQUITENS, Vector3.zero), Is.True);
 
             Assert.That(_rule.CanSpawnStructure(TestPlayers.Human, Vector3.zero), Is.False);
 

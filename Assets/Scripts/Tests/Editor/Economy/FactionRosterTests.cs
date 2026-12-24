@@ -51,7 +51,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(roster.Ships.Keys, Is.EquivalentTo(allowed), definition.name);
                 foreach (ShipType ship in allowed)
                 {
-                    Assert.That(roster.Ships[ship], Is.SameAs(definition.Ships[ship]), $"{definition.name}: {ship}");
+                    Assert.That(roster.Ships[ship], Is.SameAs(definition.Ships[ship]), $"{definition.name}: {UnitKeys.Get(ship)}");
                 }
 
                 Assert.That(definition.Ships, Has.Count.EqualTo(definitionCount), definition.name);
@@ -93,9 +93,9 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         // The pirate ships belong to no faction, so each roster stores its own copy of the same entry.
-        [TestCase(ShipType.InterceptorFrigate)]
-        [TestCase(ShipType.IPV1)]
-        [TestCase(ShipType.MandalorianKeldabe)]
+        [TestCase(TestUnits.INTERCEPTOR_FRIGATE)]
+        [TestCase(TestUnits.IPV1)]
+        [TestCase(TestUnits.MANDALORIAN_KELDABE)]
         public void PirateShip_IsADockShipOfEveryFaction_WithTheSameEntry(ShipType ship)
         {
             foreach (FactionDefinition seller in _factions.Factions)

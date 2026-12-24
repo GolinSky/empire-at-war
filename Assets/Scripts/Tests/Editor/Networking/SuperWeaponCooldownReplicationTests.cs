@@ -44,7 +44,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(SuperWeaponType.PlasmaCannon)]
         public void RemoteHuman_CooldownTicksWithoutUiAndSnapshotsAllowASecondShot(SuperWeaponType type)
         {
-            var owner = new PlayerSlot(TestPlayers.Enemy, new TeamId(1), FactionType.Separatist,
+            var owner = new PlayerSlot(TestPlayers.Enemy, new TeamId(1), TestFactions.SEPARATIST,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 1);
             var host = new SuperWeaponModel();
             var client = new SuperWeaponModel();

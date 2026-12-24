@@ -20,7 +20,7 @@ namespace EmpireAtWar.Tests.Editor
             var clearance = new ClearanceStub();
             var points = new EdgeSpawnPoints(map, clearance, new TestHazards());
             points.BeginBatch();
-            Assert.That(points.TryGet(new PlayerId(1), UnitTypeId.Ship(ShipType.Venator), 0, out var position), Is.True);
+            Assert.That(points.TryGet(new PlayerId(1), UnitTypeId.Ship(TestUnits.VENATOR), 0, out var position), Is.True);
             Assert.That(clearance.Attempts, Is.GreaterThanOrEqualTo(3));
             Assert.That(position.x, Is.InRange(map.SizeRange.Min.x + 90, map.SizeRange.Max.x - 90));
             Assert.That(position.z, Is.InRange(map.SizeRange.Min.y + 90, map.SizeRange.Max.y - 90));
@@ -31,8 +31,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             var points = new EdgeSpawnPoints(CreateMap(), new ClearanceStub { Attempts = 2 }, new TestHazards());
             points.BeginBatch();
-            Assert.That(points.TryGet(new PlayerId(1), UnitTypeId.Squadron(SquadronType.Delta7), 0, out var first), Is.True);
-            Assert.That(points.TryGet(new PlayerId(1), UnitTypeId.Squadron(SquadronType.Delta7), 0, out var second), Is.True);
+            Assert.That(points.TryGet(new PlayerId(1), UnitTypeId.Squadron(TestUnits.DELTA7), 0, out var first), Is.True);
+            Assert.That(points.TryGet(new PlayerId(1), UnitTypeId.Squadron(TestUnits.DELTA7), 0, out var second), Is.True);
             Assert.That(Vector3.Distance(first, second), Is.GreaterThanOrEqualTo(120));
         }
 
@@ -42,7 +42,7 @@ namespace EmpireAtWar.Tests.Editor
             var points = new EdgeSpawnPoints(CreateMap(), new ClearanceStub { Attempts = 2 }, new TestHazards());
             points.BeginBatch();
             for (int spawn = 0; spawn < 200; spawn++)
-                Assert.That(points.TryGet(new PlayerId(1), UnitTypeId.Squadron(SquadronType.Delta7), spawn % 3, out _), Is.True);
+                Assert.That(points.TryGet(new PlayerId(1), UnitTypeId.Squadron(TestUnits.DELTA7), spawn % 3, out _), Is.True);
         }
 
         [Test]
@@ -50,7 +50,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var points = new EdgeSpawnPoints(CreateMap(), new ClearanceStub { Attempts = 2 }, new TestHazards { Blocks = true });
             points.BeginBatch();
-            Assert.That(points.TryGet(new PlayerId(1), UnitTypeId.Ship(ShipType.Venator), 0, out _), Is.False);
+            Assert.That(points.TryGet(new PlayerId(1), UnitTypeId.Ship(TestUnits.VENATOR), 0, out _), Is.False);
         }
 
         private static MapStub CreateMap()

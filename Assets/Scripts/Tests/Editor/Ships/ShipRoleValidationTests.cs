@@ -154,7 +154,7 @@ namespace EmpireAtWar.Tests.Editor
                 List<ShipRoleEntry> fleet = _roster.Where(entry => entry.Faction == faction.FactionType).ToList();
                 if (fleet.Count == 0) continue;
                 UnitRole marks = faction.ShipMarks;
-                string name = faction.FactionType.ToString();
+                string name = faction.Key;
                 Assert.That(marks.HasFlag(UnitRole.Fast) && marks.HasFlag(UnitRole.Slow), Is.False, name);
                 float speed = ShipRoleRules.AverageRatio(fleet, _roster, entry => entry.Ship.Speed);
                 float durability = ShipRoleRules.AverageRatio(fleet, _roster, entry => ShipRoleRules.Durability(entry.Ship));

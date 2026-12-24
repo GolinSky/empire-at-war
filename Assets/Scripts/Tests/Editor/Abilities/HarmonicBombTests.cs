@@ -92,7 +92,7 @@ namespace EmpireAtWar.Tests.Editor
             Wing edge = AddWing(TestPlayers.Enemy, radius * 1.5f, radius);
             Wing outside = AddWing(TestPlayers.Enemy, radius * 1.01f, radius * 3f);
             Wing movedIn = AddWing(TestPlayers.Enemy, radius * 3f);
-            Wing hero = AddWing(TestPlayers.Enemy, SquadronType.BobaFettSlaveI, 0f);
+            Wing hero = AddWing(TestPlayers.Enemy, TestUnits.BOBA_FETT_SLAVE_I, 0f);
             Wing ally = AddWing(TestPlayers.Ally, 0f);
             Wing own = AddWing(TestPlayers.Human, 0f);
             Wing above = AddWing(TestPlayers.Enemy, 0f);
@@ -579,11 +579,11 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         private Wing AddWing(PlayerId owner, params float[] distances) =>
-            AddWing(owner, SquadronType.TIEFighter, distances);
+            AddWing(owner, TestUnits.TIE_FIGHTER, distances);
 
         private Wing AddWing(PlayerId owner, ShipClass shipClass, params float[] distances)
         {
-            Wing wing = AddWing(owner, SquadronType.TIEFighter, distances);
+            Wing wing = AddWing(owner, TestUnits.TIE_FIGHTER, distances);
             wing.ShipClass = shipClass;
             return wing;
         }

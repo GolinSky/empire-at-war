@@ -197,7 +197,7 @@ namespace EmpireAtWar.Tests.Editor
             public TestHealth Health { get; } = new TestHealth();
             public IEntityStatus Status => Health;
             public CombatModifiers Modifiers { get; } = new CombatModifiers();
-            public UnitTypeId UnitTypeId { get; set; } = UnitTypeId.Ship(ShipType.Arquitens);
+            public UnitTypeId UnitTypeId { get; set; } = UnitTypeId.Ship(TestUnits.ARQUITENS);
             public Transform Transform { get; }
             public Vector3 WorldPosition => Transform.position;
             public float NavigationRadius => 1f;

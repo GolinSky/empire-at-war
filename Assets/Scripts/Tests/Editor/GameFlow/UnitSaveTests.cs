@@ -43,7 +43,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Unit_JsonRoundTrip_KeepsIdentityPoseHealthAndHangar()
         {
-            UnitSave unit = UnitSave.Create(-8_123_456_789_012L, new PlayerId(2), UnitTypeId.Ship(ShipType.Venator),
+            UnitSave unit = UnitSave.Create(-8_123_456_789_012L, new PlayerId(2), UnitTypeId.Ship(TestUnits.VENATOR),
                 new Vector3(10f, -20f, 30f), Quaternion.Euler(0f, 90f, 0f),
                 UnitHealthSave.ForShip(0.5f, 0.25f, new[] { 1f, 0f }), UnitOrderSave.From(new UnitOrderModel()))
                 .WithHangar(HangarSave.Create(new[] { 3, 0 }, 2.5f, new[] { LaunchedSquadronSave.Create(77L, 1) }));
@@ -52,7 +52,7 @@ namespace EmpireAtWar.Tests.Editor
 
             Assert.That(loaded.Id, Is.EqualTo(-8_123_456_789_012L), "Ids use the full long range.");
             Assert.That(loaded.Owner, Is.EqualTo(new PlayerId(2)));
-            Assert.That(loaded.UnitType, Is.EqualTo(UnitTypeId.Ship(ShipType.Venator)));
+            Assert.That(loaded.UnitType, Is.EqualTo(UnitTypeId.Ship(TestUnits.VENATOR)));
             Assert.That(loaded.Position, Is.EqualTo(new Vector3(10f, -20f, 30f)));
             Assert.That(loaded.Health.HardPoints, Is.EqualTo(new[] { 1f, 0f }));
             Assert.That(loaded.Hangar.Reserve, Is.EqualTo(new[] { 3, 0 }));
@@ -64,21 +64,21 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Unit_WithoutHangar_LoadsNoHangar()
         {
-            UnitSave unit = UnitSave.Create(5L, new PlayerId(0), UnitTypeId.Squadron(SquadronType.XWing),
+            UnitSave unit = UnitSave.Create(5L, new PlayerId(0), UnitTypeId.Squadron(TestUnits.X_WING),
                 Vector3.zero, Quaternion.identity, UnitHealthSave.ForSquadron(new[] { 1f }, new[] { 1f }),
                 UnitOrderSave.From(new UnitOrderModel()));
 
             UnitSave loaded = JsonUtility.FromJson<UnitSave>(JsonUtility.ToJson(unit));
 
             Assert.That(loaded.Hangar, Is.Null);
-            Assert.That(loaded.UnitType, Is.EqualTo(UnitTypeId.Squadron(SquadronType.XWing)));
+            Assert.That(loaded.UnitType, Is.EqualTo(UnitTypeId.Squadron(TestUnits.X_WING)));
         }
 
         [TestCase(true)]
         [TestCase(false)]
         public void AutoPowerPreference_RoundTripsExplicitValue(bool enabled)
         {
-            UnitSave unit = UnitSave.Create(5L, new PlayerId(0), UnitTypeId.Ship(ShipType.Acclamator),
+            UnitSave unit = UnitSave.Create(5L, new PlayerId(0), UnitTypeId.Ship(TestUnits.ACCLAMATOR),
                 Vector3.zero, Quaternion.identity, UnitHealthSave.ForShip(1f, 1f, System.Array.Empty<float>()),
                 UnitOrderSave.From(new UnitOrderModel())).WithAutoPower(enabled);
 
@@ -107,7 +107,7 @@ namespace EmpireAtWar.Tests.Editor
                 move.ConfigureSpawnPose(landingSpot.ToNumerics(), rotation.ToNumerics());
                 view.transform.SetPositionAndRotation(move.JumpPosition.ToUnity(), rotation);
                 HealthModel health = new HealthModel(new HealthDataStub(), null, new CombatModifiers(), new HardPointHealthBudget());
-                ShipSaveFacade facade = new ShipSaveFacade(42L, new PlayerId(0), ShipType.Venator,
+                ShipSaveFacade facade = new ShipSaveFacade(42L, new PlayerId(0), TestUnits.VENATOR,
                     new EntityTransformFacade(view.transform), move, health, new UnitOrderModel());
 
                 UnitSave arriving = facade.Capture();
@@ -141,7 +141,7 @@ namespace EmpireAtWar.Tests.Editor
                 move.StepHeightOffset(Mathf.Abs(offset) / move.DiveRate + 1f, move.Speed);
                 view.transform.position = new Vector3(150f, move.CurrentHeight, 300f);
                 HealthModel health = new HealthModel(new HealthDataStub(), null, new CombatModifiers(), new HardPointHealthBudget());
-                ShipSaveFacade facade = new ShipSaveFacade(42L, new PlayerId(0), ShipType.Venator,
+                ShipSaveFacade facade = new ShipSaveFacade(42L, new PlayerId(0), TestUnits.VENATOR,
                     new EntityTransformFacade(view.transform), move, health, new UnitOrderModel());
 
                 UnitSave loaded = JsonUtility.FromJson<UnitSave>(JsonUtility.ToJson(facade.Capture()));

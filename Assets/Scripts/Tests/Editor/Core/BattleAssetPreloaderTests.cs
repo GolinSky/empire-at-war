@@ -32,12 +32,12 @@ namespace EmpireAtWar.Tests.Editor
     [Category("Core")]
     public sealed class BattleAssetPreloaderTests
     {
-        [TestCase(GameMode.Skirmish, FactionType.Republic, FactionType.Separatist)]
-        [TestCase(GameMode.Skirmish, FactionType.Empire, FactionType.Rebellion)]
-        [TestCase(GameMode.Survival, FactionType.Republic, FactionType.Separatist)]
-        [TestCase(GameMode.Survival, FactionType.Empire, FactionType.Rebellion)]
-        [TestCase(GameMode.BattleSimulation, FactionType.Republic, FactionType.Separatist)]
-        [TestCase(GameMode.BattleSimulation, FactionType.Empire, FactionType.Rebellion)]
+        [TestCase(GameMode.Skirmish, TestFactions.REPUBLIC, TestFactions.SEPARATIST)]
+        [TestCase(GameMode.Skirmish, TestFactions.EMPIRE, TestFactions.REBELLION)]
+        [TestCase(GameMode.Survival, TestFactions.REPUBLIC, TestFactions.SEPARATIST)]
+        [TestCase(GameMode.Survival, TestFactions.EMPIRE, TestFactions.REBELLION)]
+        [TestCase(GameMode.BattleSimulation, TestFactions.REPUBLIC, TestFactions.SEPARATIST)]
+        [TestCase(GameMode.BattleSimulation, TestFactions.EMPIRE, TestFactions.REBELLION)]
         public void Prepare_TransfersTypedCacheAndItsHandleOwnership(GameMode mode, FactionType first, FactionType second)
         {
             using (var loader = new EditorAssetLoader())
@@ -95,8 +95,8 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        [TestCase(FactionType.Republic, FactionType.Separatist)]
-        [TestCase(FactionType.Empire, FactionType.Rebellion)]
+        [TestCase(TestFactions.REPUBLIC, TestFactions.SEPARATIST)]
+        [TestCase(TestFactions.EMPIRE, TestFactions.REBELLION)]
         public void Prepare_WithoutRestoreLeavesUnitViewsAndWrecksToTheWarmup(FactionType first, FactionType second)
         {
             BattleDefinition battle = CreateBattle(GameMode.Skirmish, first, second);
@@ -117,11 +117,11 @@ namespace EmpireAtWar.Tests.Editor
                     {
                         Assert.That(deferred.Contains(ship.View.AssetGUID), Is.EqualTo(!ship.PreloadView), ship.Key);
                     }
-                    if (first == FactionType.Republic)
+                    if (first == TestFactions.REPUBLIC)
                     {
-                        foreach (ShipType required in new[] { ShipType.CR70, ShipType.Providence })
+                        foreach (ShipType required in new[] { TestUnits.CR70, TestUnits.PROVIDENCE })
                         {
-                            Assert.That(units.GetShip(required).PreloadView, Is.True, required.ToString());
+                            Assert.That(units.GetShip(required).PreloadView, Is.True, UnitKeys.Get(required));
                             assets.LoadComponent<ShipEntity>(units.GetShip(required).View.AssetGUID);
                         }
                         Assert.That(loader.Handles.Count, Is.EqualTo(requiredCount));

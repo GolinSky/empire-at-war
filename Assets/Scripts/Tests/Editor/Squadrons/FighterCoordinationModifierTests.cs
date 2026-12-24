@@ -114,7 +114,7 @@ namespace EmpireAtWar.Tests.Editor
             public PlayerId Owner { get; }
             public Transform Transform { get; }
             public CombatModifiers Modifiers { get; } = new CombatModifiers();
-            public UnitTypeId UnitTypeId => UnitTypeId.Squadron(SquadronType.XWing);
+            public UnitTypeId UnitTypeId => UnitTypeId.Squadron(TestUnits.X_WING);
             public IReadOnlyList<ShipAbilitySlot> Slots => Array.Empty<ShipAbilitySlot>();
             public IEntity Entity => this;
             public IHealthModelObserver Health => this;

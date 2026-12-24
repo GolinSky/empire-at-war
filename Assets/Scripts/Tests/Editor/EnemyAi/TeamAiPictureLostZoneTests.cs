@@ -47,7 +47,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             for (int id = 1; id <= 2; id++)
             {
-                intel.Report(new HostileSighting(id, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human,
+                intel.Report(new HostileSighting(id, UnitTypeId.Ship(TestUnits.VENATOR), TestPlayers.Human,
                     new FormationPoint(ZONE_CENTER.x + id * 50f, ZONE_CENTER.z), 100f, 0f, 1f, now));
             }
 
@@ -61,7 +61,7 @@ namespace EmpireAtWar.Tests.Editor
             var catalog = new UnitCombatProfileCatalog(null, null, null, null);
             var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                 .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog);
-            profiles.Add(UnitTypeId.Ship(ShipType.Venator), new UnitCombatProfile(ShipClass.Capital, 1f, 0f,
+            profiles.Add(UnitTypeId.Ship(TestUnits.VENATOR), new UnitCombatProfile(ShipClass.Capital, 1f, 0f,
                 new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
                 new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>()));
             return catalog;

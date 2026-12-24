@@ -192,7 +192,7 @@ namespace EmpireAtWar.Tests.Editor
             public IReadOnlyList<Vector2> WorldHull => Array.Empty<Vector2>();
             public Rect WorldBounds => default;
             public Transform Transform { get; }
-            public UnitTypeId UnitTypeId => UnitTypeId.Ship(ShipType.Arquitens);
+            public UnitTypeId UnitTypeId => UnitTypeId.Ship(TestUnits.ARQUITENS);
 
             public bool TryGetFacade<TFacade>(out TFacade entityFacade) where TFacade : IEntityFacade
             {

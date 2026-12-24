@@ -1545,7 +1545,7 @@ namespace EmpireAtWar.Tests.Movement
             construct.Invoke(component, new object[] { new FakeMapModel(_mapRange), null,
                 recordingShipNavigationService, new IgnoredSpawnClearance(), null, null,
                 new GunReach(float.PositiveInfinity), model, modifiers,
-                ShipType.Arquitens, Vector3.zero, TestPlayers.Human, ShipSpawnPose.Hyperspace, 1L,
+                TestUnits.ARQUITENS, Vector3.zero, TestPlayers.Human, ShipSpawnPose.Hyperspace, 1L,
                 new EmpireAtWar.Battle.Entities.Ships.ShipFacingSolveScheduler(), _clock,
                 new EmpireAtWar.Platform.Camera.Cinematic.CinematicCameraModel() });
             System.Type motionType = typeof(ShipMoveComponent).Assembly.GetType(

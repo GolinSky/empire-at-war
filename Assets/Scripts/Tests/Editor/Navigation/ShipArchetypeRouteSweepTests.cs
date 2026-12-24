@@ -56,7 +56,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 int count = Math.Min(MapSizeSettings.MaxPlayers(MapSize.Large), profile.Archetype.MaximumPlayers);
                 PlayerSlot[] players = Enumerable.Range(0, count).Select(index => new PlayerSlot(
-                    new PlayerId(index), new TeamId(index), index % 2 == 0 ? FactionType.Republic : FactionType.Separatist,
+                    new PlayerId(index), new TeamId(index), index % 2 == 0 ? TestFactions.REPUBLIC : TestFactions.SEPARATIST,
                     index == 0 ? PlayerController.Human : PlayerController.Ai, EnemyAiDifficulty.Medium, index)).ToArray();
                 MapLayout layout = _generator.Generate(MapSize.Large, players, new Random(seed), seed, profile.Planet, MapSpec.NO_DOCK_LIMIT);
                 var obstacles = new List<ObstacleContact>();

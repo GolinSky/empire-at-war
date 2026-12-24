@@ -369,7 +369,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 var data = new FactionData();
-                card.SetData(data, view.BuyUnit, new ShipUnitRequest(data, ShipType.HomeOne));
+                card.SetData(data, view.BuyUnit, new ShipUnitRequest(data, TestUnits.HOME_ONE));
                 FieldInfo cardsField = typeof(ProductionUi).GetField("_factionUnitsUi",
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 ((List<FactionUnitView>)cardsField.GetValue(view)).Add(card);
@@ -418,7 +418,7 @@ namespace EmpireAtWar.Tests.Editor
             var model = new ProductionModel(null, null) { SelectionType = SelectionType.Base };
             var presenter = new AvailabilityPresenter { Unlocked = unlocked, HeroReserved = heroReserved };
             var data = new FactionData();
-            card.SetData(data, view.BuyUnit, new ShipUnitRequest(data, ShipType.HomeOne));
+            card.SetData(data, view.BuyUnit, new ShipUnitRequest(data, TestUnits.HOME_ONE));
 
             try
             {
@@ -478,8 +478,8 @@ namespace EmpireAtWar.Tests.Editor
                 "Level" => new LevelUnitRequest(data, 1),
                 "Structure" => new MiningFacilityUnitRequest(data, MiningFacilityType.CommonMiner),
                 "Defense" => new DefendPlatformUnitRequest(data, DefendPlatformType.Xq6),
-                "Squadron" => new SquadronUnitRequest(data, SquadronType.TIEFighter),
-                _ => new ShipUnitRequest(data, ShipType.HomeOne)
+                "Squadron" => new SquadronUnitRequest(data, TestUnits.TIE_FIGHTER),
+                _ => new ShipUnitRequest(data, TestUnits.HOME_ONE)
             };
             var model = new ProductionModel(null, null) { SelectionType = SelectionType.Base };
             ProductionUiController presenter = CreatePresenter(model);
@@ -534,7 +534,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(marker.activeSelf, Is.False, "Completion clears the marker when the queue is empty.");
 
                 if (kind is "Structure" or "Defense") model.ReleaseStructure(request);
-                if (kind == "Hero") model.SetUniqueReserved(UnitTypeId.Ship(ShipType.HomeOne), false);
+                if (kind == "Hero") model.SetUniqueReserved(UnitTypeId.Ship(TestUnits.HOME_ONE), false);
                 view.RefreshAvailability(0f, false);
                 Assert.That(card.gameObject.activeSelf, Is.True, "Releasing a hero restores its card.");
                 Assert.That(button.interactable, Is.True, "Releasing a lifetime reservation re-enables the card.");
@@ -554,7 +554,7 @@ namespace EmpireAtWar.Tests.Editor
                 .SetValue(data, 1);
             for (int key = 1; key <= PurchaseLimits.MAX_ACTIVE_PIPELINES; key++)
                 model.QueueUnit(new LevelUnitRequest(data, key));
-            var request = new ShipUnitRequest(data, ShipType.HomeOne);
+            var request = new ShipUnitRequest(data, TestUnits.HOME_ONE);
 
             Assert.That(model.CanQueueUnit(request), Is.False);
             Assert.That(CreatePresenter(model).IsUnitLimitReached(request), Is.False,

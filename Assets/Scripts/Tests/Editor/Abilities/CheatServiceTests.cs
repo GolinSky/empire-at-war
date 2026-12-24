@@ -67,7 +67,7 @@ namespace EmpireAtWar.Tests.Editor
         public void AddShipReinforcement_NotifiesReinforcementModel()
         {
             FactionData factionData = new FactionData();
-            ShipUnitRequest request = new ShipUnitRequest(factionData, ShipType.Venator);
+            ShipUnitRequest request = new ShipUnitRequest(factionData, TestUnits.VENATOR);
             UnitRequest addedRequest = null;
             _reinforcementModel.OnReinforcementAdded += added => addedRequest = added;
 
@@ -80,7 +80,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void ForceSpawnShipAtDefaultZone_WithoutOwnedZone_ReturnsFalse()
         {
-            ShipUnitRequest request = new ShipUnitRequest(new FactionData(), ShipType.Venator);
+            ShipUnitRequest request = new ShipUnitRequest(new FactionData(), TestUnits.VENATOR);
 
             bool spawned = _cheatService.ForceSpawnShipAtDefaultZone(request);
 

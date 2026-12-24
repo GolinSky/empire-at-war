@@ -1,7 +1,7 @@
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Tests.Editor;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -16,8 +16,8 @@ namespace EmpireAtWar.Tests.Camera
         public void Layout_FitsFormationWithoutTheHundredKilometreMinimap(
             int count, float distance, float spacing, float expectedExtent)
         {
-            var fleet = new[] { new SimulationFleetEntry(UnitTypeId.Ship(ShipType.Venator), count) };
-            var setup = new SimulationSetup(FactionType.Republic, FactionType.Separatist,
+            var fleet = new[] { new SimulationFleetEntry(UnitTypeId.Ship(TestUnits.VENATOR), count) };
+            var setup = new SimulationSetup(TestFactions.REPUBLIC, TestFactions.SEPARATIST,
                 fleet, fleet, distance, 300f, false);
 
             var layout = EmptyLayoutGenerator.Generate(setup, spacing, spacing);
@@ -29,10 +29,10 @@ namespace EmpireAtWar.Tests.Camera
         [Test]
         public void Restart_UpdatesSharedRangeWithoutChangingThePreviousLayoutBounds()
         {
-            var fleet = new[] { new SimulationFleetEntry(UnitTypeId.Ship(ShipType.Venator), 1) };
-            var small = new SimulationSetup(FactionType.Republic, FactionType.Separatist,
+            var fleet = new[] { new SimulationFleetEntry(UnitTypeId.Ship(TestUnits.VENATOR), 1) };
+            var small = new SimulationSetup(TestFactions.REPUBLIC, TestFactions.SEPARATIST,
                 fleet, fleet, 2000f, 300f, false);
-            var large = new SimulationSetup(FactionType.Republic, FactionType.Separatist,
+            var large = new SimulationSetup(TestFactions.REPUBLIC, TestFactions.SEPARATIST,
                 fleet, fleet, 10000f, 300f, false);
             var initial = EmptyLayoutGenerator.Generate(small, 200f, 200f);
             var next = EmptyLayoutGenerator.Generate(large, 200f, 200f);

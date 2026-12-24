@@ -167,7 +167,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private static SelectionInputTests.FakeEntity CreateShip(long id, PlayerId owner) =>
             new SelectionInputTests.FakeEntity(new SelectionInputTests.FakeSelectionCommand(SelectionType.Ship), owner,
-                id, new UnitTypeFacade(UnitTypeId.Ship(ShipType.Venator)));
+                id, new UnitTypeFacade(UnitTypeId.Ship(TestUnits.VENATOR)));
 
         private sealed class GroupInput : IControlGroupInput
         {

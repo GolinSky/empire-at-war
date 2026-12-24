@@ -99,7 +99,7 @@ namespace EmpireAtWar.Tests.Editor
         public void RegisteredDataAndViews_ResolveProcursatorAssets()
         {
             var ships = AssetDatabase.LoadAssetAtPath<ShipsData>("Assets/Settings/Data/Ship/Shared/ShipsData.asset");
-            Assert.That(ships.GetShipDataPath(ShipType.Procursator), Is.EqualTo(AssetDatabase.AssetPathToGUID(DATA)));
+            Assert.That(ships.GetShipDataPath(TestUnits.PROCURSATOR), Is.EqualTo(AssetDatabase.AssetPathToGUID(DATA)));
             foreach (var path in new[] { VIEW, DATA })
                 Assert.That(AddressableAssetSettingsDefaultObject.Settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(path)).address,
                     Is.EqualTo(System.IO.Path.GetFileNameWithoutExtension(path)));

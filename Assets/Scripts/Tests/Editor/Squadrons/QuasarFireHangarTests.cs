@@ -1,10 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Economy;
-using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
-using EmpireAtWar.Battle.Players;
 using NUnit.Framework;
 using UnityEditor;
 
@@ -18,13 +16,13 @@ namespace EmpireAtWar.Tests.Editor
         {
             var catalog = AssetDatabase.LoadAssetAtPath<FactionCatalog>(AssetDatabase.GUIDToAssetPath(
                 AssetDatabase.FindAssets("t:FactionCatalog").Single()));
-            Assert.That(catalog.Factions.Where(faction => faction.Ships.ContainsKey(ShipType.QuasarFire))
-                .Select(faction => faction.FactionType), Is.EqualTo(new[] { FactionType.Empire }));
+            Assert.That(catalog.Factions.Where(faction => faction.Ships.ContainsKey(TestUnits.QUASAR_FIRE))
+                .Select(faction => faction.FactionType), Is.EqualTo(new[] { TestFactions.EMPIRE }));
 
             var ship = AssetDatabase.LoadAssetAtPath<ShipData>(AssetDatabase.GUIDToAssetPath(
                 AssetDatabase.FindAssets("QuasarFireShipData t:ShipData").Single()));
             Assert.That(ship.HangarBays.Select(bay => bay.SquadronType),
-                Is.EquivalentTo(new[] { SquadronType.TIEFighter, SquadronType.TIEBomber, SquadronType.TIEInterceptor }));
+                Is.EquivalentTo(new[] { TestUnits.TIE_FIGHTER, TestUnits.TIE_BOMBER, TestUnits.TIE_INTERCEPTOR }));
             Assert.That(ship.HangarBays.All(bay => bay.Reserve > 0 && bay.MaxActive > 0), Is.True);
             Assert.That(ship.HangarMaxActive, Is.Not.Zero);
         }
@@ -83,8 +81,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             public IReadOnlyList<HangarBay> HangarBays { get; } = new[]
             {
-                new HangarBay(SquadronType.XWing, 2, 1),
-                new HangarBay(SquadronType.YWing, 2, 1)
+                new HangarBay(TestUnits.X_WING, 2, 1),
+                new HangarBay(TestUnits.Y_WING, 2, 1)
             };
             public int HangarMaxActive => -1;
             public float HangarInitialDelay => 4f;

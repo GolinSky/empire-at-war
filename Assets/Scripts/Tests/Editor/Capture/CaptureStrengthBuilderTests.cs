@@ -12,7 +12,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var slots = new PlayerSlot[8];
             for (int i = 0; i < slots.Length; i++)
-                slots[i] = new PlayerSlot(new PlayerId(i), new TeamId(i % 2), FactionType.Republic,
+                slots[i] = new PlayerSlot(new PlayerId(i), new TeamId(i % 2), TestFactions.REPUBLIC,
                     i == 0 ? PlayerController.Human : PlayerController.Ai, EnemyAiDifficulty.Medium, i);
             var builder = new CaptureStrengthBuilder(new PlayerRoster(slots));
             builder.Add(new PlayerId(0), 4f);
@@ -76,11 +76,11 @@ namespace EmpireAtWar.Tests.Editor
         {
             return new PlayerRoster(new[]
             {
-                new PlayerSlot(new PlayerId(0), new TeamId(0), FactionType.Republic,
+                new PlayerSlot(new PlayerId(0), new TeamId(0), TestFactions.REPUBLIC,
                     PlayerController.Human, EnemyAiDifficulty.Medium, 0),
-                new PlayerSlot(new PlayerId(1), new TeamId(1), FactionType.Separatist,
+                new PlayerSlot(new PlayerId(1), new TeamId(1), TestFactions.SEPARATIST,
                     PlayerController.Ai, EnemyAiDifficulty.Medium, 1),
-                new PlayerSlot(new PlayerId(2), new TeamId(2), FactionType.Republic,
+                new PlayerSlot(new PlayerId(2), new TeamId(2), TestFactions.REPUBLIC,
                     PlayerController.Ai, EnemyAiDifficulty.Medium, 2)
             });
         }

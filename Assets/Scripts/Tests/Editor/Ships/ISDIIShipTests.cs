@@ -3,7 +3,6 @@ using System.Linq;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Economy;
-using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Health;
 using NUnit.Framework;
@@ -72,17 +71,17 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SavedRegistrations_ResolveOwnViewsIconsAndAbility()
         {
-            Assert.That((int)ShipType.ISDII, Is.EqualTo(205));
+            Assert.That((int)TestUnits.ISDII, Is.EqualTo(205));
             string guid = AssetDatabase.AssetPathToGUID(DATA);
             ShipsData ships = AssetDatabase.LoadAssetAtPath<ShipsData>("Assets/Settings/Data/Ship/Shared/ShipsData.asset");
-            Assert.That(ships.GetShipDataPath(ShipType.ISDII), Is.EqualTo(guid));
+            Assert.That(ships.GetShipDataPath(TestUnits.ISDII), Is.EqualTo(guid));
             foreach (string path in new[] { DATA, VIEW })
             {
                 var entry = AddressableAssetSettingsDefaultObject.Settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(path));
                 Assert.That(entry.address, Is.EqualTo(System.IO.Path.GetFileNameWithoutExtension(path)));
             }
             FactionData purchase = AssetDatabase
-                .LoadAssetAtPath<FactionDefinition>("Assets/Settings/Data/Factions/Empire/EmpireFaction.asset").Ships[ShipType.ISDII];
+                .LoadAssetAtPath<FactionDefinition>("Assets/Settings/Data/Factions/Empire/EmpireFaction.asset").Ships[TestUnits.ISDII];
             Assert.That(purchase.Name, Is.EqualTo("ISD II"));
             Sprite icon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Textures/Ui/Icons/ShipIcon/Empire/ISD2Icon.png");
             Assert.That(purchase.Icon, Is.EqualTo(icon));

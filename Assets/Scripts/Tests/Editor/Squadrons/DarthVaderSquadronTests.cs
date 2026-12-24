@@ -4,7 +4,6 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
-using EmpireAtWar.Battle.Players;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -124,8 +123,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             FactionCatalog factions = AssetDatabase.LoadAssetAtPath<FactionCatalog>(
                 "Assets/Settings/Data/Factions/Shared/FactionCatalog.asset");
-            Assert.That(factions.Get(FactionType.Empire).Squadrons.ContainsKey(SquadronType.DarthVaderTIEAdvanced), Is.True);
-            var entry = factions.GetSquadronFactionData(SquadronType.DarthVaderTIEAdvanced);
+            Assert.That(factions.Get(TestFactions.EMPIRE).Squadrons.ContainsKey(TestUnits.DARTH_VADER_TIE_ADVANCED), Is.True);
+            var entry = factions.GetSquadronFactionData(TestUnits.DARTH_VADER_TIE_ADVANCED);
             Assert.That(entry.IsHero, Is.True);
             Assert.That(entry.MaxCount, Is.EqualTo(1));
             Assert.That(entry.Icon, Is.Not.Null);

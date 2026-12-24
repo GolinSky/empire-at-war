@@ -192,7 +192,7 @@ namespace EmpireAtWar.Tests.Editor
         private IEntity AddShip(ShipClass shipClass, float distance)
         {
             var entity = new FakeEntity(_nextId++, TestPlayers.Human, new FakeHealth(CreateView(distance), shipClass),
-                new UnitTypeFacade(UnitTypeId.Ship(ShipType.CorellianCorvette)));
+                new UnitTypeFacade(UnitTypeId.Ship(TestUnits.CORELLIAN_CORVETTE)));
             _entities.AddEntity(entity);
             return entity;
         }

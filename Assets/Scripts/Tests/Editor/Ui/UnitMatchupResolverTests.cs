@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using EmpireAtWar.Battle.Entities;
-using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Ui.Base.Tooltip;
 using NUnit.Framework;
 using UnityEngine;
@@ -54,7 +53,7 @@ namespace EmpireAtWar.Tests.Editor
             _rules = Rules(new[] { Rule(Classes(ShipClass.Bomber), Classes(ShipClass.Capital)) });
             var strong = new List<TooltipIcon>();
 
-            UnitMatchupResolver.Resolve(_rules, ShipClass.Bomber, UnitRole.None, FactionType.Empire, strong, new List<TooltipIcon>());
+            UnitMatchupResolver.Resolve(_rules, ShipClass.Bomber, UnitRole.None, TestFactions.EMPIRE, strong, new List<TooltipIcon>());
 
             Assert.That(strong.Single().IconKeys, Is.EqualTo(new[] { "Republic:Capital ships" }));
         }
@@ -63,7 +62,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var strongRows = new List<TooltipIcon>();
             var weakRows = new List<TooltipIcon>();
-            UnitMatchupResolver.Resolve(_rules, shipClass, roles, FactionType.Separatist, strongRows, weakRows);
+            UnitMatchupResolver.Resolve(_rules, shipClass, roles, TestFactions.SEPARATIST, strongRows, weakRows);
             return (strong ? strongRows : weakRows).Select(row => row.Label).ToArray();
         }
 
@@ -73,8 +72,8 @@ namespace EmpireAtWar.Tests.Editor
 
         private static MatchupGroup Group(string label, MatchupSide members) => new MatchupGroup(label, members, new[]
         {
-            new MatchupIcon(FactionType.Republic, "Republic:" + label),
-            new MatchupIcon(FactionType.Empire, "Empire:" + label)
+            new MatchupIcon(TestFactions.REPUBLIC, "Republic:" + label),
+            new MatchupIcon(TestFactions.EMPIRE, "Empire:" + label)
         });
 
         private static MatchupRules Rules(MatchupRule[] rules)

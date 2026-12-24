@@ -49,7 +49,7 @@ namespace EmpireAtWar.Tests.Editor
             PlayerSlot[] players = new PlayerSlot[MapSizeSettings.MaxPlayers(MapSize.Large)];
             for (int i = 0; i < players.Length; i++)
                 players[i] = new PlayerSlot(new PlayerId(i), new TeamId(i % 2),
-                    i % 2 == 0 ? FactionType.Republic : FactionType.Separatist,
+                    i % 2 == 0 ? TestFactions.REPUBLIC : TestFactions.SEPARATIST,
                     i == 0 ? PlayerController.Human : PlayerController.Ai, EnemyAiDifficulty.Medium, i);
             MapLayout layout = _generator.Generate(MapSize.Large, players, new Random(RUN_SEED), RUN_SEED, planet, MapSpec.NO_DOCK_LIMIT);
             MapSizeSettings size = _settings.GetSize(MapSize.Large).ForArchetype(_settings.Profiles.Get(planet), players.Length);

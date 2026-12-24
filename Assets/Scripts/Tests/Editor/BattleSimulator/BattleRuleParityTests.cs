@@ -32,8 +32,8 @@ namespace EmpireAtWar.Tests.Editor
         [TearDown]
         public void TearDown() => Object.DestroyImmediate(_matrix);
 
-        [TestCase(FactionType.Rebellion, 5f)]
-        [TestCase(FactionType.Empire, 10f)]
+        [TestCase(TestFactions.REBELLION, 5f)]
+        [TestCase(TestFactions.EMPIRE, 10f)]
         public void FactionDamageScale_AppliesToTheShootersFaction(FactionType faction, float expectedDamage)
         {
             SimUnitDefinition shooter = BattleSimulationTests.Unit("A", 100, 10);

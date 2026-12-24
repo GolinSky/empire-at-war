@@ -13,8 +13,7 @@ using Object = UnityEngine.Object;
 
 namespace EmpireAtWar.Tests.Editor
 {
-    // While the enum-keyed registries and the unit definitions both exist, they must name the same assets.
-    // Fix failures with Tools/Units/Sync Unit Definitions From Enums.
+    // While the old registries and the unit definitions both exist, they must name the same assets.
     [Category("Core")]
     public sealed class UnitCatalogParityTests
     {
@@ -22,7 +21,6 @@ namespace EmpireAtWar.Tests.Editor
         private const string SHIPS_DATA_PATH = "Assets/Settings/Data/Ship/Shared/ShipsData.asset";
         private const string REINFORCEMENT_DATA_PATH = "Assets/Settings/Data/Reinforcement/ReinforcementData.asset";
         private const string SHIP_UI_DATA_PATH = "Assets/Settings/Data/Models/ShipUi/ShipUiData.asset";
-        private const string RESYNC_HINT = "Run Tools/Units/Sync Unit Definitions From Enums.";
         private const int UNKNOWN_ID = -1;
         private const string UNKNOWN_KEY = "NoSuchUnit";
 
@@ -39,10 +37,10 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
-        public void Catalog_HasExactlyOneDefinitionPerEnumMember()
+        public void Catalog_KeepsTheIdAndKeyOfEveryReleasedUnit()
         {
-            AssertSameIdentities<ShipType>(_catalog.Ships);
-            AssertSameIdentities<SquadronType>(_catalog.Squadrons);
+            Assert.That(Identities(_catalog.Ships), Is.Unique.And.SupersetOf(ReleasedUnits.SHIPS));
+            Assert.That(Identities(_catalog.Squadrons), Is.Unique.And.SupersetOf(ReleasedUnits.SQUADRONS));
         }
 
         [Test]
@@ -50,7 +48,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             string[] keys = AllDefinitions().Select(definition => definition.Key).ToArray();
 
-            Assert.That(keys.Any(string.IsNullOrWhiteSpace), Is.False, RESYNC_HINT);
+            Assert.That(keys.Any(string.IsNullOrWhiteSpace), Is.False);
             Assert.That(keys, Is.Unique);
         }
 
@@ -86,11 +84,11 @@ namespace EmpireAtWar.Tests.Editor
         public void ShipDefinitions_NameTheAssetsOfTheOldRegistries()
         {
             ShipsData ships = Load<ShipsData>(SHIPS_DATA_PATH);
-            foreach (ShipType type in Enum.GetValues(typeof(ShipType)))
+            foreach (ShipDefinition definition in _catalog.Ships)
             {
-                Assert.That(_catalog.TryGetShip((int)type, out ShipDefinition definition), Is.True, Hint(type, "definition"));
-                Assert.That(definition.Data.AssetGUID, Is.EqualTo(ships.GetShipDataPath(type)), Hint(type, "data"));
-                AssertSharedAssets(type, definition, ShipAssets.GetViewKey(type), _previews.GetSpawnPrefabKey(type),
+                ShipType type = definition.TypeId.ShipType;
+                Assert.That(definition.Data.AssetGUID, Is.EqualTo(ships.GetShipDataPath(type)), Hint(definition, "data"));
+                AssertSharedAssets(definition, ShipAssets.GetViewKey(type), _previews.GetSpawnPrefabKey(type),
                     _icons.GetShipIcon(type));
             }
         }
@@ -98,13 +96,12 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SquadronDefinitions_NameTheAssetsOfTheOldRegistries()
         {
-            foreach (SquadronType type in Enum.GetValues(typeof(SquadronType)))
+            foreach (SquadronDefinition definition in _catalog.Squadrons)
             {
-                Assert.That(_catalog.TryGetSquadron((int)type, out SquadronDefinition definition), Is.True,
-                    Hint(type, "definition"));
+                SquadronType type = definition.TypeId.SquadronType;
                 Assert.That(definition.Data.AssetGUID, Is.EqualTo(ResolveGuid(SquadronAssets.GetDataKey(type))),
-                    Hint(type, "data"));
-                AssertSharedAssets(type, definition, SquadronAssets.GetViewKey(type), _previews.GetSpawnPrefabKey(type),
+                    Hint(definition, "data"));
+                AssertSharedAssets(definition, SquadronAssets.GetViewKey(type), _previews.GetSpawnPrefabKey(type),
                     _icons.GetSquadronIcon(type));
             }
         }
@@ -137,24 +134,18 @@ namespace EmpireAtWar.Tests.Editor
                 Throws.TypeOf<KeyNotFoundException>().With.Message.Contains(unknownId));
         }
 
-        private static void AssertSameIdentities<TEnum>(IEnumerable<UnitDefinition> definitions) where TEnum : Enum
-        {
-            string[] expected = Enum.GetValues(typeof(TEnum)).Cast<TEnum>()
-                .Select(member => $"{Convert.ToInt32(member)} {member}").ToArray();
-            string[] actual = definitions.Select(definition => $"{definition.Id} {definition.Key}").ToArray();
+        private static string[] Identities(IEnumerable<UnitDefinition> definitions) =>
+            definitions.Select(definition => $"{definition.Id} {definition.Key}").ToArray();
 
-            Assert.That(actual, Is.EquivalentTo(expected), $"{typeof(TEnum).Name}: {RESYNC_HINT}");
+        private static void AssertSharedAssets(UnitDefinition definition, string viewKey, string previewGuid, Sprite icon)
+        {
+            Assert.That(definition.View.AssetGUID, Is.EqualTo(ResolveGuid(viewKey)), Hint(definition, "view"));
+            Assert.That(definition.ReinforcementPreview.AssetGUID, Is.EqualTo(previewGuid), Hint(definition, "preview"));
+            Assert.That(definition.Icon, Is.Not.Null.And.SameAs(icon), Hint(definition, "icon"));
         }
 
-        private static void AssertSharedAssets(Enum type, UnitDefinition definition, string viewKey, string previewGuid,
-            Sprite icon)
-        {
-            Assert.That(definition.View.AssetGUID, Is.EqualTo(ResolveGuid(viewKey)), Hint(type, "view"));
-            Assert.That(definition.ReinforcementPreview.AssetGUID, Is.EqualTo(previewGuid), Hint(type, "preview"));
-            Assert.That(definition.Icon, Is.Not.Null.And.SameAs(icon), Hint(type, "icon"));
-        }
-
-        private static string Hint(Enum type, string field) => $"{type} {field}: {RESYNC_HINT}";
+        private static string Hint(UnitDefinition definition, string field) =>
+            $"{definition.Key} {field}: the definition and the old registry must name the same asset.";
 
         private static string ResolveGuid(string key) =>
             AssetDatabase.AssetPathToGUID(RenameSafetyLookup.ResolveAssetPath(key));

@@ -41,8 +41,8 @@ namespace EmpireAtWar.Tests.Selection
             var query = new FakeSelectionQuery();
             var selection = new SelectionService(pointer, pointer, input, new EntityLocator(), query,
                 new FakeMarqueeSelectionPresenter(), local);
-            UnitTypeId ship = UnitTypeId.Ship(ShipType.Venator);
-            UnitTypeId squadron = UnitTypeId.Squadron(SquadronType.XWing);
+            UnitTypeId ship = UnitTypeId.Ship(TestUnits.VENATOR);
+            UnitTypeId squadron = UnitTypeId.Squadron(TestUnits.X_WING);
 
             FakeEntity AddUnit(UnitTypeId unitType, long id, bool visible)
             {
@@ -106,9 +106,9 @@ namespace EmpireAtWar.Tests.Selection
             var selection = new SelectionService(input, input, input, locator, new FakeSelectionQuery(),
                 new FakeMarqueeSelectionPresenter(), local);
             var first = new FakeEntity(new FakeSelectionCommand(SelectionType.Ship), local.Id, 1,
-                new UnitTypeFacade(UnitTypeId.Ship(ShipType.Venator)));
+                new UnitTypeFacade(UnitTypeId.Ship(TestUnits.VENATOR)));
             var second = new FakeEntity(new FakeSelectionCommand(SelectionType.Ship), local.Id, 2,
-                new UnitTypeFacade(UnitTypeId.Ship(ShipType.Acclamator)));
+                new UnitTypeFacade(UnitTypeId.Ship(TestUnits.ACCLAMATOR)));
             locator.AddEntity(first);
             locator.AddEntity(second);
             var groups = new ControlGroupService(new ControlGroupModel(), locator, selection, local);
@@ -147,7 +147,7 @@ namespace EmpireAtWar.Tests.Selection
             var selection = new SelectionService(input, input, input, locator, new FakeSelectionQuery(),
                 new FakeMarqueeSelectionPresenter(), local);
             var ship = new FakeEntity(new FakeSelectionCommand(SelectionType.Ship), local.Id, 1,
-                new UnitTypeFacade(UnitTypeId.Ship(ShipType.Venator)));
+                new UnitTypeFacade(UnitTypeId.Ship(TestUnits.VENATOR)));
             var structure = new FakeEntity(new FakeSelectionCommand(SelectionType.Base), local.Id, 2);
             locator.AddEntity(ship);
             locator.AddEntity(structure);
@@ -708,8 +708,8 @@ namespace EmpireAtWar.Tests.Selection
         {
             var command = new FakeSelectionCommand(SelectionType.Ship);
             UnitTypeId unitType = isSquadron
-                ? UnitTypeId.Squadron(SquadronType.XWing)
-                : UnitTypeId.Ship(ShipType.Venator);
+                ? UnitTypeId.Squadron(TestUnits.X_WING)
+                : UnitTypeId.Ship(TestUnits.VENATOR);
             var entity = new FakeEntity(command, owner, id, new UnitTypeFacade(unitType));
             query.Add(position, new SelectionEntry(entity, command));
             return entity;

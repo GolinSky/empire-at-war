@@ -4,7 +4,6 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
-using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Ui.Hud.ShipSelection;
 using NUnit.Framework;
@@ -117,9 +116,9 @@ namespace EmpireAtWar.Tests.Editor
         {
             FactionCatalog catalog = AssetDatabase.LoadAssetAtPath<FactionCatalog>(
                 "Assets/Settings/Data/Factions/Shared/FactionCatalog.asset");
-            Assert.That(catalog.Factions.Where(faction => faction.Squadrons.ContainsKey(SquadronType.LukeRedSquadron))
-                .Select(faction => faction.FactionType), Is.EqualTo(new[] { FactionType.Rebellion }));
-            FactionData entry = catalog.GetSquadronFactionData(SquadronType.LukeRedSquadron);
+            Assert.That(catalog.Factions.Where(faction => faction.Squadrons.ContainsKey(TestUnits.LUKE_RED_SQUADRON))
+                .Select(faction => faction.FactionType), Is.EqualTo(new[] { TestFactions.REBELLION }));
+            FactionData entry = catalog.GetSquadronFactionData(TestUnits.LUKE_RED_SQUADRON);
             Assert.That(entry.IsHero, Is.True);
             Assert.That(entry.MaxCount, Is.EqualTo(1));
             Assert.That(entry.AvailableLevel, Is.GreaterThan(0));
@@ -129,10 +128,10 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(entry.Icon, Is.Not.Null);
             Assert.That(entry.IconKey, Is.Not.Empty);
             ShipUiData ui = AssetDatabase.LoadAssetAtPath<ShipUiData>("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset");
-            Assert.That(ui.GetSquadronIcon(SquadronType.LukeRedSquadron), Is.EqualTo(entry.Icon));
+            Assert.That(ui.GetSquadronIcon(TestUnits.LUKE_RED_SQUADRON), Is.EqualTo(entry.Icon));
             ReinforcementData reinforcement = AssetDatabase.LoadAssetAtPath<ReinforcementData>(
                 "Assets/Settings/Data/Reinforcement/ReinforcementData.asset");
-            Assert.That(reinforcement.GetSpawnPrefabKey(SquadronType.LukeRedSquadron), Is.EqualTo(AssetDatabase.AssetPathToGUID(PREVIEW)));
+            Assert.That(reinforcement.GetSpawnPrefabKey(TestUnits.LUKE_RED_SQUADRON), Is.EqualTo(AssetDatabase.AssetPathToGUID(PREVIEW)));
             AssetMappingData mapping = AssetDatabase.LoadAssetAtPath<AssetMappingData>("Assets/Settings/AssetMappingData.asset");
             Assert.That(mapping.GetAssetKey(UNIT + "SquadronView"), Is.EqualTo(AssetDatabase.AssetPathToGUID(VIEW)));
             Assert.That(mapping.GetAssetKey(UNIT + "SquadronData"), Is.EqualTo(AssetDatabase.AssetPathToGUID(DATA_FOLDER + UNIT + "SquadronData.asset")));

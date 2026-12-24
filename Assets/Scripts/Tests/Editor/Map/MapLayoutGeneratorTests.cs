@@ -65,7 +65,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 MapSizeSettings size = _settings.GetSize(mapSize);
                 Random random = new Random(seed);
-                PlayerSlot[] players = CreateRoster(playerCount, FactionType.Separatist, difficulty);
+                PlayerSlot[] players = CreateRoster(playerCount, TestFactions.SEPARATIST, difficulty);
                 StationPlacer stationPlacer = new StationPlacer(_settings, _radii);
                 MapStation[] stations = null;
                 PointOfInterestPlacer placer = new PointOfInterestPlacer(_settings, _radii);
@@ -231,7 +231,7 @@ namespace EmpireAtWar.Tests.Editor
             for (int playerCount = 2; playerCount <= 4; playerCount++)
             foreach (int seed in _seeds)
             {
-                PlayerSlot[] players = CreateRoster(playerCount, FactionType.Separatist, EnemyAiDifficulty.Medium);
+                PlayerSlot[] players = CreateRoster(playerCount, TestFactions.SEPARATIST, EnemyAiDifficulty.Medium);
                 MapLayout layout = GetLayout(mapSize, players, seed);
                 ZoneSpot main = layout.Zones.Single(zone => zone.IsMain);
                 Assert.That(main.Center, Is.EqualTo(PlanarGeometry.GetCenter(size.Bounds)));
@@ -423,7 +423,7 @@ namespace EmpireAtWar.Tests.Editor
                     new MapNode(MapNodeKind.CapturableZone, Vector3.left * 3000f, PlayerId.None, _radii.Zone)
                         { Mirror = 1 }
                 };
-                PlayerSlot[] players = CreateRoster(2, FactionType.Separatist, EnemyAiDifficulty.Medium);
+                PlayerSlot[] players = CreateRoster(2, TestFactions.SEPARATIST, EnemyAiDifficulty.Medium);
                 MapSizeSettings size = settings.GetSize(MapSize.Large);
                 MapStation[] stations = new StationPlacer(settings, _radii).Place(size, players, new Random(11));
                 MapLane[] lanes = { new MapLane(new[] { Vector3.back * 3000f, Vector3.forward * 3000f }) };
@@ -440,8 +440,8 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(MapSize.Large)]
         public void Survival_EachPointHasOneNeutralMineAndThreePlayerSatellitePads(MapSize mapSize)
         {
-            BattleDefinition battle = SurvivalPreset.Create(new SurvivalSettings(FactionType.Empire, null,
-                FactionType.Rebellion, mapSize, EnemyAiDifficulty.Medium, true)).Build();
+            BattleDefinition battle = SurvivalPreset.Create(new SurvivalSettings(TestFactions.EMPIRE, null,
+                TestFactions.REBELLION, mapSize, EnemyAiDifficulty.Medium, true)).Build();
             MapLayout layout = new SurvivalLayoutGenerator(_settings, _radii).Generate(battle);
             int pointCount = _settings.GetSize(mapSize).SurvivalMiningSiteCount;
             var points = layout.Sites.ToLookup(site => site.PointId);
@@ -511,7 +511,7 @@ namespace EmpireAtWar.Tests.Editor
             MapSizeSettings size = _settings.GetSize(mapSize);
             for (int playerCount = 2; playerCount <= 4; playerCount++)
             {
-                PlayerSlot[] players = CreateRoster(playerCount, FactionType.Separatist, EnemyAiDifficulty.Medium);
+                PlayerSlot[] players = CreateRoster(playerCount, TestFactions.SEPARATIST, EnemyAiDifficulty.Medium);
                 foreach (int seed in _seeds)
                 {
                     string context = $"{mapSize}, {playerCount} players, seed {seed}";
@@ -555,7 +555,7 @@ namespace EmpireAtWar.Tests.Editor
             const int seed = 1644445481;
             MapLayout layout = null;
             Assert.DoesNotThrow(() => layout = _generator.Generate(MapSize.Small,
-                CreateRoster(4, FactionType.Separatist, EnemyAiDifficulty.Medium), new Random(seed), seed));
+                CreateRoster(4, TestFactions.SEPARATIST, EnemyAiDifficulty.Medium), new Random(seed), seed));
             Assert.That(layout.Hazards.Count, Is.EqualTo(_settings.GetSize(MapSize.Small).HazardCount));
             foreach (HazardShape hazard in layout.Hazards)
                 Assert.That(hazard.Spot.Lobes[0].Length, Is.EqualTo(hazard.Spot.Lobes[0].Width));
@@ -688,7 +688,7 @@ namespace EmpireAtWar.Tests.Editor
                 HashSet<Vector3> positions = new HashSet<Vector3>();
                 foreach (int seed in _seeds)
                 {
-                    PlayerSlot[] players = CreateRoster(2, FactionType.Rebellion, EnemyAiDifficulty.Medium);
+                    PlayerSlot[] players = CreateRoster(2, TestFactions.REBELLION, EnemyAiDifficulty.Medium);
                     MapStation[] stations = new StationPlacer(_settings, _radii).Place(size, players, new Random(seed));
                     Assert.That(PlanarGeometry.Distance(stations[1].Position,
                         PlanarGeometry.Reflect(stations[0].Position, center)), Is.LessThan(TOLERANCE));
@@ -901,7 +901,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             for (int playerCount = 2; playerCount <= 4; playerCount++)
             {
-                foreach (FactionType opponentFaction in new[] { FactionType.Republic, FactionType.Separatist })
+                foreach (FactionType opponentFaction in new[] { TestFactions.REPUBLIC, TestFactions.SEPARATIST })
                 {
                     foreach (EnemyAiDifficulty difficulty in Enum.GetValues(typeof(EnemyAiDifficulty)))
                     {
@@ -909,7 +909,7 @@ namespace EmpireAtWar.Tests.Editor
                         foreach (int seed in _rosterSeeds)
                         {
                             Assert.DoesNotThrow(() => GetLayout(mapSize, players, seed),
-                                $"{mapSize} {playerCount} players vs {opponentFaction} {difficulty} seed {seed}");
+                                $"{mapSize} {playerCount} players vs {FactionLogKeys.Get(opponentFaction)} {difficulty} seed {seed}");
                         }
                     }
                 }
@@ -923,7 +923,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 bool isHumanTeam = i % 2 == 0;
                 players[i] = new PlayerSlot(new PlayerId(i), new TeamId(i % 2),
-                    isHumanTeam ? FactionType.Republic : opponentFaction,
+                    isHumanTeam ? TestFactions.REPUBLIC : opponentFaction,
                     i == 0 ? PlayerController.Human : PlayerController.Ai, difficulty, i);
             }
 
@@ -956,10 +956,10 @@ namespace EmpireAtWar.Tests.Editor
             foreach (MapSize mapSize in Enum.GetValues(typeof(MapSize)))
             {
                 string expected = Fingerprint(_generator.Generate(mapSize,
-                    CreateRoster(4, FactionType.Separatist, EnemyAiDifficulty.Easy), new Random(11), 11));
+                    CreateRoster(4, TestFactions.SEPARATIST, EnemyAiDifficulty.Easy), new Random(11), 11));
                 foreach (EnemyAiDifficulty difficulty in Enum.GetValues(typeof(EnemyAiDifficulty)))
                     Assert.That(Fingerprint(_generator.Generate(mapSize,
-                        CreateRoster(4, FactionType.Separatist, difficulty), new Random(11), 11)),
+                        CreateRoster(4, TestFactions.SEPARATIST, difficulty), new Random(11), 11)),
                         Is.EqualTo(expected), $"{mapSize} {difficulty}");
             }
         }

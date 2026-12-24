@@ -329,13 +329,13 @@ namespace EmpireAtWar.Tests.Editor
             var mapping = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/Settings/AssetMappingData.asset"));
             var rows = mapping.FindProperty("assetMappings.keyValue");
             var levels = AssetDatabase.LoadAssetAtPath<StationLevelData>("Assets/Settings/Data/Factions/Shared/StationLevelData.asset");
-            foreach (var faction in new[] {FactionType.Rebellion, FactionType.Republic, FactionType.Empire, FactionType.Separatist, FactionType.Underworld})
+            foreach (var faction in new[] {TestFactions.REBELLION, TestFactions.REPUBLIC, TestFactions.EMPIRE, TestFactions.SEPARATIST, TestFactions.UNDERWORLD})
             {
-                var row = Enumerable.Range(0, rows.arraySize).Select(rows.GetArrayElementAtIndex).Single(p => p.FindPropertyRelative("key").stringValue == faction + "SpaceStationView");
+                var row = Enumerable.Range(0, rows.arraySize).Select(rows.GetArrayElementAtIndex).Single(p => p.FindPropertyRelative("key").stringValue == FactionLogKeys.Get(faction) + "SpaceStationView");
                 string path = AssetDatabase.GUIDToAssetPath(row.FindPropertyRelative("value.m_AssetGUID").stringValue);
-                Assert.That(path, Is.EqualTo(ViewPath(faction.ToString())));
+                Assert.That(path, Is.EqualTo(ViewPath(FactionLogKeys.Get(faction))));
                 var root = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                bool leveled = faction == FactionType.Rebellion || faction == FactionType.Empire || faction == FactionType.Republic || faction == FactionType.Separatist || faction == FactionType.Underworld;
+                bool leveled = faction == TestFactions.REBELLION || faction == TestFactions.EMPIRE || faction == TestFactions.REPUBLIC || faction == TestFactions.SEPARATIST || faction == TestFactions.UNDERWORLD;
                 Assert.That(root.GetComponent<StationLevelComponent>() != null, Is.EqualTo(leveled));
                 if (!leveled) continue;
                 Assert.That(new SerializedObject(root.GetComponent<StationLevelComponent>()).FindProperty("levelModels").arraySize, Is.EqualTo(levels.MaxLevel));

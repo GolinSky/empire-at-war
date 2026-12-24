@@ -109,7 +109,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             const string SHARED_DATA = "Assets/Settings/Data/Factions/Shared/";
             var catalog = AssetDatabase.LoadAssetAtPath<FactionCatalog>(SHARED_DATA + "FactionCatalog.asset");
-            var definition = UnityEngine.Object.Instantiate(catalog.Get(FactionType.Empire));
+            var definition = UnityEngine.Object.Instantiate(catalog.Get(TestFactions.EMPIRE));
             try
             {
                 var roster = new FactionRoster(definition,
@@ -244,9 +244,9 @@ namespace EmpireAtWar.Tests.Editor
                 locator.AddEntity(safe);
                 TeamIntelRegistry registry = new TeamIntelRegistry();
                 HostileIntelModel intel = registry.Get(owner.Team);
-                intel.Report(new HostileSighting(1, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human,
+                intel.Report(new HostileSighting(1, UnitTypeId.Ship(TestUnits.VENATOR), TestPlayers.Human,
                     new FormationPoint(10f, 0f), 1f, 0f, 1f, 0f));
-                intel.Report(new HostileSighting(2, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human,
+                intel.Report(new HostileSighting(2, UnitTypeId.Ship(TestUnits.VENATOR), TestPlayers.Human,
                     new FormationPoint(15f, 0f), 1f, 0f, 1f, 0f));
                 TestHazards hazards = new TestHazards
                 {
@@ -292,7 +292,7 @@ namespace EmpireAtWar.Tests.Editor
             var catalog = new UnitCombatProfileCatalog(null, null, null, null);
             var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                 .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog);
-            profiles.Add(UnitTypeId.Squadron(SquadronType.Vulture), new UnitCombatProfile(ShipClass.Fighter,
+            profiles.Add(UnitTypeId.Squadron(TestUnits.VULTURE), new UnitCombatProfile(ShipClass.Fighter,
                 1f, 0f, Array.Empty<float>(), Array.Empty<float>(), Array.Empty<float>(), Array.Empty<UnitCombatProfile>()));
             var squadron = new FakeSquadron(1, owner.Id);
             var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(),
@@ -302,7 +302,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 Assert.DoesNotThrow(commander.Tick);
-                Assert.DoesNotThrow(() => commander.Command(squadron, SquadronType.Vulture));
+                Assert.DoesNotThrow(() => commander.Command(squadron, TestUnits.VULTURE));
                 Assert.That(squadron.ReleaseListeners, Is.EqualTo(1), "Restored squadrons must remain tracked.");
                 Assert.That(squadron.OrdersReceived, Is.Zero);
                 Assert.That(patrol.Memory.Entries, Is.Empty);
@@ -335,7 +335,7 @@ namespace EmpireAtWar.Tests.Editor
                 Array.Empty<float>(), Array.Empty<float>(), Array.Empty<float>(), Array.Empty<UnitCombatProfile>());
             var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                 .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog);
-            profiles.Add(UnitTypeId.Squadron(SquadronType.Vulture), profile);
+            profiles.Add(UnitTypeId.Squadron(TestUnits.VULTURE), profile);
             var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
             EnemySquadronCommander commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(), null, locator, roster,
                 null, catalog, null, new TeamIntelRegistry(), roster.Get(TestPlayers.Enemy), null, null,
@@ -345,7 +345,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 commander.TrackOwnedSquadrons();
                 commander.TrackOwnedSquadrons();
-                commander.Track(reserve, SquadronType.Vulture);
+                commander.Track(reserve, TestUnits.VULTURE);
                 Assert.That(tracked.Keys, Is.EquivalentTo(new[] { reserve }));
                 Assert.That(tracked[reserve].Profile, Is.SameAs(profile));
                 Assert.That(reserve.ReleaseListeners, Is.EqualTo(1));
@@ -375,7 +375,7 @@ namespace EmpireAtWar.Tests.Editor
                 Array.Empty<float>(), Array.Empty<float>(), Array.Empty<float>(), Array.Empty<UnitCombatProfile>());
             var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                 .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog);
-            profiles.Add(UnitTypeId.Squadron(SquadronType.Vulture), profile);
+            profiles.Add(UnitTypeId.Squadron(TestUnits.VULTURE), profile);
             var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
             EnemySquadronCommander commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(), null, locator, roster,
                 null, catalog, null, new TeamIntelRegistry(), roster.Get(TestPlayers.Enemy), null, null,
@@ -385,7 +385,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 commander.TrackOwnedSquadrons();
-                commander.Track(purchased, SquadronType.Vulture);
+                commander.Track(purchased, TestUnits.VULTURE);
 
                 Assert.That(tracked[hangar].IsHangarLaunched, Is.True);
                 Assert.That(tracked[purchased].IsHangarLaunched, Is.False);
@@ -544,9 +544,9 @@ namespace EmpireAtWar.Tests.Editor
             var strong = new FormationPoint(1200f, 0f);
             void Report(float seenAt)
             {
-                intel.Report(new HostileSighting(10, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human, weak, 100f, 0f,
+                intel.Report(new HostileSighting(10, UnitTypeId.Ship(TestUnits.VENATOR), TestPlayers.Human, weak, 100f, 0f,
                     1f, seenAt));
-                intel.Report(new HostileSighting(11, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human, strong, 5000f,
+                intel.Report(new HostileSighting(11, UnitTypeId.Ship(TestUnits.VENATOR), TestPlayers.Human, strong, 5000f,
                     0f, 1f, seenAt));
             }
 
@@ -604,7 +604,7 @@ namespace EmpireAtWar.Tests.Editor
             var catalog = new UnitCombatProfileCatalog(null, null, null, null);
             ((Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                 .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog))
-                .Add(UnitTypeId.Squadron(SquadronType.Vulture), profile);
+                .Add(UnitTypeId.Squadron(TestUnits.VULTURE), profile);
             var snapshot = new AiWorldSnapshot(locator);
             var forces = new ForceCompositionBuilder(locator, catalog, snapshot);
             var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(), zones, locator, roster,
@@ -752,7 +752,7 @@ namespace EmpireAtWar.Tests.Editor
                 var catalog = new UnitCombatProfileCatalog(null, null, null, null);
                 var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                     .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog);
-                profiles.Add(UnitTypeId.Squadron(SquadronType.Vulture), new UnitCombatProfile(ShipClass.Fighter, 1f, 0f, new float[ForceComposition.ClassSlots],
+                profiles.Add(UnitTypeId.Squadron(TestUnits.VULTURE), new UnitCombatProfile(ShipClass.Fighter, 1f, 0f, new float[ForceComposition.ClassSlots],
                     new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>()));
                 var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
                 var commander = new EnemySquadronCommander(Array.Empty<IEnemyCaptureObjectiveSource>(), null, locator,
@@ -786,7 +786,7 @@ namespace EmpireAtWar.Tests.Editor
 
             var fighter = new UnitCombatProfile(ShipClass.Fighter, 100f, 0f, rates, rates,
                 new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
-            profiles.Add(UnitTypeId.Squadron(SquadronType.Vulture), fighter);
+            profiles.Add(UnitTypeId.Squadron(TestUnits.VULTURE), fighter);
             var free = new FakeSquadron(1, TestPlayers.Enemy);
             var carrierWing = new FakeSquadron(2, TestPlayers.Enemy) { CurrentOrder = UnitOrderType.Guard };
             locator.AddEntity(free);
@@ -834,7 +834,7 @@ namespace EmpireAtWar.Tests.Editor
                 UnitCombatProfile bomber = Rated(ShipClass.Bomber, 100f, 10f);
                 ((Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                     .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog))
-                    .Add(UnitTypeId.Squadron(SquadronType.Vulture), bomber);
+                    .Add(UnitTypeId.Squadron(TestUnits.VULTURE), bomber);
                 var snapshot = new AiWorldSnapshot(locator);
                 var forces = new ForceCompositionBuilder(locator, catalog, snapshot);
                 var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
@@ -937,7 +937,7 @@ namespace EmpireAtWar.Tests.Editor
                 var intel = new TeamIntelRegistry();
                 if (attacked)
                 {
-                    intel.Get(owner.Team).Report(new HostileSighting(40, UnitTypeId.Ship(ShipType.Venator),
+                    intel.Get(owner.Team).Report(new HostileSighting(40, UnitTypeId.Ship(TestUnits.VENATOR),
                         TestPlayers.Human, new FormationPoint(near.x, near.z), 100f, 0f, 1f, BattleClock.CurrentElapsed));
                 }
 
@@ -1047,7 +1047,7 @@ namespace EmpireAtWar.Tests.Editor
             var catalog = new UnitCombatProfileCatalog(null, null, null, null);
             ((Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                 .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog))
-                .Add(UnitTypeId.Squadron(SquadronType.Vulture), fighter);
+                .Add(UnitTypeId.Squadron(TestUnits.VULTURE), fighter);
             var snapshot = new AiWorldSnapshot(locator);
             var forces = new ForceCompositionBuilder(locator, catalog, snapshot);
             // The outer zone is already the AI's; the center still has its relay to take.
@@ -1164,7 +1164,7 @@ namespace EmpireAtWar.Tests.Editor
                 var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                     .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog);
                 UnitCombatProfile bomber = Rated(ShipClass.Bomber, 100f, 10f);
-                profiles.Add(UnitTypeId.Squadron(SquadronType.Vulture), bomber);
+                profiles.Add(UnitTypeId.Squadron(TestUnits.VULTURE), bomber);
                 var snapshot = new AiWorldSnapshot(locator);
                 var forces = new ForceCompositionBuilder(locator, catalog, snapshot);
                 var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
@@ -1229,7 +1229,7 @@ namespace EmpireAtWar.Tests.Editor
                 // The raid force rates each wing by its type (FakeSquadron reports a Vulture).
                 ((Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                     .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog))
-                    .Add(UnitTypeId.Squadron(SquadronType.Vulture), Rated(ShipClass.Fighter, 1000f, 100f));
+                    .Add(UnitTypeId.Squadron(TestUnits.VULTURE), Rated(ShipClass.Fighter, 1000f, 100f));
                 var snapshot = new AiWorldSnapshot(locator);
                 var forces = new ForceCompositionBuilder(locator, catalog, snapshot);
                 var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
@@ -1301,16 +1301,16 @@ namespace EmpireAtWar.Tests.Editor
             locator.AddEntity(nearHostile);
             locator.AddEntity(attacker);
             var intel = new TeamIntelRegistry();
-            intel.Get(owner.Team).Report(new HostileSighting(nearHostile.Id, UnitTypeId.Squadron(SquadronType.Vulture),
+            intel.Get(owner.Team).Report(new HostileSighting(nearHostile.Id, UnitTypeId.Squadron(TestUnits.VULTURE),
                 TestPlayers.Human, new FormationPoint(zoneCenter.x, zoneCenter.z), 100f, 0f, 1f, BattleClock.CurrentElapsed));
-            intel.Get(owner.Team).Report(new HostileSighting(attacker.Id, UnitTypeId.Squadron(SquadronType.Vulture),
+            intel.Get(owner.Team).Report(new HostileSighting(attacker.Id, UnitTypeId.Squadron(TestUnits.VULTURE),
                 TestPlayers.Human, new FormationPoint(zoneCenter.x + 3f, zoneCenter.z), 100f, 0f, 1f,
                 BattleClock.CurrentElapsed));
             UnitCombatProfileCatalog catalog = PlatformCatalog();
             // The hostile wings are rated as defenders of the zone's site.
             ((Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                 .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog))
-                .Add(UnitTypeId.Squadron(SquadronType.Vulture), Rated(ShipClass.Fighter, 1f, 1f));
+                .Add(UnitTypeId.Squadron(TestUnits.VULTURE), Rated(ShipClass.Fighter, 1f, 1f));
             var snapshot = new AiWorldSnapshot(locator);
             var forces = new ForceCompositionBuilder(locator, catalog, snapshot);
             var battleState = new ReplayNotifier<BattleState>(BattleState.Running);
@@ -1506,7 +1506,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(objectives, Is.Empty, "A quiet own dock is no objective.");
 
             var intel = new HostileIntelModel();
-            intel.Report(new HostileSighting(1, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human,
+            intel.Report(new HostileSighting(1, UnitTypeId.Ship(TestUnits.VENATOR), TestPlayers.Human,
                 default, 100f, 0f, 1f, BattleClock.CurrentElapsed));
             source.AddStrategicObjectives(objectives, intel);
             Assert.That(objectives.Single().IsThreatened, Is.True);
@@ -1568,7 +1568,7 @@ namespace EmpireAtWar.Tests.Editor
             public long EntityId => Id;
             public PlayerId Owner { get; }
             public IEntityStatus Status { get; } = new FakeHealthModel(null);
-            public UnitTypeId UnitTypeId => UnitTypeId.Squadron(SquadronType.Vulture);
+            public UnitTypeId UnitTypeId => UnitTypeId.Squadron(TestUnits.VULTURE);
             public Vector3 WorldPosition => Vector3.zero;
             public bool IsEngaging => false;
             public float IdleLeashRadius => 0f;
@@ -1618,7 +1618,7 @@ namespace EmpireAtWar.Tests.Editor
 
                     float lastSeen = BattleClock.CurrentElapsed - 5f;
                     registry.Get(owner.Team).Report(new HostileSighting(target.Id,
-                        UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human,
+                        UnitTypeId.Ship(TestUnits.VENATOR), TestPlayers.Human,
                         new FormationPoint(100f, 0f), 1f, 0f, 1f, lastSeen));
                     gatherer.GatherAll(BattleClock.CurrentElapsed);
                     Assert.That(registry.Get(owner.Team).Sightings.Single().SeenAt, Is.EqualTo(lastSeen));
@@ -1654,9 +1654,9 @@ namespace EmpireAtWar.Tests.Editor
                 locator.AddEntity(second);
                 TeamIntelRegistry registry = new TeamIntelRegistry();
                 HostileIntelModel intel = registry.Get(owner.Team);
-                intel.Report(new HostileSighting(1, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human,
+                intel.Report(new HostileSighting(1, UnitTypeId.Ship(TestUnits.VENATOR), TestPlayers.Human,
                     new FormationPoint(10f, 0f), 1f, 0f, 1f, 0f));
-                intel.Report(new HostileSighting(2, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human,
+                intel.Report(new HostileSighting(2, UnitTypeId.Ship(TestUnits.VENATOR), TestPlayers.Human,
                     new FormationPoint(20f, 0f), 1f, 0f, 1f, 0f));
                 EnemyStrategicContextBuilder builder = CreateContextBuilder(
                     null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster, null, registry,
@@ -1698,9 +1698,9 @@ namespace EmpireAtWar.Tests.Editor
                 locator.AddEntity(second);
                 TeamIntelRegistry registry = new TeamIntelRegistry();
                 HostileIntelModel intel = registry.Get(owner.Team);
-                intel.Report(new HostileSighting(1, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human,
+                intel.Report(new HostileSighting(1, UnitTypeId.Ship(TestUnits.VENATOR), TestPlayers.Human,
                     new FormationPoint(10f, 0f), 1f, 0f, 1f, 0f));
-                intel.Report(new HostileSighting(2, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human,
+                intel.Report(new HostileSighting(2, UnitTypeId.Ship(TestUnits.VENATOR), TestPlayers.Human,
                     new FormationPoint(20f, 0f), 1f, 0f, 1f, 0f));
                 EnemyStrategicContextBuilder builder = CreateContextBuilder(
                     null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster, null, registry,
@@ -1763,9 +1763,9 @@ namespace EmpireAtWar.Tests.Editor
                 if (hunt)
                 {
                     HostileIntelModel intel = registry.Get(owner.Team);
-                    intel.Report(new HostileSighting(1, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human,
+                    intel.Report(new HostileSighting(1, UnitTypeId.Ship(TestUnits.VENATOR), TestPlayers.Human,
                         new FormationPoint(10f, 0f), 1f, 0f, 1f, 0f));
-                    intel.Report(new HostileSighting(2, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human,
+                    intel.Report(new HostileSighting(2, UnitTypeId.Ship(TestUnits.VENATOR), TestPlayers.Human,
                         new FormationPoint(-12f, 0f), 1f, 0f, 1f, 0f));
                 }
                 EnemyStrategicContextBuilder builder = CreateContextBuilder(
@@ -1813,9 +1813,9 @@ namespace EmpireAtWar.Tests.Editor
                 damage, damage, new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
             ((Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                 .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog))
-                .Add(UnitTypeId.Ship(ShipType.Venator), profile);
+                .Add(UnitTypeId.Ship(TestUnits.VENATOR), profile);
             var registry = new TeamIntelRegistry();
-            registry.Get(owner.Team).Report(new HostileSighting(1, UnitTypeId.Ship(ShipType.Venator),
+            registry.Get(owner.Team).Report(new HostileSighting(1, UnitTypeId.Ship(TestUnits.VENATOR),
                 TestPlayers.Human, new FormationPoint(100f, 0f), 100f, 0f, 1f, 0f));
             var builder = CreateContextBuilder(null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), new EntityLocator(),
                 null, roster, catalog, registry, new VisionService(roster, false, () => 0f),
@@ -1864,9 +1864,9 @@ namespace EmpireAtWar.Tests.Editor
                 damage, damage, new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
             var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                 .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog);
-            profiles.Add(UnitTypeId.Ship(ShipType.Venator), profile);
+            profiles.Add(UnitTypeId.Ship(TestUnits.VENATOR), profile);
             var registry = new TeamIntelRegistry();
-            registry.Get(owner.Team).Report(new HostileSighting(1, UnitTypeId.Ship(ShipType.Venator),
+            registry.Get(owner.Team).Report(new HostileSighting(1, UnitTypeId.Ship(TestUnits.VENATOR),
                 TestPlayers.Human, new FormationPoint(defenderDistance, 0f), 100f, 0f, 1f, 0f));
             var builder = CreateContextBuilder(null, null, Array.Empty<IEnemyCaptureObjectiveSource>(), locator, null, roster,
                 catalog, registry, new VisionService(roster, false, () => 0f),
@@ -1912,7 +1912,7 @@ namespace EmpireAtWar.Tests.Editor
                     damage, damage, new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
                 var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                     .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog);
-                profiles.Add(UnitTypeId.Ship(ShipType.Venator), profile);
+                profiles.Add(UnitTypeId.Ship(TestUnits.VENATOR), profile);
                 ((Dictionary<DefendPlatformType, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                     .GetField("_platformProfiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog))
                     .Add(DefendPlatformType.TurbolaserSatellite, profile);
@@ -1920,7 +1920,7 @@ namespace EmpireAtWar.Tests.Editor
                 // Three hostiles midway: beyond the target's defense radius, on or off the raid route.
                 for (int i = 0; i < 3; i++)
                 {
-                    registry.Get(owner.Team).Report(new HostileSighting(10 + i, UnitTypeId.Ship(ShipType.Venator),
+                    registry.Get(owner.Team).Report(new HostileSighting(10 + i, UnitTypeId.Ship(TestUnits.VENATOR),
                         TestPlayers.Human, new FormationPoint(1500f, hostileZ), 100f, 0f, 1f, 0f));
                 }
 
@@ -2049,7 +2049,7 @@ namespace EmpireAtWar.Tests.Editor
                 TeamIntelRegistry registry = new TeamIntelRegistry();
                 if (target.IsUnit)
                 {
-                    registry.Get(owner.Team).Report(new HostileSighting(1, UnitTypeId.Ship(ShipType.Venator),
+                    registry.Get(owner.Team).Report(new HostileSighting(1, UnitTypeId.Ship(TestUnits.VENATOR),
                         TestPlayers.Human, new FormationPoint(10f, 0f), 1f, 0f, 1f, 0f));
                 }
 
@@ -3393,7 +3393,7 @@ namespace EmpireAtWar.Tests.Editor
                 damage[(int)ShipClass.Capital] = 100f;
                 var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                     .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog);
-                profiles.Add(UnitTypeId.Ship(ShipType.Venator), new UnitCombatProfile(ShipClass.Capital,
+                profiles.Add(UnitTypeId.Ship(TestUnits.VENATOR), new UnitCombatProfile(ShipClass.Capital,
                     10000f, 0f, damage, damage, new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>()));
 
                 FakeEntity primary = AddEntity("Primary", 1, Vector3.zero, owner.Id);
@@ -3495,7 +3495,7 @@ namespace EmpireAtWar.Tests.Editor
                 damage[(int)ShipClass.Capital] = 100f;
                 var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                     .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog);
-                profiles.Add(UnitTypeId.Ship(ShipType.Venator), new UnitCombatProfile(ShipClass.Capital,
+                profiles.Add(UnitTypeId.Ship(TestUnits.VENATOR), new UnitCombatProfile(ShipClass.Capital,
                     10000f, 0f, damage, damage, new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>()));
 
                 FakeEntity ownBase = AddEntity("Own station", 1, Vector3.zero, owner.Id);
@@ -3775,7 +3775,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 UnitCombatProfileCatalog catalog = VenatorCatalog();
-                UnitTypeId type = UnitTypeId.Ship(ShipType.Venator);
+                UnitTypeId type = UnitTypeId.Ship(TestUnits.VENATOR);
                 UnitCombatProfile profile = catalog.Get(type);
                 EnemyStrategicContextBuilder builder = CreateContextBuilder(null, null,
                     Array.Empty<IEnemyCaptureObjectiveSource>(), new EntityLocator(), null, roster, catalog, intel,
@@ -4381,9 +4381,9 @@ namespace EmpireAtWar.Tests.Editor
                     {
                         NavigationRadius = 50f, WeaponRange = 600f, UnitTypeId = type, Target = attacks ? station : null
                     };
-                FakeEntity wing = Hostile(wingView, 11, UnitTypeId.Squadron(SquadronType.ARC170), true);
-                FakeEntity ship = Hostile(shipView, 12, UnitTypeId.Ship(ShipType.Venator), false);
-                FakeEntity attacker = Hostile(attackerView, 13, UnitTypeId.Ship(ShipType.Venator), true);
+                FakeEntity wing = Hostile(wingView, 11, UnitTypeId.Squadron(TestUnits.ARC170), true);
+                FakeEntity ship = Hostile(shipView, 12, UnitTypeId.Ship(TestUnits.VENATOR), false);
+                FakeEntity attacker = Hostile(attackerView, 13, UnitTypeId.Ship(TestUnits.VENATOR), true);
                 var locator = new EntityLocator();
                 var registry = new TeamIntelRegistry();
                 void Report(FakeEntity hostile) => registry.Get(owner.Team).Report(new HostileSighting(hostile.Id,
@@ -4459,7 +4459,7 @@ namespace EmpireAtWar.Tests.Editor
                 if (!damagedRecently)
                 {
                     registry.Get(owner.Team).Report(new HostileSighting(attacker.Id,
-                        UnitTypeId.Ship(ShipType.Venator), attacker.Owner,
+                        UnitTypeId.Ship(TestUnits.VENATOR), attacker.Owner,
                         new FormationPoint(attackerView.transform.position.x, 0f), 1f, 1f, 1f, BattleClock.CurrentElapsed));
                 }
 
@@ -4590,7 +4590,7 @@ namespace EmpireAtWar.Tests.Editor
             var intel = new HostileIntelModel();
             if (known)
             {
-                intel.Report(new HostileSighting(1, UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human,
+                intel.Report(new HostileSighting(1, UnitTypeId.Ship(TestUnits.VENATOR), TestPlayers.Human,
                     default, 100f, 0f, 1f, BattleClock.CurrentElapsed));
             }
 
@@ -4775,9 +4775,9 @@ namespace EmpireAtWar.Tests.Editor
             capitalDamage[(int)ShipClass.Capital] = 1f;
             var noDamage = new float[ForceComposition.ClassSlots];
             var noHangar = Array.Empty<UnitCombatProfile>();
-            UnitTypeId capital = UnitTypeId.Ship(ShipType.Venator);
-            UnitTypeId frigate = UnitTypeId.Ship(ShipType.Arquitens);
-            UnitTypeId fighter = UnitTypeId.Squadron(SquadronType.Vulture);
+            UnitTypeId capital = UnitTypeId.Ship(TestUnits.VENATOR);
+            UnitTypeId frigate = UnitTypeId.Ship(TestUnits.ARQUITENS);
+            UnitTypeId fighter = UnitTypeId.Squadron(TestUnits.VULTURE);
             profiles.Add(capital, new UnitCombatProfile(ShipClass.Capital, 1f, 0f, capitalDamage, noDamage, noDamage, noHangar));
             profiles.Add(frigate, new UnitCombatProfile(ShipClass.Frigate, 1000f, 0f, noDamage, noDamage, noDamage, noHangar));
             profiles.Add(fighter, new UnitCombatProfile(ShipClass.Fighter, 1f, 0f, noDamage, noDamage, noDamage, noHangar));
@@ -5370,7 +5370,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Allocation_FlagshipIsNeverSentToAZone()
         {
             var (planner, _, _, weak, _, _) = AllocationPlanner(defended: false,
-                heroShips: new TestHeroShips(ShipType.Venator));
+                heroShips: new TestHeroShips(TestUnits.VENATOR));
             IShipEntity[] ships = { weak };
             planner.Reconcile(ships);
 
@@ -5387,7 +5387,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Reconcile_FlagshipInAZoneForce_RejoinsTheMainForce()
         {
             var (planner, _, _, weak, _, _) = AllocationPlanner(defended: true,
-                heroShips: new TestHeroShips(ShipType.Venator));
+                heroShips: new TestHeroShips(TestUnits.VENATOR));
             IShipEntity[] ships = { weak };
             planner.Reconcile(ships);
             BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -5415,7 +5415,7 @@ namespace EmpireAtWar.Tests.Editor
             var locator = new EntityLocator();
             locator.AddEntity(new FakeEntity(new FakeHealthModel(null) { ShipClass = shipClass }, TestPlayers.Enemy, 1));
             IShipEntity[] ships = { new FakeShip(Vector3.zero, 1) };
-            var flagship = new EnemyFlagship(locator, new TestHeroShips(ShipType.Venator));
+            var flagship = new EnemyFlagship(locator, new TestHeroShips(TestUnits.VENATOR));
 
             Assert.That(flagship.IsFlagship(ships[0]), Is.EqualTo(leads));
             Assert.That(flagship.Find(ships), Is.SameAs(leads ? ships[0] : null));
@@ -5551,7 +5551,7 @@ namespace EmpireAtWar.Tests.Editor
             damage[(int)ShipClass.Capital] = 10f;
             var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                 .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog);
-            UnitTypeId type = UnitTypeId.Ship(ShipType.Venator);
+            UnitTypeId type = UnitTypeId.Ship(TestUnits.VENATOR);
             profiles.Add(type, new UnitCombatProfile(ShipClass.Capital, 100f, 0f, damage, damage,
                 new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>()));
             locator.AddEntity(new FakeEntity(new FakeHealthModel(null) { Hull = 1f, Shields = 0f }, TestPlayers.Enemy, 1));
@@ -5975,7 +5975,7 @@ namespace EmpireAtWar.Tests.Editor
                     var wingEntity = new FakeEntity(new FakeHealthModel(wingObj.transform) { ShipClass = ShipClass.Fighter },
                         TestPlayers.Enemy, 100 + i)
                     {
-                        UnitTypeId = UnitTypeId.Squadron(SquadronType.Vulture)
+                        UnitTypeId = UnitTypeId.Squadron(TestUnits.VULTURE)
                     };
                     entities.AddEntity(wingEntity);
                 }
@@ -5984,12 +5984,12 @@ namespace EmpireAtWar.Tests.Editor
                 UnitCombatProfileCatalog catalog = VenatorCatalog();
                 ((Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                     .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog))
-                    .Add(UnitTypeId.Squadron(SquadronType.Vulture), Rated(ShipClass.Fighter, 100f, 10f));
+                    .Add(UnitTypeId.Squadron(TestUnits.VULTURE), Rated(ShipClass.Fighter, 100f, 10f));
                 var intel = new TeamIntelRegistry();
                 if (knownDefender)
                 {
                     intel.Get(roster.Get(TestPlayers.Enemy).Team).Report(new HostileSighting(500,
-                        UnitTypeId.Ship(ShipType.Venator), TestPlayers.Human, new FormationPoint(0f, 0f), 100f, 0f, 1f,
+                        UnitTypeId.Ship(TestUnits.VENATOR), TestPlayers.Human, new FormationPoint(0f, 0f), 100f, 0f, 1f,
                         BattleClock.CurrentElapsed));
                 }
 
@@ -6069,7 +6069,7 @@ namespace EmpireAtWar.Tests.Editor
                 .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog);
             var damage = new float[ForceComposition.ClassSlots];
             damage[(int)ShipClass.Capital] = 10f;
-            profiles.Add(UnitTypeId.Ship(ShipType.Venator), new UnitCombatProfile(ShipClass.Capital, 100f, 0f, damage,
+            profiles.Add(UnitTypeId.Ship(TestUnits.VENATOR), new UnitCombatProfile(ShipClass.Capital, 100f, 0f, damage,
                 damage, new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>()));
             return catalog;
         }
@@ -6673,7 +6673,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool IsSecondStation { get; set; }
             public IRetreatFacade RetreatCommand { get; set; }
             public CombatModifiers Modifiers { get; } = new CombatModifiers();
-            public UnitTypeId UnitTypeId { get; set; } = UnitTypeId.Ship(ShipType.Venator);
+            public UnitTypeId UnitTypeId { get; set; } = UnitTypeId.Ship(TestUnits.VENATOR);
             public long Id { get; }
             public IEntityStatus Status { get; }
             public PlayerId Owner { get; }

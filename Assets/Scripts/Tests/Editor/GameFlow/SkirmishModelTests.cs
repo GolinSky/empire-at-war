@@ -56,7 +56,7 @@ namespace EmpireAtWar.Tests.Editor
                 new SkirmishLobbySeat(2, "Staying", true, 22UL)
             };
             model.SeatMembers(members);
-            model.TryEditMemberSlot(2, FactionType.Separatist, 3, 15);
+            model.TryEditMemberSlot(2, TestFactions.SEPARATIST, 3, 15);
             members.RemoveAt(1);
             model.SeatMembers(members);
             Assert.That(model.Slots[1].Occupant, Is.EqualTo(SkirmishSlotOccupant.Vacant));
@@ -70,7 +70,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(model.Slots[1].IsHuman, Is.True);
             Assert.That(model.Slots[1].Ready, Is.False);
             Assert.That(model.Slots[2].MemberId, Is.EqualTo(2));
-            Assert.That(model.Slots[2].Faction, Is.EqualTo(FactionType.Separatist));
+            Assert.That(model.Slots[2].Faction, Is.EqualTo(TestFactions.SEPARATIST));
             Assert.That(model.Slots[2].Team, Is.EqualTo(3));
             Assert.That(model.Slots[2].ColorIndex, Is.EqualTo(15));
             Assert.That(model.Slots[2].Ready, Is.True);
@@ -81,7 +81,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void TutorialSetup_EightViewRowsStillBuildOnlyItsFixedDuel()
         {
-            var model = new TutorialSetupModel(FactionType.Separatist);
+            var model = new TutorialSetupModel(TestFactions.SEPARATIST);
             Assert.That(model.Slots.Count, Is.EqualTo(LineupRules.MAX_PLAYERS));
             for (int i = 2; i < model.Slots.Count; i++)
             {
@@ -98,15 +98,15 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void TutorialSetup_BattleTakesTheGivenOpponent()
         {
-            var model = new TutorialSetupModel(FactionType.Underworld);
+            var model = new TutorialSetupModel(TestFactions.UNDERWORLD);
             Assert.That(model.CreateBattle().Players.Select(player => player.Slot.Faction),
-                Is.EqualTo(new[] { TutorialSetupModel.DEFAULT_FACTION, FactionType.Underworld }));
+                Is.EqualTo(new[] { TutorialSetupModel.DEFAULT_FACTION, TestFactions.UNDERWORLD }));
 
-            model.SelectPlayerFaction(FactionType.Empire, FactionType.Separatist);
+            model.SelectPlayerFaction(TestFactions.EMPIRE, TestFactions.SEPARATIST);
 
-            Assert.That(model.PlayerFaction, Is.EqualTo(FactionType.Empire));
+            Assert.That(model.PlayerFaction, Is.EqualTo(TestFactions.EMPIRE));
             Assert.That(model.CreateBattle().Players.Select(player => player.Slot.Faction),
-                Is.EqualTo(new[] { FactionType.Empire, FactionType.Separatist }));
+                Is.EqualTo(new[] { TestFactions.EMPIRE, TestFactions.SEPARATIST }));
         }
 
         [TestCase(MapSize.Small, 4)]
@@ -254,9 +254,9 @@ namespace EmpireAtWar.Tests.Editor
         {
             PlayerSlot[] players =
             {
-                new PlayerSlot(new PlayerId(0), new TeamId(0), FactionType.Republic,
+                new PlayerSlot(new PlayerId(0), new TeamId(0), TestFactions.REPUBLIC,
                     PlayerController.Human, EnemyAiDifficulty.Medium, 3),
-                new PlayerSlot(new PlayerId(1), new TeamId(1), FactionType.Separatist,
+                new PlayerSlot(new PlayerId(1), new TeamId(1), TestFactions.SEPARATIST,
                     PlayerController.Ai, EnemyAiDifficulty.Medium, 3)
             };
 

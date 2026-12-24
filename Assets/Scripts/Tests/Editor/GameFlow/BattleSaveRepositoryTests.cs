@@ -248,7 +248,7 @@ namespace EmpireAtWar.Tests.Editor
             PlanetType.Coruscant, MapSize.Small, BattleVictoryCondition.DestroyEnemyFleet, 1000f, true,
             BattleRuleset.Standard, MAP_SEED, MapSpec.NO_DOCK_LIMIT).Build();
 
-        private static BattleDefinition Survival() => SurvivalPreset.Create(new SurvivalSettings(FactionType.Empire,
-            null, FactionType.Rebellion, MapSize.Small, EnemyAiDifficulty.Medium, true)).Build();
+        private static BattleDefinition Survival() => SurvivalPreset.Create(new SurvivalSettings(TestFactions.EMPIRE,
+            null, TestFactions.REBELLION, MapSize.Small, EnemyAiDifficulty.Medium, true)).Build();
     }
 }

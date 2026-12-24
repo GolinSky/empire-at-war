@@ -54,15 +54,15 @@ namespace EmpireAtWar.Tests.Editor
         {
             ShipData data = AssetDatabase.LoadAssetAtPath<ShipData>(DATA);
             SquadronType[] bays = data.HangarBays.Select(b => b.SquadronType).ToArray();
-            Assert.That(bays, Is.SupersetOf(new[] { SquadronType.TIEFighter, SquadronType.TIEInterceptor }));
+            Assert.That(bays, Is.SupersetOf(new[] { TestUnits.TIE_FIGHTER, TestUnits.TIE_INTERCEPTOR }));
             GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
             SerializedObject hangar = Config(view, "HangarComponent");
             SerializedProperty points = hangar.FindProperty("bayHardPoints");
             SerializedProperty exits = hangar.FindProperty("bayLaunchPoints");
             Assert.That(points.arraySize, Is.EqualTo(bays.Length));
             Assert.That(exits.arraySize, Is.EqualTo(bays.Length));
-            int fighter = Array.IndexOf(bays, SquadronType.TIEFighter);
-            int interceptor = Array.IndexOf(bays, SquadronType.TIEInterceptor);
+            int fighter = Array.IndexOf(bays, TestUnits.TIE_FIGHTER);
+            int interceptor = Array.IndexOf(bays, TestUnits.TIE_INTERCEPTOR);
             Assert.That(points.GetArrayElementAtIndex(interceptor).objectReferenceValue, Is.EqualTo(points.GetArrayElementAtIndex(fighter).objectReferenceValue));
             Assert.That(exits.GetArrayElementAtIndex(interceptor).objectReferenceValue, Is.EqualTo(exits.GetArrayElementAtIndex(fighter).objectReferenceValue));
             for (int i = 0; i < exits.arraySize; i++)
@@ -75,15 +75,15 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SavedRegistrations_ResolveOwnAssetsAndIcons()
         {
-            Assert.That((int)ShipType.Executor, Is.EqualTo(207));
+            Assert.That((int)TestUnits.EXECUTOR, Is.EqualTo(207));
             ShipsData ships = AssetDatabase.LoadAssetAtPath<ShipsData>("Assets/Settings/Data/Ship/Shared/ShipsData.asset");
-            Assert.That(ships.GetShipDataPath(ShipType.Executor), Is.EqualTo(AssetDatabase.AssetPathToGUID(DATA)));
+            Assert.That(ships.GetShipDataPath(TestUnits.EXECUTOR), Is.EqualTo(AssetDatabase.AssetPathToGUID(DATA)));
             foreach (string path in new[] { VIEW, DATA })
                 Assert.That(AddressableAssetSettingsDefaultObject.Settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(path)).address,
                     Is.EqualTo(System.IO.Path.GetFileNameWithoutExtension(path)));
             Sprite icon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Textures/Ui/Icons/ShipIcon/Empire/ExecutorIcon.png");
             Assert.That(AssetDatabase.LoadAssetAtPath<FactionDefinition>("Assets/Settings/Data/Factions/Empire/EmpireFaction.asset")
-                .Ships[ShipType.Executor].Icon, Is.EqualTo(icon));
+                .Ships[TestUnits.EXECUTOR].Icon, Is.EqualTo(icon));
             Assert.That(Entry("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset", "shipIconWrapper.keyValue").objectReferenceValue, Is.EqualTo(icon));
             Assert.That(AssetDatabase.GUIDToAssetPath(Entry("Assets/Settings/Data/Reinforcement/ReinforcementData.asset", "spawnShipWrapper.keyValue").FindPropertyRelative("m_AssetGUID").stringValue),
                 Is.EqualTo("Assets/Prefabs/Ui/Reinforcement/ExecutorReinforcementView.prefab"));

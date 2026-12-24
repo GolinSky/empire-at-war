@@ -109,7 +109,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 SpawnShipView view = root.GetComponent<SpawnShipView>();
                 var visitor = new ReinforcementVisitor();
-                var request = new ShipUnitRequest(new FactionData(), ShipType.ISDII);
+                var request = new ShipUnitRequest(new FactionData(), TestUnits.ISDII);
                 view.Init(visitor, request, scrollObject.GetComponent<ScrollRect>());
                 var pointer = new PointerEventData(eventSystemObject.GetComponent<EventSystem>())
                 {
@@ -133,9 +133,9 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        [TestCase(ShipType.ISDII, 255, 255, 255, true)]
-        [TestCase(ShipType.Chimaera, 99, 57, 46, false)]
-        [TestCase(SquadronType.DarthVaderTIEAdvanced, 36, 77, 78, false)]
+        [TestCase(TestUnits.ISDII, 255, 255, 255, true)]
+        [TestCase(TestUnits.CHIMAERA, 99, 57, 46, false)]
+        [TestCase(TestUnits.DARTH_VADER_TIE_ADVANCED, 36, 77, 78, false)]
         public void CardBackground_RestoresUnitFillWhenDeploymentBecomesAvailable(
             object unit, byte red, byte green, byte blue, bool gradientEnabled)
         {

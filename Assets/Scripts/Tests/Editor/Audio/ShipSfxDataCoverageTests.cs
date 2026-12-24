@@ -1,7 +1,7 @@
-using System;
 using EmpireAtWar.Battle.Abilities;
-using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Editor;
 using EmpireAtWar.Platform.Audio;
 using NUnit.Framework;
 using UnityEditor;
@@ -35,10 +35,10 @@ namespace EmpireAtWar.Tests.Editor
         {
             ShipSfxData data = AssetDatabase.LoadAssetAtPath<ShipSfxData>(DATA_PATH);
             Assert.That(data, Is.Not.Null);
-            foreach (ShipType type in Enum.GetValues(typeof(ShipType)))
-                AssertUnit(data.GetUnit(type), type.ToString());
-            foreach (SquadronType type in Enum.GetValues(typeof(SquadronType)))
-                AssertUnit(data.GetUnit(type), type.ToString());
+            foreach (ShipDefinition ship in EditorUnitCatalog.Load().Ships)
+                AssertUnit(data.GetUnit(ship.TypeId.ShipType), ship.Key);
+            foreach (SquadronDefinition squadron in EditorUnitCatalog.Load().Squadrons)
+                AssertUnit(data.GetUnit(squadron.TypeId.SquadronType), squadron.Key);
         }
 
         [Test]
@@ -85,8 +85,8 @@ namespace EmpireAtWar.Tests.Editor
             ShipSfxData data = AssetDatabase.LoadAssetAtPath<ShipSfxData>(DATA_PATH);
             Assert.That(data, Is.Not.Null);
             float alarm = data.Alarm.Priority;
-            foreach (ShipType type in Enum.GetValues(typeof(ShipType)))
-                if (data.GetUnit(type).Alarm != null) alarm = Mathf.Max(alarm, data.GetUnit(type).Alarm.Priority);
+            foreach (ShipDefinition ship in EditorUnitCatalog.Load().Ships)
+                if (data.GetUnit(ship.TypeId.ShipType).Alarm != null) alarm = Mathf.Max(alarm, data.GetUnit(ship.TypeId.ShipType).Alarm.Priority);
             Assert.That(data.AbilityActivated.Priority, Is.GreaterThan(alarm));
             using var serialized = new SerializedObject(data);
             SerializedProperty abilities = serialized.FindProperty("abilities");

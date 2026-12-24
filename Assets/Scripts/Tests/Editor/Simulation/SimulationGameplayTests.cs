@@ -16,8 +16,8 @@ namespace EmpireAtWar.Tests.Editor
     [Category("Simulation")]
     public sealed class SimulationGameplayTests
     {
-        private static SimulationFleetEntry Entry(int quantity = 1) => new SimulationFleetEntry(UnitTypeId.Ship(ShipType.Venator), quantity);
-        private static SimulationSetup Setup(float limit = 30) => new SimulationSetup(FactionType.Republic, FactionType.Separatist,
+        private static SimulationFleetEntry Entry(int quantity = 1) => new SimulationFleetEntry(UnitTypeId.Ship(TestUnits.VENATOR), quantity);
+        private static SimulationSetup Setup(float limit = 30) => new SimulationSetup(TestFactions.REPUBLIC, TestFactions.SEPARATIST,
             new[] { Entry() }, new[] { Entry() }, 2000, limit, false);
         [TestCase(0)]
         [TestCase(101)]
@@ -28,7 +28,7 @@ namespace EmpireAtWar.Tests.Editor
         public void QuantityBoundaries_AreAccepted(int count) => Assert.That(Entry(count).Quantity, Is.EqualTo(count));
         [Test]
         public void Setup_RequiresBothFleets() => Assert.Throws<ArgumentException>(() => new SimulationSetup(
-            FactionType.Republic, FactionType.Separatist, Array.Empty<SimulationFleetEntry>(), new[] { Entry() }, 2000, 30, false));
+            TestFactions.REPUBLIC, TestFactions.SEPARATIST, Array.Empty<SimulationFleetEntry>(), new[] { Entry() }, 2000, 30, false));
         [Test]
         public void Preset_HasTwoAiSidesAndNoFeatures()
         {

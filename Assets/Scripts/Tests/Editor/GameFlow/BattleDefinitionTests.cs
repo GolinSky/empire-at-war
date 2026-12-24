@@ -5,7 +5,6 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Composition;
 using EmpireAtWar.Ui.Menu.Skirmish;
 using EmpireAtWar.Ui.Menu.Survival;
@@ -43,7 +42,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Survival_SetupHasRestrictedWaveAttackerAndOptionalHostedAlly(bool ally)
         {
             SurvivalModel model = new SurvivalModel();
-            if (ally) model.SelectAlly(FactionType.Empire);
+            if (ally) model.SelectAlly(TestFactions.EMPIRE);
             model.SelectSuperWeapons(false);
             BattleDefinition battle = model.CreateBattle();
             Assert.That(battle.Players.Count, Is.EqualTo(ally ? 3 : 2));

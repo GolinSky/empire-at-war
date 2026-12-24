@@ -16,6 +16,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -36,8 +37,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             EnemyBuildQueue queue = new EnemyBuildQueue();
             FactionData data = new FactionData();
-            var flagship = new ShipUnitRequest(data, ShipType.Tector);
-            var escort = new SquadronUnitRequest(data, SquadronType.V19Torrent);
+            var flagship = new ShipUnitRequest(data, TestUnits.TECTOR);
+            var escort = new SquadronUnitRequest(data, TestUnits.V19_TORRENT);
             List<UnitRequest> arrived = new List<UnitRequest>();
             queue.Add(flagship, 2f);
             queue.Advance(2f, arrived.Add, minimumReadyCombatUnits: 2);
@@ -59,9 +60,9 @@ namespace EmpireAtWar.Tests.Editor
         {
             var queue = new EnemyBuildQueue();
             var data = new FactionData();
-            var first = new ShipUnitRequest(data, ShipType.Tector);
-            var second = new ShipUnitRequest(data, ShipType.Venator);
-            var third = new SquadronUnitRequest(data, SquadronType.V19Torrent);
+            var first = new ShipUnitRequest(data, TestUnits.TECTOR);
+            var second = new ShipUnitRequest(data, TestUnits.VENATOR);
+            var third = new SquadronUnitRequest(data, TestUnits.V19_TORRENT);
             var arrived = new List<UnitRequest>();
             queue.Add(first, 1f);
             queue.Add(second, 1f);
@@ -83,8 +84,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             EnemyBuildQueue queue = new EnemyBuildQueue();
             FactionData data = new FactionData();
-            var flagship = new ShipUnitRequest(data, ShipType.Tector);
-            var escort = new ShipUnitRequest(data, ShipType.Venator);
+            var flagship = new ShipUnitRequest(data, TestUnits.TECTOR);
+            var escort = new ShipUnitRequest(data, TestUnits.VENATOR);
             List<UnitRequest> arrived = new List<UnitRequest>();
             queue.Add(flagship, 2f);
             queue.Add(escort, 30f);
@@ -102,8 +103,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             var queue = new EnemyBuildQueue();
             var data = new FactionData();
-            var first = new ShipUnitRequest(data, ShipType.Tector);
-            var second = new ShipUnitRequest(data, ShipType.Tector);
+            var first = new ShipUnitRequest(data, TestUnits.TECTOR);
+            var second = new ShipUnitRequest(data, TestUnits.TECTOR);
             queue.Add(first, 5f);
             queue.Add(second, 5f);
 
@@ -120,10 +121,10 @@ namespace EmpireAtWar.Tests.Editor
             var data = new FactionData();
             UnitRequest[] reserve =
             {
-                new ShipUnitRequest(data, ShipType.Tector),
-                new SquadronUnitRequest(data, SquadronType.V19Torrent),
-                new ShipUnitRequest(data, ShipType.Venator),
-                new SquadronUnitRequest(data, SquadronType.YWing)
+                new ShipUnitRequest(data, TestUnits.TECTOR),
+                new SquadronUnitRequest(data, TestUnits.V19_TORRENT),
+                new ShipUnitRequest(data, TestUnits.VENATOR),
+                new SquadronUnitRequest(data, TestUnits.Y_WING)
             };
             foreach (UnitRequest request in reserve)
             {
@@ -147,8 +148,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             var queue = new EnemyBuildQueue();
             var data = new FactionData();
-            var blocked = new ShipUnitRequest(data, ShipType.Venator);
-            var escort = new ShipUnitRequest(data, ShipType.Recusant);
+            var blocked = new ShipUnitRequest(data, TestUnits.VENATOR);
+            var escort = new ShipUnitRequest(data, TestUnits.RECUSANT);
             var arrived = new List<UnitRequest>();
             queue.RetryShipDeployment(blocked, 1f);
             queue.Add(escort, 5f);
@@ -164,12 +165,12 @@ namespace EmpireAtWar.Tests.Editor
         public void Advance_ShipDeployOrder_DeploysSmallestHullFirst()
         {
             var queue = new EnemyBuildQueue();
-            var capital = new ShipUnitRequest(new FactionData(), ShipType.Venator);
-            var corvette = new ShipUnitRequest(new FactionData(), ShipType.CorellianCorvette);
-            var frigate = new ShipUnitRequest(new FactionData(), ShipType.Recusant);
+            var capital = new ShipUnitRequest(new FactionData(), TestUnits.VENATOR);
+            var corvette = new ShipUnitRequest(new FactionData(), TestUnits.CORELLIAN_CORVETTE);
+            var frigate = new ShipUnitRequest(new FactionData(), TestUnits.RECUSANT);
             var hull = new Dictionary<ShipType, float>
             {
-                [ShipType.Venator] = 600f, [ShipType.CorellianCorvette] = 80f, [ShipType.Recusant] = 250f
+                [TestUnits.VENATOR] = 600f, [TestUnits.CORELLIAN_CORVETTE] = 80f, [TestUnits.RECUSANT] = 250f
             };
             queue.Add(capital, 1f);
             queue.Add(corvette, 1f);
@@ -186,7 +187,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Advance_ReleasesReadyShipWhenProductionPipelinesAreOccupied()
         {
             EnemyBuildQueue queue = new EnemyBuildQueue();
-            var ship = new ShipUnitRequest(new FactionData(), ShipType.Venator);
+            var ship = new ShipUnitRequest(new FactionData(), TestUnits.VENATOR);
             List<UnitRequest> arrived = new List<UnitRequest>();
             queue.Add(ship, 1f);
             queue.Advance(1f, arrived.Add, minimumReadyCombatUnits: 2);
@@ -205,8 +206,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             EnemyBuildQueue queue = new EnemyBuildQueue();
             FactionData data = new FactionData();
-            var queued = new ShipUnitRequest(data, ShipType.Venator);
-            var blocked = new ShipUnitRequest(data, ShipType.Venator);
+            var queued = new ShipUnitRequest(data, TestUnits.VENATOR);
+            var blocked = new ShipUnitRequest(data, TestUnits.VENATOR);
             List<UnitRequest> arrived = new List<UnitRequest>();
             queue.Add(queued, 15f);
             queue.RetryShipDeployment(blocked, 1f);
@@ -222,7 +223,7 @@ namespace EmpireAtWar.Tests.Editor
         public void RetryDeployment_AccumulatesBlockedSecondsUntilCleared()
         {
             EnemyBuildQueue queue = new EnemyBuildQueue();
-            var ship = new ShipUnitRequest(new FactionData(), ShipType.Venator);
+            var ship = new ShipUnitRequest(new FactionData(), TestUnits.VENATOR);
 
             queue.RetryShipDeployment(ship, 1f);
             queue.RetryShipDeployment(ship, 1f);
@@ -260,8 +261,8 @@ namespace EmpireAtWar.Tests.Editor
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
                     playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
-                var request = new ShipUnitRequest(faction, ShipType.Venator);
-                var escort = new ShipUnitRequest(faction, ShipType.Recusant);
+                var request = new ShipUnitRequest(faction, TestUnits.VENATOR);
+                var escort = new ShipUnitRequest(faction, TestUnits.RECUSANT);
                 controller.Purchase(request);
                 controller.Advance(1f);
                 controller.Purchase(escort);
@@ -294,7 +295,7 @@ namespace EmpireAtWar.Tests.Editor
                     Assert.That(spawnPoints.Calls, Is.EqualTo(new[] { "defense", "defense", "defense", "defense" }));
                 }
 
-                Assert.That(factory.Created, Is.EqualTo(new[] { ShipType.Venator, ShipType.Recusant }));
+                Assert.That(factory.Created, Is.EqualTo(new[] { TestUnits.VENATOR, TestUnits.RECUSANT }));
                 Assert.That(factory.Positions, Is.EqualTo(new[] { fallback + Vector3.right, fallback + Vector3.right }));
                 Assert.That(controller.PendingBuilds, Is.Empty);
             }
@@ -330,8 +331,8 @@ namespace EmpireAtWar.Tests.Editor
                     playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
 
-                controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
-                controller.Purchase(new ShipUnitRequest(faction, ShipType.Recusant));
+                controller.Purchase(new ShipUnitRequest(faction, TestUnits.VENATOR));
+                controller.Purchase(new ShipUnitRequest(faction, TestUnits.RECUSANT));
                 controller.Advance(1f);
                 Assert.That(factory.Created, Is.Empty);
                 Assert.That(model.HeldShips, Is.EqualTo(2));
@@ -341,7 +342,7 @@ namespace EmpireAtWar.Tests.Editor
                     controller.Advance(1f);
                 }
 
-                Assert.That(factory.Created, Is.EquivalentTo(new[] { ShipType.Venator, ShipType.Recusant }));
+                Assert.That(factory.Created, Is.EquivalentTo(new[] { TestUnits.VENATOR, TestUnits.RECUSANT }));
                 Assert.That(controller.PendingBuilds, Is.Empty);
                 Assert.That(model.HeldShips, Is.Zero);
             }
@@ -356,7 +357,7 @@ namespace EmpireAtWar.Tests.Editor
         public void DefenseWave_OverSpawnBudget_LandsRestNextTickAtDefensePoints()
         {
             const int BUDGET = EnemyDeploymentRules.MAX_COMBAT_SPAWNS_PER_TICK;
-            ShipType[] types = { ShipType.Venator, ShipType.Recusant, ShipType.Tector };
+            ShipType[] types = { TestUnits.VENATOR, TestUnits.RECUSANT, TestUnits.TECTOR };
             Assert.That(types.Length, Is.GreaterThan(BUDGET).And.LessThanOrEqualTo(BUDGET * 2));
             var battleRules = new BattleRules(10);
             var faction = new FactionData();
@@ -418,8 +419,8 @@ namespace EmpireAtWar.Tests.Editor
                     playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
 
-                controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
-                controller.Purchase(new ShipUnitRequest(faction, ShipType.Recusant));
+                controller.Purchase(new ShipUnitRequest(faction, TestUnits.VENATOR));
+                controller.Purchase(new ShipUnitRequest(faction, TestUnits.RECUSANT));
                 controller.Advance(1f);
                 Assert.That(factory.Created, Is.Empty);
 
@@ -428,7 +429,7 @@ namespace EmpireAtWar.Tests.Editor
                     controller.Advance(1f);
                 }
 
-                Assert.That(factory.Created, Does.Contain(ShipType.Recusant));
+                Assert.That(factory.Created, Does.Contain(TestUnits.RECUSANT));
             }
             finally
             {
@@ -471,7 +472,7 @@ namespace EmpireAtWar.Tests.Editor
 
             controller.Initialize();
             controller.Purchase(
-                new ShipUnitRequest(factionData, ShipType.Venator));
+                new ShipUnitRequest(factionData, TestUnits.VENATOR));
 
             Assert.That(controller.PendingBuilds.Count, Is.EqualTo(1));
             Assert.That(controller.PendingBuilds[0].TimeLeft, Is.EqualTo(10f));
@@ -517,7 +518,7 @@ namespace EmpireAtWar.Tests.Editor
                 owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
                 playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                 secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
-            ShipType[] types = (ShipType[])Enum.GetValues(typeof(ShipType));
+            ShipType[] types = EditorUnitCatalog.Load().Ships.Select(ship => ship.TypeId.ShipType).ToArray();
             for (int i = 0; i < PurchaseLimits.MAX_ACTIVE_PIPELINES; i++)
             {
                 controller.Purchase(new ShipUnitRequest(data, types[i]));
@@ -575,7 +576,7 @@ namespace EmpireAtWar.Tests.Editor
                 playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                 secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
             ShipUnitRequest request =
-                new ShipUnitRequest(factionData, ShipType.Venator);
+                new ShipUnitRequest(factionData, TestUnits.VENATOR);
             Regex failure = new Regex(
                 @"^\[EnemyAI:Production\] Build failed for " +
                 @"ShipUnitRequest \(Venator\)\. Purchase refunded\.");
@@ -632,7 +633,7 @@ namespace EmpireAtWar.Tests.Editor
                     playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: anchors, economyModel: null);
 
-                controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
+                controller.Purchase(new ShipUnitRequest(faction, TestUnits.VENATOR));
                 controller.Advance(1f);
 
                 if (expected == "rear")
@@ -641,7 +642,7 @@ namespace EmpireAtWar.Tests.Editor
                     Assert.That(spawnPoints.Calls, Does.Not.Contain("forward"));
                     return;
                 }
-                Assert.That(factory.Created, Is.EqualTo(new[] { ShipType.Venator }), "The ship lands in this tick.");
+                Assert.That(factory.Created, Is.EqualTo(new[] { TestUnits.VENATOR }), "The ship lands in this tick.");
                 Assert.That(anchors.LastTask, Is.EqualTo(task), "Units nearest the ship's task come first.");
                 Assert.That(spawnPoints.ForwardUnits, Is.EqualTo(new[] { wing }));
                 Assert.That(spawnPoints.Calls[0], Is.EqualTo("forward"));
@@ -688,8 +689,8 @@ namespace EmpireAtWar.Tests.Editor
                 secondStation: new SecondStationLevelModel(), forwardAnchors: new FlankAnchors(enemy),
                 economyModel: null);
 
-            controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
-            controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
+            controller.Purchase(new ShipUnitRequest(faction, TestUnits.VENATOR));
+            controller.Purchase(new ShipUnitRequest(faction, TestUnits.VENATOR));
             controller.Advance(1f);
 
             Assert.That(spawnPoints.Calls, Does.Contain("flank"), "Two ready ships make a flank wave.");
@@ -728,21 +729,21 @@ namespace EmpireAtWar.Tests.Editor
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
                     playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
-                var lost = new ShipUnitRequest(bigData, ShipType.Recusant);
+                var lost = new ShipUnitRequest(bigData, TestUnits.RECUSANT);
                 controller.Purchase(lost);
-                controller.Purchase(new ShipUnitRequest(smallData, ShipType.Munificent));
+                controller.Purchase(new ShipUnitRequest(smallData, TestUnits.MUNIFICENT));
                 controller.Advance(1f);
                 Assert.That(limits.DeployedUnitCapacity, Is.EqualTo(bigData.UnitCapacity + smallData.UnitCapacity));
 
-                var waiting = new ShipUnitRequest(bigData, ShipType.Venator);
-                var later = new ShipUnitRequest(smallData, ShipType.Arquitens);
+                var waiting = new ShipUnitRequest(bigData, TestUnits.VENATOR);
+                var later = new ShipUnitRequest(smallData, TestUnits.ARQUITENS);
                 controller.Purchase(waiting);
                 controller.Purchase(later);
                 controller.Advance(1f);
 
                 Assert.That(limits.CurrentUnitCapacity, Is.GreaterThan(MAX_UNIT_CAPACITY), "Bought past the fleet cap.");
                 Assert.That(limits.DeployedUnitCapacity, Is.LessThanOrEqualTo(MAX_UNIT_CAPACITY));
-                Assert.That(factory.Created, Is.EqualTo(new[] { ShipType.Recusant, ShipType.Munificent }),
+                Assert.That(factory.Created, Is.EqualTo(new[] { TestUnits.RECUSANT, TestUnits.MUNIFICENT }),
                     "The small ship fits alone but waits: the freed slots are kept for the older big ship.");
                 Assert.That(controller.PendingBuilds.Select(build => build.Request), Is.EquivalentTo(new[] { waiting, later }));
 
@@ -750,7 +751,7 @@ namespace EmpireAtWar.Tests.Editor
                 controller.Advance(1f);
 
                 Assert.That(factory.Created, Is.EqualTo(new[]
-                    { ShipType.Recusant, ShipType.Munificent, ShipType.Venator, ShipType.Arquitens }));
+                    { TestUnits.RECUSANT, TestUnits.MUNIFICENT, TestUnits.VENATOR, TestUnits.ARQUITENS }));
                 Assert.That(controller.PendingBuilds, Is.Empty);
                 Assert.That(limits.DeployedUnitCapacity, Is.LessThanOrEqualTo(MAX_UNIT_CAPACITY));
             }
@@ -790,14 +791,14 @@ namespace EmpireAtWar.Tests.Editor
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
                     playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
-                controller.Purchase(new ShipUnitRequest(fillData, ShipType.Recusant));
+                controller.Purchase(new ShipUnitRequest(fillData, TestUnits.RECUSANT));
                 controller.Advance(1f);
                 Assert.That(limits.DeployedUnitCapacity, Is.EqualTo(share));
 
-                controller.Purchase(new ShipUnitRequest(lastData, ShipType.Munificent));
+                controller.Purchase(new ShipUnitRequest(lastData, TestUnits.MUNIFICENT));
                 controller.Advance(1f);
 
-                Assert.That(factory.Created.Contains(ShipType.Munificent), Is.EqualTo(expectLanded));
+                Assert.That(factory.Created.Contains(TestUnits.MUNIFICENT), Is.EqualTo(expectLanded));
                 Assert.That(limits.DeployedUnitCapacity, Is.LessThanOrEqualTo(MAX_UNIT_CAPACITY));
             }
             finally
@@ -814,16 +815,16 @@ namespace EmpireAtWar.Tests.Editor
             var limits = new EnemyUnitLimitModel();
             var factory = new TrackingShipFactory();
             EnemyProductionService controller = CreateLandingProduction(new LandingAiState(), battleRules, limits, factory);
-            controller.Purchase(new ShipUnitRequest(CreatePricedShipData(4, 10), ShipType.Recusant));
+            controller.Purchase(new ShipUnitRequest(CreatePricedShipData(4, 10), TestUnits.RECUSANT));
             controller.Advance(1f);
 
-            var cheap = new ShipUnitRequest(CreatePricedShipData(4, 100), ShipType.Munificent);
-            var dear = new ShipUnitRequest(CreatePricedShipData(6, 1000), ShipType.Venator);
+            var cheap = new ShipUnitRequest(CreatePricedShipData(4, 100), TestUnits.MUNIFICENT);
+            var dear = new ShipUnitRequest(CreatePricedShipData(6, 1000), TestUnits.VENATOR);
             controller.Purchase(cheap);
             controller.Purchase(dear);
             controller.Advance(1f);
 
-            Assert.That(factory.Created, Is.EqualTo(new[] { ShipType.Recusant, ShipType.Venator }),
+            Assert.That(factory.Created, Is.EqualTo(new[] { TestUnits.RECUSANT, TestUnits.VENATOR }),
                 "The dearer ship takes the free capacity although the cheaper one was bought first.");
             Assert.That(controller.PendingBuilds.Select(build => build.Request), Is.EquivalentTo(new[] { cheap }));
         }
@@ -840,16 +841,16 @@ namespace EmpireAtWar.Tests.Editor
                 var factory = new TrackingShipFactory();
                 EnemyProductionService controller = CreateLandingProduction(
                     new LandingAiState { FleetEmergency = fleetEmergency }, battleRules, limits, factory);
-                controller.Purchase(new ShipUnitRequest(CreatePricedShipData(8, 10), ShipType.Recusant));
+                controller.Purchase(new ShipUnitRequest(CreatePricedShipData(8, 10), TestUnits.RECUSANT));
                 controller.Advance(1f);
 
-                var dear = new ShipUnitRequest(CreatePricedShipData(6, 1000), ShipType.Venator);
-                var small = new ShipUnitRequest(CreatePricedShipData(2, 100), ShipType.Munificent);
+                var dear = new ShipUnitRequest(CreatePricedShipData(6, 1000), TestUnits.VENATOR);
+                var small = new ShipUnitRequest(CreatePricedShipData(2, 100), TestUnits.MUNIFICENT);
                 controller.Purchase(dear);
                 controller.Purchase(small);
                 controller.Advance(1f);
 
-                Assert.That(factory.Created.Contains(ShipType.Munificent), Is.EqualTo(fleetEmergency),
+                Assert.That(factory.Created.Contains(TestUnits.MUNIFICENT), Is.EqualTo(fleetEmergency),
                     "The small ship fits but waits while the hold keeps the room for the stronger ship; a fleet emergency lands it.");
                 if (fleetEmergency)
                 {
@@ -859,7 +860,7 @@ namespace EmpireAtWar.Tests.Editor
                 new BattleClock(null).Restore(EnemyDeploymentRules.STRONGEST_SHIP_HOLD_SECONDS);
                 controller.Advance(1f);
 
-                Assert.That(factory.Created, Is.EqualTo(new[] { ShipType.Recusant, ShipType.Munificent }),
+                Assert.That(factory.Created, Is.EqualTo(new[] { TestUnits.RECUSANT, TestUnits.MUNIFICENT }),
                     "After the hold the next ship that fits lands.");
                 Assert.That(controller.PendingBuilds.Select(build => build.Request), Is.EquivalentTo(new[] { dear }));
                 Assert.That(limits.DeployedUnitCapacity, Is.LessThanOrEqualTo(10));
@@ -892,16 +893,16 @@ namespace EmpireAtWar.Tests.Editor
                 var factory = new TrackingShipFactory();
                 EnemyProductionService controller = CreateLandingProduction(
                     new LandingAiState { FleetEmergency = fleetEmergency }, battleRules, limits, factory);
-                controller.Purchase(new ShipUnitRequest(CreatePricedShipData(FIELDED, 10), ShipType.Recusant));
+                controller.Purchase(new ShipUnitRequest(CreatePricedShipData(FIELDED, 10), TestUnits.RECUSANT));
                 controller.Advance(1f);
 
-                var waiter = new ShipUnitRequest(CreatePricedShipData(waiterCapacity, 1000), ShipType.Venator);
-                var small = new ShipUnitRequest(CreatePricedShipData(2, 100), ShipType.Munificent);
+                var waiter = new ShipUnitRequest(CreatePricedShipData(waiterCapacity, 1000), TestUnits.VENATOR);
+                var small = new ShipUnitRequest(CreatePricedShipData(2, 100), TestUnits.MUNIFICENT);
                 controller.Purchase(waiter);
                 controller.Purchase(small);
                 controller.Advance(1f);
 
-                Assert.That(factory.Created.Contains(ShipType.Munificent), Is.EqualTo(!flagship && fleetEmergency),
+                Assert.That(factory.Created.Contains(TestUnits.MUNIFICENT), Is.EqualTo(!flagship && fleetEmergency),
                     "A fleet emergency lands the small ship past a non-flagship hold only.");
                 if (!flagship && fleetEmergency)
                 {
@@ -911,9 +912,9 @@ namespace EmpireAtWar.Tests.Editor
                 new BattleClock(null).Restore(EnemyDeploymentRules.STRONGEST_SHIP_HOLD_SECONDS);
                 controller.Advance(1f);
 
-                Assert.That(factory.Created.Contains(ShipType.Munificent), Is.EqualTo(!flagship),
+                Assert.That(factory.Created.Contains(TestUnits.MUNIFICENT), Is.EqualTo(!flagship),
                     "The hold expires for a non-flagship only.");
-                Assert.That(factory.Created.Contains(ShipType.Venator), Is.False);
+                Assert.That(factory.Created.Contains(TestUnits.VENATOR), Is.False);
                 Assert.That(limits.DeployedUnitCapacity, Is.LessThanOrEqualTo(MAX_UNIT_CAPACITY));
             }
             finally
@@ -937,22 +938,22 @@ namespace EmpireAtWar.Tests.Editor
                 var factory = new TrackingShipFactory();
                 var state = new LandingAiState();
                 EnemyProductionService controller = CreateLandingProduction(state, battleRules, limits, factory);
-                controller.Purchase(new ShipUnitRequest(CreatePricedShipData(85, 10), ShipType.Recusant));
+                controller.Purchase(new ShipUnitRequest(CreatePricedShipData(85, 10), TestUnits.RECUSANT));
                 controller.Advance(1f);
 
                 controller.Purchase(new ShipUnitRequest(
-                    CreatePricedShipData(EnemyFieldCapacityRule.FLAGSHIP_CAPACITY, 1000), ShipType.Venator));
-                controller.Purchase(new ShipUnitRequest(CreatePricedShipData(2, 100), ShipType.Munificent));
-                controller.Purchase(new ShipUnitRequest(CreatePricedShipData(2, 100), ShipType.Arquitens));
+                    CreatePricedShipData(EnemyFieldCapacityRule.FLAGSHIP_CAPACITY, 1000), TestUnits.VENATOR));
+                controller.Purchase(new ShipUnitRequest(CreatePricedShipData(2, 100), TestUnits.MUNIFICENT));
+                controller.Purchase(new ShipUnitRequest(CreatePricedShipData(2, 100), TestUnits.ARQUITENS));
                 controller.Advance(1f);
-                Assert.That(factory.Created, Is.EqualTo(new[] { ShipType.Recusant }), "The flagship hold keeps the room.");
+                Assert.That(factory.Created, Is.EqualTo(new[] { TestUnits.RECUSANT }), "The flagship hold keeps the room.");
 
                 state.DefendHome = true;
                 state.IsStationCritical = stationCritical;
                 controller.Advance(1f);
 
                 Assert.That(factory.Created, Is.EquivalentTo(new[]
-                    { ShipType.Recusant, ShipType.Munificent, ShipType.Arquitens }));
+                    { TestUnits.RECUSANT, TestUnits.MUNIFICENT, TestUnits.ARQUITENS }));
                 Assert.That(limits.DeployedUnitCapacity, Is.LessThanOrEqualTo(MAX_UNIT_CAPACITY));
             }
             finally
@@ -1054,13 +1055,13 @@ namespace EmpireAtWar.Tests.Editor
                     squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
                     playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                     secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
-                var blocked = new ShipUnitRequest(faction, ShipType.Venator);
+                var blocked = new ShipUnitRequest(faction, TestUnits.VENATOR);
                 controller.Purchase(blocked);
-                controller.Purchase(new ShipUnitRequest(faction, ShipType.Recusant));
+                controller.Purchase(new ShipUnitRequest(faction, TestUnits.RECUSANT));
 
                 controller.Advance(10f);
 
-                Assert.That(factory.Created, Is.EqualTo(new[] { ShipType.Recusant }));
+                Assert.That(factory.Created, Is.EqualTo(new[] { TestUnits.RECUSANT }));
                 Assert.That(controller.PendingBuilds.Count, Is.EqualTo(1));
                 Assert.That(controller.PendingBuilds[0].Request, Is.SameAs(blocked));
                 Assert.That(controller.PendingBuilds[0].TimeLeft, Is.Zero);
@@ -1083,7 +1084,7 @@ namespace EmpireAtWar.Tests.Editor
                 spawnPoints.IsBlocked = false;
                 controller.Advance(1f);
 
-                Assert.That(factory.Created, Is.EqualTo(new[] { ShipType.Recusant, ShipType.Venator }));
+                Assert.That(factory.Created, Is.EqualTo(new[] { TestUnits.RECUSANT, TestUnits.VENATOR }));
                 Assert.That(controller.PendingBuilds, Is.Empty);
                 Assert.That(wallet.SpendCount, Is.EqualTo(2));
                 Assert.That(limits.CurrentUnitCapacity, Is.EqualTo(2));
@@ -1117,7 +1118,7 @@ namespace EmpireAtWar.Tests.Editor
                 productionAccess: access, squadronLauncher: null, squadronCommander: null,
                 owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy), playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                 secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
-            controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
+            controller.Purchase(new ShipUnitRequest(faction, TestUnits.VENATOR));
             controller.Advance(10f);
             Assert.That(controller.HasPendingReinforcement, Is.True);
 
@@ -1146,10 +1147,10 @@ namespace EmpireAtWar.Tests.Editor
             var limits = new EnemyUnitLimitModel();
             EnemyProductionService controller = CreateQueueProduction(wallet, limits,
                 new EnemyFactionModel(null, null), out FactionData faction);
-            var order = new ShipUnitRequest(faction, ShipType.Venator);
+            var order = new ShipUnitRequest(faction, TestUnits.VENATOR);
             controller.Purchase(order);
             controller.Advance(1f);
-            string id = ShipType.Venator.ToString();
+            string id = UnitKeys.Get(TestUnits.VENATOR);
             Assume.That(controller.CanQueue(id, faction.MaxCount), Is.False, "The order fills its queue.");
             Assert.That(controller.CanQueueInPlaceOf(order, id, faction.MaxCount), Is.True);
 
@@ -1173,7 +1174,7 @@ namespace EmpireAtWar.Tests.Editor
             var model = new EnemyFactionModel(null, null);
             EnemyProductionService controller = CreateQueueProduction(wallet, limits, model,
                 out FactionData faction);
-            var order = new ShipUnitRequest(faction, ShipType.Venator);
+            var order = new ShipUnitRequest(faction, TestUnits.VENATOR);
             controller.Purchase(order);
             controller.Advance(1f);
             Assume.That(controller.HasPendingReinforcement, Is.True);
@@ -1225,7 +1226,7 @@ namespace EmpireAtWar.Tests.Editor
         public void ResearchPurchase_CompletesTierOnBuildAndFreesTheLine()
         {
             FactionResearchModel research = new FactionResearchModel(new FactionRoster(
-                LoadSharedData<FactionCatalog>().Get(FactionType.Empire),
+                LoadSharedData<FactionCatalog>().Get(TestFactions.EMPIRE),
                 LoadSharedData<MiningFacilityCatalog>(),
                 LoadSharedData<DefendPlatformCatalog>(),
                 LoadSharedData<SuperWeaponCatalog>(),
@@ -1390,7 +1391,7 @@ namespace EmpireAtWar.Tests.Editor
             SetBackingField(faction, nameof(FactionData.UnitCapacity), 1);
             // MaxCount above the human queue limit: only the queue limit stops the purchases.
             SetBackingField(faction, nameof(FactionData.MaxCount), 100);
-            int humanLimit = PurchaseLimits.GetQueueLimit(new ShipUnitRequest(faction, ShipType.Venator));
+            int humanLimit = PurchaseLimits.GetQueueLimit(new ShipUnitRequest(faction, TestUnits.VENATOR));
             Assert.That(humanLimit, Is.LessThan(faction.MaxCount));
             var controller = CreateProduction(aiState: new IdleAiState(), model: new EnemyFactionModel(null, null),
                 shipFactory: null, miningFacilityFactory: null, defendPlatformFactory: null, research: null,
@@ -1404,7 +1405,7 @@ namespace EmpireAtWar.Tests.Editor
 
             for (int i = 0; i < faction.MaxCount; i++)
             {
-                controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
+                controller.Purchase(new ShipUnitRequest(faction, TestUnits.VENATOR));
             }
 
             Assert.That(controller.PendingBuilds, Has.Count.EqualTo(humanLimit));
@@ -1421,7 +1422,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 var battleRules = new BattleRules(1000);
-                var roster = new FactionRoster(LoadSharedData<FactionCatalog>().Get(FactionType.Empire),
+                var roster = new FactionRoster(LoadSharedData<FactionCatalog>().Get(TestFactions.EMPIRE),
                     LoadSharedData<MiningFacilityCatalog>(), LoadSharedData<DefendPlatformCatalog>(),
                     LoadSharedData<SuperWeaponCatalog>(), battleRules, null, null);
                 KeyValuePair<ShipType, FactionData> capital =
@@ -1487,7 +1488,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 var battleRules = new BattleRules(1000);
-                var roster = new FactionRoster(LoadSharedData<FactionCatalog>().Get(FactionType.Empire),
+                var roster = new FactionRoster(LoadSharedData<FactionCatalog>().Get(TestFactions.EMPIRE),
                     LoadSharedData<MiningFacilityCatalog>(), LoadSharedData<DefendPlatformCatalog>(),
                     LoadSharedData<SuperWeaponCatalog>(), battleRules, null, null);
                 KeyValuePair<ShipType, FactionData> ship =
@@ -1533,7 +1534,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 var battleRules = new BattleRules(1000);
-                var roster = new FactionRoster(LoadSharedData<FactionCatalog>().Get(FactionType.Empire),
+                var roster = new FactionRoster(LoadSharedData<FactionCatalog>().Get(TestFactions.EMPIRE),
                     LoadSharedData<MiningFacilityCatalog>(), LoadSharedData<DefendPlatformCatalog>(),
                     LoadSharedData<SuperWeaponCatalog>(), battleRules, null, null);
                 KeyValuePair<ShipType, FactionData> capital =
@@ -1577,7 +1578,7 @@ namespace EmpireAtWar.Tests.Editor
         public void DockCapital_CountsAsAnAssaultCapitalOnlyWithTheDock(bool ownsDock)
         {
             var battleRules = new BattleRules(1000);
-            var roster = new FactionRoster(LoadSharedData<FactionCatalog>().Get(FactionType.Empire),
+            var roster = new FactionRoster(LoadSharedData<FactionCatalog>().Get(TestFactions.EMPIRE),
                 LoadSharedData<MiningFacilityCatalog>(), LoadSharedData<DefendPlatformCatalog>(),
                 LoadSharedData<SuperWeaponCatalog>(), battleRules, null, null);
             KeyValuePair<ShipType, FactionData> capital = roster.Ships.FirstOrDefault(ship =>
@@ -1641,9 +1642,9 @@ namespace EmpireAtWar.Tests.Editor
             var catalog = new UnitCombatProfileCatalog(null, null, null, null);
             var profiles = (Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                 .GetField("_profiles", PRIVATE_INSTANCE).GetValue(catalog);
-            foreach (ShipType ship in Enum.GetValues(typeof(ShipType)))
+            foreach (ShipDefinition ship in EditorUnitCatalog.Load().Ships)
             {
-                profiles[UnitTypeId.Ship(ship)] = new UnitCombatProfile(ShipClass.Frigate, 1f, 0f,
+                profiles[ship.TypeId] = new UnitCombatProfile(ShipClass.Frigate, 1f, 0f,
                     new float[ForceComposition.ClassSlots], new float[ForceComposition.ClassSlots],
                     new float[ForceComposition.ClassSlots], Array.Empty<UnitCombatProfile>());
             }
@@ -1680,7 +1681,7 @@ namespace EmpireAtWar.Tests.Editor
             controller.Purchase(new LevelUnitRequest(faction, 1));
             Assert.That(wallet.SpendCount, Is.Zero);
             Assert.That(controller.ForceUpgradeStation(), Is.False);
-            controller.Purchase(new ShipUnitRequest(faction, ShipType.Venator));
+            controller.Purchase(new ShipUnitRequest(faction, TestUnits.VENATOR));
             Assert.That(wallet.SpendCount, Is.EqualTo(1));
             access.CanProduce = false;
             controller.Advance(10f);
@@ -2208,7 +2209,7 @@ namespace EmpireAtWar.Tests.Editor
                 out Vector3 position)
             {
                 position = Vector3.zero;
-                if (shipType != ShipType.Venator)
+                if (shipType != TestUnits.VENATOR)
                 {
                     return true;
                 }

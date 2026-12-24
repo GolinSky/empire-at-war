@@ -52,7 +52,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipSpawnPoints spawnPoints = CreateSpawnPoints(TestPlayers.Ally, new OpenEverywhere());
 
             Assert.That(spawnPoints.TryGetRandomSpawnPosition(
-                TestPlayers.Human, ShipType.Arquitens, ShipLandingFacing.Station, out Vector3 position), Is.True);
+                TestPlayers.Human, TestUnits.ARQUITENS, ShipLandingFacing.Station, out Vector3 position), Is.True);
             Assert.That(PlanarDistance(position, RELAY), Is.LessThanOrEqualTo(_data.RelaySpawnBlockRadius));
         }
 
@@ -63,7 +63,7 @@ namespace EmpireAtWar.Tests.Editor
                 new OpenNear(HOME, _data.HomeAreaRadius));
 
             Assert.That(spawnPoints.TryGetRandomSpawnPosition(
-                TestPlayers.Human, ShipType.Arquitens, ShipLandingFacing.Station, out Vector3 position), Is.True);
+                TestPlayers.Human, TestUnits.ARQUITENS, ShipLandingFacing.Station, out Vector3 position), Is.True);
             Assert.That(PlanarDistance(position, HOME), Is.LessThanOrEqualTo(_data.HomeAreaRadius));
         }
 
@@ -73,7 +73,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipSpawnPoints spawnPoints = CreateSpawnPoints(TestPlayers.Enemy, new OpenEverywhere());
 
             Assert.That(spawnPoints.TryGetRandomSpawnPosition(
-                TestPlayers.Human, ShipType.Arquitens, ShipLandingFacing.Station, out Vector3 position), Is.True);
+                TestPlayers.Human, TestUnits.ARQUITENS, ShipLandingFacing.Station, out Vector3 position), Is.True);
             Assert.That(PlanarDistance(position, HOME), Is.LessThanOrEqualTo(_data.HomeAreaRadius));
         }
 
@@ -83,14 +83,14 @@ namespace EmpireAtWar.Tests.Editor
             ShipSpawnPoints spawnPoints = CreateSpawnPoints(TestPlayers.Human, new OpenNear(Vector3.zero, 1f));
 
             Assert.That(spawnPoints.TryGetRandomSpawnPosition(
-                TestPlayers.Human, ShipType.Arquitens, ShipLandingFacing.Station, out _), Is.False);
+                TestPlayers.Human, TestUnits.ARQUITENS, ShipLandingFacing.Station, out _), Is.False);
         }
 
         [Test]
         public void TargetedSpawn_HomeTarget_DoesNotChooseRemoteRelay()
         {
             ShipSpawnPoints spawnPoints = CreateSpawnPoints(TestPlayers.Ally, new OpenEverywhere());
-            Assert.That(spawnPoints.TryGetSpawnPositionNear(TestPlayers.Human, ShipType.Arquitens,
+            Assert.That(spawnPoints.TryGetSpawnPositionNear(TestPlayers.Human, TestUnits.ARQUITENS,
                 HOME, ShipLandingFacing.Station, out Vector3 position), Is.True);
             Assert.That(PlanarDistance(position, HOME), Is.LessThanOrEqualTo(_data.HomeAreaRadius));
         }
@@ -99,7 +99,7 @@ namespace EmpireAtWar.Tests.Editor
         public void TargetedSpawn_FrontTarget_ChoosesAlliedRelay()
         {
             ShipSpawnPoints spawnPoints = CreateSpawnPoints(TestPlayers.Ally, new OpenEverywhere());
-            Assert.That(spawnPoints.TryGetSpawnPositionNear(TestPlayers.Human, ShipType.Arquitens,
+            Assert.That(spawnPoints.TryGetSpawnPositionNear(TestPlayers.Human, TestUnits.ARQUITENS,
                 RELAY, ShipLandingFacing.Station, out Vector3 position), Is.True);
             Assert.That(PlanarDistance(position, RELAY), Is.LessThanOrEqualTo(_data.RelaySpawnBlockRadius));
         }
@@ -119,12 +119,12 @@ namespace EmpireAtWar.Tests.Editor
             }, TestPlayers.Human, 1, System.Array.Empty<IPooledEntityEvents>());
             entities.AddEntity(station);
             ShipSpawnPoints spawnPoints = CreateSpawnPoints(TestPlayers.Ally, new OpenEverywhere(), entities);
-            Assert.That(spawnPoints.TryGetSpawnPositionNear(TestPlayers.Human, ShipType.Arquitens,
+            Assert.That(spawnPoints.TryGetSpawnPositionNear(TestPlayers.Human, TestUnits.ARQUITENS,
                 stationPosition, ShipLandingFacing.Station, out Vector3 nearStation), Is.True);
             Assert.That(PlanarDistance(nearStation, stationPosition), Is.LessThanOrEqualTo(_data.HomeAreaRadius));
 
             health.IsDestroyed = true;
-            Assert.That(spawnPoints.TryGetSpawnPositionNear(TestPlayers.Human, ShipType.Arquitens,
+            Assert.That(spawnPoints.TryGetSpawnPositionNear(TestPlayers.Human, TestUnits.ARQUITENS,
                 stationPosition, ShipLandingFacing.Station, out Vector3 awayFromStation), Is.True);
             Assert.That(PlanarDistance(awayFromStation, stationPosition), Is.GreaterThan(_data.HomeAreaRadius));
         }
@@ -133,7 +133,7 @@ namespace EmpireAtWar.Tests.Editor
         public void TargetedSpawn_ClosestAnchorBlocked_TriesNextHeldAnchor()
         {
             ShipSpawnPoints spawnPoints = CreateSpawnPoints(TestPlayers.Ally, new OpenNear(HOME, _data.HomeAreaRadius));
-            Assert.That(spawnPoints.TryGetSpawnPositionNear(TestPlayers.Human, ShipType.Arquitens,
+            Assert.That(spawnPoints.TryGetSpawnPositionNear(TestPlayers.Human, TestUnits.ARQUITENS,
                 RELAY, ShipLandingFacing.Station, out Vector3 position), Is.True);
             Assert.That(PlanarDistance(position, HOME), Is.LessThanOrEqualTo(_data.HomeAreaRadius));
         }
@@ -144,7 +144,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipSpawnPoints spawnPoints = CreateSpawnPoints(TestPlayers.Human, new OpenEverywhere());
 
             Assert.That(spawnPoints.TryGetDefaultZoneSpawnPosition(
-                TestPlayers.SecondEnemy, ShipType.Arquitens, ShipLandingFacing.Station, out _), Is.False);
+                TestPlayers.SecondEnemy, TestUnits.ARQUITENS, ShipLandingFacing.Station, out _), Is.False);
         }
 
         [Test]
@@ -155,7 +155,7 @@ namespace EmpireAtWar.Tests.Editor
             var threats = new PlacementThreatSnapshot();
             threats.Add(HOME.x + _data.HomeAreaRadius * 0.5f, HOME.z, _data.HomeAreaRadius * 1.25f);
 
-            Assert.That(spawnPoints.TryGetRearSpawnPosition(TestPlayers.Human, ShipType.Arquitens,
+            Assert.That(spawnPoints.TryGetRearSpawnPosition(TestPlayers.Human, TestUnits.ARQUITENS,
                 HOME, threats, requireThreatSafety: true, ShipLandingFacing.Station, out Vector3 position), Is.True);
             float distance = PlanarDistance(position, HOME);
             Assert.That(distance, Is.GreaterThan(_data.HomeAreaRadius));

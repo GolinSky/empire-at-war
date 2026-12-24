@@ -23,8 +23,8 @@ namespace EmpireAtWar.Tests.Editor
         private static string Data(string name) => $"Assets/Settings/Data/Ship/Empire/{name}ShipData.asset";
         private static string Reinforcement(string name) => $"Assets/Prefabs/Ui/Reinforcement/{name}ReinforcementView.prefab";
 
-        [TestCase(ShipType.Chimaera, "Chimaera")]
-        [TestCase(ShipType.Devastator, "Devastator")]
+        [TestCase(TestUnits.CHIMAERA, "Chimaera")]
+        [TestCase(TestUnits.DEVASTATOR, "Devastator")]
         public void SavedHero_IsRegisteredAsUniqueEmpireHero(ShipType type, string name)
         {
             ShipsData ships = AssetDatabase.LoadAssetAtPath<ShipsData>("Assets/Settings/Data/Ship/Shared/ShipsData.asset");

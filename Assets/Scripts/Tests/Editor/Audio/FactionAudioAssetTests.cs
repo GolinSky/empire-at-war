@@ -1,5 +1,4 @@
 using EmpireAtWar.Battle.Abilities;
-using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Platform.Audio;
 using NUnit.Framework;
 using UnityEditor;
@@ -42,11 +41,11 @@ namespace EmpireAtWar.Tests.Editor
         public void UnitReadyUsesEventMappingDespiteMisleadingFilenamePrefixes()
         {
             var data = Data();
-            Assert.That(data.GetUnit(ShipType.ISDI).Ready.name, Is.EqualTo("U000_VSD0302_ENG"));
-            Assert.That(data.GetUnit(ShipType.Victory).Ready.name, Is.EqualTo("U000_STD0301_ENG"));
-            Assert.That(data.GetUnit(ShipType.MonCalCruiser).Ready.name, Is.EqualTo("U000_MCC0308_ENG"));
-            Assert.That(data.GetUnit(ShipType.Venator).Ready, Is.Null, "Republic uses faction construction fallback.");
-            Assert.That(data.GetUnit(ShipType.Providence).Ready, Is.Null, "Separatist uses faction construction fallback.");
+            Assert.That(data.GetUnit(TestUnits.ISDI).Ready.name, Is.EqualTo("U000_VSD0302_ENG"));
+            Assert.That(data.GetUnit(TestUnits.VICTORY).Ready.name, Is.EqualTo("U000_STD0301_ENG"));
+            Assert.That(data.GetUnit(TestUnits.MON_CAL_CRUISER).Ready.name, Is.EqualTo("U000_MCC0308_ENG"));
+            Assert.That(data.GetUnit(TestUnits.VENATOR).Ready, Is.Null, "Republic uses faction construction fallback.");
+            Assert.That(data.GetUnit(TestUnits.PROVIDENCE).Ready, Is.Null, "Separatist uses faction construction fallback.");
         }
 
         [Test]

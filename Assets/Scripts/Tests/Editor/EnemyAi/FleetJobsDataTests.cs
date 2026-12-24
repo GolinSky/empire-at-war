@@ -9,7 +9,6 @@ using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Flow;
-using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Platform.Assets;
 using NUnit.Framework;
 using UnityEditor;
@@ -47,7 +46,7 @@ namespace EmpireAtWar.Tests.Editor
             AssetDatabase.LoadAssetAtPath<ShipData>(AssetDatabase.GUIDToAssetPath(_units.GetShip(unit.ShipType).Data.AssetGUID));
 
         private static SquadronData Squadron(UnitTypeId unit) =>
-            AssetDatabase.LoadAssetAtPath<SquadronData>($"{SQUADRON_DATA_FOLDER}{unit.SquadronType}SquadronData.asset");
+            AssetDatabase.LoadAssetAtPath<SquadronData>($"{SQUADRON_DATA_FOLDER}{UnitKeys.Get(unit)}SquadronData.asset");
 
         private static FactionData Data(FactionDefinition faction, UnitTypeId unit) => unit.IsShip
             ? faction.Ships.TryGetValue(unit.ShipType, out FactionData ship) ? ship : null
@@ -95,9 +94,9 @@ namespace EmpireAtWar.Tests.Editor
                 foreach (FleetJobEntry entry in faction.FleetJobs.Entries)
             {
                 FactionData data = Data(faction, entry.Unit);
-                Assert.That(data, Is.Not.Null, $"{faction.FactionType}: {entry.Unit} is not in the roster.");
+                Assert.That(data, Is.Not.Null, $"{faction.Key}: {entry.Unit} is not in the roster.");
                 Assert.That(data.IsHero && entry.Unit.IsSquadron, Is.False,
-                    $"{faction.FactionType}: {entry.Unit} is a hero wing (bought by EnemyHeroPurchase).");
+                    $"{faction.Key}: {entry.Unit} is a hero wing (bought by EnemyHeroPurchase).");
             }
             }
         }
@@ -111,13 +110,13 @@ namespace EmpireAtWar.Tests.Editor
             {
                 if (!faction.FleetJobs.TryGetStealthScout(out ShipType scout))
                 {
-                    Assert.That(faction.FactionType, Is.Not.EqualTo(FactionType.Republic), "The Republic scouts cloaked.");
+                    Assert.That(faction.FactionType, Is.Not.EqualTo(TestFactions.REPUBLIC), "The Republic scouts cloaked.");
                     continue;
                 }
 
-                Assert.That(Data(faction, UnitTypeId.Ship(scout)), Is.Not.Null, $"{faction.FactionType}: {scout}.");
+                Assert.That(Data(faction, UnitTypeId.Ship(scout)), Is.Not.Null, $"{faction.Key}: {UnitKeys.Get(scout)}.");
                 Assert.That(Ship(UnitTypeId.Ship(scout)).Abilities, Has.Member(ShipAbilityId.Cloak),
-                    $"{faction.FactionType}: {scout} cannot cloak.");
+                    $"{faction.Key}: {UnitKeys.Get(scout)} cannot cloak.");
             }
         }
 
@@ -130,7 +129,7 @@ namespace EmpireAtWar.Tests.Editor
                 foreach (IGrouping<UnitTypeId, FleetJobEntry> unit in faction.FleetJobs.Entries.GroupBy(entry => entry.Unit))
                 {
                     Assert.That(unit.Select(entry => entry.Job).Distinct().Count(), Is.EqualTo(unit.Count()),
-                    $"{faction.FactionType}: {unit.Key}");
+                    $"{faction.Key}: {unit.Key}");
                 }
             }
         }
@@ -144,7 +143,7 @@ namespace EmpireAtWar.Tests.Editor
                 foreach (ShipType ship in faction.DockShips)
                 {
                     Assert.That(faction.FleetJobs.Entries.Any(entry => entry.Unit.Equals(UnitTypeId.Ship(ship)) &&
-                        entry.Grade != FleetJobGrade.LastResort), Is.True, $"{faction.FactionType}: {ship}");
+                        entry.Grade != FleetJobGrade.LastResort), Is.True, $"{faction.Key}: {UnitKeys.Get(ship)}");
                 }
             }
         }
@@ -158,7 +157,7 @@ namespace EmpireAtWar.Tests.Editor
                 {
                     Assert.That(faction.FleetJobs.Entries.Any(entry =>
                         entry.Job == job && entry.Grade != FleetJobGrade.LastResort), Is.True,
-                    $"{faction.FactionType}: {job}");
+                    $"{faction.Key}: {job}");
                 }
             }
         }
@@ -170,7 +169,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 foreach (FleetJobEntry entry in faction.FleetJobs.Entries)
             {
-                string label = $"{faction.FactionType} {entry.Job}: {entry.Unit}";
+                string label = $"{faction.Key} {entry.Job}: {entry.Unit}";
                 Assert.That(entry.Unit.IsSquadron, Is.EqualTo(entry.Job.IsWing()), label);
                 if (entry.Job == FleetJob.BomberStrike)
                     {
@@ -194,7 +193,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 ShipData ship = Ship(entry.Unit);
                 Assert.That(ShipEngagement.PicksStrikecraft(ship.Roles, ship.ShipClass), Is.True,
-                    $"{faction.FactionType}: {entry.Unit} ({ship.ShipClass}, {ship.Roles})");
+                    $"{faction.Key}: {entry.Unit} ({ship.ShipClass}, {ship.Roles})");
             }
             }
         }
@@ -209,7 +208,7 @@ namespace EmpireAtWar.Tests.Editor
                          entry.Job == FleetJob.Artillery && entry.Grade == FleetJobGrade.LastResort))
                 {
                     Assert.That(Ship(entry.Unit).Roles.HasFlag(UnitRole.Ordnance), Is.True,
-                    $"{faction.FactionType}: {entry.Unit}");
+                    $"{faction.Key}: {entry.Unit}");
                 }
             }
         }
@@ -224,7 +223,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 UnitRole roles = Ship(entry.Unit).Roles;
                 Assert.That((roles & (UnitRole.Artillery | UnitRole.Ordnance)) != 0, Is.True,
-                    $"{faction.FactionType}: {entry.Unit} ({roles})");
+                    $"{faction.Key}: {entry.Unit} ({roles})");
             }
             }
         }
@@ -236,7 +235,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 foreach (FleetJob job in (FleetJob[])System.Enum.GetValues(typeof(FleetJob)))
                 {
-                    Assert.That(faction.FleetJobs.GetDoctrine(job), Is.GreaterThan(0f), $"{faction.FactionType} {job}");
+                    Assert.That(faction.FleetJobs.GetDoctrine(job), Is.GreaterThan(0f), $"{faction.Key} {job}");
                 }
             }
         }
@@ -255,7 +254,7 @@ namespace EmpireAtWar.Tests.Editor
                     float cheapestBetter = grades[i - 1].Min(entry => Data(faction, entry.Unit).Price);
                     float dearestWorse = grades[i].Max(entry => Data(faction, entry.Unit).Price);
                     Assert.That(dearestWorse, Is.LessThanOrEqualTo(cheapestBetter),
-                        $"{faction.FactionType} {job.Key}: {grades[i].Key} costs more than {grades[i - 1].Key}");
+                        $"{faction.Key} {job.Key}: {grades[i].Key} costs more than {grades[i - 1].Key}");
                 }
             }
             }
@@ -283,7 +282,7 @@ namespace EmpireAtWar.Tests.Editor
                     TestFleetUnits units = CreateUnits(roster, level);
                     for (int purchase = 0; purchase < PURCHASES; purchase++)
                     {
-                        string label = $"{faction.FactionType} level {level}, purchase {purchase}";
+                        string label = $"{faction.Key} level {level}, purchase {purchase}";
                         plan.Evaluate(RICH_MONEY, 0f, units);
                         Assert.That(plan.GetTarget(FleetJob.SuperHeavy), Is.Zero, label);
                         Assert.That(plan.TrySelect(units, float.PositiveInfinity, 0f, rules.MaxUnitCapacity, 0, weights,
@@ -320,7 +319,7 @@ namespace EmpireAtWar.Tests.Editor
                         TestFleetUnits units = CreateUnits(roster, unlocks);
                         for (int purchase = 0; purchase < PURCHASES; purchase++)
                         {
-                            string label = $"{faction.FactionType} level {level}, money {money}, purchase {purchase}";
+                            string label = $"{faction.Key} level {level}, money {money}, purchase {purchase}";
                             plan.Evaluate(money, 0f, units);
                             // Wings only once a ship was found: they must not hide a fleet without ships.
                             Assert.That(plan.TrySelect(units, float.PositiveInfinity, 0f, rules.MaxUnitCapacity, 0,
@@ -351,7 +350,7 @@ namespace EmpireAtWar.Tests.Editor
                     foreach (KeyValuePair<ShipType, FactionData> ship in roster.Ships)
                     {
                         UnitTypeId unit = UnitTypeId.Ship(ship.Key);
-                        string label = $"{faction.FactionType} level {level}: {ship.Key}";
+                        string label = $"{faction.Key} level {level}: {UnitKeys.Get(ship.Key)}";
                         bool levelReached = ship.Value.AvailableLevel <= level;
                         Assert.That(with.IsUnlocked(unit, ship.Value), Is.EqualTo(levelReached), label);
                         Assert.That(without.IsUnlocked(unit, ship.Value),

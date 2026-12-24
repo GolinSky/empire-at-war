@@ -19,7 +19,7 @@ namespace EmpireAtWar.Battle.Economy
         {
             foreach (FactionDefinition faction in factions)
                 if (faction.FactionType == factionType) return faction;
-            throw new KeyNotFoundException($"No faction definition for {factionType}.");
+            throw new KeyNotFoundException($"No faction definition for faction id {(int)factionType}.");
         }
 
         public FactionDefinition Get(FactionId id) =>
@@ -87,7 +87,7 @@ namespace EmpireAtWar.Battle.Economy
                 }
             }
 
-            throw new KeyNotFoundException($"No faction definition for {factionType}.");
+            throw new KeyNotFoundException($"No faction definition for faction id {(int)factionType}.");
         }
 
         /// <summary>The faction in a dropdown row; the reverse of <see cref="IndexOf"/>.</summary>

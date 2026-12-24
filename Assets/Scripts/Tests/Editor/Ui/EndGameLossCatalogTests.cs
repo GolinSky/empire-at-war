@@ -1,5 +1,6 @@
 using EmpireAtWar.Battle.Entities.Ships;
 using System;
+using System.Linq;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
@@ -7,6 +8,7 @@ using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
+using EmpireAtWar.Editor;
 using EmpireAtWar.Ui.Hud.Flow;
 using EmpireAtWar.Ui.Hud.ShipSelection;
 using NUnit.Framework;
@@ -51,14 +53,14 @@ namespace EmpireAtWar.Tests.Editor
             // Old saves keep losses of units since retired from every roster.
             var factions = AssetDatabase.LoadAssetAtPath<FactionCatalog>(CATALOG_FOLDER + "FactionCatalog.asset");
             var catalog = new EndGameLossCatalog(factions, new NoIcons(), null, null, null, null);
-            foreach (ShipType type in Enum.GetValues(typeof(ShipType)))
+            foreach (ShipType type in EditorUnitCatalog.Load().Ships.Select(ship => ship.TypeId.ShipType))
                 if (!factions.TryGetShipFactionData(type, out _))
                     Assert.That(catalog.Describe(new[] { new BattleUnitLoss(BattleLossKind.Ship, (int)type, 1) })[0].Name,
-                        Is.Not.Empty, type.ToString());
-            foreach (SquadronType type in Enum.GetValues(typeof(SquadronType)))
+                        Is.Not.Empty, UnitKeys.Get(type));
+            foreach (SquadronType type in EditorUnitCatalog.Load().Squadrons.Select(squadron => squadron.TypeId.SquadronType))
                 if (!factions.TryGetSquadronFactionData(type, out _))
                     Assert.That(catalog.Describe(new[] { new BattleUnitLoss(BattleLossKind.Squadron, (int)type, 1) })[0].Name,
-                        Is.Not.Empty, type.ToString());
+                        Is.Not.Empty, UnitKeys.Get(type));
         }
 
         private sealed class NoIcons : IShipIconProvider
