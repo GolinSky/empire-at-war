@@ -131,7 +131,7 @@ Free-space scan on current layouts: 7 archetypes; Small 2/3/4, Medium 6, Large 8
 ### Status
 - Done 2026-12-24. Compile 0 errors. Tests changed or added in `DockPlacerTests`, `MapArchetypeGenerationTests`, `BattleSaveServiceTests`, `BattleSetupSaveTests`: **not run**. Not played.
 - Not measured: a one-dock save rebuilding the same dock (`DockLimit` 1) is checked by code reading and one new test only, not against the old build.
-- Open for the user: free-for-all gets no extra docks → needs another fairness rule if wanted.
+- Settled (user, 2026-12-24): free-for-all maps keep 1 dock. No other fairness rule.
 
 ## Capture
 - Proposed: radius 600, 10 s (Satellite: 500, 6 s). 600 lets ships capture from the lane edge.
