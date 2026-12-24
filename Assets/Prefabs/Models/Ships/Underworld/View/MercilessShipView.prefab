@@ -2516,7 +2516,7 @@ MonoBehaviour:
   destroyedVfxScale: 1
   unlockLevel: 1
   healthOverride: 0
-  healthWeight: 1
+  healthWeight: 2
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 5
   yAxisRange:
@@ -3573,7 +3573,7 @@ MonoBehaviour:
   destroyedVfxScale: 1
   unlockLevel: 1
   healthOverride: 0
-  healthWeight: 1
+  healthWeight: 2
   <HardPointType>k__BackingField: 0
   <Id>k__BackingField: 4
   yAxisRange:

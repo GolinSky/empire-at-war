@@ -26,7 +26,7 @@ Balance values are provisional. Tagge hull, shields, damage ×1.8 and price are 
 - Mandalorian Keldabe buffed 2026-12-24 with the station Keldabe (user; first import 50,000 + 26,000, ×1.3, 7,500; now ×2). The user gave no numbers; basis: ISD II strength and value per credit.
 
 - Abilities: Tagge `BoostWeaponPower` + `TractorBeam`; Dor'bulla `BoostShieldPower`; Qunaalac `Pursuit`; Bloodstar `ConcentrateFire` + `BoostShieldPower`; Mandalorian Keldabe `BoostWeaponPower`.
-- Hangars: Tagge 3 bays, Dor'bulla 2, Bloodstar 2; Qunaalac and Mandalorian Keldabe none.
+- Hangars: Tagge, Dor'bulla and Bloodstar 3 bays each (user 2026-12-24: Dor'bulla and Bloodstar act as carriers, were 2); Assault Fighter, StarViper and Skipray, one of each out at once. Launches per battle: Dor'bulla 4 / 3 / 3, Bloodstar 5 / 4 / 5. Qunaalac and Mandalorian Keldabe none.
 - Health units: 40 / 38 / 24 / 35 / 30.
 - AI jobs: Tagge and Bloodstar Anchor Quality, Dor'bulla CapitalCarrier Standard, Qunaalac Line Quality, Mandalorian Keldabe Anchor Standard (Underworld: Quality, dearer than the station Keldabe).
 

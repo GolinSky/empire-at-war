@@ -138,7 +138,7 @@ MonoBehaviour:
         <Name>k__BackingField: Merciless
         <MaxCount>k__BackingField: 1
         <AvailableLevel>k__BackingField: 3
-        <Price>k__BackingField: 11000
+        <Price>k__BackingField: 9000
         <BuildTime>k__BackingField: 63
         <UnitCapacity>k__BackingField: 10
         <Icon>k__BackingField: {fileID: 21300000, guid: fabf1417902d44b4ab096cd3ea9978eb,
@@ -211,7 +211,7 @@ MonoBehaviour:
       value:
         displayName: Bloodstar
         description: 
-        role: Hero capital ship / Command ship
+        role: Hero capital ship / Command carrier
         iconKey: af67628947623b948938431befac3b6a:21300000
         isHero: 1
         isUnique: 0

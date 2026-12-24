@@ -59,7 +59,7 @@ public static class MercilessBuilder
     private const float RING_MARGIN = 1.15f;
 
     private const float HULL = 45000f, SHIELDS = 18000f, DAMAGE_MULTIPLIER = 1.3f;
-    private const int PRICE = 11000, BUILD_TIME = 63, CAPACITY = 10, LEVEL = 3; // level: user 2026-12-23, was 4
+    private const int PRICE = 9000, BUILD_TIME = 63, CAPACITY = 10, LEVEL = 3; // level: user 2026-12-23, was 4
 
     // ---------- Art ----------
 
@@ -223,7 +223,8 @@ public static class MercilessBuilder
         Float(data, "Hull", HULL);
         Float(data, "Shields", SHIELDS);
         // Underworld hardpoints split hull x 2.0 instead of x 1.35 (user 2026-12-23).
-        Float(data, "HardPointBudgetMultiplier", 1.5f);
+        // Both mega cannons have double health: total weight 17 -> 19, so the other hardpoints keep theirs.
+        Float(data, "HardPointBudgetMultiplier", 1.5f * 19f / 17f);
         Float(data, "WeaponDamageMultiplier", DAMAGE_MULTIPLIER);
         Float(data, "HullBottom", fit.Bottom);
         Float(data, "HullTop", fit.Top);

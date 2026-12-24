@@ -52,7 +52,7 @@ MonoBehaviour:
   <ShieldRegenTier>k__BackingField: 3
   <ShieldRegenMultiplier>k__BackingField: 1
   <ShieldRegenerateDelay>k__BackingField: 1
-  <HardPointBudgetMultiplier>k__BackingField: 1.5
+  <HardPointBudgetMultiplier>k__BackingField: 1.6764706
   <Range>k__BackingField: 1125
   <Delay>k__BackingField: 0.25
   abilities: 130000000b000000

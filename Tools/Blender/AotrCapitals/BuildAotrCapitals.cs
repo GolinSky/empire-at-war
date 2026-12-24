@@ -146,7 +146,8 @@ public static class AotrCapitalsBuilder
             LightIntensity = 3.4f, Role = "Capital / Shielded carrier", Hull = 32000f, Shields = 24000f, Speed = 28f, Turn = 12f, Damage = 1f,
             Price = 5500, BuildTime = 45, Capacity = 8, Level = 3, MaxCount = 10,
             Abilities = new[] { ShipAbilityId.BoostShieldPower },
-            Bays = new[] { new HangarBay(SquadronType.AssaultFighter, 4, 1), new HangarBay(SquadronType.StarViper, 3, 1) },
+            Bays = new[] { new HangarBay(SquadronType.AssaultFighter, 4, 1), new HangarBay(SquadronType.StarViper, 3, 1),
+                new HangarBay(SquadronType.SkiprayBlastboat, 3, 1) },
             AudioDonor = ShipType.Aggressor, Job = FleetJob.CapitalCarrier, Grade = FleetJobGrade.Standard,
             Guns = new[]
             {
@@ -203,11 +204,12 @@ public static class AotrCapitalsBuilder
         ["Bloodstar"] = new Definition
         {
             Type = ShipType.Bloodstar, DisplayName = "Bloodstar", FullName = "Bloodstar (Bar-Kooda)",
-            Role = "Hero capital ship / Command ship", Hero = true,
+            Role = "Hero capital ship / Command carrier", Hero = true,
             Hull = 55000f, Shields = 35000f, Speed = 26f, Turn = 10f, Damage = 1.5f,
             Price = 12000, BuildTime = 63, Capacity = 10, Level = 4, MaxCount = 1,
             Abilities = new[] { ShipAbilityId.ConcentrateFire, ShipAbilityId.BoostShieldPower },
-            Bays = new[] { new HangarBay(SquadronType.SkiprayBlastboat, 5, 1), new HangarBay(SquadronType.StarViper, 4, 1) },
+            Bays = new[] { new HangarBay(SquadronType.AssaultFighter, 5, 1), new HangarBay(SquadronType.StarViper, 4, 1),
+                new HangarBay(SquadronType.SkiprayBlastboat, 5, 1) },
             AudioDonor = ShipType.Aggressor, Job = FleetJob.Anchor, Grade = FleetJobGrade.Quality,
             LightIntensity = 1.6f,
             Guns = new[]

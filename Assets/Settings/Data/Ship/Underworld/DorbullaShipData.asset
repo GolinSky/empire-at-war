@@ -64,7 +64,10 @@ MonoBehaviour:
   - squadronType: 400
     reserve: 3
     maxActive: 1
-  <HangarMaxActive>k__BackingField: 2
+  - squadronType: 401
+    reserve: 3
+    maxActive: 1
+  <HangarMaxActive>k__BackingField: 3
   <HangarInitialDelay>k__BackingField: 4
   <HangarLaunchInterval>k__BackingField: 1
   <WeaponDamageMultiplier>k__BackingField: 1

@@ -410,7 +410,7 @@ public static class AggressorBuilder
         config.FindProperty("<Id>k__BackingField").intValue = id;
         config.FindProperty("<HardPointType>k__BackingField").intValue = (int)mount.Type;
         config.FindProperty("healthOverride").floatValue = 0f;
-        config.FindProperty("healthWeight").floatValue = 1f;
+        config.FindProperty("healthWeight").floatValue = mount.Name.EndsWith("MegaCannon", StringComparison.Ordinal) ? 2f : 1f;
         config.FindProperty("unlockLevel").intValue = 1;
         config.FindProperty("destroyedVfxScale").floatValue = 1f;
         if (mount.IsWeapon)
@@ -442,7 +442,8 @@ public static class AggressorBuilder
         Float(data, "Hull", HULL);
         Float(data, "Shields", SHIELDS);
         // Underworld hardpoints split hull x 2.0 instead of x 1.35 (user 2026-12-23).
-        Float(data, "HardPointBudgetMultiplier", 1.5f);
+        // Both mega cannons have double health: total weight 17 -> 19, so the other hardpoints keep theirs.
+        Float(data, "HardPointBudgetMultiplier", 1.5f * 19f / 17f);
         Float(data, "Speed", SPEED);
         Float(data, "WeaponDamageMultiplier", 1f);
         Float(data, "HullBottom", fit.Bottom);
