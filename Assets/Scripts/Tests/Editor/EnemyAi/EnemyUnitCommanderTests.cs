@@ -5405,6 +5405,22 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(planner.Flagship, Is.SameAs(weak));
         }
 
+        // P4 (user 2026-12-24): only a hero of cruiser size or larger leads the fleet; a hero corvette is an ordinary ship.
+        [TestCase(ShipClass.Corvette, false)]
+        [TestCase(ShipClass.Frigate, false)]
+        [TestCase(ShipClass.Cruiser, true)]
+        [TestCase(ShipClass.Dreadnought, true)]
+        public void Flagship_IsAHeroOfCruiserSizeOrLarger(ShipClass shipClass, bool leads)
+        {
+            var locator = new EntityLocator();
+            locator.AddEntity(new FakeEntity(new FakeHealthModel(null) { ShipClass = shipClass }, TestPlayers.Enemy, 1));
+            IShipEntity[] ships = { new FakeShip(Vector3.zero, 1) };
+            var flagship = new EnemyFlagship(locator, new TestHeroShips(ShipType.Venator));
+
+            Assert.That(flagship.IsFlagship(ships[0]), Is.EqualTo(leads));
+            Assert.That(flagship.Find(ships), Is.SameAs(leads ? ships[0] : null));
+        }
+
         // W48: a last stand recalls every force into the reserve, which may only defend, guard or fight locally, and
         // holds for its latch time.
         [Test]

@@ -11,6 +11,9 @@ namespace EmpireAtWar.Battle.EnemyAi
     /// </summary>
     internal sealed class EnemyFlagship
     {
+        /// <summary>A smaller hero (Sundered Heart, a corvette) is too fragile to gather a fleet on (user 2026-12-24).</summary>
+        private const ShipClass SMALLEST_FLAGSHIP = ShipClass.Cruiser;
+
         private readonly IEntityLocator _entityLocator;
         private readonly IEnemyHeroShips _heroShips;
 
@@ -20,9 +23,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             _heroShips = heroShips;
         }
 
-        /// <summary>The ship is a living hero ship.</summary>
+        /// <summary>The ship is a living hero ship of cruiser size or larger.</summary>
         internal bool IsFlagship(IShipEntity ship) =>
             _entityLocator.TryGetEntity(ship.EntityId, out IEntity entity) && !entity.Status.IsDestroyed &&
+            entity.Status.ShipClass.HullTier() >= SMALLEST_FLAGSHIP.HullTier() &&
             entity.TryGetFacade(out IUnitTypeFacade unit) && unit.UnitTypeId.IsShip &&
             _heroShips.IsHeroShip(unit.UnitTypeId.ShipType);
 
