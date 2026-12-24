@@ -31,6 +31,10 @@ namespace EmpireAtWar.Composition
         public const string UPLOAD_BUFFER_ARGUMENT = "--eaw-upload-buffer-mb";
         /// <summary><c>0</c> stops setup screens from loading the battle's assets early.</summary>
         public const string MENU_PREWARM_ARGUMENT = "--eaw-menu-prewarm";
+        /// <summary>Restarts of each battle of the loading tour through the pause menu.</summary>
+        public const string RESTARTS_ARGUMENT = "--eaw-restarts";
+        /// <summary><c>0</c> makes a restart release the battle's assets and load them again.</summary>
+        public const string RESTART_REUSE_ARGUMENT = "--eaw-restart-reuse";
         public const int UNCAPPED = 0;
 
         private const string SWITCH_PREFIX = "--eaw-";
@@ -38,6 +42,8 @@ namespace EmpireAtWar.Composition
         private const int DEFAULT_FRAME_CAP = 60;
         private const int BATTLE_CAPTURE_ON = 1;
         private const int MENU_PREWARM_ON = 1;
+        private const int NO_RESTARTS = 0;
+        private const int RESTART_REUSE_ON = 1;
 
         private ScenarioArguments(string[] commandLine)
         {
@@ -47,6 +53,8 @@ namespace EmpireAtWar.Composition
             FrameCap = (int)NumberOf(commandLine, FRAME_CAP_ARGUMENT, DEFAULT_FRAME_CAP);
             IsBattleCaptureEnabled = NumberOf(commandLine, BATTLE_CAPTURE_ARGUMENT, BATTLE_CAPTURE_ON) != 0;
             IsMenuPrewarmEnabled = NumberOf(commandLine, MENU_PREWARM_ARGUMENT, MENU_PREWARM_ON) != 0;
+            Restarts = (int)NumberOf(commandLine, RESTARTS_ARGUMENT, NO_RESTARTS);
+            IsRestartReuseEnabled = NumberOf(commandLine, RESTART_REUSE_ARGUMENT, RESTART_REUSE_ON) != 0;
             SquadronBudgetMs = OptionalNumberOf(commandLine, SQUADRON_BUDGET_ARGUMENT);
             LoadingFrameCap = OptionalNumberOf(commandLine, LOADING_FRAME_CAP_ARGUMENT);
             UploadSliceMs = OptionalNumberOf(commandLine, UPLOAD_SLICE_ARGUMENT);
@@ -77,6 +85,8 @@ namespace EmpireAtWar.Composition
         public int FrameCap { get; }
         public bool IsBattleCaptureEnabled { get; }
         public bool IsMenuPrewarmEnabled { get; }
+        public int Restarts { get; }
+        public bool IsRestartReuseEnabled { get; }
         /// <summary>Null = the game's own value.</summary>
         public int? SquadronBudgetMs { get; }
         /// <summary>Null = the game's own loading frame rate.</summary>

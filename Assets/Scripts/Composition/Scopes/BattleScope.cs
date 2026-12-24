@@ -160,6 +160,13 @@ namespace EmpireAtWar.Composition
             LoadingCheckpoints.Mark(LoadingCheckpoint.BattleScopeConfigured);
         }
 
+        // Restart: the battle that is starting is this battle again and takes these assets instead of loading them.
+        // Battle is unset when this scope failed while it was built.
+        protected override void ReleaseOwnedAssets(CachedAssetService assets)
+        {
+            if (Battle == null || !((ProjectScope)Parent).BattlePreloader.TryKeep(Battle, assets)) assets.Dispose();
+        }
+
         protected override void OnDestroy()
         {
             var failures = new CleanupFailures();

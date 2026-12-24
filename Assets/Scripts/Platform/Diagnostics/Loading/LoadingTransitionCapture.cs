@@ -68,9 +68,13 @@ namespace EmpireAtWar.Platform.Diagnostics
         internal void StartReveal()
         {
             Mark(LoadingCheckpoint.FadeOutStarted);
-            LoadingTransitionRow load = Running(LoadingTransition.MenuToBattle);
-            End(LoadingTransition.MenuToBattle);
-            Begin(LoadingTransition.BattleReveal, load.Cycle);
+            // The battle was started from the menu or by a restart; either row ends here.
+            LoadingTransition load = IsRunning(LoadingTransition.BattleRestart)
+                ? LoadingTransition.BattleRestart
+                : LoadingTransition.MenuToBattle;
+            int cycle = Running(load).Cycle;
+            End(load);
+            Begin(LoadingTransition.BattleReveal, cycle);
         }
 
         internal void BeginBlockingWait() => _blockingWaitStart = Now;

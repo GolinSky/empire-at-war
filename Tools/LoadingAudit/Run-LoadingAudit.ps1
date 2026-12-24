@@ -24,6 +24,8 @@ param(
     [Parameter(Mandatory)][ValidateSet('Small', 'Worst')][string]$Scenario,
     [ValidateRange(1, 100)][int]$Runs = 5,
     [ValidateRange(1, 100)][int]$Cycles = 2,
+    # Restarts of every battle through the pause menu (BattleRestart rows).
+    [ValidateRange(0, 20)][int]$Restarts = 0,
     # 0 = uncapped.
     [ValidateRange(0, 1000)][int]$FrameCap = 60,
     [ValidateRange(0, 600000)][int]$SetupWaitMs = 3000,
@@ -192,14 +194,14 @@ function Invoke-Run {
     # switches to its 1600x900 window after the launch row is written.
     $window = $KeepDisplay ? @() : @('-screen-fullscreen', '0', '-screen-width', '1600', '-screen-height', '900')
     $arguments = @($PlayerArgs -split '\s+' | Where-Object { $_ }) + $window + @('-logFile', $log,
-        '--eaw-loading-tour', $Cycles, '--eaw-scenario', $scenarioFile, '--eaw-out', $Out,
+        '--eaw-loading-tour', $Cycles, '--eaw-restarts', $Restarts, '--eaw-scenario', $scenarioFile, '--eaw-out', $Out,
         '--eaw-setup-wait-ms', $SetupWaitMs, '--eaw-frame-cap', $FrameCap, '--eaw-battle-capture', '0',
         '--eaw-launch-utc-ms', [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())
     foreach ($argument in $arguments) { $info.ArgumentList.Add([string]$argument) }
 
     $player = [Diagnostics.Process]::Start($info)
     $timer = [Diagnostics.Stopwatch]::StartNew()
-    $limit = [TimeSpan]::FromMinutes($Cycles * $MINUTES_PER_CYCLE + $EXTRA_MINUTES)
+    $limit = [TimeSpan]::FromMinutes($Cycles * (1 + $Restarts) * $MINUTES_PER_CYCLE + $EXTRA_MINUTES)
     $quitting = $null
     $isTimeout = $false
     try {
@@ -228,7 +230,8 @@ function Invoke-Run {
     $csv = Join-Path $Out 'transitions.csv'
     if (-not (Test-Path $csv)) { return 'no transitions.csv: is this a development build?' }
     $rows = @(Import-Csv $csv | Where-Object completed -eq 'true')
-    $expected = [ordered]@{ LaunchToMenu = 1; SkirmishScreenOpen = $Cycles; MenuToBattle = $Cycles; BattleReveal = $Cycles; BattleToMenu = $Cycles }
+    $battles = $Cycles * (1 + $Restarts)
+    $expected = [ordered]@{ LaunchToMenu = 1; SkirmishScreenOpen = $Cycles; MenuToBattle = $Cycles; BattleRestart = $Cycles * $Restarts; BattleReveal = $battles; BattleToMenu = $Cycles }
     foreach ($transition in $expected.Keys) {
         $count = @($rows | Where-Object transition -eq $transition).Count
         if ($count -ne $expected[$transition]) { return "$count of $($expected[$transition]) completed $transition rows" }

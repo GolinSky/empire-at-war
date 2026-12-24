@@ -33,6 +33,7 @@ Development player, 60 FPS game cap, 3 s on the setup screen, median of 3–6 ru
 | Start → battle visible, 2 players, Small, later battles | 2,512 | **699** |
 | Start → battle visible, 8 players, Large, first battle | 7,420 | **1,789** |
 | Start → battle visible, 8 players, Large, later battles | 7,229 | **1,601** |
+| Restart → battle visible, 2 players / 8 players | 1,182 / 2,400 (measured 2026-12-24, before reuse) | **695 / 1,674** |
 | Skirmish screen, first open | 152 | 81 |
 | Reveal → +5 s, frames > 33 ms | 0 | 0 |
 | Process start → menu usable | 5,704 | ~5,700 (unchanged) |
@@ -41,14 +42,17 @@ Development player, 60 FPS game cap, 3 s on the setup screen, median of 3–6 ru
 | Graphics memory, 8-player battle at +5 s | 4,871 MB | 4,368 MB |
 | Duplicated assets in bundles | 127 / 216 MB | 0 |
 
-- Commits: tooling `52d202917`, squadron budget `2d88ae7ee`, duplicates `eaaeb7d5f`, planet catalog `a88bafe54`, loading frame rate `213fde4c9`, menu preload `3c0ed7c2a`, one planet per battle `45eb78dba`, tutorial preload + picker warm-up (last commit of the day).
+- Commits: tooling `52d202917`, squadron budget `2d88ae7ee`, duplicates `eaaeb7d5f`, planet catalog `a88bafe54`, loading frame rate `213fde4c9`, menu preload `3c0ed7c2a`, one planet per battle `45eb78dba`, tutorial preload + picker warm-up `a5d110447`, exit crash `4b9c3ae2e`, restart reuse (next commit).
 - Tests: written and updated with every lever. Another session's EditMode run (19 categories, working tree up to the menu preload) had no failure in them. Not run after the planet-per-battle and tutorial changes.
-- Open, not started: online lobby preload; keep the last battle's assets for Restart (R); launch (~3.0 s engine start + ~1.8–2.2 s first render-pipeline creation, engine side); true cold-disk runs (need a PC restart).
+- Open, not started: online lobby preload (needs two PCs to measure and verify); launch (~3.0 s engine start + ~1.8–2.2 s first render-pipeline creation, engine side); true cold-disk runs (need a PC restart).
+- The exit crash seen in every run is fixed → [[Review/Bugs/Player_Exit_Crash]]: 0 crashes in 17 exits of build `20261224-231011` (restart runs).
 
 ### User checks (in game)
 
 - [ ] Skirmish: change factions and planet a few times on the setup screen, open the planet picker right after a change, press Start → no freeze in the menu, battle loads.
 - [ ] Start a battle, exit to menu, start another with other factions.
+- [ ] In a battle: pause menu → Restart Battle, twice; the battle restarts and plays normally.
+- [ ] Quit the game from the menu and from a battle: no crash report (also in [[TODOs/User_Acceptance_Queue]]).
 - [ ] Survival and tutorial start.
 - [ ] Load a save from the menu (restore path loads every prefab up front).
 - [ ] Battle simulation start.
@@ -365,7 +369,7 @@ Adds the menu preload (lever A). Machine quiet; ranges are ±10 ms. Data: `Logs/
 
 ### Step 2: rank, then one lever per commit
 
-Ranked from the 2026-12-24 Player baseline. Done since: B, C, P1, U2 (loading frame rate), A, P2. E decided not needed. Open: launch (render pipeline creation, engine-side), R, online lobby and tutorial preload, trap T6 feel check, true cold-disk runs.
+Ranked from the 2026-12-24 Player baseline. Done since: B, C, P1, U2 (loading frame rate), A, P2. E decided not needed. Open: launch (render pipeline creation, engine-side), online lobby preload, true cold-disk runs. R done.
 
 | # | Lever | Attacks (measured) | Expected gain | Memory | Risk |
 |---|---|---|---|---|---|
@@ -435,11 +439,24 @@ Ranked from the 2026-12-24 Player baseline. Done since: B, C, P1, U2 (loading fr
 - Cost while the setup screen is open: graphics +318 to +358 MB, system +159 to +194 MB.
 - A machine-memory rule would only matter for a player who opens the setup screen and never starts. Add it with measured thresholds if a low-memory report appears; no thresholds were invented.
 
-#### R: keep the last battle's assets
+#### R: Restart keeps the battle's assets (done 2026-12-24)
 
-- [ ] Restart, or a second battle with the same preload key → the battle cache moves back to the preloader instead of being released; same memory gate; released on any other key or on leaving to another mode.
-- Check first: `RestartFromMenu` path and trap T1 (release point during the loading scene's Single load).
-- Verify: transition 6 rows, cycle 2 vs cycle 1; memory in the menu between battles.
+- [x] `BattleScope.ReleaseOwnedAssets` offers its asset cache to `BattleAssetPreloader.TryKeep` when it closes. The preloader keeps it when a battle with the same preload key is starting (`Claim` ran first) and nothing else is prepared; otherwise the scope releases it as before.
+- [x] `PrepareAsync` then finds the set ready and only checks the planet.
+- A battle that restored a save is kept as a plain start: it holds every prefab a new battle needs.
+- Exit to the menu, another battle or a save load from the pause menu release as before (no claim, or another key).
+- Measured, build with reuse off (`--eaw-restart-reuse 0`) and on alternated, 3 runs × 2 restarts each (`-Restarts 2`):
+
+| Restart → battle visible | Reuse off | Reuse on | Gain |
+|---|---|---|---|
+| Small | 1,182 (1,163–1,197) | **695** (684–720) | −487 |
+| Worst | 2,400 (2,379–2,444) | **1,674** (1,637–1,717) | −726 |
+
+- Blocking waits 7 → 0. Longest frame 132 → 106 ms (Small), 258 → 174 ms (Worst).
+- Cost: graphics memory peak during the restart +261 MB (2,129 → 2,390 Small, 4,368 → 4,629 Worst); at +5 s it is the same as without reuse.
+- Reveal → +5 s: 0 frames > 33 ms in 17 of 18 reveals; one Worst reveal had 2 frames (longest 49 ms). Reuse off: 0 in 18.
+- Tests: `Restart_KeepsTheClosingBattlesAssetsForTheNewBattle`, `ClosingBattle_IsNotKeptWithoutAStartingBattleOrForOtherAssets` (`BattleAssetPreloaderTests`). Not run.
+- Tour: `-Restarts <n>` / `--eaw-restarts <n>` presses Restart Battle n times per battle; rows `BattleRestart`.
 
 #### P2: one planet per battle (done 2026-12-24, result above)
 

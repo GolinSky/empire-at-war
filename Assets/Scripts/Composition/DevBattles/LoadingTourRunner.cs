@@ -101,6 +101,11 @@ namespace EmpireAtWar.Composition
             {
                 await PauseAsync(CLICK_PAUSE_SECONDS, quitting);
                 await StartBattleAsync(battle, cycle, quitting);
+                for (int restart = 0; restart < _arguments.Restarts; restart++)
+                {
+                    await RestartBattleAsync(cycle, quitting);
+                }
+
                 await ReturnToMenuAsync(cycle, quitting);
                 Debug.Log($"{LOG_PREFIX}cycle {cycle} of {_arguments.LoadingTourCycles} done");
             }
@@ -129,6 +134,21 @@ namespace EmpireAtWar.Composition
             if (IsBackInMenu(cycle))
             {
                 throw new InvalidOperationException("The battle returned to the main menu instead of starting.");
+            }
+        }
+
+        private async Awaitable RestartBattleAsync(int cycle, CancellationToken quitting)
+        {
+            await PauseAsync(BATTLE_SECONDS, quitting);
+            _battle.OpenPauseMenu();
+            await PauseAsync(CLICK_PAUSE_SECONDS, quitting);
+            Capture.Begin(LoadingTransition.BattleRestart, cycle);
+            _battle.ClickRestart();
+            await WaitAsync(() => !Capture.IsRunning(LoadingTransition.BattleRestart) || IsBackInMenu(cycle),
+                "the restarted battle to be revealed", quitting);
+            if (IsBackInMenu(cycle))
+            {
+                throw new InvalidOperationException("The restart returned to the main menu instead of starting.");
             }
         }
 

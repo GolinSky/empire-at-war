@@ -26,6 +26,9 @@ namespace EmpireAtWar.Composition
         /// <summary>What Escape does.</summary>
         public void OpenPauseMenu() => _pauseMenu.Open();
 
+        /// <summary>The pause menu's Restart Battle button.</summary>
+        public void ClickRestart() => _pauseMenu.RestartBattle();
+
         /// <summary>The pause menu's Exit button.</summary>
         public void ClickExit() => _pauseMenu.ExitSkirmish();
     }

@@ -47,6 +47,7 @@ tags:
 | 16 builds of 2026-12-24 before the fix | on | 0 | 133 | 133 |
 | `20261224-225407` | **off** | 1 | 2 | **0** |
 | `20261224-225958` (control) | on | 1 | 3 | 3 |
+| `20261224-231011` (commit `4b9c3ae2e`) | off | 1 | 17 | **0** |
 
 - `m_PackageRequiringCoreStatsPresent` 0 → 1 is written by Unity itself when it saves the settings file; the control build shows it does not matter.
 - With the crash gone the shutdown reaches its leak report: `TempJob` 1 and `Persistent` 119 native allocations still open at exit, plus `JobTempAlloc` warnings. Not investigated; they were hidden behind the crash before.

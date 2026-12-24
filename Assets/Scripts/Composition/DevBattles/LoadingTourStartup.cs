@@ -30,6 +30,7 @@ namespace EmpireAtWar.Composition
                 BattleStartupSequence.SquadronPrewarmBudgetOverride = arguments.SquadronBudgetMs;
                 GraphicsSettingsApplier.LoadingFrameRateOverride = arguments.LoadingFrameCap;
                 BattleAssetPreloader.IsMenuPrewarmEnabled = arguments.IsMenuPrewarmEnabled;
+                BattleAssetPreloader.IsRestartReuseEnabled = arguments.IsRestartReuseEnabled;
                 if (arguments.IsLoadingTour)
                 {
                     var capture = new LoadingTransitionCapture(arguments.OutFolder, RunId(arguments.OutFolder));

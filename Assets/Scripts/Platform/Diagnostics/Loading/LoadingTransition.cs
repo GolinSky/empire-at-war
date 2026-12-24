@@ -7,6 +7,8 @@ namespace EmpireAtWar.Platform.Diagnostics
         SkirmishScreenOpen,
         MenuToBattle,
         BattleReveal,
-        BattleToMenu
+        BattleToMenu,
+        /// <summary>Restart pressed in the pause menu → the loading cover of the new battle starts to fade.</summary>
+        BattleRestart
     }
 }

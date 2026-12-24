@@ -245,6 +245,50 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        // Restart: the closing battle hands its assets to the battle that is starting.
+        [Test]
+        public void Restart_KeepsTheClosingBattlesAssetsForTheNewBattle()
+        {
+            BattleDefinition battle = SkirmishPreset.Default();
+            using (var loader = new EditorAssetLoader())
+            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), settleSeconds: 0f))
+            {
+                preloader.PrepareAsync(battle, false, CancellationToken.None).GetAwaiter().GetResult();
+                CachedAssetService assets = preloader.TakeAssets();
+                int loaded = loader.Handles.Count;
+
+                preloader.Claim(battle, false);
+                Assert.That(preloader.TryKeep(battle, assets), Is.True);
+                preloader.PrepareAsync(battle, false, CancellationToken.None).GetAwaiter().GetResult();
+
+                Assert.That(loader.Handles.Count, Is.EqualTo(loaded), "A restart must not load the battle's assets again.");
+                using (CachedAssetService restarted = preloader.TakeAssets())
+                {
+                    Assert.That(restarted, Is.SameAs(assets));
+                    Assert.That(loader.Handles.All(handle => handle.IsValid()), Is.True);
+                }
+            }
+        }
+
+        [Test]
+        public void ClosingBattle_IsNotKeptWithoutAStartingBattleOrForOtherAssets()
+        {
+            BattleDefinition battle = CreateBattle(GameMode.Skirmish, TestFactions.REPUBLIC, TestFactions.SEPARATIST);
+            using (var loader = new EditorAssetLoader())
+            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), settleSeconds: 0f))
+            {
+                preloader.PrepareAsync(battle, false, CancellationToken.None).GetAwaiter().GetResult();
+                using (CachedAssetService assets = preloader.TakeAssets())
+                {
+                    // Exit to the menu: no battle is starting.
+                    Assert.That(preloader.TryKeep(battle, assets), Is.False);
+
+                    preloader.Claim(CreateBattle(GameMode.Skirmish, TestFactions.EMPIRE, TestFactions.REBELLION), false);
+                    Assert.That(preloader.TryKeep(battle, assets), Is.False);
+                }
+            }
+        }
+
         private static BattleDefinition CreateBattle(GameMode mode, FactionType first, FactionType second)
         {
             if (mode == GameMode.Survival)

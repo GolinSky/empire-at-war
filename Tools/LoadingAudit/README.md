@@ -16,7 +16,7 @@ python Tools/LoadingAudit/compare.py Logs/LoadingAudit/baseline Logs/LoadingAudi
 - Exit: `0` all runs done, `1` the build or a run failed, `2` blocked, nothing started.
 - `-Build` needs the Editor open on this project: ready, no Play Mode, no build or test run, no dirty or untitled scene, 20 GB free. The Editor is blocked during the build.
 - A successful build deletes every older folder in `Builds/LoadingAudit` and `Builds/DevTrial`. A failed build deletes nothing.
-- Other options: `-Runs 5` (warm runs), `-Cycles 2` (battles per run), `-FrameCap 60`, `-SetupWaitMs 3000` (`0` = Start pressed at once), `-KeepDisplay` (start in the saved display mode instead of a 1600×900 window), `-PlayerArgs "..."` (split at spaces; wins over the script's switches).
+- Other options: `-Runs 5` (warm runs), `-Cycles 2` (battles per run), `-Restarts 0` (Restart Battle presses per battle), `-FrameCap 60`, `-SetupWaitMs 3000` (`0` = Start pressed at once), `-KeepDisplay` (start in the saved display mode instead of a 1600×900 window), `-PlayerArgs "..."` (split at spaces; wins over the script's switches).
 - `-PlayerArgs` that starts with a single dash needs a leading space, or PowerShell reads it as a parameter: `-PlayerArgs " -profiler-enable ..."`.
 - Old against new in one build: alternate two run names, one run each (`-Runs 1 -RunName sq0-1 -PlayerArgs "--eaw-squadron-budget-ms 0"`, then `-RunName sq8-1`, …), and read the groups from the CSVs.
 - Scenarios: `Scenarios/small.json`, `Scenarios/worst.json` (`battle` block of the `Tools/BattleAudit/Scenarios` format; fixed seed and planet).
@@ -42,6 +42,8 @@ Launch → main menu → Play → Single Player → Skirmish → scenario choice
 | `--eaw-squadron-budget-ms <ms>` | squadron building per frame while the battle loads; `0` = one squadron per frame (the behaviour before December 2026) | game value, 8 |
 | `--eaw-loading-frame-cap <fps>` | frame rate of loading screens; `0` = uncapped; `60` = the pacing before December 2026 | game value, 240 |
 | `--eaw-menu-prewarm 0` | setup screens do not load the battle's assets early | on |
+| `--eaw-restarts <n>` | after each battle start, press Restart Battle n times (10 s apart) | 0 |
+| `--eaw-restart-reuse 0` | a restart releases the battle's assets and loads them again | on |
 | `--eaw-upload-slice-ms <ms>`, `--eaw-upload-buffer-mb <MB>` | texture upload time slice and buffer for the whole run | quality level |
 
 - The frame cap and the 1600×900 window apply after the first `LaunchToMenu`. Before that the player's saved settings hold.
@@ -58,6 +60,7 @@ Launch → main menu → Play → Single Player → Skirmish → scenario choice
 | `MenuToBattle` | Start pressed | loading cover starts to fade |
 | `BattleReveal` | loading cover starts to fade | +5 s |
 | `BattleToMenu` | Exit pressed | menu ready + 1 rendered frame |
+| `BattleRestart` | Restart Battle pressed | loading cover of the new battle starts to fade |
 
 | Columns | Meaning |
 |---|---|

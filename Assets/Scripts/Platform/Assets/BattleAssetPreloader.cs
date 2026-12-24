@@ -20,8 +20,12 @@ namespace EmpireAtWar.Platform.Assets
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
         /// <summary>Loading tours only: false makes setup-screen requests do nothing.</summary>
         internal static bool IsMenuPrewarmEnabled { get; set; } = true;
+
+        /// <summary>Loading tours only: false makes a restart release and load its assets again.</summary>
+        internal static bool IsRestartReuseEnabled { get; set; } = true;
 #else
         private static bool IsMenuPrewarmEnabled => true;
+        private static bool IsRestartReuseEnabled => true;
 #endif
 
         private readonly IAssetHandleLoader _loader;
@@ -30,6 +34,7 @@ namespace EmpireAtWar.Platform.Assets
         private Preload _preload;
         // The battle is starting: the preload belongs to the scene load, setup screens can no longer change it.
         private bool _isClaimed;
+        private BattlePreloadKey _claimedKey;
 
         public BattleAssetPreloader(IAssetHandleLoader loader, IBattlePreloadContribution ui,
             float settleSeconds = REQUEST_SETTLE_SECONDS)
@@ -59,11 +64,29 @@ namespace EmpireAtWar.Platform.Assets
         /// The battle starts loading: a request for the same assets now belongs to the scene load and outlives the
         /// menu; any other request is released.
         /// </summary>
+        /// <summary>
+        /// The battle starts loading: a request for the same assets now belongs to the scene load and outlives the
+        /// menu; any other request is released.
+        /// </summary>
         public void Claim(BattleDefinition battle, bool restoresSave)
         {
-            if (_preload != null && !_preload.Key.Equals(new BattlePreloadKey(battle, restoresSave))) Release();
+            _claimedKey = new BattlePreloadKey(battle, restoresSave);
+            if (_preload != null && !_preload.Key.Equals(_claimedKey)) Release();
             _isClaimed = true;
             if (_preload != null) _preload.IsUrgent = true;
+        }
+
+        /// <summary>
+        /// A battle closes while a battle with the same assets starts (Restart): its assets stay loaded for the new
+        /// battle instead of being released and loaded again. False = the caller releases them.
+        /// </summary>
+        public bool TryKeep(BattleDefinition closing, CachedAssetService assets)
+        {
+            if (!_isClaimed || _preload != null || !IsRestartReuseEnabled) return false;
+            // A battle that restored a save holds every prefab a new battle needs, so it is kept as a plain start.
+            if (!_claimedKey.Equals(new BattlePreloadKey(closing, false))) return false;
+            _preload = new Preload(_claimedKey, assets) { Loading = Task.CompletedTask, IsReady = true };
+            return true;
         }
 
         public async Awaitable PrepareAsync(BattleDefinition battle, bool restoresSave, CancellationToken cancellationToken)

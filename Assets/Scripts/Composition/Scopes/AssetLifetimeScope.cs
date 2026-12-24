@@ -40,8 +40,10 @@ namespace EmpireAtWar.Composition
         {
             var failures = new CleanupFailures();
             failures.DisposeContainer(this);
-            if (_ownedAssets != null) failures.Attempt(_ownedAssets.Dispose);
+            if (_ownedAssets != null) failures.Attempt(() => ReleaseOwnedAssets(_ownedAssets));
             failures.ThrowIfAny();
         }
+
+        protected virtual void ReleaseOwnedAssets(CachedAssetService assets) => assets.Dispose();
     }
 }
