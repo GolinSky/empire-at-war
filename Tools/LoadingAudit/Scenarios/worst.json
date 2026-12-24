@@ -1,0 +1,18 @@
+{
+ "note": "Loading tour, worst case: 8 players, all 5 factions, 4 vs 4, Large Coruscant, fixed seed.",
+ "battle": {
+  "mapSize": "Large",
+  "planet": "Coruscant",
+  "seed": 20261224,
+  "players": [
+   {"occupant": "Human", "faction": "Republic", "team": 0},
+   {"occupant": "AiMedium", "faction": "Separatist", "team": 1},
+   {"occupant": "AiMedium", "faction": "Rebellion", "team": 0},
+   {"occupant": "AiMedium", "faction": "Empire", "team": 1},
+   {"occupant": "AiMedium", "faction": "Underworld", "team": 0},
+   {"occupant": "AiMedium", "faction": "Underworld", "team": 1},
+   {"occupant": "AiMedium", "faction": "Rebellion", "team": 0},
+   {"occupant": "AiMedium", "faction": "Empire", "team": 1}
+  ]
+ }
+}

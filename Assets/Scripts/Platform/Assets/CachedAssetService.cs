@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using EmpireAtWar.Platform.Diagnostics;
 using UnityEngine;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using Object = UnityEngine.Object;
@@ -28,7 +29,13 @@ namespace EmpireAtWar.Platform.Assets
             AsyncOperationHandle handle = GetOrLoad<TSource>(cacheKey);
             try
             {
-                if (!handle.IsDone) handle.WaitForCompletion();
+                if (!handle.IsDone)
+                {
+                    LoadingCheckpoints.BeginBlockingWait();
+                    handle.WaitForCompletion();
+                    LoadingCheckpoints.EndBlockingWait();
+                }
+
                 return GetResult<TSource>(key, handle);
             }
             catch

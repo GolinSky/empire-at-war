@@ -228,8 +228,19 @@ namespace EmpireAtWar.Platform.Diagnostics
             _dueThreshold = workload.DueThreshold;
         }
 
+        /// <summary>
+        /// False for a run with <c>--eaw-battle-capture 0</c>: no Profiler stream, no hitch or FPS history rows, no
+        /// attribution.
+        /// </summary>
+        internal static bool IsHitchMonitoringEnabled { get; set; } = true;
+
         internal static void StartHitchMonitoring(string matchId)
         {
+            if (!IsHitchMonitoringEnabled)
+            {
+                return;
+            }
+
             var host = GetOrCreateInstance();
             host.EnsureRecorders();
             host._hitches = new BattleHitchCapture(Path.Combine(CaptureDirectory, "Hitches", $"hitch_{matchId}.csv"),

@@ -7,6 +7,7 @@ using EmpireAtWar.Battle.Players;
 using UnityEngine;
 using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Platform.Camera;
+using EmpireAtWar.Platform.Diagnostics;
 using EmpireAtWar.Ui.Base;
 
 namespace EmpireAtWar.Battle.Flow
@@ -65,7 +66,9 @@ namespace EmpireAtWar.Battle.Flow
             // Player contexts register their station spawners in their own kernels' Start this frame.
             await Awaitable.NextFrameAsync(cancellationToken);
             await _mapLoader.LoadAsync(cancellationToken);
+            LoadingCheckpoints.Mark(LoadingCheckpoint.MapLoaded);
             await _shots.PrewarmRosterAsync(_assets, _battle, cancellationToken);
+            LoadingCheckpoints.Mark(LoadingCheckpoint.ShotsPrewarmed);
             // Online clients get the host's stations as replicated spawns.
             if (!_restore.TryRestore())
             {
@@ -76,6 +79,7 @@ namespace EmpireAtWar.Battle.Flow
                 }
                 _cameraService.MoveTo(_localPlayer.Id.IsNone ? MapCenter() : _mapModel.GetStationPosition(_localPlayer.Id));
             }
+            LoadingCheckpoints.Mark(LoadingCheckpoint.StationsSpawned);
             // Prewarmed squadrons take entity ids, which only the authority allocates; a client builds the
             // host's squadrons on demand under the host's ids. Run after restore/station spawn so
             // UniqueIdGenerator is already past all restored ids before stowed squadrons allocate new ones.
@@ -84,6 +88,7 @@ namespace EmpireAtWar.Battle.Flow
                 foreach (PlayerSlot player in _playerRoster.Players)
                     await _playerRegistry.GetSquadronPrewarmer(player.Id).PrewarmAsync(cancellationToken);
             }
+            LoadingCheckpoints.Mark(LoadingCheckpoint.SquadronsPrewarmed);
             // Spawned stations register their fog vision in their contexts' Start.
             await Awaitable.NextFrameAsync(cancellationToken);
             await Awaitable.NextFrameAsync(cancellationToken);
@@ -92,8 +97,10 @@ namespace EmpireAtWar.Battle.Flow
                 step.RevealImmediately();
             // Online: every PC has loaded before the cover lifts; clients have the host's baseline by then.
             await _startGate.WaitAsync(cancellationToken);
+            LoadingCheckpoints.Mark(LoadingCheckpoint.StartGatePassed);
             // Render the revealed battle once while the loading cover is still visible.
             await Awaitable.NextFrameAsync(cancellationToken);
+            LoadingCheckpoints.MarkRevealStarted();
             await _fadeService.FadeOutAsync(FADE_OUT_DURATION, cancellationToken);
         }
 

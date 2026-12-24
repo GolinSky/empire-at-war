@@ -1,31 +1,82 @@
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 
 namespace EmpireAtWar.Composition
 {
-    /// <summary>The command line of a scripted battle: <c>--eaw-scenario &lt;json path&gt; --eaw-out &lt;folder&gt;</c>.</summary>
+    /// <summary>
+    /// The command line of a scripted battle (<c>--eaw-scenario &lt;json path&gt; --eaw-out &lt;folder&gt;</c>) or, with
+    /// <see cref="LOADING_TOUR_ARGUMENT"/>, of a loading tour.
+    /// </summary>
     public sealed class ScenarioArguments
     {
         public const string SCENARIO_ARGUMENT = "--eaw-scenario";
         public const string OUT_ARGUMENT = "--eaw-out";
+        /// <summary>Runs the loading tour (<see cref="LoadingTourRunner"/>) instead of the scripted battle.</summary>
+        public const string LOADING_TOUR_ARGUMENT = "--eaw-loading-tour";
+        public const string SETUP_WAIT_ARGUMENT = "--eaw-setup-wait-ms";
+        public const string FRAME_CAP_ARGUMENT = "--eaw-frame-cap";
+        /// <summary><c>0</c> turns <c>BattlePerformanceCapture</c> off for the run.</summary>
+        public const string BATTLE_CAPTURE_ARGUMENT = "--eaw-battle-capture";
+        /// <summary>Unix time of the process start, measured by the run script.</summary>
+        public const string LAUNCH_ARGUMENT = "--eaw-launch-utc-ms";
+        public const int UNCAPPED = 0;
 
-        private ScenarioArguments(string scenarioPath, string outFolder)
+        private const string SWITCH_PREFIX = "--eaw-";
+        private const int DEFAULT_SETUP_WAIT_MS = 3000;
+        private const int DEFAULT_FRAME_CAP = 60;
+        private const int BATTLE_CAPTURE_ON = 1;
+
+        private ScenarioArguments(string[] commandLine)
         {
-            ScenarioPath = scenarioPath;
-            OutFolder = outFolder;
+            ScenarioPath = ValueOf(commandLine, SCENARIO_ARGUMENT);
+            OutFolder = ValueOf(commandLine, OUT_ARGUMENT);
+            SetupWaitMs = (int)NumberOf(commandLine, SETUP_WAIT_ARGUMENT, DEFAULT_SETUP_WAIT_MS);
+            FrameCap = (int)NumberOf(commandLine, FRAME_CAP_ARGUMENT, DEFAULT_FRAME_CAP);
+            IsBattleCaptureEnabled = NumberOf(commandLine, BATTLE_CAPTURE_ARGUMENT, BATTLE_CAPTURE_ON) != 0;
+            Switches = SwitchesOf(commandLine);
+            if (!Has(commandLine, LOADING_TOUR_ARGUMENT))
+            {
+                return;
+            }
+
+            LoadingTourCycles = (int)NumberOf(commandLine, LOADING_TOUR_ARGUMENT);
+            if (LoadingTourCycles == 0)
+            {
+                throw new ArgumentException($"{LOADING_TOUR_ARGUMENT} needs at least one cycle.");
+            }
+
+            LaunchUtcMs = NumberOf(commandLine, LAUNCH_ARGUMENT);
         }
 
         public string ScenarioPath { get; }
         public string OutFolder { get; }
+        /// <summary>Battles of the loading tour; 0 = no tour.</summary>
+        public int LoadingTourCycles { get; }
+        public bool IsLoadingTour => LoadingTourCycles > 0;
+        /// <summary>Time the loading tour stays on the setup screen before it presses Start.</summary>
+        public int SetupWaitMs { get; }
+        /// <summary>Frame rate of the loading tour with vSync off; <see cref="UNCAPPED"/> = no cap.</summary>
+        public int FrameCap { get; }
+        public bool IsBattleCaptureEnabled { get; }
+        public long LaunchUtcMs { get; }
+        /// <summary>Every <c>--eaw-*</c> switch as given, with its value.</summary>
+        public string[] Switches { get; }
 
-        /// <summary>False without <see cref="SCENARIO_ARGUMENT"/>; a scenario without its values is an error.</summary>
+        /// <summary>
+        /// False without <see cref="SCENARIO_ARGUMENT"/> and <see cref="LOADING_TOUR_ARGUMENT"/>; a missing or invalid
+        /// value is an error.
+        /// </summary>
         public static bool TryParse(string[] commandLine, out ScenarioArguments arguments)
         {
             arguments = null;
-            if (Array.IndexOf(commandLine, SCENARIO_ARGUMENT) < 0) return false;
-            arguments = new ScenarioArguments(ValueOf(commandLine, SCENARIO_ARGUMENT), ValueOf(commandLine, OUT_ARGUMENT));
+            if (!Has(commandLine, SCENARIO_ARGUMENT) && !Has(commandLine, LOADING_TOUR_ARGUMENT)) return false;
+            arguments = new ScenarioArguments(commandLine);
             return true;
         }
+
+        private static bool Has(string[] commandLine, string name) => Array.IndexOf(commandLine, name) >= 0;
 
         private static string ValueOf(string[] commandLine, string name)
         {
@@ -36,6 +87,35 @@ namespace EmpireAtWar.Composition
             }
 
             return commandLine[index + 1];
+        }
+
+        private static long NumberOf(string[] commandLine, string name, int defaultValue) =>
+            Has(commandLine, name) ? NumberOf(commandLine, name) : defaultValue;
+
+        private static long NumberOf(string[] commandLine, string name)
+        {
+            string value = ValueOf(commandLine, name);
+            // NumberStyles.None: digits only, so a sign, a decimal point or the next switch is an error.
+            if (!long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out long number))
+            {
+                throw new ArgumentException($"{name} needs a whole number, not '{value}'.");
+            }
+
+            return number;
+        }
+
+        private static string[] SwitchesOf(string[] commandLine)
+        {
+            var switches = new List<string>();
+            for (int i = 0; i < commandLine.Length; i++)
+            {
+                if (commandLine[i].StartsWith(SWITCH_PREFIX, StringComparison.Ordinal))
+                {
+                    switches.Add(i + 1 < commandLine.Length ? commandLine[i] + " " + commandLine[i + 1] : commandLine[i]);
+                }
+            }
+
+            return switches.ToArray();
         }
     }
 }

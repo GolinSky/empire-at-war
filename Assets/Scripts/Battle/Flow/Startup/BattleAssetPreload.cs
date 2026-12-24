@@ -17,6 +17,7 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Platform.Camera;
+using EmpireAtWar.Platform.Diagnostics;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Flow
@@ -34,6 +35,7 @@ namespace EmpireAtWar.Battle.Flow
         {
             BeginShared(assets, battle, ui);
             await assets.CompletePreloadsAsync(cancellationToken);
+            LoadingCheckpoints.Mark(LoadingCheckpoint.PreloadBatch1Done);
 
             FactionCatalog factions = assets.Load<FactionCatalog>(nameof(FactionCatalog));
             UnitCatalog units = assets.Load<UnitCatalog>(nameof(UnitCatalog));
@@ -51,6 +53,7 @@ namespace EmpireAtWar.Battle.Flow
             }
             foreach (string key in PreviewKeys(assets, battle, factions, units)) assets.BeginPreloadComponent<UnitSpawnView>(key);
             await assets.CompletePreloadsAsync(cancellationToken);
+            LoadingCheckpoints.Mark(LoadingCheckpoint.PreloadBatch2Done);
 
             foreach (SquadronType squadron in Squadrons(assets, battle))
             {
@@ -63,6 +66,7 @@ namespace EmpireAtWar.Battle.Flow
                 foreach (string key in DeferredPrefabKeys(assets, battle)) assets.BeginPreloadPrefab(key);
             }
             await assets.CompletePreloadsAsync(cancellationToken);
+            LoadingCheckpoints.Mark(LoadingCheckpoint.PreloadBatch3Done);
         }
 
         // Prefabs first instantiated after startup: ship and structure views, then every wreck. Needs the data

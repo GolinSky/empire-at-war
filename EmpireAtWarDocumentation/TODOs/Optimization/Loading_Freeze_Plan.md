@@ -164,6 +164,7 @@ tags:
 
 ## Related
 
+- [[TODOs/Optimization/Loading_Speed_And_Prewarm_Plan]] — 2026-12-24: Player baseline (step 0 and 7 here), lever ranking, menu-time battle preload, memory gate, squadron prewarm time budget.
 - [[TODOs/Optimization/Battle_Start_Hitch_Plan]] — owns post-activation/reveal hitches, incl. `BattleAssetWarmup` pacing (2026-11-06 Editor profile).
 - [[Done/Refactoring/Battle_Startup_Sequence_Plan]] — `BattleState.Loading` sequence hosts step 3.
 - [[Done/Optimization/Squadron_Pooling_Plan]] — origin of prewarm.

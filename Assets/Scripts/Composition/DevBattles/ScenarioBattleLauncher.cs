@@ -47,7 +47,8 @@ namespace EmpireAtWar.Composition
 
         public void Initialize()
         {
-            if (ScenarioArguments.TryParse(Environment.GetCommandLineArgs(), out ScenarioArguments arguments))
+            if (ScenarioArguments.TryParse(Environment.GetCommandLineArgs(), out ScenarioArguments arguments) &&
+                !arguments.IsLoadingTour)
             {
                 _ = LaunchAsync(arguments);
             }
@@ -57,6 +58,16 @@ namespace EmpireAtWar.Composition
         public string StartBattle(ScenarioFile file)
         {
             ScenarioFile.BattleSetup battle = file.battle;
+            SetUpLobby(battle);
+            _gameFlow.StartBattle(SkirmishPreset.Create(_lobby.CreatePlayers(), _lobby.Planet, _lobby.MapSize,
+                _lobby.VictoryCondition, _lobby.StartingMoney, _lobby.SuperWeapons, _lobby.Ruleset, battle.seed,
+                MapSpec.NO_DOCK_LIMIT).Build());
+            return $"started {battle.mapSize} {battle.planet} seed={battle.seed}";
+        }
+
+        /// <summary>Applies the players, map size and planet of a "battle" block to the skirmish lobby.</summary>
+        public void SetUpLobby(ScenarioFile.BattleSetup battle)
+        {
             for (int slot = 0; slot < _lobby.Slots.Count; slot++)
             {
                 SetUpSlot(slot, battle);
@@ -68,11 +79,14 @@ namespace EmpireAtWar.Composition
             {
                 throw new InvalidOperationException("Skirmish lobby cannot start with this setup.");
             }
+        }
 
-            _gameFlow.StartBattle(SkirmishPreset.Create(_lobby.CreatePlayers(), _lobby.Planet, _lobby.MapSize,
-                _lobby.VictoryCondition, _lobby.StartingMoney, _lobby.SuperWeapons, _lobby.Ruleset, battle.seed,
-                MapSpec.NO_DOCK_LIMIT).Build());
-            return $"started {battle.mapSize} {battle.planet} seed={battle.seed}";
+        /// <summary>The window of every scripted run; the caller has awaited the saved settings, which it overrides.</summary>
+        internal static async Task ApplyWindowAsync(DisplaySettingsApplier display)
+        {
+            var window = new DisplaySettingsData { WindowMode = DisplayWindowMode.Windowed };
+            window.SetResolution(WINDOW_WIDTH, WINDOW_HEIGHT);
+            await display.ApplyDisplayAsync(window);
         }
 
         private async Task LaunchAsync(ScenarioArguments arguments)
@@ -89,9 +103,7 @@ namespace EmpireAtWar.Composition
                 await Awaitable.NextFrameAsync();
                 await _settings.Initialization;
                 DiagnosticsSwitches.Apply(writeBattleLogFiles: true, DiagnosticsSwitches.DetailedConsoleLogs);
-                var window = new DisplaySettingsData { WindowMode = DisplayWindowMode.Windowed };
-                window.SetResolution(WINDOW_WIDTH, WINDOW_HEIGHT);
-                await _display.ApplyDisplayAsync(window);
+                await ApplyWindowAsync(_display);
                 Debug.Log(StartBattle(ScenarioFile.Read(arguments.ScenarioPath)));
             }
             catch (Exception exception)

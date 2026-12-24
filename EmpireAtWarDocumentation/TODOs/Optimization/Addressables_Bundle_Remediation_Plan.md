@@ -4,7 +4,7 @@ status: in-progress
 created: 2026-10-24
 tags:
   - flag/important
-  - flag/issue
+  - "flag/issue\r"
 ---
 # Addressables Bundle Remediation
 
@@ -167,3 +167,28 @@ tags:
 - Canonical guidance: [[AssetPipeline/Guides/ADDRESSABLES_BUNDLE_GUIDE]]. Selected ownership, alias, preview, mixer and overlap lessons reconciled against live source/assets and dated reports; extraction revisit resolved.
 - `flag/issue`: current `View.asset` holds Recalcitrant/Peleset/Wavecrest wrecks and Bulwark wreck/preview while their main views are in `SeparatistUnitViews`. Serialized drift confirmed; impact unmeasured. Review lifetime intent and reconcile ownership with a matching layout here; no assets moved in this documentation task.
 - Source verification 2026-10-29: 608 address rows, zero duplicate addresses; four faction schemas PackTogether/CRC off; VenatorII alias intact. Historical build totals remain dated evidence; no tests/builds/Play Mode run. Existing Phase 7 runtime gates and plan status remain open.
+
+
+## December 24 regression
+
+- Ranking and measurement → [[TODOs/Optimization/Loading_Speed_And_Prewarm_Plan|Loading Speed and Prewarm Plan]] (lever C).
+- Layout `buildlayout_2026.12.22.13.13.23.json`: **127 duplicated assets / 216.2 MB** uncompressed (October acceptance: 0). Predates the 23–24 December ships and `UnderworldUnitViews`.
+- 90 assets / 208.3 MB in `EmpireUnitViews` + `View` ← `ChimaeraWreckView` (143 MB), `DevastatorWreckView` (102 MB), `ArquitensImperialCruiserWreckView` (26 MB) are `View` entries.
+- Root cause: `Assets/Scripts/Editor/Rendering/ShipWreckBuilder.cs:210` → `settings.FindGroup("View")` for every built wreck. Import scripts build the wreck first and move it in `Register` (`BuildAotrCapitals.cs:687` → `:878`); these three were never moved.
+- `View` today: 45 entries (14 after the October split). `MandalorianKeldabe`, `InterceptorFrigate` and `IPV1` (ship, preview, wreck) are in all 5 faction rosters → `View` is their correct owner.
+- Faction membership lives in the `*Faction.asset` rosters; `ShipDefinition` has no faction field.
+- Other sets: `Model`+`Ui` 9 / 1.8 MB (ability icons, tactical markers), `Data`+`Model` 8 / 2.1 MB, `EmpireUnitViews`+`RepublicUnitViews`+`View` 1 / 2.8 MB, the rest < 1 MB each.
+- `Ui` bundle 4.4 → 176.9 MB: planet art through `MapGenerationSettings.planetPrefabs` → lever P in the linked plan.
+
+### Steps
+
+1. [ ] Fresh Windows content build + layout at current `main`; save the matching catalog and layout under `Logs/AddressablesAudit/2026-12-24-baseline/`.
+2. [ ] Move `ChimaeraWreckView`, `DevastatorWreckView` and `ArquitensImperialCruiserWreckView` to `EmpireUnitViews` (`CreateOrMoveEntry`; GUIDs, addresses, labels kept). Nothing else moves.
+3. [ ] `ShipWreckBuilder` puts a wreck in the group of its source view's entry. No entry yet (the import builds the wreck before `Register`) → keep `View`; `Register` moves it and step 5 catches a miss. Station, platform and facility wrecks stay in `View`.
+4. [ ] Promote the remaining shared implicit assets to `SharedIcons` / `SharedShipArt` / `SharedVfx` from the fresh layout (no Analyze auto-fix).
+5. [ ] Guard, EditMode, `Core`: for every `ShipDefinition` and `SquadronDefinition`, its view, reinforcement preview and wreck prefab entries share one group. A unit in one faction roster → that faction's `*UnitViews`; a unit in several rosters → `View`. Reads group and roster assets, no build.
+6. [ ] Local check `Tools/AddressablesAudit/check_layout.py <layout>`: prints duplicated assets and bytes per bundle set; exit 1 above 0. Not wired into Jenkins without a request.
+7. [ ] Rebuild → duplicated assets / objects / payload **0 / 0 / 0**; record bundle totals here.
+
+- Expected: −208 MB uncompressed when Empire wrecks load, smaller `View`. No load-time gain claimed until a Player capture shows one.
+- Update [[AssetPipeline/Guides/ADDRESSABLES_BUNDLE_GUIDE]] `Edge Cases` with the wreck-builder rule after step 3.

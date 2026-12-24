@@ -121,8 +121,16 @@ namespace EmpireAtWar.Composition
             builder.Register<CancelInput>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
 #if UNITY_EDITOR && !ANALYTICS_EDITOR
             builder.Register<DisabledAnalyticsService>(Lifetime.Singleton).AsImplementedInterfaces();
+#elif DEVELOPMENT_BUILD
+            if (ScenarioRegistrations.IsLoadingTour)
+                builder.Register<DisabledAnalyticsService>(Lifetime.Singleton).AsImplementedInterfaces();
+            else
+                builder.Register<UgsAnalyticsService>(Lifetime.Singleton).AsImplementedInterfaces();
 #else
             builder.Register<UgsAnalyticsService>(Lifetime.Singleton).AsImplementedInterfaces();
+#endif
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+            ScenarioRegistrations.RegisterProject(builder);
 #endif
             builder.RegisterLifecycle();
         }

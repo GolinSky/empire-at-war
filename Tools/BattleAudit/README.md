@@ -60,17 +60,16 @@ python Tools/BattleAudit/battle_audit.py combat-facing BattleTelemetry/<scene>_<
 
 Scripted and spectator battles in a development player, for numbers the Editor distorts. Results: `Logs/BattleScenarios/<runName>_<scenario>_<off|on><run>/` (`scenario.json`, `manifest.json`, `player.log`, copies of the telemetry CSVs).
 
-1. Build through the open Editor (git-ignored output; Play Mode stopped, no test run):
+1. Use the newest development build in `Builds/LoadingAudit/<yyyyMMdd-HHmmss>-<commit>/` (git-ignored). None there or too old → build one; this deletes the older ones and also runs a loading tour (`Tools/LoadingAudit/README.md`):
 
-```bash
-unity command build run --target StandaloneWindows64 --output-path Builds/DevTrial/EmpireAtWar.exe --options '["Development","DetailedBuildReport"]' --confirm true
-unity command build status --json   # poll until "completed"; add --dry-run true to the first command to validate only
+```powershell
+pwsh -File Tools/LoadingAudit/Run-LoadingAudit.ps1 -Build -Scenario Small -Runs 1
 ```
 
 2. Run `<player.exe> [runs] [runName] [scenarios...]`; scenarios default to `scenarios dreadnoughts spectator`, each with height separation off and on, on the seeds of the scenario files:
 
 ```bash
-Tools/BattleAudit/Scenarios/run_player.sh Builds/DevTrial/EmpireAtWar.exe 2 h3
+Tools/BattleAudit/Scenarios/run_player.sh "$(ls -d Builds/LoadingAudit/*/ | tail -1)EmpireAtWar.exe" 2 h3
 ```
 
 3. Read:

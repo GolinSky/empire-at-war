@@ -275,6 +275,10 @@
   - Single battle CPU owner: absorbed open items from Battle CPU Fixes, Battle Attack, Burst Jobs and [[Done/Optimization/Late_Battle_CPU_Fix_Plan|Late Battle CPU]]. Historical M2 spikes, matched runs and late-battle visual checks → [[TODOs/Optimization/Battle_CPU_Performance_Plan#Late-battle CPU follow-up]].
   - 2026-10-29 live audit: M2 Editor/Performant/1× conventional median 264.521 ms, p95 411.922 ms; prewarm Awake 27.244 ms/frame in later Profiler window. CSV + CPU/allocation ancestry + graph/debug evidence → repository `Docs/Audits/2026-10-29-Live-Battle-CPU/analysis.md`. No stop/pause, tests or gameplay edits; broader optimization remains active.
 
+- [ ] **Faster loading: Player baseline, zero bundle duplicates, battle preload in the menu** → [[TODOs/Optimization/Loading_Speed_And_Prewarm_Plan|Loading Speed and Prewarm Plan]]
+  - Status 2026-12-24: plan written from source and the 22 December layout, then reviewed by a second model and corrected; nothing built or run. 127 duplicated assets / 216 MB (three Empire wrecks left in `View`); 57 planets in both player data and `Ui` bundle.
+  - Baseline 2026-12-24 (development player, 16 tours): Start → battle visible 2.7 s small / 7.4 s 8-player at 60 FPS; squadron prewarm is 1.3 s / 5.2 s of it and frame-bound (0.28 s uncapped). Launch → menu 5.7 s with one 2.7 s frame. 0 frames > 33 ms after reveal. No memory growth over 12 battles.
+  - Next: lever B (squadron prewarm time budget), then launch attribution, then U, A+E, C. Uncommitted: capture tooling, tour runner, `Tools/LoadingAudit`.
 - [ ] **Remove startup/loading-screen freezes (sync Addressables loads, squadron prewarm)** → [[TODOs/Optimization/Loading_Freeze_Plan|Loading Freeze Plan]]
   - Status: async loads, deferred warm-up, additive scene load, CRC off implemented 2026-10-23; Editor freezes remain.
   - Next: Player baseline + matched captures; IL2CPP decision; spinner/transition/leak acceptance.

@@ -59,6 +59,9 @@ tags:
 - [ ] Development Player (IL2CPP, packed Addressables), same skirmish, Profiler attached or `Profiler.logFile` raw capture from menu → +10 s after `Running`.
 - [ ] Record: frames > 33 ms between `FadeOut` start and +5 s; per-batch warm-up cost; activation frame.
 
+- Player result 2026-12-24 ([[TODOs/Optimization/Loading_Speed_And_Prewarm_Plan#Step 1: Player baseline (done 2026-12-24)|baseline]]): development IL2CPP player, `Cinematic`, 60 FPS cap, RTX 5070, idle local player. Fade-out start → +5 s: **0 frames > 33 ms, longest 17 ms** in 42 battles (2-player Small and 8-player Large). Warm-up read 350–1,060 ms of objects on the loading thread in that window. Not recorded: per-batch warm-up cost, activation frame, frames after +5 s.
+- Phase 2 has no measured target on this PC. Keep the plan open for a weaker PC or a battle with early purchases; do not change pacing without such a capture.
+
 ### Phase 2 — fix (pick from Phase 1)
 - [ ] A: warm-up `MAX_IN_FLIGHT` 4 → 1 plus a frame yield between completions; keep `backgroundLoadingPriority = BelowNormal` (or `Low`) during warm-up.
 - [ ] B: start warm-up after a quiet delay (e.g. 2–3 s after `Running`) or when no load is in flight.
@@ -85,6 +88,9 @@ tags:
 - `Assets/Scripts/Services/Repository/BattleAssetWarmup.cs`, `BattleAssetPreload.cs`, `CachedAssetService.cs`
 - `Assets/Scripts/Services/SceneService/SceneService.cs`
 - `Assets/Scripts/Services/Squadron/SquadronPool.cs`
+
+## Related
+- [[TODOs/Optimization/Loading_Speed_And_Prewarm_Plan]] — 2026-12-24: shared Player capture (`BattleReveal` row covers Phase 1 here); its lever A phase 2 loads the deferred prefabs in the menu, which may leave `BattleAssetWarmup` nothing to do. Re-rank fixes A–D after that.
 
 ## TODO
 - Evidence source: Editor Profiler buffer (not saved to disk); capture Phase 0/1 data to `Logs/BattleStartHitch/<timestamp>/`.

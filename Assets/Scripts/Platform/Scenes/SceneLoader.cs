@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using EmpireAtWar.Composition;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Diagnostics;
 using EmpireAtWar.Platform.Networking;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -102,6 +103,7 @@ namespace EmpireAtWar.Platform.Scenes
             OnSceneActivation?.Invoke(_sceneModel.GetSceneType(scene));
             if (_sceneModel.IsLoadingScene(scene))
             {
+                LoadingCheckpoints.Mark(LoadingCheckpoint.LoadingSceneLoaded);
                 _loadingScene = scene;
                 SceneType target = TargetScene;
                 CancellationToken cancellationToken = _loadCancellation.Token;
@@ -109,6 +111,7 @@ namespace EmpireAtWar.Platform.Scenes
             }
             else
             {
+                LoadingCheckpoints.Mark(LoadingCheckpoint.TargetSceneActivated);
                 Application.backgroundLoadingPriority = UnityEngine.ThreadPriority.BelowNormal;
                 if (loadSceneMode == LoadSceneMode.Additive) ReplaceLoadingScene(scene);
             }
@@ -120,12 +123,14 @@ namespace EmpireAtWar.Platform.Scenes
             {
                 // The loading screen renders its first frame before any load starts.
                 await Awaitable.NextFrameAsync(cancellationToken);
+                LoadingCheckpoints.Mark(LoadingCheckpoint.LoadingSceneFirstFrame);
                 if (target == SceneType.Battle)
                     await _projectScope.BattlePreloader.PrepareAsync(_projectScope.Session.Battle,
                         _projectScope.Session.PendingBattleSave != null, cancellationToken);
                 cancellationToken.ThrowIfCancellationRequested();
                 if (_sceneParent == null)
                     _sceneParent = LifetimeScope.EnqueueParent(_projectScope);
+                LoadingCheckpoints.Mark(LoadingCheckpoint.TargetSceneLoadStarted);
                 // Additive: a Single load would run Unity's blocking unused-asset sweep and GC only to free the
                 // loading scene.
                 _asyncOperation = SceneManager.LoadSceneAsync(_sceneModel.GetScene(target).SceneName, LoadSceneMode.Additive);

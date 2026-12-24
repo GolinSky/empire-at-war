@@ -91,8 +91,17 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         public BattleDefinition CreateBattle()
         {
             return SkirmishPreset.Create(CreatePlayers(), Planet, MapSize,
-                VictoryCondition, StartingMoney, SuperWeapons, Ruleset, SkirmishPreset.NewMapSeed(), MapSpec.NO_DOCK_LIMIT).Build();
+                VictoryCondition, StartingMoney, SuperWeapons, Ruleset, NextMapSeed(), MapSpec.NO_DOCK_LIMIT).Build();
         }
+
+#if DEVELOPMENT_BUILD || UNITY_EDITOR
+        /// <summary>Loading tours only: the map seed of the next battles; null = a fresh seed per battle.</summary>
+        internal int? FixedMapSeed { get; set; }
+
+        private int NextMapSeed() => FixedMapSeed ?? SkirmishPreset.NewMapSeed();
+#else
+        private static int NextMapSeed() => SkirmishPreset.NewMapSeed();
+#endif
 
         /// <param name="occupant">
         /// Offline, row 0 stays the local player: Human, or Spectator to only watch the AI rows; other rows pick

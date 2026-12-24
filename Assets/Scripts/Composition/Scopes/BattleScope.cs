@@ -157,6 +157,7 @@ namespace EmpireAtWar.Composition
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
             ScenarioRegistrations.RegisterBattle(builder);
 #endif
+            LoadingCheckpoints.Mark(LoadingCheckpoint.BattleScopeConfigured);
         }
 
         protected override void OnDestroy()

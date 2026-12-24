@@ -1,0 +1,12 @@
+{
+ "note": "Loading tour, small: Republic (human) vs Separatist, Small Coruscant, fixed seed.",
+ "battle": {
+  "mapSize": "Small",
+  "planet": "Coruscant",
+  "seed": 20261224,
+  "players": [
+   {"occupant": "Human", "faction": "Republic", "team": 0},
+   {"occupant": "AiMedium", "faction": "Separatist", "team": 1}
+  ]
+ }
+}
