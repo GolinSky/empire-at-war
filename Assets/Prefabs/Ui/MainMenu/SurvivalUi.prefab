@@ -1860,7 +1860,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0}
   m_AnchoredPosition: {x: 0, y: -8}
-  m_SizeDelta: {x: 0, y: 160}
+  m_SizeDelta: {x: 0, y: 304}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &8699371697076592429
 CanvasRenderer:
@@ -2071,7 +2071,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   borderColor: {r: 0.20392157, g: 0.2627451, b: 0.34117648, a: 1}
-  bevel: 14
+  cornerRadius: 14
 --- !u!1 &1983131992299117302
 GameObject:
   m_ObjectHideFlags: 0
@@ -4277,7 +4277,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0}
   m_AnchoredPosition: {x: 0, y: -8}
-  m_SizeDelta: {x: 0, y: 160}
+  m_SizeDelta: {x: 0, y: 256}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &4017717717177285253
 CanvasRenderer:
@@ -5750,7 +5750,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0}
   m_AnchoredPosition: {x: 0, y: -8}
-  m_SizeDelta: {x: 0, y: 160}
+  m_SizeDelta: {x: 0, y: 256}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &2123528568470802720
 CanvasRenderer:
@@ -7780,6 +7780,26 @@ MonoBehaviour:
   - {fileID: 262353744360251970}
   - {fileID: 3739669596111238021}
   tooltipHover: {fileID: 6634980019730451171}
+--- !u!114 &6634980019730451171
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5595030003310308647}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f15b60cceedcfd4787c5736b5813dab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Components.Ui.Tooltip.TooltipHoverView
+  triggers:
+  - {fileID: 7316212632526498491}
+  - {fileID: 4731584985569055206}
+  - {fileID: 2975379119022579902}
+  - {fileID: 6952412982730602116}
+  - {fileID: 1128721904497898918}
+  - {fileID: 7222479795999548045}
+  - {fileID: 599804274895202094}
 --- !u!1 &5631932934187781867
 GameObject:
   m_ObjectHideFlags: 0
@@ -15430,23 +15450,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!114 &6634980019730451171
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5595030003310308647}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6f15b60cceedcfd4787c5736b5813dab, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Components.Ui.Tooltip.TooltipHoverView
-  triggers:
-  - {fileID: 7316212632526498491}
-  - {fileID: 4731584985569055206}
-  - {fileID: 2975379119022579902}
-  - {fileID: 6952412982730602116}
-  - {fileID: 1128721904497898918}
-  - {fileID: 7222479795999548045}
-  - {fileID: 599804274895202094}
