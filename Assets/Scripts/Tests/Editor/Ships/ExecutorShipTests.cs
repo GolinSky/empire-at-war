@@ -27,7 +27,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(data.IgnoresMapObstacles, Is.True);
             Assert.That(data.Abilities, Is.EquivalentTo(new[]
             {
-                ShipAbilityId.TractorBeam, ShipAbilityId.BoostWeaponPower
+                TestAbilities.TRACTOR_BEAM, TestAbilities.BOOST_WEAPON_POWER
             }));
             GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
             HealthComponent health = view.GetComponentsInChildren<HealthComponent>(true).Single();
@@ -89,8 +89,8 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(AssetDatabase.GUIDToAssetPath(unit.ReinforcementPreview.AssetGUID),
                 Is.EqualTo("Assets/Prefabs/Ui/Reinforcement/ExecutorReinforcementView.prefab"));
             ShipAbilityCatalog catalog = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>("Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset");
-            Assert.That(catalog.Get(ShipAbilityId.ExecutorLaserBeam).Settings, Is.Not.Null);
-            Assert.That(catalog.Get(ShipAbilityId.TractorBeam).Settings, Is.Not.Null);
+            Assert.That(catalog.Get(TestAbilities.EXECUTOR_LASER_BEAM).Settings, Is.Not.Null);
+            Assert.That(catalog.Get(TestAbilities.TRACTOR_BEAM).Settings, Is.Not.Null);
         }
 
         [TestCase("Assets/Prefabs/Models/Ships/Empire/Models/Executor.prefab")]

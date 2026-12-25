@@ -38,6 +38,8 @@ namespace EmpireAtWar.Editor.Validation
                 .Select(facility => ((Object)content.MiningFacilities, (int)facility.FacilityType, facility.Key)).ToArray();
             (Object, int, string)[] superWeapons = content.SuperWeapons.SuperWeapons
                 .Select(weapon => ((Object)content.SuperWeapons, (int)weapon.SuperWeaponType, weapon.Key)).ToArray();
+            (Object, int, string)[] abilities = content.ShipAbilities.Abilities
+                .Select(ability => ((Object)content.ShipAbilities, (int)ability.Id, ability.Definition.Key)).ToArray();
             (Object, int, string)[] research = content.GetFactions()
                 .SelectMany(faction => faction.ResearchLines.Values).Select(line => line.Definition)
                 .Where(definition => definition != null).Distinct()
@@ -60,6 +62,7 @@ namespace EmpireAtWar.Editor.Validation
                 .Concat(Ids("defend platform", platforms)).Concat(Keys("defend platform", platforms))
                 .Concat(Ids("mining facility", facilities)).Concat(Keys("mining facility", facilities))
                 .Concat(Ids("super weapon", superWeapons)).Concat(Keys("super weapon", superWeapons))
+                .Concat(Ids("ability", abilities)).Concat(Keys("ability", abilities))
                 .Concat(Ids("research line", research)).Concat(Keys("research line", research))
                 .Concat(content.GetFactions().SelectMany(ResearchLines));
         }

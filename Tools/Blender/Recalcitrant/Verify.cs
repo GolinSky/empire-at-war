@@ -62,7 +62,7 @@ public static class VerifyRecalcitrant
         var data = AssetDatabase.LoadAssetAtPath<ShipData>(DATA);
         Check(data.Hull==2800 && data.Shields==2500 && data.ShieldRegenTier==ShieldRegenTier.Cruiser && data.ShieldRegenerateValue==90,"Hull/shields/cruiser regeneration");
         Check(data.ShipClass==ShipClass.Frigate && data.Speed==22 && data.HangarBays.Count==0,"Frigate movement/no hangar");
-        Check(data.Abilities.SequenceEqual(new[]{ShipAbilityId.TIEAvengerPowerToWeapons}),"Power to Weapons loadout");
+        Check(data.Abilities.SequenceEqual(new[]{EmpireAtWar.Editor.EditorAbilityCatalog.Ability("TIEAvengerPowerToWeapons")}),"Power to Weapons loadout");
         var ability = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>("Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(data.Abilities.Single());
         Check(ability.DisplayName == "Power to Weapons" && ability.Icon != null && !ability.RequiresEnemyTarget,"Existing self-activated Power to Weapons definition and icon");
         var matrix = AssetDatabase.LoadAssetAtPath<DamageMatrixData>("Assets/Settings/Data/Models/Weapon/DamageMatrixData.asset");

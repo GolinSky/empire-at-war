@@ -128,7 +128,7 @@ namespace EmpireAtWar.Tests.Editor
             RecordingAbilities abilities = new RecordingAbilities();
             _handlers.RegisterAbilities(abilities);
 
-            _sink.Submit(new ShipAbilityCommand(TestPlayers.Human, ShipAbilityId.Cloak, new long[] { 1, 2 },
+            _sink.Submit(new ShipAbilityCommand(TestPlayers.Human, TestAbilities.CLOAK, new long[] { 1, 2 },
                 UnitOrderCommand.NO_TARGET, false, automatic: true));
 
             Assert.That(abilities.Casters, Is.EqualTo(new IEntity[] { _own }));
@@ -140,7 +140,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(true)]
         public void ShipAbilityCommand_RoundTripsAutomaticFlag(bool automatic)
         {
-            var command = new ShipAbilityCommand(TestPlayers.Human, ShipAbilityId.ConcentrateFire,
+            var command = new ShipAbilityCommand(TestPlayers.Human, TestAbilities.CONCENTRATE_FIRE,
                 new long[] { 1 }, 2, cancel: false, automatic: automatic);
             using NetworkWriterPooled writer = NetworkWriterPool.Get();
             writer.WriteShipAbilityCommand(command);

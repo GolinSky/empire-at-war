@@ -15,7 +15,7 @@ namespace EmpireAtWar.Battle.Abilities
         [SerializeField] private WeaponProfile beam;
 
         public float SpeedMultiplier => speedMultiplier;
-        internal override HardPointType RequiredSubsystem => HardPointType.TractorBeam;
+        public override HardPointType RequiredSubsystem => HardPointType.TractorBeam;
         public WeaponProfile Beam => beam;
         public override AbilityTargetSharing TargetSharing => AbilityTargetSharing.Exclusive;
 

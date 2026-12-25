@@ -89,7 +89,7 @@ public static class KeldabeVerify
         Expect(data.Roles.HasFlag(UnitRole.Carrier), "carrier role");
         Expect(view.GetComponentsInChildren<Component>(true).All(c => c != null), "missing script");
         Expect(data.Hull == 48000f && data.Shields == 36000f && data.WeaponDamageMultiplier == 1.8f && data.HeightTier == ShipHeightTier.Low && data.Speed == 30f && data.ShipClass == ShipClass.Capital, "plan values");
-        Expect(data.Abilities.SequenceEqual(new[] { ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostWeaponPower }), "abilities");
+        Expect(data.Abilities.SequenceEqual(new[] { EmpireAtWar.Editor.EditorAbilityCatalog.Ability("BoostShieldPower"), EmpireAtWar.Editor.EditorAbilityCatalog.Ability("BoostWeaponPower") }), "abilities");
 
         Expect(data.name == "KeldabeShipData" && data.Wreck.name == "KeldabeWreckData" && view.name == "KeldabeShipView", "asset names");
         SerializedProperty jobs = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>(

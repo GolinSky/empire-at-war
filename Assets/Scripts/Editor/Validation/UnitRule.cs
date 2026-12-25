@@ -23,6 +23,7 @@ namespace EmpireAtWar.Editor.Validation
         public const string ICON = "unit.icon";
         public const string ADDRESSABLE = "unit.addressable";
         public const string BAKED = "unit.baked-summary";
+        public const string ABILITY = "unit.ability";
 
         public IEnumerable<ContentFinding> Check(ContentAssets content) =>
             content.GetShips().SelectMany(ship => CheckShip(content, ship))
@@ -33,6 +34,11 @@ namespace EmpireAtWar.Editor.Validation
             ShipData data = ContentAssets.LoadReferenced<ShipData>(definition.Data.AssetGUID);
             ShipEntity view = ContentAssets.LoadComponent<ShipEntity>(definition.View);
             IEnumerable<ContentFinding> findings = CheckReferences(content, definition, definition.Data, data, view);
+            if (data != null)
+            {
+                findings = findings.Concat(CheckAbilities(content, definition, data, data.Abilities));
+            }
+
             if (view == null)
             {
                 return findings;
@@ -43,7 +49,8 @@ namespace EmpireAtWar.Editor.Validation
                 return findings.Append(NoBindings(view));
             }
 
-            findings = findings.Concat(CheckPrefab(view)).Concat(CheckShipComponents(view, data));
+            AbilityUnitParts parts = data == null ? AbilityUnitParts.None : GetAbilityParts(content, data.Abilities);
+            findings = findings.Concat(CheckPrefab(view)).Concat(CheckShipComponents(view, parts));
             return data == null
                 ? findings
                 : findings.Concat(EntityPrefabContract.CheckHangar(view.gameObject, view.Bindings, data.HangarBays.Count))
@@ -55,6 +62,11 @@ namespace EmpireAtWar.Editor.Validation
             SquadronData data = ContentAssets.LoadReferenced<SquadronData>(definition.Data.AssetGUID);
             SquadronEntity view = ContentAssets.LoadComponent<SquadronEntity>(definition.View);
             IEnumerable<ContentFinding> findings = CheckReferences(content, definition, definition.Data, data, view);
+            if (data != null)
+            {
+                findings = findings.Concat(CheckAbilities(content, definition, data, data.Abilities));
+            }
+
             if (view == null)
             {
                 return findings;
@@ -65,7 +77,8 @@ namespace EmpireAtWar.Editor.Validation
                 return findings.Append(NoBindings(view));
             }
 
-            findings = findings.Concat(CheckPrefab(view)).Concat(CheckSquadronComponents(view, data));
+            AbilityUnitParts parts = data == null ? AbilityUnitParts.None : GetAbilityParts(content, data.Abilities);
+            findings = findings.Concat(CheckPrefab(view)).Concat(CheckSquadronComponents(view, parts));
             return data == null
                 ? findings
                 : findings.Concat(CheckLoadout(definition, data, data.WeaponLoadout, view))
@@ -115,8 +128,19 @@ namespace EmpireAtWar.Editor.Validation
                 .Concat(EntityPrefabContract.CheckInjectables(view.gameObject, view.Bindings))
                 .Concat(EntityPrefabContract.CheckWeaponMounts(view.gameObject));
 
+        private static IEnumerable<ContentFinding> CheckAbilities(ContentAssets content, UnitDefinition definition,
+            Object data, IReadOnlyList<ShipAbilityId> abilities) =>
+            abilities.Where(id => content.ShipAbilities.Abilities.All(row => row.Id != id))
+                .Select(id => ContentFinding.Error(ABILITY, data,
+                    $"{definition.Key}: ability id {(int)id} is not in the {nameof(ShipAbilityCatalog)}"));
+
+        // Reads the rows directly: an unknown id is its own finding and must not stop the other checks.
+        private static AbilityUnitParts GetAbilityParts(ContentAssets content, IReadOnlyList<ShipAbilityId> abilities) =>
+            content.ShipAbilities.Abilities.Where(row => abilities.Contains(row.Id) && row.Definition.Settings != null)
+                .Aggregate(AbilityUnitParts.None, (parts, row) => parts | row.Definition.Settings.UnitParts);
+
         // Mirrors ShipInstaller.
-        private static IEnumerable<ContentFinding> CheckShipComponents(ShipEntity view, ShipData data)
+        private static IEnumerable<ContentFinding> CheckShipComponents(ShipEntity view, AbilityUnitParts parts)
         {
             EntityBindings bindings = view.Bindings;
             IEnumerable<ContentFinding> findings = EntityPrefabContract.CheckComponents(view,
@@ -130,13 +154,13 @@ namespace EmpireAtWar.Editor.Validation
                 (nameof(bindings.AudioDialog), new[] { bindings.AudioDialog }),
                 (nameof(UnitRenderStateComponent), bindings.Injectables.OfType<UnitRenderStateComponent>()),
                 (nameof(ShipEngineGlowComponent), bindings.Injectables.OfType<ShipEngineGlowComponent>()));
-            if (data != null && data.Abilities.Contains(ShipAbilityId.Interdict))
+            if ((parts & AbilityUnitParts.GravityWellEmitter) != 0)
             {
                 findings = findings.Concat(EntityPrefabContract.CheckComponents(view,
                     (nameof(bindings.GravityWellEmitter), new[] { bindings.GravityWellEmitter })));
             }
 
-            if (data != null && data.Abilities.Contains(ShipAbilityId.Cloak))
+            if ((parts & AbilityUnitParts.Cloak) != 0)
             {
                 findings = findings.Concat(EntityPrefabContract.CheckComponents(view,
                     (nameof(bindings.Cloak), new[] { bindings.Cloak })));
@@ -146,7 +170,7 @@ namespace EmpireAtWar.Editor.Validation
         }
 
         // Mirrors SquadronInstaller.
-        private static IEnumerable<ContentFinding> CheckSquadronComponents(SquadronEntity view, SquadronData data)
+        private static IEnumerable<ContentFinding> CheckSquadronComponents(SquadronEntity view, AbilityUnitParts parts)
         {
             EntityBindings bindings = view.Bindings;
             IEnumerable<ContentFinding> findings = EntityPrefabContract.CheckComponents(view,
@@ -157,7 +181,7 @@ namespace EmpireAtWar.Editor.Validation
                 (nameof(bindings.SquadronFlight), new[] { bindings.SquadronFlight }),
                 (nameof(bindings.SquadronIcon), new[] { bindings.SquadronIcon }),
                 (nameof(bindings.AudioDialog), new[] { bindings.AudioDialog }));
-            return data != null && data.Abilities.Contains(ShipAbilityId.LockSFoils)
+            return (parts & AbilityUnitParts.SFoils) != 0
                 ? findings.Concat(EntityPrefabContract.CheckComponents(view,
                     (nameof(bindings.SFoils), new[] { bindings.SFoils })))
                 : findings;

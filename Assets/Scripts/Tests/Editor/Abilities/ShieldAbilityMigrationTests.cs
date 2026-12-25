@@ -1,8 +1,9 @@
-using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using EmpireAtWar.Battle.Abilities;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Vision;
 using EmpireAtWar.Platform.Audio;
@@ -18,26 +19,26 @@ namespace EmpireAtWar.Tests.Editor
     {
         private const string CATALOG_PATH = "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset";
 
-        [TestCase(13, ShipAbilityId.BoostShieldPower)]
-        [TestCase(15, ShipAbilityId.BoostShieldPower)]
-        [TestCase(17, ShipAbilityId.BoostShieldPower)]
-        [TestCase(26, ShipAbilityId.BoostShieldPower)]
-        [TestCase(34, ShipAbilityId.BoostShieldPower)]
-        [TestCase(45, ShipAbilityId.BoostShieldPower)]
-        [TestCase(53, ShipAbilityId.BoostShieldPower)]
-        [TestCase(14, ShipAbilityId.BoostEnginePower)]
-        [TestCase(21, ShipAbilityId.BoostEnginePower)]
-        [TestCase(37, ShipAbilityId.BoostEnginePower)]
-        [TestCase(12, ShipAbilityId.BoostWeaponPower)]
-        [TestCase(20, ShipAbilityId.BoostWeaponPower)]
-        [TestCase(23, ShipAbilityId.BoostWeaponPower)]
-        [TestCase(31, ShipAbilityId.BoostWeaponPower)]
-        [TestCase(32, ShipAbilityId.BoostWeaponPower)]
-        [TestCase(38, ShipAbilityId.BoostWeaponPower)]
+        [TestCase(13, TestAbilities.BOOST_SHIELD_POWER)]
+        [TestCase(15, TestAbilities.BOOST_SHIELD_POWER)]
+        [TestCase(17, TestAbilities.BOOST_SHIELD_POWER)]
+        [TestCase(26, TestAbilities.BOOST_SHIELD_POWER)]
+        [TestCase(34, TestAbilities.BOOST_SHIELD_POWER)]
+        [TestCase(45, TestAbilities.BOOST_SHIELD_POWER)]
+        [TestCase(53, TestAbilities.BOOST_SHIELD_POWER)]
+        [TestCase(14, TestAbilities.BOOST_ENGINE_POWER)]
+        [TestCase(21, TestAbilities.BOOST_ENGINE_POWER)]
+        [TestCase(37, TestAbilities.BOOST_ENGINE_POWER)]
+        [TestCase(12, TestAbilities.BOOST_WEAPON_POWER)]
+        [TestCase(20, TestAbilities.BOOST_WEAPON_POWER)]
+        [TestCase(23, TestAbilities.BOOST_WEAPON_POWER)]
+        [TestCase(31, TestAbilities.BOOST_WEAPON_POWER)]
+        [TestCase(32, TestAbilities.BOOST_WEAPON_POWER)]
+        [TestCase(38, TestAbilities.BOOST_WEAPON_POWER)]
         public void LegacySave_ValidatesAndRestoresSharedAbilityWithoutShorteningCooldown(int legacyId, ShipAbilityId currentId)
         {
-            AbilitySlotSave save = JsonUtility.FromJson<AbilitySlotSave>(
-                $"{{\"id\":{legacyId},\"state\":2,\"timeLeft\":83.5}}");
+            AbilitySlotSave save = Migrate(new[] { JsonUtility.FromJson<AbilitySlotSave>(
+                $"{{\"id\":{legacyId},\"state\":2,\"timeLeft\":83.5}}") })[0];
             Assert.That(save.Id, Is.EqualTo(currentId));
             Assert.DoesNotThrow(() => Validate(new[] { save }, new[] { currentId }));
 
@@ -55,15 +56,15 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void LegacySave_PreservesSlotOrderAndUnrelatedIds()
         {
-            AbilitySlotSave[] slots =
+            AbilitySlotSave[] slots = Migrate(new[]
             {
                 JsonUtility.FromJson<AbilitySlotSave>("{\"id\":7,\"state\":0,\"timeLeft\":0}"),
                 JsonUtility.FromJson<AbilitySlotSave>("{\"id\":17,\"state\":0,\"timeLeft\":0}")
-            };
+            });
             Assert.DoesNotThrow(() => Validate(slots,
-                new[] { ShipAbilityId.ConcentrateFire, ShipAbilityId.BoostShieldPower }));
+                new[] { TestAbilities.CONCENTRATE_FIRE, TestAbilities.BOOST_SHIELD_POWER }));
             Assert.That(slots.Length, Is.EqualTo(2));
-            Assert.That(slots[0].Id, Is.EqualTo(ShipAbilityId.ConcentrateFire));
+            Assert.That(slots[0].Id, Is.EqualTo(TestAbilities.CONCENTRATE_FIRE));
             Assert.That(slots[1].State, Is.EqualTo(ShipAbilityState.Ready));
         }
 
@@ -75,10 +76,8 @@ namespace EmpireAtWar.Tests.Editor
                 JsonUtility.FromJson<AbilitySlotSave>("{\"id\":13,\"state\":2,\"timeLeft\":60}"),
                 JsonUtility.FromJson<AbilitySlotSave>("{\"id\":26,\"state\":2,\"timeLeft\":90}")
             };
-            var error = Assert.Throws<TargetInvocationException>(() =>
-                Validate(slots, new[] { ShipAbilityId.BoostShieldPower }));
-            Assert.That(error.InnerException, Is.TypeOf<InvalidDataException>());
-            Assert.That(error.InnerException.Message, Does.Contain("multiple shield power slots"));
+            var error = Assert.Throws<InvalidDataException>(() => Migrate(slots));
+            Assert.That(error.Message, Does.Contain("multiple shield power slots"));
             Assert.That(slots.Length, Is.EqualTo(2));
             Assert.That(slots[1].TimeLeft, Is.EqualTo(90f));
         }
@@ -93,14 +92,14 @@ namespace EmpireAtWar.Tests.Editor
         {
             ShipData data = AssetDatabase.LoadAssetAtPath<ShipData>(
                 "Assets/Settings/Data/Ship/" + ship + "ShipData.asset");
-            Assert.That(data.Abilities[slot], Is.EqualTo(ShipAbilityId.BoostShieldPower));
+            Assert.That(data.Abilities[slot], Is.EqualTo(TestAbilities.BOOST_SHIELD_POWER));
         }
 
         [Test]
         public void Catalog_ContainsOnlySharedShieldDefinition()
         {
             ShipAbilityCatalog catalog = Catalog();
-            ShipAbilityDefinition shared = catalog.Get(ShipAbilityId.BoostShieldPower);
+            ShipAbilityDefinition shared = catalog.Get(TestAbilities.BOOST_SHIELD_POWER);
             Assert.That(shared.Settings, Is.TypeOf<BoostShieldPowerSettings>());
             Assert.That(shared.CanCancel, Is.True);
             using var serialized = new SerializedObject(catalog);
@@ -109,7 +108,7 @@ namespace EmpireAtWar.Tests.Editor
             for (int i = 0; i < entries.arraySize; i++)
             {
                 int id = entries.GetArrayElementAtIndex(i).FindPropertyRelative("key").intValue;
-                Assert.That(Enum.IsDefined(typeof(ShipAbilityId), id), Is.True, $"Obsolete catalog id {id}");
+                Assert.That(Catalog().Abilities.Any(row => (int)row.Id == id), Is.True, $"Obsolete catalog id {id}");
                 Assert.That(seen.Add(id), Is.True, $"Duplicate catalog id {id}");
                 if (catalog.Get((ShipAbilityId)id).Settings is BoostShieldPowerSettings)
                 {
@@ -135,7 +134,7 @@ namespace EmpireAtWar.Tests.Editor
             for (int i = 0; i < entries.arraySize; i++)
             {
                 int id = entries.GetArrayElementAtIndex(i).FindPropertyRelative("abilityId").intValue;
-                Assert.That(Enum.IsDefined(typeof(ShipAbilityId), id), Is.True, $"Obsolete audio id {id}");
+                Assert.That(Catalog().Abilities.Any(row => (int)row.Id == id), Is.True, $"Obsolete audio id {id}");
                 Assert.That(seen.Add(id), Is.True, $"Duplicate audio id {id}");
             }
             Assert.That(seen, Does.Contain(3));
@@ -144,7 +143,11 @@ namespace EmpireAtWar.Tests.Editor
         private static ShipAbilityCatalog Catalog() => AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(CATALOG_PATH);
 
         private static void Validate(AbilitySlotSave[] slots, IReadOnlyList<ShipAbilityId> expected) =>
-            typeof(BattleSaveValidator).GetMethod("ValidateAbilities", BindingFlags.Static | BindingFlags.NonPublic)
-                .Invoke(null, new object[] { slots, expected, 42L });
+            typeof(BattleSaveValidator).GetMethod("ValidateAbilities", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(new BattleSaveValidator(null, null), new object[] { slots, expected, 42L });
+
+        // A ship without slot rules of its own, so only the retired ids change.
+        private static AbilitySlotSave[] Migrate(AbilitySlotSave[] slots) =>
+            TestSaveMigrations.Load().MigrateAbilities(UnitTypeId.Ship(TestUnits.ISDII), slots);
     }
 }

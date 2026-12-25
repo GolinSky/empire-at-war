@@ -83,7 +83,7 @@ public static class KandosiiBuilder
     // faction's 10%. Population as in the mod.
     private const int PRICE = 6200, BUILD_TIME = 50, CAPACITY = 8;
     // The faction rule for a ship without a source ability the project has (user 2026-12-22, Crusader).
-    private static readonly ShipAbilityId[] ABILITIES = { ShipAbilityId.BoostWeaponPower };
+    private static readonly ShipAbilityId[] ABILITIES = { EmpireAtWar.Editor.EditorAbilityCatalog.Ability("BoostWeaponPower") };
     // Level and count of the Keldabe.
     private const int LEVEL = 4, MAX_COUNT = 10;
     private const string DISPLAY_NAME = "Kandosii";

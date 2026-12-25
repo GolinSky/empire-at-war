@@ -73,7 +73,7 @@ namespace EmpireAtWar.Tests.Editor
             typeof(ShipAbilityDefinition).GetField("settings",
                 BindingFlags.Instance | BindingFlags.NonPublic).SetValue(definition, Activator.CreateInstance(_settingsType));
             // Settings own the requirement, independent of the slot ID.
-            return new TestCaster(ShipAbilityId.BoostEnginePower, definition, hardPoints);
+            return new TestCaster(TestAbilities.BOOST_ENGINE_POWER, definition, hardPoints);
         }
 
         private sealed class TestCaster : IAbilityCasterFacade, IEntity

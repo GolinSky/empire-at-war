@@ -13,6 +13,7 @@ namespace EmpireAtWar.Battle.Abilities
     {
         public override AbilityTargetSharing TargetSharing => AbilityTargetSharing.UntilLethal;
         public override bool WaitsForOrderedTarget => true;
+        public override AbilityUnitParts UnitParts => AbilityUnitParts.SpinalBeamMuzzle;
         public float EstimateDamage(IEntity target) => damage;
 
         [Tooltip("The beam's look and sound come from this weapon.")]

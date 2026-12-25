@@ -528,54 +528,54 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(ship.Hangar, Is.SameAs(fitted));
         }
 
-        [TestCase(TestUnits.MC50, TestFactions.REBELLION, (ShipAbilityId)40, ShipAbilityId.BoostWeaponPower,
-            ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(TestUnits.QUASAR_FIRE, TestFactions.REBELLION, ShipAbilityId.BoostWeaponPower,
-            ShipAbilityId.BoostWeaponPower, ShipAbilityId.TractorBeam, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(TestUnits.HOME_ONE, TestFactions.REBELLION, (ShipAbilityId)16, ShipAbilityId.ConcentrateFire,
-            ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostShieldPower, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(TestUnits.BOTHAN_ASSAULT_CRUISER, TestFactions.REBELLION, (ShipAbilityId)42, ShipAbilityId.FullSalvo,
-            ShipAbilityId.TractorBeam, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(TestUnits.BOTHAN_ASSAULT_CRUISER, TestFactions.REBELLION, (ShipAbilityId)42, ShipAbilityId.FullSalvo,
-            ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(TestUnits.MC30C, TestFactions.REBELLION, (ShipAbilityId)36, ShipAbilityId.FullSalvo,
-            ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(TestUnits.VICTORY, TestFactions.REPUBLIC, ShipAbilityId.BoostWeaponPower, ShipAbilityId.FullSalvo,
-            ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(TestUnits.ARQUITENS_IMPERIAL_CRUISER, TestFactions.EMPIRE, ShipAbilityId.FullSalvo, ShipAbilityId.BoostWeaponPower,
-            ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(TestUnits.LUPUS, TestFactions.SEPARATIST, ShipAbilityId.BoostWeaponPower, ShipAbilityId.FullSalvo,
-            ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(TestUnits.XYSTON, TestFactions.EMPIRE, ShipAbilityId.XystonSuperlaser, ShipAbilityId.XystonSuperlaser,
-            ShipAbilityId.TractorBeam, ShipAbilityId.FullSalvo, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(TestUnits.XYSTON, TestFactions.EMPIRE, ShipAbilityId.XystonSuperlaser, ShipAbilityId.XystonSuperlaser,
-            ShipAbilityId.TractorBeam, ShipAbilityId.FullSalvo, ShipAbilityId.FullSalvo, ShipAbilityId.None)]
-        [TestCase(TestUnits.IMPERIAL_VENATOR, TestFactions.EMPIRE, ShipAbilityId.ImperialVenatorIntensifyFirepower,
-            ShipAbilityId.PowerToMainBatteries, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(TestUnits.NEBULON_B, TestFactions.REBELLION, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostShieldPower,
-            ShipAbilityId.None, ShipAbilityId.BoostWeaponPower, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(TestUnits.ALLEGIANCE, TestFactions.EMPIRE, ShipAbilityId.PowerToMainBatteries, ShipAbilityId.BoostShieldPower,
-            ShipAbilityId.TractorBeam, ShipAbilityId.TractorBeam, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(TestUnits.INTERDICTOR_STAR_DESTROYER, TestFactions.EMPIRE, ShipAbilityId.BoostWeaponPower,
-            ShipAbilityId.DauntlessSensorJamming, ShipAbilityId.None, ShipAbilityId.Interdict, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(TestUnits.PRAETOR, TestFactions.REPUBLIC, ShipAbilityId.FullSalvo, ShipAbilityId.BoostWeaponPower,
-            ShipAbilityId.None, ShipAbilityId.BoostShieldPower, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(TestUnits.PRAETOR, TestFactions.REPUBLIC, ShipAbilityId.FullSalvo, ShipAbilityId.BoostWeaponPower,
-            ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostShieldPower, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(TestUnits.PRAETOR, TestFactions.REPUBLIC, ShipAbilityId.FullSalvo, ShipAbilityId.BoostWeaponPower,
-            ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostWeaponPower, ShipAbilityId.None)]
-        [TestCase(TestUnits.MC80_JUSTICE, TestFactions.REBELLION, ShipAbilityId.BoostShieldPower,
-            ShipAbilityId.BoostWeaponPower, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(TestUnits.ASSAULT_FRIGATE_MK_II, TestFactions.REBELLION, ShipAbilityId.BoostShieldPower,
-            ShipAbilityId.BoostWeaponPower, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(TestUnits.MC80B_REMONDA, TestFactions.REBELLION, ShipAbilityId.BoostShieldPower,
-            ShipAbilityId.BoostShieldPower, ShipAbilityId.None, ShipAbilityId.BoostWeaponPower, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(TestUnits.MON_CAL_CRUISER, TestFactions.REBELLION, ShipAbilityId.BoostShieldPower,
-            ShipAbilityId.BoostShieldPower, ShipAbilityId.None, ShipAbilityId.BoostWeaponPower, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(TestUnits.VENATOR, TestFactions.REPUBLIC, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostShieldPower,
-            ShipAbilityId.BoostWeaponPower, ShipAbilityId.PowerToMainBatteries, ShipAbilityId.None, ShipAbilityId.None)]
-        [TestCase(TestUnits.VENATOR_II, TestFactions.REPUBLIC, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostShieldPower,
-            ShipAbilityId.BoostWeaponPower, ShipAbilityId.PowerToMainBatteries, ShipAbilityId.None, ShipAbilityId.None)]
+        [TestCase(TestUnits.MC50, TestFactions.REBELLION, (ShipAbilityId)40, TestAbilities.BOOST_WEAPON_POWER,
+            TestAbilities.NONE, TestAbilities.NONE, TestAbilities.NONE, TestAbilities.NONE)]
+        [TestCase(TestUnits.QUASAR_FIRE, TestFactions.REBELLION, TestAbilities.BOOST_WEAPON_POWER,
+            TestAbilities.BOOST_WEAPON_POWER, TestAbilities.TRACTOR_BEAM, TestAbilities.NONE, TestAbilities.NONE, TestAbilities.NONE)]
+        [TestCase(TestUnits.HOME_ONE, TestFactions.REBELLION, (ShipAbilityId)16, TestAbilities.CONCENTRATE_FIRE,
+            TestAbilities.BOOST_SHIELD_POWER, TestAbilities.BOOST_SHIELD_POWER, TestAbilities.NONE, TestAbilities.NONE)]
+        [TestCase(TestUnits.BOTHAN_ASSAULT_CRUISER, TestFactions.REBELLION, (ShipAbilityId)42, TestAbilities.FULL_SALVO,
+            TestAbilities.TRACTOR_BEAM, TestAbilities.NONE, TestAbilities.NONE, TestAbilities.NONE)]
+        [TestCase(TestUnits.BOTHAN_ASSAULT_CRUISER, TestFactions.REBELLION, (ShipAbilityId)42, TestAbilities.FULL_SALVO,
+            TestAbilities.NONE, TestAbilities.NONE, TestAbilities.NONE, TestAbilities.NONE)]
+        [TestCase(TestUnits.MC30C, TestFactions.REBELLION, (ShipAbilityId)36, TestAbilities.FULL_SALVO,
+            TestAbilities.NONE, TestAbilities.NONE, TestAbilities.NONE, TestAbilities.NONE)]
+        [TestCase(TestUnits.VICTORY, TestFactions.REPUBLIC, TestAbilities.BOOST_WEAPON_POWER, TestAbilities.FULL_SALVO,
+            TestAbilities.NONE, TestAbilities.NONE, TestAbilities.NONE, TestAbilities.NONE)]
+        [TestCase(TestUnits.ARQUITENS_IMPERIAL_CRUISER, TestFactions.EMPIRE, TestAbilities.FULL_SALVO, TestAbilities.BOOST_WEAPON_POWER,
+            TestAbilities.NONE, TestAbilities.NONE, TestAbilities.NONE, TestAbilities.NONE)]
+        [TestCase(TestUnits.LUPUS, TestFactions.SEPARATIST, TestAbilities.BOOST_WEAPON_POWER, TestAbilities.FULL_SALVO,
+            TestAbilities.NONE, TestAbilities.NONE, TestAbilities.NONE, TestAbilities.NONE)]
+        [TestCase(TestUnits.XYSTON, TestFactions.EMPIRE, TestAbilities.XYSTON_SUPERLASER, TestAbilities.XYSTON_SUPERLASER,
+            TestAbilities.TRACTOR_BEAM, TestAbilities.FULL_SALVO, TestAbilities.NONE, TestAbilities.NONE)]
+        [TestCase(TestUnits.XYSTON, TestFactions.EMPIRE, TestAbilities.XYSTON_SUPERLASER, TestAbilities.XYSTON_SUPERLASER,
+            TestAbilities.TRACTOR_BEAM, TestAbilities.FULL_SALVO, TestAbilities.FULL_SALVO, TestAbilities.NONE)]
+        [TestCase(TestUnits.IMPERIAL_VENATOR, TestFactions.EMPIRE, TestAbilities.IMPERIAL_VENATOR_INTENSIFY_FIREPOWER,
+            TestAbilities.POWER_TO_MAIN_BATTERIES, TestAbilities.NONE, TestAbilities.NONE, TestAbilities.NONE, TestAbilities.NONE)]
+        [TestCase(TestUnits.NEBULON_B, TestFactions.REBELLION, TestAbilities.BOOST_SHIELD_POWER, TestAbilities.BOOST_SHIELD_POWER,
+            TestAbilities.NONE, TestAbilities.BOOST_WEAPON_POWER, TestAbilities.NONE, TestAbilities.NONE)]
+        [TestCase(TestUnits.ALLEGIANCE, TestFactions.EMPIRE, TestAbilities.POWER_TO_MAIN_BATTERIES, TestAbilities.BOOST_SHIELD_POWER,
+            TestAbilities.TRACTOR_BEAM, TestAbilities.TRACTOR_BEAM, TestAbilities.NONE, TestAbilities.NONE)]
+        [TestCase(TestUnits.INTERDICTOR_STAR_DESTROYER, TestFactions.EMPIRE, TestAbilities.BOOST_WEAPON_POWER,
+            TestAbilities.DAUNTLESS_SENSOR_JAMMING, TestAbilities.NONE, TestAbilities.INTERDICT, TestAbilities.NONE, TestAbilities.NONE)]
+        [TestCase(TestUnits.PRAETOR, TestFactions.REPUBLIC, TestAbilities.FULL_SALVO, TestAbilities.BOOST_WEAPON_POWER,
+            TestAbilities.NONE, TestAbilities.BOOST_SHIELD_POWER, TestAbilities.NONE, TestAbilities.NONE)]
+        [TestCase(TestUnits.PRAETOR, TestFactions.REPUBLIC, TestAbilities.FULL_SALVO, TestAbilities.BOOST_WEAPON_POWER,
+            TestAbilities.BOOST_SHIELD_POWER, TestAbilities.BOOST_SHIELD_POWER, TestAbilities.NONE, TestAbilities.NONE)]
+        [TestCase(TestUnits.PRAETOR, TestFactions.REPUBLIC, TestAbilities.FULL_SALVO, TestAbilities.BOOST_WEAPON_POWER,
+            TestAbilities.BOOST_SHIELD_POWER, TestAbilities.BOOST_SHIELD_POWER, TestAbilities.BOOST_WEAPON_POWER, TestAbilities.NONE)]
+        [TestCase(TestUnits.MC80_JUSTICE, TestFactions.REBELLION, TestAbilities.BOOST_SHIELD_POWER,
+            TestAbilities.BOOST_WEAPON_POWER, TestAbilities.NONE, TestAbilities.NONE, TestAbilities.NONE, TestAbilities.NONE)]
+        [TestCase(TestUnits.ASSAULT_FRIGATE_MK_II, TestFactions.REBELLION, TestAbilities.BOOST_SHIELD_POWER,
+            TestAbilities.BOOST_WEAPON_POWER, TestAbilities.NONE, TestAbilities.NONE, TestAbilities.NONE, TestAbilities.NONE)]
+        [TestCase(TestUnits.MC80B_REMONDA, TestFactions.REBELLION, TestAbilities.BOOST_SHIELD_POWER,
+            TestAbilities.BOOST_SHIELD_POWER, TestAbilities.NONE, TestAbilities.BOOST_WEAPON_POWER, TestAbilities.NONE, TestAbilities.NONE)]
+        [TestCase(TestUnits.MON_CAL_CRUISER, TestFactions.REBELLION, TestAbilities.BOOST_SHIELD_POWER,
+            TestAbilities.BOOST_SHIELD_POWER, TestAbilities.NONE, TestAbilities.BOOST_WEAPON_POWER, TestAbilities.NONE, TestAbilities.NONE)]
+        [TestCase(TestUnits.VENATOR, TestFactions.REPUBLIC, TestAbilities.BOOST_SHIELD_POWER, TestAbilities.BOOST_SHIELD_POWER,
+            TestAbilities.BOOST_WEAPON_POWER, TestAbilities.POWER_TO_MAIN_BATTERIES, TestAbilities.NONE, TestAbilities.NONE)]
+        [TestCase(TestUnits.VENATOR_II, TestFactions.REPUBLIC, TestAbilities.BOOST_SHIELD_POWER, TestAbilities.BOOST_SHIELD_POWER,
+            TestAbilities.BOOST_WEAPON_POWER, TestAbilities.POWER_TO_MAIN_BATTERIES, TestAbilities.NONE, TestAbilities.NONE)]
         public void Validator_MigratesLegacyShipLoadoutsAndPreservesCooldown(ShipType shipType, FactionType faction,
             ShipAbilityId savedPrimary, ShipAbilityId expectedPrimary, ShipAbilityId savedSecondary,
             ShipAbilityId expectedSecondary, ShipAbilityId savedTertiary, ShipAbilityId expectedTertiary)
@@ -601,7 +601,7 @@ namespace EmpireAtWar.Tests.Editor
             AbilitySlotSave primary = JsonUtility.FromJson<AbilitySlotSave>(
                 $"{{\"id\":{(int)savedPrimary},\"state\":{(int)ShipAbilityState.Recovering},\"timeLeft\":19}}");
             AbilitySlotSave[] savedAbilities = new[] { savedSecondary, savedTertiary }
-                .Where(id => id != ShipAbilityId.None)
+                .Where(id => id != TestAbilities.NONE)
                 .Select(AbilitySlotSave.Ready)
                 .Prepend(primary)
                 .ToArray();
@@ -629,13 +629,13 @@ namespace EmpireAtWar.Tests.Editor
             validator.Validate(save, battle);
             Assert.That(ship.Abilities, Is.SameAs(migrated));
             var expectedAbilities = new[] { expectedPrimary, expectedSecondary, expectedTertiary }
-                .Where(id => id != ShipAbilityId.None);
+                .Where(id => id != TestAbilities.NONE);
             Assert.That(migrated.Select(slot => slot.Id), Is.EqualTo(expectedAbilities));
             Assert.That(migrated[0].State, Is.EqualTo(ShipAbilityState.Recovering));
             Assert.That(migrated[0].TimeLeft, Is.EqualTo(19f));
-            if (savedSecondary != ShipAbilityId.None && savedSecondary == expectedSecondary)
+            if (savedSecondary != TestAbilities.NONE && savedSecondary == expectedSecondary)
                 Assert.That(migrated[1], Is.SameAs(savedAbilities[1]));
-            if (savedTertiary != ShipAbilityId.None && savedTertiary == expectedSecondary)
+            if (savedTertiary != TestAbilities.NONE && savedTertiary == expectedSecondary)
                 Assert.That(migrated[1], Is.SameAs(savedAbilities[2]));
             foreach (AbilitySlotSave slot in migrated.Skip(savedAbilities.Length))
             {
@@ -658,9 +658,9 @@ namespace EmpireAtWar.Tests.Editor
             ShipData data = assets.Load<ShipData>(assets.Load<UnitCatalog>(nameof(UnitCatalog)).GetShip(TestUnits.INTERDICTOR_STAR_DESTROYER).Data.AssetGUID);
             int hardPointCount = assets.LoadComponent<ShipEntity>("InterdictorStarDestroyerShipView").Bindings.Health[0].ShipUnits.Count;
             AbilitySlotSave legacyBoost = JsonUtility.FromJson<AbilitySlotSave>(
-                $"{{\"id\":{(int)ShipAbilityId.BoostWeaponPower},\"state\":{(int)ShipAbilityState.Recovering},\"timeLeft\":19}}");
+                $"{{\"id\":{(int)TestAbilities.BOOST_WEAPON_POWER},\"state\":{(int)ShipAbilityState.Recovering},\"timeLeft\":19}}");
             AbilitySlotSave legacyJamming = JsonUtility.FromJson<AbilitySlotSave>(
-                $"{{\"id\":{(int)ShipAbilityId.DauntlessSensorJamming},\"state\":{(int)ShipAbilityState.Recovering},\"timeLeft\":12}}");
+                $"{{\"id\":{(int)TestAbilities.DAUNTLESS_SENSOR_JAMMING},\"state\":{(int)ShipAbilityState.Recovering},\"timeLeft\":12}}");
             UnitSave ship = UnitSave.Create(1, human.Id, UnitTypeId.Ship(TestUnits.INTERDICTOR_STAR_DESTROYER), Vector3.zero,
                     Quaternion.identity, UnitHealthSave.ForShip(0.5f, 0.25f, Enumerable.Repeat(1f, hardPointCount).ToArray()), null)
                 .WithAbilities(new[] { legacyBoost, legacyJamming })
@@ -676,7 +676,7 @@ namespace EmpireAtWar.Tests.Editor
             validator.Validate(save, battle);
 
             Assert.That(ship.Abilities.Select(slot => slot.Id),
-                Is.EqualTo(new[] { ShipAbilityId.DauntlessSensorJamming, ShipAbilityId.Interdict }));
+                Is.EqualTo(new[] { TestAbilities.DAUNTLESS_SENSOR_JAMMING, TestAbilities.INTERDICT }));
             Assert.That(ship.Abilities[0], Is.SameAs(legacyJamming));
             Assert.That(ship.Abilities[0].State, Is.EqualTo(ShipAbilityState.Recovering));
             Assert.That(ship.Abilities[0].TimeLeft, Is.EqualTo(12f));
@@ -698,11 +698,11 @@ namespace EmpireAtWar.Tests.Editor
                 defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, MapSpec.NO_DOCK_LIMIT).Build();
             ShipData data = assets.Load<ShipData>(assets.Load<UnitCatalog>(nameof(UnitCatalog)).GetShip(TestUnits.EXECUTOR).Data.AssetGUID);
             int hardPointCount = assets.LoadComponent<ShipEntity>("ExecutorShipView").Bindings.Health[0].ShipUnits.Count;
-            AbilitySlotSave laserBeam = AbilitySlotSave.Ready(ShipAbilityId.ExecutorLaserBeam);
+            AbilitySlotSave laserBeam = AbilitySlotSave.Ready(TestAbilities.EXECUTOR_LASER_BEAM);
             AbilitySlotSave tractorBeam = JsonUtility.FromJson<AbilitySlotSave>(
-                $"{{\"id\":{(int)ShipAbilityId.TractorBeam},\"state\":{(int)ShipAbilityState.Recovering},\"timeLeft\":12}}");
+                $"{{\"id\":{(int)TestAbilities.TRACTOR_BEAM},\"state\":{(int)ShipAbilityState.Recovering},\"timeLeft\":12}}");
             AbilitySlotSave[] savedAbilities = savedBoostWeaponPower
-                ? new[] { laserBeam, tractorBeam, AbilitySlotSave.Ready(ShipAbilityId.BoostWeaponPower) }
+                ? new[] { laserBeam, tractorBeam, AbilitySlotSave.Ready(TestAbilities.BOOST_WEAPON_POWER) }
                 : new[] { laserBeam, tractorBeam };
             UnitSave ship = UnitSave.Create(1, human.Id, UnitTypeId.Ship(TestUnits.EXECUTOR), Vector3.zero,
                     Quaternion.identity, UnitHealthSave.ForShip(0.5f, 0.25f, Enumerable.Repeat(1f, hardPointCount).ToArray()), null)
@@ -719,16 +719,16 @@ namespace EmpireAtWar.Tests.Editor
             validator.Validate(save, battle);
 
             Assert.That(ship.Abilities.Select(slot => slot.Id), Is.EqualTo(data.Abilities));
-            Assert.That(ship.Abilities.Select(slot => slot.Id), Has.None.EqualTo(ShipAbilityId.ExecutorLaserBeam));
+            Assert.That(ship.Abilities.Select(slot => slot.Id), Has.None.EqualTo(TestAbilities.EXECUTOR_LASER_BEAM));
             Assert.That(ship.Abilities[0], Is.SameAs(tractorBeam));
             Assert.That(ship.Abilities[0].TimeLeft, Is.EqualTo(12f));
-            Assert.That(ship.Abilities[1].Id, Is.EqualTo(ShipAbilityId.BoostWeaponPower));
+            Assert.That(ship.Abilities[1].Id, Is.EqualTo(TestAbilities.BOOST_WEAPON_POWER));
             Assert.That(ship.Abilities[1].State, Is.EqualTo(ShipAbilityState.Ready));
         }
 
         // Saved before the ship gained its sensor array hardpoint (last in ShipUnits) and Sensor Jamming.
-        [TestCase(TestUnits.HEAVY_DREADNOUGHT, TestFactions.REPUBLIC, ShipAbilityId.Assault)]
-        [TestCase(TestUnits.MUNIFICENT, TestFactions.SEPARATIST, ShipAbilityId.BoostWeaponPower)]
+        [TestCase(TestUnits.HEAVY_DREADNOUGHT, TestFactions.REPUBLIC, TestAbilities.ASSAULT)]
+        [TestCase(TestUnits.MUNIFICENT, TestFactions.SEPARATIST, TestAbilities.BOOST_WEAPON_POWER)]
         public void Validator_SaveFromBeforeSensorArray_AddsReadySensorJammingAndFullHealthSensor(
             ShipType shipType, FactionType faction, ShipAbilityId keptAbility)
         {
@@ -739,7 +739,7 @@ namespace EmpireAtWar.Tests.Editor
             BattleDefinition battle = SkirmishPreset.Create(new[] { human, defaults.Slots[1] }, defaults.Map.Planet,
                 defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, MapSpec.NO_DOCK_LIMIT).Build();
             ShipData data = assets.Load<ShipData>(assets.Load<UnitCatalog>(nameof(UnitCatalog)).GetShip(shipType).Data.AssetGUID);
-            Assert.That(data.Abilities, Is.EqualTo(new[] { keptAbility, ShipAbilityId.DauntlessSensorJamming }));
+            Assert.That(data.Abilities, Is.EqualTo(new[] { keptAbility, TestAbilities.DAUNTLESS_SENSOR_JAMMING }));
             var hardPoints = assets.LoadComponent<ShipEntity>(assets.Load<UnitCatalog>(nameof(UnitCatalog)).GetShip(shipType).View.AssetGUID).Bindings.Health[0].ShipUnits;
             // Hardpoints added after the sensor array (e.g. Munificent missile defense) are also missing from the save.
             int sensorIndex = hardPoints.FindIndex(unit => unit.HardPointType == HardPointType.SensorArray);
@@ -771,9 +771,9 @@ namespace EmpireAtWar.Tests.Editor
                 Is.EqualTo(damage.Concat(Enumerable.Repeat(1f, hardPoints.Count - sensorIndex))));
         }
 
-        [TestCase(TestUnits.SECUTOR, TestFactions.REPUBLIC, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostWeaponPower)]
-        [TestCase(TestUnits.AGGRESSOR, TestFactions.UNDERWORLD, ShipAbilityId.FullSalvo)]
-        [TestCase(TestUnits.KELDABE, TestFactions.UNDERWORLD, ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostWeaponPower)]
+        [TestCase(TestUnits.SECUTOR, TestFactions.REPUBLIC, TestAbilities.BOOST_SHIELD_POWER, TestAbilities.BOOST_WEAPON_POWER)]
+        [TestCase(TestUnits.AGGRESSOR, TestFactions.UNDERWORLD, TestAbilities.FULL_SALVO)]
+        [TestCase(TestUnits.KELDABE, TestFactions.UNDERWORLD, TestAbilities.BOOST_SHIELD_POWER, TestAbilities.BOOST_WEAPON_POWER)]
         public void Validator_AddsReadyAbilitiesToShipsSavedWithoutAny(ShipType shipType, FactionType faction,
             params ShipAbilityId[] expected)
         {
@@ -820,7 +820,7 @@ namespace EmpireAtWar.Tests.Editor
             int members = assets.LoadComponent<Squadron>("TIEAvengerSquadronView").Bindings.SquadronHealth.FighterCount;
             UnitSave avenger = UnitSave.Create(1, empire.Id, UnitTypeId.Squadron(TestUnits.TIE_AVENGER),
                 Vector3.zero, Quaternion.identity, UnitHealthSave.ForSquadron(new float[members], new float[members]), null)
-                .WithAbilities(new[] { AbilitySlotSave.Ready(ShipAbilityId.BoostWeaponPower) });
+                .WithAbilities(new[] { AbilitySlotSave.Ready(TestAbilities.BOOST_WEAPON_POWER) });
             BattleSave save = BattleSave.Create(BattleSaveHeader.Create(GameMode.Skirmish, BattleSaveSlot.Quicksave,
                 DateTime.UtcNow, 0f, GameSpeed.Normal), BattleSetupSave.From(battle),
                 CameraPoseSave.Create(Vector3.zero, Quaternion.identity, 500f), new[] { avenger }, Array.Empty<StructureSave>());
@@ -831,7 +831,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(loaded.Units.Single().Abilities, Is.Empty);
             validator.Validate(loaded, battle);
 
-            avenger.WithAbilities(new[] { AbilitySlotSave.Ready(ShipAbilityId.Invulnerability) });
+            avenger.WithAbilities(new[] { AbilitySlotSave.Ready(TestAbilities.INVULNERABILITY) });
             Assert.Throws<InvalidDataException>(() => validator.Validate(save, battle));
         }
 
@@ -846,8 +846,8 @@ namespace EmpireAtWar.Tests.Editor
                 defaults.Map.Size, defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, MapSpec.NO_DOCK_LIMIT).Build();
             UnitSave falcon = UnitSave.Create(1, rebel.Id, UnitTypeId.Squadron(TestUnits.HAN_SOLO_MILLENNIUM_FALCON),
                 Vector3.zero, Quaternion.identity, UnitHealthSave.ForSquadron(new[] { 1f }, new[] { 1f }), null);
-            ShipAbilityDefinition definition = assets.Load<ShipAbilityCatalog>(nameof(ShipAbilityCatalog)).Get(ShipAbilityId.Invulnerability);
-            falcon.WithAbilities(new[] { AbilitySlotSave.From(new ShipAbilitySlot(null, definition, ShipAbilityId.Invulnerability)) });
+            ShipAbilityDefinition definition = assets.Load<ShipAbilityCatalog>(nameof(ShipAbilityCatalog)).Get(TestAbilities.INVULNERABILITY);
+            falcon.WithAbilities(new[] { AbilitySlotSave.From(new ShipAbilitySlot(null, definition, TestAbilities.INVULNERABILITY)) });
             BattleSave save = BattleSave.Create(BattleSaveHeader.Create(GameMode.Skirmish, BattleSaveSlot.Quicksave,
                 DateTime.UtcNow, 0f, GameSpeed.Normal), BattleSetupSave.From(battle),
                 CameraPoseSave.Create(Vector3.zero, Quaternion.identity, 500f), new[] { falcon }, Array.Empty<StructureSave>());

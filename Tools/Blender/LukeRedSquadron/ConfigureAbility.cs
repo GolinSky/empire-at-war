@@ -13,10 +13,10 @@ public static class LukeAbilityConfiguration
         var definitions = catalog.FindProperty("definitions.keyValue");
         SerializedProperty entry = null;
         for (int i = 0; i < definitions.arraySize; i++)
-            if (definitions.GetArrayElementAtIndex(i).FindPropertyRelative("key").intValue == (int)ShipAbilityId.LuckyShot)
+            if (definitions.GetArrayElementAtIndex(i).FindPropertyRelative("key").intValue == (int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("LuckyShot"))
                 entry = definitions.GetArrayElementAtIndex(i);
         if (entry == null) { int index = definitions.arraySize++; entry = definitions.GetArrayElementAtIndex(index); }
-        entry.FindPropertyRelative("key").intValue = (int)ShipAbilityId.LuckyShot;
+        entry.FindPropertyRelative("key").intValue = (int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("LuckyShot");
         var definition = entry.FindPropertyRelative("value");
         definition.FindPropertyRelative("icon").objectReferenceValue = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Textures/Ui/Icons/ShipAbilities/TorpedoSalvoIcon.png");
         definition.FindPropertyRelative("displayName").stringValue = "Lucky Shot";

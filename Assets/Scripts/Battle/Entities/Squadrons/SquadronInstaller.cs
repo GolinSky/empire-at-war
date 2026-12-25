@@ -17,14 +17,17 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         private readonly SquadronType _squadronType;
         private readonly Quaternion _rotation;
         private readonly FactionType _squadronFaction;
+        private readonly AbilityUnitParts _abilityParts;
 
         public SquadronInstaller(Squadron view, SquadronData data, ILocalPlayer localPlayer, PlayerId owner,
-            long entityId, Vector3 position, SquadronType squadronType, Quaternion rotation, FactionType squadronFaction)
+            long entityId, Vector3 position, SquadronType squadronType, Quaternion rotation, FactionType squadronFaction,
+            AbilityUnitParts abilityParts)
             : base(view, data, localPlayer, owner, entityId, position)
         {
             _squadronType = squadronType;
             _rotation = rotation;
             _squadronFaction = squadronFaction;
+            _abilityParts = abilityParts;
         }
 
         protected override MiniMapKind? MiniMapKindOverride => MiniMapKind.Squadron;
@@ -53,7 +56,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
             builder.Register<SquadronHealthModel>(Lifetime.Singleton);
             builder.Register<SquadronFlightModel>(Lifetime.Singleton);
             builder.Register<SFoilsModel>(Lifetime.Singleton);
-            if (System.Array.IndexOf(Data.Abilities, ShipAbilityId.LockSFoils) >= 0)
+            if ((_abilityParts & AbilityUnitParts.SFoils) != 0)
             {
                 EntityFeatureBindings.RegisterComponent(builder, Bindings.SFoils);
                 builder.Register<SFoilsFacade>(Lifetime.Singleton).AsImplementedInterfaces();

@@ -48,7 +48,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SavedShip_HasNoSquadronsAndTargetableGuns()
         {
             var data = AssetDatabase.LoadAssetAtPath<ShipData>(DATA);
-            Assert.That(data.Abilities, Is.EquivalentTo(new[] {ShipAbilityId.BoostShieldPower, ShipAbilityId.TractorBeam}));
+            Assert.That(data.Abilities, Is.EquivalentTo(new[] {TestAbilities.BOOST_SHIELD_POWER, TestAbilities.TRACTOR_BEAM}));
             var view = AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
             Assert.That(view.GetComponentsInChildren<HangarComponent>(true), Is.Empty);
             var hangar = new HangarModel(data);

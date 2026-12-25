@@ -16,6 +16,7 @@ namespace EmpireAtWar.Battle.Abilities
 
         public WeaponProfile Projectile => projectile;
         public float DisableDuration => disableDuration;
+        public override UnitRole GrantedRoles => UnitRole.IonSpecialist;
 
         public override float GetEffectDuration(float activeDuration) => disableDuration;
 

@@ -77,7 +77,7 @@ public static class VerifyAggressor
                units.Count(p => p.HardPointType == HardPointType.ShieldGenerator) == 1, "engines and shield generator");
         Expect(bindings.Hangar == null && bindings.WeaponPowerBeacons == null && data.HangarBays.Count == 0 &&
                view.GetComponentsInChildren<HangarComponent>(true).Length == 0, "no hangar, no beacons");
-        Expect(data.UsesArtilleryStandoff && data.Abilities.SequenceEqual(new[] { ShipAbilityId.FullSalvo }) &&
+        Expect(data.UsesArtilleryStandoff && data.Abilities.SequenceEqual(new[] { EmpireAtWar.Editor.EditorAbilityCatalog.Ability("FullSalvo") }) &&
                data.Roles.HasFlag(UnitRole.Artillery), "artillery: standoff, Full Salvo, role");
         Vector3[] surface = view.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.sharedMaterials.All(m => m.shader.name == "EmpireAtWar/Ship Lit"))
             .SelectMany(r =>

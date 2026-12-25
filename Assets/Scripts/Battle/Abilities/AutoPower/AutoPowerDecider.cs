@@ -146,7 +146,7 @@ namespace EmpireAtWar.Battle.Abilities
             AutoPowerReason reason, AutoPowerRole role, ShipAbilitySlot slot, AutoPowerShieldLoss shieldLoss,
             AutoPowerSituation? situation, bool started)
         {
-            AutoPowerTelemetry.Record(entity, caster, automation, reason, role, slot?.Id ?? ShipAbilityId.None,
+            AutoPowerTelemetry.Record(entity, caster, automation, reason, role, slot?.Id ?? default,
                 shieldLoss, situation);
             return started;
         }

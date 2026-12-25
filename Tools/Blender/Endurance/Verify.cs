@@ -89,7 +89,7 @@ public static class VerifyEndurance
         Check(Math.Abs(hull.size.z-180)<.001f,"180-unit hull length");
         for(int i=0;i<4;i++)Check(((Transform)hangar.FindProperty("bayLaunchPoints").GetArrayElementAtIndex(i).objectReferenceValue).position.y<Math.Min(hull.min.y,data.HullBottom),"Bay "+i+" launch outside banked hull");
         Check(data.HangarBays.All(b=>(int)b.SquadronType==300) && data.HangarBays.Sum(b=>b.MaxActive)==6 && data.HangarBays.Sum(b=>b.Reserve)==12,"Six active plus six replacement X-Wings");
-        Check(data.Abilities.Contains(ShipAbilityId.FighterCoordination) && data.Abilities.Contains(ShipAbilityId.TractorBeam),"Carrier abilities");
+        Check(data.Abilities.Contains(EmpireAtWar.Editor.EditorAbilityCatalog.Ability("FighterCoordination")) && data.Abilities.Contains(EmpireAtWar.Editor.EditorAbilityCatalog.Ability("TractorBeam")),"Carrier abilities");
         Check(data.Wreck!=null,"Dedicated wreck data");
         Check(data.WeaponLoadout.Sum(l=>l.Count)==12,"AI weapon loadout");
         var icon=AssetDatabase.LoadAssetAtPath<Sprite>(ICON);

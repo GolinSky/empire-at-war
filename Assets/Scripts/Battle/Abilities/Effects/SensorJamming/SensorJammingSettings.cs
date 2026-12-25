@@ -24,7 +24,7 @@ namespace EmpireAtWar.Battle.Abilities
         public float AccuracyMultiplier => accuracyMultiplier;
         public GravityWellRingVfx ViewPrefab => viewPrefab;
 
-        internal override HardPointType RequiredSubsystem => HardPointType.SensorArray;
+        public override HardPointType RequiredSubsystem => HardPointType.SensorArray;
 
         public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) =>
             new SensorJammingAbility(dependencies.Entities, dependencies.Relations, dependencies.GravityWells, this);

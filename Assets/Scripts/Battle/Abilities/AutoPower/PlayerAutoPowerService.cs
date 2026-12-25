@@ -88,7 +88,7 @@ namespace EmpireAtWar.Battle.Abilities
             {
                 _decider.Suspend(entity.Id);
                 AutoPowerTelemetry.Record(entity, caster, automation, AutoPowerReason.ShipToggleOff, AutoPowerRole.None,
-                    ShipAbilityId.None, AutoPowerShieldLoss.None, null);
+                    default, AutoPowerShieldLoss.None, null);
                 return;
             }
             _decider.Check(entity, caster, automation, _now, staysHidden: false);

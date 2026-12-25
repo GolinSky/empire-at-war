@@ -481,7 +481,7 @@ public static class InterceptorIVBuilder
         data.FindProperty("<Wreck>k__BackingField").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ScriptableObject>(WRECK_DATA);
         data.FindProperty("<Range>k__BackingField").floatValue = RADAR_RANGE;
         data.FindProperty("shieldRegenTiers").objectReferenceValue = LoadShieldRegenTiers();
-        SetInts(data.FindProperty("abilities"), (int)ShipAbilityId.FullSalvo);
+        SetInts(data.FindProperty("abilities"), (int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("FullSalvo"));
         SerializedProperty bays = data.FindProperty("hangarBays");
         bays.arraySize = HANGAR_BAYS.Length;
         for (int i = 0; i < HANGAR_BAYS.Length; i++)

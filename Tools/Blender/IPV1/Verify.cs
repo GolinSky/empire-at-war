@@ -62,7 +62,7 @@ public static class VerifyIPV1
 
         Check(AssetDatabase.GUIDToAssetPath(data.Wreck.PrefabKey) == WRECK, "wreck data -> wreck prefab");
         Check(data.Hull == 1000 && data.Shields == 500 && data.Speed == 50 && data.ShipClass == ShipClass.Corvette && data.HangarBays.Count == 0 &&
-            data.Abilities.Single() == ShipAbilityId.BoostWeaponPower, "ship data values");
+            data.Abilities.Single() == EmpireAtWar.Editor.EditorAbilityCatalog.Ability("BoostWeaponPower"), "ship data values");
         log.Add($"   roles {data.Roles}, height {data.Height}, nav {data.NavigationRadius}, hull {data.HullBottom:F3}..{data.HullTop:F3}, half {data.HullHalfLength:F3} x {data.HullHalfWidth:F3}, outline {data.VisionHull.Count}, regen {data.ShieldRegenerateValue}");
 
         var bindings = view.GetComponent<EntityBindings>();

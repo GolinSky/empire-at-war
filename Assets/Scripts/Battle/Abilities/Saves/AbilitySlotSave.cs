@@ -11,14 +11,7 @@ namespace EmpireAtWar.Battle.Abilities
         [SerializeField] private ShipAbilityState state;
         [SerializeField] private float timeLeft;
 
-        // Normalize retired ability variants before validation and restoration read the slot.
-        public ShipAbilityId Id => (int)id switch
-        {
-            13 or 15 or 17 or 26 or 34 or 45 or 53 => ShipAbilityId.BoostShieldPower,
-            14 or 21 or 37 => ShipAbilityId.BoostEnginePower,
-            12 or 20 or 23 or 31 or 32 or 38 or 40 => ShipAbilityId.BoostWeaponPower,
-            _ => id
-        };
+        public ShipAbilityId Id => id;
         public ShipAbilityState State => state;
         public float TimeLeft => timeLeft;
 

@@ -94,7 +94,7 @@ public static class KandosiiVerify
         var profiles = AssetDatabase.LoadAssetAtPath<WeaponsData>(SETTINGS + "Data/Models/Weapon/WeaponsData.asset");
         Expect(data.name == "KandosiiShipData" && data.ShipClass == ShipClass.Capital && data.Wreck != null && data.Wreck.name == "KandosiiWreckData", "data identity");
         Expect(data.Hull > 0f && data.Shields == 0f && data.HardPointBudgetMultiplier == 1.5f && data.WeaponDamageMultiplier > 1f, "no shields, armored hull");
-        Expect(data.Abilities.SequenceEqual(new[] { ShipAbilityId.BoostWeaponPower }), "abilities");
+        Expect(data.Abilities.SequenceEqual(new[] { EmpireAtWar.Editor.EditorAbilityCatalog.Ability("BoostWeaponPower") }), "abilities");
         Expect(data.WeaponLoadout.Select(row => (row.WeaponType, row.Count)).SequenceEqual(LOADOUT), "loadout matches mounts");
         Expect(data.HangarBays.Count == 1 && data.HangarBays[0].SquadronType == KnownSquadrons.STAR_VIPER && HangarCapacity.MaxLaunched(data) == 1, "hangar bays");
         float radar = new SerializedObject(data).FindProperty("<Range>k__BackingField").floatValue;

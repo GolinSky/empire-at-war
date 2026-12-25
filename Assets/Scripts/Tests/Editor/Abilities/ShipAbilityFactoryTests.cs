@@ -38,10 +38,8 @@ namespace EmpireAtWar.Tests.Editor
                 "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset");
             HashSet<Type> covered = new HashSet<Type>();
 
-            foreach (ShipAbilityId id in Enum.GetValues(typeof(ShipAbilityId)))
+            foreach ((ShipAbilityId id, ShipAbilityDefinition definition) in catalog.Abilities)
             {
-                if (id == ShipAbilityId.None) continue;
-                ShipAbilityDefinition definition = catalog.Get(id);
                 Type settingsType = definition.Settings.GetType();
                 covered.Add(settingsType);
                 IShipAbility first = factory.Create(definition);

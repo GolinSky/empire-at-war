@@ -77,7 +77,7 @@ public static class HeroFighterIntegration
         Hull = 4800f, Shields = 3200f, Cruise = 64f, Combat = 69f, Acceleration = 52f, TurnRate = 240f, BankAngle = 60f,
         NavigationRadius = 6f, RegenDelay = 1f, Level = 3, Price = 1700, BuildTime = 22,
         // Source ability Corrupt Systems disables an enemy ship: Ion Shot is the same effect.
-        Abilities = new[] { ShipAbilityId.IonShot },
+        Abilities = new[] { EmpireAtWar.Editor.EditorAbilityCatalog.Ability("IonShot") },
         Weapons = new[]
         {
             new Weapon { Type = EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("IG88Laser"), Donor = EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("JangoFettLaser"), Name = "IG-2000 Laser Cannon",

@@ -32,7 +32,7 @@ public static class HeroFighterVerify
         _passed.Clear();
         object bossk = Check("BosskHoundsTooth", KnownSquadrons.BOSSK_HOUNDS_TOOTH,
             new[] { EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("BosskLaser"), EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("BosskConcussionMissile") }, new ShipAbilityId[0]);
-        object ig88 = Check("IG88IG2000", KnownSquadrons.IG88_IG2000, new[] { EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("IG88Laser") }, new[] { ShipAbilityId.IonShot });
+        object ig88 = Check("IG88IG2000", KnownSquadrons.IG88_IG2000, new[] { EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("IG88Laser") }, new[] { EmpireAtWar.Editor.EditorAbilityCatalog.Ability("IonShot") });
         Render();
         return new { passed = _passed.Count, bossk, ig88, render = OUTPUT + "Peers.png" };
     }

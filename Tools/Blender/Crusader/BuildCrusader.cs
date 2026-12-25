@@ -403,7 +403,7 @@ public static class CrusaderBuilder
         var data = Load(DATA);
         SerializedProperty abilities = data.FindProperty("abilities");
         abilities.arraySize = 1;
-        abilities.GetArrayElementAtIndex(0).intValue = (int)ShipAbilityId.BoostWeaponPower;
+        abilities.GetArrayElementAtIndex(0).intValue = (int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("BoostWeaponPower");
         Save(data);
         AssetDatabase.SaveAssets();
         return lamps;

@@ -102,8 +102,8 @@ public static class AotrCapitalsVerify
             .SequenceEqual(weapons.Select(w => w.WeaponType).OrderBy(w => w)), "loadout matches mounts");
         Expect((data.HangarBays.Count > 0) == (hangars > 0), "hangar bays");
         Expect(data.ShowBattleMarker == hero, "only a hero shows its battle marker");
-        Expect(!data.Abilities.Contains(ShipAbilityId.BoostWeaponPower) || bindings.WeaponPowerBeacons != null, "alert lamps for Boost Weapon Power");
-        Expect(!data.Abilities.Contains(ShipAbilityId.TractorBeam) || units.Any(u => u.HardPointType == HardPointType.TractorBeam), "tractor beam hardpoint");
+        Expect(!data.Abilities.Contains(EmpireAtWar.Editor.EditorAbilityCatalog.Ability("BoostWeaponPower")) || bindings.WeaponPowerBeacons != null, "alert lamps for Boost Weapon Power");
+        Expect(!data.Abilities.Contains(EmpireAtWar.Editor.EditorAbilityCatalog.Ability("TractorBeam")) || units.Any(u => u.HardPointType == HardPointType.TractorBeam), "tractor beam hardpoint");
         float radar = new SerializedObject(data).FindProperty("<Range>k__BackingField").floatValue;
         Expect(weapons.All(w => weaponsData.GetProfile(w.WeaponType).Range <= radar), "radar reaches the longest gun");
         float damage = weapons.Sum(w => weaponsData.GetProfile(w.WeaponType).DamagePerSecond);

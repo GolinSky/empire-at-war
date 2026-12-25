@@ -23,7 +23,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SavedShip_HasTargetableWeaponsAndSystems()
         {
             ShipData data = AssetDatabase.LoadAssetAtPath<ShipData>(DATA);
-            Assert.That(data.Abilities, Is.EquivalentTo(new[] { ShipAbilityId.PowerToMainBatteries, ShipAbilityId.TractorBeam }));
+            Assert.That(data.Abilities, Is.EquivalentTo(new[] { TestAbilities.POWER_TO_MAIN_BATTERIES, TestAbilities.TRACTOR_BEAM }));
             GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
             HardPoint[] hardPoints = view.GetComponentsInChildren<HardPoint>(true);
             WeaponHardPoint[] weapons = view.GetComponentsInChildren<WeaponHardPoint>(true);
@@ -90,7 +90,7 @@ namespace EmpireAtWar.Tests.Editor
             string spawn = AssetDatabase.GUIDToAssetPath(unit.ReinforcementPreview.AssetGUID);
             Assert.That(spawn, Is.EqualTo("Assets/Prefabs/Ui/Reinforcement/ISDIIReinforcementView.prefab"));
             ShipAbilityCatalog catalog = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>("Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset");
-            ShipAbilityDefinition definition = catalog.Get(ShipAbilityId.PowerToMainBatteries);
+            ShipAbilityDefinition definition = catalog.Get(TestAbilities.POWER_TO_MAIN_BATTERIES);
             Assert.That(definition.Settings, Is.TypeOf<PowerToMainBatteriesSettings>());
             WeaponsData profiles = AssetDatabase.LoadAssetAtPath<WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
             // Main batteries are Heavy Octuple / Quad mounts: the family's salvo, damage scaled by the mount rule.

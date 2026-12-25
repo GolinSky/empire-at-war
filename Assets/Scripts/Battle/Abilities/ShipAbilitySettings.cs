@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
 
 namespace EmpireAtWar.Battle.Abilities
@@ -10,8 +11,8 @@ namespace EmpireAtWar.Battle.Abilities
     [Serializable]
     public abstract class ShipAbilitySettings
     {
-        internal virtual HardPointType RequiredSubsystem => HardPointType.Any;
-        internal virtual bool CanActivateWhileCloaked => false;
+        public virtual HardPointType RequiredSubsystem => HardPointType.Any;
+        public virtual bool CanActivateWhileCloaked => false;
         /// <summary>How many automatic casts one target may take; see <see cref="AbilityTargetCoordinator"/>.</summary>
         public virtual AbilityTargetSharing TargetSharing => AbilityTargetSharing.Shared;
         /// <summary>
@@ -21,6 +22,16 @@ namespace EmpireAtWar.Battle.Abilities
         public virtual bool WaitsForOrderedTarget => false;
         /// <summary>The caster's owner may end the ability early even though it is not a toggle (Interdict).</summary>
         public virtual bool OwnerMayEnd => false;
+        /// <summary>Parts the unit's installer adds because one of its abilities is of this kind.</summary>
+        public virtual AbilityUnitParts UnitParts => AbilityUnitParts.None;
+        /// <summary>An order to attack, attack-move, guard or hunt ends the running ability (Cloak).</summary>
+        public virtual bool EndsOnCombatOrder => false;
+        /// <summary>A retreat order ends the running ability (Interdict: an anchored ship could not leave).</summary>
+        public virtual bool EndsOnRetreat => false;
+        /// <summary>The unit's voice line for this ability cuts off chatter that is playing.</summary>
+        public virtual bool VoiceInterruptsChatter => false;
+        /// <summary>Roles the ability gives a ship whatever its guns; the role proposal tool and its check read them.</summary>
+        public virtual UnitRole GrantedRoles => UnitRole.None;
 
         internal bool HasRequiredSubsystem(IHealthModelObserver health)
         {

@@ -64,7 +64,7 @@ public static class XystonBuilder
     private const float SHIELDS = 11000f;
     // User 2026-11-23: battlecruiser class with battlecruiser shield regen (BattleCruiser tier; Allegiance delay 1).
     private const float SHIELD_REGEN_DELAY = 1f;
-    private static readonly int[] ABILITIES = { (int)ShipAbilityId.XystonSuperlaser, (int)ShipAbilityId.TractorBeam };
+    private static readonly int[] ABILITIES = { (int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("XystonSuperlaser"), (int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("TractorBeam") };
     // ShipRoleProposal gives Fragile; AntiCapital is the superlaser's role, which the gun-only proposal cannot see.
     private const int ROLES = (1 << 3) | (1 << 12); // Fragile | AntiCapital
     private const string DISPLAY_NAME = "Xyston";
@@ -623,8 +623,8 @@ public static class XystonBuilder
     {
         var catalog = Load(CATALOG);
         SerializedProperty definitions = catalog.FindProperty("definitions.keyValue");
-        Sprite beamIcon = (Sprite)Entry(definitions, (int)ShipAbilityId.ExecutorLaserBeam).FindPropertyRelative("icon").objectReferenceValue;
-        SerializedProperty value = Entry(definitions, (int)ShipAbilityId.XystonSuperlaser);
+        Sprite beamIcon = (Sprite)Entry(definitions, (int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("ExecutorLaserBeam")).FindPropertyRelative("icon").objectReferenceValue;
+        SerializedProperty value = Entry(definitions, (int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("XystonSuperlaser"));
         value.FindPropertyRelative("icon").objectReferenceValue = beamIcon;
         value.FindPropertyRelative("displayName").stringValue = "Superlaser";
         value.FindPropertyRelative("description").stringValue =
@@ -654,12 +654,12 @@ public static class XystonBuilder
         int Find(ShipAbilityId id) => Enumerable.Range(0, abilitySfx.arraySize)
             .Where(i => abilitySfx.GetArrayElementAtIndex(i).FindPropertyRelative("abilityId").intValue == (int)id)
             .DefaultIfEmpty(-1).First();
-        if (Find(ShipAbilityId.XystonSuperlaser) < 0)
+        if (Find(EmpireAtWar.Editor.EditorAbilityCatalog.Ability("XystonSuperlaser")) < 0)
         {
-            int donor = Find(ShipAbilityId.ExecutorLaserBeam);
+            int donor = Find(EmpireAtWar.Editor.EditorAbilityCatalog.Ability("ExecutorLaserBeam"));
             if (donor < 0) throw new InvalidOperationException("Missing ExecutorLaserBeam ability SFX to clone.");
             abilitySfx.InsertArrayElementAtIndex(donor);
-            abilitySfx.GetArrayElementAtIndex(donor + 1).FindPropertyRelative("abilityId").intValue = (int)ShipAbilityId.XystonSuperlaser;
+            abilitySfx.GetArrayElementAtIndex(donor + 1).FindPropertyRelative("abilityId").intValue = (int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("XystonSuperlaser");
         }
         Save(audio);
 

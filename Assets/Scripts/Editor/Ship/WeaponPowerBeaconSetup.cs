@@ -69,7 +69,7 @@ namespace EmpireAtWar.Editor.Ship
         }
 
         public static bool UsesWeaponPower(ShipData data) =>
-            data.Abilities.Contains(ShipAbilityId.PowerToMainBatteries) || data.Abilities.Contains(ShipAbilityId.BoostWeaponPower);
+            (EditorAbilityCatalog.Load().GetUnitParts(data.Abilities) & AbilityUnitParts.WeaponPowerBeacons) != 0;
 
         private static string Apply(string path)
         {

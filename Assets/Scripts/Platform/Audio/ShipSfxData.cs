@@ -129,7 +129,7 @@ namespace EmpireAtWar.Platform.Audio
         {
             foreach (ShipAbilityAudioProfile profile in abilities)
                 if (profile.AbilityId == id) return profile;
-            throw new System.InvalidOperationException($"Missing ship SFX for {id}.");
+            throw new System.InvalidOperationException($"Missing ship SFX for {ShipAbilityKeys.Get(id)}.");
         }
     }
 }

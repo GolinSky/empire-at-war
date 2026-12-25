@@ -77,10 +77,10 @@ public static class CrusaderVerify
                 Expect(!System.Text.RegularExpressions.Regex.IsMatch(dependency, "Tartan|Corellian|EmpireShips|RebellionShips"), $"{path} depends on donor {dependency}");
 
         Expect(data.ShipClass == ShipClass.Corvette && data.Hull == 1400f && data.Shields == 1000f && data.Speed == 50f, "class/hull/shields/speed");
-        Expect(data.Abilities.SequenceEqual(new[] { ShipAbilityId.BoostWeaponPower }) && data.HangarBays.Count == 0 && data.ShowBattleMarker && data.Roles.HasFlag(UnitRole.AntiStrikecraft), "abilities/bays/marker/role");
+        Expect(data.Abilities.SequenceEqual(new[] { EmpireAtWar.Editor.EditorAbilityCatalog.Ability("BoostWeaponPower") }) && data.HangarBays.Count == 0 && data.ShowBattleMarker && data.Roles.HasFlag(UnitRole.AntiStrikecraft), "abilities/bays/marker/role");
         var tartan = AssetDatabase.LoadAssetAtPath<ShipData>("Assets/Settings/Data/Ship/Empire/TartanShipData.asset");
         Expect(data.Abilities.SequenceEqual(tartan.Abilities), "ability differs from the Tartan");
-        ShipAbilityDefinition ability = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>("Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(ShipAbilityId.BoostWeaponPower);
+        ShipAbilityDefinition ability = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>("Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(EmpireAtWar.Editor.EditorAbilityCatalog.Ability("BoostWeaponPower"));
         Expect(ability.Settings != null && ability.Icon != null && !ability.RequiresEnemyTarget, "ability catalog entry");
         Expect(AssetDatabase.GUIDToAssetPath(new SerializedObject(data.Wreck).FindProperty("prefab.m_AssetGUID").stringValue) == WRECK, "wreck");
         GameObject preview = AssetDatabase.LoadAssetAtPath<GameObject>(PREVIEW);

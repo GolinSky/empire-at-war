@@ -144,7 +144,7 @@ namespace EmpireAtWar.Tests.Editor
             using (SerializedObject serialized = new SerializedObject(fixture))
             {
                 SerializedProperty entry = BalanceRegistration.Keyed(serialized, "definitions.keyValue").Single(row => row.FindPropertyRelative("key").intValue == 10);
-                entry.FindPropertyRelative("value.settings").managedReferenceValue = fixture.Get(ShipAbilityId.ProtonBeam).Settings;
+                entry.FindPropertyRelative("value.settings").managedReferenceValue = fixture.Get(TestAbilities.PROTON_BEAM).Settings;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
             }
             EditorUtility.SetDirty(fixture);
@@ -161,12 +161,12 @@ namespace EmpireAtWar.Tests.Editor
                 return registry;
             };
             var original = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(path);
-            float duration = original.Get(ShipAbilityId.ProtonBeam).Duration;
+            float duration = original.Get(TestAbilities.PROTON_BEAM).Duration;
             BalanceField field = scan().Fields.Values.Single(); BalanceDraft draft = new BalanceDraft(); draft.Set(field.Snapshot(), "1234");
             BalanceApplyService.Apply(draft, scan);
             var saved = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(path);
-            Assert.That(ReferenceEquals(saved.Get(ShipAbilityId.ProtonBeam).Settings, saved.Get(ShipAbilityId.LaserBeam).Settings), Is.True);
-            Assert.That(saved.Get(ShipAbilityId.ProtonBeam).Duration, Is.EqualTo(duration));
+            Assert.That(ReferenceEquals(saved.Get(TestAbilities.PROTON_BEAM).Settings, saved.Get(TestAbilities.LASER_BEAM).Settings), Is.True);
+            Assert.That(saved.Get(TestAbilities.PROTON_BEAM).Duration, Is.EqualTo(duration));
             Assert.That(scan().Fields.Values.Single().Read(), Is.EqualTo("1234"));
         }
     }

@@ -18,9 +18,9 @@ namespace EmpireAtWar.Tests.Editor
         public void SetUp()
         {
             _claims = new AbilityTargetClaims();
-            _tractor = new ShipAbilitySlot(null, new ShipAbilityDefinition(), ShipAbilityId.TractorBeam);
-            _otherTractor = new ShipAbilitySlot(null, new ShipAbilityDefinition(), ShipAbilityId.TractorBeam);
-            _laser = new ShipAbilitySlot(null, new ShipAbilityDefinition(), ShipAbilityId.XystonSuperlaser);
+            _tractor = new ShipAbilitySlot(null, new ShipAbilityDefinition(), TestAbilities.TRACTOR_BEAM);
+            _otherTractor = new ShipAbilitySlot(null, new ShipAbilityDefinition(), TestAbilities.TRACTOR_BEAM);
+            _laser = new ShipAbilitySlot(null, new ShipAbilityDefinition(), TestAbilities.XYSTON_SUPERLASER);
         }
 
         [Test]

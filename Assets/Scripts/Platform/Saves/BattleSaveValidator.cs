@@ -368,22 +368,18 @@ namespace EmpireAtWar.Platform.Saves
                 throw new InvalidDataException($"Saved {actual} hardpoints for entity {entityId}; current prefab has {expected}.");
         }
 
-        private static void ValidateAbilities(AbilitySlotSave[] saved, IReadOnlyList<ShipAbilityId> expected, long entityId)
+        private void ValidateAbilities(AbilitySlotSave[] saved, IReadOnlyList<ShipAbilityId> expected, long entityId)
         {
             int count = saved != null ? saved.Length : 0;
-            bool hasShieldPower = false;
-            for (int i = 0; i < count; i++)
-            {
-                if (saved[i].Id != ShipAbilityId.BoostShieldPower) continue;
-                if (hasShieldPower)
-                    throw new InvalidDataException($"Saved unit {entityId} has multiple shield power slots after legacy migration.");
-                hasShieldPower = true;
-            }
             if (count != expected.Count)
                 throw new InvalidDataException($"Saved {count} ability slots for unit {entityId}; current data has {expected.Count}.");
             for (int i = 0; i < count; i++)
                 if (saved[i].Id != expected[i] || !Enum.IsDefined(typeof(ShipAbilityState), saved[i].State))
-                    throw new InvalidDataException($"Saved ability slot {i} ({saved[i].Id}) does not match {expected[i]}.");
+                {
+                    // Only a rejection names abilities, and no battle has registered its data yet.
+                    ShipAbilityKeys.Register(_assets.Load<ShipAbilityCatalog>(nameof(ShipAbilityCatalog)));
+                    throw new InvalidDataException($"Saved ability slot {i} ({ShipAbilityKeys.Get(saved[i].Id)}) does not match {ShipAbilityKeys.Get(expected[i])}.");
+                }
         }
 
         private static void ValidateHangar(HangarSave hangar, int bayCount,

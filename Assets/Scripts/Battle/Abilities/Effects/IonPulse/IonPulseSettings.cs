@@ -27,7 +27,9 @@ namespace EmpireAtWar.Battle.Abilities
         public float WaveThickness => waveThickness;
         public float DisableDuration => disableDuration;
 
-        internal override HardPointType RequiredSubsystem => HardPointType.IonPulseCannon;
+        public override HardPointType RequiredSubsystem => HardPointType.IonPulseCannon;
+        // The pulse disables a capital ship, strips its shields and targets dreadnoughts first.
+        public override UnitRole GrantedRoles => UnitRole.IonSpecialist | UnitRole.AntiCapital;
 
         public override float GetEffectDuration(float activeDuration) => disableDuration;
 

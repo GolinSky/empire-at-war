@@ -94,7 +94,7 @@ namespace EmpireAtWar.Tests.Editor
         public void CloakShips_BindCloakComponentWithEveryReferenceAssigned()
         {
             BalanceUnit[] cloakShips = BalanceInventory.BuildCombat().Units
-                .Where(unit => unit.Data is ShipData data && data.Abilities.Contains(ShipAbilityId.Cloak)).ToArray();
+                .Where(unit => unit.Data is ShipData data && data.Abilities.Contains(TestAbilities.CLOAK)).ToArray();
             Assert.That(cloakShips, Is.Not.Empty);
             foreach (BalanceUnit unit in cloakShips)
             {

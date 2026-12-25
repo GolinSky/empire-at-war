@@ -15,7 +15,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var catalog = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(
                 "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset");
-            var settings = (TractorBeamSettings)catalog.Get(ShipAbilityId.TractorBeam).Settings;
+            var settings = (TractorBeamSettings)catalog.Get(TestAbilities.TRACTOR_BEAM).Settings;
 
             Assert.That(settings.Beam.BeamPrefab, Is.Not.Null);
             Assert.That(AssetDatabase.GetAssetPath(settings.Beam.BeamPrefab),

@@ -13,6 +13,7 @@ namespace EmpireAtWar.Battle.Abilities
         [SerializeField] private float shotIntervalMultiplier = 0.5f;
 
         public CombatStatModifier StatModifier => statModifier;
+        public override AbilityUnitParts UnitParts => AbilityUnitParts.WeaponPowerBeacons;
         public float ShotIntervalMultiplier => shotIntervalMultiplier;
 
         public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) =>

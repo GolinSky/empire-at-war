@@ -81,7 +81,7 @@ public static class VerifyVengeance
         Check(data.ShieldRegenerateValue == 0f, "No regeneration without shields");
         Check(AssetDatabase.GetAssetPath(new SerializedObject(data).FindProperty("shieldRegenTiers").objectReferenceValue) ==
               "Assets/Settings/Data/Ship/Underworld/UnderworldShipShieldRegenTiersData.asset", "Faction shield regen tiers");
-        Check(data.Abilities.SequenceEqual(new[] { ShipAbilityId.Cloak }), "Cloak");
+        Check(data.Abilities.SequenceEqual(new[] { EmpireAtWar.Editor.EditorAbilityCatalog.Ability("Cloak") }), "Cloak");
         Check(data.HangarBays.Count == 0 && bindings.Hangar == null, "No hangar");
         Check(data.Roles != UnitRole.None, "Roles");
         Check(bindings.Cloak != null && !bindings.Injectables.Contains(bindings.Cloak), "Cloak binding");

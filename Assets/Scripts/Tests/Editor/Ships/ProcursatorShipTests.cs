@@ -26,7 +26,7 @@ namespace EmpireAtWar.Tests.Editor
             var data = AssetDatabase.LoadAssetAtPath<ShipData>(DATA);
             var view = AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
             Assert.That(data.ShipClass, Is.EqualTo(ShipClass.Capital));
-            Assert.That(data.Abilities, Is.EqualTo(new[] { ShipAbilityId.BoostWeaponPower }));
+            Assert.That(data.Abilities, Is.EqualTo(new[] { TestAbilities.BOOST_WEAPON_POWER }));
             var weapons = AssetDatabase.LoadAssetAtPath<WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
             Assert.That(data.Range, Is.GreaterThanOrEqualTo(data.WeaponLoadout.Max(w => weapons.GetProfile(w.WeaponType).Range)));
             Assert.That(data.HangarBays, Is.Empty);

@@ -14,6 +14,7 @@ namespace EmpireAtWar.Battle.Abilities
 
         public float FireDelayMultiplier => fireDelayMultiplier;
         public CombatStatModifier StatModifier => statModifier;
+        public override AbilityUnitParts UnitParts => AbilityUnitParts.WeaponPowerBeacons;
 
         public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) =>
             new PowerToMainBatteriesAbility(this);

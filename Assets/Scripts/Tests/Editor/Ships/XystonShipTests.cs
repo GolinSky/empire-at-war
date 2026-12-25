@@ -28,7 +28,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             ShipData data = AssetDatabase.LoadAssetAtPath<ShipData>(DATA);
             Assert.That(data.Abilities, Is.EquivalentTo(new[]
-                { ShipAbilityId.XystonSuperlaser, ShipAbilityId.FullSalvo }));
+                { TestAbilities.XYSTON_SUPERLASER, TestAbilities.FULL_SALVO }));
             Assert.That(data.HangarBays, Is.Empty);
             GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
             Assert.That(view.GetComponentsInChildren<MonoBehaviour>(true).Any(c => c.GetType().Name == "HangarComponent"), Is.False);
@@ -64,7 +64,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Superlaser_ScalesByTargetClassAndXystonIsMoreFragileThanTheAllegiance()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(CATALOG);
-            ShipAbilityDefinition superlaser = catalog.Get(ShipAbilityId.XystonSuperlaser);
+            ShipAbilityDefinition superlaser = catalog.Get(TestAbilities.XYSTON_SUPERLASER);
             var settings = (SuperlaserSettings)superlaser.Settings;
             Assert.That(superlaser.RequiresEnemyTarget, Is.True);
             Assert.That(superlaser.Range, Is.GreaterThan(0f));
@@ -100,7 +100,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Superlaser_HitsBattleCruisersAndDreadnoughtsAsCapitalsAndNoHeroCapitalDiesToOneBeam()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(CATALOG);
-            var settings = (SuperlaserSettings)catalog.Get(ShipAbilityId.XystonSuperlaser).Settings;
+            var settings = (SuperlaserSettings)catalog.Get(TestAbilities.XYSTON_SUPERLASER).Settings;
             float vsCapital = settings.Damage * settings.VsCapital;
 
             // Battlecruisers and dreadnoughts take the capital beam, never more.

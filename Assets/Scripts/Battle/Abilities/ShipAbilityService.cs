@@ -245,7 +245,7 @@ namespace EmpireAtWar.Battle.Abilities
         {
             if (!IsWaitingForTarget) return;
             IsWaitingForTarget = false;
-            PendingAbilityId = ShipAbilityId.None;
+            PendingAbilityId = default;
             _pendingCasters.Clear();
             TargetingChanged?.Invoke();
         }

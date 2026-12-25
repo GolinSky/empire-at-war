@@ -215,7 +215,7 @@ namespace EmpireAtWar.Tests.Editor
             type.GetField("canCancel", flags).SetValue(definition, true);
             type.GetField("duration", flags).SetValue(definition, 0f);
             type.GetField("recoveryDelay", flags).SetValue(definition, 0f);
-            FakeCommand caster = new FakeCommand(definition, ShipAbilityId.LockSFoils);
+            FakeCommand caster = new FakeCommand(definition, TestAbilities.LOCK_S_FOILS);
             EntityLocator entities = new EntityLocator();
             entities.AddEntity(caster.Entity);
             RecordingFactory factory = new RecordingFactory();
@@ -494,13 +494,13 @@ namespace EmpireAtWar.Tests.Editor
             public float RadarRange => 20f;
 
             public FakeCommand(ShipAbilityDefinition definition,
-                ShipAbilityId id = ShipAbilityId.BoostShieldPower, ShipAbilityDefinition second = null)
+                ShipAbilityId id = TestAbilities.BOOST_SHIELD_POWER, ShipAbilityDefinition second = null)
             {
                 Health = new FakeHealth(null, 0f);
                 Entity = new FakeEntity(id: 1, owner: TestPlayers.Enemy, health: Health, command: this);
                 var first = new ShipAbilitySlot(id: id, definition: definition, owner: this);
                 Slots = second == null ? new[] { first }
-                    : new[] { first, new ShipAbilitySlot(id: ShipAbilityId.BoostWeaponPower, definition: second, owner: this) };
+                    : new[] { first, new ShipAbilitySlot(id: TestAbilities.BOOST_WEAPON_POWER, definition: second, owner: this) };
             }
         }
 
@@ -524,7 +524,7 @@ namespace EmpireAtWar.Tests.Editor
                 _id = id;
                 Health = new FakeHealth(null, 0f);
                 OwnEntity = new FakeEntity(id: id, owner: TestPlayers.Enemy, health: Health, command: this);
-                Slots = new[] { new ShipAbilitySlot(id: ShipAbilityId.BoostShieldPower,
+                Slots = new[] { new ShipAbilitySlot(id: TestAbilities.BOOST_SHIELD_POWER,
                     definition: definition, owner: this) };
             }
         }

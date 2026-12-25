@@ -74,7 +74,7 @@ public static class KeldabeBuilder
     private const float BANK_ANGLE = 23.4f;
     private const int PRICE = 11000, BUILD_TIME = 54, CAPACITY = 12;
     // User 2026-12-23: Power to Shields and Power to Weapons, in the slot order of the other capitals.
-    private static readonly ShipAbilityId[] ABILITIES = { ShipAbilityId.BoostShieldPower, ShipAbilityId.BoostWeaponPower };
+    private static readonly ShipAbilityId[] ABILITIES = { EmpireAtWar.Editor.EditorAbilityCatalog.Ability("BoostShieldPower"), EmpireAtWar.Editor.EditorAbilityCatalog.Ability("BoostWeaponPower") };
     // Not in the plan: copied from the Bulwark II roster entry.
     private const int LEVEL = 4, MAX_COUNT = 10;
     private const string DISPLAY_NAME = "Keldabe";

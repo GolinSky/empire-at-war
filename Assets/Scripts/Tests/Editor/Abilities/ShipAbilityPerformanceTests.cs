@@ -14,9 +14,9 @@ using TMPro;
 namespace EmpireAtWar.Tests.Editor
 {
     [Category("Abilities")]
-    [TestFixture(ShipAbilityId.TractorBeam, HardPointType.TractorBeam, typeof(TractorBeamSettings))]
-    [TestFixture(ShipAbilityId.DauntlessSensorJamming, HardPointType.SensorArray, typeof(SensorJammingSettings))]
-    [TestFixture(ShipAbilityId.FighterCoordination, HardPointType.CommandArray, typeof(FighterCoordinationSettings))]
+    [TestFixture(TestAbilities.TRACTOR_BEAM, HardPointType.TractorBeam, typeof(TractorBeamSettings))]
+    [TestFixture(TestAbilities.DAUNTLESS_SENSOR_JAMMING, HardPointType.SensorArray, typeof(SensorJammingSettings))]
+    [TestFixture(TestAbilities.FIGHTER_COORDINATION, HardPointType.CommandArray, typeof(FighterCoordinationSettings))]
     public sealed class ShipAbilityPerformanceTests
     {
         private readonly ShipAbilityId _abilityId;

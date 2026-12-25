@@ -22,11 +22,10 @@ namespace EmpireAtWar.Tests.Editor
                 AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(CATALOG_PATH);
             Assert.That(catalog, Is.Not.Null);
 
-            foreach (ShipAbilityId id in Enum.GetValues(typeof(ShipAbilityId)))
+            Assert.That(catalog.Abilities, Is.Not.Empty);
+            foreach ((ShipAbilityId id, ShipAbilityDefinition definition) in catalog.Abilities)
             {
-                if (id == ShipAbilityId.None) continue;
-                ShipAbilityDefinition definition = catalog.Get(id);
-                Assert.That(definition, Is.Not.Null, id.ToString());
+                Assert.That(definition, Is.SameAs(catalog.Get(id)), id.ToString());
                 Assert.That(definition.Icon, Is.Not.Null, id.ToString());
                 // Null also means the settings class was renamed or moved without [MovedFrom].
                 Assert.That(definition.Settings, Is.Not.Null, id.ToString());
@@ -40,7 +39,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             ShipAbilityCatalog catalog =
                 AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(CATALOG_PATH);
-            IonPulseSettings settings = (IonPulseSettings)catalog.Get(ShipAbilityId.IonPulse).Settings;
+            IonPulseSettings settings = (IonPulseSettings)catalog.Get(TestAbilities.ION_PULSE).Settings;
             Assert.That(settings.WaveSpeed, Is.GreaterThan(0f));
             // Range = one second of travel, so a single one-second frame finishes the wave.
             float range = settings.WaveSpeed;
@@ -97,11 +96,11 @@ namespace EmpireAtWar.Tests.Editor
                 ShipData ship = AssetDatabase.LoadAssetAtPath<ShipData>(
                     AssetDatabase.GUIDToAssetPath(guid));
                 if (ship.UsesArtilleryStandoff)
-                    Assert.That(ship.Abilities, Does.Contain(ShipAbilityId.FullSalvo), ship.name);
+                    Assert.That(ship.Abilities, Does.Contain(TestAbilities.FULL_SALVO), ship.name);
                 HashSet<ShipAbilityId> seen = new HashSet<ShipAbilityId>();
                 foreach (ShipAbilityId id in ship.Abilities)
                 {
-                    Assert.That(id, Is.Not.EqualTo(ShipAbilityId.None), ship.name);
+                    Assert.That(id, Is.Not.EqualTo(TestAbilities.NONE), ship.name);
                     Assert.That(seen.Add(id), Is.True, ship.name);
                     Assert.That(catalog.Get(id), Is.Not.Null, ship.name);
                 }

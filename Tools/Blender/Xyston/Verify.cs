@@ -96,10 +96,10 @@ public static class XystonVerify
 
         Expect(data.Hull == 28000f && data.Shields == 11000f && data.ShipClass == ShipClass.BattleCruiser &&
             data.ShieldRegenTier == ShieldRegenTier.BattleCruiser && data.ShieldRegenerateDelay == 1f, "hull/shields/class/shield regen");
-        Expect(data.Abilities.SequenceEqual(new[] { ShipAbilityId.XystonSuperlaser, ShipAbilityId.TractorBeam }), "abilities");
+        Expect(data.Abilities.SequenceEqual(new[] { EmpireAtWar.Editor.EditorAbilityCatalog.Ability("XystonSuperlaser"), EmpireAtWar.Editor.EditorAbilityCatalog.Ability("TractorBeam") }), "abilities");
         Expect(data.HangarBays.Count == 0 && data.Wreck != null, "bays/wreck");
         var catalog = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>("Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset");
-        ShipAbilityDefinition superlaser = catalog.Get(ShipAbilityId.XystonSuperlaser);
+        ShipAbilityDefinition superlaser = catalog.Get(EmpireAtWar.Editor.EditorAbilityCatalog.Ability("XystonSuperlaser"));
         Expect(superlaser != null && superlaser.Settings is SuperlaserSettings s && s.Damage == 46800f && s.BeamColor.r > s.BeamColor.g && s.BeamColor.r > s.BeamColor.b && s.DamageType == EmpireAtWar.Editor.EditorWeaponCatalog.Damage("Beam") &&
                superlaser.Duration == 6f && superlaser.RecoveryDelay == 60f && superlaser.Range == 1000f && superlaser.RequiresEnemyTarget &&
                superlaser.AutoPower == AutoPowerRole.Target && superlaser.Icon != null, "superlaser catalog entry");

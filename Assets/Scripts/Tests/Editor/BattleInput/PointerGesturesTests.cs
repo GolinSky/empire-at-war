@@ -328,7 +328,7 @@ namespace EmpireAtWar.Tests.Editor
             public event Action TargetingChanged { add { } remove { } }
             public bool IsWaitingForTarget { get; set; }
             public event Action<ShipAbilityId, IEntity> TargetAccepted { add { } remove { } }
-            public ShipAbilityId PendingAbilityId => ShipAbilityId.None;
+            public ShipAbilityId PendingAbilityId => TestAbilities.NONE;
             public bool IsValidTarget(IEntity target) => true;
             public void SubmitTarget(IEntity target) { }
             public void CancelTargeting() => IsWaitingForTarget = false;

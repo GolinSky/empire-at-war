@@ -64,7 +64,7 @@ public static class ResurgentBuilder
     // no team stripes. Hull/shields, hangar and roster values below are provisional.
     private const float HULL = 70000f;
     private const float SHIELDS = 35000f;
-    private static readonly int[] ABILITIES = { (int)ShipAbilityId.PowerToMainBatteries, (int)ShipAbilityId.TractorBeam };
+    private static readonly int[] ABILITIES = { (int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("PowerToMainBatteries"), (int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("TractorBeam") };
     // TIE Avenger, TIE Defender, TIE Interceptor (source TIE Interdictor has no project squadron): reserve / active.
     private static readonly (int Type, int Reserve, int Active)[] BAYS = { (202, 4, 1), (207, 2, 1), (203, 3, 1) };
     // ShipRoleRules proposal at 18,000 credits: Balanced | Dps | Carrier (5.83 durability per credit is the Empire

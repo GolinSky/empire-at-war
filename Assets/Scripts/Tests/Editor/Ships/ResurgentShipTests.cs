@@ -26,7 +26,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             ShipData data = AssetDatabase.LoadAssetAtPath<ShipData>(DATA);
             Assert.That(data.ShipClass, Is.EqualTo(ShipClass.BattleCruiser));
-            Assert.That(data.Abilities, Is.EquivalentTo(new[] { ShipAbilityId.PowerToMainBatteries, ShipAbilityId.TractorBeam }));
+            Assert.That(data.Abilities, Is.EquivalentTo(new[] { TestAbilities.POWER_TO_MAIN_BATTERIES, TestAbilities.TRACTOR_BEAM }));
             Assert.That(data.HangarBays, Is.Not.Empty);
             Assert.That(data.HangarBays.All(bay => bay.Reserve > 0 && bay.MaxActive > 0), Is.True);
 

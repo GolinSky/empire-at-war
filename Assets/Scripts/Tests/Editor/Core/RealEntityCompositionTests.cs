@@ -641,7 +641,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             using AutoPowerRuntime runtime = CreateAutoPowerRuntime(shipType);
             ShipAbilitySlot batteries = runtime.Caster.GetFacade<IAbilityCasterFacade>().Slots.Single(slot =>
-                slot.Id == ShipAbilityId.PowerToMainBatteries);
+                slot.Id == TestAbilities.POWER_TO_MAIN_BATTERIES);
             Assert.That(runtime.Automation.Eligible, Is.True);
 
             runtime.TickAt(1f);
@@ -650,7 +650,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(batteries.State, Is.EqualTo(ShipAbilityState.Active));
             Assert.That(batteries.TimeLeft, Is.EqualTo(batteries.Definition.Duration));
             Assert.That(runtime.Caster.GetFacade<IAbilityCasterFacade>().Slots.Single(slot =>
-                slot.Id == ShipAbilityId.TractorBeam).State, Is.EqualTo(ShipAbilityState.Ready));
+                slot.Id == TestAbilities.TRACTOR_BEAM).State, Is.EqualTo(ShipAbilityState.Ready));
 
             runtime.Abilities.Advance(batteries.Definition.Duration);
             Assert.That(batteries.State, Is.EqualTo(ShipAbilityState.Recovering));
@@ -760,8 +760,8 @@ namespace EmpireAtWar.Tests.Editor
             IEntity entity = _battle.Container.Resolve<IEntityLocator>().GetEntity(ship.EntityId);
             IAbilityCasterFacade abilities = entity.GetFacade<IAbilityCasterFacade>();
             Assert.That(abilities.Slots.Select(slot => slot.Id),
-                Is.EquivalentTo(new[] { ShipAbilityId.XystonSuperlaser, ShipAbilityId.FullSalvo }));
-            Assert.That(abilities.Slots.Single(slot => slot.Id == ShipAbilityId.XystonSuperlaser).State,
+                Is.EquivalentTo(new[] { TestAbilities.XYSTON_SUPERLASER, TestAbilities.FULL_SALVO }));
+            Assert.That(abilities.Slots.Single(slot => slot.Id == TestAbilities.XYSTON_SUPERLASER).State,
                 Is.EqualTo(ShipAbilityState.Ready));
             Assert.That(entity.GetFacade<ICompositeBeamFacade>().Muzzle, Is.EqualTo(ship.CompositeBeamMuzzle));
         }

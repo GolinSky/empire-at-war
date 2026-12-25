@@ -154,7 +154,7 @@ namespace EmpireAtWar.Platform.Saves
             for (int i = 0; i < slots.Count; i++)
             {
                 if (slots[i].Id != saves[i].Id)
-                    throw new InvalidOperationException($"Saved ability {saves[i].Id} does not match slot {slots[i].Id}.");
+                    throw new InvalidOperationException($"Saved ability {ShipAbilityKeys.Get(saves[i].Id)} does not match slot {ShipAbilityKeys.Get(slots[i].Id)}.");
                 _abilities.Restore(slots[i], saves[i].State, saves[i].TimeLeft);
             }
         }

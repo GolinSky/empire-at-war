@@ -109,7 +109,7 @@ namespace EmpireAtWar.Tests.Movement
         [Test]
         public void Runner_SameTargetReorderedKeepsHoldAndOnlyUpdatesSlot()
         {
-            AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower);
+            AbilityCaster caster = new AbilityCaster(_target, _movement, TestAbilities.BOOST_ENGINE_POWER);
             var abilityRelations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new RecordingAbility()),
                 abilityRelations, new VisionService(abilityRelations, false, () => 0f));
@@ -145,7 +145,7 @@ namespace EmpireAtWar.Tests.Movement
         [TestCase(true)]
         public void Runner_GroupAttackApproachesAtSlowestPaceUntilInRangeOrNewOrder(bool reachRange)
         {
-            AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower);
+            AbilityCaster caster = new AbilityCaster(_target, _movement, TestAbilities.BOOST_ENGINE_POWER);
             var abilityRelations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new RecordingAbility()),
                 abilityRelations, new VisionService(abilityRelations, false, () => 0f));
@@ -188,7 +188,7 @@ namespace EmpireAtWar.Tests.Movement
         [Test]
         public void MovePace_LagCorrectionStuckReleaseAndDoubleClickDrop()
         {
-            AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower);
+            AbilityCaster caster = new AbilityCaster(_target, _movement, TestAbilities.BOOST_ENGINE_POWER);
             var abilityRelations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new RecordingAbility()),
                 abilityRelations, new VisionService(abilityRelations, false, () => 0f));
@@ -256,7 +256,7 @@ namespace EmpireAtWar.Tests.Movement
             GameObject deadObject = new GameObject("Dead enemy");
             GameObject fighterObject = new GameObject("Near fighter");
             GameObject capitalObject = new GameObject("Far capital");
-            AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower);
+            AbilityCaster caster = new AbilityCaster(_target, _movement, TestAbilities.BOOST_ENGINE_POWER);
             var abilityRelations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new RecordingAbility()),
                 abilityRelations, new VisionService(abilityRelations, false, () => 0f));
@@ -315,7 +315,7 @@ namespace EmpireAtWar.Tests.Movement
         public void Attack_TargetKilled_AShipThatIsNotAnEscortNeverTakesASquadronNext()
         {
             GameObject fighterObject = new GameObject("Near fighter");
-            AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower)
+            AbilityCaster caster = new AbilityCaster(_target, _movement, TestAbilities.BOOST_ENGINE_POWER)
                 { PicksStrikecraft = false };
             var abilityRelations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new RecordingAbility()),
@@ -557,7 +557,7 @@ namespace EmpireAtWar.Tests.Movement
             float expectedX, bool moves)
         {
             _target.Transform.position = Vector3.right * targetX;
-            AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower);
+            AbilityCaster caster = new AbilityCaster(_target, _movement, TestAbilities.BOOST_ENGINE_POWER);
             var abilityRelations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new RecordingAbility()),
                 abilityRelations, new VisionService(abilityRelations, false, () => 0f));
@@ -633,7 +633,7 @@ namespace EmpireAtWar.Tests.Movement
         private ShipOrderRunner CreateFightWatchRunner(out Radar radar, out UnitOrderModel orders,
             out ShipAbilityService abilities)
         {
-            AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower);
+            AbilityCaster caster = new AbilityCaster(_target, _movement, TestAbilities.BOOST_ENGINE_POWER);
             var abilityRelations = TestPlayers.CreateDuel();
             abilities = new ShipAbilityService(new AbilityFactory(new RecordingAbility()),
                 abilityRelations, new VisionService(abilityRelations, false, () => 0f));
@@ -1214,9 +1214,9 @@ namespace EmpireAtWar.Tests.Movement
             NavigateState navigate = new NavigateState(_movement);
             ShipOrderRunner runner = new ShipOrderRunner(_movement, _weapon, orders, machine,
                 idle, navigate, null, null, null, null, new AbilityApproachState(_movement), null,
-                new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower), new Radar(), null, new NoTeamContacts(), TestPlayers.Human, FreeFocusFireClaim.Instance, new UnitOrderGroups());
+                new AbilityCaster(_target, _movement, TestAbilities.BOOST_ENGINE_POWER), new Radar(), null, new NoTeamContacts(), TestPlayers.Human, FreeFocusFireClaim.Instance, new UnitOrderGroups());
 
-            runner.CastAbility(ShipAbilityId.TractorBeam, _target, 100f);
+            runner.CastAbility(TestAbilities.TRACTOR_BEAM, _target, 100f);
             Assert.That(runner.CurrentOrder, Is.EqualTo(UnitOrderType.UseAbility));
             for (int i = 0; i < 3; i++)
             {
@@ -2028,7 +2028,7 @@ namespace EmpireAtWar.Tests.Movement
         [Test]
         public void AbilityApproach_SuccessfulCastResumesGuard()
         {
-            AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower);
+            AbilityCaster caster = new AbilityCaster(_target, _movement, TestAbilities.BOOST_ENGINE_POWER);
             RecordingAbility ability = new RecordingAbility();
             var abilityRelations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(ability),
@@ -2042,7 +2042,7 @@ namespace EmpireAtWar.Tests.Movement
                 idle, null, null, null, guard, null, new AbilityApproachState(_movement), abilities, caster, new Radar(), null, new NoTeamContacts(), TestPlayers.Human, FreeFocusFireClaim.Instance, new UnitOrderGroups());
             runner.Start();
             runner.Guard(_target, Vector3.forward * 20f);
-            runner.CastAbility(ShipAbilityId.BoostEnginePower, _target, 100f);
+            runner.CastAbility(TestAbilities.BOOST_ENGINE_POWER, _target, 100f);
             _movement.FinishLeg();
 
             runner.Tick(0.1f);
@@ -2057,7 +2057,7 @@ namespace EmpireAtWar.Tests.Movement
         [Test]
         public void Guard_RepeatedExplicitOrderCancelsCloak()
         {
-            AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.Cloak);
+            AbilityCaster caster = new AbilityCaster(_target, _movement, TestAbilities.CLOAK);
             var abilityRelations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new CloakAbility()),
                 abilityRelations, new VisionService(abilityRelations, false, () => 0f));
@@ -2070,7 +2070,7 @@ namespace EmpireAtWar.Tests.Movement
                 new Radar(), null, new NoTeamContacts(), TestPlayers.Human, FreeFocusFireClaim.Instance, new UnitOrderGroups());
             runner.Start();
             runner.Guard(_target, Vector3.forward * 20f);
-            Assert.That(abilities.TryActivate(caster, ShipAbilityId.Cloak, null), Is.True);
+            Assert.That(abilities.TryActivate(caster, TestAbilities.CLOAK, null), Is.True);
             Assert.That(caster.Modifiers.IsCloaked, Is.True);
 
             runner.Guard(_target, Vector3.forward * 20f);
@@ -2084,7 +2084,7 @@ namespace EmpireAtWar.Tests.Movement
         [Test]
         public void AttackMove_SameDestinationNewEngagementReplacesMembership()
         {
-            AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower);
+            AbilityCaster caster = new AbilityCaster(_target, _movement, TestAbilities.BOOST_ENGINE_POWER);
             var abilityRelations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new RecordingAbility()),
                 abilityRelations, new VisionService(abilityRelations, false, () => 0f));
@@ -2111,7 +2111,7 @@ namespace EmpireAtWar.Tests.Movement
         [Test]
         public void AnchoredShip_RefusesMovementOrdersAndStillAttacks()
         {
-            AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower);
+            AbilityCaster caster = new AbilityCaster(_target, _movement, TestAbilities.BOOST_ENGINE_POWER);
             var relations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new RecordingAbility()),
                 relations, new VisionService(relations, false, () => 0f));
@@ -2130,7 +2130,7 @@ namespace EmpireAtWar.Tests.Movement
             runner.AttackMoveTo(new Vector3(500f, 0f, 0f), new AttackMoveEngagement());
             runner.Hunt();
             runner.Guard(_target, Vector3.zero);
-            runner.CastAbility(ShipAbilityId.TractorBeam, _target, 100f);
+            runner.CastAbility(TestAbilities.TRACTOR_BEAM, _target, 100f);
             Assert.That(orders.Current, Is.EqualTo(UnitOrderType.None));
             Assert.That(runner.CurrentOrder, Is.EqualTo(UnitOrderType.None), "An anchored ship cannot approach to cast.");
             Assert.That(_movement.MoveCount, Is.Zero);
@@ -2168,7 +2168,7 @@ namespace EmpireAtWar.Tests.Movement
         [Test]
         public void AbilityFacing_NewOrdersWaitAndCastsAreRefusedUntilFacingEnds()
         {
-            AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.BoostEnginePower);
+            AbilityCaster caster = new AbilityCaster(_target, _movement, TestAbilities.BOOST_ENGINE_POWER);
             var relations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new RecordingAbility()),
                 relations, new VisionService(relations, false, () => 0f));
@@ -2185,7 +2185,7 @@ namespace EmpireAtWar.Tests.Movement
             runner.BeginAbilityFacing();
 
             runner.Attack(_target, Vector3.zero);
-            runner.CastAbility(ShipAbilityId.TractorBeam, _target, 100f);
+            runner.CastAbility(TestAbilities.TRACTOR_BEAM, _target, 100f);
 
             Assert.That(runner.IsAbilityFacing, Is.True, "An order must not cancel an ability that steers the hull.");
             Assert.That(orders.Current, Is.EqualTo(UnitOrderType.Attack));
@@ -2200,7 +2200,7 @@ namespace EmpireAtWar.Tests.Movement
         [Test]
         public void AnchoredShip_RetreatEndsTheGravityWellAndLeaves()
         {
-            AbilityCaster caster = new AbilityCaster(_target, _movement, ShipAbilityId.Interdict);
+            AbilityCaster caster = new AbilityCaster(_target, _movement, TestAbilities.INTERDICT);
             var relations = TestPlayers.CreateDuel();
             ShipAbilityService abilities = new ShipAbilityService(new AbilityFactory(new AnchorAbility()),
                 relations, new VisionService(relations, false, () => 0f));
@@ -2211,7 +2211,7 @@ namespace EmpireAtWar.Tests.Movement
                 new IdleState(_movement, _weapon, radar, new TargetGroupFactory(), new FakeShipThreats(), FreeFocusFireClaim.Instance, _clock), new NavigateState(_movement), null, null, null, null,
                 new AbilityApproachState(_movement), abilities, caster, radar, null, new NoTeamContacts(), TestPlayers.Human, FreeFocusFireClaim.Instance, new UnitOrderGroups());
             runner.Start();
-            Assert.That(abilities.TryActivate(caster, ShipAbilityId.Interdict, null), Is.True);
+            Assert.That(abilities.TryActivate(caster, TestAbilities.INTERDICT, null), Is.True);
             Assert.That(caster.Modifiers.IsAnchored, Is.True);
 
             runner.Retreat(new Vector3(500f, 0f, 0f));
@@ -2239,8 +2239,12 @@ namespace EmpireAtWar.Tests.Movement
                 _movement = movement;
                 ShipAbilityDefinition definition = new ShipAbilityDefinition();
                 typeof(ShipAbilityDefinition).GetField("settings", BindingFlags.NonPublic | BindingFlags.Instance)
-                    .SetValue(definition, id == ShipAbilityId.Cloak
-                        ? (ShipAbilitySettings)new CloakSettings() : new BoostEnginePowerSettings());
+                    .SetValue(definition, id switch
+                    {
+                        TestAbilities.CLOAK => new CloakSettings(),
+                        TestAbilities.INTERDICT => new GravityWellSettings(),
+                        _ => (ShipAbilitySettings)new BoostEnginePowerSettings()
+                    });
                 typeof(ShipAbilityDefinition).GetField("canCancel", BindingFlags.NonPublic | BindingFlags.Instance)
                     .SetValue(definition, true);
                 Slots = new[] { new ShipAbilitySlot(this, definition, id) };

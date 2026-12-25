@@ -30,7 +30,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         {
             _voices = data.GetVoiceSet(playerRoster.Get(owner).Faction, unitType.UnitTypeId);
             _shipSfxService = shipSfxService;
-            if (voicedAbility != ShipAbilityId.None)
+            if (voicedAbility != default)
                 _voicedSlot = abilities.Slots.Single(slot => slot.Id == voicedAbility);
             Respawn();
         }
@@ -59,7 +59,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private void HandleAbilityStateChanged()
         {
             if (_voicedSlot.State == ShipAbilityState.Active)
-                _shipSfxService.TryPlayVoice(abilityVoice, interruptChatter: _voicedSlot.Id == ShipAbilityId.HarmonicBomb);
+                _shipSfxService.TryPlayVoice(abilityVoice, interruptChatter: _voicedSlot.Definition.Settings.VoiceInterruptsChatter);
         }
 
         public void Release()

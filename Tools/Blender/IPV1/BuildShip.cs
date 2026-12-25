@@ -181,7 +181,7 @@ public static class BuildIPV1Ship
         Set("Hull", 1000); Set("Shields", 500); Set("Speed", 50);
         data.FindProperty("<ShipClass>k__BackingField").intValue = (int)EmpireAtWar.Battle.Entities.ShipClass.Corvette;
         var abilities = data.FindProperty("abilities");
-        abilities.arraySize = 1; abilities.GetArrayElementAtIndex(0).intValue = (int)EmpireAtWar.Battle.Abilities.ShipAbilityId.BoostWeaponPower;
+        abilities.arraySize = 1; abilities.GetArrayElementAtIndex(0).intValue = (int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("BoostWeaponPower");
         data.FindProperty("<Wreck>k__BackingField").objectReferenceValue = wreck.targetObject;
         data.FindProperty("<NavigationRadius>k__BackingField").floatValue = 10.6f; // CR70 10.4 x length ratio 13.9 / 13.65
         var loadout = data.FindProperty("weaponLoadout");

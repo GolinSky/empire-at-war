@@ -41,6 +41,7 @@ namespace EmpireAtWar.Battle.Abilities
         public float EdgeDamageFraction => edgeDamageFraction;
         public DamageType DamageType => damageType;
         public HarmonicBombVfx ViewPrefab => viewPrefab;
+        public override bool VoiceInterruptsChatter => true;
 
         public bool ShouldAutoActivate(ShipAbilityDependencies dependencies, IAbilityCasterFacade caster) =>
             dependencies.HarmonicBombs.FindDropPoint(caster.Entity.Owner, caster.WorldPosition, this, out _) >=

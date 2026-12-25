@@ -28,6 +28,9 @@ namespace EmpireAtWar.Battle.Abilities
             !HasInterdictionTarget(dependencies, caster);
 
         public override bool OwnerMayEnd => true;
+        public override AbilityUnitParts UnitParts => AbilityUnitParts.GravityWellEmitter;
+        public override bool EndsOnRetreat => true;
+        public override UnitRole GrantedRoles => UnitRole.Support;
 
         public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) =>
             new GravityWellAbility(dependencies.BattleAreas, dependencies.GravityWells, this);

@@ -61,7 +61,7 @@ namespace EmpireAtWar.Platform.Networking
             {
                 if (slot.State != ShipAbilityState.Active) continue;
                 if (_abilities.Length > 0) _abilities.Append(';');
-                _abilities.Append(slot.Id);
+                _abilities.Append(ShipAbilityKeys.Get(slot.Id));
             }
             return _abilities.ToString();
         }

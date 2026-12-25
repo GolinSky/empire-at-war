@@ -64,7 +64,7 @@ public static class RegisterRecusantDreadnought
         Field(data, "HangarLaunchInterval").floatValue = 15;
         var abilities = data.FindProperty("abilities");
         abilities.arraySize = 1;
-        abilities.GetArrayElementAtIndex(0).intValue = (int)ShipAbilityId.BoostWeaponPower;
+        abilities.GetArrayElementAtIndex(0).intValue = (int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("BoostWeaponPower");
         var bays = data.FindProperty("hangarBays");
         var squadrons = new[] { KnownSquadrons.VULTURE, KnownSquadrons.BELBULLAB22 };
         bays.arraySize = squadrons.Length;

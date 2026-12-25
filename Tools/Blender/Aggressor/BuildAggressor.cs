@@ -462,7 +462,7 @@ public static class AggressorBuilder
         data.FindProperty("usesArtilleryStandoff").boolValue = true;
         SerializedProperty abilities = data.FindProperty("abilities");
         abilities.arraySize = 1;
-        abilities.GetArrayElementAtIndex(0).intValue = (int)ShipAbilityId.FullSalvo;
+        abilities.GetArrayElementAtIndex(0).intValue = (int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("FullSalvo");
         Vector2[] outline = ShipVisionHullBaker.MeasureHull(view);
         SerializedProperty vision = data.FindProperty("visionHull");
         vision.arraySize = outline.Length;

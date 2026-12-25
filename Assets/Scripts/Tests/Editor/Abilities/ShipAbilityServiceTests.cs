@@ -95,15 +95,15 @@ namespace EmpireAtWar.Tests.Editor
             ShipAbilityService service = new ShipAbilityService(factory,
                 relations, new VisionService(relations, false, () => 0f));
             FakeCommand caster = CreateCaster();
-            service.TryActivate(caster, ShipAbilityId.BoostEnginePower, null);
+            service.TryActivate(caster, TestAbilities.BOOST_ENGINE_POWER, null);
             caster.Modifiers.AddAbilitySuppression();
             service.Advance(0.1f);
             Assert.That(factory.Created[0].StopCount, Is.EqualTo(1));
             service.Advance(6f);
             Assert.That(caster.Slots[0].State, Is.EqualTo(ShipAbilityState.Ready));
-            Assert.That(service.TryActivate(caster, ShipAbilityId.BoostEnginePower, null), Is.False);
+            Assert.That(service.TryActivate(caster, TestAbilities.BOOST_ENGINE_POWER, null), Is.False);
             caster.Modifiers.RemoveAbilitySuppression();
-            Assert.That(service.TryActivate(caster, ShipAbilityId.BoostEnginePower, null), Is.True);
+            Assert.That(service.TryActivate(caster, TestAbilities.BOOST_ENGINE_POWER, null), Is.True);
             service.Clear();
         }
 
@@ -132,7 +132,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipAbilityService service = new ShipAbilityService(new SingleAbilityFactory(ability),
                 relations, new VisionService(relations, false, () => 0f));
             FakeCommand caster = CreateCaster();
-            service.TryActivate(caster, ShipAbilityId.BoostEnginePower, null);
+            service.TryActivate(caster, TestAbilities.BOOST_ENGINE_POWER, null);
             caster.Modifiers.AddAbilitySuppression();
             service.Advance(0.1f);
             Assert.That(ability.AdvanceCount, Is.EqualTo(survivesSuppression ? 1 : 0));
@@ -160,17 +160,17 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(casters, Is.EqualTo(new[] { caster.Entity }));
                 canceled++;
             };
-            service.Press(new[] { caster.Entity }, ShipAbilityId.BoostEnginePower);
+            service.Press(new[] { caster.Entity }, TestAbilities.BOOST_ENGINE_POWER);
             service.SubmitTarget(null);
             Assert.That(rejected, Is.EqualTo(1));
             Assert.That(service.IsWaitingForTarget, Is.True);
             service.CancelTargeting();
             service.CancelTargeting();
             Assert.That(canceled, Is.EqualTo(1));
-            service.Press(new[] { caster.Entity }, ShipAbilityId.BoostEnginePower);
+            service.Press(new[] { caster.Entity }, TestAbilities.BOOST_ENGINE_POWER);
             service.Clear();
             Assert.That(canceled, Is.EqualTo(1), "Teardown must not play a player cancellation cue.");
-            service.Press(new[] { caster.Entity }, ShipAbilityId.BoostEnginePower);
+            service.Press(new[] { caster.Entity }, TestAbilities.BOOST_ENGINE_POWER);
             service.PruneTargeting(Array.Empty<IEntity>());
             Assert.That(canceled, Is.EqualTo(1), "Losing the selection must not play a cancellation cue.");
         }
@@ -332,7 +332,7 @@ namespace EmpireAtWar.Tests.Editor
             var entities = new EntityLocator();
             var catalog = UnityEditor.AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(
                 "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset");
-            ShipAbilityDefinition definition = catalog.Get(ShipAbilityId.LuckyShot);
+            ShipAbilityDefinition definition = catalog.Get(TestAbilities.LUCKY_SHOT);
             var settings = (LuckyShotSettings)definition.Settings;
             var matrix = UnityEditor.AssetDatabase.LoadAssetAtPath<DamageMatrixData>(
                 "Assets/Settings/Data/Models/Weapon/DamageMatrixData.asset");
@@ -346,12 +346,12 @@ namespace EmpireAtWar.Tests.Editor
             var targetHealth = new FakeHealth(_targetView.transform) { ShipClass = ShipClass.Corvette };
             var target = new FakeEntity(null, targetHealth, TestPlayers.Enemy, 2);
             entities.AddEntity(target);
-            var caster = new FakeCommand(definition, muzzle.transform, ShipAbilityId.LuckyShot);
+            var caster = new FakeCommand(definition, muzzle.transform, TestAbilities.LUCKY_SHOT);
             caster.FakeHealth.Units = new IHardPointTarget[] { new IonCannonStub { Transform = muzzle.transform } };
             ShotEffect shot = null;
             try
             {
-                Assert.That(service.TryActivate(caster, ShipAbilityId.LuckyShot, target), Is.True);
+                Assert.That(service.TryActivate(caster, TestAbilities.LUCKY_SHOT, target), Is.True);
                 Assert.That(caster.AttackTarget, Is.EqualTo(authority ? target : null));
                 service.Advance(settings.Windup * 0.5f);
                 Assert.That(targetHealth.DamageReceived, Is.Zero);
@@ -369,7 +369,7 @@ namespace EmpireAtWar.Tests.Editor
                 AbilitySlotSave inFlight = AbilitySlotSave.From(caster.Slots[0]);
                 Assert.That(inFlight.TimeLeft, Is.EqualTo(definition.RecoveryDelay + 100f / settings.Projectile.ProjectileSpeed)
                     .Within(0.001f));
-                var loaded = new FakeCommand(definition, muzzle.transform, ShipAbilityId.LuckyShot);
+                var loaded = new FakeCommand(definition, muzzle.transform, TestAbilities.LUCKY_SHOT);
                 var restoredService = new ShipAbilityService(new FakeFactory(), relations, vision);
                 restoredService.Restore(loaded.Slots[0], inFlight.State, inFlight.TimeLeft);
                 Assert.That(loaded.Slots[0].RunningAbility, Is.Null, "Loading must not replay the shot.");
@@ -477,14 +477,14 @@ namespace EmpireAtWar.Tests.Editor
                 new VisionService(relations, false, () => 0f));
             var fires = new List<(IAbilityCasterFacade Caster, ShipAbilityId Id, ShipAbilityFire Fire)>();
             service.Fired += (firedCaster, id, fire) => fires.Add((firedCaster, id, fire));
-            Assert.That(service.TryActivate(caster, ShipAbilityId.BoostEnginePower, target.Entity), Is.True);
+            Assert.That(service.TryActivate(caster, TestAbilities.BOOST_ENGINE_POWER, target.Entity), Is.True);
 
             service.Advance(0.1f);
             service.Advance(0.1f);
 
             Assert.That(fires.Count, Is.EqualTo(1));
             Assert.That(fires[0].Caster, Is.SameAs(caster));
-            Assert.That(fires[0].Id, Is.EqualTo(ShipAbilityId.BoostEnginePower));
+            Assert.That(fires[0].Id, Is.EqualTo(TestAbilities.BOOST_ENGINE_POWER));
             // The starboard cannon sits at +X; the target lies dead to starboard on the same plane.
             Vector3 cannon = Vector3.right;
             Vector3 toTarget = target.FakeHealth.Transform.position - cannon;
@@ -531,11 +531,11 @@ namespace EmpireAtWar.Tests.Editor
             // A host shot that points away from where this client would aim on its own.
             var hostFire = new ShipAbilityFire(new Vector3(0f, 0f, 5f), Vector3.forward, 0f, 500f);
 
-            service.FireReplica(caster, ShipAbilityId.BoostEnginePower, hostFire);
+            service.FireReplica(caster, TestAbilities.BOOST_ENGINE_POWER, hostFire);
             Assert.That(FindFiredIonPulseView(), Is.Null);
 
-            service.ActivateReplica(caster, ShipAbilityId.BoostEnginePower, target.Entity);
-            service.FireReplica(caster, ShipAbilityId.BoostEnginePower, hostFire);
+            service.ActivateReplica(caster, TestAbilities.BOOST_ENGINE_POWER, target.Entity);
+            service.FireReplica(caster, TestAbilities.BOOST_ENGINE_POWER, hostFire);
             service.Advance(0.1f);
 
             Assert.That(ability.SurvivesCasterDeath, Is.True);
@@ -593,7 +593,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipAbilityService service = new ShipAbilityService(new SingleAbilityFactory(ability),
                 relations, new VisionService(relations, false, () => 0f));
             FakeCommand caster = CreateCaster();
-            service.TryActivate(caster, ShipAbilityId.BoostEnginePower, null);
+            service.TryActivate(caster, TestAbilities.BOOST_ENGINE_POWER, null);
             service.Advance(0.1f);
             caster.Modifiers.SetIonDisabled(true);
 
@@ -614,7 +614,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipAbilityService service = new ShipAbilityService(new SingleAbilityFactory(ability),
                 relations, new VisionService(relations, false, () => 0f));
             FakeCommand caster = CreateCaster();
-            service.TryActivate(caster, ShipAbilityId.BoostEnginePower, null);
+            service.TryActivate(caster, TestAbilities.BOOST_ENGINE_POWER, null);
             caster.Modifiers.SetIonDisabled(true);
 
             service.Advance(0.2f);
@@ -632,7 +632,7 @@ namespace EmpireAtWar.Tests.Editor
             var service = new ShipAbilityService(new SingleAbilityFactory(ability),
                 relations, new VisionService(relations, false, () => 0f));
             FakeCommand caster = CreateCaster();
-            Assert.That(service.TryActivate(caster, ShipAbilityId.BoostEnginePower, null), Is.True);
+            Assert.That(service.TryActivate(caster, TestAbilities.BOOST_ENGINE_POWER, null), Is.True);
 
             service.Advance(0.1f);
             Assert.That(caster.Slots[0].State, Is.EqualTo(ShipAbilityState.Active));
@@ -651,7 +651,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipAbilityService service = new ShipAbilityService(new SingleAbilityFactory(ability),
                 relations, new VisionService(relations, false, () => 0f));
             FakeCommand caster = CreateCaster();
-            service.TryActivate(caster, ShipAbilityId.BoostEnginePower, null);
+            service.TryActivate(caster, TestAbilities.BOOST_ENGINE_POWER, null);
 
             service.Advance(0.2f);
 
@@ -697,7 +697,7 @@ namespace EmpireAtWar.Tests.Editor
                 relations, new VisionService(relations, false, () => 0f));
             FakeCommand caster = CreateCaster();
 
-            Assert.That(service.TryActivate(caster, ShipAbilityId.BoostEnginePower, null), Is.True);
+            Assert.That(service.TryActivate(caster, TestAbilities.BOOST_ENGINE_POWER, null), Is.True);
             Assert.That(caster.Slots[0].State, Is.EqualTo(ShipAbilityState.Active));
             service.Advance(4f);
             Assert.That(caster.Slots[0].State, Is.EqualTo(ShipAbilityState.Active));
@@ -708,7 +708,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(caster.Slots[0].State, Is.EqualTo(ShipAbilityState.Ready));
             Assert.That(factory.Created[0].StopCount, Is.EqualTo(1));
 
-            Assert.That(service.TryActivate(caster, ShipAbilityId.BoostEnginePower, null), Is.True);
+            Assert.That(service.TryActivate(caster, TestAbilities.BOOST_ENGINE_POWER, null), Is.True);
             Assert.That(factory.Created.Count, Is.EqualTo(2));
             Assert.That(factory.Created[1], Is.Not.SameAs(factory.Created[0]));
             service.LateDispose();
@@ -724,11 +724,11 @@ namespace EmpireAtWar.Tests.Editor
                 relations, new VisionService(relations, false, () => 0f));
             FakeCommand caster = CreateCaster(recoveryDelay: 0f);
 
-            service.TryActivate(caster, ShipAbilityId.BoostEnginePower, null);
+            service.TryActivate(caster, TestAbilities.BOOST_ENGINE_POWER, null);
             service.Advance(5f);
             Assert.That(caster.Slots[0].State, Is.EqualTo(ShipAbilityState.Ready));
 
-            service.TryActivate(caster, ShipAbilityId.BoostEnginePower, null);
+            service.TryActivate(caster, TestAbilities.BOOST_ENGINE_POWER, null);
             service.Advance(1f);
             Assert.That(caster.Slots[0].TimeLeft, Is.EqualTo(4f));
             service.LateDispose();
@@ -743,9 +743,9 @@ namespace EmpireAtWar.Tests.Editor
             ShipAbilityService service = new ShipAbilityService(factory,
                 relations, new VisionService(relations, false, () => 0f));
             FakeCommand caster = CreateCaster(isToggle: true);
-            service.Press(new IEntity[] { caster.Entity }, ShipAbilityId.BoostEnginePower);
+            service.Press(new IEntity[] { caster.Entity }, TestAbilities.BOOST_ENGINE_POWER);
 
-            service.Press(new IEntity[] { caster.Entity }, ShipAbilityId.BoostEnginePower);
+            service.Press(new IEntity[] { caster.Entity }, TestAbilities.BOOST_ENGINE_POWER);
             Assert.That(caster.Slots[0].State, Is.EqualTo(ShipAbilityState.Recovering));
             Assert.That(caster.Slots[0].TimeLeft, Is.EqualTo(6f));
             Assert.That(factory.Created[0].StopCount, Is.EqualTo(1));
@@ -757,24 +757,24 @@ namespace EmpireAtWar.Tests.Editor
             FakeCommand timed = CreateCaster();
             ShipAbilityService timedService = new ShipAbilityService(factory,
                 relations, new VisionService(relations, false, () => 0f));
-            timedService.Press(new IEntity[] { timed.Entity }, ShipAbilityId.BoostEnginePower);
-            timedService.Press(new IEntity[] { timed.Entity }, ShipAbilityId.BoostEnginePower);
+            timedService.Press(new IEntity[] { timed.Entity }, TestAbilities.BOOST_ENGINE_POWER);
+            timedService.Press(new IEntity[] { timed.Entity }, TestAbilities.BOOST_ENGINE_POWER);
             Assert.That(timed.Slots[0].State, Is.EqualTo(ShipAbilityState.Active));
             Assert.That(timed.Slots[0].CanCancel, Is.False);
-            Assert.That(timedService.TryRequestCancel(timed, ShipAbilityId.BoostEnginePower), Is.False);
-            Assert.That(timedService.TryOwnerCancel(timed, ShipAbilityId.BoostEnginePower), Is.False);
-            timedService.Execute(new[] { timed.Entity }, ShipAbilityId.BoostEnginePower, null, cancel: true);
+            Assert.That(timedService.TryRequestCancel(timed, TestAbilities.BOOST_ENGINE_POWER), Is.False);
+            Assert.That(timedService.TryOwnerCancel(timed, TestAbilities.BOOST_ENGINE_POWER), Is.False);
+            timedService.Execute(new[] { timed.Entity }, TestAbilities.BOOST_ENGINE_POWER, null, cancel: true);
             Assert.That(timed.Slots[0].State, Is.EqualTo(ShipAbilityState.Active));
             // Game rules (Cloak on attack, Interdict on Retreat) still end it.
-            Assert.That(timedService.TryCancel(timed, ShipAbilityId.BoostEnginePower), Is.True);
+            Assert.That(timedService.TryCancel(timed, TestAbilities.BOOST_ENGINE_POWER), Is.True);
             Assert.That(timed.Slots[0].State, Is.EqualTo(ShipAbilityState.Recovering));
             timedService.LateDispose();
 
             FakeCommand fixedDuration = CreateCaster(canCancel: false);
             ShipAbilityService fixedService = new ShipAbilityService(factory,
                 relations, new VisionService(relations, false, () => 0f));
-            fixedService.Press(new IEntity[] { fixedDuration.Entity }, ShipAbilityId.BoostEnginePower);
-            fixedService.Press(new IEntity[] { fixedDuration.Entity }, ShipAbilityId.BoostEnginePower);
+            fixedService.Press(new IEntity[] { fixedDuration.Entity }, TestAbilities.BOOST_ENGINE_POWER);
+            fixedService.Press(new IEntity[] { fixedDuration.Entity }, TestAbilities.BOOST_ENGINE_POWER);
             Assert.That(fixedDuration.Slots[0].State, Is.EqualTo(ShipAbilityState.Active));
             fixedService.LateDispose();
         }
@@ -787,10 +787,10 @@ namespace EmpireAtWar.Tests.Editor
                 relations, new VisionService(relations, false, () => 0f));
             FakeCommand caster = CreateCaster();
             SetField(caster.Slots[0].Definition, "settings", new GravityWellSettings());
-            Assert.That(service.TryActivate(caster, ShipAbilityId.BoostEnginePower, null), Is.True);
+            Assert.That(service.TryActivate(caster, TestAbilities.BOOST_ENGINE_POWER, null), Is.True);
 
             Assert.That(caster.Slots[0].CanCancel, Is.True);
-            service.Press(new IEntity[] { caster.Entity }, ShipAbilityId.BoostEnginePower);
+            service.Press(new IEntity[] { caster.Entity }, TestAbilities.BOOST_ENGINE_POWER);
 
             Assert.That(caster.Slots[0].State, Is.EqualTo(ShipAbilityState.Recovering));
             service.LateDispose();
@@ -804,7 +804,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipAbilityService service = new ShipAbilityService(factory,
                 relations, new VisionService(relations, false, () => 0f));
             FakeCommand caster = CreateCaster();
-            service.TryActivate(caster, ShipAbilityId.BoostEnginePower, null);
+            service.TryActivate(caster, TestAbilities.BOOST_ENGINE_POWER, null);
             caster.FakeHealth.IsDestroyedValue = true;
 
             service.Advance(1f);
@@ -853,7 +853,7 @@ namespace EmpireAtWar.Tests.Editor
             FakeHealth targetHealth = new FakeHealth(_targetView.transform);
             FakeEntity target = new FakeEntity(command: null, owner: TestPlayers.Enemy, health: targetHealth);
 
-            service.Press(new IEntity[] { caster.Entity }, ShipAbilityId.BoostEnginePower);
+            service.Press(new IEntity[] { caster.Entity }, TestAbilities.BOOST_ENGINE_POWER);
             Assert.That(service.IsWaitingForTarget, Is.True);
             _targetView.transform.position = Vector3.right * 11f;
             Assert.That(service.IsValidTarget(target), Is.False);
@@ -869,7 +869,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(service.IsWaitingForTarget, Is.False);
             Assert.That(caster.Slots[0].State, Is.EqualTo(ShipAbilityState.Active));
             Assert.That(cancellations, Is.Zero, "An accepted target must not play the targeting-canceled cue.");
-            Assert.That(accepted, Is.EqualTo(new[] { (ShipAbilityId.BoostEnginePower, (IEntity)target) }));
+            Assert.That(accepted, Is.EqualTo(new[] { (TestAbilities.BOOST_ENGINE_POWER, (IEntity)target) }));
             service.LateDispose();
         }
 
@@ -964,7 +964,7 @@ namespace EmpireAtWar.Tests.Editor
             var definition = new ShipAbilityDefinition();
             SetField(definition, "settings", new FighterReinforcementsSettings());
             SetField(definition, "recoveryDelay", 30f);
-            var caster = new FakeCommand(definition, id: ShipAbilityId.FighterReinforcements);
+            var caster = new FakeCommand(definition, id: TestAbilities.FIGHTER_REINFORCEMENTS);
             var relations = TestPlayers.CreateDuel();
             var service = new ShipAbilityService(new ShipAbilityFactory(null),
                 relations, new VisionService(relations, false, () => 0f));
@@ -997,11 +997,11 @@ namespace EmpireAtWar.Tests.Editor
                 relations, new VisionService(relations, false, () => 0f));
             FakeCommand first = CreateCaster();
             FakeCommand second = CreateCaster();
-            service.TryActivate(first, ShipAbilityId.BoostEnginePower, null);
+            service.TryActivate(first, TestAbilities.BOOST_ENGINE_POWER, null);
             service.Advance(1f);
 
             service.Press(new IEntity[] { first.Entity, second.Entity },
-                ShipAbilityId.BoostEnginePower);
+                TestAbilities.BOOST_ENGINE_POWER);
 
             Assert.That(first.Slots[0].State, Is.EqualTo(ShipAbilityState.Active));
             Assert.That(first.Slots[0].TimeLeft, Is.EqualTo(4f));
@@ -1021,10 +1021,10 @@ namespace EmpireAtWar.Tests.Editor
             FakeCommand first = CreateCaster();
             FakeCommand second = CreateCaster();
             IEntity[] casters = { first.Entity, second.Entity };
-            service.Press(casters, ShipAbilityId.BoostEnginePower);
+            service.Press(casters, TestAbilities.BOOST_ENGINE_POWER);
             service.Advance(1f);
 
-            service.Press(casters, ShipAbilityId.BoostEnginePower);
+            service.Press(casters, TestAbilities.BOOST_ENGINE_POWER);
 
             Assert.That(first.Slots[0].State, Is.EqualTo(ShipAbilityState.Active));
             Assert.That(second.Slots[0].State, Is.EqualTo(ShipAbilityState.Active));
@@ -1044,10 +1044,10 @@ namespace EmpireAtWar.Tests.Editor
             ShipAbilityService service = new ShipAbilityService(factory,
                 relations, new VisionService(relations, false, () => 0f));
             FakeCommand caster = CreateCaster();
-            service.TryActivate(caster, ShipAbilityId.BoostEnginePower, null);
+            service.TryActivate(caster, TestAbilities.BOOST_ENGINE_POWER, null);
             service.Advance(1f);
 
-            service.Press(new IEntity[] { caster.Entity }, ShipAbilityId.BoostEnginePower,
+            service.Press(new IEntity[] { caster.Entity }, TestAbilities.BOOST_ENGINE_POWER,
                 allowCancel: false);
 
             Assert.That(caster.Slots[0].State, Is.EqualTo(ShipAbilityState.Active));
@@ -1066,11 +1066,11 @@ namespace EmpireAtWar.Tests.Editor
                 relations, new VisionService(relations, false, () => 0f));
             FakeCommand first = CreateCaster();
             FakeCommand second = CreateCaster();
-            service.TryActivate(first, ShipAbilityId.BoostEnginePower, null);
+            service.TryActivate(first, TestAbilities.BOOST_ENGINE_POWER, null);
             service.Advance(5f);
 
             service.Press(new IEntity[] { first.Entity, second.Entity },
-                ShipAbilityId.BoostEnginePower);
+                TestAbilities.BOOST_ENGINE_POWER);
 
             Assert.That(first.Slots[0].State, Is.EqualTo(ShipAbilityState.Recovering));
             Assert.That(second.Slots[0].State, Is.EqualTo(ShipAbilityState.Active));
@@ -1085,7 +1085,7 @@ namespace EmpireAtWar.Tests.Editor
                 relations, new VisionService(relations, false, () => 0f));
             FakeCommand first = CreateCaster(targeted: true);
             FakeCommand second = CreateCaster(targeted: true);
-            service.Press(new IEntity[] { first.Entity, second.Entity }, ShipAbilityId.BoostEnginePower);
+            service.Press(new IEntity[] { first.Entity, second.Entity }, TestAbilities.BOOST_ENGINE_POWER);
             first.FakeHealth.IsDestroyedValue = true;
             service.PruneTargeting(new IEntity[] { second.Entity });
             Assert.That(service.IsWaitingForTarget, Is.True);
@@ -1103,14 +1103,14 @@ namespace EmpireAtWar.Tests.Editor
                 relations, new VisionService(relations, false, () => 0f));
             FakeCommand active = CreateCaster();
             FakeCommand ready = CreateCaster();
-            service.TryActivate(active, ShipAbilityId.BoostEnginePower, null);
+            service.TryActivate(active, TestAbilities.BOOST_ENGINE_POWER, null);
             GameObject prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
                 "Assets/Prefabs/Ui/Ship/ShipAbilityButtonView.prefab");
             GameObject instance = UnityEngine.Object.Instantiate(prefab);
             ShipAbilityButtonView view = instance.GetComponent<ShipAbilityButtonView>();
             try
             {
-                view.Configure(ShipAbilityId.BoostEnginePower,
+                view.Configure(TestAbilities.BOOST_ENGINE_POWER,
                     new[] { active.Slots[0], ready.Slots[0] }, null, _ => { });
                 UnityEditor.SerializedObject serialized = new UnityEditor.SerializedObject(view);
                 GameObject highlight = (GameObject)serialized.FindProperty("activeHighlight").objectReferenceValue;
@@ -1143,22 +1143,22 @@ namespace EmpireAtWar.Tests.Editor
             ShipAbilityButtonView view = instance.GetComponent<ShipAbilityButtonView>();
             try
             {
-                view.Configure(ShipAbilityId.BoostEnginePower, pooledSlots, null, _ => { });
+                view.Configure(TestAbilities.BOOST_ENGINE_POWER, pooledSlots, null, _ => { });
                 UnityEditor.SerializedObject serialized = new UnityEditor.SerializedObject(view);
                 GameObject highlight = (GameObject)serialized.FindProperty("activeHighlight").objectReferenceValue;
                 TMPro.TMP_Text timer = (TMPro.TMP_Text)serialized.FindProperty("cooldownText").objectReferenceValue;
                 Assert.That(highlight.activeSelf, Is.False);
-                Assert.That(service.TryActivate(first, ShipAbilityId.BoostEnginePower, null), Is.True);
+                Assert.That(service.TryActivate(first, TestAbilities.BOOST_ENGINE_POWER, null), Is.True);
                 Assert.That(highlight.activeSelf, Is.True);
                 Assert.That(timer.text, Is.EqualTo(Mathf.CeilToInt(first.Slots[0].TimeLeft) + "s"));
 
                 // Ability bars reuse their group lists before reconfiguring their pooled button.
                 pooledSlots.Clear();
                 pooledSlots.Add(second.Slots[0]);
-                view.Configure(ShipAbilityId.BoostEnginePower, pooledSlots, null, _ => { });
+                view.Configure(TestAbilities.BOOST_ENGINE_POWER, pooledSlots, null, _ => { });
                 Assert.That(HasButtonSubscriber(first.Slots[0], view), Is.False);
                 Assert.That(highlight.activeSelf, Is.False);
-                Assert.That(service.TryActivate(second, ShipAbilityId.BoostEnginePower, null), Is.True);
+                Assert.That(service.TryActivate(second, TestAbilities.BOOST_ENGINE_POWER, null), Is.True);
                 Assert.That(highlight.activeSelf, Is.True);
 
                 // EditMode tests invoke lifecycle directly because SetActive/DestroyImmediate
@@ -1215,9 +1215,9 @@ namespace EmpireAtWar.Tests.Editor
             controller.Initialize();
             try
             {
-                service.Press(new[] { caster.Entity }, ShipAbilityId.BoostEnginePower);
+                service.Press(new[] { caster.Entity }, TestAbilities.BOOST_ENGINE_POWER);
                 Assert.That(controller.IsFocused, Is.True);
-                Assert.That(model.PendingAbilityId, Is.EqualTo(ShipAbilityId.BoostEnginePower));
+                Assert.That(model.PendingAbilityId, Is.EqualTo(TestAbilities.BOOST_ENGINE_POWER));
                 input.Press();
                 Assert.That(service.IsWaitingForTarget, Is.False);
                 Assert.That(model.PendingAbilityId, Is.Null);
@@ -1240,7 +1240,7 @@ namespace EmpireAtWar.Tests.Editor
             FakeCommand first = CreateCaster(targeted: true);
             FakeCommand second = CreateCaster(targeted: true);
             ShipUiModel model = new ShipUiModel();
-            model.SetPendingAbility(ShipAbilityId.BoostEnginePower, new[] { first.Entity });
+            model.SetPendingAbility(TestAbilities.BOOST_ENGINE_POWER, new[] { first.Entity });
             Assert.That(model.IsPendingCaster(first.Entity), Is.True);
             Assert.That(model.IsPendingCaster(second.Entity), Is.False);
             model.SetPendingAbility(null, Array.Empty<IEntity>());
@@ -1256,7 +1256,7 @@ namespace EmpireAtWar.Tests.Editor
                 relations, new VisionService(relations, false, () => 0f));
             FakeCommand caster = CreateCaster();
 
-            Assert.That(service.TryActivate(caster, ShipAbilityId.ProtonBeam, null), Is.False);
+            Assert.That(service.TryActivate(caster, TestAbilities.PROTON_BEAM, null), Is.False);
             Assert.That(factory.Created, Is.Empty);
         }
 
@@ -1267,7 +1267,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipAbilityService service = new ShipAbilityService(new FakeFactory(),
                 relations, new VisionService(relations, false, () => 0f));
             FakeCommand caster = CreateCaster();
-            service.TryActivate(caster, ShipAbilityId.BoostEnginePower, null);
+            service.TryActivate(caster, TestAbilities.BOOST_ENGINE_POWER, null);
             service.Advance(2f);
 
             AbilitySlotSave save = AbilitySlotSave.From(caster.Slots[0]);
@@ -1291,13 +1291,13 @@ namespace EmpireAtWar.Tests.Editor
             slot.Changed += () => allChanges++;
             try
             {
-                service.TryActivate(caster, ShipAbilityId.BoostEnginePower, null);
+                service.TryActivate(caster, TestAbilities.BOOST_ENGINE_POWER, null);
                 Assert.That(stateChanges, Is.EqualTo(1));
                 int beforeElapsed = allChanges;
                 service.Advance(0.1f);
                 Assert.That(allChanges, Is.GreaterThan(beforeElapsed));
                 Assert.That(stateChanges, Is.EqualTo(1));
-                service.TryCancel(caster, ShipAbilityId.BoostEnginePower);
+                service.TryCancel(caster, TestAbilities.BOOST_ENGINE_POWER);
                 Assert.That(stateChanges, Is.EqualTo(2));
                 beforeElapsed = allChanges;
                 service.Advance(0.1f);
@@ -1332,7 +1332,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(slot.Progress01, Is.EqualTo(0.5f).Within(0.0001f));
             service.Advance(cooldown / 2f);
             Assert.That(slot.State, Is.EqualTo(ShipAbilityState.Ready));
-            Assert.That(service.TryActivate(caster, ShipAbilityId.BoostEnginePower, null), Is.True);
+            Assert.That(service.TryActivate(caster, TestAbilities.BOOST_ENGINE_POWER, null), Is.True);
         }
 
         [Test]
@@ -1592,7 +1592,7 @@ namespace EmpireAtWar.Tests.Editor
             public bool TryLaunchImmediately() => throw new NotSupportedException();
 
             public FakeCommand(ShipAbilityDefinition definition, Transform transform = null,
-                ShipAbilityId id = ShipAbilityId.BoostEnginePower, long entityId = 1)
+                ShipAbilityId id = TestAbilities.BOOST_ENGINE_POWER, long entityId = 1)
             {
                 FakeHealth = new FakeHealth(transform);
                 _entity = new FakeEntity(command: this, owner: TestPlayers.Human, health: FakeHealth, id: entityId);

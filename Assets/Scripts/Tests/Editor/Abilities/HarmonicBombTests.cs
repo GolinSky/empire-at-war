@@ -31,7 +31,7 @@ namespace EmpireAtWar.Tests.Editor
         public void RefractionSphereExpandsHoldsAndCollapsesBeforeThePlanarWave()
         {
             ShipAbilityDefinition definition = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(
-                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(ShipAbilityId.HarmonicBomb);
+                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(TestAbilities.HARMONIC_BOMB);
             var settings = (HarmonicBombSettings)definition.Settings;
             var view = UnityEngine.Object.Instantiate(settings.ViewPrefab);
             try
@@ -84,7 +84,7 @@ namespace EmpireAtWar.Tests.Editor
             DetonationAudio audio = new DetonationAudio();
             _bombs = CreateService(roster, vision, audio);
             ShipAbilityDefinition definition = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(
-                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(ShipAbilityId.HarmonicBomb);
+                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(TestAbilities.HARMONIC_BOMB);
             var settings = (HarmonicBombSettings)definition.Settings;
             Assert.That(definition.RequiresEnemyTarget, Is.False);
             float radius = settings.Radius;
@@ -161,7 +161,7 @@ namespace EmpireAtWar.Tests.Editor
             VisionService vision = new VisionService(roster, false, () => 0f);
             _bombs = CreateService(roster, vision, new DetonationAudio());
             ShipAbilityDefinition definition = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(
-                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(ShipAbilityId.HarmonicBomb);
+                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(TestAbilities.HARMONIC_BOMB);
             var settings = (HarmonicBombSettings)definition.Settings;
             // Both wings throw once: whichever the locator yields first stops the blast and the other
             // stays queued with its throw armed, so a replay would surface as an exception.
@@ -190,7 +190,7 @@ namespace EmpireAtWar.Tests.Editor
             VisionService vision = new VisionService(roster, false, () => 0f);
             _bombs = CreateService(roster, vision, new DetonationAudio());
             ShipAbilityDefinition definition = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(
-                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(ShipAbilityId.HarmonicBomb);
+                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(TestAbilities.HARMONIC_BOMB);
             var settings = (HarmonicBombSettings)definition.Settings;
             const float FOOTPRINT = 120f;
             Hull touching = AddHull(TestPlayers.Enemy, settings.Radius + FOOTPRINT * 0.9f, FOOTPRINT);
@@ -307,7 +307,7 @@ namespace EmpireAtWar.Tests.Editor
             VisionService vision = new VisionService(roster, false, () => 0f);
             _bombs = CreateService(roster, vision, new DetonationAudio());
             ShipAbilityDefinition definition = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(
-                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(ShipAbilityId.HarmonicBomb);
+                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(TestAbilities.HARMONIC_BOMB);
             return (definition, (HarmonicBombSettings)definition.Settings);
         }
 
@@ -322,7 +322,7 @@ namespace EmpireAtWar.Tests.Editor
         private bool Enough()
         {
             var settings = (HarmonicBombSettings)AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(
-                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(ShipAbilityId.HarmonicBomb).Settings;
+                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(TestAbilities.HARMONIC_BOMB).Settings;
             Assume.That(settings.Radius, Is.GreaterThan(45f));
             return _bombs.FindDropPoint(TestPlayers.Human, Vector3.zero, settings, out _) >= settings.MinimumTargets;
         }

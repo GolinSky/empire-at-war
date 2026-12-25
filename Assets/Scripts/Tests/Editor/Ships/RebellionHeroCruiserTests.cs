@@ -63,7 +63,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(hero.Shields, Is.GreaterThan(mc75.Shields));
             Assert.That(hero.WeaponDamageMultiplier, Is.GreaterThan(mc75.WeaponDamageMultiplier));
             Assert.That(hero.ShipClass, Is.EqualTo(mc75.ShipClass));
-            Assert.That(hero.Abilities, Is.EquivalentTo(mc75.Abilities.Append(ShipAbilityId.BoostShieldPower)));
+            Assert.That(hero.Abilities, Is.EquivalentTo(mc75.Abilities.Append(TestAbilities.BOOST_SHIELD_POWER)));
         }
     }
 }

@@ -349,7 +349,7 @@ public static class VengeanceBuilder
         data.FindProperty("hangarBays").arraySize = 0;
         SerializedProperty abilities = data.FindProperty("abilities");
         abilities.arraySize = 1;
-        abilities.GetArrayElementAtIndex(0).intValue = (int)ShipAbilityId.Cloak;
+        abilities.GetArrayElementAtIndex(0).intValue = (int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("Cloak");
 
         // Same measurement as ShipHullHeightBaker: renderer bounds over the whole bank range.
         var view = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(VISUAL));

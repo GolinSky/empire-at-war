@@ -186,7 +186,7 @@ namespace EmpireAtWar.Tests.Editor
             combat.Capture();
             var targets = new AbilityTargetCoordinator(_entities, service, combat, _catalog, clock);
             return targets.FindTarget(_caster,
-                new ShipAbilitySlot(_caster, definition ?? _definition, ShipAbilityId.IonPulse));
+                new ShipAbilitySlot(_caster, definition ?? _definition, TestAbilities.ION_PULSE));
         }
 
         private IEntity AddShip(ShipClass shipClass, float distance)
@@ -244,7 +244,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 Health = new FakeHealth(transform, ShipClass.Dreadnought);
                 Entity = new FakeEntity(1, TestPlayers.Enemy, (FakeHealth)Health, this);
-                Slots = new[] { new ShipAbilitySlot(id: ShipAbilityId.IonPulse, definition: definition, owner: this) };
+                Slots = new[] { new ShipAbilitySlot(id: TestAbilities.ION_PULSE, definition: definition, owner: this) };
             }
         }
 

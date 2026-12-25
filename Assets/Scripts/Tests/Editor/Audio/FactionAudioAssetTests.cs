@@ -11,8 +11,8 @@ namespace EmpireAtWar.Tests.Editor
     {
         private const string SHIP_DATA_PATH = "Assets/Settings/Data/Models/Audio/ShipSfxData.asset";
 
-        [TestCase(ShipAbilityId.Invulnerability)]
-        [TestCase(ShipAbilityId.BoostShieldPower)]
+        [TestCase(TestAbilities.INVULNERABILITY)]
+        [TestCase(TestAbilities.BOOST_SHIELD_POWER)]
         public void ShieldAbilitiesUseShieldCues(ShipAbilityId ability)
         {
             var profile = Data().GetAbility(ability);
@@ -20,8 +20,8 @@ namespace EmpireAtWar.Tests.Editor
             AssertClip(profile.End, "GUI_SHIELDS_DOWN_1", 0.15f);
         }
 
-        [TestCase(ShipAbilityId.BoostEnginePower)]
-        [TestCase(ShipAbilityId.LockSFoils)]
+        [TestCase(TestAbilities.BOOST_ENGINE_POWER)]
+        [TestCase(TestAbilities.LOCK_S_FOILS)]
         public void EngineAndFoilAbilitiesUseToggleCues(ShipAbilityId ability)
         {
             var profile = Data().GetAbility(ability);
@@ -31,11 +31,11 @@ namespace EmpireAtWar.Tests.Editor
 
         [Test]
         public void WeaponBoostUsesApprovedActivation() =>
-            AssertClip(Data().GetAbility(ShipAbilityId.BoostWeaponPower).Start, "GUI_TOGGLE_UW_2", 0.15f);
+            AssertClip(Data().GetAbility(TestAbilities.BOOST_WEAPON_POWER).Start, "GUI_TOGGLE_UW_2", 0.15f);
 
         [Test]
         public void SensorJammingUsesItsDedicatedActivation() =>
-            AssertClip(Data().GetAbility(ShipAbilityId.DauntlessSensorJamming).Start, "GUI_Toggle_UW_3", 0.15f);
+            AssertClip(Data().GetAbility(TestAbilities.DAUNTLESS_SENSOR_JAMMING).Start, "GUI_Toggle_UW_3", 0.15f);
 
         [Test]
         public void UnitReadyUsesEventMappingDespiteMisleadingFilenamePrefixes()

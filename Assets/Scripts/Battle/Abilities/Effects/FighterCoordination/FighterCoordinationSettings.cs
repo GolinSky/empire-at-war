@@ -17,7 +17,7 @@ namespace EmpireAtWar.Battle.Abilities
         public float SpeedMultiplier => speedMultiplier;
         public float AccuracyMultiplier => accuracyMultiplier;
 
-        internal override HardPointType RequiredSubsystem => HardPointType.CommandArray;
+        public override HardPointType RequiredSubsystem => HardPointType.CommandArray;
 
         public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) =>
             new FighterCoordinationAbility(dependencies.Entities, this, dependencies.Relations);

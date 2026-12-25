@@ -7,7 +7,9 @@ namespace EmpireAtWar.Battle.Abilities
     [MovedFrom(false, "EmpireAtWar.Services.ShipAbilities.Abilities", null, null)]
     public sealed class CloakSettings : ShipAbilitySettings
     {
-        internal override bool CanActivateWhileCloaked => true;
+        public override bool CanActivateWhileCloaked => true;
+        public override AbilityUnitParts UnitParts => AbilityUnitParts.Cloak;
+        public override bool EndsOnCombatOrder => true;
 
         public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) =>
             new CloakAbility();

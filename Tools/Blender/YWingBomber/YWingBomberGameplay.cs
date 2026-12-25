@@ -28,7 +28,7 @@ public static class YWingBomberGameplay
         Float(serialized,"ShieldRegenerateValue",0.15f); Float(serialized,"ShieldRegenerateDelay",1);
         Float(serialized,"LaserShieldDamageMultiplier",0.7f); Float(serialized,"HullRepairPerSecond",0);
         var abilities = serialized.FindProperty("<Abilities>k__BackingField");
-        abilities.arraySize = 1; abilities.GetArrayElementAtIndex(0).intValue = (int)ShipAbilityId.IonShot;
+        abilities.arraySize = 1; abilities.GetArrayElementAtIndex(0).intValue = (int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("IonShot");
         Save(serialized);
         BuildWeapons();
         var root = PrefabUtility.LoadPrefabContents("Assets/Prefabs/Models/Squadrons/YWingSquadronView.prefab");

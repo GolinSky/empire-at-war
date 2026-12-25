@@ -73,7 +73,7 @@ public static class InspectQuasarFire
         for(int i=0;i<2;i++){var bay=bays.GetArrayElementAtIndex(i);Check(bay.FindPropertyRelative("squadronType").intValue==(i==0?300:3) && bay.FindPropertyRelative("reserve").intValue==2 && bay.FindPropertyRelative("maxActive").intValue==1,"Complement");}
         var hpHealth=data.FindProperty("hardPointHealth");
         foreach(var point in points)Check(Enumerable.Range(0,hpHealth.arraySize).Any(i=>hpHealth.GetArrayElementAtIndex(i).FindPropertyRelative("hardPointType").intValue==(int)point.HardPointType),"Hardpoint health");
-        Check(data.FindProperty("abilities").GetArrayElementAtIndex(0).intValue==(int)ShipAbilityId.FighterReinforcements,"Ability assignment");
+        Check(data.FindProperty("abilities").GetArrayElementAtIndex(0).intValue==(int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("FighterReinforcements"),"Ability assignment");
         var settings=AddressableAssetSettingsDefaultObject.Settings;
         foreach(string path in new[]{VIEW,DATA})Check(settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(path)).address==Path.GetFileNameWithoutExtension(path),"Addressable");
         int id=(int)KnownShips.QUASAR_FIRE;
@@ -89,9 +89,9 @@ public static class InspectQuasarFire
         var spawn=new SerializedObject(preview);var hologram=spawn.FindProperty("hologramMaterial").objectReferenceValue;
         Check(Refs((MonoBehaviour)preview,"meshRenderers").Cast<MeshRenderer>().All(r=>r.sharedMaterials.Contains(hologram)),"Hologram slots");
         var catalog=Load("Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset");
-        var ability=Row(catalog.FindProperty("definitions.keyValue"),(int)ShipAbilityId.FighterReinforcements).FindPropertyRelative("value");
+        var ability=Row(catalog.FindProperty("definitions.keyValue"),(int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("FighterReinforcements")).FindPropertyRelative("value");
         Check(ability.FindPropertyRelative("recoveryDelay").floatValue==30 && ability.FindPropertyRelative("settings").managedReferenceValue is EmpireAtWar.Battle.Abilities.FighterReinforcementsSettings,"Ability catalog");
-        var report=new JObject{["shipId"]=id,["abilityId"]=(int)ShipAbilityId.FighterReinforcements,["sourceMeshes"]=9,["sourceTriangles"]=triangles,["sourceBones"]=((JObject)conversion["before"]["bones"]).Count,["unityBoneError"]=boneError,["targetableHardpoints"]=points.Length,["weapons"]=weapons.Length,["savedReferencesVerified"]=true,["runtimeVerified"]=false};
+        var report=new JObject{["shipId"]=id,["abilityId"]=(int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("FighterReinforcements"),["sourceMeshes"]=9,["sourceTriangles"]=triangles,["sourceBones"]=((JObject)conversion["before"]["bones"]).Count,["unityBoneError"]=boneError,["targetableHardpoints"]=points.Length,["weapons"]=weapons.Length,["savedReferencesVerified"]=true,["runtimeVerified"]=false};
         File.WriteAllText(TASK+"VerifiedRegistration.json",report.ToString());
         return report.ToString();
     }

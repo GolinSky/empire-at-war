@@ -110,9 +110,9 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SavedAbility_ReplenishesWingmenWithRecovery()
         {
-            Assert.That(LoadData(UNIT).Abilities, Does.Contain(ShipAbilityId.ReplenishWingmen));
+            Assert.That(LoadData(UNIT).Abilities, Does.Contain(TestAbilities.REPLENISH_WINGMEN));
             ShipAbilityDefinition definition = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(
-                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(ShipAbilityId.ReplenishWingmen);
+                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(TestAbilities.REPLENISH_WINGMEN);
             Assert.That(definition.Settings, Is.TypeOf<ReplenishWingmenSettings>());
             Assert.That(definition.RecoveryDelay, Is.GreaterThan(0f));
             Assert.That(definition.RequiresEnemyTarget, Is.False);

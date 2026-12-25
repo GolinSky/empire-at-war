@@ -118,7 +118,7 @@ public static class InterceptorFrigateVerify
 
         Expect(data.ShipClass == ShipClass.Frigate && data.Hull == 6000f && data.Shields == 3000f && data.Speed == 45f &&
                data.WeaponDamageMultiplier == 2f, "class, hull, shields, speed, damage multiplier");
-        Expect(data.Abilities.SequenceEqual(new[] { ShipAbilityId.BoostWeaponPower }) && data.HangarBays.Count == 0, "abilities, hangar");
+        Expect(data.Abilities.SequenceEqual(new[] { EmpireAtWar.Editor.EditorAbilityCatalog.Ability("BoostWeaponPower") }) && data.HangarBays.Count == 0, "abilities, hangar");
         Expect(AssetDatabase.GUIDToAssetPath(data.Wreck.PrefabKey) == WRECK, "wreck");
 
         // Highest hulls must clear every ship at another height (ShipHeightTierTests).

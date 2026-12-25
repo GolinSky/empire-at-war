@@ -49,6 +49,7 @@ namespace EmpireAtWar.Editor.Validation
         public DefendPlatformCatalog DefendPlatforms { get; set; }
         public SuperWeaponCatalog SuperWeapons { get; set; }
         public SuperWeaponData SuperWeaponProfiles { get; set; }
+        public ShipAbilityCatalog ShipAbilities { get; set; }
         public CaptureSiteData CaptureSites { get; set; }
         public EconomyData Economy { get; set; }
         public InterfaceSfxData InterfaceSfx { get; set; }
@@ -75,6 +76,7 @@ namespace EmpireAtWar.Editor.Validation
             DefendPlatforms = LoadSingle<DefendPlatformCatalog>(),
             SuperWeapons = LoadSingle<SuperWeaponCatalog>(),
             SuperWeaponProfiles = LoadSingle<SuperWeaponData>(),
+            ShipAbilities = LoadSingle<ShipAbilityCatalog>(),
             CaptureSites = LoadSingle<CaptureSiteData>(),
             Economy = LoadSingle<EconomyData>(),
             InterfaceSfx = LoadSingle<InterfaceSfxData>(),
@@ -101,6 +103,7 @@ namespace EmpireAtWar.Editor.Validation
             yield return (typeof(DefendPlatformCatalog), DefendPlatforms);
             yield return (typeof(SuperWeaponCatalog), SuperWeapons);
             yield return (typeof(SuperWeaponData), SuperWeaponProfiles);
+            yield return (typeof(ShipAbilityCatalog), ShipAbilities);
             yield return (typeof(CaptureSiteData), CaptureSites);
             yield return (typeof(EconomyData), Economy);
             yield return (typeof(InterfaceSfxData), InterfaceSfx);

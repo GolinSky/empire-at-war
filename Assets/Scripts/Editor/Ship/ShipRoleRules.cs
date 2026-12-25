@@ -42,16 +42,6 @@ namespace EmpireAtWar.Editor
         public static readonly WeaponFamily[] AntiStrikecraftFamilies = { LASER, POINT_DEFENSE };
         /// <summary>Families counted together for a weapon share; every other family counts alone.</summary>
         private static readonly WeaponFamily[][] FamilyGroups = { MissileFamilies, IonFamilies, AntiStrikecraftFamilies };
-        /// <summary>Abilities that make a ship a support ship.</summary>
-        public static readonly ShipAbilityId[] SupportAbilities = { ShipAbilityId.Interdict };
-        /// <summary>Abilities that make a ship an ion specialist whatever its guns (Malevolence's ion pulse).</summary>
-        public static readonly ShipAbilityId[] IonAbilities = { ShipAbilityId.IonPulse, ShipAbilityId.IonShot };
-        /// <summary>
-        /// Abilities that make a ship anti-capital whatever its guns: Malevolence's ion pulse disables a capital ship and
-        /// strips its shields, and targets dreadnoughts first; the Xyston superlaser is a capital-killing beam.
-        /// </summary>
-        public static readonly ShipAbilityId[] AntiCapitalAbilities =
-            { ShipAbilityId.IonPulse, ShipAbilityId.XystonSuperlaser };
         /// <summary>Carrier needs at least this many hangar bays; one bay is a few escorts, not a carrier.</summary>
         public const int MIN_CARRIER_BAYS = 2;
 
@@ -116,11 +106,18 @@ namespace EmpireAtWar.Editor
         public static bool HasOrdnance(ShipData ship, WeaponsData weapons) =>
             !ship.UsesArtilleryStandoff && HasMissileMount(ship, weapons);
 
-        public static bool HasSupportAbility(ShipData ship) => ship.Abilities.Any(SupportAbilities.Contains);
+        public static bool HasSupportAbility(ShipData ship) => HasAbilityRole(ship, UnitRole.Support);
 
-        public static bool HasIonAbility(ShipData ship) => ship.Abilities.Any(IonAbilities.Contains);
+        public static bool HasIonAbility(ShipData ship) => HasAbilityRole(ship, UnitRole.IonSpecialist);
 
-        public static bool HasAntiCapitalAbility(ShipData ship) => ship.Abilities.Any(AntiCapitalAbilities.Contains);
+        public static bool HasAntiCapitalAbility(ShipData ship) => HasAbilityRole(ship, UnitRole.AntiCapital);
+
+        /// <summary>One of its abilities gives the role whatever its guns (<see cref="ShipAbilitySettings.GrantedRoles"/>).</summary>
+        private static bool HasAbilityRole(ShipData ship, UnitRole role)
+        {
+            ShipAbilityCatalog catalog = EditorAbilityCatalog.Load();
+            return ship.Abilities.Any(id => (catalog.Get(id).Settings.GrantedRoles & role) != 0);
+        }
 
         /// <summary>Ion weapons are its largest weapon group, or it has an ion ability.</summary>
         public static bool IsIonSpecialist(ShipData ship, WeaponsData weapons) =>

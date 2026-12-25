@@ -83,7 +83,7 @@ public static class ProfundityBuilder
         data.FindProperty("<Shields>k__BackingField").floatValue = SHIELDS;
         data.FindProperty("<WeaponDamageMultiplier>k__BackingField").floatValue = DAMAGE_MULTIPLIER;
         data.FindProperty("<ShowBattleMarker>k__BackingField").boolValue = true;
-        ShipAbilityId[] ids = { ShipAbilityId.FullSalvo, ShipAbilityId.BoostShieldPower };
+        ShipAbilityId[] ids = { EmpireAtWar.Editor.EditorAbilityCatalog.Ability("FullSalvo"), EmpireAtWar.Editor.EditorAbilityCatalog.Ability("BoostShieldPower") };
         SerializedProperty abilities = data.FindProperty("abilities");
         abilities.arraySize = ids.Length;
         for (int i = 0; i < ids.Length; i++) abilities.GetArrayElementAtIndex(i).intValue = (int)ids[i];

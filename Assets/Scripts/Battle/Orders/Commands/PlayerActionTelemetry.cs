@@ -36,7 +36,7 @@ namespace EmpireAtWar.Battle.Orders
             $"action=BuildSite; site={command.SiteIndex}; facility={command.FacilityType}");
 
         public static string Describe(ShipAbilityCommand command) => FormattableString.Invariant(
-            $"action=Ability; ability={command.AbilityId}; casters={string.Join(" ", command.CasterIds)}; target={command.TargetId}; cancel={command.Cancel}; automatic={command.Automatic}");
+            $"action=Ability; ability={ShipAbilityKeys.Get(command.AbilityId)}; casters={string.Join(" ", command.CasterIds)}; target={command.TargetId}; cancel={command.Cancel}; automatic={command.Automatic}");
 
         public static string Describe(FireSuperWeaponCommand command) => FormattableString.Invariant(
             $"action=SuperWeapon; type={SuperWeaponKeys.Get(command.Type)}; target={command.TargetId}");

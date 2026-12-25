@@ -137,7 +137,7 @@ public static class VerifyISDIIReplacement
         results["ship"]=new JObject{{"weapons",weapons.Length},{"targets",hardpoints.Length},{"mount_error",mountError},{"loadout",JObject.FromObject(weapons.GroupBy(w=>(int)w.WeaponType).ToDictionary(g=>g.Key.ToString(),g=>g.Count()))}};
         var data=AssetDatabase.LoadAssetAtPath<ShipData>("Assets/Settings/Data/Ship/Empire/ISDIIShipData.asset");
         Check(data.Hull==5500 && data.Shields==4200 && data.Speed==25,"Preserved ship balance");
-        Check(data.Abilities.SequenceEqual(new[]{ShipAbilityId.PowerToMainBatteries,ShipAbilityId.TractorBeam}),"Preserved abilities");
+        Check(data.Abilities.SequenceEqual(new[]{EmpireAtWar.Editor.EditorAbilityCatalog.Ability("PowerToMainBatteries"),EmpireAtWar.Editor.EditorAbilityCatalog.Ability("TractorBeam")}),"Preserved abilities");
         Check(data.HangarBays.Select(b=>(int)b.SquadronType).SequenceEqual(new[]{203,204,205}),"Preserved hangar bays");
         var profiles=new SerializedObject(AssetDatabase.LoadMainAssetAtPath("Assets/Settings/Data/Models/Weapon/WeaponsData.asset")).FindProperty("weapons");
         var audio=new SerializedObject(AssetDatabase.LoadMainAssetAtPath("Assets/Settings/Data/Models/Audio/ShipSfxData.asset")).FindProperty("weapons");

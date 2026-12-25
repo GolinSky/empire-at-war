@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using UnityEditor;
@@ -98,6 +99,9 @@ namespace EmpireAtWar.Editor.Balance
             if (idType == typeof(DamageType))
                 return Resolve<DamageMatrixData>().DamageTypes
                     .ToDictionary(damageType => (int)damageType.DamageType, damageType => damageType.Key);
+            if (idType == typeof(ShipAbilityId))
+                return Resolve<ShipAbilityCatalog>().Abilities.OrderBy(ability => ability.Id)
+                    .ToDictionary(ability => (int)ability.Id, ability => ability.Definition.Key);
             return null;
         }
 

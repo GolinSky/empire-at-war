@@ -171,8 +171,8 @@ public static class BuildBulwarkShip
         data.FindProperty("<Wreck>k__BackingField").objectReferenceValue = wreck.targetObject;
         var abilities = data.FindProperty("abilities");
         abilities.arraySize = 2;
-        abilities.GetArrayElementAtIndex(0).intValue = (int)EmpireAtWar.Battle.Abilities.ShipAbilityId.BoostShieldPower;
-        abilities.GetArrayElementAtIndex(1).intValue = (int)EmpireAtWar.Battle.Abilities.ShipAbilityId.BoostWeaponPower;
+        abilities.GetArrayElementAtIndex(0).intValue = (int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("BoostShieldPower");
+        abilities.GetArrayElementAtIndex(1).intValue = (int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("BoostWeaponPower");
         var bays = data.FindProperty("hangarBays"); bays.arraySize = 2;
         int[] squadrons = {102,101}, reserves = {4,2}, active = {2,1};
         for (int i = 0; i < 2; i++)

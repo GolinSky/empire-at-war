@@ -18,10 +18,10 @@ namespace EmpireAtWar.Tests.Editor
             BalanceRegistration inventory = new BalanceRegistration();
             BalanceAbilityAdapter.Register(inventory);
 
-            foreach (ShipAbilityId id in new[] { ShipAbilityId.DauntlessSensorJamming, ShipAbilityId.Interdict,
-                         ShipAbilityId.FighterReinforcements, ShipAbilityId.LiberatorRapidDeployment,
-                         ShipAbilityId.FullSalvo, ShipAbilityId.FighterCoordination,
-                         ShipAbilityId.ReplenishWingmen, ShipAbilityId.LuckyShot })
+            foreach (ShipAbilityId id in new[] { TestAbilities.DAUNTLESS_SENSOR_JAMMING, TestAbilities.INTERDICT,
+                         TestAbilities.FIGHTER_REINFORCEMENTS, TestAbilities.LIBERATOR_RAPID_DEPLOYMENT,
+                         TestAbilities.FULL_SALVO, TestAbilities.FIGHTER_COORDINATION,
+                         TestAbilities.REPLENISH_WINGMEN, TestAbilities.LUCKY_SHOT })
                 foreach (string stat in new[] { "duration", "recoveryDelay", "range" })
                     Assert.That(inventory.Fields.Values.Any(field => field.Stat == $"ability/{(int)id}/{stat}"),
                         Is.True, $"{id}: {stat}");
@@ -32,7 +32,7 @@ namespace EmpireAtWar.Tests.Editor
                 field.Dependency == nameof(FighterCoordinationSettings) && field.Stat.EndsWith("/commandRadius")), Is.True);
             foreach (string stat in new[] { "damage", "windup", "projectile/projectileSpeed" })
                 Assert.That(inventory.Fields.Values.Any(field =>
-                    field.Dependency == nameof(LuckyShotSettings) && field.Stat == $"settings/{(int)ShipAbilityId.LuckyShot}/{stat}"),
+                    field.Dependency == nameof(LuckyShotSettings) && field.Stat == $"settings/{(int)TestAbilities.LUCKY_SHOT}/{stat}"),
                     Is.True, $"LuckyShot: {stat}");
         }
 

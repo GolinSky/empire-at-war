@@ -115,7 +115,7 @@ namespace EmpireAtWar.Tests.Editor
                 }
 
                 Assert.That(Data(faction, UnitTypeId.Ship(scout)), Is.Not.Null, $"{faction.Key}: {UnitKeys.Get(scout)}.");
-                Assert.That(Ship(UnitTypeId.Ship(scout)).Abilities, Has.Member(ShipAbilityId.Cloak),
+                Assert.That(Ship(UnitTypeId.Ship(scout)).Abilities, Has.Member(TestAbilities.CLOAK),
                     $"{faction.Key}: {UnitKeys.Get(scout)} cannot cloak.");
             }
         }

@@ -20,9 +20,9 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 var profile = new ShipAbilityAudioProfile();
-                Set(profile, "abilityId", ShipAbilityId.BoostEnginePower);
+                Set(profile, "abilityId", TestAbilities.BOOST_ENGINE_POWER);
                 Set(data, "abilities", new[] { profile });
-                var slot = new ShipAbilitySlot(null, new ShipAbilityDefinition(), ShipAbilityId.BoostEnginePower);
+                var slot = new ShipAbilitySlot(null, new ShipAbilityDefinition(), TestAbilities.BOOST_ENGINE_POWER);
                 typeof(ShipAbilitySlot).GetMethod("Restore", BindingFlags.Instance | BindingFlags.NonPublic)
                     .Invoke(slot, new object[] { ShipAbilityState.Recovering, 10f });
                 var service = new RecordingSfxService();
@@ -59,7 +59,7 @@ namespace EmpireAtWar.Tests.Editor
                 var sounds = new ShipAbilityAudioProfile();
                 Set(sounds, "start", start);
                 Set(sounds, "end", end);
-                var slot = new ShipAbilitySlot(null, new ShipAbilityDefinition(), ShipAbilityId.BoostEnginePower);
+                var slot = new ShipAbilitySlot(null, new ShipAbilityDefinition(), TestAbilities.BOOST_ENGINE_POWER);
                 var service = new RecordingSfxService();
                 var component = host.AddComponent<AudioShipComponent>();
                 Set(component, "_shipSfxService", service);

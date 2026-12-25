@@ -44,12 +44,12 @@ namespace EmpireAtWar.Platform.Diagnostics
                 if (slot.Definition.AutoPower == AutoPowerRole.Shields) shieldSlot = slot;
                 if (slot.State != ShipAbilityState.Active) continue;
                 if (active.Length > 0) active.Append(';');
-                active.Append(slot.Id);
+                active.Append(ShipAbilityKeys.Get(slot.Id));
             }
             AutoPowerSituation s = situation.GetValueOrDefault();
             _log.AppendLine(string.Format(CultureInfo.InvariantCulture,
                 "{0:F2},{1:F2},{2},{3},{4},{5},{6},{7},{8:F2},{9:F2},{10},{11},{12},{13},{14},{15},{16},{17},{18},{19},{20:F1},{21}",
-                Time.time, Time.unscaledTime, entity.Owner, entity.Id, caster.Health.ShipClass, reason, role, ability,
+                Time.time, Time.unscaledTime, entity.Owner, entity.Id, caster.Health.ShipClass, reason, role, ShipAbilityKeys.Get(ability),
                 caster.Health.HullPercentage, shieldPct, shieldLoss, canRegen ? 1 : 0, RegenBlock(caster, automation),
                 situation.HasValue ? 1 : 0, situation.HasValue ? s.Power.ToString() : "",
                 situation.HasValue ? (s.Urgent ? "1" : "0") : "", situation.HasValue ? (hostileShip ? "1" : "0") : "",

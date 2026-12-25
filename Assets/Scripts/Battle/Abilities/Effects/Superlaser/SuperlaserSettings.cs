@@ -15,6 +15,9 @@ namespace EmpireAtWar.Battle.Abilities
     {
         public override AbilityTargetSharing TargetSharing => AbilityTargetSharing.UntilLethal;
         public override bool WaitsForOrderedTarget => true;
+        public override AbilityUnitParts UnitParts => AbilityUnitParts.SpinalBeamMuzzle;
+        // A capital-killing beam.
+        public override UnitRole GrantedRoles => UnitRole.AntiCapital;
         public float EstimateDamage(IEntity target) => damage * GetDamageMultiplier(target);
 
         [Tooltip("The beam's look and sound come from this weapon.")]

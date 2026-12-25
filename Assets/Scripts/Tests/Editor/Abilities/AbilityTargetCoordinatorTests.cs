@@ -109,7 +109,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(false)]
         public void OnlySquadronsInRange_OnlyAnEscortCasterOpensOnThem(bool picksStrikecraft)
         {
-            FakeCaster caster = AddCaster(new AssaultSettings(), ShipAbilityId.Assault);
+            FakeCaster caster = AddCaster(new AssaultSettings(), TestAbilities.ASSAULT);
             caster.PicksStrikecraft = picksStrikecraft;
             IEntity fighters = AddShip(ShipClass.Fighter, RANGE * 0.2f);
 
@@ -257,13 +257,13 @@ namespace EmpireAtWar.Tests.Editor
             return _targets.FindTarget(caster, caster.Slots[0]);
         }
 
-        private FakeCaster AddTractorCaster() => AddCaster(new TractorBeamSettings(), ShipAbilityId.TractorBeam);
+        private FakeCaster AddTractorCaster() => AddCaster(new TractorBeamSettings(), TestAbilities.TRACTOR_BEAM);
 
         private FakeCaster AddLaserCaster()
         {
             var settings = new SuperlaserSettings();
             typeof(SuperlaserSettings).GetField("damage", FLAGS).SetValue(settings, LASER_DAMAGE);
-            return AddCaster(settings, ShipAbilityId.XystonSuperlaser);
+            return AddCaster(settings, TestAbilities.XYSTON_SUPERLASER);
         }
 
         private FakeCaster AddCaster(ShipAbilitySettings settings, ShipAbilityId id)

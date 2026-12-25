@@ -8,6 +8,9 @@ namespace EmpireAtWar.Battle.Abilities
     [Serializable]
     public sealed class ShipAbilityDefinition
     {
+        [Header("Identity")]
+        [Tooltip("Text id in telemetry, logs and error texts. Never change it; the number saves and the network carry is this row's key.")]
+        [SerializeField] private string key;
         [Header("Ui")]
         [SerializeField] private Sprite icon;
         [SerializeField] private string displayName;
@@ -26,6 +29,7 @@ namespace EmpireAtWar.Battle.Abilities
         [Header("Ability")]
         [SerializeReference, SubclassSelector] private ShipAbilitySettings settings;
 
+        public string Key => key;
         public Sprite Icon => icon;
         public string DisplayName => displayName;
         public string Description => description;

@@ -235,7 +235,7 @@ public static class MercilessBuilder
         // Every hero shows its icon in battle (ShipBattleMarkerAssetTests).
         data.FindProperty("<ShowBattleMarker>k__BackingField").boolValue = true;
         // Full Salvo stays: every standoff ship needs it, and Power to Main Batteries has no main battery to act on here.
-        ShipAbilityId[] ids = { ShipAbilityId.FullSalvo, ShipAbilityId.Cloak };
+        ShipAbilityId[] ids = { EmpireAtWar.Editor.EditorAbilityCatalog.Ability("FullSalvo"), EmpireAtWar.Editor.EditorAbilityCatalog.Ability("Cloak") };
         SerializedProperty abilities = data.FindProperty("abilities");
         abilities.arraySize = ids.Length;
         for (int i = 0; i < ids.Length; i++) abilities.GetArrayElementAtIndex(i).intValue = (int)ids[i];

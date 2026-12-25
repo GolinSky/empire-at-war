@@ -20,7 +20,7 @@ namespace EmpireAtWar.Tests.Editor
         public void InterdictView_BindsEmitterWithFourDomesAndParticleSystems()
         {
             ShipData data = AssetDatabase.LoadAssetAtPath<ShipData>(DATA);
-            Assert.That(data.Abilities, Does.Contain(ShipAbilityId.Interdict));
+            Assert.That(data.Abilities, Does.Contain(TestAbilities.INTERDICT));
             GameObject view = AssetDatabase.LoadAssetAtPath<GameObject>(VIEW);
             GravityWellEmitter emitter = view.GetComponent<EntityBindings>().GravityWellEmitter;
             Assert.That(emitter, Is.Not.Null);

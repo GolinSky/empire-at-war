@@ -89,10 +89,10 @@ namespace EmpireAtWar.Editor.Balance
                     return enumeration;
                 default:
                     Foldout set = new Foldout { text = field.Label + " (existing canonical IDs)", value = false };
-                    foreach (Enum id in Enum.GetValues(field.EnumType))
+                    foreach (int id in field.CatalogNames?.Keys ?? Enum.GetValues(field.EnumType).Cast<object>().Select(Convert.ToInt32))
                     {
-                        string token = Convert.ToInt32(id).ToString();
-                        Toggle item = new Toggle(id.ToString()) { value = value.Split(',').Contains(token) };
+                        string token = id.ToString();
+                        Toggle item = new Toggle(field.NameOf(id)) { value = value.Split(',').Contains(token) };
                         item.RegisterValueChangedCallback(evt =>
                         {
                             var selected = value.Length == 0 ? new System.Collections.Generic.List<string>() : value.Split(',').ToList();

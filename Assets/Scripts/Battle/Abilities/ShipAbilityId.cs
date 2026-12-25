@@ -1,35 +1,11 @@
 namespace EmpireAtWar.Battle.Abilities
 {
+    /// <summary>
+    /// The number of one ability entry, as its row in <see cref="ShipAbilityCatalog"/> declares it; 0 is no ability.
+    /// No named values on purpose: a new ability entry is a new row, not new code. A game that must name one keeps its
+    /// own constants.
+    /// </summary>
     public enum ShipAbilityId
     {
-        None = 0,
-        ProtonBeam = 1,
-        Invulnerability = 2,
-        BoostShieldPower = 3,
-        BoostEnginePower = 4,
-        BoostWeaponPower = 5,
-        Assault = 6,
-        ConcentrateFire = 7,
-        IonPulse = 8,
-        IonShot = 9,
-        LaserBeam = 10,
-        Cloak = 11,
-        LockSFoils = 18,
-        FullSalvo = 19,
-        TractorBeam = 22,
-        PowerToMainBatteries = 24,
-        CompositeBeam = 25,
-        Pursuit = 30,
-        ExecutorLaserBeam = 33,
-        DauntlessSensorJamming = 39,
-        ImperialVenatorIntensifyFirepower = 35,
-        FighterReinforcements = 50,
-        LiberatorRapidDeployment = 51,
-        FighterCoordination = 52,
-        HarmonicBomb = 54,
-        ReplenishWingmen = 55,
-        LuckyShot = 56,
-        Interdict = 57,
-        XystonSuperlaser = 58,
     }
 }

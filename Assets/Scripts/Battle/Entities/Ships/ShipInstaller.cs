@@ -1,5 +1,4 @@
 using EmpireAtWar.Battle.Health;
-using System.Linq;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
@@ -19,14 +18,17 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private readonly ShipType _shipType;
         private readonly ShipSpawnPose _pose;
         private readonly FactionType _shipFaction;
+        private readonly AbilityUnitParts _abilityParts;
 
         public ShipInstaller(Ship view, ShipData data, ILocalPlayer localPlayer, PlayerId owner,
-            long entityId, Vector3 position, ShipType shipType, ShipSpawnPose pose, FactionType shipFaction)
+            long entityId, Vector3 position, ShipType shipType, ShipSpawnPose pose, FactionType shipFaction,
+            AbilityUnitParts abilityParts)
             : base(view, data, localPlayer, owner, entityId, position)
         {
             _shipType = shipType;
             _pose = pose;
             _shipFaction = shipFaction;
+            _abilityParts = abilityParts;
         }
 
         protected override void InstallFeatures(IContainerBuilder builder)
@@ -75,17 +77,16 @@ namespace EmpireAtWar.Battle.Entities.Ships
             if (LocalPlayer.IsLocal(Owner)) EntityFeatureBindings.RegisterComponent(builder, Bindings.AudioDialog);
             RegisterOrders(builder);
             builder.Register<ShipAbilityFacade>(Lifetime.Singleton).AsImplementedInterfaces();
-            if (Data.Abilities.Contains(ShipAbilityId.Interdict))
+            if ((_abilityParts & AbilityUnitParts.GravityWellEmitter) != 0)
                 EntityFeatureBindings.RegisterComponent(builder, Bindings.GravityWellEmitter);
             // Hostile viewers need no cloak visuals: fog hides a cloaked ship from them completely.
-            if (Data.Abilities.Contains(ShipAbilityId.Cloak) && LocalPlayer.IsFriendly(Owner))
+            if ((_abilityParts & AbilityUnitParts.Cloak) != 0 && LocalPlayer.IsFriendly(Owner))
                 EntityFeatureBindings.RegisterComponent(builder, Bindings.Cloak);
             // Rolled out per ship view: only views that bind alert lamps get them.
-            if (Bindings.WeaponPowerBeacons != null && (Data.Abilities.Contains(ShipAbilityId.PowerToMainBatteries) ||
-                    Data.Abilities.Contains(ShipAbilityId.BoostWeaponPower)))
+            if (Bindings.WeaponPowerBeacons != null && (_abilityParts & AbilityUnitParts.WeaponPowerBeacons) != 0)
                 EntityFeatureBindings.RegisterComponent(builder, Bindings.WeaponPowerBeacons);
             builder.Register<ShipAutoPowerFacade>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            if (Data.Abilities.Contains(ShipAbilityId.CompositeBeam) || Data.Abilities.Contains(ShipAbilityId.XystonSuperlaser))
+            if ((_abilityParts & AbilityUnitParts.SpinalBeamMuzzle) != 0)
                 builder.Register<CompositeBeamFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<ShipOrderFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<UnitCombatObserverFacade>(Lifetime.Singleton).AsImplementedInterfaces();

@@ -27,7 +27,7 @@ public static class YWingBomberVerify
                 if(property.propertyType==SerializedPropertyType.ObjectReference&&property.objectReferenceInstanceIDValue!=0&&property.objectReferenceValue==null)
                     broken.Add(component.GetType().Name+"."+property.propertyPath);
         }
-        var ability=AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>("Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(ShipAbilityId.IonShot);
+        var ability=AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>("Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(EmpireAtWar.Editor.EditorAbilityCatalog.Ability("IonShot"));
         var roster=AssetDatabase.LoadAssetAtPath<FactionCatalog>("Assets/Settings/Data/Factions/Shared/FactionCatalog.asset").GetSquadronFactionData(KnownSquadrons.Y_WING_BOMBER);
         var preview=AssetDatabase.LoadAssetAtPath<ReinforcementData>("Assets/Settings/Data/Reinforcement/ReinforcementData.asset").GetSpawnPrefab(KnownSquadrons.Y_WING_BOMBER);
         var weapons=AssetDatabase.LoadAssetAtPath<WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");

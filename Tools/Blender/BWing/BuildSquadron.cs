@@ -167,7 +167,7 @@ public static class BWingSquadron
         Field(data, "MemberCount").intValue = MEMBERS;
         var abilities = Field(data, "Abilities");
         abilities.arraySize = 1;
-        abilities.GetArrayElementAtIndex(0).intValue = 9; // ShipAbilityId.IonShot (existing ability, no new code)
+        abilities.GetArrayElementAtIndex(0).intValue = 9; // Ability key "IonShot" (existing ability, no new code)
         var loadout = data.FindProperty("weaponLoadout");
         loadout.arraySize = WEAPONS.Length;
         for (int i = 0; i < WEAPONS.Length; i++)

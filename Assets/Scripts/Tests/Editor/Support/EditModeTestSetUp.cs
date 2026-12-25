@@ -45,6 +45,7 @@ public sealed class EditModeTestSetUp
         CombatLogKeys.Register(EditorWeaponCatalog.LoadWeapons(), EditorWeaponCatalog.LoadDamageMatrix());
         StructureKeys.Register(EditorStructureCatalog.LoadPlatforms(), EditorStructureCatalog.LoadFacilities());
         SuperWeaponKeys.Register(EditorSuperWeaponCatalog.Load());
+        ShipAbilityKeys.Register(EditorAbilityCatalog.Load());
     }
 
     [OneTimeSetUp]

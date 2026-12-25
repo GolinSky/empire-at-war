@@ -144,9 +144,9 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SavedAbility_RequiresEnemyTargetAndHasRecovery()
         {
-            Assert.That(LoadData().Abilities, Is.EqualTo(new[] { ShipAbilityId.LuckyShot }));
+            Assert.That(LoadData().Abilities, Is.EqualTo(new[] { TestAbilities.LUCKY_SHOT }));
             ShipAbilityDefinition definition = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(
-                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(ShipAbilityId.LuckyShot);
+                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(TestAbilities.LUCKY_SHOT);
             Assert.That(definition.RequiresEnemyTarget, Is.True);
             Assert.That(definition.RecoveryDelay, Is.GreaterThan(0f));
             Assert.That(definition.Icon, Is.Not.Null);

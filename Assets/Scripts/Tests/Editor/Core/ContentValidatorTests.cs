@@ -106,6 +106,37 @@ namespace EmpireAtWar.Tests.Editor
                 { ContentIdRule.EMPTY_KEY, ContentIdRule.NEGATIVE_FACTION }));
         }
 
+        [TestCase("key", ContentIdRule.DUPLICATE_ID)]
+        [TestCase("value.key", ContentIdRule.DUPLICATE_KEY)]
+        public void Ids_ReportADuplicateAbility(string field, string expectedRule)
+        {
+            _content.ShipAbilities = Copy(_content.ShipAbilities);
+            Edit(_content.ShipAbilities, "definitions.keyValue", rows =>
+            {
+                SerializedProperty first = rows.GetArrayElementAtIndex(0).FindPropertyRelative(field);
+                SerializedProperty second = rows.GetArrayElementAtIndex(1).FindPropertyRelative(field);
+                if (first.propertyType == SerializedPropertyType.String)
+                {
+                    second.stringValue = first.stringValue;
+                }
+                else
+                {
+                    second.intValue = first.intValue;
+                }
+            });
+
+            Assert.That(RuleIds(new ContentIdRule()), Is.EqualTo(new[] { expectedRule }));
+        }
+
+        [Test]
+        public void Units_ReportAnAbilityWithoutACatalogEntry()
+        {
+            _content.ShipAbilities = Copy(_content.ShipAbilities);
+            Edit(_content.ShipAbilities, "definitions.keyValue", rows => rows.ClearArray());
+
+            Assert.That(RuleIds(new UnitRule()), Does.Contain(UnitRule.ABILITY));
+        }
+
         [TestCase("data.m_AssetGUID", UnitRule.DATA)]
         [TestCase("view.m_AssetGUID", UnitRule.VIEW)]
         [TestCase("reinforcementPreview.m_AssetGUID", UnitRule.PREVIEW)]

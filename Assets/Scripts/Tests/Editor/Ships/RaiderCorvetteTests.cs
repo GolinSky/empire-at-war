@@ -26,7 +26,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SavedUnit_HasTargetableWeaponsAndNoHangar()
         {
             ShipData data = AssetDatabase.LoadAssetAtPath<ShipData>(DATA);
-            Assert.That(data.Abilities, Is.EqualTo(new[] { ShipAbilityId.Pursuit }));
+            Assert.That(data.Abilities, Is.EqualTo(new[] { TestAbilities.PURSUIT }));
             Assert.That(data.HangarBays, Is.Empty);
             Assert.That(data.UsesHullHardPointBudget, Is.True);
             Assert.That(new SerializedObject(data).FindProperty("hardPointHealth"), Is.Null);
@@ -49,7 +49,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Pursuit_ActivatesWithoutTargetAndRestoresOtherModifiersOnStop()
         {
             ShipAbilityDefinition definition = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(
-                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(ShipAbilityId.Pursuit);
+                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset").Get(TestAbilities.PURSUIT);
             Assert.That(definition.DisplayName, Is.EqualTo("Pursuit"));
             Assert.That(definition.RequiresEnemyTarget, Is.False);
             Assert.That(definition.Settings, Is.TypeOf<BoostEnginePowerSettings>());

@@ -207,7 +207,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public void Attack(IEntity target, Vector3 formationOffset, PaceCluster pace = null)
         {
             JoinOrderGroup();
-            _abilities.TryCancel(_abilityCaster, ShipAbilityId.Cloak);
+            EndAbilitiesBeforeCombatOrder();
             FormationPoint offset = ToPoint(formationOffset);
             bool matchedOrRefreshed = (!_orders.HoldAttackPosition && _pendingAbilityTarget == null &&
                 _orders.Matches(UnitOrderType.Attack, target: target, offset: offset)) ||
@@ -222,7 +222,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public void AttackHardPoint(IEntity target, int hardPointId, Vector3 formationOffset, PaceCluster pace = null)
         {
             JoinOrderGroup();
-            _abilities.TryCancel(_abilityCaster, ShipAbilityId.Cloak);
+            EndAbilitiesBeforeCombatOrder();
             FormationPoint offset = ToPoint(formationOffset);
             bool matchedOrRefreshed = (!_orders.HoldAttackPosition && _pendingAbilityTarget == null &&
                 _orders.Matches(UnitOrderType.Attack, target: target, offset: offset,
@@ -262,7 +262,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         {
             if (RejectWhileAnchored(UnitOrderType.AttackMove)) return;
             JoinOrderGroup();
-            _abilities.TryCancel(_abilityCaster, ShipAbilityId.Cloak);
+            EndAbilitiesBeforeCombatOrder();
             FormationPoint point = ToPoint(destination);
             if (_pendingAbilityTarget == null && _orders.Engagement == engagement &&
                 _orders.Matches(UnitOrderType.AttackMove, point))
@@ -278,7 +278,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public void Guard(IEntity friendly, Vector3 offset)
         {
             if (RejectWhileAnchored(UnitOrderType.Guard)) return;
-            _abilities.TryCancel(_abilityCaster, ShipAbilityId.Cloak);
+            EndAbilitiesBeforeCombatOrder();
             FormationPoint formationOffset = ToPoint(offset);
             if (_pendingAbilityTarget == null && _orders.Matches(UnitOrderType.Guard, target: friendly, offset: formationOffset)) return;
             Issue(UnitOrderType.Guard, target: friendly, offset: formationOffset);
@@ -296,7 +296,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public void Hunt()
         {
             if (RejectWhileAnchored(UnitOrderType.Hunt)) return;
-            _abilities.TryCancel(_abilityCaster, ShipAbilityId.Cloak);
+            EndAbilitiesBeforeCombatOrder();
             if (_pendingAbilityTarget == null && _orders.Current == UnitOrderType.Hunt) return;
             Issue(UnitOrderType.Hunt);
         }
@@ -304,7 +304,14 @@ namespace EmpireAtWar.Battle.Entities.Ships
         public void Retreat(Vector3 destination)
         {
             // Retreat must never soft-lock behind a gravity well: it ends the well first.
-            _abilities.TryCancel(_abilityCaster, ShipAbilityId.Interdict);
+            for (int i = 0; i < _abilityCaster.Slots.Count; i++)
+            {
+                ShipAbilitySlot slot = _abilityCaster.Slots[i];
+                if (slot.Definition.Settings is { EndsOnRetreat: true })
+                {
+                    _abilities.TryCancel(_abilityCaster, slot.Id);
+                }
+            }
             FormationPoint point = ToPoint(destination);
             if (_pendingAbilityTarget == null && _orders.Matches(UnitOrderType.Retreat, point)) return;
             _weapon.ResetTarget();
@@ -318,7 +325,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             // A running ability that steers the hull (Ion Pulse turn) cannot be cancelled by another cast.
             if (IsAbilityFacing)
             {
-                RecordOrder("rejected", $"Cast {id} refused: ability controls facing.");
+                RecordOrder("rejected", $"Cast {ShipAbilityKeys.Get(id)} refused: ability controls facing.");
                 return;
             }
             _movement.CancelCombatHold();
@@ -327,13 +334,25 @@ namespace EmpireAtWar.Battle.Entities.Ships
             IsAbilityFacing = false;
             _abilityApproachState.SetData(target, range);
             _stateMachine.SetState(_abilityApproachState);
-            RecordOrder("ability-approach", $"Approaching ability {id} target {target.Id} within {range}.");
+            RecordOrder("ability-approach", $"Approaching ability {ShipAbilityKeys.Get(id)} target {target.Id} within {range}.");
         }
 
         public void Stop()
         {
             _weapon.ResetTarget();
             Issue(UnitOrderType.None);
+        }
+
+        private void EndAbilitiesBeforeCombatOrder()
+        {
+            for (int i = 0; i < _abilityCaster.Slots.Count; i++)
+            {
+                ShipAbilitySlot slot = _abilityCaster.Slots[i];
+                if (slot.Definition.Settings is { EndsOnCombatOrder: true })
+                {
+                    _abilities.TryCancel(_abilityCaster, slot.Id);
+                }
+            }
         }
 
         // T0 (plan Ship_Speed_Planning_SIPP): the ship joins the group of the order it is given now (or a group of its

@@ -365,7 +365,7 @@ public static class DiamondImportBuilder
 
         var abilities = data.FindProperty("abilities");
         abilities.arraySize = 1;
-        abilities.GetArrayElementAtIndex(0).intValue = (int)ShipAbilityId.BoostWeaponPower;
+        abilities.GetArrayElementAtIndex(0).intValue = (int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("BoostWeaponPower");
 
         data.FindProperty("hangarBays").arraySize = 0;
 

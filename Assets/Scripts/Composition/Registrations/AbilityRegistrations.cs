@@ -17,6 +17,7 @@ namespace EmpireAtWar.Composition
             bool isPlayerMatch)
         {
             AssetRegistrations.RegisterShared<ShipAbilityCatalog>(builder, assets);
+            ShipAbilityKeys.Register(assets.Load<ShipAbilityCatalog>(nameof(ShipAbilityCatalog)));
             builder.Register<HarmonicBombEffects>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf()
                 .WithParameter(sceneCamera);
             builder.Register<HarmonicBombService>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();

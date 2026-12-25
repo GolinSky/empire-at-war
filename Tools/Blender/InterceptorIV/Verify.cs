@@ -113,7 +113,7 @@ public static class InterceptorIVVerify
         }
 
         Expect(data.ShipClass == ShipClass.Frigate && data.Hull == 6000f && data.Shields == 2500f && data.Speed == 45f && data.WeaponDamageMultiplier == 1.5f, "class, hull, shields, speed, damage multiplier");
-        Expect(data.Abilities.SequenceEqual(new[] { ShipAbilityId.FullSalvo }), "abilities");
+        Expect(data.Abilities.SequenceEqual(new[] { EmpireAtWar.Editor.EditorAbilityCatalog.Ability("FullSalvo") }), "abilities");
         Expect(AssetDatabase.GUIDToAssetPath(data.Wreck.PrefabKey) == WRECK, "wreck");
 
         Expect(AssetDatabase.GetAssetPath(new SerializedObject(data).FindProperty("shieldRegenTiers").objectReferenceValue) ==

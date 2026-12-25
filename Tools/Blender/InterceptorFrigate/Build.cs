@@ -459,7 +459,7 @@ public static class InterceptorFrigateBuilder
         data.FindProperty("<Range>k__BackingField").floatValue = RADAR_RANGE;
         // Carrack's tiers (65/s for a frigate, as in every faction but the Rebellion's 80), so all buyers get the same ship.
         data.FindProperty("shieldRegenTiers").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ScriptableObject>(REGEN_TIERS);
-        SetInts(data.FindProperty("abilities"), (int)ShipAbilityId.BoostWeaponPower);
+        SetInts(data.FindProperty("abilities"), (int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("BoostWeaponPower"));
 
         Vector2[] vision = ShipVisionHullBaker.MeasureHull(view);
         SerializedProperty visionHull = data.FindProperty("visionHull");

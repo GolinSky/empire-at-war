@@ -108,7 +108,7 @@ public static class VerifyMC50
             var mappings = Load("Assets/Settings/AssetMappingData.asset").FindProperty("assetMappings.keyValue");
             Check(Enumerable.Range(0,mappings.arraySize).Select(i=>mappings.GetArrayElementAtIndex(i)).Single(p=>p.FindPropertyRelative("key").stringValue==key).FindPropertyRelative("value.m_AssetGUID").stringValue==guid,"Asset mapping");
         }
-        Check(data.FindProperty("abilities").arraySize==1 && data.FindProperty("abilities").GetArrayElementAtIndex(0).intValue==(int)ShipAbilityId.BoostWeaponPower,"Ability loadout");
+        Check(data.FindProperty("abilities").arraySize==1 && data.FindProperty("abilities").GetArrayElementAtIndex(0).intValue==(int)EmpireAtWar.Editor.EditorAbilityCatalog.Ability("BoostWeaponPower"),"Ability loadout");
         Check((int)EmpireAtWar.Game.Content.KnownShips.MC50==311,"Compiled ship ID");
         report["checks"]=_checks; report["meshes"]=10; report["triangles"]=triangles; report["bones"]=((JObject)conversion["before"]["bones"]).Count; report["boneErrorUnits"]=boneError;
         report["prefabs"]=prefabs; report["targetableHardpoints"]=16; report["weaponCounts"]=new JArray(counts); report["registrationsVerified"]=true;

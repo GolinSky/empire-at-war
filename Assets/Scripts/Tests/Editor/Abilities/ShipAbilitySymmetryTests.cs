@@ -20,25 +20,25 @@ namespace EmpireAtWar.Tests.Editor
         private static readonly CombatStatModifier _testModifier =
             new CombatStatModifier(1.5f, 0.5f, 1.25f, 2f, 0.75f);
 
-        [TestCase(ShipAbilityId.Invulnerability)]
-        [TestCase(ShipAbilityId.BoostShieldPower)]
-        [TestCase(ShipAbilityId.BoostEnginePower)]
-        [TestCase(ShipAbilityId.BoostWeaponPower)]
-        [TestCase(ShipAbilityId.Assault)]
+        [TestCase(TestAbilities.INVULNERABILITY)]
+        [TestCase(TestAbilities.BOOST_SHIELD_POWER)]
+        [TestCase(TestAbilities.BOOST_ENGINE_POWER)]
+        [TestCase(TestAbilities.BOOST_WEAPON_POWER)]
+        [TestCase(TestAbilities.ASSAULT)]
         public void StatAbility_StartThenStop_RestoresCasterModifiers(ShipAbilityId id)
         {
             TestCommand caster = new TestCommand(id: 1, owner: TestPlayers.Human);
             IShipAbility ability = id switch
             {
-                ShipAbilityId.Invulnerability =>
+                TestAbilities.INVULNERABILITY =>
                     CreateSettings<InvulnerabilitySettings>("statModifier", _testModifier).CreateAbility(null),
-                ShipAbilityId.BoostShieldPower =>
+                TestAbilities.BOOST_SHIELD_POWER =>
                     CreateSettings<BoostShieldPowerSettings>("statModifier", _testModifier).CreateAbility(null),
-                ShipAbilityId.BoostEnginePower =>
+                TestAbilities.BOOST_ENGINE_POWER =>
                     CreateSettings<BoostEnginePowerSettings>("statModifier", _testModifier).CreateAbility(null),
-                ShipAbilityId.BoostWeaponPower =>
+                TestAbilities.BOOST_WEAPON_POWER =>
                     CreateSettings<BoostWeaponPowerSettings>("statModifier", _testModifier).CreateAbility(null),
-                ShipAbilityId.Assault => new AssaultAbility(
+                TestAbilities.ASSAULT => new AssaultAbility(
                     CreateSettings<AssaultSettings>("statModifier", _testModifier)),
                 _ => throw new ArgumentOutOfRangeException(nameof(id))
             };
@@ -46,7 +46,7 @@ namespace EmpireAtWar.Tests.Editor
             ability.Start(caster, new ShipAbilityDefinition(), null);
             Assert.That(caster.Modifiers.DamageMultiplier, Is.EqualTo(1.5f));
             Assert.That(caster.Modifiers.WeaponPowerShotIntervalMultiplier,
-                Is.EqualTo(id == ShipAbilityId.BoostWeaponPower ? 0.5f : 1f));
+                Is.EqualTo(id == TestAbilities.BOOST_WEAPON_POWER ? 0.5f : 1f));
             ((IStoppableShipAbility)ability).Stop();
             AssertNeutral(caster.Modifiers);
         }
@@ -167,9 +167,9 @@ namespace EmpireAtWar.Tests.Editor
             target.Modifiers.AddFighterCoordination(1.15f, 1.2f);
             try
             {
-                Assert.That(service.TryActivate(first, ShipAbilityId.DauntlessSensorJamming, null), Is.True);
+                Assert.That(service.TryActivate(first, TestAbilities.DAUNTLESS_SENSOR_JAMMING, null), Is.True);
                 if (overlappingJammer)
-                    Assert.That(service.TryActivate(second, ShipAbilityId.DauntlessSensorJamming, null), Is.True);
+                    Assert.That(service.TryActivate(second, TestAbilities.DAUNTLESS_SENSOR_JAMMING, null), Is.True);
                 Assert.That(target.Modifiers.AccuracyMultiplier, Is.EqualTo(0.96f).Within(0.0001f));
 
                 if (ionPulse) first.Modifiers.AddIonPulseDisable();
@@ -194,7 +194,7 @@ namespace EmpireAtWar.Tests.Editor
                 else first.Modifiers.SetIonDisabled(false);
                 service.Advance(5f);
                 Assert.That(first.Slots[0].State, Is.EqualTo(ShipAbilityState.Ready));
-                Assert.That(service.TryActivate(first, ShipAbilityId.DauntlessSensorJamming, null), Is.True);
+                Assert.That(service.TryActivate(first, TestAbilities.DAUNTLESS_SENSOR_JAMMING, null), Is.True);
                 Assert.That(target.Modifiers.AccuracyMultiplier, Is.EqualTo(0.96f).Within(0.0001f));
                 service.Clear();
                 service.LateDispose();
@@ -223,7 +223,7 @@ namespace EmpireAtWar.Tests.Editor
             GravityWellSettings settings = new GravityWellSettings();
             GravityWellEffects effects = CreateWellEffects(relations, settings, out GameObject wellPrefab);
             SetField(definition, "settings", settings);
-            var caster = new TestCommand(TestPlayers.Human, 1, definition, casterView.transform, ShipAbilityId.Interdict);
+            var caster = new TestCommand(TestPlayers.Human, 1, definition, casterView.transform, TestAbilities.INTERDICT);
             var ability = new GravityWellAbility(areas, effects, settings);
             try
             {
@@ -257,7 +257,7 @@ namespace EmpireAtWar.Tests.Editor
             GravityWellSettings settings = new GravityWellSettings();
             GravityWellEffects effects = CreateWellEffects(relations, settings, out GameObject wellPrefab);
             SetField(definition, "settings", settings);
-            var caster = new TestCommand(TestPlayers.Human, 1, definition, casterView.transform, ShipAbilityId.Interdict);
+            var caster = new TestCommand(TestPlayers.Human, 1, definition, casterView.transform, TestAbilities.INTERDICT);
             var ability = new GravityWellAbility(areas, effects, settings);
             try
             {
@@ -295,10 +295,10 @@ namespace EmpireAtWar.Tests.Editor
             SetField(definition, "range", 100f);
             SetField(definition, "settings", wellSettings);
             GameObject casterView = new GameObject("Interdictor");
-            var caster = new TestCommand(TestPlayers.Human, 1, definition, casterView.transform, ShipAbilityId.Interdict);
+            var caster = new TestCommand(TestPlayers.Human, 1, definition, casterView.transform, TestAbilities.INTERDICT);
             try
             {
-                Assert.That(service.TryActivate(caster, ShipAbilityId.Interdict, null), Is.True);
+                Assert.That(service.TryActivate(caster, TestAbilities.INTERDICT, null), Is.True);
                 Assert.That(areas.Get(BattleAreaLayer.SpawnBlock).Count, Is.EqualTo(1));
                 Assert.That(caster.Modifiers.IsAnchored, Is.True);
                 Assert.That(caster.Emitting, Is.True);
@@ -311,16 +311,16 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(caster.Emitting, Is.False);
                 caster.Modifiers.SetIonDisabled(false);
 
-                service.RestoreReplicaState(caster, ShipAbilityId.Interdict, ShipAbilityState.Active, 15f, null);
-                service.RestoreReplicaState(caster, ShipAbilityId.Interdict, ShipAbilityState.Active, 10f, null);
+                service.RestoreReplicaState(caster, TestAbilities.INTERDICT, ShipAbilityState.Active, 15f, null);
+                service.RestoreReplicaState(caster, TestAbilities.INTERDICT, ShipAbilityState.Active, 10f, null);
                 Assert.That(areas.Get(BattleAreaLayer.SpawnBlock).Count, Is.EqualTo(1));
                 Assert.That(caster.Modifiers.IsAnchored, Is.True);
 
-                service.RestoreReplicaState(caster, ShipAbilityId.Interdict, ShipAbilityState.Recovering, 60f, null);
+                service.RestoreReplicaState(caster, TestAbilities.INTERDICT, ShipAbilityState.Recovering, 60f, null);
                 Assert.That(areas.Get(BattleAreaLayer.SpawnBlock), Is.Empty);
                 Assert.That(caster.Modifiers.IsAnchored, Is.False);
 
-                service.RestoreReplicaState(caster, ShipAbilityId.Interdict, ShipAbilityState.Active, 12f, null);
+                service.RestoreReplicaState(caster, TestAbilities.INTERDICT, ShipAbilityState.Active, 12f, null);
                 Assert.That(areas.Get(BattleAreaLayer.SpawnBlock).Count, Is.EqualTo(1));
 
                 caster.FakeHealth.TriggerDestroy();
@@ -349,7 +349,7 @@ namespace EmpireAtWar.Tests.Editor
             GravityWellSettings settings = new GravityWellSettings();
             GravityWellEffects effects = CreateWellEffects(relations, settings, out GameObject wellPrefab);
             SetField(definition, "settings", settings);
-            var caster = new TestCommand(TestPlayers.Human, 1, definition, casterView.transform, ShipAbilityId.Interdict);
+            var caster = new TestCommand(TestPlayers.Human, 1, definition, casterView.transform, TestAbilities.INTERDICT);
             var ability = new GravityWellAbility(areas, effects, settings);
             SelectionModel selection = (SelectionModel)caster.Selection;
             try
@@ -495,7 +495,7 @@ namespace EmpireAtWar.Tests.Editor
             public float NavigationRadius => 1f;
 
             public TestCommand(PlayerId owner, long id, ShipAbilityDefinition definition = null,
-                Transform transform = null, ShipAbilityId abilityId = ShipAbilityId.DauntlessSensorJamming)
+                Transform transform = null, ShipAbilityId abilityId = TestAbilities.DAUNTLESS_SENSOR_JAMMING)
             {
                 FakeHealth = new FakeHealth { Transform = transform };
                 Entity = new TestEntity(id: id, owner: owner, health: FakeHealth, command: this);

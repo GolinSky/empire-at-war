@@ -93,7 +93,7 @@ public static class ResurgentVerify
         }
 
         Expect(data.Hull == 70000f && data.Shields == 35000f && data.ShipClass == ShipClass.BattleCruiser, "hull/shields/class");
-        Expect(data.Abilities.SequenceEqual(new[] { ShipAbilityId.PowerToMainBatteries, ShipAbilityId.TractorBeam }), "abilities");
+        Expect(data.Abilities.SequenceEqual(new[] { EmpireAtWar.Editor.EditorAbilityCatalog.Ability("PowerToMainBatteries"), EmpireAtWar.Editor.EditorAbilityCatalog.Ability("TractorBeam") }), "abilities");
         Expect(data.HangarBays.Count == 3 && data.Wreck != null, "bays/wreck");
 
         var settings = AddressableAssetSettingsDefaultObject.Settings;

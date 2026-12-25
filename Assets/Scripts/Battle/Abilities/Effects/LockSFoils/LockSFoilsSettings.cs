@@ -13,6 +13,7 @@ namespace EmpireAtWar.Battle.Abilities
     {
         [SerializeField] private CombatStatModifier statModifier;
         public CombatStatModifier StatModifier => statModifier;
+        public override AbilityUnitParts UnitParts => AbilityUnitParts.SFoils;
 
         public bool ShouldAutoActivate(ShipAbilityDependencies dependencies, IAbilityCasterFacade caster) =>
             IsTravelling(caster);

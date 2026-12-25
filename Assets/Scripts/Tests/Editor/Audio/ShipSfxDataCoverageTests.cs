@@ -14,8 +14,8 @@ namespace EmpireAtWar.Tests.Editor
     {
         private const string DATA_PATH = "Assets/Settings/Data/Models/Audio/ShipSfxData.asset";
 
-        [TestCase(ShipAbilityId.Invulnerability)]
-        [TestCase(ShipAbilityId.BoostShieldPower)]
+        [TestCase(TestAbilities.INVULNERABILITY)]
+        [TestCase(TestAbilities.BOOST_SHIELD_POWER)]
         public void ShieldAbilityTransitionsUseHighPriorityLocalFeedback(ShipAbilityId ability)
         {
             ShipSfxData data = AssetDatabase.LoadAssetAtPath<ShipSfxData>(DATA_PATH);

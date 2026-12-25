@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
@@ -16,9 +17,11 @@ namespace EmpireAtWar.Battle.Entities.Ships
         private readonly IUniqueIdGenerator _ids;
         private readonly FactionCatalog _factions;
         private readonly IPlayerRoster _players;
+        private readonly ShipAbilityCatalog _abilities;
 
         public ShipFactory(IAssetService assets, LifetimeScope scope, EntityScopeOwnership ownership, UnitCatalog units,
-            ILocalPlayer localPlayer, IUniqueIdGenerator ids, FactionCatalog factions, IPlayerRoster players)
+            ILocalPlayer localPlayer, IUniqueIdGenerator ids, FactionCatalog factions, IPlayerRoster players,
+            ShipAbilityCatalog abilities)
             : base(assets, scope, ownership)
         {
             _units = units;
@@ -26,6 +29,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             _ids = ids;
             _factions = factions;
             _players = players;
+            _abilities = abilities;
         }
 
         public virtual IEntity Create(PlayerId owner, ShipType shipType, Vector3 position) =>
@@ -43,7 +47,7 @@ namespace EmpireAtWar.Battle.Entities.Ships
             FactionType shipFaction = _factions.GetShipFaction(shipType, _players.Get(owner).Faction);
             return SpawnEntity(Assets.LoadComponent<Ship>(definition.View.AssetGUID), position, Quaternion.identity,
                 (builder, view) => new ShipInstaller(view, data, _localPlayer, owner, entityId, position, shipType, pose,
-                    shipFaction).Install(builder));
+                    shipFaction, _abilities.GetUnitParts(data.Abilities)).Install(builder));
         }
     }
 }
