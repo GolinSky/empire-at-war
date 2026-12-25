@@ -159,7 +159,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private HumanProductionSaveSource CreateSaveSource() => new HumanProductionSaveSource(new PlayerSaveRegistry(),
             _owner, _model, _research, _service, new NullEconomy(), _requests, _roster, Load<FactionCatalog>(), _levels,
-            new SecondStationLevelModel());
+            new SecondStationLevelModel(), TestSaveMigrations.Load());
 
         private ShipUnitRequest CreateDockShipRequest() => CreateRequest(_roster.Ships.First(ship =>
             _roster.IsDockShip(ship.Key) && !ship.Value.IsUnique).Key);

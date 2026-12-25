@@ -26,16 +26,14 @@ namespace EmpireAtWar.Platform.Saves
     /// <summary>Verifies a save against current game data and map counts before loading the battle scene.</summary>
     public sealed class BattleSaveValidator
     {
-        private const ShipAbilityId LEGACY_HOME_ONE_CONCENTRATE_FIRE = (ShipAbilityId)16;
-        private const ShipAbilityId LEGACY_MC30C_TORPEDO_SALVO = (ShipAbilityId)36;
-        private const ShipAbilityId LEGACY_BOTHAN_COORDINATED_ASSAULT = (ShipAbilityId)42;
-
         private readonly IAssetService _assets;
+        private readonly SaveMigrationSteps _migrations;
         private readonly MapGenerationSettings _mapSettings;
 
-        public BattleSaveValidator(IAssetService assets, MapGenerationSettings mapSettings = null)
+        public BattleSaveValidator(IAssetService assets, SaveMigrationSteps migrations, MapGenerationSettings mapSettings = null)
         {
             _assets = assets;
+            _migrations = migrations;
             _mapSettings = mapSettings;
         }
 
@@ -278,24 +276,24 @@ namespace EmpireAtWar.Platform.Saves
         {
             if (!players.ContainsKey(unit.Owner))
                 throw new InvalidDataException($"Unit {unit.Id} belongs to unknown player {unit.Owner}.");
+            AbilitySlotSave[] slots = _migrations.MigrateAbilities(unit.UnitType, unit.Abilities);
             if (unit.UnitType.IsShip)
             {
                 ShipType shipType = unit.UnitType.ShipType;
-                if (!IsFielded(factions, unit.UnitType) ||
-                    (rosters.TryGetValue(unit.Owner, out FactionRoster roster) && !ShipRequestRestore.CanRestoreShip(roster, shipType)))
+                if (!IsFielded(factions, unit.UnitType) || (rosters.TryGetValue(unit.Owner, out FactionRoster roster) &&
+                    !ShipRequestRestore.CanRestoreShip(roster, _migrations, shipType)))
                     throw new InvalidDataException($"Ship {UnitKeys.Get(shipType)} cannot be restored for {unit.Owner}.");
                 ShipDefinition ship = units.GetShip(shipType);
                 ShipData data = _assets.Load<ShipData>(ship.Data.AssetGUID);
                 ShipEntity view = _assets.LoadComponent<ShipEntity>(ship.View.AssetGUID);
                 UnitHealthSave health = FitHardPoints(unit, shipType, view.Bindings.Health[0].ShipUnits.Count, changes);
                 ValidateHardPoints(view, health, unit.Id);
-                AbilitySlotSave[] slots = MigrateShipAbilities(shipType, unit.Abilities);
                 ValidateAbilities(slots, data.Abilities, unit.Id);
                 if (slots != unit.Abilities)
                     changes.Abilities.Add((unit, slots));
                 HangarSave hangar = unit.Hangar;
                 if (changes.MigratesHangarStock &&
-                    HangarStockMigration.TryMigrate(unit, data.HangarBays, saveVersion, out HangarSave migrated))
+                    _migrations.TryMigrateHangar(unit, data.HangarBays, saveVersion, out HangarSave migrated))
                 {
                     hangar = migrated;
                     changes.Hangars.Add((unit, migrated));
@@ -320,14 +318,9 @@ namespace EmpireAtWar.Platform.Saves
                 throw new InvalidDataException($"Squadron {unit.Id} has unknown squadron type {UnitKeys.Get(squadronType)}.");
             SquadronDefinition squadron = units.GetSquadron(squadronType);
             SquadronData squadronData = _assets.Load<SquadronData>(squadron.Data.AssetGUID);
-            AbilitySlotSave[] squadronSlots = unit.Abilities;
-            if (squadronType == KnownSquadrons.TIE_AVENGER && squadronSlots is { Length: 1 } &&
-                squadronSlots[0] is { Id: ShipAbilityId.BoostWeaponPower })
-            {
-                squadronSlots = Array.Empty<AbilitySlotSave>();
-                changes.Abilities.Add((unit, squadronSlots));
-            }
-            ValidateAbilities(squadronSlots, squadronData.Abilities, unit.Id);
+            if (slots != unit.Abilities)
+                changes.Abilities.Add((unit, slots));
+            ValidateAbilities(slots, squadronData.Abilities, unit.Id);
             ValidateHangar(unit.Hangar, 0, squadrons, adoptedSquadrons, unit.Id);
             int fighters = _assets.LoadComponent<Squadron>(squadron.View.AssetGUID).Bindings.SquadronHealth.FighterCount;
             if (unit.Health == null || unit.Health.MemberHull.Length != fighters || unit.Health.MemberShields.Length != fighters)
@@ -362,88 +355,6 @@ namespace EmpireAtWar.Platform.Saves
         private static bool IsFielded(FactionCatalog factions, UnitTypeId type) => type.IsShip
             ? factions.TryGetShipFactionData(type.ShipType, out _)
             : factions.TryGetSquadronFactionData(type.SquadronType, out _);
-
-        private static AbilitySlotSave[] MigrateShipAbilities(ShipType shipType, AbilitySlotSave[] slots)
-        {
-            if (slots == null || slots.Length == 0)
-            {
-                if (shipType is KnownShips.SECUTOR or KnownShips.KELDABE)
-                    return new[]
-                    {
-                        AbilitySlotSave.Ready(ShipAbilityId.BoostShieldPower),
-                        AbilitySlotSave.Ready(ShipAbilityId.BoostWeaponPower)
-                    };
-                if (shipType == KnownShips.AGGRESSOR)
-                    return new[] { AbilitySlotSave.Ready(ShipAbilityId.FullSalvo) };
-                return slots;
-            }
-            return shipType switch
-            {
-                KnownShips.QUASAR_FIRE when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.BoostWeaponPower } &&
-                    slots[1] is { Id: ShipAbilityId.TractorBeam } => new[] { slots[0] },
-                KnownShips.HOME_ONE when slots.Length == 2 && slots[0] is { Id: LEGACY_HOME_ONE_CONCENTRATE_FIRE } &&
-                    slots[1] is { Id: ShipAbilityId.BoostShieldPower }
-                    => new[] { slots[0].WithId(ShipAbilityId.ConcentrateFire), slots[1] },
-                KnownShips.BOTHAN_ASSAULT_CRUISER when slots[0] is { Id: LEGACY_BOTHAN_COORDINATED_ASSAULT } &&
-                    (slots.Length == 1 || (slots.Length == 2 && slots[1] is { Id: ShipAbilityId.TractorBeam }))
-                    => new[] { slots[0].WithId(ShipAbilityId.FullSalvo) },
-                KnownShips.MC30C when slots.Length == 1 && slots[0] is { Id: LEGACY_MC30C_TORPEDO_SALVO }
-                    => new[] { slots[0].WithId(ShipAbilityId.FullSalvo) },
-                KnownShips.VICTORY or KnownShips.LUPUS or KnownShips.RECALCITRANT
-                    when slots.Length == 1 &&
-                    slots[0] is { Id: ShipAbilityId.BoostWeaponPower }
-                    => new[] { slots[0].WithId(ShipAbilityId.FullSalvo) },
-                KnownShips.PELESET when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.BoostShieldPower } &&
-                    slots[1] is { Id: ShipAbilityId.BoostWeaponPower }
-                    => new[] { slots[0], slots[1].WithId(ShipAbilityId.FullSalvo) },
-                KnownShips.XYSTON when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.XystonSuperlaser } &&
-                    slots[1] is { Id: ShipAbilityId.TractorBeam }
-                    => new[] { slots[0], AbilitySlotSave.Ready(ShipAbilityId.FullSalvo) },
-                KnownShips.XYSTON when slots.Length == 3 && slots[0] is { Id: ShipAbilityId.XystonSuperlaser } &&
-                    slots[1] is { Id: ShipAbilityId.TractorBeam } && slots[2] is { Id: ShipAbilityId.FullSalvo }
-                    => new[] { slots[0], slots[2] },
-                KnownShips.EXECUTOR when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.ExecutorLaserBeam } &&
-                    slots[1] is { Id: ShipAbilityId.TractorBeam }
-                    => new[] { slots[1], AbilitySlotSave.Ready(ShipAbilityId.BoostWeaponPower) },
-                KnownShips.EXECUTOR when slots.Length == 3 && slots[0] is { Id: ShipAbilityId.ExecutorLaserBeam } &&
-                    slots[1] is { Id: ShipAbilityId.TractorBeam } && slots[2] is { Id: ShipAbilityId.BoostWeaponPower }
-                    => new[] { slots[1], slots[2] },
-                KnownShips.ARQUITENS_IMPERIAL_CRUISER when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.FullSalvo }
-                    => new[] { slots[0].WithId(ShipAbilityId.BoostWeaponPower) },
-                KnownShips.IMPERIAL_VENATOR when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.ImperialVenatorIntensifyFirepower }
-                    => new[] { slots[0].WithId(ShipAbilityId.PowerToMainBatteries) },
-                KnownShips.NEBULON_B when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.BoostShieldPower }
-                    => new[] { slots[0], AbilitySlotSave.Ready(ShipAbilityId.BoostWeaponPower) },
-                KnownShips.ALLEGIANCE when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.PowerToMainBatteries } &&
-                    slots[1] is { Id: ShipAbilityId.TractorBeam }
-                    => new[] { slots[0].WithId(ShipAbilityId.BoostShieldPower), slots[1] },
-                KnownShips.INTERDICTOR_STAR_DESTROYER when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.BoostWeaponPower }
-                    => new[] { slots[0].WithId(ShipAbilityId.DauntlessSensorJamming), AbilitySlotSave.Ready(ShipAbilityId.Interdict) },
-                KnownShips.INTERDICTOR_STAR_DESTROYER when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.BoostWeaponPower } &&
-                    slots[1] is { Id: ShipAbilityId.DauntlessSensorJamming }
-                    => new[] { slots[1], AbilitySlotSave.Ready(ShipAbilityId.Interdict) },
-                KnownShips.HEAVY_DREADNOUGHT when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.Assault }
-                    => new[] { slots[0], AbilitySlotSave.Ready(ShipAbilityId.DauntlessSensorJamming) },
-                KnownShips.MUNIFICENT when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.BoostWeaponPower }
-                    => new[] { slots[0], AbilitySlotSave.Ready(ShipAbilityId.DauntlessSensorJamming) },
-                KnownShips.PRAETOR when slots.Length == 1 && slots[0] is { Id: ShipAbilityId.FullSalvo }
-                    => new[] { slots[0].WithId(ShipAbilityId.BoostWeaponPower), AbilitySlotSave.Ready(ShipAbilityId.BoostShieldPower) },
-                KnownShips.PRAETOR when (slots.Length == 2 ||
-                    (slots.Length == 3 && slots[2] is { Id: ShipAbilityId.BoostWeaponPower })) &&
-                    slots[0] is { Id: ShipAbilityId.FullSalvo } && slots[1] is { Id: ShipAbilityId.BoostShieldPower }
-                    => new[] { slots[0].WithId(ShipAbilityId.BoostWeaponPower), slots[1] },
-                KnownShips.MC80_JUSTICE or KnownShips.ASSAULT_FRIGATE_MK_II when slots.Length == 1 &&
-                    slots[0] is { Id: ShipAbilityId.BoostShieldPower }
-                    => new[] { slots[0].WithId(ShipAbilityId.BoostWeaponPower) },
-                KnownShips.MON_CAL_CRUISER or KnownShips.MC80B_REMONDA when slots.Length == 1 &&
-                    slots[0] is { Id: ShipAbilityId.BoostShieldPower }
-                    => new[] { slots[0], AbilitySlotSave.Ready(ShipAbilityId.BoostWeaponPower) },
-                KnownShips.VENATOR or KnownShips.VENATOR_II when slots.Length == 2 && slots[0] is { Id: ShipAbilityId.BoostShieldPower } &&
-                    slots[1] is { Id: ShipAbilityId.BoostWeaponPower }
-                    => new[] { slots[0], slots[1].WithId(ShipAbilityId.PowerToMainBatteries) },
-                _ => slots
-            };
-        }
 
         private static void ValidateHardPoints(EntityView view, UnitHealthSave health, long entityId)
         {
@@ -491,7 +402,7 @@ namespace EmpireAtWar.Platform.Saves
             }
         }
 
-        private static void ValidatePlayers(PlayerSave[] saves, IReadOnlyDictionary<PlayerId, BattlePlayer> players,
+        private void ValidatePlayers(PlayerSave[] saves, IReadOnlyDictionary<PlayerId, BattlePlayer> players,
             IReadOnlyDictionary<PlayerId, FactionRoster> rosters, StationLevelData levels,
             IReadOnlyDictionary<long, UnitSave> squadrons, UnitCatalog units)
         {
@@ -522,7 +433,7 @@ namespace EmpireAtWar.Platform.Saves
             }
         }
 
-        private static void ValidateRequests(UnitRequestSave[] requests, FactionRoster roster, StationLevelData levels,
+        private void ValidateRequests(UnitRequestSave[] requests, FactionRoster roster, StationLevelData levels,
             UnitCatalog units)
         {
             foreach (UnitRequestSave request in requests)
@@ -530,7 +441,7 @@ namespace EmpireAtWar.Platform.Saves
                 bool valid = request.Kind switch
                 {
                     UnitRequestKind.Ship => units.TryGetShip(request.Key, out _) &&
-                        ShipRequestRestore.CanRestoreShip(roster, (ShipType)request.Key),
+                        ShipRequestRestore.CanRestoreShip(roster, _migrations, (ShipType)request.Key),
                     UnitRequestKind.Squadron => units.TryGetSquadron(request.Key, out _) &&
                         roster.Squadrons.ContainsKey((SquadronType)request.Key),
                     UnitRequestKind.Level => request.Key >= 1 && levels.GetLevelFactionData(request.Key) != null,
@@ -578,7 +489,7 @@ namespace EmpireAtWar.Platform.Saves
 
             public SaveChanges(bool migratesHangarStock) => MigratesHangarStock = migratesHangarStock;
 
-            /// <summary>Older saves use the per-ship stock tables of <see cref="HangarStockMigration"/>.</summary>
+            /// <summary>Only older saves ask the hangar steps of <see cref="SaveMigrationSteps"/>.</summary>
             public bool MigratesHangarStock { get; }
 
             public void Note(string note)

@@ -6,9 +6,12 @@ using EmpireAtWar.Battle.Entities.Squadrons;
 
 namespace EmpireAtWar.Platform.Saves
 {
-    internal static class HangarStockMigration
+    /// <summary>Carrier hangars saved before the hangar rebalance and the carrier lineup change.</summary>
+    public sealed class HangarStockMigration : ISaveMigrationStep
     {
-        public static bool TryMigrate(UnitSave unit, IReadOnlyList<HangarBay> bays, int version, out HangarSave migrated)
+        public int Order => 10;
+
+        public bool TryMigrateHangar(UnitSave unit, IReadOnlyList<HangarBay> bays, int version, out HangarSave migrated)
         {
             ShipType shipType = unit.UnitType.ShipType;
             int[] oldStock = version == BattleSaveHeader.PRE_HANGAR_REBALANCE_VERSION

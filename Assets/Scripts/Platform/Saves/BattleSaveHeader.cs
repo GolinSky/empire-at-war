@@ -9,8 +9,8 @@ namespace EmpireAtWar.Platform.Saves
     public sealed class BattleSaveHeader
     {
         public const int CURRENT_VERSION = 6;
-        internal const int PRE_CARRIER_LINEUP_VERSION = 5;
-        internal const int PRE_HANGAR_REBALANCE_VERSION = 4;
+        public const int PRE_CARRIER_LINEUP_VERSION = 5;
+        public const int PRE_HANGAR_REBALANCE_VERSION = 4;
 
         [SerializeField] private int version;
         [SerializeField] private GameMode mode;

@@ -97,7 +97,7 @@ namespace EmpireAtWar.Tests.Editor
             var scenes = new TrackingSceneService();
             using var assets = new CachedAssetService(new AddressableHandleLoader());
             _model.GameFeatures = gameFeatures;
-            var controller = new GameFlow(scenes, _model, TestGameDefaults.Load(), new BattleSaveValidator(assets));
+            var controller = new GameFlow(scenes, _model, TestGameDefaults.Load(), new BattleSaveValidator(assets, TestSaveMigrations.Load()));
             BattleDefinition definition = SkirmishPreset.Default(TestGameDefaults.Load());
             ResearchType line = assets.Load<FactionCatalog>(nameof(FactionCatalog)).Get(definition.Slots[0].Faction)
                 .ResearchLines.Keys.First();
@@ -159,7 +159,7 @@ namespace EmpireAtWar.Tests.Editor
             using var assets = new CachedAssetService(new AddressableHandleLoader());
             var mapSettings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>("Assets/Settings/Data/Models/Map/MapGenerationSettings.asset");
             Assert.That(mapSettings, Is.Not.Null);
-            var validator = new BattleSaveValidator(assets, mapSettings);
+            var validator = new BattleSaveValidator(assets, TestSaveMigrations.Load(), mapSettings);
             var controller = new GameFlow(scenes, _model, TestGameDefaults.Load(), validator);
             var definition = SkirmishPreset.Default(TestGameDefaults.Load());
             var badUnit = UnitSave.Create(1L, new PlayerId(0), UnitTypeId.Ship(TestUnits.VENATOR),

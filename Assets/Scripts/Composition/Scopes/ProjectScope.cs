@@ -37,12 +37,15 @@ namespace EmpireAtWar.Composition
         [SerializeField] private HardPointHealthSettings hardPointHealthSettings;
         [SerializeField] private GameFeaturesData gameFeatures;
         [SerializeField] private GameDefaultsData gameDefaults;
+        [Tooltip("Registrations only this game has.")]
+        [SerializeField] private GameInstaller gameInstaller;
 
         private ProjectAssetBootstrap _bootstrap;
 
         public BattleSession Session { get; private set; } = new BattleSession();
         public IAssetHandleLoader AssetLoader => _bootstrap.Loader;
         public BattleAssetPreloader BattlePreloader => _bootstrap.BattlePreloader;
+        public GameInstaller GameInstaller => gameInstaller;
 
         // Unity event function: only creates the bootstrap and starts it; the loading work lives in ProjectAssetBootstrap.
         protected override void Awake()
@@ -94,7 +97,9 @@ namespace EmpireAtWar.Composition
             builder.RegisterInstance(uiSfxData);
             builder.Register<TimerPoolService>(Lifetime.Singleton);
             builder.Register<TimerPoolTick>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
-            builder.RegisterInstance(new BattleSaveValidator(Assets, mapGenerationSettings));
+            builder.Register<SaveMigrationSteps>(Lifetime.Singleton);
+            builder.Register(resolver => new BattleSaveValidator(Assets, resolver.Resolve<SaveMigrationSteps>(),
+                mapGenerationSettings), Lifetime.Singleton);
             builder.RegisterInstance(mapGenerationSettings.PlanetCatalog);
             builder.Register<GameFlow>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.RegisterInstance<IBattlePrewarm>(_bootstrap.BattlePreloader);
@@ -132,16 +137,14 @@ namespace EmpireAtWar.Composition
 #if UNITY_EDITOR && !ANALYTICS_EDITOR
             builder.Register<DisabledAnalyticsService>(Lifetime.Singleton).AsImplementedInterfaces();
 #elif DEVELOPMENT_BUILD
-            if (ScenarioRegistrations.IsLoadingTour)
-                builder.Register<DisabledAnalyticsService>(Lifetime.Singleton).AsImplementedInterfaces();
-            else
+            if (gameInstaller.SendsAnalytics)
                 builder.Register<UgsAnalyticsService>(Lifetime.Singleton).AsImplementedInterfaces();
+            else
+                builder.Register<DisabledAnalyticsService>(Lifetime.Singleton).AsImplementedInterfaces();
 #else
             builder.Register<UgsAnalyticsService>(Lifetime.Singleton).AsImplementedInterfaces();
 #endif
-#if DEVELOPMENT_BUILD || UNITY_EDITOR
-            ScenarioRegistrations.RegisterProject(builder);
-#endif
+            gameInstaller.InstallProject(builder);
             builder.RegisterLifecycle();
         }
 

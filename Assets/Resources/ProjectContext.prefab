@@ -57,6 +57,7 @@ MonoBehaviour:
     type: 2}
   gameFeatures: {fileID: 11400000, guid: 2401e7bfdff0d9b488a36fc3f07578f4, type: 2}
   gameDefaults: {fileID: 11400000, guid: c42bb0890e9f69e49bd82e75cdd2b7eb, type: 2}
+  gameInstaller: {fileID: 11400000, guid: b2bf89ef7ec08714594be2258108c5c3, type: 2}
 --- !u!114 &5759287140117875114
 MonoBehaviour:
   m_ObjectHideFlags: 0

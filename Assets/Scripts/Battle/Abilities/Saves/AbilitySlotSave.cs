@@ -22,10 +22,10 @@ namespace EmpireAtWar.Battle.Abilities
         public ShipAbilityState State => state;
         public float TimeLeft => timeLeft;
 
-        internal static AbilitySlotSave Ready(ShipAbilityId abilityId) =>
+        public static AbilitySlotSave Ready(ShipAbilityId abilityId) =>
             new AbilitySlotSave { id = abilityId, state = ShipAbilityState.Ready };
 
-        internal AbilitySlotSave WithId(ShipAbilityId abilityId) =>
+        public AbilitySlotSave WithId(ShipAbilityId abilityId) =>
             new AbilitySlotSave { id = abilityId, state = state, timeLeft = timeLeft };
 
         /// <summary>

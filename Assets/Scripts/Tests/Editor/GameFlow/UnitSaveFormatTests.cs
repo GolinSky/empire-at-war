@@ -127,7 +127,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Validator_UnknownLossId_IsRejected(BattleLossKind kind, int knownId)
         {
             using CachedAssetService assets = new CachedAssetService(new AddressableHandleLoader());
-            BattleSaveValidator validator = new BattleSaveValidator(assets);
+            BattleSaveValidator validator = new BattleSaveValidator(assets, TestSaveMigrations.Load());
             BattleDefinition battle = SkirmishPreset.Default(TestGameDefaults.Load());
             BattleSave save = CreateSave(battle);
 
@@ -154,7 +154,7 @@ namespace EmpireAtWar.Tests.Editor
             save.Players = new[] { player };
 
             Assert.That(Assert.Throws<InvalidDataException>(
-                    () => new BattleSaveValidator(assets).Validate(save, battle)).Message,
+                    () => new BattleSaveValidator(assets, TestSaveMigrations.Load()).Validate(save, battle)).Message,
                 Does.Contain($"Saved production request ({kind}, {UNKNOWN_ID}) is not valid"));
         }
 
@@ -169,7 +169,7 @@ namespace EmpireAtWar.Tests.Editor
                 UnitHealthSave.ForShip(1f, 1f, Array.Empty<float>()), null);
 
             Assert.That(Assert.Throws<InvalidDataException>(
-                    () => new BattleSaveValidator(assets).Validate(CreateSave(battle, unit), battle)).Message,
+                    () => new BattleSaveValidator(assets, TestSaveMigrations.Load()).Validate(CreateSave(battle, unit), battle)).Message,
                 Does.Contain(UNKNOWN_ID.ToString()));
         }
 

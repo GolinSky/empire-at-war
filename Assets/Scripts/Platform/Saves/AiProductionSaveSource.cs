@@ -20,6 +20,7 @@ namespace EmpireAtWar.Platform.Saves
         private readonly IUnitRequestFactory _requests;
         private readonly FactionRoster _roster;
         private readonly FactionCatalog _factions;
+        private readonly SaveMigrationSteps _migrations;
         private readonly StationLevelData _levels;
         private readonly IProductionAccess _production;
         private readonly SecondStationLevelModel _secondStation;
@@ -27,7 +28,7 @@ namespace EmpireAtWar.Platform.Saves
         public AiProductionSaveSource(PlayerSaveRegistry registry, PlayerSlot owner, EnemyFactionModel faction,
             FactionResearchModel research, EnemyProductionService controller, EnemyUnitLimitModel limits,
             IUnitRequestFactory requests, FactionRoster roster, FactionCatalog factions, StationLevelData levels,
-            IProductionAccess production, SecondStationLevelModel secondStation)
+            IProductionAccess production, SecondStationLevelModel secondStation, SaveMigrationSteps migrations)
             : base(registry, owner)
         {
             _secondStation = secondStation;
@@ -39,6 +40,7 @@ namespace EmpireAtWar.Platform.Saves
             _requests = requests;
             _roster = roster;
             _factions = factions;
+            _migrations = migrations;
             _levels = levels;
         }
 
@@ -66,7 +68,8 @@ namespace EmpireAtWar.Platform.Saves
             ResearchSave.RestoreAll(save.Research, _research);
             for (int i = 0; i < save.ShipOrders; i++) _limits.RecordShipOrder();
             foreach (UnitRequestSave build in save.PendingBuilds)
-                _controller.RestorePendingBuild(build.RestoreRequest(_requests, _roster, _levels, _factions), build.TimeLeft);
+                _controller.RestorePendingBuild(ShipRequestRestore.RestoreRequest(build, _requests, _roster,
+                    _levels, _factions, _migrations), build.TimeLeft);
         }
 
         public override void RestoreAfterUnits(PlayerSave save, BattleRestoreContext context)
@@ -77,7 +80,7 @@ namespace EmpireAtWar.Platform.Saves
                 {
                     var shipType = unit.UnitType.ShipType;
                     _controller.AdoptShip(context.Ships[unit.Id],
-                        ShipRequestRestore.RestoreShipRequest(_requests, _roster, _factions, shipType));
+                        ShipRequestRestore.RestoreShipRequest(_requests, _roster, _factions, _migrations, shipType));
                 }
                 else if (save.PaidSquadrons.Contains(unit.Id))
                 {

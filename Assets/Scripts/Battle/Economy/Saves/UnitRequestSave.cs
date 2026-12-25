@@ -1,6 +1,5 @@
 using System;
 using EmpireAtWar.Battle.Economy;
-using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
 
@@ -35,11 +34,5 @@ namespace EmpireAtWar.Battle.Economy
 
         public UnitRequest ToRequest(IUnitRequestFactory factory, FactionRoster roster, StationLevelData levels) =>
             RequestKey.ToRequest(factory, roster, levels);
-
-        internal UnitRequest RestoreRequest(IUnitRequestFactory factory, FactionRoster roster, StationLevelData levels,
-            FactionCatalog factions) =>
-            Kind == UnitRequestKind.Ship
-                ? ShipRequestRestore.RestoreShipRequest(factory, roster, factions, (ShipType)Key)
-                : ToRequest(factory, roster, levels);
     }
 }

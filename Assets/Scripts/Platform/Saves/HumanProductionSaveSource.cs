@@ -14,13 +14,14 @@ namespace EmpireAtWar.Platform.Saves
         private readonly IUnitRequestFactory _requests;
         private readonly FactionRoster _roster;
         private readonly FactionCatalog _factions;
+        private readonly SaveMigrationSteps _migrations;
         private readonly StationLevelData _levels;
         private readonly SecondStationLevelModel _secondStation;
 
         public HumanProductionSaveSource(PlayerSaveRegistry registry, PlayerSlot owner, ProductionModel faction,
             FactionResearchModel research, ProductionService factionService, IEconomyProvider economyProvider,
             IUnitRequestFactory requests, FactionRoster roster, FactionCatalog factions, StationLevelData levels,
-            SecondStationLevelModel secondStation)
+            SecondStationLevelModel secondStation, SaveMigrationSteps migrations)
             : base(registry, owner)
         {
             _secondStation = secondStation;
@@ -31,6 +32,7 @@ namespace EmpireAtWar.Platform.Saves
             _requests = requests;
             _roster = roster;
             _factions = factions;
+            _migrations = migrations;
             _levels = levels;
         }
 
@@ -50,7 +52,8 @@ namespace EmpireAtWar.Platform.Saves
             _economyProvider.RecalculateIncome(_factionService.StationIncomeSource);
             ResearchSave.RestoreAll(save.Research, _research);
             _faction.RestoreQueue(save.Production.Select(item =>
-                new ProductionQueueItem(item.RestoreRequest(_requests, _roster, _levels, _factions), item.TimeLeft)));
+                new ProductionQueueItem(ShipRequestRestore.RestoreRequest(item, _requests, _roster,
+                    _levels, _factions, _migrations), item.TimeLeft)));
         }
     }
 }

@@ -23,11 +23,12 @@ namespace EmpireAtWar.Platform.Saves
         private readonly IUnitRequestFactory _requests;
         private readonly FactionRoster _roster;
         private readonly FactionCatalog _factions;
+        private readonly SaveMigrationSteps _migrations;
         private readonly StationLevelData _levels;
 
         public ReinforcementSaveSource(PlayerSaveRegistry registry, PlayerSlot owner, ReinforcementModel reinforcements,
             ReinforcementDeployment reinforcementService, ProductionModel faction, IUnitRequestFactory requests,
-            FactionRoster roster, FactionCatalog factions, StationLevelData levels)
+            FactionRoster roster, FactionCatalog factions, StationLevelData levels, SaveMigrationSteps migrations)
             : base(registry, owner)
         {
             _reinforcements = reinforcements;
@@ -36,6 +37,7 @@ namespace EmpireAtWar.Platform.Saves
             _requests = requests;
             _roster = roster;
             _factions = factions;
+            _migrations = migrations;
             _levels = levels;
         }
 
@@ -50,7 +52,8 @@ namespace EmpireAtWar.Platform.Saves
         {
             foreach (UnitRequestSave reserved in save.Reserve)
             {
-                UnitRequest request = reserved.RestoreRequest(_requests, _roster, _levels, _factions);
+                UnitRequest request = ShipRequestRestore.RestoreRequest(reserved, _requests, _roster,
+                    _levels, _factions, _migrations);
                 // A built structure keeps its limit slot while it waits to be placed.
                 if (request is MiningFacilityUnitRequest || request is DefendPlatformUnitRequest ||
                     request is SecondStationUnitRequest)
@@ -69,7 +72,7 @@ namespace EmpireAtWar.Platform.Saves
                 if (unit.UnitType.IsShip)
                 {
                     _reinforcements.UpdateShipData(ShipRequestRestore.RestoreShipRequest(
-                        _requests, _roster, _factions, unit.UnitType.ShipType));
+                        _requests, _roster, _factions, _migrations, unit.UnitType.ShipType));
                     _reinforcements.AddUnitCapacity(unit.UnitType.ShipType);
                     ShipType shipType = unit.UnitType.ShipType;
                     context.Ships[unit.Id].GetFacade<IUnitDestroyedFacade>().Destroyed +=

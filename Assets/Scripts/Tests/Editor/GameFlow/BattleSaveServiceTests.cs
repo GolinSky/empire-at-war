@@ -207,7 +207,7 @@ namespace EmpireAtWar.Tests.Editor
             using var assets = new CachedAssetService(new AddressableHandleLoader());
             var mapSettings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>("Assets/Settings/Data/Models/Map/MapGenerationSettings.asset");
             Assert.That(mapSettings, Is.Not.Null);
-            var validator = new BattleSaveValidator(assets, mapSettings);
+            var validator = new BattleSaveValidator(assets, TestSaveMigrations.Load(), mapSettings);
             BattleDefinition definition = SkirmishPreset.Default(TestGameDefaults.Load());
             var header = BattleSaveHeader.Create(GameMode.Skirmish, BattleSaveSlot.Quicksave, DateTime.UtcNow, 10f, GameSpeed.Normal);
             var setup = BattleSetupSave.From(definition);
@@ -271,7 +271,7 @@ namespace EmpireAtWar.Tests.Editor
             KeyValuePair<ShipType, FactionData> banned = assets.Load<FactionCatalog>(nameof(FactionCatalog))
                 .Get(human.Faction).Ships
                 .First(entry => !rules.Allows(assets.Load<ShipData>(units.GetShip(entry.Key).Data.AssetGUID).ShipClass));
-            var validator = new BattleSaveValidator(assets);
+            var validator = new BattleSaveValidator(assets, TestSaveMigrations.Load());
             var order = new ShipUnitRequest(banned.Value, banned.Key);
             UnitSave ship = UnitSave.Create(1, human.Id, UnitTypeId.Ship(banned.Key), Vector3.zero,
                 Quaternion.identity, UnitHealthSave.ForShip(1f, 1f, Array.Empty<float>()), null);
@@ -295,7 +295,7 @@ namespace EmpireAtWar.Tests.Editor
                 .Get(disabled.Slots[0].Faction).SuperWeapons[0];
             var order = new SuperWeaponUnitRequest(
                 assets.Load<SuperWeaponCatalog>(nameof(SuperWeaponCatalog)).Get(weapon), weapon);
-            var validator = new BattleSaveValidator(assets);
+            var validator = new BattleSaveValidator(assets, TestSaveMigrations.Load());
 
             Assert.DoesNotThrow(() => validator.Validate(CreateOrderSave(enabled, order), enabled));
             Assert.That(Assert.Throws<InvalidDataException>(
@@ -336,7 +336,7 @@ namespace EmpireAtWar.Tests.Editor
                 .WithHangar(HangarSave.Create(oldReserve, 6f, new[] { LaunchedSquadronSave.Create(SQUADRON_ID, oldBay) }));
             HangarBay[] bays = Enumerable.Repeat(new HangarBay(TestUnits.A_WING, NEW_STOCK, 1), newBayCount).ToArray();
 
-            Assert.That(HangarStockMigration.TryMigrate(ship, bays, BattleSaveHeader.PRE_CARRIER_LINEUP_VERSION,
+            Assert.That(new HangarStockMigration().TryMigrateHangar(ship, bays, BattleSaveHeader.PRE_CARRIER_LINEUP_VERSION,
                 out HangarSave migrated), Is.True);
 
             Assert.That(migrated.Reserve.Length, Is.EqualTo(newBayCount));
@@ -388,7 +388,7 @@ namespace EmpireAtWar.Tests.Editor
             rebelState.Production = new[] { UnitRequestSave.From(quasar, 12f) };
             rebelState.Reserve = new[] { UnitRequestSave.From(quasar) };
             save.Players = new[] { rebelState };
-            var validator = new BattleSaveValidator(assets);
+            var validator = new BattleSaveValidator(assets, TestSaveMigrations.Load());
 
             save.ObservedBases = new[] { int.MaxValue };
             Assert.That(Assert.Throws<InvalidDataException>(() => validator.Validate(save, battle)).Message,
@@ -444,7 +444,7 @@ namespace EmpireAtWar.Tests.Editor
             BattleSave save = BattleSave.Create(header, BattleSetupSave.From(battle),
                 CameraPoseSave.Create(Vector3.zero, Quaternion.identity, 500f), new[] { ship },
                 Array.Empty<StructureSave>());
-            var validator = new BattleSaveValidator(assets);
+            var validator = new BattleSaveValidator(assets, TestSaveMigrations.Load());
 
             save.ObservedBases = new[] { int.MaxValue };
             Assert.That(Assert.Throws<InvalidDataException>(() => validator.Validate(save, battle)).Message,
@@ -510,7 +510,7 @@ namespace EmpireAtWar.Tests.Editor
                 CameraPoseSave.Create(Vector3.zero, Quaternion.identity, 500f),
                 new[] { ship, Wing(WING_ID, wingType), Wing(RELEASED_ID, retired.SquadronType) },
                 Array.Empty<StructureSave>());
-            var validator = new BattleSaveValidator(assets);
+            var validator = new BattleSaveValidator(assets, TestSaveMigrations.Load());
 
             IReadOnlyList<string> notes = validator.Validate(save, battle);
 
@@ -614,7 +614,7 @@ namespace EmpireAtWar.Tests.Editor
             BattleSave save = BattleSave.Create(header, BattleSetupSave.From(battle),
                 CameraPoseSave.Create(Vector3.zero, Quaternion.identity, 500f), new[] { ship },
                 Array.Empty<StructureSave>());
-            var validator = new BattleSaveValidator(assets);
+            var validator = new BattleSaveValidator(assets, TestSaveMigrations.Load());
 
             save.ObservedBases = new[] { int.MaxValue };
             Assert.That(Assert.Throws<InvalidDataException>(() => validator.Validate(save, battle)).Message,
@@ -670,7 +670,7 @@ namespace EmpireAtWar.Tests.Editor
             BattleSave save = BattleSave.Create(header, BattleSetupSave.From(battle),
                 CameraPoseSave.Create(Vector3.zero, Quaternion.identity, 500f), new[] { ship },
                 Array.Empty<StructureSave>());
-            var validator = new BattleSaveValidator(assets);
+            var validator = new BattleSaveValidator(assets, TestSaveMigrations.Load());
 
             validator.Validate(save, battle);
 
@@ -713,7 +713,7 @@ namespace EmpireAtWar.Tests.Editor
             BattleSave save = BattleSave.Create(header, BattleSetupSave.From(battle),
                 CameraPoseSave.Create(Vector3.zero, Quaternion.identity, 500f), new[] { ship },
                 Array.Empty<StructureSave>());
-            var validator = new BattleSaveValidator(assets);
+            var validator = new BattleSaveValidator(assets, TestSaveMigrations.Load());
 
             validator.Validate(save, battle);
 
@@ -753,7 +753,7 @@ namespace EmpireAtWar.Tests.Editor
             BattleSave save = BattleSave.Create(header, BattleSetupSave.From(battle),
                 CameraPoseSave.Create(Vector3.zero, Quaternion.identity, 500f), new[] { ship },
                 Array.Empty<StructureSave>());
-            var validator = new BattleSaveValidator(assets);
+            var validator = new BattleSaveValidator(assets, TestSaveMigrations.Load());
 
             validator.Validate(save, battle);
             AbilitySlotSave[] migrated = ship.Abilities;
@@ -795,7 +795,7 @@ namespace EmpireAtWar.Tests.Editor
             BattleSave save = BattleSave.Create(header, BattleSetupSave.From(battle),
                 CameraPoseSave.Create(Vector3.zero, Quaternion.identity, 500f), new[] { ship },
                 Array.Empty<StructureSave>());
-            var validator = new BattleSaveValidator(assets);
+            var validator = new BattleSaveValidator(assets, TestSaveMigrations.Load());
 
             validator.Validate(save, battle);
 
@@ -823,7 +823,7 @@ namespace EmpireAtWar.Tests.Editor
             BattleSave save = BattleSave.Create(BattleSaveHeader.Create(GameMode.Skirmish, BattleSaveSlot.Quicksave,
                 DateTime.UtcNow, 0f, GameSpeed.Normal), BattleSetupSave.From(battle),
                 CameraPoseSave.Create(Vector3.zero, Quaternion.identity, 500f), new[] { avenger }, Array.Empty<StructureSave>());
-            var validator = new BattleSaveValidator(assets);
+            var validator = new BattleSaveValidator(assets, TestSaveMigrations.Load());
 
             BattleSave loaded = BattleSave.FromJson(save.ToJson());
             validator.Validate(loaded, battle);
@@ -850,7 +850,7 @@ namespace EmpireAtWar.Tests.Editor
             BattleSave save = BattleSave.Create(BattleSaveHeader.Create(GameMode.Skirmish, BattleSaveSlot.Quicksave,
                 DateTime.UtcNow, 0f, GameSpeed.Normal), BattleSetupSave.From(battle),
                 CameraPoseSave.Create(Vector3.zero, Quaternion.identity, 500f), new[] { falcon }, Array.Empty<StructureSave>());
-            var validator = new BattleSaveValidator(assets);
+            var validator = new BattleSaveValidator(assets, TestSaveMigrations.Load());
 
             Assert.DoesNotThrow(() => validator.Validate(BattleSave.FromJson(save.ToJson()), battle));
             falcon.WithAbilities(Array.Empty<AbilitySlotSave>());
@@ -885,7 +885,7 @@ namespace EmpireAtWar.Tests.Editor
                 Array.Empty<UnitSave>(), Array.Empty<StructureSave>());
             save.CaptureSites = CreateDefaultCaptureSites(settings, definition);
             save.ReinforcementZones = CreateDefaultReinforcementZones(settings, definition);
-            BattleSaveValidator validator = new BattleSaveValidator(assets, settings);
+            BattleSaveValidator validator = new BattleSaveValidator(assets, TestSaveMigrations.Load(), settings);
             Assert.DoesNotThrow(() => validator.Validate(save, definition));
             // Older layouts grew an extra outer relay pair with the roster; such saves no longer match.
             save.ReinforcementZones = new ReinforcementZoneSave[save.ReinforcementZones.Length + 2];
@@ -911,7 +911,7 @@ namespace EmpireAtWar.Tests.Editor
             save.CaptureSites = Enumerable.Range(0, siteCount).Select(_ => CaptureSiteSave.Create(
                 PlayerId.None, CaptureSiteState.Neutral, PlayerId.None, 0f, SiteFacilityType.Mining, 0f, 0L)).ToArray();
 
-            var validator = new BattleSaveValidator(assets, settings);
+            var validator = new BattleSaveValidator(assets, TestSaveMigrations.Load(), settings);
             Assert.DoesNotThrow(() => validator.Validate(save, definition));
         }
 
@@ -936,7 +936,7 @@ namespace EmpireAtWar.Tests.Editor
             save.CaptureSites = Enumerable.Range(0, 24).Select(_ => CaptureSiteSave.Create(
                 PlayerId.None, CaptureSiteState.Neutral, PlayerId.None, 0f, SiteFacilityType.Mining, 0f, 0L)).ToArray();
 
-            var validator = new BattleSaveValidator(assets, settings);
+            var validator = new BattleSaveValidator(assets, TestSaveMigrations.Load(), settings);
             Assert.That(Assert.Throws<InvalidDataException>(() => validator.Validate(save, definition)).Message,
                 Does.Contain("pending wave unit"));
         }
@@ -963,7 +963,7 @@ namespace EmpireAtWar.Tests.Editor
             for (int i = sites.Length - docks; i < sites.Length; i++)
                 sites[i] = CaptureSiteSave.Create(TestPlayers.Human, CaptureSiteState.Owned, PlayerId.None,
                     0f, SiteFacilityType.None, 0f, 0L);
-            BattleSaveValidator validator = new BattleSaveValidator(assets, settings);
+            BattleSaveValidator validator = new BattleSaveValidator(assets, TestSaveMigrations.Load(), settings);
 
             // Only the first dock is guaranteed: a map holds any count from one dock up to all it aims for.
             int fewest = sites.Length - Math.Max(0, docks - 1);
