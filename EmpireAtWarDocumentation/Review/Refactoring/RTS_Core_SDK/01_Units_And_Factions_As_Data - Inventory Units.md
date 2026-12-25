@@ -10,7 +10,7 @@ tags:
 ---
 # Units Inventory: ShipType, SquadronType, UnitTypeId
 
-Plan → [[TODOs/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data]]. Owner → [[TODOs/Refactoring/Faction_Scalability]].
+Plan → [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data]]. Owner → [[TODOs/Refactoring/Faction_Scalability]].
 
 - Source: working tree at `9f0e1b0d6` + uncommitted edits, 2026-12-24. Static reading only; nothing compiled or run.
 - Paths are relative to `Assets/Scripts` unless they start with `Assets/` or `Tools/`. `.cs` omitted in lists.

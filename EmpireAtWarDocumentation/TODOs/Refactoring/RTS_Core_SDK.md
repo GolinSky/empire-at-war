@@ -2,7 +2,7 @@
 category: Refactoring
 status: in-progress
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 tags:
   - sdk
   - package
@@ -11,7 +11,7 @@ tags:
 ---
 # RTS Core SDK
 
-Evidence and counts → [[TODOs/Refactoring/RTS_Core_SDK - Research]]. Small plans → `TODOs/Refactoring/RTS_Core_SDK/` (10).
+Evidence and counts → [[TODOs/Refactoring/RTS_Core_SDK - Research]]. Small plans → `Review/Refactoring/RTS_Core_SDK/` (01–03, in review) and `TODOs/Refactoring/RTS_Core_SDK/` (04–10).
 
 ## Goal
 
@@ -69,9 +69,9 @@ graph TD
 
 | # | Plan | Depends on | Done when |
 |---|---|---|---|
-| 01 | [[TODOs/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data\|Units and factions as data]] | – | New faction, ship, squadron = assets only |
-| 02 | [[TODOs/Refactoring/RTS_Core_SDK/02_Weapons_And_Damage_As_Data\|Weapons, weapon types, damage matrix as data]] | – | New weapon type, weapon, damage type, matrix row = assets only |
-| 03 | [[TODOs/Refactoring/RTS_Core_SDK/03_Planets_As_Data\|Planets as data]] | – | New planet = 1 asset + 1 prefab; existing maps unchanged |
+| 01 | [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data\|Units and factions as data]] | – | New faction, ship, squadron = assets only |
+| 02 | [[Review/Refactoring/RTS_Core_SDK/02_Weapons_And_Damage_As_Data\|Weapons, weapon types, damage matrix as data]] | – | New weapon type, weapon, damage type, matrix row = assets only |
+| 03 | [[Review/Refactoring/RTS_Core_SDK/03_Planets_As_Data\|Planets as data]] | – | New planet = 1 asset + 1 prefab; existing maps unchanged |
 | 04 | [[TODOs/Refactoring/RTS_Core_SDK/04_Optional_Battle_Modules\|Optional modules and secondary content]] | 01 | A battle runs with platforms, mining, superweapons, capture sites off and unloaded |
 | 05 | [[TODOs/Refactoring/RTS_Core_SDK/05_Game_Only_Code_Out\|Game-only code out]] | 01–04 | Package set names no game-only type (rule R8, 0 exceptions) |
 | 06 | [[TODOs/Refactoring/RTS_Core_SDK/06_Package_Layout_And_Assembly\|Package layout and assembly]] | 05 | `RtsCore` compiles alone; Empire at War plays unchanged |
@@ -100,6 +100,17 @@ graph TD
 - Shared prefabs reference vendor art by GUID → the new project needs the same vendor imports, or re-skins those prefabs through `AssetMappingData` (plan 08).
 - A new size class, hardpoint type, shot kind or archetype kind = package code change, by design (D3).
 
+## Follow-ups from plans 01–03 (optional)
+
+Not needed for "content = assets only". No owner plan yet; each is one small change.
+
+- Hangar bays (`HangarBay.squadronType`, 54 `ShipData` + station bays) hold the squadron number → definition reference (was 01 U2c-2). The Inspector picker already shows names.
+- `ShipSfxData` maps keyed by unit, weapon or family number → references (was 01 U2c-3, 02 step 6). The asset hangs on the battle scene → load it by address first.
+- Faction-keyed tables → fields on `FactionDefinition`, one per commit, audio last (was 01 F7): `stationIcons`, `secondStationWrapper`, `levelWrecks`, `hangarBays`, `stationRadii`, `battleMusicData`, `voices`, `factionAnnouncers`, `factionColors`, `factionDamageScales`, `MatchupRules` icons, `FleetJobsData.faction`, `TutorialFactionUnits.faction`. Until then a new faction adds one row per table.
+- `TooltipMatchupRow` has 4 icon slots (was 01 F8) → check with a sixth faction.
+- Rename the typed-number types (`ShipType`, `SquadronType`, `FactionType`, `PlanetType`, `WeaponType`, `WeaponFamily`, `DamageType`) to id-style names: one Serena rename each.
+- ~110 finished `Tools/Blender/*` one-off scripts name deleted unit registries; a rerun fails.
+
 ## Open questions (user)
 
 1. Root namespace: rename `EmpireAtWar` → `RtsCore` in plan 06 (recommended; costs one protocol bump and one `[SerializeReference]` migration), or keep `EmpireAtWar` inside the package?
@@ -107,11 +118,23 @@ graph TD
 3. D3: are the 12 fixed size classes acceptable for the next game, with only names changed?
 4. D8: must a new game be able to drop networking (no Mirror/Steam install)? If yes, plan 06 adds a second assembly `RtsCore.Networking`.
 5. Hand-made levels are dropped (planets + generated maps only). Confirm.
+6. `WeaponDefinition.faction` and `scope` have values but no runtime reader: keep or delete? (from plans 01 and 02)
+7. `zoneOwner` telemetry rows print `Republic` for the default faction value: keep, or print `None`? (from plan 01)
 
 ## Verification
 
 - Per plan: `unity recompile --json` 0 errors; `DependencyDirectionTests`; the plan's categories only on user request.
 - Whole SDK: plan 10.
+
+## Progress
+
+- 2026-12-24: plan 01 started; 9 commits (`8d0b939f8` … `4881faadb`), state and next steps in [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data#State (2026-12-25, in review)]]. Short route N1–N8 finished the same day (`cfaaa3683` … `4ac6ee4e9`); all 19 test categories ran, 5 older `Health` prefab failures not from this plan; user play check open.
+- 2026-12-24: plan 03 built (`125ed0260`): planet = definition asset + prefab + catalog row + gallery row. 171 generated layouts identical. Tests pass after `c07272478`; play check open.
+- 2026-12-24: plan 02 built (`8fee10ef8`): weapon, family, damage type = one row each in the two existing tables (not separate assets). 153 weapon profiles and 18 damage rows identical. Tests pass after `c07272478`; play check open.
+- 2026-12-25: plan 04 part A built (`d42d0d234`): one asset switches super weapons, capture sites, mining, economy, fog, platforms and research off for a whole game; platforms and mining are then not loaded. Module and mode registries dropped (no caller; revisit in plan 08). Related tests pass; battle with parts off not played. Part B waits for plan 10.
+- 2026-12-25: plans 01, 02, 03 → `Review/Refactoring/RTS_Core_SDK/` (code complete, tests pass, only user play checks left → [[TODOs/User_Acceptance_Queue#RTS Core SDK]]). Plan 04 stays active: part B not built, super weapons toggle gap, parts-off battle not played; its 7 test fixtures pass.
+- Next: plan 05 (game-only code out).
+- Lesson for plans 02 and 03 (same kind of work): prefer "keep the enum type as a typed number, delete members, add a catalog picker" over replacing the type in every file; decide it before the first step.
 
 ## History
 

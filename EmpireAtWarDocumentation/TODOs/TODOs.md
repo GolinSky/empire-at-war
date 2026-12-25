@@ -278,8 +278,8 @@
 - [ ] **Faster loading: Player baseline, zero bundle duplicates, battle preload in the menu** → [[TODOs/Optimization/Loading_Speed_And_Prewarm_Plan|Loading Speed and Prewarm Plan]]
   - Status 2026-12-24: plan written from source and the 22 December layout, then reviewed by a second model and corrected; nothing built or run. 127 duplicated assets / 216 MB (three Empire wrecks left in `View`); 57 planets in both player data and `Ui` bundle.
   - Baseline 2026-12-24 (development player, 16 tours): Start → battle visible 2.7 s small / 7.4 s 8-player at 60 FPS; squadron prewarm is 1.3 s / 5.2 s of it and frame-bound (0.28 s uncapped). Launch → menu 5.7 s with one 2.7 s frame. 0 frames > 33 ms after reveal. No memory growth over 12 battles.
-  - Next: lever B (squadron prewarm time budget), then launch attribution, then U, A+E, C. Uncommitted: capture tooling, tour runner, `Tools/LoadingAudit`.
-- [ ] **Remove startup/loading-screen freezes (sync Addressables loads, squadron prewarm)** → [[TODOs/Optimization/Loading_Freeze_Plan|Loading Freeze Plan]]
+  - Done 2026-12-24, each measured in the player: squadron prewarm time budget `2d88ae7ee`, bundle duplicates back to 0 `eaaeb7d5f`, planet catalog `a88bafe54`, loading screens at 240 FPS `213fde4c9`, battle preload on the setup screen `3c0ed7c2a`, one planet per battle `45eb78dba`. Start → battle visible 2.7 → 0.9 s (2 players, small) and 7.4 → 1.8 s (8 players, large); graphics memory −270 MB in the menu, −480 MB in battle.
+  - Open: user checks in game (list in the plan); online lobby preload; keep assets for Restart; launch stays ~5.7 s (engine start + first render-pipeline creation).
   - Status: async loads, deferred warm-up, additive scene load, CRC off implemented 2026-10-23; Editor freezes remain.
   - Next: Player baseline + matched captures; IL2CPP decision; spinner/transition/leak acceptance.
 
@@ -294,18 +294,24 @@
 
 ### Refactoring
 
-- [ ] **RTS Core SDK: one package with all gameplay code; a new game adds only content (factions, ships, weapon types, weapons, damage matrix, planets)** → [[TODOs/Refactoring/RTS_Core_SDK|RTS Core SDK]]; [[TODOs/Refactoring/RTS_Core_SDK - Research|Survey]]; small plans in `TODOs/Refactoring/RTS_Core_SDK/` (10)
+- [ ] **RTS Core SDK: one package with all gameplay code; a new game adds only content (factions, ships, weapon types, weapons, damage matrix, planets)** → [[TODOs/Refactoring/RTS_Core_SDK|RTS Core SDK]]; [[TODOs/Refactoring/RTS_Core_SDK - Research|Survey]]; small plans 04–10 in `TODOs/Refactoring/RTS_Core_SDK/`; 01–03 in `Review/Refactoring/RTS_Core_SDK/` (Awaiting Review, 2026-12-25)
   - 2026-12-24: plan only, no source edits. Survey by 5 agents, key claims rechecked in source. User rejected shipped templates → package = all gameplay code (~2,400 files) + shared prefabs at `Assets/RtsCore/`; content identity moves from enums to definition assets.
   - Order: 01 units and factions (= [[TODOs/Refactoring/Faction_Scalability|Faction Scalability]] Phases 2–3), 02 weapons and damage matrix, 03 planets in parallel → 04 optional modules → 05 game-only code out → 06 package layout and assembly → 07 setup + validator → 09 publish → 10 proof project; 08 feature override after 06.
-  - Blocked on user: 5 open questions in the plan (namespace rename; package id/repo; fixed 12 size classes; networking optional; hand-made levels dropped). None blocks plans 01–05.
-  - 2026-12-24: plan 01 started (user: "do it") → [[TODOs/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data|plan 01]] with two inventory companions.
+  - Blocked on user: 7 open questions in the plan (namespace rename; package id/repo; fixed 12 size classes; networking optional; hand-made levels dropped; unused `WeaponDefinition.faction` / `scope`; `zoneOwner` telemetry default). None blocks plans 01–05.
+  - 2026-12-25: plans 01, 02, 03 → Awaiting Review (entries below); play checks in [[TODOs/User_Acceptance_Queue#RTS Core SDK]]. Plan 04 stays active: part B not built, super weapons toggle gap, parts-off battle not played. Optional follow-ups from 01–03 → [[TODOs/Refactoring/RTS_Core_SDK#Follow-ups from plans 01–03 (optional)]].
+  - 2026-12-24: [[Review/Refactoring/RTS_Core_SDK/03_Planets_As_Data|plan 03]] built (`125ed0260`) and [[Review/Refactoring/RTS_Core_SDK/02_Weapons_And_Damage_As_Data|plan 02]] built (`8fee10ef8`); planets, weapons, families and damage types are data. Tests pass after `c07272478`. Open for both: user play check.
+  - 2026-12-25: [[TODOs/Refactoring/RTS_Core_SDK/04_Optional_Battle_Modules|plan 04]] part A built (`d42d0d234`): `GameFeaturesData` switches optional parts off for a whole game; platforms and mining are then not loaded. Related tests pass; open: one battle with parts off, one normal skirmish. Next: plan 05.
+  - 2026-12-24: plan 01 started (user: "do it") → [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data|plan 01]] with two inventory companions.
     - U1 `8d0b939f8`: 142 unit definitions + `UnitCatalog` + sync tool + parity test (additive).
     - U2a-i `eb044d0ca`: runtime loads unit data, views, icons, previews through the catalog (41 files). Compile clean; tests updated, not run; not yet played.
     - U2b `db51fdfdb`: hangar saves and tutorial rows use their own plain data types; JSON byte-identical.
     - F1: `FactionId` + `key` / `displayName` on the 5 faction definitions (additive).
     - Tests 2026-12-24 (user request): `Composition` 53/53, `Core` 214/214, `GameFlow` 299/299. Other categories not run.
     - U2c-1 `0bb776f98`: rosters, dock ships, AI fleet jobs, tutorial rows reference unit definitions (accessor dump identical before/after). Tests updated, not run.
-    - Next: U3a ids in saves/network/requests, F2 names and dropdowns from the catalog; blocked by other sessions' uncommitted files: U2a-ii (old registries), U2c-2 (hangar bays).
+    - U3a `6971d1be7` unit ids as numbers in saves; F2 `1e3d633d2` faction names and dropdowns from the catalog; F3 + F4 `4881faadb` tutorial opponent and menu sound as data, faction text output uses keys. Compile clean; tests not run on U2c-1 and later.
+    - N1 `cfaaa3683` unit names in text from definition keys; N2 + N4 `7d3713088` constants; N3 + N5 + N6 `18c527177` enum members deleted, Inspector pickers; N7 `782a7d16f` old registries deleted. The three enums are typed numbers; `UnitCatalog` is the only unit source.
+    - N8 `4ac6ee4e9`: 19 test categories, 7,032 / 7,037 pass; 5 older `Health` prefab failures (IPV-1, Aggressor, Crusader, Kandosii, Merciless) are not from this plan. Explicit and `EditorPlayMode` tests not run.
+    - Pending user: one skirmish per faction, one online match (with the save check below).
     - Pending user: one skirmish, one simulation setup screen, load one save.
 
 - [ ] **Clean Architecture review: structure, contracts, naming (analysis → synthesis → refactor waves)** → [[TODOs/Refactoring/Clean_Architecture_Review|Clean Architecture Review]]; module plans in `TODOs/Refactoring/Clean_Architecture_Review/` (22); guidance [[Rules/CLEAN_ARCHITECTURE_RULES]], [[Rules/CLEAN_ARCHITECTURE_AGENT_CHECKLIST]]
@@ -432,6 +438,7 @@ Code complete; only user acceptance left. Gates → [[TODOs/User_Acceptance_Queu
 
 ### Bugs
 
+- [ ] **Player crashed on every exit (engine shutdown, Engine Diagnostics)** → [[Review/Bugs/Player_Exit_Crash|Player Exit Crash]] — 2026-12-24: Engine Diagnostics turned off; development player exits clean (0 of 2 crash, control build 3 of 3). Waiting for a release build check.
 - [ ] **Enemy AI: station assault rated on the whole fleet, kept below the entry line, center push, must-spend hold, no 1-ship raids (user battle 2026-12-14)** → [[Review/Bugs/Enemy_AI_Station_Assault_Gate_And_Center_Hold|Enemy AI Station Assault Gate and Center Hold]]; rules [[Rules/ENEMY_AI_CHANGE_RULES]] — 2026-12-14: F1–F5, F7 implemented (`65182c42a`, `3e1a29bdb`, `bb16df456`); F6 closed on evidence. D1–D3 took the proposals (push 1.5, keep 0.75 / 45 s, reserve unchanged). `EnemyAi` 1,314/1,314. Gate: user check battle.
 - [ ] **Ship AO re-baked on UV2: 103 maps, no shared texels** → [[Review/Bugs/Ship_AO_UV2_Rebake|Ship AO UV2 Rebake]] — 2026-12-10: `_OcclusionUV` switch in Ship Lit/Wreck, UV2 layout + import unwrap, raycast baker ([[AssetPipeline/Guides/SHIP_AO_BAKE]]); UV2 sharing ≤ 1.0× on all 103 (UV0 up to 280×). Tests not run. Gate: in-game look.
 - [ ] **Squadron class rebalance: Avenger interceptor, Belbullab fighter, V-19 price cut** → [[Review/Bugs/Squadron_Class_Rebalance|Squadron Class Rebalance]] — 2026-12-01: implemented and verified in Unity EditMode. Battle acceptance pending.
@@ -473,6 +480,16 @@ Code complete; only user acceptance left. Gates → [[TODOs/User_Acceptance_Queu
 
 ### Refactoring
 
+- [ ] **RTS Core SDK 01: units and factions as data** → [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data|plan 01]]; inventories [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data - Inventory Units|units]], [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data - Inventory Factions|factions]]; parent [[TODOs/Refactoring/RTS_Core_SDK|RTS Core SDK]] (active)
+  - 2026-12-25 → Review. 13 commits `8d0b939f8` … `4ac6ee4e9`: a new ship, squadron or faction = definition asset + catalog row; `ShipType`, `SquadronType`, `FactionType` are typed numbers with no members.
+  - Tests: all 19 categories ran after the last code step, 7,032 / 7,037; the 5 `Health` failures are older prefab issues, not from this plan.
+  - Open: 4 user checks in [[TODOs/User_Acceptance_Queue#RTS Core SDK]] (skirmish per faction, old save, online match, Inspector picker).
+- [ ] **RTS Core SDK 02: weapons, weapon types and damage matrix as data** → [[Review/Refactoring/RTS_Core_SDK/02_Weapons_And_Damage_As_Data|plan 02]]
+  - 2026-12-25 → Review. `8fee10ef8`: a new weapon, weapon family or damage type = one row in `WeaponsData` / `DamageMatrixData`; 153 weapon profiles and 18 damage rows identical before and after. Tests pass after `c07272478`.
+  - Open: 1 user battle check in [[TODOs/User_Acceptance_Queue#RTS Core SDK]].
+- [ ] **RTS Core SDK 03: planets as data** → [[Review/Refactoring/RTS_Core_SDK/03_Planets_As_Data|plan 03]]
+  - 2026-12-25 → Review. `125ed0260`: a new planet = definition asset + prefab + catalog row + gallery row; 171 generated layouts identical before and after. Tests pass after `c07272478`; `MapGeneration` (explicit) not run.
+  - Open: 1 user play check in [[TODOs/User_Acceptance_Queue#RTS Core SDK]].
 - [ ] **Enemy AI layers and group states (user review 2026-12-07)** → [[Review/Refactoring/Enemy_AI_Layers_And_Group_States|Enemy AI Layers and Group States]]; evidence [[Review/Refactoring/Enemy_AI_Layers_And_Group_States - Research|Research]]
   - 2026-12-07: plan approved. 8 steps: folders by layer → strings to enums → split `EnemyTeamRequestPlanner` → group state classes → team answers → economy/battle shared models → purchase steps → telemetry and large classes.
   - Run A (steps 1–3, `5e597702b`…`d551dc720`): layer folders, enums, 4 team answers. EnemyAi 1048/1048.

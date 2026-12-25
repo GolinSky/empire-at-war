@@ -5,6 +5,19 @@ created: "2026-10-29\r"
 ---
 # User Acceptance Queue
 
+## RTS Core SDK
+
+Units, factions, weapons and planets became data on 2026-12-24 / 25. Nothing was played after it. Use a build made from `d42d0d234` or later, or the Editor.
+
+- [ ] [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data]] — One skirmish per faction (5): the build list, ship and squadron icons and placement previews are all there; carriers launch squadrons; the AI buys ships and squadrons; faction and unit names read right in menus and on the end game screen.
+- [ ] [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data]] — Load a save made before 2026-12-24: same ships, hangar stock, queued purchases and planet.
+- [ ] [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data]] — One online match: both players pick a faction in the lobby, buy a ship and cancel one.
+- [ ] [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data]] — Editor: open a `ShipData` asset with hangar bays; the squadron field shows a list of unit names, not an empty dropdown.
+- [ ] [[Review/Refactoring/RTS_Core_SDK/02_Weapons_And_Damage_As_Data]] — One battle: bolts, missiles, beams and ion shots fire, hit and sound as before; point defense shoots missiles; fights end about as fast as before.
+- [ ] [[Review/Refactoring/RTS_Core_SDK/03_Planets_As_Data]] — Start a skirmish on three planets: the planet picker shows all planets with picture and name; the picked planet is in the battle; the map looks as before.
+- [ ] [[TODOs/Refactoring/RTS_Core_SDK/04_Optional_Battle_Modules]] — One normal skirmish: platforms, mining, capture sites, research and super weapons all work as before. (Plan stays active.)
+- [ ] [[TODOs/Refactoring/RTS_Core_SDK/04_Optional_Battle_Modules]] — One battle with platforms, mining, super weapons, capture sites and research switched off in `GameFeaturesData.asset`: starts, plays, ends; no buttons for the missing parts. Switch them back on after.
+
 ## Player Exit Crash
 
 - [ ] [[Review/Bugs/Player_Exit_Crash]] — Release build made after 2026-12-24: quit from the main menu and from a battle; Windows Event Viewer → Application shows no new `Application Error` for `EmpireAtWar.exe`
