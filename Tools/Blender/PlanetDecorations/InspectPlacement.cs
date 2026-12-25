@@ -4,6 +4,7 @@ using System.Linq;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Game.Content;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEngine;

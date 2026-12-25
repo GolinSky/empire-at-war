@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using EmpireAtWar.Core;
+using EmpireAtWar.Game.Content;
 using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Platform.Networking.Messages;
 using EmpireAtWar.Platform.Saves;

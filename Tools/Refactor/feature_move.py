@@ -5,9 +5,11 @@ Usage: python Tools/Refactor/feature_move.py <spec.txt> [--dry-run]
 Spec lines (paths relative to Assets/Scripts; '#' comments):
   skip <file.cs>                        keep this file where it is
   move <src folder|file> <dst folder> <namespace>
+    <dst folder> may leave Assets/Scripts: ../Game/Content is Assets/Game/Content.
 A folder move keeps sub-folders under <dst folder>. Later lines win for a file.
 """
 import os
+import posixpath
 import re
 import subprocess
 import sys
@@ -15,7 +17,8 @@ from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SCRIPTS = "Assets/Scripts"
-SCAN_ROOTS = ["Assets/Scripts", "Assets/Sandbox", "Tools"]
+GAME = "Assets/Game"
+SCAN_ROOTS = ["Assets/Scripts", "Assets/Game", "Assets/Sandbox", "Tools"]
 SKIP_DIRS = {"Tools/AloImport/.state", "Tools/Refactor"}
 TEXT_EXT = (".cs", ".txt", ".md", ".py", ".ps1")
 TYPE_KW = {"class", "struct", "interface", "enum", "record", "delegate"}
@@ -194,9 +197,9 @@ def parse_spec(path):
                         continue
                     s = rel(os.path.join(dp, f))
                     sub = os.path.relpath(os.path.join(dp, f), src_abs).replace("\\", "/")
-                    moves[s] = (f"{SCRIPTS}/{dst}/{sub}", ns)
+                    moves[s] = (posixpath.normpath(f"{SCRIPTS}/{dst}/{sub}"), ns)
         elif os.path.isfile(src_abs):
-            moves[f"{SCRIPTS}/{src}"] = (f"{SCRIPTS}/{dst}/{os.path.basename(src)}", ns)
+            moves[f"{SCRIPTS}/{src}"] = (posixpath.normpath(f"{SCRIPTS}/{dst}/{os.path.basename(src)}"), ns)
         else:
             print(f"WARN spec source gone (already moved?): {src}")
     for s in skips:
@@ -247,7 +250,7 @@ def main():
     spec, dry = sys.argv[1], "--dry-run" in sys.argv
     moves = parse_spec(spec)
     files = {p: SourceFile(p) for p in walk_sources()}
-    decl_files = {p: f for p, f in files.items() if p.startswith(SCRIPTS + "/") or p.startswith("Assets/Sandbox")}
+    decl_files = {p: f for p, f in files.items() if p.startswith((SCRIPTS + "/", GAME + "/", "Assets/Sandbox"))}
 
     ns_types_before = defaultdict(set)
     ns_ext_before = defaultdict(set)
@@ -357,7 +360,7 @@ def main():
             edits[p] = text
 
     # non-.cs text files: qualified names only
-    for root in ["Assets/Scripts", "Tools"]:
+    for root in ["Assets/Scripts", "Assets/Game", "Tools"]:
         for dp, dns, fns in os.walk(os.path.join(ROOT, root)):
             r = rel(dp)
             if any(r == s or r.startswith(s + "/") for s in SKIP_DIRS):

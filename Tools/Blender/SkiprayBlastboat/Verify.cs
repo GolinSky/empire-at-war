@@ -8,6 +8,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Editor.Balance;
+using EmpireAtWar.Game.Content;
 using EmpireAtWar.Platform.Audio;
 using UnityEditor;
 using UnityEditor.AddressableAssets;

@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using EmpireAtWar.Composition;
+using EmpireAtWar.Game.DevBattles;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor

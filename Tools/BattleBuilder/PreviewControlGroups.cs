@@ -1,5 +1,6 @@
 using System.IO;
 using EmpireAtWar.Battle.Entities;
+using EmpireAtWar.Game.Content;
 using EmpireAtWar.Ui.Hud.Orders;
 using EmpireAtWar.Ui.Menu.Settings;
 using UnityEditor;

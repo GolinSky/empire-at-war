@@ -10,6 +10,7 @@ using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Editor.Rendering;
 using EmpireAtWar.Editor.Ship;
+using EmpireAtWar.Game.Content;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;

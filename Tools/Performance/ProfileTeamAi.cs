@@ -8,6 +8,7 @@ using EmpireAtWar.Battle.Players;
 using Unity.Profiling;
 using UnityEngine;
 using EmpireAtWar.Composition;
+using EmpireAtWar.Game.Content;
 using VContainer;
 
 /// <summary>

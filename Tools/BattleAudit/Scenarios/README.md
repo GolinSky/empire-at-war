@@ -5,7 +5,7 @@ Repeatable scripted battles for ship avoidance telemetry. Each ship starts every
 ## Rules
 
 - Agents need the user's go for every Play Mode run.
-- The battle steps live in `Assets/Scripts/Composition/DevBattles` (Editor and development players only; compiled out of release builds). The files here drive them.
+- The battle steps live in `Assets/Game/DevBattles` (Editor and development players only; compiled out of release builds). The files here drive them.
 - Never edit a file here while `run_battle.sh` or `run_player.sh` runs.
 - The runner freezes the enemy AI at runtime: `EnemyAiScheduler.UpdateState(BattleState.Paused)` after spawn and before every line-up and scenario (`battle.freezeEnemyAi`).
 - Game speed: 4x through `BattleOrchestrator.ToggleSpeedUp()` (HUD toggle); never `Time.timeScale`.

@@ -9,6 +9,7 @@ using EmpireAtWar.Battle.EnemyAi;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Editor;
+using EmpireAtWar.Game.Content;
 using UnityEditor;
 using UnityEngine;
 

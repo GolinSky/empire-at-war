@@ -48,7 +48,7 @@ class Jobs:
     def fingerprint(self):
         folder = Path(__file__).resolve().parent
         files = [p for p in folder.iterdir() if p.suffix in {'.py', '.cs', '.json', '.txt'} and p.name != 'local.json']
-        files.extend((self.project / 'Assets/Scripts/Editor/AloImport').rglob('*.cs'))
+        files.extend((self.project / 'Assets/Game/Editor/AloImport').rglob('*.cs'))
         return digest({str(p.resolve()): file_hash(p) for p in sorted(files)})
 
     def inspect(self, recipe, config, audit, policy=None):

@@ -6,7 +6,7 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Health;
-using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Game.Content;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEditor;

@@ -6,7 +6,7 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
-using EmpireAtWar.Composition;
+using EmpireAtWar.Game.DevBattles;
 using EmpireAtWar.Ui.Menu.Skirmish;
 using NUnit.Framework;
 using UnityEditor;

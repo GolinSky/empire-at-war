@@ -2,7 +2,7 @@ using System.IO;
 using System.Linq;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Map;
-using EmpireAtWar.Composition;
+using EmpireAtWar.Game.DevBattles;
 using EmpireAtWar.Ui.Menu.Skirmish;
 using NUnit.Framework;
 using UnityEngine;

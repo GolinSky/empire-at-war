@@ -2,11 +2,11 @@ using System.Linq;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Flow;
-using EmpireAtWar.Battle.Players;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using EmpireAtWar.Composition;
+using EmpireAtWar.Game.Content;
 using EmpireAtWar.Ui.Hud.Flow;
 using VContainer;
 

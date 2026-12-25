@@ -7,6 +7,7 @@ using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
 using EmpireAtWar.Composition;
+using EmpireAtWar.Game.Content;
 using VContainer;
 using System.Linq;
 

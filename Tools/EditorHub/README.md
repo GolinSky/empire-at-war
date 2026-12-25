@@ -4,7 +4,7 @@ Open **Tools > Empire At War > Editor Hub**. Category tabs, grouped tool lists a
 
 Search sits in the top-right header. Command details are centered in the main workspace; window tools use its full width with a compact **Switch tool** menu. The launcher sidebar and duplicate tool headings are hidden while editing; switching to a command restores the category browser. The hub follows the Balance unit comparison view's charcoal panels, subtle borders, compact controls and blue selection accents.
 
-The inventory below covers project-owned tools in `Assets/Scripts/Editor`, plus the vendor editors under `Assets/Plugins` and `Assets/ThirdParty`. Unity's built-in and Package Manager editors keep their standard locations.
+The inventory below covers project-owned tools in `Assets/Scripts/Editor` and `Assets/Game/Editor` (this game only), plus the vendor editors under `Assets/Plugins` and `Assets/ThirdParty`. Unity's built-in and Package Manager editors keep their standard locations.
 
 ## Status assessment — 2026-10-09
 
@@ -26,7 +26,7 @@ Every path below is relative to `Tools/Empire At War/`.
 | Units / Ships | Bake Hull Heights | Current | `Ship/ShipHullHeightBaker.cs`; current ship data and views. |
 | Units / Ships | Bake Shield Hulls | Current | `Ship/ShieldHullBaker.cs`; current unit prefabs and shield meshes. |
 | Units / Ships | Set Up Ship Hardpoint IDs | Current, manual setup | `Ship/ShipUnitViewEditor.cs`; assigns current `IHardPointProvider` IDs. Select a ship-view root; the original command still requires saving the edited scene/prefab. |
-| Units / Squadrons | Build Squadron Views | Maintenance | `Squadron/SquadronViewPrefabBuilder.cs`; rebuilds Delta-7 and Belbullab-22 from explicit specifications. |
+| Units / Squadrons | Build Squadron Views | Maintenance | `Assets/Game/Editor/Squadron/SquadronViewPrefabBuilder.cs`; rebuilds Delta-7 and Belbullab-22 from explicit specifications. |
 | Units / Squadrons | Build A-Wing Squadron View | Maintenance | Same builder; separate A-Wing specification. |
 | World / Capture Sites | Build Sites | Maintenance | `CaptureSites/CaptureSiteEditorTool.cs`; rebuilds current site data and prefabs. |
 | World / Capture Sites | Rebuild Site Prefabs | Maintenance | Same tool; prefab-only workflow. |
@@ -34,7 +34,7 @@ Every path below is relative to `Tools/Empire At War/`.
 | World / Capture Sites | Build Battle Asteroid Assets | Maintenance | `CaptureSites/BattleAsteroidAssetBuilder.cs`; current defense-platform view, installer and data paths. |
 | World / Capture Sites | Build Asteroid Mine Assets | Maintenance | `CaptureSites/AsteroidMiningFacilityAssetBuilder.cs`; current mining-facility view, installer and data paths. |
 | World / Capture Sites | Fix Mining Facility Shield | Maintenance | Same builder; targeted shield repair. A repair command is not automatically deprecated. |
-| Rendering / Icons | Generate Ship Icons | Current | `ShipIconGenerator.cs`; writes `Assets/Art/Textures/Ui/Icons/ShipIcon`, updates UI data and factions. |
+| Rendering / Icons | Generate Ship Icons | Current | `Assets/Game/Editor/ShipIconGenerator.cs`; writes `Assets/Art/Textures/Ui/Icons/ShipIcon`, updates UI data and factions. |
 | Rendering / Materials | Convert Unit Materials To Ship Lit | Maintenance | `Rendering/ShipLitSetupTool.cs`; current `Assets/Art/Shaders/Units/ShipLit.shader`. |
 | Rendering / Materials | Add Team Color Views To Unit Prefabs | Maintenance | Same tool; current team-color view setup; `TeamColorViewPrefabTests`. |
 | Rendering / Materials | Detect Team Livery Colors | Current | `Rendering/TeamLiveryAnalyzer.cs`; analyzes current unit materials. |

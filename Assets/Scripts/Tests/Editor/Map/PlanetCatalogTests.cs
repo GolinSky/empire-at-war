@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Composition;
+using EmpireAtWar.Game.Content;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

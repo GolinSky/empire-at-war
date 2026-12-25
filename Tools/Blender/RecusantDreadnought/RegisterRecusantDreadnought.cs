@@ -5,6 +5,7 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Editor.AI;
+using EmpireAtWar.Game.Content;
 using EmpireAtWar.Platform.Audio;
 using Newtonsoft.Json.Linq;
 using UnityEditor;

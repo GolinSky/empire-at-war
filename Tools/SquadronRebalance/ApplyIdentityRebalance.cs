@@ -4,6 +4,7 @@ using System.Linq;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Game.Content;
 using UnityEditor;
 using UnityEngine;
 

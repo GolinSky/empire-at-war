@@ -11,6 +11,7 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Editor;
 using EmpireAtWar.Editor.Rendering;
 using EmpireAtWar.Editor.Ship;
+using EmpireAtWar.Game.Content;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
 using UnityEditor.AddressableAssets;

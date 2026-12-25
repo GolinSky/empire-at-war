@@ -9,6 +9,7 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Core;
+using EmpireAtWar.Game.Content;
 using UnityEditor;
 using UnityEngine;
 using Random = System.Random;

@@ -1,6 +1,6 @@
 using System;
 using System.IO;
-using EmpireAtWar.Editor.AloImport;
+using EmpireAtWar.Game.Editor.AloImport;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;

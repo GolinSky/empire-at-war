@@ -23,7 +23,7 @@ python Tools/LoadingAudit/compare.py Logs/LoadingAudit/baseline Logs/LoadingAudi
 
 ## One run
 
-Launch → main menu → Play → Single Player → Skirmish → scenario choices → wait → Start → battle, 10 s after the reveal → pause menu → Exit → main menu; repeated `-Cycles` times in one player. Code: `Assets/Scripts/Composition/DevBattles/LoadingTour*.cs`.
+Launch → main menu → Play → Single Player → Skirmish → scenario choices → wait → Start → battle, 10 s after the reveal → pause menu → Exit → main menu; repeated `-Cycles` times in one player. Code: `Assets/Game/DevBattles/LoadingTour*.cs`.
 
 - The tour calls the presenter methods of the buttons. Choices go straight to the setup model, because the screen's occupant handler saves them to the player's settings.
 - A step that takes over 5 min or any tour error: open transitions are written with `completed=false`, exit code 1.

@@ -1,0 +1,16 @@
+# RTS package split step 1 (vault TODOs/Refactoring/RTS_Core_SDK/05_Game_Only_Code_Out): code only Empire at War needs moves to Assets/Game
+move Composition/EmpireAtWarInstaller.cs ../Game EmpireAtWar.Game
+move Composition/DevBattles ../Game/DevBattles EmpireAtWar.Game.DevBattles
+move Platform/Saves/HangarStockMigration.cs ../Game/Saves EmpireAtWar.Game.Saves
+move Platform/Saves/UnitAbilityMigration.cs ../Game/Saves EmpireAtWar.Game.Saves
+move Platform/Saves/RebelQuasarFirePurchase.cs ../Game/Saves EmpireAtWar.Game.Saves
+move Battle/Entities/Shared/KnownShips.cs ../Game/Content EmpireAtWar.Game.Content
+move Battle/Entities/Shared/KnownSquadrons.cs ../Game/Content EmpireAtWar.Game.Content
+move Battle/Players/KnownFactions.cs ../Game/Content EmpireAtWar.Game.Content
+move Battle/Map/Planets/KnownPlanets.cs ../Game/Content EmpireAtWar.Game.Content
+move Battle/Combat/Data/KnownWeapons.cs ../Game/Content EmpireAtWar.Game.Content
+move Battle/Combat/Data/KnownDamageTypes.cs ../Game/Content EmpireAtWar.Game.Content
+move Editor/AloImport ../Game/Editor/AloImport EmpireAtWar.Game.Editor.AloImport
+move Editor/MapArchetypePreviewBuilder.cs ../Game/Editor EmpireAtWar.Game.Editor
+move Editor/ShipIconGenerator.cs ../Game/Editor EmpireAtWar.Game.Editor
+move Editor/Squadron/SquadronViewPrefabBuilder.cs ../Game/Editor/Squadron EmpireAtWar.Game.Editor.Squadrons

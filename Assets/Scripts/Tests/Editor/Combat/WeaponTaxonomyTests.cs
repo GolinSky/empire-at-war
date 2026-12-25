@@ -9,6 +9,7 @@ using EmpireAtWar.Battle.Entities.Ships;
 using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Editor.AI;
+using EmpireAtWar.Game.Content;
 using EmpireAtWar.Platform.Audio;
 using NUnit.Framework;
 using UnityEditor;

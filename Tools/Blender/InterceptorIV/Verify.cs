@@ -12,6 +12,7 @@ using EmpireAtWar.Editor;
 using EmpireAtWar.Editor.AI;
 using EmpireAtWar.Editor.Rendering;
 using EmpireAtWar.Editor.Ship;
+using EmpireAtWar.Game.Content;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEngine;

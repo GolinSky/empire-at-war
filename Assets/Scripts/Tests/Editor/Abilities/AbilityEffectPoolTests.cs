@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
+using EmpireAtWar.Game.Content;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
