@@ -147,6 +147,7 @@ Not needed for "content = assets only". No owner plan yet; each is one small cha
 - 2026-12-24: plan 02 built (`8fee10ef8`): weapon, family, damage type = one row each in the two existing tables (not separate assets). 153 weapon profiles and 18 damage rows identical. Tests pass after `c07272478`; play check open.
 - 2026-12-25: plan 04 part A built (`d42d0d234`): one asset switches super weapons, capture sites, mining, economy, fog, platforms and research off for a whole game; platforms and mining are then not loaded. Module and mode registries dropped (no caller; revisit in plan 08). Related tests pass; battle with parts off not played. Part B waits for plan 10.
 - 2026-12-25: plans 01, 02, 03 → `Review/Refactoring/RTS_Core_SDK/` (code complete, tests pass, only user play checks left → [[TODOs/User_Acceptance_Queue#RTS Core SDK]]). Plan 04 stays active: part B not built, super weapons toggle gap, parts-off battle not played; its 7 test fixtures pass.
+- 2026-12-25: plan 08 documented → [[Architecture/Feature_Override_Ladder]]; data, prefab and extension types work today, module copy not built (no caller).
 - Next: plan 05 (game-only code out).
 - Lesson for plans 02 and 03 (same kind of work): prefer "keep the enum type as a typed number, delete members, add a catalog picker" over replacing the type in every file; decide it before the first step.
 

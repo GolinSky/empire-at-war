@@ -98,7 +98,7 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[Review/Refactoring/RT
 - [x] 10. `ShipAbilityId` → number (row key) and text `key` on the `ShipAbilityCatalog` entry (`588f2f444`); the enum has no named members. Tests of single ids → overrides on the `ShipAbilitySettings` type.
   - New entry of an existing kind: one catalog row (free number, new key, settings), its number in the unit's `abilities`, one `ShipSfxData.abilities` row. No code.
   - New kind: `ShipAbilitySettings` subclass + `IShipAbility` in the game's assembly.
-  - [ ] Open: a new kind stops the Balance window (`Unapproved ability subtype`) until `BalanceAbilityAdapter.SETTINGS` in the package lists it.
+  - [x] A new kind no longer stops the Balance window (`64b1ed0b2`): its numbers and switches are listed.
 
 ## Edge Cases
 

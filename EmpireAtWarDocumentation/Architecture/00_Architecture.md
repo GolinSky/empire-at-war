@@ -19,6 +19,7 @@ updated: 2026-11-16
 
 - [[Architecture/PROJECT_ORGANIZATION]] — asset/script placement policy; unresolved policy work: [[TODOs/Refactoring/Project_Organization_Followup]].
 - [[Architecture/VCONTAINER_LIFECYCLE]] — scopes, initialization and disposal.
+- [[Architecture/Feature_Override_Ladder]] — how one game changes behaviour without editing the package.
 - [[Architecture/UI_REFACTORING_PLAYBOOK]] and [[Architecture/UI_REFACTORING_PLAYBOOK - Research]] — focused UI migration.
 - [[Architecture/POPUP_SYSTEM]] — popup stack, feature services, and the shared Invite Friends picker. Implementation → [[Done/Refactoring/Shared_Invite_Friends_Popup_Plan]].
 - [[Architecture/SELECTION_SYSTEM]] — selection responsibilities; current behavior: [[GameDesign/Commands_And_Controls]].
