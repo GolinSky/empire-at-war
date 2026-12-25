@@ -19,6 +19,7 @@ using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Platform.Audio;
 using EmpireAtWar.Platform.Camera;
 using EmpireAtWar.Platform.Diagnostics;
+using EmpireAtWar.Platform.Graphics;
 using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Platform.Saves;
@@ -82,6 +83,20 @@ namespace EmpireAtWar.Composition
         public FactionCatalog Factions { get; private set; }
         public BattleDefinition Battle { get; private set; }
         public BattleModules Modules { get; private set; }
+
+        protected override void Awake()
+        {
+            try
+            {
+                base.Awake();
+            }
+            catch when (Parent != null)
+            {
+                // BattleStartupSequence ends the loading frame pacing, and a scope that failed to build never runs it.
+                Parent.Container.Resolve<ILoadingFramePacing>().EndLoading();
+                throw;
+            }
+        }
 
         protected override void Configure(IContainerBuilder builder)
         {

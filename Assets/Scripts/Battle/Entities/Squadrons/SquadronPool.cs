@@ -43,6 +43,8 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         private readonly List<DyingSquadron> _dying = new List<DyingSquadron>();
         // Squadrons built ahead per type: the fleet step builds only what the station step has not.
         private readonly Dictionary<SquadronType, int> _prewarmed = new Dictionary<SquadronType, int>();
+        // The player's scope can close while a prewarm waits for its next frame: simulation restart, AI takeover.
+        private bool _isDisposed;
 
         public SquadronPool(SquadronFactory factory, PlayerSlot owner, FactionCatalog factions, UnitCatalog units,
             IAssetService assetService, IPlayerRegistry playerRegistry)
@@ -61,7 +63,11 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
                 _playerRegistry.RegisterSquadronPrewarmer(_owner.Id, this);
         }
 
-        public void LateDispose() => _playerRegistry.UnregisterSquadronPrewarmer(_owner.Id);
+        public void LateDispose()
+        {
+            _isDisposed = true;
+            _playerRegistry.UnregisterSquadronPrewarmer(_owner.Id);
+        }
 
         public Awaitable PrewarmStationAsync(FrameBudget budget, CancellationToken cancellationToken) =>
             PrewarmAsync(CountStation(), budget, cancellationToken);
@@ -74,7 +80,7 @@ namespace EmpireAtWar.Battle.Entities.Squadrons
         {
             using (IEnumerator<Squadron> prewarm = CreatePrewarmed(counts, cancellationToken).GetEnumerator())
             {
-                while (prewarm.MoveNext())
+                while (!_isDisposed && prewarm.MoveNext())
                 {
                     if (!budget.IsSpent) continue;
                     await Awaitable.NextFrameAsync(cancellationToken);

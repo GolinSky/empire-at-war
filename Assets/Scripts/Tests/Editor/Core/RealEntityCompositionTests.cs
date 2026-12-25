@@ -26,6 +26,7 @@ using EmpireAtWar.Composition;
 using EmpireAtWar.Core;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Assets;
+using EmpireAtWar.Platform.Graphics;
 using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Platform.Saves;
 using EmpireAtWar.Platform.Settings;
@@ -458,6 +459,46 @@ namespace EmpireAtWar.Tests.Editor
                     () => pool.PrewarmFleetAsync(new FrameBudget(0), cancellation.Token).GetAwaiter().GetResult());
                 Assert.That(player.GetComponentsInChildren<Squadron>(true), Is.Empty);
             }
+        }
+
+        // A simulation restart or an AI takeover closes a player's pool in the middle of a prewarm step. Edit Mode has
+        // no frames to wait for, so the pool closes while its first squadron is being built.
+        [Test, Category("Squadrons")]
+        public void SquadronPrewarm_PoolDisposedDuringAStepEndsItQuietlyAndLeavesOtherPoolsFilling()
+        {
+            BuildSaveProject();
+            BuildSaveBattle();
+            HumanPlayerScope closing = _battle.GetComponentsInChildren<HumanPlayerScope>(true).Single();
+            AiPlayerScope other = _battle.GetComponentsInChildren<AiPlayerScope>(true).Single();
+            SquadronPool pool = closing.Container.Resolve<SquadronPool>();
+            FrameBudget budget = WholeStep();
+
+            using (LifetimeScope.Enqueue(builder =>
+            {
+                if (builder.ApplicationOrigin is EntityScope) pool.LateDispose();
+            }))
+                pool.PrewarmFleetAsync(budget, CancellationToken.None).GetAwaiter().GetResult();
+            pool.PrewarmStationAsync(budget, CancellationToken.None).GetAwaiter().GetResult();
+            other.Container.Resolve<SquadronPool>().PrewarmFleetAsync(budget, CancellationToken.None)
+                .GetAwaiter().GetResult();
+
+            Assert.That(closing.GetComponentsInChildren<Squadron>(true), Has.Length.EqualTo(1),
+                "Only the squadron in progress is finished.");
+            Assert.That(other.GetComponentsInChildren<Squadron>(true), Has.Length.GreaterThan(1));
+        }
+
+        [Test]
+        public void ProjectScope_ClosedDuringALoad_ReturnsTheGamesFramePacing()
+        {
+            BuildSaveProject();
+            int vSyncCount = QualitySettings.vSyncCount;
+            int frameRate = Application.targetFrameRate;
+            _project.Container.Resolve<ILoadingFramePacing>().BeginLoading();
+            Assert.That((QualitySettings.vSyncCount, Application.targetFrameRate), Is.Not.EqualTo((vSyncCount, frameRate)));
+
+            _project.DisposeCore();
+
+            Assert.That((QualitySettings.vSyncCount, Application.targetFrameRate), Is.EqualTo((vSyncCount, frameRate)));
         }
 
         [Test, Category("Squadrons")]

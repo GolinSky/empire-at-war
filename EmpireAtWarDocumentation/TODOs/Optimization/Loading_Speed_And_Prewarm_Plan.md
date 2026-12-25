@@ -23,7 +23,10 @@ tags:
 - Bring bundle duplication back to 0 and keep it there.
 - Have the battle's assets loaded before the player presses Start (menu prewarm), gated by memory.
 
-## Status (2026-12-25, 00:35)
+## Status (2026-12-25)
+
+- Table below: Windows PC (RTX 5070, `Cinematic`), state of 00:35. Mac check, second audit, fixes and the `Done when` state: `Mac check and second audit` below.
+- Plan stays active: the Mac slow frame after the reveal is unexplained, blocking waits are not 0, the fixes of the afternoon are uncommitted.
 
 Development player, 60 FPS game cap, 3 s on the setup screen, median of 3–6 runs, ms.
 
@@ -44,11 +47,72 @@ Development player, 60 FPS game cap, 3 s on the setup screen, median of 3–6 ru
 
 - Commits: tooling `52d202917`, squadron budget `2d88ae7ee`, duplicates `eaaeb7d5f`, planet catalog `a88bafe54`, loading frame rate `213fde4c9`, menu preload `3c0ed7c2a`, one planet per battle `45eb78dba`, tutorial preload + picker warm-up `a5d110447`, exit crash `4b9c3ae2e`, restart reuse `425224a1a`, accuracy table `187308e7b`, unit build markers `312e1e68c`, squadrons in the battle `dadd6255b`, shot pools with the map `ad45aa4e7`.
 - Tests: written and updated with every lever. Another session's EditMode run (19 categories, working tree up to the menu preload) had no failure in them. 2026-12-25: all fixtures of this plan pass on the tree with every change (`Core`, `GameFlow`, `Squadrons`, `Simulation` run by this session; `Composition`, `Ui`, `Map` and the rest read from another session's full run; details at the bottom of the 25 December results).
-- Audit 2026-12-25 (three reviewers against live source): every checked item of step 0 and levers B, C, P1, U2, A, P2, R, Q, M is in the code. Gaps found and closed the same day, uncommitted: online lobby preload, `BattleRulesCatalog` and invite-popup warm-up (lever A section). Compile clean. Standard EditMode run 2026-12-25 on that tree: `Ui` 516/516, `Core` 249/249, explicit tests excluded.
+- Audit 2026-12-25 (three reviewers against live source): every checked item of step 0 and levers B, C, P1, U2, A, P2, R, Q, M is in the code. Gaps found and closed the same day (`e3b9c973a`): online lobby preload, `BattleRulesCatalog` and invite-popup warm-up (lever A section). Compile clean. Standard EditMode run 2026-12-25 on that tree: `Ui` 516/516, `Core` 249/249, explicit tests excluded.
 - Open: measure the lobby preload (host on one PC, client needs a second PC or process); launch (~3.0 s engine start + ~1.8–2.2 s first render-pipeline creation, engine side); true cold-disk runs (need a PC restart); a player run with the Windows desktop locked; Battle Simulation start after `d42d0d234`.
 - The exit crash seen in every run is fixed → [[Review/Bugs/Player_Exit_Crash]]: 0 crashes in 17 exits of build `20261224-231011` (restart runs).
 
+### Mac check and second audit (2026-12-25, afternoon)
+
+- Machine: MacBook Air M2 (Mac14,2), 8 GB, quality `Performant`, 1600×900 window, 60 FPS cap, 3 s on the setup screen. Editor open, ~9 of 10 GB swap in use → not comparable with the Windows rows; read off against on only.
+- Build `Builds/LoadingAudit/20261225-132234-e3b9c973a`: StandaloneOSX, IL2CPP development, 11.8 min, 3.7 GB. No Addressables layout written → duplicate check not done on Mac.
+- 25 of 25 player runs: exit code 0, no crash, no exception in `player.log`. Data: `Logs/LoadingAudit/mac-*`.
+- Off = `--eaw-menu-prewarm 0 --eaw-squadron-budget-ms 0 --eaw-loading-frame-cap 60 --eaw-fleet-prewarm-late 0 --eaw-shots-with-map 0`; alternated with default, 3 runs × 2 battles. Median (min–max), ms.
+
+| Start → battle visible | Levers off | Default |
+|---|---|---|
+| Small, first battle | 3,200 (3,200–3,223) | **968** (916–996) |
+| Small, later battle | 2,950 (2,900–3,017) | **672** (661–711) |
+| Worst, first battle | 8,095 (8,017–8,132) | **1,383** (1,374–1,573) |
+| Worst, later battle | 7,883 (7,679–7,890) | **1,095** (1,041–1,357) |
+
+| Other | Small | Worst |
+|---|---|---|
+| Restart → visible, default (8 restarts) | 630 (573–644) | 1,233 (1,064–1,456) |
+| Skirmish first open, off / default | 132 / 149 | 132 / 133 |
+| Launch → menu, off / default | 3,862 / 3,621 | 3,387 / 3,361 (some launches 5.5–5.8 s, cause not checked) |
+| Graphics / system memory, setup screen, off → default, MB | 230 / 753 → 376 / 1,075 | 230 / 741 → 390 / 1,114 |
+| Graphics / system memory, battle +5 s, MB | 888 / 1,858 | 1,223 / 2,622 |
+
+- Blocking asset waits: Start → reveal 7 per battle (6–9 ms); restart 0; after reveal 0; first skirmish open 3 (88–120 ms).
+- Frames, reveal → +5 s: many 33.2–33.4 ms frames (two 60 Hz frames) trip the 33 ms counter, on Worst with levers off too.
+- **Open defect (Mac): one slow frame ~1.9–2.0 s after the reveal in the second Small battle**: 63, 44, 63 ms in 3 of 3 default runs; none with levers off; none in the restart runs. With lever M off: 68 ms in 1 of 3; lever Q off: 42 ms in 1 of 3 → neither alone explains it. Worst default: longest 45 ms in 2 of 6. Next: Profiler capture on a machine that is not swapping.
+- `Run-LoadingAudit.ps1` picks target, output and executable by `$IsMacOS` (Windows path unchanged, not re-run on Windows). A Mac build rewrites 4 HUD font assets, the TMP fallback font and `RockyPack_Surface.mat`, and creates `Assets/AddressableAssetsData/OSX` + `link.xml` → restored / deleted after the build; diff in `Logs/LoadingAudit/mac-build-side-effects.patch`.
+- `Tools/LoadingAudit/Profiling/record_battle_start.sh` calls `python`; this Mac has `python3` only. Not changed.
+
+**Audit (Opus, read-only, HEAD `e3b9c973a`):** every lever marked done is in the source. Defects found and fixed the same day (uncommitted):
+
+| Defect | Fix |
+|---|---|
+| Fleet prewarm (lever Q) ran on after its player scope closed (simulation restart, online AI takeover in the first seconds) → exception → `ExitSkirmish()` | `SquadronPool.LateDispose` sets `_isDisposed`, the prewarm loop stops quietly; `BattleOrchestrator.BeginSimulationRestart` cancels the startup token |
+| Unexpected setup-screen preload failure: unobserved task, no log, set held | `BattleAssetPreloader.LoadRequestedAsync` logs any failure and releases the request |
+| Failed battle load or scope build left the loading pacing (240 FPS, vSync off) on | `SceneLoader.LoadTargetScene` and `LateDispose` end it; `BattleScope.Awake` ends it when the scope build throws |
+| Duplicate `<summary>` on `BattleAssetPreloader.Claim` | removed |
+
+- After a simulation reset or an AI takeover the new scope's pool is empty and builds on demand (as before; nothing ever refilled it).
+- Tests added: `SquadronPrewarm_PoolDisposedDuringAStepEndsItQuietlyAndLeavesOtherPoolsFilling`, `ProjectScope_ClosedDuringALoad_ReturnsTheGamesFramePacing` (`RealEntityCompositionTests`), `Simulation_RestartStopsTheInBattleStartupStepWithoutLeavingTheBattle` (`BattleOrchestratorTests`), `Request_ThatFailsIsLoggedAndReleased_AndTheSameBattleCanBeRequestedAgain` ×2 (`BattleAssetPreloaderTests`).
+- Tests on the Mac after the fixes (standard EditMode, explicit excluded): `Squadrons` 289/289, `Core` 251/251, `Ui` 516/516, `GameFlow` 326/327, `RealEntityCompositionTests` 55/55 (382 s; the `Composition` category passed 56/56 before the fixes and hit the 4 min limit after), `BattleScopeTickOrderSnapshotTests` 3/3, `DependencyDirectionTests` 4/4. Before the fixes also `Simulation` 78/78, `Map` 196/196.
+- The one failure is not this plan: `BattleSaveRepositoryTests.NamedSlot_RejectsInvalidOrReservedNames("a:b")`. `BattleSaveSlot.Named` uses `Path.GetInvalidFileNameChars()`, which has no `:` on macOS → a Mac player accepts a save name Windows rejects. No owner plan.
+- Not covered by a test (Edit Mode cannot run them): pool resumed after a real frame wait, `LoadTargetScene` failure path, `BattleScope.Awake` failure path.
+- Audit findings left open:
+  - Steam invite accepted over an offline setup screen: `OnlineUi` is not warmed (only the two popups) → its synchronous load can wait for the battle set (T6). Leaving that lobby cancels the preload; the setup screen underneath requests it again only when a choice changes.
+  - Not measured: Start pressed 0.5–1.2 s after the last choice (set mid-load); `-SetupWaitMs 800` tests it.
+  - No fixture for `BattleStartupSequence` (Q/M order, end of pacing, restored save, client path).
+
+**`Done when` (2026-12-25):**
+
+| Line | State |
+|---|---|
+| Before/after pair per transition | Partly: launch unchanged, `BattleToMenu` has no "now" value, lobby not measured |
+| 0 blocking waits, request → reveal and setup screen | Not met: 7 per first start (4–9 ms), 3 on the first skirmish open on Mac (88–120 ms) |
+| No frame > 33 ms, reveal → +5 s | Met on Windows; not met on the Mac (defect above) |
+| Memory, cycle 12 vs cycle 2 | Baseline build only; not repeated after A, R, P2, Q |
+| Layout 0 / 0 / 0, guard in place | Met on Windows build `20261225-014831`; guard `UnitViewBundleOwnershipTests` |
+| User confirms in game | Open |
+
 ### User checks (in game)
+
+- [ ] Battle Simulation: press Restart within the first 3 s after the battle appears, several times → the battle restarts, no exit to the menu (fix of 2026-12-25).
+- [ ] Online host: a client leaves in the first seconds of a battle and is replaced by AI → the match goes on.
 
 - [ ] Skirmish: change factions and planet a few times on the setup screen, open the planet picker right after a change, press Start → no freeze in the menu, battle loads.
 - [ ] Start a battle, exit to menu, start another with other factions.
@@ -466,7 +530,7 @@ Allocation call stacks (2-player start, 77 squadrons): **4,785 managed allocatio
 
 ### Step 2: rank, then one lever per commit
 
-Ranked from the 2026-12-24 Player baseline. Done since: B, C, P1, U2 (loading frame rate), A, P2, R, Q, M. E decided not needed. Open: launch (render pipeline creation, engine-side), online lobby preload, true cold-disk runs, and the candidates under `Next candidates (2026-12-25)`.
+Ranked from the 2026-12-24 Player baseline. Done since: B, C, P1, U2 (loading frame rate), A, P2, R, Q, M. E decided not needed. Open: launch (render pipeline creation, engine-side), measuring the online lobby preload, the Mac slow frame after the reveal, true cold-disk runs, and the candidates under `Next candidates (2026-12-25)`.
 
 | # | Lever | Attacks (measured) | Expected gain | Memory | Risk |
 |---|---|---|---|---|---|
@@ -484,7 +548,7 @@ Ranked from the 2026-12-24 Player baseline. Done since: B, C, P1, U2 (loading fr
 
 #### P1: planets out of the root and the menu
 
-- [x] `planetPrefabs` moved from `MapGenerationSettings` into `PlanetCatalog` (`Composition/Entities`, asset `Assets/Settings/Data/Models/Map/PlanetCatalog.asset`, 57 rows), referenced only by `BattleScope` on `SceneContext.prefab`. Migrated by an Editor script through `SerializedObject`; the settings asset reserialized.
+- [x] `planetPrefabs` moved from `MapGenerationSettings` into `PlanetCatalog` (now `Battle/Map/Planets/PlanetCatalog.cs`, asset `Assets/Settings/Data/Models/Map/PlanetCatalog.asset`, 57 rows), referenced only by `BattleScope` on `SceneContext.prefab`. Migrated by an Editor script through `SerializedObject`; the settings asset reserialized.
 - [x] `PlanetFactory` takes the catalog; `MapGenerationSettings` keeps `Profiles` and the rest. `DependencyExceptions.txt` lost its `MapGenerationSettings -> PlanetScope` line.
 - Tests updated (`PlanetCatalogTests`, `PlanetObstaclePresentationTests`, `EntityFactoryLifecycleTests`), tools updated (`Tools/PlanetTextures`). Not run.
 - Shape since `125ed0260` (planets as data): `MapGenerationSettings` references `PlanetCatalog` again; the catalog holds `PlanetDefinition[]` and each definition holds its prefab as `AssetReferenceGameObject`, so no planet prefab is pulled.
@@ -525,7 +589,7 @@ Ranked from the 2026-12-24 Player baseline. Done since: B, C, P1, U2 (loading fr
 - [x] Off switch for measuring: `--eaw-menu-prewarm 0` (development players).
 - [x] Tests in `BattleAssetPreloaderTests`: reuse after Start with the menu cancelling, same key loads nothing more, other key releases first, cancel and a start for other assets release. Core category ran green in another session's run of the working tree.
 - [x] Tutorial setup screen wired the same way (not covered by the tours).
-- [x] Online lobby screens (2026-12-25, uncommitted; compile clean, `Ui` 516/516 and `Core` 249/249 pass, not measured):
+- [x] Online lobby screens (2026-12-25, `e3b9c973a`; compile clean, `Ui` 516/516 and `Core` 249/249 pass, not measured):
   - `OnlineSkirmishLobbyUiController.Sync` → `Request(_model.CreateBattle())` when `CanStart`; `Hide` → `Cancel`. Runs on host and clients.
   - `OnlineSurvivalLobbyUiController.Sync` → `OnlineLineup.TryFit(...)` like `OnlineMatchService.TryStartSurvival`, request only when it fits (an AI ally that gives up its slot changes the key).
   - Start order read from source: `IsInBattle` is set before the start, `Route` returns while in battle, `Claim` runs in the same call → `Hide` cannot release the claimed set.
