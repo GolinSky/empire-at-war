@@ -9,7 +9,7 @@ tags:
 ---
 # 09 Publish And Versioning
 
-Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[TODOs/Refactoring/RTS_Core_SDK/06_Package_Layout_And_Assembly]]. Blocked on parent question 2.
+Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[Review/Refactoring/RTS_Core_SDK/06_Package_Layout_And_Assembly]]. Blocked on parent question 2.
 
 ## Goal
 

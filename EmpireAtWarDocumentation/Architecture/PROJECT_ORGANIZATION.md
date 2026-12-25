@@ -3,6 +3,9 @@
 - Assets: type-first. Root folder → asset type; sub-folder → domain/category.
 - `Assets/Scripts`: feature-first. One folder per feature; module direction rules in root `AGENTS.md` → **Feature Tree and Module Rules**, enforced by `DependencyDirectionTests`.
 
+- `Assets/Game` (2026-12-25): code only Empire at War needs (`Content` id constants, `Saves` old-save fixes, `DevBattles`, `Editor` art import and package build). Namespace `EmpireAtWar.Game.*`.
+- Assemblies (2026-12-25): `Assets/Scripts` = `RtsCore`, `Assets/Scripts/Editor` = `RtsCore.Editor`, `Assets/Game` = `EmpireAtWar.Game`, `Assets/Game/Editor` = `EmpireAtWar.Game.Editor`, `Assets/Scripts/Tests/Editor` = `EmpireAtWar.Tests`. `RtsCore` cannot reference the game; the game registers through `GameInstaller`.
+
 ## Asset Folders
 
 ```mermaid

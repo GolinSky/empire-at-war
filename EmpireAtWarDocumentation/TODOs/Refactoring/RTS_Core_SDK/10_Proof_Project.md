@@ -1,10 +1,11 @@
 ---
 category: Refactoring
-status: todo
+status: blocked
 created: 2026-12-24
 tags:
   - sdk
   - acceptance
+updated: 2026-12-25
 ---
 # 10 Proof Project
 

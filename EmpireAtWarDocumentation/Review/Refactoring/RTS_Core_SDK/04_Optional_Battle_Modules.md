@@ -1,12 +1,13 @@
 ---
 category: Refactoring
-status: in-progress
+status: review
 created: 2026-12-24
 tags:
   - sdk
   - composition
   - modules
 updated: 2026-12-25
+acceptance: pending-user
 ---
 # 04 Optional Modules And Secondary Content
 
@@ -24,7 +25,8 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[Review/Refactoring/RT
 - Tests on `394c06f0a`, all pass: `Core` 294, `Composition` 56, `GameFlow` 326, `Economy` 192, `Capture` 155, `Abilities` 347, `EnemyAi` 1364, `Ui` 516; plus the 9 changed fixtures of other categories (207). No battle played, no player build.
 - Step 10 built (2026-12-25): `588f2f444` ship abilities. Compile 0 errors. A dump of the 28 entries and of the abilities, installed parts and ability roles of every ship and squadron is identical before and after.
 - Tests on `588f2f444`, all pass: `Core` 297, `Composition` 56, `Abilities` 347, `GameFlow` 326, `Ships` 815, `Squadrons` 288, `EnemyAi` 1364, `Balance` 79; plus the 7 changed fixtures of other categories (255). No battle played, no player build.
-- Stays active, not in Review (2026-12-25): part B is built; still open are the super weapons toggle gap and the parts-off battle below. Play checks are listed in [[TODOs/User_Acceptance_Queue#RTS Core SDK]].
+- In review since 2026-12-25: parts A and B are built, the super weapons toggle gap is fixed (`93d1c2bc9`), related tests pass. Only user play checks are left → [[TODOs/User_Acceptance_Queue#RTS Core SDK]].
+- Reusable guidance: [[Architecture/Feature_Override_Ladder]] (what a game changes by data); `AGENTS.md` → Feature Tree (`GameFeaturesData`).
 
 ## Decision (2026-12-25): keep the flag set, no registries
 
@@ -65,10 +67,10 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[Review/Refactoring/RT
 
 - [x] Tests on `d42d0d234` (2026-12-25), all pass: `GameFlow` 324, `Core` 249 (loading session's run); `FactionRosterTests` 13, `EnemyStructurePlacementServiceTests` 38, `BattleScopeTickOrderSnapshotTests` 3, `RealEntityCompositionTests` 53. Full `Economy`, `Capture`, `EnemyAi` categories not run.
 - [x] Loading tour, build `20261225-014831-d42d0d234` (loading session, 2 tours of 2 battles per scenario): normal skirmish unchanged. First battle 715–717 ms Small, 1,084–1,108 ms Worst (before 714 / 1,103); later battles 527–549 / 907–932 (before 535 / 919). Blocking loads as before: 7 small ones during the start (4–6 ms total), 0 after the reveal.
-- [ ] Battle Simulation in a player build: not checked; it now starts without platforms and mining.
-- [ ] One battle with platforms, mining, superweapons, capture sites, research off in the asset: starts, plays, ends.
-- [ ] User: one normal skirmish plays as before.
-- [ ] Known gap: the super weapons toggle stays visible in the Skirmish and Survival setup when the game switches super weapons off; it then has no effect.
+- User check (queue): Battle Simulation in a player build: not checked; it now starts without platforms and mining.
+- User check (queue): One battle with platforms, mining, superweapons, capture sites, research off in the asset: starts, plays, ends.
+- User check (queue): one normal skirmish plays as before.
+- [x] Fixed in `93d1c2bc9` (was a known gap): the super weapons toggle stays visible in the Skirmish and Survival setup when the game switches super weapons off; it then has no effect.
 - A new feature flag must also be switched on in the asset; `GameFlowTests.ProjectScope_HasAGameFeaturesAsset_ThatKeepsEveryFeatureOn` fails otherwise.
 
 ## Facts (verified 2026-12-24, before the change)
@@ -88,7 +90,7 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[Review/Refactoring/RT
 - Dropped 4. `BattleModes.Create` switch → mode registry (see Decision).
 - Dropped 5. `BattleScope` feature fields → module installers (see Decision).
 - [x] 6. Game-level asset `GameFeaturesData` (default: all).
-- [ ] 7. HUD, AI and economy tolerate an absent module: checked in source and fixed (research button, second station distance); the battle with parts off is still to play.
+- [x] 7. (source-checked and fixed; the play check is in the queue) HUD, AI and economy tolerate an absent module: checked in source and fixed (research button, second station distance); the battle with parts off is still to play.
 
 ## Steps, part B: secondary content as data (after plan 10 proves part A)
 

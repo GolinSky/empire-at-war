@@ -9,7 +9,7 @@ tags:
 ---
 # 07 Project Setup, Create Commands, Validator
 
-Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[TODOs/Refactoring/RTS_Core_SDK/06_Package_Layout_And_Assembly]]. Overlaps [[TODOs/Refactoring/Faction_Scalability]] Phase 4 (`Tools/Validate Faction Content`): build one validator.
+Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[Review/Refactoring/RTS_Core_SDK/06_Package_Layout_And_Assembly]]. Overlaps [[TODOs/Refactoring/Faction_Scalability]] Phase 4 (`Tools/Validate Faction Content`): build one validator.
 
 ## Goal
 

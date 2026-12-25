@@ -1,13 +1,17 @@
 ---
 category: Refactoring
-status: in-progress
+status: review
 created: 2026-12-24
 tags:
   - sdk
   - package
   - asmdef
+acceptance: pending-user
+updated: 2026-12-25
 ---
 # 06 Package Layout And Assembly
+
+In review since 2026-12-25: the assembly split is built (`a74482c69`) and tested (Core 249, Composition 56, Abilities 347, Networking 142, GameFlow 326; release and development player scripts compile). The folder move and the namespace rename were dropped (master plan → Route). Only user checks are left → [[TODOs/User_Acceptance_Queue#RTS Core SDK]]. Reusable guidance: `AGENTS.md` → Feature Tree (assemblies, `Assets/Game`, R8).
 
 Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[TODOs/Refactoring/RTS_Core_SDK/05_Game_Only_Code_Out]]. Blocked on parent questions 1, 2, 4.
 
@@ -57,16 +61,16 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[TODOs/Refactoring/RTS
 
 ## Steps
 
-- [ ] 0. `ScriptUtilities` repo: assembly names `ScriptUtils.Zenject` → `ScriptUtils.Math`, `ScriptsUtils.Layer` → `ScriptUtils.Layer`; bump the pinned commits. Nothing references them by name today.
+- Not in this plan (another repo; master plan follow-ups): 0. `ScriptUtilities` repo: assembly names `ScriptUtils.Zenject` → `ScriptUtils.Math`, `ScriptsUtils.Layer` → `ScriptUtils.Layer`; bump the pinned commits. Nothing references them by name today.
 - [x] 1. Trial compile: asmdef over `Assets/Scripts` minus `Assets/Game`, `Tests`, `Editor` in the working tree, not committed. Fix what fails: 3 `internal` Core types used outside Core become moot inside one assembly; unused `using` lines of game namespaces; DOTween modules need their asmdef (DOTween Utility Panel → Create ASMDEF; check with Context7).
 - Dropped: 2. Move commit(s): scripts → `Assets/RtsCore/Runtime|Editor` with `Tools/Refactor/feature_move.py`; shared prefabs, shaders, scenes, settings through `unity command asset move`. `.meta` GUIDs kept; namespaces unchanged.
-- [ ] 3. Add `package.json`, asmdefs, `InternalsVisibleTo("Assembly-CSharp-Editor")` so today's tests keep compiling where they are.
+- [x] 3. (done: asmdefs `a74482c69`; `package.json` is written by the build tool, plan 09) Add `package.json`, asmdefs, `InternalsVisibleTo("Assembly-CSharp-Editor")` so today's tests keep compiling where they are.
 - Dropped: 4. Namespace commit (if question 1 = rename): `EmpireAtWar.*` → `RtsCore.*` for package code with the same tool. Then:
   - `[SerializeReference]` types (28 entries in `ShipAbilityCatalog.asset` + every other such field): force-reserialize the listed assets first, then add `[MovedFrom(false, sourceNamespace: …, sourceAssembly: "Assembly-CSharp")]`, load, save, verify no "missing type" in the asset.
   - `LOBBY_PROTOCOL_VERSION` + app version bump; regenerate `MirrorMessageIdSnapshotTests` snapshot.
 - [x] 5. Tests that read `"Assembly-CSharp"` literally (`DependencyDirectionTests`, `MirrorMessageIdSnapshotTests`, `RenameSafetyLookup`) → a list of assemblies. R8 becomes real: the assembly cannot reference game code.
-- [ ] 6. Paths: `AGENTS.md` feature tree + test table, `Architecture/PROJECT_ORGANIZATION`, `Tools/Tests`, `Tools/Refactor`, Serena and Graphify project roots, Jenkins scripts.
-- [ ] 7. Later, optional: logic fixtures → `Assets/RtsCore/Tests/Editor` with their own asmdef (143 test files use reflection → public-API rewrite first).
+- [x] 6. (done: `AGENTS.md` `a191d1e97`, [[Architecture/PROJECT_ORGANIZATION]]; tool and test paths unchanged because no file moved) Paths: `AGENTS.md` feature tree + test table, `Architecture/PROJECT_ORGANIZATION`, `Tools/Tests`, `Tools/Refactor`, Serena and Graphify project roots, Jenkins scripts.
+- Not in this plan (optional follow-up): 7. Later, optional: logic fixtures → `Assets/RtsCore/Tests/Editor` with their own asmdef (143 test files use reflection → public-API rewrite first).
 
 ## Edge Cases
 

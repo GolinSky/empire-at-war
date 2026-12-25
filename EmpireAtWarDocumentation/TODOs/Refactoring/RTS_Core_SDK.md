@@ -72,9 +72,9 @@ graph TD
 | 01 | [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data\|Units and factions as data]] | – | New faction, ship, squadron = assets only |
 | 02 | [[Review/Refactoring/RTS_Core_SDK/02_Weapons_And_Damage_As_Data\|Weapons, weapon types, damage matrix as data]] | – | New weapon type, weapon, damage type, matrix row = assets only |
 | 03 | [[Review/Refactoring/RTS_Core_SDK/03_Planets_As_Data\|Planets as data]] | – | New planet = 1 asset + 1 prefab; existing maps unchanged |
-| 04 | [[TODOs/Refactoring/RTS_Core_SDK/04_Optional_Battle_Modules\|Optional modules and secondary content]] | 01 | A battle runs with platforms, mining, superweapons, capture sites off and unloaded |
+| 04 | [[Review/Refactoring/RTS_Core_SDK/04_Optional_Battle_Modules\|Optional modules and secondary content]] | 01 | A battle runs with platforms, mining, superweapons, capture sites off and unloaded |
 | 05 | [[TODOs/Refactoring/RTS_Core_SDK/05_Game_Only_Code_Out\|Game-only code out]] | 01–04 | Package set names no game-only type (rule R8, 0 exceptions) |
-| 06 | [[TODOs/Refactoring/RTS_Core_SDK/06_Package_Layout_And_Assembly\|Package layout and assembly]] | 05 | `RtsCore` compiles alone; Empire at War plays unchanged |
+| 06 | [[Review/Refactoring/RTS_Core_SDK/06_Package_Layout_And_Assembly\|Package layout and assembly]] | 05 | `RtsCore` compiles alone; Empire at War plays unchanged |
 | 07 | [[TODOs/Refactoring/RTS_Core_SDK/07_Project_Setup_And_Validator\|Project setup, create commands, validator]] | 06 | Empty project + package → setup → validator green |
 | 08 | [[TODOs/Refactoring/RTS_Core_SDK/08_Feature_Override\|Feature override]] | 04, 06 | One feature replaced in a game without a package edit |
 | 09 | [[TODOs/Refactoring/RTS_Core_SDK/09_Publish_And_Versioning\|Publish and versioning]] | 06 | Tagged package repo; a project installs it by git URL |
@@ -113,6 +113,37 @@ User 2026-12-25: "complete the plan, I will check in the end". Open questions 1�
   - Standard = package source in one folder. Revisit after plan 10.
 - Order: 04 toggle gap → 05 → 06 (asmdefs) → 09 (publish script) → 07 (setup first) → 10 → 08 → 04 part B.
 - Tests: related categories once at the end of each plan. Commit per step on a clean compile.
+
+## State (2026-12-25, end of the in-repo run)
+
+| Plan | State | Left |
+|---|---|---|
+| 01, 02, 03 | Review | user play checks |
+| 04 | Review | user play checks; parts A and B built, capture site facility kinds stay code |
+| 05 | active | `SteamPlatform` game key and app id, `EnemyAiDifficultyProfile` numbers, `UnitLabels`, editor path literals; user: old save, dev battle |
+| 06 | Review | user: player build, online match, Burst inspector |
+| 07 | active | validator `8a73d16a6` and create commands `521188794` built; setup command, `Ship From Model`, package docs need a consumer project |
+| 08 | active | documented in [[Architecture/Feature_Override_Ladder]]; module copy and module swap not built (no caller) |
+| 09 | active | build tool `2c8354ce9` → `F:\Private\rts-core` 0.1.0; pre-publish check, tagging, upgrade guide left |
+| 10 | blocked | needs a consumer project; the user's target project is off limits until he asks |
+| 11 | todo | plan only; on hold by the user |
+
+- **Not proven:** the package has never compiled or run outside this project. Everything above is verified inside Empire at War only.
+- Nothing was played in game during this run.
+
+## Follow-ups found in the run (2026-12-25)
+
+- `ScriptUtilities` assembly names (`ScriptUtils.Zenject` → `ScriptUtils.Math`, `ScriptsUtils.Layer` typo): another repo, needs the user's request (was 06 step 0).
+- Create commands give out "highest id + 1": deleting the newest entry frees its number again → store a next-id counter on each catalog.
+- New units from the create commands start with zero stats and price 0 and are in the roster at once.
+- HUD icon arrays indexed by id: `UnitOrderFeedbackUi.superWeaponIcons`, `LargeResearchTiles.cardIcons` / `statusIcons` → move the sprite onto the catalog row.
+- Closed lists a game cannot extend: `IHintCondition` (`HintConditionFactory` switch), `IBattleMode` (`GameMode` + `BattleModes.Create`), player-scope services (no game hook).
+- Ability tooltip and `UnitCombatProfileCatalog` special-case known ability kinds → a game's own damage ability shows no damage and gets no combat rating.
+- Validator: a faction without voice, announcer or music rows is a warning, but those lookups throw at runtime → error or fallback.
+- `CaptureSiteEditorTool` does not fill the new "builds" fields when it creates a capture site asset from scratch.
+- Package size 800 MB, 560 MB = 15 baked nebula textures → split optional art.
+- 46 content references from shared prefabs and scenes (list in the plan 09 build report) → target-owned scenes and startup prefab, assigned by the setup command.
+- Broken old tool scripts: `Tools/Blender/Xyston/BuildXyston.cs` (does not compile), Recalcitrant scripts (name a removed ability).
 
 ## Follow-ups from plans 01–03 (optional)
 
