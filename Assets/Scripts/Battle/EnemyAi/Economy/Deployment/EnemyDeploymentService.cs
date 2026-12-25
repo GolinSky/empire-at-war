@@ -784,7 +784,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (request is DefendPlatformUnitRequest platform && TryFindStructurePosition(request, false, out Vector3 position))
             {
                 _enemyStructurePlacementService.HoldPlatformSpot(request, position,
-                    EnemyRepairPlatformRule.IsRepairPlatform(platform.Key));
+                    platform.FactionData.IsRepairPlatform);
             }
         }
 
@@ -799,12 +799,12 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (request is DefendPlatformUnitRequest siegePlatform &&
                 (placing ? _allySiegeBuilds.Remove(request) : _allySiegeBuilds.Contains(request)) &&
                 _enemyStructurePlacementService.TryGetAllySiegePlatformPosition(
-                    EnemyRepairPlatformRule.IsRepairPlatform(siegePlatform.Key), out position))
+                    siegePlatform.FactionData.IsRepairPlatform, out position))
             {
                 return true;
             }
 
-            if (request is DefendPlatformUnitRequest platform && EnemyRepairPlatformRule.IsRepairPlatform(platform.Key))
+            if (request is DefendPlatformUnitRequest platform && platform.FactionData.IsRepairPlatform)
             {
                 return _enemyStructurePlacementService.TryGetRepairPlatformPosition(out position);
             }

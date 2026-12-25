@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
@@ -27,11 +28,6 @@ namespace EmpireAtWar.Battle.Flow
     // for the packed first-use waits measured above a frame. Restores and simulations need every prefab up front.
     public static class BattleAssetPreload
     {
-        private static readonly MiningFacilityType[] MINING_FACILITIES =
-            { MiningFacilityType.CommonMiner, MiningFacilityType.AsteroidMiner, MiningFacilityType.TibannaGasStation };
-        private static readonly DefendPlatformType[] DEFEND_PLATFORMS =
-            (DefendPlatformType[])Enum.GetValues(typeof(DefendPlatformType));
-
         public static async Awaitable LoadAsync(CachedAssetService assets, BattleDefinition battle, bool restoresSave,
             IBattlePreloadContribution ui, CancellationToken cancellationToken)
         {
@@ -100,16 +96,18 @@ namespace EmpireAtWar.Battle.Flow
                 if (stations.TryGetWrecks(faction, out StationLevelWrecks stationWrecks))
                     foreach (UnitWreckData stationWreck in stationWrecks.Levels) AddWreck(wrecks, stationWreck);
             }
-            foreach (MiningFacilityType type in MiningFacilities(battle))
+            string basicFacilityView = assets.Load<MiningFacilityCatalog>(nameof(MiningFacilityCatalog)).BasicFacility.ViewAddress;
+            foreach (MiningFacilityDefinition facility in MiningFacilities(assets, battle))
             {
                 // The basic facility view is required while the battle scope builds.
-                if (type != MiningFacilityType.CommonMiner) views.Add(MiningFacilityAssets.GetViewKey(type));
-                AddWreck(wrecks, assets.Load<MiningFacilityData>(MiningFacilityAssets.GetDataKey(type)).Wreck);
+                if (facility.ViewAddress != basicFacilityView) views.Add(facility.ViewAddress);
+                AddWreck(wrecks, assets.Load<MiningFacilityData>(facility.DataAddress).Wreck);
             }
-            foreach (DefendPlatformType type in DefendPlatforms(battle))
+            DefendPlatformDefinition basicPlatform = assets.Load<DefendPlatformCatalog>(nameof(DefendPlatformCatalog)).BasicPlatform;
+            foreach (DefendPlatformDefinition platform in DefendPlatforms(assets, battle))
             {
-                if (type != DefendPlatformType.Xq6) views.Add(DefendPlatformAssets.GetViewName(type));
-                AddWreck(wrecks, assets.Load<DefendPlatformData>(DefendPlatformAssets.GetDataName(type)).Wreck);
+                if (platform != basicPlatform) views.Add(platform.ViewAddress);
+                AddWreck(wrecks, assets.Load<DefendPlatformData>(platform.DataAddress).Wreck);
             }
             views.AddRange(wrecks);
             return views;
@@ -197,29 +195,43 @@ namespace EmpireAtWar.Battle.Flow
             if (battle.Mode == GameMode.Survival) assets.BeginPreload<SurvivalWaveData>(nameof(SurvivalWaveData));
         }
 
-        internal static IEnumerable<string> PlatformDataKeys(BattleDefinition battle)
-        {
-            foreach (DefendPlatformType type in DefendPlatforms(battle))
-                yield return DefendPlatformAssets.GetDataName(type);
-        }
+        internal static IEnumerable<string> PlatformDataKeys(IAssetService assets, BattleDefinition battle) =>
+            DefendPlatforms(assets, battle).Select(platform => platform.DataAddress);
 
         // Structures of a feature the battle switches off stay unloaded; BattlePreloadKey holds these two features.
-        private static DefendPlatformType[] DefendPlatforms(BattleDefinition battle) =>
-            battle.HasFeature(BattleFeatures.DefendPlatforms) ? DEFEND_PLATFORMS : Array.Empty<DefendPlatformType>();
+        private static IEnumerable<DefendPlatformDefinition> DefendPlatforms(IAssetService assets, BattleDefinition battle) =>
+            battle.HasFeature(BattleFeatures.DefendPlatforms)
+                ? assets.Load<DefendPlatformCatalog>(nameof(DefendPlatformCatalog)).Platforms
+                : Array.Empty<DefendPlatformDefinition>();
 
-        private static MiningFacilityType[] MiningFacilities(BattleDefinition battle) =>
-            battle.HasFeature(BattleFeatures.MiningSites) ? MINING_FACILITIES : Array.Empty<MiningFacilityType>();
+        // Two rows may share one prefab; it loads once.
+        private static IEnumerable<MiningFacilityDefinition> MiningFacilities(IAssetService assets, BattleDefinition battle) =>
+            battle.HasFeature(BattleFeatures.MiningSites)
+                ? assets.Load<MiningFacilityCatalog>(nameof(MiningFacilityCatalog)).Facilities
+                    .GroupBy(facility => facility.ViewAddress).Select(sameView => sameView.First())
+                : Array.Empty<MiningFacilityDefinition>();
 
         // BattleScope reads the basic platform and facility colliders while it builds.
         private static void BeginStructureData(CachedAssetService assets, BattleDefinition battle)
         {
             if (battle.HasFeature(BattleFeatures.DefendPlatforms))
-                assets.BeginPreloadComponent<DefendPlatform>(DefendPlatformAssets.GetViewName(DefendPlatformType.Xq6));
+            {
+                assets.BeginPreloadComponent<DefendPlatform>(
+                    assets.Load<DefendPlatformCatalog>(nameof(DefendPlatformCatalog)).BasicPlatform.ViewAddress);
+            }
+
             if (battle.HasFeature(BattleFeatures.MiningSites))
-                assets.BeginPreloadComponent<MiningFacility>(MiningFacilityAssets.GetViewKey(MiningFacilityType.CommonMiner));
-            foreach (MiningFacilityType type in MiningFacilities(battle))
-                assets.BeginPreload<MiningFacilityData>(MiningFacilityAssets.GetDataKey(type));
-            foreach (string key in PlatformDataKeys(battle)) assets.BeginPreload<DefendPlatformData>(key);
+            {
+                assets.BeginPreloadComponent<MiningFacility>(
+                    assets.Load<MiningFacilityCatalog>(nameof(MiningFacilityCatalog)).BasicFacility.ViewAddress);
+            }
+
+            foreach (MiningFacilityDefinition facility in MiningFacilities(assets, battle))
+            {
+                assets.BeginPreload<MiningFacilityData>(facility.DataAddress);
+            }
+
+            foreach (string key in PlatformDataKeys(assets, battle)) assets.BeginPreload<DefendPlatformData>(key);
         }
 
         private static void AddWreck(List<string> keys, UnitWreckData wreck)

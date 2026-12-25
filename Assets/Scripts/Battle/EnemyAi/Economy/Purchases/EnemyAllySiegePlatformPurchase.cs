@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Players;
 
 namespace EmpireAtWar.Battle.EnemyAi
@@ -58,13 +59,13 @@ namespace EmpireAtWar.Battle.EnemyAi
             if (!_structures.TrySelectAllySiegePlatform(_stationPressure.HasPressure,
                     out KeyValuePair<DefendPlatformType, FactionData> choice) ||
                 !_stationPressure.HasPressure &&
-                !_plan.LeavesSavedMoney("allySiegePlatform", choice.Key.ToString(), choice.Value.Price))
+                !_plan.LeavesSavedMoney("allySiegePlatform", StructureKeys.Get(choice.Key), choice.Value.Price))
             {
                 return false;
             }
 
             EnemyAiTelemetry.RecordEvent(_owner.Id, _owner.Faction, "allySiegePlatform",
-                FormattableString.Invariant($"unit={choice.Key};price={choice.Value.Price};money={_economyModel.Money:F1}"));
+                FormattableString.Invariant($"unit={StructureKeys.Get(choice.Key)};price={choice.Value.Price};money={_economyModel.Money:F1}"));
             UnitRequest request = _requestFactory.ConstructUnitRequest(choice.Value, choice.Key);
             _recorder.RecordExtraPurchase(request);
             _purchaseProcessor.PurchaseAllySiegePlatform(request);

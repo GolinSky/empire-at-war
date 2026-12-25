@@ -46,9 +46,17 @@ namespace EmpireAtWar.Composition
         {
             var colliders = new List<BoxCollider>();
             if (battle.HasFeature(BattleFeatures.DefendPlatforms))
-                colliders.Add(assets.LoadComponent<BoxCollider>(DefendPlatformAssets.GetViewName(DefendPlatformType.Xq6)));
+            {
+                colliders.Add(assets.LoadComponent<BoxCollider>(
+                    assets.Load<DefendPlatformCatalog>(nameof(DefendPlatformCatalog)).BasicPlatform.ViewAddress));
+            }
+
             if (battle.HasFeature(BattleFeatures.MiningSites))
-                colliders.Add(assets.LoadComponent<BoxCollider>(MiningFacilityAssets.GetViewKey(MiningFacilityType.CommonMiner)));
+            {
+                colliders.Add(assets.LoadComponent<BoxCollider>(
+                    assets.Load<MiningFacilityCatalog>(nameof(MiningFacilityCatalog)).BasicFacility.ViewAddress));
+            }
+
             return colliders.ToArray();
         }
     }

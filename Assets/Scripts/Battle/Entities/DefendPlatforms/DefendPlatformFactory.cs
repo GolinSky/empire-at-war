@@ -1,3 +1,4 @@
+using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
@@ -37,12 +38,14 @@ namespace EmpireAtWar.Battle.Entities.DefendPlatforms
         public IEntity Create(PlayerId owner, DefendPlatformType type, Vector3 position, Quaternion rotation,
             long entityId, float? buildDuration)
         {
-            DefendPlatformData data = Assets.Load<DefendPlatformData>(DefendPlatformAssets.GetDataName(type));
-            float buildTime = buildDuration ?? (type == DefendPlatformType.BattleAsteroid
-                ? Assets.Load<CaptureSiteData>(nameof(CaptureSiteData)).GetCost(SiteFacilityType.BattleAsteroid).BuildTime
-                : _catalog.Get(type).BuildTime);
-            return SpawnEntity(Assets.LoadComponent<DefendPlatform>(DefendPlatformAssets.GetViewName(type)), position, rotation,
-                (builder, view) => new DefendPlatformInstaller(view, data, _localPlayer, owner, entityId, position, type, buildTime).Install(builder));
+            DefendPlatformDefinition definition = _catalog.GetDefinition(type);
+            DefendPlatformData data = Assets.Load<DefendPlatformData>(definition.DataAddress);
+            // A platform without a purchase row is built by a capture site, which holds its build time.
+            float buildTime = buildDuration ?? (_catalog.TryGetPurchase(type, out FactionData purchase)
+                ? purchase.BuildTime
+                : Assets.Load<CaptureSiteData>(nameof(CaptureSiteData)).GetPlatformCost(type).BuildTime);
+            return SpawnEntity(Assets.LoadComponent<DefendPlatform>(definition.ViewAddress), position, rotation,
+                (builder, view) => new DefendPlatformInstaller(view, data, _localPlayer, owner, entityId, position, definition, buildTime).Install(builder));
         }
     }
 }

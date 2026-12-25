@@ -31,6 +31,10 @@ namespace EmpireAtWar.Editor.Validation
                 .Select(family => ((Object)content.Weapons, (int)family.Family, family.Key)).ToArray();
             (Object, int, string)[] damageTypes = content.DamageMatrix.DamageTypes
                 .Select(damage => ((Object)content.DamageMatrix, (int)damage.DamageType, damage.Key)).ToArray();
+            (Object, int, string)[] platforms = content.DefendPlatforms.Platforms
+                .Select(platform => ((Object)content.DefendPlatforms, (int)platform.PlatformType, platform.Key)).ToArray();
+            (Object, int, string)[] facilities = content.MiningFacilities.Facilities
+                .Select(facility => ((Object)content.MiningFacilities, (int)facility.FacilityType, facility.Key)).ToArray();
 
             return EmptyRows(content.Units, "ship", content.Units.Ships)
                 .Concat(EmptyRows(content.Units, "squadron", content.Units.Squadrons))
@@ -45,7 +49,9 @@ namespace EmpireAtWar.Editor.Validation
                 .Concat(Ids("planet", planets)).Concat(Keys("planet", planets))
                 .Concat(Ids("weapon", weapons)).Concat(Keys("weapon", weapons))
                 .Concat(Ids("weapon family", families)).Concat(Keys("weapon family", families))
-                .Concat(Ids("damage type", damageTypes)).Concat(Keys("damage type", damageTypes));
+                .Concat(Ids("damage type", damageTypes)).Concat(Keys("damage type", damageTypes))
+                .Concat(Ids("defend platform", platforms)).Concat(Keys("defend platform", platforms))
+                .Concat(Ids("mining facility", facilities)).Concat(Keys("mining facility", facilities));
         }
 
         private static (Object, int, string)[] Rows(IEnumerable<UnitDefinition> definitions) =>

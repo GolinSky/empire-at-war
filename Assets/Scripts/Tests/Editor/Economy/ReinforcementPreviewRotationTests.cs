@@ -12,10 +12,10 @@ namespace EmpireAtWar.Tests.Editor
     [Category("Economy")]
     public sealed class ReinforcementPreviewRotationTests
     {
-        [TestCase(DefendPlatformType.GolanIII, "AotrGolanIII", 45f)]
-        [TestCase(DefendPlatformType.GolanIII, "AotrGolanIII", 180f)]
-        [TestCase(DefendPlatformType.Empress, "AotrEmpress", 45f)]
-        [TestCase(DefendPlatformType.Empress, "AotrEmpress", 180f)]
+        [TestCase(TestDefendPlatforms.GOLAN_III, "AotrGolanIII", 45f)]
+        [TestCase(TestDefendPlatforms.GOLAN_III, "AotrGolanIII", 180f)]
+        [TestCase(TestDefendPlatforms.EMPRESS, "AotrEmpress", 45f)]
+        [TestCase(TestDefendPlatforms.EMPRESS, "AotrEmpress", 180f)]
         public void PlatformPreview_MatchesSpawnRotation(
             DefendPlatformType type, string assetPrefix, float stationYaw)
         {

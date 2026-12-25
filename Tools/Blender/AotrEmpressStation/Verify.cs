@@ -116,9 +116,9 @@ public static class VerifyEmpress
         Check(weapons.GetProfile(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyLongRangeTripleIonCannon")).ShotsPerSalvo==3,"Three-shot turbo-ions");
         Check(weapons.GetProfile(EmpireAtWar.Editor.EditorWeaponCatalog.Weapon("HeavyDualLaser")).ShotsPerSalvo==2,"Dual heavy lasers");
         var catalog=AssetDatabase.LoadAssetAtPath<DefendPlatformCatalog>("Assets/Settings/Data/Factions/Shared/DefendPlatformCatalog.asset");
-        Check(catalog.Get(DefendPlatformType.Empress).Name=="XQ-3 Empress","Catalog entry");
-        Check(catalog.Get(DefendPlatformType.GolanIII).Name=="Golan III","Existing Golan III");
-        Check(catalog.Get(DefendPlatformType.Xq6).Name=="XQ-6","Existing catalog entry");
+        Check(catalog.Get(EmpireAtWar.Editor.EditorStructureCatalog.Platform("Empress")).Name=="XQ-3 Empress","Catalog entry");
+        Check(catalog.Get(EmpireAtWar.Editor.EditorStructureCatalog.Platform("GolanIII")).Name=="Golan III","Existing Golan III");
+        Check(catalog.Get(EmpireAtWar.Editor.EditorStructureCatalog.Platform("Xq6")).Name=="XQ-6","Existing catalog entry");
         var mapping=new SerializedObject(AssetDatabase.LoadMainAssetAtPath("Assets/Settings/AssetMappingData.asset")).FindProperty("assetMappings.keyValue");
         foreach(string path in new[]{VIEW,DATA})
         {
@@ -130,7 +130,7 @@ public static class VerifyEmpress
         foreach(string faction in new[]{"Empire","Rebellion","Republic","Separatist"})
         {
             var definition=AssetDatabase.LoadAssetAtPath<EmpireAtWar.Battle.Economy.FactionDefinition>("Assets/Settings/Data/Factions/"+faction+"/"+faction+"Faction.asset");
-            Check(definition.DefendPlatforms.Contains(DefendPlatformType.Empress)&&definition.DefendPlatforms.Contains(DefendPlatformType.GolanIII)&&definition.DefendPlatforms.Contains(DefendPlatformType.Xq6),"Shared roster: "+faction);
+            Check(definition.DefendPlatforms.Contains(EmpireAtWar.Editor.EditorStructureCatalog.Platform("Empress"))&&definition.DefendPlatforms.Contains(EmpireAtWar.Editor.EditorStructureCatalog.Platform("GolanIII"))&&definition.DefendPlatforms.Contains(EmpireAtWar.Editor.EditorStructureCatalog.Platform("Xq6")),"Shared roster: "+faction);
         }
         var dependencies=AssetDatabase.GetDependencies(VIEW,true);
         Check(dependencies.Contains(VISUAL)&&reports.All(r=>dependencies.Contains(MODELS+(string)r["name"]+".fbx")),"Shared artwork references");
@@ -160,7 +160,7 @@ public static class VerifyEmpress
         Check(preview.GetComponentsInChildren<MeshRenderer>(true).All(r=>r.sharedMaterials.All(m=>m.name=="Hologram")),"Placement materials");
         Check(AssetDatabase.GetDependencies(PREVIEW,true).Contains(VISUAL),"Shared preview artwork");
         var reinforcement=new SerializedObject(AssetDatabase.LoadMainAssetAtPath("Assets/Settings/Data/Reinforcement/ReinforcementData.asset")).FindProperty("defendPlatformWrapper.keyValue");
-        var spawn=Enumerable.Range(0,reinforcement.arraySize).Select(i=>reinforcement.GetArrayElementAtIndex(i)).Single(p=>p.FindPropertyRelative("key").intValue==(int)DefendPlatformType.Empress).FindPropertyRelative("value").objectReferenceValue;
+        var spawn=Enumerable.Range(0,reinforcement.arraySize).Select(i=>reinforcement.GetArrayElementAtIndex(i)).Single(p=>p.FindPropertyRelative("key").intValue==(int)EmpireAtWar.Editor.EditorStructureCatalog.Platform("Empress")).FindPropertyRelative("value").objectReferenceValue;
         Check(AssetDatabase.GetAssetPath(spawn)==PREVIEW,"Own placement registration");
         var factoryScene=UnityEditor.SceneManagement.EditorSceneManager.NewPreviewScene();
         try
@@ -169,7 +169,7 @@ public static class VerifyEmpress
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(holder,factoryScene);
             var installer=holder.AddComponent<DefendPlatformInstaller>();
             const System.Reflection.BindingFlags FLAGS=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
-            typeof(DefendPlatformInstaller).GetField("_defendPlatformType",FLAGS).SetValue(installer,DefendPlatformType.Empress);
+            typeof(DefendPlatformInstaller).GetField("_defendPlatformType",FLAGS).SetValue(installer,EmpireAtWar.Editor.EditorStructureCatalog.Platform("Empress"));
             Check((string)typeof(DefendPlatformInstaller).GetProperty("DataPath",FLAGS).GetValue(installer)==Path.GetFileNameWithoutExtension(DATA),"Runtime factory data path");
             Check((string)typeof(DefendPlatformInstaller).GetProperty("PrefabPath",FLAGS).GetValue(installer)==Path.GetFileNameWithoutExtension(VIEW),"Runtime factory prefab path");
         }

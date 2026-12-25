@@ -4,6 +4,7 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Editor.Balance;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor
@@ -56,8 +57,9 @@ namespace EmpireAtWar.Tests.Editor
             foreach (BalanceUnit unit in inventory.Units.Where(entry => entry.Id.Contains(nameof(DefendPlatformCatalog) + "/")))
             {
                 DefendPlatformType type = (DefendPlatformType)int.Parse(unit.Id.Split('/').Last());
-                Assert.That(unit.Data.name, Is.EqualTo(DefendPlatformAssets.GetDataName(type)), unit.Id);
-                Assert.That(unit.Prefab.name, Is.EqualTo(DefendPlatformAssets.GetViewName(type)), unit.Id);
+                DefendPlatformDefinition platform = EditorStructureCatalog.LoadPlatforms().GetDefinition(type);
+                Assert.That(unit.Data.name, Is.EqualTo(platform.DataAddress), unit.Id);
+                Assert.That(unit.Prefab.name, Is.EqualTo(platform.ViewAddress), unit.Id);
             }
         }
 

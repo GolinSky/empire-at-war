@@ -58,20 +58,15 @@ namespace EmpireAtWar.Ui.Hud.Flow
                 case BattleLossKind.SpaceStation:
                     return ($"{_factions.Get(loss.StationFaction).DisplayName} Space Station (Level {loss.StationLevel})",
                         _stations.GetSecondStationFactionData(loss.StationFaction).Icon, loss.Count);
+                // A structure that only a capture site builds has no purchase row; the capture-site data names it.
                 case BattleLossKind.DefendPlatform:
-                    if (loss.DefendPlatformType == DefendPlatformType.BattleAsteroid)
-                        return Describe(_sites.GetCost(SiteFacilityType.BattleAsteroid), loss.Count);
-                    var platform = _platforms.Get(loss.DefendPlatformType);
-                    return Describe(platform, platform.Icon, loss.Count);
+                    return _platforms.TryGetPurchase(loss.DefendPlatformType, out FactionData platform)
+                        ? Describe(platform, platform.Icon, loss.Count)
+                        : Describe(_sites.GetPlatformCost(loss.DefendPlatformType), loss.Count);
                 case BattleLossKind.MiningFacility:
-                    // Site-built miners have no purchase entry; the capture-site data names them.
-                    if (loss.MiningFacilityType == MiningFacilityType.AsteroidMiner)
-                        return Describe(_sites.GetCost(SiteFacilityType.Mining), loss.Count);
-                    // A battle miner is the common miner placed on a battle map.
-                    var facility = _facilities.Get(loss.MiningFacilityType == MiningFacilityType.BattleMiner
-                        ? MiningFacilityType.CommonMiner
-                        : loss.MiningFacilityType);
-                    return Describe(facility, facility.Icon, loss.Count);
+                    return _facilities.TryGetPurchase(loss.MiningFacilityType, out FactionData facility)
+                        ? Describe(facility, facility.Icon, loss.Count)
+                        : Describe(_sites.GetFacilityCost(loss.MiningFacilityType), loss.Count);
                 default:
                     throw new ArgumentOutOfRangeException(nameof(loss));
             }

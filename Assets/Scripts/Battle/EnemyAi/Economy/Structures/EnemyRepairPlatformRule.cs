@@ -1,5 +1,3 @@
-using EmpireAtWar.Battle.Entities.DefendPlatforms;
-
 namespace EmpireAtWar.Battle.EnemyAi
 {
     /// <summary>
@@ -11,8 +9,6 @@ namespace EmpireAtWar.Battle.EnemyAi
     public static class EnemyRepairPlatformRule
     {
         public const int ARMED_PLATFORMS_PER_REPAIR_PLATFORM = 2;
-
-        public static bool IsRepairPlatform(DefendPlatformType type) => type == DefendPlatformType.Xq6Repair;
 
         public static bool CanAdd(int armedPlatforms, int repairPlatforms) =>
             repairPlatforms < (armedPlatforms + ARMED_PLATFORMS_PER_REPAIR_PLATFORM - 1) /

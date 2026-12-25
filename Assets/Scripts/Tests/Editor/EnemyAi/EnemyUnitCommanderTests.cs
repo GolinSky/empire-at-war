@@ -830,7 +830,7 @@ namespace EmpireAtWar.Tests.Editor
                 var catalog = new UnitCombatProfileCatalog(null, null, null, null);
                 ((Dictionary<DefendPlatformType, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                     .GetField("_platformProfiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog))
-                    .Add(DefendPlatformType.TurbolaserSatellite, Rated(ShipClass.Structure, 10f, 5f));
+                    .Add(TestDefendPlatforms.TURBOLASER_SATELLITE, Rated(ShipClass.Structure, 10f, 5f));
                 UnitCombatProfile bomber = Rated(ShipClass.Bomber, 100f, 10f);
                 ((Dictionary<UnitTypeId, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                     .GetField("_profiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog))
@@ -1130,11 +1130,11 @@ namespace EmpireAtWar.Tests.Editor
                 wing.AddNew(Rated(ShipClass.Fighter, 100f, 10f), false);
 
                 var turbolaser = new ForceComposition();
-                satellite.Type = DefendPlatformType.TurbolaserSatellite;
+                satellite.Type = TestDefendPlatforms.TURBOLASER_SATELLITE;
                 EnemyStructureScan.AddArmedStructures(turbolaser, snapshot, roster, vision, forces,
                     new HostileIntelModel(), TestPlayers.Enemy, Vector3.zero, 500f);
                 var quadLaser = new ForceComposition();
-                satellite.Type = DefendPlatformType.QuadLaserSatellite;
+                satellite.Type = TestDefendPlatforms.QUAD_LASER_SATELLITE;
                 EnemyStructureScan.AddArmedStructures(quadLaser, snapshot, roster, vision, forces,
                     new HostileIntelModel(), TestPlayers.Enemy, Vector3.zero, 500f);
 
@@ -1144,8 +1144,8 @@ namespace EmpireAtWar.Tests.Editor
             finally { UnityEngine.Object.DestroyImmediate(view); }
         }
 
-        [TestCase(DefendPlatformType.TurbolaserSatellite, true)]
-        [TestCase(DefendPlatformType.QuadLaserSatellite, false)]
+        [TestCase(TestDefendPlatforms.TURBOLASER_SATELLITE, true)]
+        [TestCase(TestDefendPlatforms.QUAD_LASER_SATELLITE, false)]
         public void SquadronRaid_BombersWithoutAMineHitTheSatelliteOfTheirZoneWhenTheyBeatIt(DefendPlatformType type,
             bool expectsRaid)
         {
@@ -1217,9 +1217,9 @@ namespace EmpireAtWar.Tests.Editor
                 PlayerSlot owner = roster.Get(TestPlayers.Enemy);
                 var locator = new EntityLocator();
                 var quad = new FakeEntity(new FakeHealthModel(quadView.transform) { Hull = 10f }, TestPlayers.Human, 50)
-                    { IsUnit = false, IsDefendPlatform = true, Type = DefendPlatformType.QuadLaserSatellite };
+                    { IsUnit = false, IsDefendPlatform = true, Type = TestDefendPlatforms.QUAD_LASER_SATELLITE };
                 var turbolaser = new FakeEntity(new FakeHealthModel(turbolaserView.transform) { Hull = 10f },
-                    TestPlayers.Human, 51) { IsUnit = false, IsDefendPlatform = true, Type = DefendPlatformType.TurbolaserSatellite };
+                    TestPlayers.Human, 51) { IsUnit = false, IsDefendPlatform = true, Type = TestDefendPlatforms.TURBOLASER_SATELLITE };
                 var mine = new FakeEntity(new FakeHealthModel(mineView.transform), TestPlayers.Human, 52)
                     { IsMine = true, IsUnit = false };
                 locator.AddEntity(quad);
@@ -1531,8 +1531,8 @@ namespace EmpireAtWar.Tests.Editor
             var catalog = new UnitCombatProfileCatalog(null, null, null, null);
             var platforms = (Dictionary<DefendPlatformType, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                 .GetField("_platformProfiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog);
-            platforms.Add(DefendPlatformType.TurbolaserSatellite, Rated(ShipClass.Structure, 10f, 0.1f));
-            platforms.Add(DefendPlatformType.QuadLaserSatellite, Rated(ShipClass.Structure, 10f, 100f));
+            platforms.Add(TestDefendPlatforms.TURBOLASER_SATELLITE, Rated(ShipClass.Structure, 10f, 0.1f));
+            platforms.Add(TestDefendPlatforms.QUAD_LASER_SATELLITE, Rated(ShipClass.Structure, 10f, 100f));
             return catalog;
         }
 
@@ -1915,7 +1915,7 @@ namespace EmpireAtWar.Tests.Editor
                 profiles.Add(UnitTypeId.Ship(TestUnits.VENATOR), profile);
                 ((Dictionary<DefendPlatformType, UnitCombatProfile>)typeof(UnitCombatProfileCatalog)
                     .GetField("_platformProfiles", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(catalog))
-                    .Add(DefendPlatformType.TurbolaserSatellite, profile);
+                    .Add(TestDefendPlatforms.TURBOLASER_SATELLITE, profile);
                 var registry = new TeamIntelRegistry();
                 // Three hostiles midway: beyond the target's defense radius, on or off the raid route.
                 for (int i = 0; i < 3; i++)
@@ -6659,7 +6659,7 @@ namespace EmpireAtWar.Tests.Editor
             INavigationFootprintFacade, IUnitCombatObserverFacade, IStationDurabilityFacade, IPlayerBaseFacade, ISecondStationFacade,
             IStructureKindFacade, IDefendPlatformTypeFacade, IUnitOrderObserverFacade, IAbilityCasterFacade
         {
-            public DefendPlatformType Type { get; set; } = DefendPlatformType.TurbolaserSatellite;
+            public DefendPlatformType Type { get; set; } = TestDefendPlatforms.TURBOLASER_SATELLITE;
             public UnitOrderType CurrentOrder { get; set; } = UnitOrderType.None;
             public IEntity AttackTarget { get; set; }
             public bool IsUnit { get; set; } = true;

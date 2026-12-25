@@ -289,8 +289,8 @@ public static class BuildRepairSatellite
         string iconKey = guidPart + ":" + iconId;
         var data = AssetDatabase.LoadAssetAtPath<DefendPlatformData>(DATA + NAME + "Data.asset");
         var catalog = Load("Assets/Settings/Data/Factions/Shared/DefendPlatformCatalog.asset");
-        var unit = CloneRow(catalog.FindProperty("entries.keyValue"), (int)DefendPlatformType.TurbolaserSatellite,
-            (int)DefendPlatformType.RepairSatellite).FindPropertyRelative("value");
+        var unit = CloneRow(catalog.FindProperty("entries.keyValue"), (int)EmpireAtWar.Editor.EditorStructureCatalog.Platform("TurbolaserSatellite"),
+            (int)EmpireAtWar.Editor.EditorStructureCatalog.Platform("RepairSatellite")).FindPropertyRelative("value");
         unit.FindPropertyRelative("displayName").stringValue = "Repair Satellite";
         unit.FindPropertyRelative("<Name>k__BackingField").stringValue = "Repair Satellite";
         unit.FindPropertyRelative("role").stringValue = "Stationary fleet repair";

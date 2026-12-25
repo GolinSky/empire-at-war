@@ -7,6 +7,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Entities.Structures;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -2357,7 +2358,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(
                     unitLimitModel.TryReserve(
                         GetUnitId<MiningFacilityUnitRequest>(
-                            mining.Key.ToString()),
+                            StructureKeys.Get(mining.Key)),
                         miningData.MaxCount,
                         miningData.UnitCapacity,
                         MAX_UNIT_CAPACITY),
@@ -2383,7 +2384,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 Assert.That(
                     unitLimitModel.TryReserve(
-                        GetUnitId<DefendPlatformUnitRequest>(option.Key.ToString()),
+                        GetUnitId<DefendPlatformUnitRequest>(StructureKeys.Get(option.Key)),
                         option.Value.MaxCount,
                         option.Value.UnitCapacity,
                         MAX_UNIT_CAPACITY),
@@ -2435,7 +2436,7 @@ namespace EmpireAtWar.Tests.Editor
                 {
                     for (int i = 0; i < mining.Value.MaxCount; i++)
                     {
-                        unitLimits.Adopt(UnitLimitKey.For<MiningFacilityUnitRequest>(mining.Key.ToString()),
+                        unitLimits.Adopt(UnitLimitKey.For<MiningFacilityUnitRequest>(StructureKeys.Get(mining.Key)),
                             mining.Value.UnitCapacity);
                     }
                 }
@@ -2605,7 +2606,7 @@ namespace EmpireAtWar.Tests.Editor
                 {
                     for (int i = 0; i < mining.Value.MaxCount; i++)
                     {
-                        unitLimits.Adopt(UnitLimitKey.For<MiningFacilityUnitRequest>(mining.Key.ToString()),
+                        unitLimits.Adopt(UnitLimitKey.For<MiningFacilityUnitRequest>(StructureKeys.Get(mining.Key)),
                             mining.Value.UnitCapacity);
                     }
                 }
@@ -2827,7 +2828,7 @@ namespace EmpireAtWar.Tests.Editor
                 {
                     for (int i = 0; i < mining.Value.MaxCount; i++)
                     {
-                        unitLimits.Adopt(UnitLimitKey.For<MiningFacilityUnitRequest>(mining.Key.ToString()),
+                        unitLimits.Adopt(UnitLimitKey.For<MiningFacilityUnitRequest>(StructureKeys.Get(mining.Key)),
                             mining.Value.UnitCapacity);
                     }
                 }
@@ -3146,7 +3147,7 @@ namespace EmpireAtWar.Tests.Editor
                 {
                     for (int i = 0; i < mining.Value.MaxCount; i++)
                     {
-                        unitLimits.Adopt(UnitLimitKey.For<MiningFacilityUnitRequest>(mining.Key.ToString()),
+                        unitLimits.Adopt(UnitLimitKey.For<MiningFacilityUnitRequest>(StructureKeys.Get(mining.Key)),
                             mining.Value.UnitCapacity);
                     }
                 }
@@ -3360,7 +3361,7 @@ namespace EmpireAtWar.Tests.Editor
                     int standing = mining.Key == missing.Key ? mining.Value.MaxCount - 1 : mining.Value.MaxCount;
                     for (int i = 0; i < standing; i++)
                     {
-                        unitLimits.Adopt(UnitLimitKey.For<MiningFacilityUnitRequest>(mining.Key.ToString()),
+                        unitLimits.Adopt(UnitLimitKey.For<MiningFacilityUnitRequest>(StructureKeys.Get(mining.Key)),
                             mining.Value.UnitCapacity);
                     }
                 }

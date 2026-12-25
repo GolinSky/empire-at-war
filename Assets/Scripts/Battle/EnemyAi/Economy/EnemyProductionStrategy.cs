@@ -6,6 +6,7 @@ using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Entities.Structures;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
@@ -381,7 +382,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // fundsShipAndPlatform rule already equals this floor.
             bool canBuildDefense = CanBuildDefense(hasDefenseSelection, defense, shipBlockedByCapacity,
                     platformsBlockedByPressure, firstPlatformsOnly) &&
-                (firstPlatformsOnly || _plan.LeavesSavedMoney("platform", defense.Key.ToString(), defense.Value.Price));
+                (firstPlatformsOnly || _plan.LeavesSavedMoney("platform", StructureKeys.Get(defense.Key), defense.Value.Price));
             if (_stationPressure.IsStationCritical && !hasShipOption)
             {
                 _recorder.RecordCriticalWait();
@@ -712,7 +713,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool CanBuildDefense(bool hasDefenseSelection, KeyValuePair<DefendPlatformType, FactionData> defense,
             bool shipBlockedByCapacity, bool platformsBlockedByPressure, bool firstPlatformsOnly)
         {
-            bool isRepairPlatform = hasDefenseSelection && EnemyRepairPlatformRule.IsRepairPlatform(defense.Key);
+            bool isRepairPlatform = hasDefenseSelection && defense.Value.IsRepairPlatform;
             return (!_purchaseProcessor.HasPlatformInProgress || _factionModel.MustSpend || shipBlockedByCapacity) &&
                    !platformsBlockedByPressure && hasDefenseSelection && _rules.IsAffordable(defense.Value) &&
                    (isRepairPlatform

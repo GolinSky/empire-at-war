@@ -11,6 +11,7 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using System.Reflection;
 using EmpireAtWar.Core;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -57,10 +58,10 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Xq6_IsArmedAndDoesNotRepair()
         {
-            DefendPlatformData data = LoadData(DefendPlatformType.Xq6);
+            DefendPlatformData data = LoadData(TestDefendPlatforms.XQ6);
             Assert.That(data.RepairProfile, Is.Null, "Healing belongs to the XQ6 repair platform.");
 
-            GameObject prefab = LoadView(DefendPlatformType.Xq6);
+            GameObject prefab = LoadView(TestDefendPlatforms.XQ6);
             EntityBindings bindings = prefab.GetComponent<EntityBindings>();
             Assert.That(bindings.RepairRange, Is.Null);
             Assert.That(prefab.GetComponentsInChildren<RepairRangeComponent>(true), Is.Empty);
@@ -70,8 +71,8 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Xq6Repair_IsAnUnarmedCopyOfTheXq6WithARepairProfileAndAHiddenRangeRing()
         {
-            DefendPlatformData armed = LoadData(DefendPlatformType.Xq6);
-            DefendPlatformData data = LoadData(DefendPlatformType.Xq6Repair);
+            DefendPlatformData armed = LoadData(TestDefendPlatforms.XQ6);
+            DefendPlatformData data = LoadData(TestDefendPlatforms.XQ6_REPAIR);
             Assert.That(data.RepairProfile, Is.Not.Null, "The repair profile enables healing.");
             Assert.That(data.WeaponLoadout, Is.Empty);
             Assert.That(data.ComponentData.Hull, Is.EqualTo(armed.ComponentData.Hull));
@@ -80,15 +81,15 @@ namespace EmpireAtWar.Tests.Editor
 
             var catalog = AssetDatabase.LoadAssetAtPath<DefendPlatformCatalog>(
                 "Assets/Settings/Data/Factions/Shared/DefendPlatformCatalog.asset");
-            FactionData armedEntry = catalog.Get(DefendPlatformType.Xq6);
-            FactionData repairEntry = catalog.Get(DefendPlatformType.Xq6Repair);
+            FactionData armedEntry = catalog.Get(TestDefendPlatforms.XQ6);
+            FactionData repairEntry = catalog.Get(TestDefendPlatforms.XQ6_REPAIR);
             Assert.That(repairEntry.Price, Is.EqualTo(armedEntry.Price), "Same price as the armed XQ6.");
             Assert.That(repairEntry.BuildTime, Is.EqualTo(armedEntry.BuildTime));
             Assert.That(repairEntry.MaxCount, Is.EqualTo(armedEntry.MaxCount));
             Assert.That(repairEntry.AvailableLevel, Is.EqualTo(armedEntry.AvailableLevel));
             Assert.That(repairEntry.Icon, Is.Not.Null.And.Not.SameAs(armedEntry.Icon));
 
-            GameObject prefab = LoadView(DefendPlatformType.Xq6Repair);
+            GameObject prefab = LoadView(TestDefendPlatforms.XQ6_REPAIR);
             Assert.That(prefab.GetComponentsInChildren<WeaponHardPoint>(true), Is.Empty, "No guns.");
             Assert.That(prefab.GetComponentInChildren<HealthComponent>(true).ShipUnits.All(unit => unit != null), Is.True);
             EntityBindings bindings = prefab.GetComponent<EntityBindings>();
@@ -100,7 +101,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(renderer, Is.Not.Null);
             Assert.That(renderer.enabled, Is.False, "The range shows only while the platform is selected.");
             Material hull = prefab.transform.Find("default").GetComponent<MeshRenderer>().sharedMaterial;
-            Material armedHull = LoadView(DefendPlatformType.Xq6).transform.Find("default").GetComponent<MeshRenderer>().sharedMaterial;
+            Material armedHull = LoadView(TestDefendPlatforms.XQ6).transform.Find("default").GetComponent<MeshRenderer>().sharedMaterial;
             Assert.That(hull, Is.Not.SameAs(armedHull), "The repair platform has its own hull material.");
             Assert.That(hull.IsKeywordEnabled("_RADIAL_HULL_MARKINGS"), Is.True, "The medical emblems are projected markings.");
             Texture marking = hull.GetTexture("_HullMarkingMap");
@@ -114,18 +115,18 @@ namespace EmpireAtWar.Tests.Editor
             foreach (string guid in AssetDatabase.FindAssets("t:FactionDefinition"))
             {
                 var faction = AssetDatabase.LoadAssetAtPath<FactionDefinition>(AssetDatabase.GUIDToAssetPath(guid));
-                if (faction.DefendPlatforms.Contains(DefendPlatformType.Xq6))
-                    Assert.That(faction.DefendPlatforms, Contains.Item(DefendPlatformType.Xq6Repair), faction.name);
+                if (faction.DefendPlatforms.Contains(TestDefendPlatforms.XQ6))
+                    Assert.That(faction.DefendPlatforms, Contains.Item(TestDefendPlatforms.XQ6_REPAIR), faction.name);
             }
         }
 
         private static DefendPlatformData LoadData(DefendPlatformType type) =>
             AssetDatabase.LoadAssetAtPath<DefendPlatformData>(
-                $"Assets/Settings/Data/Models/DefendPlatform/{DefendPlatformAssets.GetDataName(type)}.asset");
+                $"Assets/Settings/Data/Models/DefendPlatform/{EditorStructureCatalog.LoadPlatforms().GetDefinition(type).DataAddress}.asset");
 
         private static GameObject LoadView(DefendPlatformType type) =>
             AssetDatabase.LoadAssetAtPath<GameObject>(
-                $"Assets/Prefabs/Models/DefendStation/{DefendPlatformAssets.GetViewName(type)}.prefab");
+                $"Assets/Prefabs/Models/DefendStation/{EditorStructureCatalog.LoadPlatforms().GetDefinition(type).ViewAddress}.prefab");
 
         [Test]
         public void BattleAsteroid_SplitsIncomeWithAlliesAndRecalculatesResearchUntilReleased()

@@ -165,7 +165,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var model = new EnemyUnitLimitModel();
             FactionData platform = CreateData(maxCount: 2, unitCapacity: 5);
-            var request = new DefendPlatformUnitRequest(platform, DefendPlatformType.Xq6);
+            var request = new DefendPlatformUnitRequest(platform, TestDefendPlatforms.XQ6);
             for (int i = 0; i < platform.MaxCount; i++)
             {
                 Assert.That(model.TryReserve(request, 0), Is.True);

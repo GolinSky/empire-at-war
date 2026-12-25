@@ -15,6 +15,7 @@ using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Platform.Assets;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
@@ -59,9 +60,9 @@ namespace EmpireAtWar.Tests.Editor
                         foreach (MiningFacilityType mining in faction.MiningFacilities)
                         {
                             if (!battle.HasFeature(BattleFeatures.MiningSites)) break;
-                            string assetName = MiningFacilityAssets.GetName(mining);
-                            assets.LoadComponent<MiningFacilityEntity>(assetName + "View");
-                            assets.Load<MiningFacilityData>(assetName + "Data");
+                            MiningFacilityDefinition facility = EditorStructureCatalog.LoadFacilities().GetDefinition(mining);
+                            assets.LoadComponent<MiningFacilityEntity>(facility.ViewAddress);
+                            assets.Load<MiningFacilityData>(facility.DataAddress);
                         }
                         assets.LoadComponent<SpaceStationEntity>(SpaceStationAssets.GetViewKey(faction));
                         foreach (ShipType ship in faction.Ships.Keys)
@@ -81,11 +82,11 @@ namespace EmpireAtWar.Tests.Editor
                     }
                     assets.Load<GameObject>("CoreGameUi");
                     assets.Load<GameObject>("ControlGroupUi");
-                    foreach (DefendPlatformType platform in Enum.GetValues(typeof(DefendPlatformType)))
+                    foreach (DefendPlatformDefinition platform in EditorStructureCatalog.LoadPlatforms().Platforms)
                     {
                         if (!battle.HasFeature(BattleFeatures.DefendPlatforms)) break;
-                        DefendPlatformData data = assets.Load<DefendPlatformData>(DefendPlatformAssets.GetDataName(platform));
-                        assets.LoadComponent<DefendPlatform>(DefendPlatformAssets.GetViewName(platform));
+                        DefendPlatformData data = assets.Load<DefendPlatformData>(platform.DataAddress);
+                        assets.LoadComponent<DefendPlatform>(platform.ViewAddress);
                         if (data.Wreck != null) assets.LoadComponent<UnitWreckVfx>(data.Wreck.PrefabKey);
                     }
                     if (mode == GameMode.Survival) assets.Load<GameObject>("SurvivalHudUi");
@@ -141,10 +142,10 @@ namespace EmpireAtWar.Tests.Editor
                         assets.LoadComponent<ShipEntity>(ship.View.AssetGUID);
                     }
                     assets.LoadComponent<BoxCollider>("MiningFacilityView");
-                    foreach (DefendPlatformType platform in Enum.GetValues(typeof(DefendPlatformType)))
+                    foreach (DefendPlatformDefinition platform in EditorStructureCatalog.LoadPlatforms().Platforms)
                     {
-                        DefendPlatformData data = assets.Load<DefendPlatformData>(DefendPlatformAssets.GetDataName(platform));
-                        assets.LoadComponent<DefendPlatform>(DefendPlatformAssets.GetViewName(platform));
+                        DefendPlatformData data = assets.Load<DefendPlatformData>(platform.DataAddress);
+                        assets.LoadComponent<DefendPlatform>(platform.ViewAddress);
                         if (data.Wreck != null) assets.LoadComponent<UnitWreckVfx>(data.Wreck.PrefabKey);
                     }
                     Assert.That(loader.Handles.Count, Is.EqualTo(warmedCount), "Factory keys must hit the warmed cache.");

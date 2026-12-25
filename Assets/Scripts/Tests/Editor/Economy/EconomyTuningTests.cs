@@ -9,6 +9,7 @@ using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Platform.Saves;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -181,20 +182,22 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(loaded.AdvanceIncomeTimer(1f, 10f), Is.True);
         }
 
-        [TestCase(MiningFacilityType.CommonMiner, "MiningFacility")]
-        [TestCase(MiningFacilityType.BattleMiner, "MiningFacility")]
-        [TestCase(MiningFacilityType.AsteroidMiner, "AsteroidMiningFacility")]
-        [TestCase(MiningFacilityType.TibannaGasStation, "TibannaGasStation")]
-        public void MiningFacilityAssets_ResolveCanonicalNames(MiningFacilityType type, string expected)
+        [TestCase(TestMiningFacilities.COMMON_MINER, "MiningFacility")]
+        [TestCase(TestMiningFacilities.BATTLE_MINER, "MiningFacility")]
+        [TestCase(TestMiningFacilities.ASTEROID_MINER, "AsteroidMiningFacility")]
+        [TestCase(TestMiningFacilities.TIBANNA_GAS_STATION, "TibannaGasStation")]
+        public void MiningFacilityCatalog_ResolvesCanonicalAddresses(MiningFacilityType type, string expected)
         {
-            Assert.That(MiningFacilityAssets.GetName(type), Is.EqualTo(expected));
+            MiningFacilityDefinition facility = EditorStructureCatalog.LoadFacilities().GetDefinition(type);
+            Assert.That(facility.DataAddress, Is.EqualTo(expected + "Data"));
+            Assert.That(facility.ViewAddress, Is.EqualTo(expected + "View"));
         }
 
         [Test]
-        public void MiningFacilityAssets_RejectUnknownTypes()
+        public void MiningFacilityCatalog_RejectsUnknownTypes()
         {
-            Assert.Throws<System.ArgumentOutOfRangeException>(() =>
-                MiningFacilityAssets.GetName((MiningFacilityType)999));
+            Assert.Throws<System.Collections.Generic.KeyNotFoundException>(() =>
+                EditorStructureCatalog.LoadFacilities().GetDefinition((MiningFacilityType)999));
         }
 
         [Test]
@@ -207,11 +210,11 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(data.MaxStartingMoney, Is.GreaterThan(data.MinStartingMoney));
         }
 
-        [TestCase("Empire", MiningFacilityType.TibannaGasStation)]
-        [TestCase("Rebellion", MiningFacilityType.TibannaGasStation)]
-        [TestCase("Underworld", MiningFacilityType.TibannaGasStation)]
-        [TestCase("Republic", MiningFacilityType.CommonMiner)]
-        [TestCase("Separatist", MiningFacilityType.CommonMiner)]
+        [TestCase("Empire", TestMiningFacilities.TIBANNA_GAS_STATION)]
+        [TestCase("Rebellion", TestMiningFacilities.TIBANNA_GAS_STATION)]
+        [TestCase("Underworld", TestMiningFacilities.TIBANNA_GAS_STATION)]
+        [TestCase("Republic", TestMiningFacilities.COMMON_MINER)]
+        [TestCase("Separatist", TestMiningFacilities.COMMON_MINER)]
         public void MiningRoster_HasOnlyItsFactionFacility(string faction, MiningFacilityType expected)
         {
             Assert.That(CreateRoster(faction).MiningFacilities.Keys, Is.EquivalentTo(new[] { expected }));
@@ -221,8 +224,8 @@ namespace EmpireAtWar.Tests.Editor
         public void TibannaGasStation_PreservesMiningEconomyAndHealth()
         {
             MiningFacilityCatalog catalog = Load<MiningFacilityCatalog>(SHARED_PATH + "MiningFacilityCatalog.asset");
-            FactionData original = catalog.Get(MiningFacilityType.CommonMiner);
-            FactionData tibanna = catalog.Get(MiningFacilityType.TibannaGasStation);
+            FactionData original = catalog.Get(TestMiningFacilities.COMMON_MINER);
+            FactionData tibanna = catalog.Get(TestMiningFacilities.TIBANNA_GAS_STATION);
             Assert.That(tibanna.Price, Is.EqualTo(original.Price));
             Assert.That(tibanna.BuildTime, Is.EqualTo(original.BuildTime));
             Assert.That(tibanna.MaxCount, Is.EqualTo(original.MaxCount));

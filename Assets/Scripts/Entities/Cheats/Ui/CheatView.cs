@@ -4,6 +4,7 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Players;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -188,7 +189,7 @@ namespace EmpireAtWar.Views.Cheats
         {
             foreach (DefendPlatformType platform in _platforms)
             {
-                GUILayout.Label(platform.ToString());
+                GUILayout.Label(StructureKeys.Get(platform));
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button("Add to Reinforcement", GUILayout.Height(BUTTON_HEIGHT)))
                     AddPlatformReinforcementRequested?.Invoke(platform);

@@ -4,6 +4,7 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
+using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Core;
 using EmpireAtWar.Platform.Assets;
@@ -20,6 +21,8 @@ namespace EmpireAtWar.Composition
             AssetRegistrations.RegisterShared<MiningFacilityCatalog>(builder, assets);
             AssetRegistrations.RegisterShared<DefendPlatformCatalog>(builder, assets);
             AssetRegistrations.RegisterShared<SuperWeaponCatalog>(builder, assets);
+            StructureKeys.Register(assets.Load<DefendPlatformCatalog>(nameof(DefendPlatformCatalog)),
+                assets.Load<MiningFacilityCatalog>(nameof(MiningFacilityCatalog)));
             AssetRegistrations.RegisterShared<WeaponsData>(builder, assets);
             AssetRegistrations.RegisterShared<DamageMatrixData>(builder, assets);
             CombatLogKeys.Register(assets.Load<WeaponsData>(nameof(WeaponsData)),

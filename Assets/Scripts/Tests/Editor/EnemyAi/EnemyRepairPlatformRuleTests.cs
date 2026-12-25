@@ -1,5 +1,5 @@
 using EmpireAtWar.Battle.EnemyAi;
-using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 
 namespace EmpireAtWar.Tests.Editor
@@ -10,9 +10,9 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void OnlyTheXq6RepairPlatformIsARepairPlatform()
         {
-            Assert.That(EnemyRepairPlatformRule.IsRepairPlatform(DefendPlatformType.Xq6Repair), Is.True);
-            Assert.That(EnemyRepairPlatformRule.IsRepairPlatform(DefendPlatformType.Xq6), Is.False);
-            Assert.That(EnemyRepairPlatformRule.IsRepairPlatform(DefendPlatformType.GolanIII), Is.False);
+            Assert.That(EditorStructureCatalog.LoadPlatforms().Get(TestDefendPlatforms.XQ6_REPAIR).IsRepairPlatform, Is.True);
+            Assert.That(EditorStructureCatalog.LoadPlatforms().Get(TestDefendPlatforms.XQ6).IsRepairPlatform, Is.False);
+            Assert.That(EditorStructureCatalog.LoadPlatforms().Get(TestDefendPlatforms.GOLAN_III).IsRepairPlatform, Is.False);
         }
 
         [Test]

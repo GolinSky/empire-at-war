@@ -440,8 +440,8 @@ namespace EmpireAtWar.Tests.Editor
             _map.SetBounds(-1000f, 1000f);
             Vector3 relay = new Vector3(400f, 0f, 0f);
             AddZone(TestPlayers.Enemy, relay);
-            AddPlatform(relay + new Vector3(70f, 0f, 0f), DefendPlatformType.QuadLaserSatellite);
-            AddPlatform(relay + new Vector3(-70f, 0f, 0f), DefendPlatformType.BattleAsteroid);
+            AddPlatform(relay + new Vector3(70f, 0f, 0f), TestDefendPlatforms.QUAD_LASER_SATELLITE);
+            AddPlatform(relay + new Vector3(-70f, 0f, 0f), TestDefendPlatforms.BATTLE_ASTEROID);
 
             SettleHeldZones();
             Assert.That(_enemyStructurePlacementService.TryGetDefensePosition(false, out _), Is.True);
@@ -594,7 +594,7 @@ namespace EmpireAtWar.Tests.Editor
             AddZone(TestPlayers.Enemy, relay);
             SettleHeldZones();
             Assert.That(_enemyStructurePlacementService.TryGetDefensePosition(false, out Vector3 spot), Is.True);
-            var bought = new DefendPlatformUnitRequest(new FactionData(), DefendPlatformType.Xq6);
+            var bought = new DefendPlatformUnitRequest(new FactionData(), TestDefendPlatforms.XQ6);
 
             _enemyStructurePlacementService.HoldPlatformSpot(bought, spot, false);
 
@@ -613,7 +613,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(_enemyStructurePlacementService.TryGetRepairPlatformPosition(out Vector3 spot), Is.True);
 
             _enemyStructurePlacementService.HoldPlatformSpot(
-                new DefendPlatformUnitRequest(new FactionData(), DefendPlatformType.Xq6Repair), spot, true);
+                new DefendPlatformUnitRequest(new FactionData(), TestDefendPlatforms.XQ6_REPAIR), spot, true);
 
             Assert.That(_enemyStructurePlacementService.TryGetRepairPlatformPosition(out _), Is.False,
                 "A second repairer is not bought for the same platform.");
@@ -663,7 +663,7 @@ namespace EmpireAtWar.Tests.Editor
             return zone;
         }
 
-        private void AddPlatform(Vector3 position, DefendPlatformType type = DefendPlatformType.Xq6)
+        private void AddPlatform(Vector3 position, DefendPlatformType type = TestDefendPlatforms.XQ6)
         {
             Transform platform = new GameObject("Defend platform").transform;
             platform.SetParent(_root.transform);
@@ -691,7 +691,7 @@ namespace EmpireAtWar.Tests.Editor
             public IReadOnlyList<IEntity> Targets => Array.Empty<IEntity>();
 
             public RepairPlatformEntity(long id, Transform transform, RepairProfile profile)
-                : base(id, transform, DefendPlatformType.Xq6Repair)
+                : base(id, transform, TestDefendPlatforms.XQ6_REPAIR)
             {
                 Profile = profile;
             }

@@ -62,15 +62,15 @@ namespace EmpireAtWar.Tests.Editor
                 TryGetFacade(out TFacade facade) ? facade : throw new System.InvalidOperationException(typeof(TFacade).Name);
         }
 
-        [TestCase(SiteFacilityType.QuadLaserSatellite, DefendPlatformType.QuadLaserSatellite, TestWeapons.DUAL_REPEATING_POINT_DEFENSE)]
-        [TestCase(SiteFacilityType.TurbolaserSatellite, DefendPlatformType.TurbolaserSatellite, TestWeapons.DUAL_MEDIUM_TURBOLASER)]
-        [TestCase(SiteFacilityType.IonSatellite, DefendPlatformType.IonSatellite, TestWeapons.MEDIUM_ION_CANNON)]
-        [TestCase(SiteFacilityType.MassDriverSatellite, DefendPlatformType.MassDriverSatellite, TestWeapons.MASS_DRIVER)]
-        [TestCase(SiteFacilityType.MissileSatellite, DefendPlatformType.MissileSatellite, TestWeapons.HEAVY_ASSAULT_MISSILE)]
+        [TestCase(SiteFacilityType.QuadLaserSatellite, TestDefendPlatforms.QUAD_LASER_SATELLITE, TestWeapons.DUAL_REPEATING_POINT_DEFENSE)]
+        [TestCase(SiteFacilityType.TurbolaserSatellite, TestDefendPlatforms.TURBOLASER_SATELLITE, TestWeapons.DUAL_MEDIUM_TURBOLASER)]
+        [TestCase(SiteFacilityType.IonSatellite, TestDefendPlatforms.ION_SATELLITE, TestWeapons.MEDIUM_ION_CANNON)]
+        [TestCase(SiteFacilityType.MassDriverSatellite, TestDefendPlatforms.MASS_DRIVER_SATELLITE, TestWeapons.MASS_DRIVER)]
+        [TestCase(SiteFacilityType.MissileSatellite, TestDefendPlatforms.MISSILE_SATELLITE, TestWeapons.HEAVY_ASSAULT_MISSILE)]
         public void Satellite_HasRegisteredWeaponPrefabAndData(SiteFacilityType facility,
             DefendPlatformType platform, WeaponType weapon)
         {
-            Assert.That(facility.ToSatelliteType(), Is.EqualTo(platform));
+            Assert.That(LoadSites().GetCost(facility).DefendPlatform, Is.EqualTo(platform));
             DefendPlatformData data = LoadData(platform);
             Assert.That(data.Income, Is.Zero);
             Assert.That(data.WeaponLoadout.Sum(entry => entry.Count), Is.GreaterThan(0));
@@ -82,7 +82,7 @@ namespace EmpireAtWar.Tests.Editor
             var catalog = AssetDatabase.LoadAssetAtPath<DefendPlatformCatalog>(
                 "Assets/Settings/Data/Factions/Shared/DefendPlatformCatalog.asset");
             Assert.That(catalog.Entries.ContainsKey(platform), Is.True);
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/Models/DefendStation/{platform}View.prefab");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Prefabs/Models/DefendStation/{StructureKeys.Get(platform)}View.prefab");
             Assert.That(prefab, Is.Not.Null);
             Assert.That(prefab.transform.localScale, Is.EqualTo(Vector3.one * 3f));
             HealthComponent health = prefab.GetComponentInChildren<HealthComponent>(true);
@@ -111,23 +111,22 @@ namespace EmpireAtWar.Tests.Editor
 
             }
             Assert.That(data.ComponentData.UsesHullHardPointBudget, Is.True, "Satellite turrets take their health from the hull budget.");
-            var sites = AssetDatabase.LoadAssetAtPath<CaptureSiteData>(
-                "Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset");
+            var sites = LoadSites();
             Assert.That(sites.GetAllowedFacilities(CaptureSiteKind.Satellite), Contains.Item(facility));
             Assert.That(sites.GetCost(facility).Icon, Is.Not.Null);
             Assert.That(sites.GetCost(facility).Icon.rect.size, Is.EqualTo(new Vector2(512f, 512f)));
         }
 
-        [TestCase(DefendPlatformType.QuadLaserSatellite)]
-        [TestCase(DefendPlatformType.TurbolaserSatellite)]
-        [TestCase(DefendPlatformType.IonSatellite)]
-        [TestCase(DefendPlatformType.MassDriverSatellite)]
-        [TestCase(DefendPlatformType.MissileSatellite)]
-        [TestCase(DefendPlatformType.RepairSatellite)]
+        [TestCase(TestDefendPlatforms.QUAD_LASER_SATELLITE)]
+        [TestCase(TestDefendPlatforms.TURBOLASER_SATELLITE)]
+        [TestCase(TestDefendPlatforms.ION_SATELLITE)]
+        [TestCase(TestDefendPlatforms.MASS_DRIVER_SATELLITE)]
+        [TestCase(TestDefendPlatforms.MISSILE_SATELLITE)]
+        [TestCase(TestDefendPlatforms.REPAIR_SATELLITE)]
         public void Satellite_ConstructionFitsReservedFootprintAndRestoresMaterials(DefendPlatformType platform)
         {
             GameObject instance = PrefabUtility.LoadPrefabContents(
-                $"Assets/Prefabs/Models/DefendStation/{platform}View.prefab");
+                $"Assets/Prefabs/Models/DefendStation/{StructureKeys.Get(platform)}View.prefab");
             try
             {
                 instance.transform.position = new Vector3(113f, -40f, 217f);
@@ -179,8 +178,8 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        [TestCase(DefendPlatformType.QuadLaserSatellite, HardPointType.PointDefense)]
-        [TestCase(DefendPlatformType.TurbolaserSatellite, HardPointType.Weapon)]
+        [TestCase(TestDefendPlatforms.QUAD_LASER_SATELLITE, HardPointType.PointDefense)]
+        [TestCase(TestDefendPlatforms.TURBOLASER_SATELLITE, HardPointType.Weapon)]
         public void DestroyedSatelliteTurret_IsNotRestoredByRepairOrShieldRegeneration(
             DefendPlatformType platform, HardPointType type)
         {
@@ -202,14 +201,14 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(model.Shields, Is.EqualTo(data.ComponentData.Shields));
         }
 
-        [TestCase(DefendPlatformType.QuadLaserSatellite, "Quad Laser Satellite")]
-        [TestCase(DefendPlatformType.TurbolaserSatellite, "Turbolaser Satellite")]
-        [TestCase(DefendPlatformType.IonSatellite, "Ion Satellite")]
-        [TestCase(DefendPlatformType.MassDriverSatellite, "Mass Driver Satellite")]
-        [TestCase(DefendPlatformType.MissileSatellite, "Missile Satellite")]
-        [TestCase(DefendPlatformType.RepairSatellite, "Repair Satellite")]
-        [TestCase(DefendPlatformType.Xq6Repair, "XQ-6 Repair")]
-        [TestCase(DefendPlatformType.BattleAsteroid, "Battle Asteroid")]
+        [TestCase(TestDefendPlatforms.QUAD_LASER_SATELLITE, "Quad Laser Satellite")]
+        [TestCase(TestDefendPlatforms.TURBOLASER_SATELLITE, "Turbolaser Satellite")]
+        [TestCase(TestDefendPlatforms.ION_SATELLITE, "Ion Satellite")]
+        [TestCase(TestDefendPlatforms.MASS_DRIVER_SATELLITE, "Mass Driver Satellite")]
+        [TestCase(TestDefendPlatforms.MISSILE_SATELLITE, "Missile Satellite")]
+        [TestCase(TestDefendPlatforms.REPAIR_SATELLITE, "Repair Satellite")]
+        [TestCase(TestDefendPlatforms.XQ6_REPAIR, "XQ-6 Repair")]
+        [TestCase(TestDefendPlatforms.BATTLE_ASTEROID, "Battle Asteroid")]
         public void EntityTooltip_ShowsPlatformTypeAsTitle(DefendPlatformType platform, string expectedTitle)
         {
             var catalog = AssetDatabase.LoadAssetAtPath<DefendPlatformCatalog>(
@@ -222,19 +221,19 @@ namespace EmpireAtWar.Tests.Editor
             TooltipContent content = new EntityTooltipContent(null, null, catalog, null).Build(entity, "Player");
 
             Assert.That(content.Title, Is.EqualTo(expectedTitle));
-            if (platform == DefendPlatformType.BattleAsteroid)
+            if (platform == TestDefendPlatforms.BATTLE_ASTEROID)
                 Assert.That(content.Stats.Select(stat => stat.Label), Is.EquivalentTo(new[] { "Hull", "Shields" }));
             Assert.That(content.Status, Is.EqualTo("Owner: Player · Structure"));
-            if (platform != DefendPlatformType.BattleAsteroid)
+            if (platform != TestDefendPlatforms.BATTLE_ASTEROID)
                 Assert.That(icons.Resolve(content.IconKey), Is.Not.Null);
         }
 
         [Test]
         public void RepairSatellite_IsAnUnarmedBuildableSatelliteWithARepairProfileAndRangeRing()
         {
-            Assert.That(SiteFacilityType.RepairSatellite.ToSatelliteType(), Is.EqualTo(DefendPlatformType.RepairSatellite));
+            Assert.That(LoadSites().GetCost(SiteFacilityType.RepairSatellite).DefendPlatform, Is.EqualTo(TestDefendPlatforms.REPAIR_SATELLITE));
             Assert.That(SiteFacilityTypeExtensions.IsSatellite(SiteFacilityType.RepairSatellite), Is.True);
-            DefendPlatformData data = LoadData(DefendPlatformType.RepairSatellite);
+            DefendPlatformData data = LoadData(TestDefendPlatforms.REPAIR_SATELLITE);
             Assert.That(data.Income, Is.Zero);
             Assert.That(data.WeaponLoadout, Is.Empty);
             RepairProfile profile = data.RepairProfile;
@@ -247,9 +246,8 @@ namespace EmpireAtWar.Tests.Editor
 
             var catalog = AssetDatabase.LoadAssetAtPath<DefendPlatformCatalog>(
                 "Assets/Settings/Data/Factions/Shared/DefendPlatformCatalog.asset");
-            Assert.That(catalog.Entries.ContainsKey(DefendPlatformType.RepairSatellite), Is.True);
-            var sites = AssetDatabase.LoadAssetAtPath<CaptureSiteData>(
-                "Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset");
+            Assert.That(catalog.Entries.ContainsKey(TestDefendPlatforms.REPAIR_SATELLITE), Is.True);
+            var sites = LoadSites();
             Assert.That(sites.GetAllowedFacilities(CaptureSiteKind.Satellite), Contains.Item(SiteFacilityType.RepairSatellite));
             SiteFacilityCost cost = sites.GetCost(SiteFacilityType.RepairSatellite);
             Assert.That(cost.Price, Is.GreaterThan(0f));
@@ -274,10 +272,13 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(renderer.sharedMaterial.shader.name, Is.EqualTo("EmpireAtWar/Vfx/SelectionRange"));
         }
 
+        private static CaptureSiteData LoadSites() => AssetDatabase.LoadAssetAtPath<CaptureSiteData>(
+            "Assets/Settings/Data/Models/CaptureSites/CaptureSiteData.asset");
+
         private static DefendPlatformData LoadData(DefendPlatformType platform)
         {
             var data = AssetDatabase.LoadAssetAtPath<DefendPlatformData>(
-                $"Assets/Settings/Data/Models/DefendPlatform/{platform}Data.asset");
+                $"Assets/Settings/Data/Models/DefendPlatform/{StructureKeys.Get(platform)}Data.asset");
             Assert.That(data, Is.Not.Null);
             return data;
         }

@@ -14,31 +14,32 @@ namespace EmpireAtWar.Battle.Entities.DefendPlatforms
 {
     public class DefendPlatformInstaller : DynamicEntityInstaller<DefendPlatform, DefendPlatformData>
     {
-        private readonly DefendPlatformType _type;
+        private readonly DefendPlatformDefinition _definition;
         private readonly float _buildTime;
 
         public DefendPlatformInstaller(DefendPlatform view, DefendPlatformData data, ILocalPlayer localPlayer,
-            PlayerId owner, long entityId, Vector3 position, DefendPlatformType type, float buildTime = 0f)
+            PlayerId owner, long entityId, Vector3 position, DefendPlatformDefinition definition, float buildTime = 0f)
             : base(view, data, localPlayer, owner, entityId, position)
         {
-            _type = type;
+            _definition = definition;
             _buildTime = buildTime;
         }
 
         protected override void InstallFeatures(IContainerBuilder builder)
         {
-            bool isProductionBase = _type == DefendPlatformType.GolanIII || _type == DefendPlatformType.Empress;
+            bool isProductionBase = _definition.IsProductionBase;
             builder.RegisterInstance(Data);
             builder.RegisterInstance(_buildTime);
             EntityFeatureBindings.RegisterComponent(builder, View.Construction);
-            builder.RegisterInstance(_type);
+            builder.RegisterInstance(_definition);
+            builder.RegisterInstance(_definition.PlatformType);
             builder.RegisterInstance(Data.ComponentData).AsSelf().As<IRadarData, IVisionData, ISpawnBlockerData>();
             builder.Register<HealthTooltipFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<DefendPlatformTypeFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<StructureKindFacade>(Lifetime.Singleton).AsImplementedInterfaces()
-                .WithParameter(StructureKind.DefendPlatform).WithParameter("typeId", (int)_type);
+                .WithParameter(StructureKind.DefendPlatform).WithParameter("typeId", (int)_definition.PlatformType);
             builder.Register<StructureSaveFacade>(Lifetime.Singleton).AsImplementedInterfaces()
-                .WithParameter(StructureKind.DefendPlatform).WithParameter("type", (int)_type);
+                .WithParameter(StructureKind.DefendPlatform).WithParameter("type", (int)_definition.PlatformType);
             if (isProductionBase) builder.Register<ProductionBaseFacade>(Lifetime.Singleton).AsImplementedInterfaces();
             EntityFeatureBindings.RegisterSelection(builder, Bindings, SelectionType.DefendPlatform,
                 isProductionBase ? SelectionType.Base : SelectionType.DefendPlatform);

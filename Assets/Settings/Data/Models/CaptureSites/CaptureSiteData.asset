@@ -22,6 +22,9 @@ MonoBehaviour:
         <Name>k__BackingField: Asteroid Mine
         <Price>k__BackingField: 600
         <BuildTime>k__BackingField: 25
+        <Builds>k__BackingField: 1
+        <MiningFacility>k__BackingField: 2
+        <DefendPlatform>k__BackingField: 0
     - key: 1
       value:
         <Icon>k__BackingField: {fileID: 21300000, guid: f4308d6ba01d34f25bb6e197b56f9bb4,
@@ -30,6 +33,9 @@ MonoBehaviour:
         <Name>k__BackingField: Battle Asteroid
         <Price>k__BackingField: 1600
         <BuildTime>k__BackingField: 30
+        <Builds>k__BackingField: 2
+        <MiningFacility>k__BackingField: 0
+        <DefendPlatform>k__BackingField: 1
     - key: 2
       value:
         <Icon>k__BackingField: {fileID: 21300000, guid: 4f34eb7cb55a9c24abc10d378515d62e,
@@ -38,6 +44,9 @@ MonoBehaviour:
         <Name>k__BackingField: Quad Laser Satellite
         <Price>k__BackingField: 300
         <BuildTime>k__BackingField: 21
+        <Builds>k__BackingField: 2
+        <MiningFacility>k__BackingField: 0
+        <DefendPlatform>k__BackingField: 4
     - key: 3
       value:
         <Icon>k__BackingField: {fileID: 21300000, guid: 514bfb32fe0d62847bd99758ec3b05bd,
@@ -46,6 +55,9 @@ MonoBehaviour:
         <Name>k__BackingField: Turbolaser Satellite
         <Price>k__BackingField: 500
         <BuildTime>k__BackingField: 25
+        <Builds>k__BackingField: 2
+        <MiningFacility>k__BackingField: 0
+        <DefendPlatform>k__BackingField: 5
     - key: 4
       value:
         <Icon>k__BackingField: {fileID: 21300000, guid: ea3a41aea9ac2814f8151acea48c72a0,
@@ -54,6 +66,9 @@ MonoBehaviour:
         <Name>k__BackingField: Ion Satellite
         <Price>k__BackingField: 400
         <BuildTime>k__BackingField: 23
+        <Builds>k__BackingField: 2
+        <MiningFacility>k__BackingField: 0
+        <DefendPlatform>k__BackingField: 6
     - key: 5
       value:
         <Icon>k__BackingField: {fileID: 21300000, guid: 26f532f229fa8e64a8505e23c65bd5cf,
@@ -62,6 +77,9 @@ MonoBehaviour:
         <Name>k__BackingField: Mass Driver Satellite
         <Price>k__BackingField: 1600
         <BuildTime>k__BackingField: 47
+        <Builds>k__BackingField: 2
+        <MiningFacility>k__BackingField: 0
+        <DefendPlatform>k__BackingField: 7
     - key: 6
       value:
         <Icon>k__BackingField: {fileID: 21300000, guid: 3285d703aec4dab419f58b760f903d38,
@@ -70,6 +88,9 @@ MonoBehaviour:
         <Name>k__BackingField: Missile Satellite
         <Price>k__BackingField: 1000
         <BuildTime>k__BackingField: 35
+        <Builds>k__BackingField: 2
+        <MiningFacility>k__BackingField: 0
+        <DefendPlatform>k__BackingField: 8
     - key: 7
       value:
         <Icon>k__BackingField: {fileID: 21300000, guid: d846cedf6810ffb4ea05703dbeeee74c,
@@ -78,6 +99,9 @@ MonoBehaviour:
         <Name>k__BackingField: Repair Satellite
         <Price>k__BackingField: 500
         <BuildTime>k__BackingField: 25
+        <Builds>k__BackingField: 2
+        <MiningFacility>k__BackingField: 0
+        <DefendPlatform>k__BackingField: 9
   allowedFacilities:
     keyValue:
     - key: 0

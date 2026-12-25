@@ -1326,8 +1326,8 @@ namespace EmpireAtWar.Tests.Editor
                 playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                 secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
             UnitRequest request = platform
-                ? new DefendPlatformUnitRequest(faction, DefendPlatformType.Xq6)
-                : new MiningFacilityUnitRequest(faction, MiningFacilityType.CommonMiner);
+                ? new DefendPlatformUnitRequest(faction, TestDefendPlatforms.XQ6)
+                : new MiningFacilityUnitRequest(faction, TestMiningFacilities.COMMON_MINER);
 
             controller.Purchase(request);
 
@@ -1370,7 +1370,7 @@ namespace EmpireAtWar.Tests.Editor
                 squadronCommander: null, owner: TestPlayers.CreateDuel().Get(TestPlayers.Enemy),
                 playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                 secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
-            var platform = new DefendPlatformUnitRequest(faction, DefendPlatformType.Xq6);
+            var platform = new DefendPlatformUnitRequest(faction, TestDefendPlatforms.XQ6);
             controller.Purchase(platform);
 
             access.CanProduce = false;

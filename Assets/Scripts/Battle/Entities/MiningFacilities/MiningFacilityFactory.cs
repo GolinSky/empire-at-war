@@ -39,14 +39,16 @@ namespace EmpireAtWar.Battle.Entities.MiningFacilities
         /// <summary>Creates a facility with a known id, e.g. one restored from a save.</summary>
         public IEntity Create(PlayerId owner, MiningFacilityType type, Vector3 position, long entityId, float? buildDuration = null)
         {
-            MiningFacilityData data = Assets.Load<MiningFacilityData>(MiningFacilityAssets.GetDataKey(type));
-            float buildTime = buildDuration ?? (type == MiningFacilityType.AsteroidMiner
-                ? Assets.Load<CaptureSiteData>(nameof(CaptureSiteData)).GetCost(SiteFacilityType.Mining).BuildTime
-                : _catalog.Get(type == MiningFacilityType.BattleMiner ? MiningFacilityType.CommonMiner : type).BuildTime);
-            float income = GetIncome(owner, type, data);
-            return SpawnEntity(Assets.LoadComponent<MiningFacility>(MiningFacilityAssets.GetViewKey(type)), position, Quaternion.identity,
+            MiningFacilityDefinition definition = _catalog.GetDefinition(type);
+            MiningFacilityData data = Assets.Load<MiningFacilityData>(definition.DataAddress);
+            // A facility without a purchase row is built by a capture site, which holds its build time.
+            float buildTime = buildDuration ?? (_catalog.TryGetPurchase(type, out FactionData purchase)
+                ? purchase.BuildTime
+                : Assets.Load<CaptureSiteData>(nameof(CaptureSiteData)).GetFacilityCost(type).BuildTime);
+            float income = GetIncome(owner, definition, data);
+            return SpawnEntity(Assets.LoadComponent<MiningFacility>(definition.ViewAddress), position, Quaternion.identity,
                 (builder, view) => new MiningFacilityInstaller(view, data,
-                    _localPlayer, owner, entityId, position, type, income, buildTime).Install(builder));
+                    _localPlayer, owner, entityId, position, definition, income, buildTime).Install(builder));
         }
 
         /// <summary>
@@ -54,9 +56,9 @@ namespace EmpireAtWar.Battle.Entities.MiningFacilities
         /// same on every map size and player count; in Survival the defenders' team shares the ring's pool. Station
         /// miners, and mines on a map without mining spots, pay the income of their data.
         /// </summary>
-        private float GetIncome(PlayerId owner, MiningFacilityType type, MiningFacilityData data)
+        private float GetIncome(PlayerId owner, MiningFacilityDefinition definition, MiningFacilityData data)
         {
-            if (type != MiningFacilityType.AsteroidMiner) return data.Income;
+            if (!definition.PaysPoolShare) return data.Income;
             int spots = 0;
             foreach (ICaptureSiteDirectory directory in _sites)
                 foreach (ICaptureSite site in directory.Sites)

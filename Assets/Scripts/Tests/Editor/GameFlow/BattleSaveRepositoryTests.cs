@@ -24,12 +24,12 @@ namespace EmpireAtWar.Tests.Editor
         private string _directory;
         private JsonBattleSaveRepository _repository;
 
-        [TestCase(SiteFacilityType.QuadLaserSatellite, DefendPlatformType.QuadLaserSatellite)]
-        [TestCase(SiteFacilityType.TurbolaserSatellite, DefendPlatformType.TurbolaserSatellite)]
-        [TestCase(SiteFacilityType.IonSatellite, DefendPlatformType.IonSatellite)]
-        [TestCase(SiteFacilityType.MassDriverSatellite, DefendPlatformType.MassDriverSatellite)]
-        [TestCase(SiteFacilityType.MissileSatellite, DefendPlatformType.MissileSatellite)]
-        [TestCase(SiteFacilityType.RepairSatellite, DefendPlatformType.RepairSatellite)]
+        [TestCase(SiteFacilityType.QuadLaserSatellite, TestDefendPlatforms.QUAD_LASER_SATELLITE)]
+        [TestCase(SiteFacilityType.TurbolaserSatellite, TestDefendPlatforms.TURBOLASER_SATELLITE)]
+        [TestCase(SiteFacilityType.IonSatellite, TestDefendPlatforms.ION_SATELLITE)]
+        [TestCase(SiteFacilityType.MassDriverSatellite, TestDefendPlatforms.MASS_DRIVER_SATELLITE)]
+        [TestCase(SiteFacilityType.MissileSatellite, TestDefendPlatforms.MISSILE_SATELLITE)]
+        [TestCase(SiteFacilityType.RepairSatellite, TestDefendPlatforms.REPAIR_SATELLITE)]
         public void SatellitePad_RoundTripsOwnerConstructionAndFacility(SiteFacilityType type, DefendPlatformType platform)
         {
             BattleSave template = CreateSave(Skirmish(), BattleSaveSlot.Quicksave, DateTime.UtcNow);

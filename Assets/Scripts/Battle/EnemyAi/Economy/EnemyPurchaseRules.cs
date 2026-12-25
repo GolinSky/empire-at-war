@@ -5,6 +5,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.Squadrons;
+using EmpireAtWar.Battle.Entities.Structures;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
@@ -159,7 +160,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                      in _factionModel.MiningFactions)
             {
                 count += _unitLimitModel.GetReservedCount<MiningFacilityUnitRequest>(
-                    option.Key.ToString());
+                    StructureKeys.Get(option.Key));
             }
 
             return count;
@@ -172,7 +173,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                      in _factionModel.DefendPlatforms)
             {
                 count += _unitLimitModel.GetReservedCount<DefendPlatformUnitRequest>(
-                    option.Key.ToString());
+                    StructureKeys.Get(option.Key));
             }
 
             return count;

@@ -313,7 +313,7 @@ namespace EmpireAtWar.Tests.Editor
             var station = CreateEntity(entities, 1, TestPlayers.Human,
                 new StructureKindFacade(StructureKind.SecondStation, (int)TestFactions.REPUBLIC), new StationLevelFacade(level));
             var platform = CreateEntity(entities, 2, TestPlayers.Enemy,
-                new StructureKindFacade(StructureKind.DefendPlatform, (int)DefendPlatformType.GolanIII));
+                new StructureKindFacade(StructureKind.DefendPlatform, (int)TestDefendPlatforms.GOLAN_III));
             station.Initialize();
             platform.Initialize();
             state.SetState(BattleState.Running);
@@ -332,12 +332,12 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(stationLoss.StationLevel, Is.EqualTo(3));
             Assert.That(stationLoss.Count, Is.EqualTo(1));
             var rebuiltPlatform = CreateEntity(entities, 3, TestPlayers.Enemy,
-                new StructureKindFacade(StructureKind.DefendPlatform, (int)DefendPlatformType.GolanIII));
+                new StructureKindFacade(StructureKind.DefendPlatform, (int)TestDefendPlatforms.GOLAN_III));
             rebuiltPlatform.Initialize();
             ((Health)rebuiltPlatform.Status).Destroy();
             BattleUnitLoss platformLoss = tracker.GetEnemyLosses().Single();
             Assert.That(platformLoss.Kind, Is.EqualTo(BattleLossKind.DefendPlatform));
-            Assert.That(platformLoss.DefendPlatformType, Is.EqualTo(DefendPlatformType.GolanIII));
+            Assert.That(platformLoss.DefendPlatformType, Is.EqualTo(TestDefendPlatforms.GOLAN_III));
             Assert.That(platformLoss.Count, Is.EqualTo(2));
 
             source.RestoreBeforeUnits(BattleSave.FromJson("{}"));

@@ -34,17 +34,17 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Describe_ResolvesEveryMiningFacilityType()
         {
-            foreach (MiningFacilityType type in Enum.GetValues(typeof(MiningFacilityType)))
+            foreach (MiningFacilityDefinition facility in EditorStructureCatalog.LoadFacilities().Facilities)
                 Assert.DoesNotThrow(() => _catalog.Describe(
-                    new[] { new BattleUnitLoss(BattleLossKind.MiningFacility, (int)type, 1) }), type.ToString());
+                    new[] { new BattleUnitLoss(BattleLossKind.MiningFacility, (int)facility.FacilityType, 1) }), facility.Key);
         }
 
         [Test]
         public void Describe_ResolvesEveryDefendPlatformType()
         {
-            foreach (DefendPlatformType type in Enum.GetValues(typeof(DefendPlatformType)))
+            foreach (DefendPlatformDefinition platform in EditorStructureCatalog.LoadPlatforms().Platforms)
                 Assert.DoesNotThrow(() => _catalog.Describe(
-                    new[] { new BattleUnitLoss(BattleLossKind.DefendPlatform, (int)type, 1) }), type.ToString());
+                    new[] { new BattleUnitLoss(BattleLossKind.DefendPlatform, (int)platform.PlatformType, 1) }), platform.Key);
         }
 
         [Test]

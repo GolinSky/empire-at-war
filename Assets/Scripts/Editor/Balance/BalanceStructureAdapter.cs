@@ -27,18 +27,25 @@ namespace EmpireAtWar.Editor.Balance
                 foreach (MiningFacilityType id in faction.MiningFacilities)
                     Buildable(registry, faction, registry.Resolve<MiningFacilityCatalog>(), (int)id,
                         BalanceAssetResolver.Load<MiningFacilityData>(mapping.GetAssetKey(nameof(MiningFacilityData))), "Mining facility", "MiningFacilityView", mapping);
+                DefendPlatformCatalog platforms = registry.Resolve<DefendPlatformCatalog>();
                 foreach (DefendPlatformType id in faction.DefendPlatforms)
-                    Buildable(registry, faction, registry.Resolve<DefendPlatformCatalog>(), (int)id,
-                        BalanceAssetResolver.Load<DefendPlatformData>(mapping.GetAssetKey(DefendPlatformAssets.GetDataName(id))), "Defense platform",
-                        DefendPlatformAssets.GetViewName(id), mapping);
+                {
+                    DefendPlatformDefinition platform = platforms.GetDefinition(id);
+                    Buildable(registry, faction, platforms, (int)id,
+                        BalanceAssetResolver.Load<DefendPlatformData>(mapping.GetAssetKey(platform.DataAddress)), "Defense platform",
+                        platform.ViewAddress, mapping);
+                }
+
+
                 CaptureSiteData sites = registry.Resolve<CaptureSiteData>();
                 foreach (SiteFacilityType type in sites.GetAllowedFacilities(CaptureSiteKind.Satellite))
                 {
-                    string key = type.ToSatelliteType().ToString();
+                    DefendPlatformType platformType = sites.GetCost(type).DefendPlatform;
+                    string key = platforms.GetDefinition(platformType).Key;
                     BalanceUnit satellite = Structure(registry, faction,
                         BalanceAssetResolver.Load<DefendPlatformData>(mapping.GetAssetKey(key + "Data")), key,
                         sites.GetCost(type).Name, key + "View", mapping);
-                    satellite.Icon = registry.Resolve<DefendPlatformCatalog>().Get(type.ToSatelliteType()).Icon;
+                    satellite.Icon = registry.Resolve<DefendPlatformCatalog>().Get(platformType).Icon;
                     using (SerializedObject serialized = new SerializedObject(sites))
                     {
                         SerializedProperty value = BalanceRegistration.Keyed(serialized, "facilityCosts.keyValue")

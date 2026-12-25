@@ -65,37 +65,19 @@ namespace EmpireAtWar.Battle.Map
             Action<float> onConstructionProgress)
         {
             long entityId = _ids.GenerateUniqueId();
-            switch (facilityType)
+            SiteFacilityCost cost = _data.GetCost(facilityType);
+            IEntity facility = cost.Builds switch
             {
-                case SiteFacilityType.Mining:
-                    IEntity facility = _miningFacilityFactory.Create(
-                        _owner, MiningFacilityType.AsteroidMiner, position, entityId, buildDuration: _data.GetCost(facilityType).BuildTime);
-                    facility.GetFacade<IUnitDestroyedFacade>().Destroyed += onDestroyed;
-                    facility.GetFacade<IConstructionFacade>().ProgressChanged += onConstructionProgress;
-                    onConstructionProgress(facility.GetFacade<IConstructionFacade>().Progress);
-                    break;
-                case SiteFacilityType.BattleAsteroid:
-                    IEntity battleAsteroid = _defendPlatformFactory.Create(
-                        _owner, DefendPlatformType.BattleAsteroid, position, entityId, buildDuration: _data.GetCost(facilityType).BuildTime);
-                    battleAsteroid.GetFacade<IUnitDestroyedFacade>().Destroyed += onDestroyed;
-                    battleAsteroid.GetFacade<IConstructionFacade>().ProgressChanged += onConstructionProgress;
-                    onConstructionProgress(battleAsteroid.GetFacade<IConstructionFacade>().Progress);
-                    break;
-                case SiteFacilityType.QuadLaserSatellite:
-                case SiteFacilityType.TurbolaserSatellite:
-                case SiteFacilityType.IonSatellite:
-                case SiteFacilityType.MassDriverSatellite:
-                case SiteFacilityType.MissileSatellite:
-                case SiteFacilityType.RepairSatellite:
-                    IEntity satellite = _defendPlatformFactory.Create(_owner, facilityType.ToSatelliteType(), position, entityId,
-                        buildDuration: _data.GetCost(facilityType).BuildTime);
-                    satellite.GetFacade<IUnitDestroyedFacade>().Destroyed += onDestroyed;
-                    satellite.GetFacade<IConstructionFacade>().ProgressChanged += onConstructionProgress;
-                    onConstructionProgress(satellite.GetFacade<IConstructionFacade>().Progress);
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(facilityType), facilityType, null);
-            }
+                StructureKind.MiningFacility => _miningFacilityFactory.Create(
+                    _owner, cost.MiningFacility, position, entityId, buildDuration: cost.BuildTime),
+                StructureKind.DefendPlatform => _defendPlatformFactory.Create(
+                    _owner, cost.DefendPlatform, position, entityId, buildDuration: cost.BuildTime),
+                _ => throw new ArgumentOutOfRangeException(nameof(facilityType), facilityType,
+                    $"A capture site cannot build a {cost.Builds}.")
+            };
+            facility.GetFacade<IUnitDestroyedFacade>().Destroyed += onDestroyed;
+            facility.GetFacade<IConstructionFacade>().ProgressChanged += onConstructionProgress;
+            onConstructionProgress(facility.GetFacade<IConstructionFacade>().Progress);
 
             return entityId;
         }

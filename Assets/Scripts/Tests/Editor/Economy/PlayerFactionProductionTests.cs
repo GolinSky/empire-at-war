@@ -217,8 +217,8 @@ namespace EmpireAtWar.Tests.Editor
             ProductionModel model = CreateModel();
             FactionData data = CreateFactionData(maxCount: 1, buildTime: 30);
             UnitRequest structure = platform
-                ? new DefendPlatformUnitRequest(data, DefendPlatformType.Xq6)
-                : new MiningFacilityUnitRequest(data, MiningFacilityType.CommonMiner);
+                ? new DefendPlatformUnitRequest(data, TestDefendPlatforms.XQ6)
+                : new MiningFacilityUnitRequest(data, TestMiningFacilities.COMMON_MINER);
             var completed = new List<UnitRequest>();
             model.OnUnitCompleted += completed.Add;
 
@@ -247,8 +247,8 @@ namespace EmpireAtWar.Tests.Editor
             for (int id = 1; id <= PurchaseLimits.MAX_ACTIVE_PIPELINES; id++)
                 model.QueueUnit(new LevelUnitRequest(data, id));
             UnitRequest structure = platform
-                ? new DefendPlatformUnitRequest(data, DefendPlatformType.Xq6)
-                : new MiningFacilityUnitRequest(data, MiningFacilityType.CommonMiner);
+                ? new DefendPlatformUnitRequest(data, TestDefendPlatforms.XQ6)
+                : new MiningFacilityUnitRequest(data, TestMiningFacilities.COMMON_MINER);
 
             Assert.That(model.CanQueueUnit(structure), Is.False);
             Assert.Throws<System.InvalidOperationException>(() => model.QueueUnit(structure));
@@ -262,8 +262,8 @@ namespace EmpireAtWar.Tests.Editor
             ProductionModel model = CreateModel();
             FactionData data = CreateFactionData(maxCount: 1, buildTime: 30);
             UnitRequest structure = platform
-                ? new DefendPlatformUnitRequest(data, DefendPlatformType.Xq6)
-                : new MiningFacilityUnitRequest(data, MiningFacilityType.CommonMiner);
+                ? new DefendPlatformUnitRequest(data, TestDefendPlatforms.XQ6)
+                : new MiningFacilityUnitRequest(data, TestMiningFacilities.COMMON_MINER);
             model.QueueUnit(structure);
 
             Assert.That(model.TryCancelCurrentUnit(structure.Id, out UnitRequest cancelled), Is.True);
@@ -282,8 +282,8 @@ namespace EmpireAtWar.Tests.Editor
             typeof(FactionData).GetField("isHero", PRIVATE_INSTANCE).SetValue(data, kind == "Hero");
             UnitRequest request = kind switch
             {
-                "Mining" => new MiningFacilityUnitRequest(data, MiningFacilityType.CommonMiner),
-                "Platform" => new DefendPlatformUnitRequest(data, DefendPlatformType.Xq6),
+                "Mining" => new MiningFacilityUnitRequest(data, TestMiningFacilities.COMMON_MINER),
+                "Platform" => new DefendPlatformUnitRequest(data, TestDefendPlatforms.XQ6),
                 _ => new ShipUnitRequest(data, TestUnits.HOME_ONE)
             };
             model.QueueUnit(request);
@@ -306,7 +306,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             ProductionModel model = CreateModel();
             UnitRequest request = new MiningFacilityUnitRequest(
-                CreateFactionData(maxCount: 2, buildTime: 10), MiningFacilityType.CommonMiner);
+                CreateFactionData(maxCount: 2, buildTime: 10), TestMiningFacilities.COMMON_MINER);
             var queue = new[] { new ProductionQueueItem(request) };
 
             model.ReplaceQueue(queue, new[] { request });
@@ -337,13 +337,13 @@ namespace EmpireAtWar.Tests.Editor
                 FactionData structureData = CreateFactionData(1, 1);
                 FactionData heroData = CreateFactionData(1, 1);
                 typeof(FactionData).GetField("isHero", PRIVATE_INSTANCE).SetValue(heroData, true);
-                roster.MiningFacilities.Add(MiningFacilityType.CommonMiner, structureData);
-                roster.DefendPlatforms.Add(DefendPlatformType.Xq6, structureData);
+                roster.MiningFacilities.Add(TestMiningFacilities.COMMON_MINER, structureData);
+                roster.DefendPlatforms.Add(TestDefendPlatforms.XQ6, structureData);
                 roster.Ships.Add(TestUnits.HOME_ONE, heroData);
                 UnitRequest[] requests =
                 {
-                    new MiningFacilityUnitRequest(structureData, MiningFacilityType.CommonMiner),
-                    new DefendPlatformUnitRequest(structureData, DefendPlatformType.Xq6),
+                    new MiningFacilityUnitRequest(structureData, TestMiningFacilities.COMMON_MINER),
+                    new DefendPlatformUnitRequest(structureData, TestDefendPlatforms.XQ6),
                     new ShipUnitRequest(heroData, TestUnits.HOME_ONE)
                 };
                 StationLevelData levels = AssetDatabase.LoadAssetAtPath<StationLevelData>(

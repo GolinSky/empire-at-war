@@ -5,6 +5,7 @@ using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Battle.Entities.Structures;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Services.Cheats;
 using EmpireAtWar.Views.Cheats;
@@ -272,14 +273,14 @@ namespace EmpireAtWar.Presenters.Cheats
         private void AddPlatformReinforcement(DefendPlatformType type)
         {
             _worldCheats.AddPlatformReinforcement(new DefendPlatformUnitRequest(_platformCatalog.Get(type), type));
-            _view.SetStatus($"Added {type} to reinforcement.");
+            _view.SetStatus($"Added {StructureKeys.Get(type)} to reinforcement.");
         }
 
         private void SpawnPlatform(DefendPlatformType type)
         {
             bool spawned = _worldCheats.ForceSpawnPlatform(
                 new DefendPlatformUnitRequest(_platformCatalog.Get(type), type));
-            _view.SetStatus(spawned ? $"Spawned {type} in the home area."
+            _view.SetStatus(spawned ? $"Spawned {StructureKeys.Get(type)} in the home area."
                 : "No valid defense platform position is available in the home area.");
         }
 

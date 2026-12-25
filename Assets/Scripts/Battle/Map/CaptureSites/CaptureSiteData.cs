@@ -1,4 +1,8 @@
 using System.Collections.Generic;
+using System.Linq;
+using EmpireAtWar.Battle.Entities.DefendPlatforms;
+using EmpireAtWar.Battle.Entities.MiningFacilities;
+using EmpireAtWar.Battle.Entities.Structures;
 using UnityEngine;
 using EmpireAtWar.Core;
 using Utilities.ScriptUtils.EditorSerialization;
@@ -34,5 +38,13 @@ namespace EmpireAtWar.Battle.Map
         {
             return facilityCosts.Dictionary[facilityType];
         }
+
+        /// <summary>The row of the slot that builds this platform.</summary>
+        public SiteFacilityCost GetPlatformCost(DefendPlatformType platform) => facilityCosts.Dictionary.Values.First(
+            cost => cost.Builds == StructureKind.DefendPlatform && cost.DefendPlatform == platform);
+
+        /// <summary>The row of the slot that builds this mining facility.</summary>
+        public SiteFacilityCost GetFacilityCost(MiningFacilityType facility) => facilityCosts.Dictionary.Values.First(
+            cost => cost.Builds == StructureKind.MiningFacility && cost.MiningFacility == facility);
     }
 }

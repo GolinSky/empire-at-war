@@ -266,9 +266,11 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         private void LoadOptions()
         {
+            DefendPlatformCatalog platforms = _assets.Load<DefendPlatformCatalog>(nameof(DefendPlatformCatalog));
             foreach (SiteFacilityType type in _siteData.GetAllowedFacilities(CaptureSiteKind.Satellite))
             {
-                DefendPlatformData data = _assets.Load<DefendPlatformData>(DefendPlatformAssets.GetDataName(type.ToSatelliteType()));
+                DefendPlatformData data = _assets.Load<DefendPlatformData>(
+                    platforms.GetDefinition(_siteData.GetCost(type).DefendPlatform).DataAddress);
                 EntityComponentData components = data.ComponentData;
                 if (type == SiteFacilityType.RepairSatellite)
                 {

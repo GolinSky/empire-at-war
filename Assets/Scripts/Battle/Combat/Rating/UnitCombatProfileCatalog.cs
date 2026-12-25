@@ -163,7 +163,8 @@ namespace EmpireAtWar.Battle.Combat
         public UnitCombatProfile GetPlatform(DefendPlatformType type)
         {
             if (_platformProfiles.TryGetValue(type, out UnitCombatProfile profile)) return profile;
-            DefendPlatformData data = _assetService.Load<DefendPlatformData>(DefendPlatformAssets.GetDataName(type));
+            DefendPlatformData data = _assetService.Load<DefendPlatformData>(
+                _assetService.Load<DefendPlatformCatalog>(nameof(DefendPlatformCatalog)).GetDefinition(type).DataAddress);
             profile = UnitCombatProfileFactory.Create(data.ComponentData.ShipClass, data.ComponentData.Hull,
                 data.ComponentData.Shields, data.WeaponLoadout, _weaponsData, _damageMatrix,
                 Array.Empty<UnitCombatProfile>(),

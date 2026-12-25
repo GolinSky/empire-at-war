@@ -68,10 +68,14 @@ namespace EmpireAtWar.Ui.Base.Tooltip
 
             if (entity.TryGetFacade(out IDefendPlatformTypeFacade platform))
             {
-                if (platform.Type != DefendPlatformType.BattleAsteroid)
-                    return UnitTooltipContent.Build(_platforms.Get(platform.Type), stats, status: status);
+                if (_platforms.TryGetPurchase(platform.Type, out FactionData purchase))
+                {
+                    return UnitTooltipContent.Build(purchase, stats, status: status);
+                }
+
+                DefendPlatformDefinition definition = _platforms.GetDefinition(platform.Type);
                 HealthTooltipStats.AddHullAndShields(stats, entity.GetFacade<IHealthTooltipFacade>().Health);
-                return new TooltipContent(title: "Battle Asteroid", description: "Defends the surrounding area.", stats: stats,
+                return new TooltipContent(title: definition.DisplayName, description: definition.Description, stats: stats,
                     status: status);
             }
 

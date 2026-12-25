@@ -4,6 +4,7 @@ using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Entities.SpaceStations;
+using EmpireAtWar.Battle.Entities.Structures;
 using System.Collections.Generic;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
@@ -82,7 +83,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             {
                 if (option.Value.AvailableLevel > _factionModel.CurrentLevel ||
                     !_rules.CanReserve<MiningFacilityUnitRequest>(
-                        option.Key.ToString(),
+                        StructureKeys.Get(option.Key),
                         option.Value))
                 {
                     continue;
@@ -115,7 +116,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (KeyValuePair<DefendPlatformType, FactionData> option
                      in _factionModel.DefendPlatforms)
             {
-                if (EnemyRepairPlatformRule.IsRepairPlatform(option.Key) &&
+                if (option.Value.IsRepairPlatform &&
                     (cheapestOnly || !CanAddRepairPlatform(option.Key)))
                 {
                     continue;
@@ -123,7 +124,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
                 if (!_rules.IsLevelReached(option.Value) || !IsPlatformTierReady(option.Value, capacityBlocked) ||
                     !_rules.CanReserve<DefendPlatformUnitRequest>(
-                        option.Key.ToString(),
+                        StructureKeys.Get(option.Key),
                         option.Value))
                 {
                     continue;
@@ -141,9 +142,9 @@ namespace EmpireAtWar.Battle.EnemyAi
 
                 bool isAffordable = _rules.IsAffordable(option.Value);
                 bool isSelectedAffordable = found && _rules.IsAffordable(selected.Value);
-                int copies = _unitLimitModel.GetReservedCount<DefendPlatformUnitRequest>(option.Key.ToString());
+                int copies = _unitLimitModel.GetReservedCount<DefendPlatformUnitRequest>(StructureKeys.Get(option.Key));
                 int selectedCopies = found
-                    ? _unitLimitModel.GetReservedCount<DefendPlatformUnitRequest>(selected.Key.ToString()) : int.MaxValue;
+                    ? _unitLimitModel.GetReservedCount<DefendPlatformUnitRequest>(StructureKeys.Get(selected.Key)) : int.MaxValue;
                 bool isBetter = !found || (isAffordable
                     ? !isSelectedAffordable || copies < selectedCopies ||
                       copies == selectedCopies && option.Value.Price > selected.Value.Price
@@ -177,7 +178,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             foreach (KeyValuePair<DefendPlatformType, FactionData> option in _factionModel.DefendPlatforms)
             {
-                int count = _unitLimitModel.GetReservedCount<DefendPlatformUnitRequest>(option.Key.ToString());
+                int count = _unitLimitModel.GetReservedCount<DefendPlatformUnitRequest>(StructureKeys.Get(option.Key));
                 if (_platformCounts.TryGetValue(option.Key, out int previous) && count < previous)
                 {
                     DelayPlatformTier(option.Value);
@@ -204,12 +205,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (!_rules.IsLevelReached(option.Value) || !_rules.IsAffordable(option.Value) ||
                     !(ownSiege || _factionModel.MustSpend ||
                       _economyModel.Money >= ALLY_SIEGE_RICH_FACTOR * option.Value.Price) ||
-                    !_rules.CanReserve<DefendPlatformUnitRequest>(option.Key.ToString(), option.Value))
+                    !_rules.CanReserve<DefendPlatformUnitRequest>(StructureKeys.Get(option.Key), option.Value))
                 {
                     continue;
                 }
 
-                if (EnemyRepairPlatformRule.IsRepairPlatform(option.Key))
+                if (option.Value.IsRepairPlatform)
                 {
                     repair = option;
                     hasRepair = true;
@@ -284,15 +285,15 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool CanAddRepairPlatform(DefendPlatformType repairType)
         {
             int armed = 0;
-            foreach (DefendPlatformType type in _factionModel.DefendPlatforms.Keys)
+            foreach (KeyValuePair<DefendPlatformType, FactionData> option in _factionModel.DefendPlatforms)
             {
-                if (!EnemyRepairPlatformRule.IsRepairPlatform(type))
+                if (!option.Value.IsRepairPlatform)
                 {
-                    armed += _unitLimitModel.GetReservedCount<DefendPlatformUnitRequest>(type.ToString());
+                    armed += _unitLimitModel.GetReservedCount<DefendPlatformUnitRequest>(StructureKeys.Get(option.Key));
                 }
             }
 
-            int repairers = _unitLimitModel.GetReservedCount<DefendPlatformUnitRequest>(repairType.ToString());
+            int repairers = _unitLimitModel.GetReservedCount<DefendPlatformUnitRequest>(StructureKeys.Get(repairType));
             return EnemyRepairPlatformRule.CanAdd(armed, repairers) &&
                    _enemyStructurePlacementService.TryGetRepairPlatformPosition(out _);
         }

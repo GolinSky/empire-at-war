@@ -150,9 +150,10 @@ namespace EmpireAtWar.Editor.Validation
             {
                 foreach (DefendPlatformType type in factions.SelectMany(faction => faction.DefendPlatforms).Distinct())
                 {
-                    DefendPlatformData data = LoadByKey<DefendPlatformData>(DefendPlatformAssets.GetDataName(type));
-                    yield return new StructureContent(type.ToString(), data, data == null ? null : data.ComponentData,
-                        LoadComponentByKey<DefendPlatform>(DefendPlatformAssets.GetViewName(type)), 0);
+                    DefendPlatformDefinition definition = DefendPlatforms.GetDefinition(type);
+                    DefendPlatformData data = LoadByKey<DefendPlatformData>(definition.DataAddress);
+                    yield return new StructureContent(definition.Key, data, data == null ? null : data.ComponentData,
+                        LoadComponentByKey<DefendPlatform>(definition.ViewAddress), 0);
                 }
             }
 
@@ -160,9 +161,10 @@ namespace EmpireAtWar.Editor.Validation
             {
                 foreach (MiningFacilityType type in factions.SelectMany(faction => faction.MiningFacilities).Distinct())
                 {
-                    MiningFacilityData data = LoadByKey<MiningFacilityData>(MiningFacilityAssets.GetDataKey(type));
-                    yield return new StructureContent(type.ToString(), data, data == null ? null : data.ComponentData,
-                        LoadComponentByKey<MiningFacility>(MiningFacilityAssets.GetViewKey(type)), 0);
+                    MiningFacilityDefinition definition = MiningFacilities.GetDefinition(type);
+                    MiningFacilityData data = LoadByKey<MiningFacilityData>(definition.DataAddress);
+                    yield return new StructureContent(definition.Key, data, data == null ? null : data.ComponentData,
+                        LoadComponentByKey<MiningFacility>(definition.ViewAddress), 0);
                 }
             }
         }

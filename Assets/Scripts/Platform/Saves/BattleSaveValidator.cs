@@ -49,11 +49,13 @@ namespace EmpireAtWar.Platform.Saves
             ValidateMapCounts(save, definition);
             ValidateSurvival(save, definition, factions);
             ValidateControlGroups(save.ControlGroups);
-            ValidateLosses(save.PlayerLosses, units, factions);
-            ValidateLosses(save.EnemyLosses, units, factions);
-
             MiningFacilityCatalog mines = _assets.Load<MiningFacilityCatalog>(nameof(MiningFacilityCatalog));
             DefendPlatformCatalog platforms = _assets.Load<DefendPlatformCatalog>(nameof(DefendPlatformCatalog));
+            // The rejection messages name structures, and no battle has registered its data yet.
+            StructureKeys.Register(platforms, mines);
+            ValidateLosses(save.PlayerLosses, units, factions, mines, platforms);
+            ValidateLosses(save.EnemyLosses, units, factions, mines, platforms);
+
             SuperWeaponCatalog superWeapons = _assets.Load<SuperWeaponCatalog>(nameof(SuperWeaponCatalog));
             StationLevelData levels = _assets.Load<StationLevelData>(nameof(StationLevelData));
             BattleRules rules = _assets.Load<BattleRulesCatalog>(nameof(BattleRulesCatalog)).Get(definition.Ruleset);
@@ -88,7 +90,7 @@ namespace EmpireAtWar.Platform.Saves
             var adoptedSquadrons = new HashSet<long>();
             var changes = new SaveChanges(save.Header.Version < BattleSaveHeader.CURRENT_VERSION);
             foreach (StructureSave structure in save.Structures)
-                ValidateStructure(structure, players, rosters, factions, siteFacilities, squadrons, adoptedSquadrons);
+                ValidateStructure(structure, players, rosters, factions, mines, platforms, siteFacilities, squadrons, adoptedSquadrons);
             foreach (UnitSave unit in save.Units)
                 ValidateUnit(unit, players, rosters, factions, units, squadrons, adoptedSquadrons, save.Header.Version,
                     changes);
@@ -120,7 +122,7 @@ namespace EmpireAtWar.Platform.Saves
         }
 
         private static void ValidateLosses(IReadOnlyList<BattleUnitLoss> losses, UnitCatalog units,
-            FactionCatalog factions)
+            FactionCatalog factions, MiningFacilityCatalog mines, DefendPlatformCatalog platforms)
         {
             var types = new HashSet<(BattleLossKind, int, int)>();
             foreach (BattleUnitLoss loss in losses)
@@ -132,8 +134,8 @@ namespace EmpireAtWar.Platform.Saves
                     BattleLossKind.Ship => units.TryGetShip(loss.TypeId, out _),
                     BattleLossKind.Squadron => units.TryGetSquadron(loss.TypeId, out _),
                     BattleLossKind.SpaceStation => factions.Contains(loss.StationFaction),
-                    BattleLossKind.DefendPlatform => Enum.IsDefined(typeof(DefendPlatformType), loss.DefendPlatformType),
-                    BattleLossKind.MiningFacility => Enum.IsDefined(typeof(MiningFacilityType), loss.MiningFacilityType),
+                    BattleLossKind.DefendPlatform => platforms.Contains(loss.DefendPlatformType),
+                    BattleLossKind.MiningFacility => mines.Contains(loss.MiningFacilityType),
                     _ => false
                 };
                 bool validLevel = loss.Kind == BattleLossKind.SpaceStation ? loss.StationLevel > 0 : loss.StationLevel == 0;
@@ -222,7 +224,8 @@ namespace EmpireAtWar.Platform.Saves
         }
 
         private void ValidateStructure(StructureSave structure, IReadOnlyDictionary<PlayerId, BattlePlayer> players,
-            IReadOnlyDictionary<PlayerId, FactionRoster> rosters, FactionCatalog factions, HashSet<long> siteFacilities,
+            IReadOnlyDictionary<PlayerId, FactionRoster> rosters, FactionCatalog factions,
+            MiningFacilityCatalog mines, DefendPlatformCatalog platforms, HashSet<long> siteFacilities,
             IReadOnlyDictionary<long, UnitSave> squadrons, HashSet<long> adoptedSquadrons)
         {
             if (!players.ContainsKey(structure.Owner))
@@ -245,23 +248,23 @@ namespace EmpireAtWar.Platform.Saves
                     break;
                 case StructureKind.MiningFacility:
                     MiningFacilityType mineType = structure.MiningFacilityType;
-                    if (!Enum.IsDefined(typeof(MiningFacilityType), mineType) ||
+                    if (!mines.Contains(mineType) ||
                         (!siteFacilities.Contains(structure.Id) && rosters.TryGetValue(structure.Owner, out FactionRoster mineRoster) &&
                          !mineRoster.MiningFacilities.ContainsKey(mineType)))
-                        throw new InvalidDataException($"Mining facility {mineType} cannot be restored for {structure.Owner}.");
+                        throw new InvalidDataException($"Mining facility {StructureKeys.Get(mineType)} cannot be restored for {structure.Owner}.");
                     ValidateHardPoints(_assets.LoadComponent<MiningFacilityEntity>(
-                        MiningFacilityAssets.GetViewKey(mineType)),
+                        mines.GetDefinition(mineType).ViewAddress),
                         structure.Health, structure.Id);
                     ValidateHangar(structure.Hangar, 0, squadrons, adoptedSquadrons, structure.Id);
                     break;
                 case StructureKind.DefendPlatform:
                     DefendPlatformType platformType = structure.DefendPlatformType;
-                    if (!Enum.IsDefined(typeof(DefendPlatformType), platformType) ||
+                    if (!platforms.Contains(platformType) ||
                         (!siteFacilities.Contains(structure.Id) && rosters.TryGetValue(structure.Owner, out FactionRoster platRoster) &&
                          !platRoster.DefendPlatforms.ContainsKey(platformType)))
-                        throw new InvalidDataException($"Defense platform {platformType} cannot be restored for {structure.Owner}.");
+                        throw new InvalidDataException($"Defense platform {StructureKeys.Get(platformType)} cannot be restored for {structure.Owner}.");
                     ValidateHardPoints(_assets.LoadComponent<DefendPlatformEntity>(
-                        DefendPlatformAssets.GetViewName(platformType)), structure.Health, structure.Id);
+                        platforms.GetDefinition(platformType).ViewAddress), structure.Health, structure.Id);
                     ValidateHangar(structure.Hangar, 0, squadrons, adoptedSquadrons, structure.Id);
                     break;
                 default:
@@ -445,10 +448,8 @@ namespace EmpireAtWar.Platform.Saves
                     UnitRequestKind.Squadron => units.TryGetSquadron(request.Key, out _) &&
                         roster.Squadrons.ContainsKey((SquadronType)request.Key),
                     UnitRequestKind.Level => request.Key >= 1 && levels.GetLevelFactionData(request.Key) != null,
-                    UnitRequestKind.MiningFacility => Enum.IsDefined(typeof(MiningFacilityType), (MiningFacilityType)request.Key) &&
-                        roster.MiningFacilities.ContainsKey((MiningFacilityType)request.Key),
-                    UnitRequestKind.DefendPlatform => Enum.IsDefined(typeof(DefendPlatformType), (DefendPlatformType)request.Key) &&
-                        roster.DefendPlatforms.ContainsKey((DefendPlatformType)request.Key),
+                    UnitRequestKind.MiningFacility => roster.MiningFacilities.ContainsKey((MiningFacilityType)request.Key),
+                    UnitRequestKind.DefendPlatform => roster.DefendPlatforms.ContainsKey((DefendPlatformType)request.Key),
                     UnitRequestKind.Research => Enum.IsDefined(typeof(ResearchType), (ResearchType)request.Key) &&
                         roster.ResearchLines.TryGetValue((ResearchType)request.Key, out ResearchLineData line) &&
                         request.Tier >= 1 && request.Tier <= line.Tiers.Length,

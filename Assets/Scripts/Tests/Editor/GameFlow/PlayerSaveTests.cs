@@ -81,7 +81,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             ProductionModel faction = new ProductionModel(null, null);
             FactionData single = CreateFactionData(maxCount: 1, buildTime: 30);
-            MiningFacilityUnitRequest mine = new MiningFacilityUnitRequest(single, MiningFacilityType.CommonMiner);
+            MiningFacilityUnitRequest mine = new MiningFacilityUnitRequest(single, TestMiningFacilities.COMMON_MINER);
             FactionData hero = CreateFactionData(maxCount: 1, buildTime: 30);
             typeof(FactionData).GetField("isHero", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(hero, true);
 
@@ -144,7 +144,7 @@ namespace EmpireAtWar.Tests.Editor
             EnemyBuildQueue builds = new EnemyBuildQueue();
             FactionData data = CreateFactionData(1, 10);
             ShipUnitRequest first = new ShipUnitRequest(data, TestUnits.VENATOR);
-            DefendPlatformUnitRequest second = new DefendPlatformUnitRequest(data, DefendPlatformType.Xq6);
+            DefendPlatformUnitRequest second = new DefendPlatformUnitRequest(data, TestDefendPlatforms.XQ6);
             builds.Add(first, 2f);
             builds.Add(second, 2f);
             builds.Add(new ShipUnitRequest(data, TestUnits.ACCLAMATOR), 5f);

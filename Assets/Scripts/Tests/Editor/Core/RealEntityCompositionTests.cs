@@ -1408,20 +1408,20 @@ namespace EmpireAtWar.Tests.Editor
                 AssertDecoratedHealth(station, station.Container.Resolve<SpaceStationData>().ComponentData);
                 AssertRepairable(station, true);
                 EntityScope mining = AssertEntity(player.Container.Resolve<MiningFacilityFactory>()
-                    .Create(slot.Id, MiningFacilityType.CommonMiner, origin + Vector3.forward * 200f), player, slot);
+                    .Create(slot.Id, TestMiningFacilities.COMMON_MINER, origin + Vector3.forward * 200f), player, slot);
                 AssertDecoratedHealth(mining, mining.Container.Resolve<MiningFacilityData>().ComponentData);
                 AssertRepairable(mining, true);
                 EntityScope asteroidMining = AssertEntity(player.Container.Resolve<MiningFacilityFactory>()
-                    .Create(slot.Id, MiningFacilityType.AsteroidMiner, origin + Vector3.forward * 250f), player, slot);
+                    .Create(slot.Id, TestMiningFacilities.ASTEROID_MINER, origin + Vector3.forward * 250f), player, slot);
                 AssertDecoratedHealth(asteroidMining, asteroidMining.Container.Resolve<MiningFacilityData>().ComponentData);
                 EntityScope platform = AssertEntity(player.Container.Resolve<DefendPlatformFactory>()
-                    .Create(slot.Id, DefendPlatformType.Xq6, origin + Vector3.forward * 300f), player, slot);
+                    .Create(slot.Id, TestDefendPlatforms.XQ6, origin + Vector3.forward * 300f), player, slot);
                 AssertDecoratedHealth(platform, platform.Container.Resolve<DefendPlatformData>().ComponentData);
                 AssertRepairable(platform, true);
                 Assert.That(platform.Container.Resolve<IEntity>().TryGetFacade(out IRepairSourceFacade _), Is.False,
                     "The armed XQ6 leaves repairs to the XQ6 repair platform.");
                 EntityScope repairPlatform = AssertEntity(player.Container.Resolve<DefendPlatformFactory>()
-                    .Create(slot.Id, DefendPlatformType.Xq6Repair, origin + Vector3.forward * 325f), player, slot);
+                    .Create(slot.Id, TestDefendPlatforms.XQ6_REPAIR, origin + Vector3.forward * 325f), player, slot);
                 DefendPlatformData repairPlatformData = repairPlatform.Container.Resolve<DefendPlatformData>();
                 AssertDecoratedHealth(repairPlatform, repairPlatformData.ComponentData);
                 AssertRepairable(repairPlatform, true);
@@ -1429,11 +1429,11 @@ namespace EmpireAtWar.Tests.Editor
                     "The XQ6 repair platform repairs allies like the repair satellite.");
                 Assert.That(platformRepair.Profile, Is.SameAs(repairPlatformData.RepairProfile));
                 EntityScope asteroidPlatform = AssertEntity(player.Container.Resolve<DefendPlatformFactory>()
-                    .Create(slot.Id, DefendPlatformType.BattleAsteroid, origin + Vector3.forward * 350f), player, slot);
+                    .Create(slot.Id, TestDefendPlatforms.BATTLE_ASTEROID, origin + Vector3.forward * 350f), player, slot);
                 AssertDecoratedHealth(asteroidPlatform, asteroidPlatform.Container.Resolve<DefendPlatformData>().ComponentData);
-                foreach (DefendPlatformType type in new[] { DefendPlatformType.QuadLaserSatellite,
-                    DefendPlatformType.TurbolaserSatellite, DefendPlatformType.IonSatellite,
-                    DefendPlatformType.MassDriverSatellite, DefendPlatformType.MissileSatellite })
+                foreach (DefendPlatformType type in new[] { TestDefendPlatforms.QUAD_LASER_SATELLITE,
+                    TestDefendPlatforms.TURBOLASER_SATELLITE, TestDefendPlatforms.ION_SATELLITE,
+                    TestDefendPlatforms.MASS_DRIVER_SATELLITE, TestDefendPlatforms.MISSILE_SATELLITE })
                 {
                     EntityScope satellite = AssertEntity(player.Container.Resolve<DefendPlatformFactory>()
                         .Create(slot.Id, type, origin + Vector3.forward * (400f + (int)type * 30f)), player, slot);
@@ -1445,8 +1445,8 @@ namespace EmpireAtWar.Tests.Editor
                         "Only data with a repair profile repairs.");
                 }
                 EntityScope repairSatellite = AssertEntity(player.Container.Resolve<DefendPlatformFactory>()
-                    .Create(slot.Id, DefendPlatformType.RepairSatellite,
-                        origin + Vector3.forward * (400f + (int)DefendPlatformType.RepairSatellite * 30f)), player, slot);
+                    .Create(slot.Id, TestDefendPlatforms.REPAIR_SATELLITE,
+                        origin + Vector3.forward * (400f + (int)TestDefendPlatforms.REPAIR_SATELLITE * 30f)), player, slot);
                 DefendPlatformData repairData = repairSatellite.Container.Resolve<DefendPlatformData>();
                 AssertDecoratedHealth(repairSatellite, repairData.ComponentData);
                 AssertRepairable(repairSatellite, true);

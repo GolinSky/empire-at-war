@@ -476,8 +476,8 @@ namespace EmpireAtWar.Tests.Editor
             {
                 "Research" => new ResearchUnitRequest(data, ResearchType.ImprovedWeapons, 1),
                 "Level" => new LevelUnitRequest(data, 1),
-                "Structure" => new MiningFacilityUnitRequest(data, MiningFacilityType.CommonMiner),
-                "Defense" => new DefendPlatformUnitRequest(data, DefendPlatformType.Xq6),
+                "Structure" => new MiningFacilityUnitRequest(data, TestMiningFacilities.COMMON_MINER),
+                "Defense" => new DefendPlatformUnitRequest(data, TestDefendPlatforms.XQ6),
                 "Squadron" => new SquadronUnitRequest(data, TestUnits.TIE_FIGHTER),
                 _ => new ShipUnitRequest(data, TestUnits.HOME_ONE)
             };

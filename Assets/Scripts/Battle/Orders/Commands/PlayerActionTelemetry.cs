@@ -5,6 +5,7 @@ using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.MiningFacilities;
+using EmpireAtWar.Battle.Entities.Structures;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Orders
@@ -51,8 +52,8 @@ namespace EmpireAtWar.Battle.Orders
         {
             UnitRequestKind.Ship => UnitKeys.Get((ShipType)key),
             UnitRequestKind.Squadron => UnitKeys.Get((SquadronType)key),
-            UnitRequestKind.MiningFacility => ((MiningFacilityType)key).ToString(),
-            UnitRequestKind.DefendPlatform => ((DefendPlatformType)key).ToString(),
+            UnitRequestKind.MiningFacility => StructureKeys.Get((MiningFacilityType)key),
+            UnitRequestKind.DefendPlatform => StructureKeys.Get((DefendPlatformType)key),
             UnitRequestKind.Research => ((ResearchType)key).ToString(),
             UnitRequestKind.SuperWeapon => ((SuperWeaponType)key).ToString(),
             _ => key.ToString(CultureInfo.InvariantCulture)

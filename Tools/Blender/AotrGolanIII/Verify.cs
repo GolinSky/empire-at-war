@@ -92,8 +92,8 @@ public static class VerifyGolan
         var weapons=AssetDatabase.LoadAssetAtPath<EmpireAtWar.Battle.Combat.WeaponsData>("Assets/Settings/Data/Models/Weapon/WeaponsData.asset");
         foreach(var point in points) Check(weapons.GetProfile(point.WeaponType)!=null,"Weapon profile");
         var catalog=AssetDatabase.LoadAssetAtPath<DefendPlatformCatalog>("Assets/Settings/Data/Factions/Shared/DefendPlatformCatalog.asset");
-        Check(catalog.Get(DefendPlatformType.GolanIII).Name=="Golan III","Catalog entry");
-        Check(catalog.Get(DefendPlatformType.Xq6).Name=="XQ-6","Existing catalog entry");
+        Check(catalog.Get(EmpireAtWar.Editor.EditorStructureCatalog.Platform("GolanIII")).Name=="Golan III","Catalog entry");
+        Check(catalog.Get(EmpireAtWar.Editor.EditorStructureCatalog.Platform("Xq6")).Name=="XQ-6","Existing catalog entry");
         var mapping=new SerializedObject(AssetDatabase.LoadMainAssetAtPath("Assets/Settings/AssetMappingData.asset")).FindProperty("assetMappings.keyValue");
         foreach(string path in new[]{VIEW,DATA})
         {
@@ -105,7 +105,7 @@ public static class VerifyGolan
         foreach(string faction in new[]{"Empire","Rebellion","Republic","Separatist"})
         {
             var definition=AssetDatabase.LoadAssetAtPath<EmpireAtWar.Battle.Economy.FactionDefinition>("Assets/Settings/Data/Factions/"+faction+"/"+faction+"Faction.asset");
-            Check(definition.DefendPlatforms.Contains(DefendPlatformType.GolanIII)&&definition.DefendPlatforms.Contains(DefendPlatformType.Xq6),"Shared roster: "+faction);
+            Check(definition.DefendPlatforms.Contains(EmpireAtWar.Editor.EditorStructureCatalog.Platform("GolanIII"))&&definition.DefendPlatforms.Contains(EmpireAtWar.Editor.EditorStructureCatalog.Platform("Xq6")),"Shared roster: "+faction);
         }
         var dependencies=AssetDatabase.GetDependencies(VIEW,true);
         Check(dependencies.Contains(VISUAL)&&reports.All(r=>dependencies.Contains(MODELS+(string)r["name"]+".fbx")),"Shared artwork references");

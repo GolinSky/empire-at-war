@@ -16,12 +16,15 @@ namespace EmpireAtWar.Battle.Economy
         [SerializeField] private bool isHero;
         [SerializeField, Tooltip("Only one may be queued, in reserve or alive at a time, as a hero (dreadnoughts).")]
         private bool isUnique;
+        [SerializeField, Tooltip("Defend platforms only: unarmed, so the AI buys it to stand beside its armed platforms.")]
+        private bool isRepairPlatform;
 
         public string Description => description;
         public string DisplayName => displayName;
         public string Role => role;
         public string IconKey => iconKey;
         public bool IsHero => isHero;
+        public bool IsRepairPlatform => isRepairPlatform;
         /// <summary>One of this type may be queued, in reserve or alive at a time. Every hero is unique.</summary>
         public bool IsUnique => isHero || isUnique;
         [field:SerializeField] public string Name { get; private set; }

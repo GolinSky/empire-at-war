@@ -4,6 +4,7 @@ using EmpireAtWar.Battle.Entities.DefendPlatforms;
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Players;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
@@ -35,15 +36,15 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void EveryDefendPlatform_LeavesItsOwnWreck()
         {
-            foreach (DefendPlatformType type in Enum.GetValues(typeof(DefendPlatformType)))
+            foreach (DefendPlatformDefinition platform in EditorStructureCatalog.LoadPlatforms().Platforms)
             {
                 var data = AssetDatabase.LoadAssetAtPath<DefendPlatformData>(
-                    $"Assets/Settings/Data/Models/DefendPlatform/{DefendPlatformAssets.GetDataName(type)}.asset");
-                Assert.That(data.Wreck, Is.Not.Null, type.ToString());
-                string viewName = DefendPlatformAssets.GetViewName(type);
+                    $"Assets/Settings/Data/Models/DefendPlatform/{platform.DataAddress}.asset");
+                Assert.That(data.Wreck, Is.Not.Null, platform.Key);
+                string viewName = platform.ViewAddress;
                 string unitName = viewName.Substring(0, viewName.Length - "View".Length);
                 Assert.That(AssetDatabase.GUIDToAssetPath(data.Wreck.PrefabKey),
-                    Is.EqualTo($"Assets/Prefabs/Models/Wrecks/{unitName}WreckView.prefab"), type.ToString());
+                    Is.EqualTo($"Assets/Prefabs/Models/Wrecks/{unitName}WreckView.prefab"), platform.Key);
             }
         }
 

@@ -195,7 +195,7 @@ namespace EmpireAtWar.Battle.Combat
                     ShipData data = assets.Load<ShipData>(units.GetShip(ship).Data.AssetGUID);
                     AddLoadout(data.WeaponLoadout, weapons, faction, demand);
                 }
-                foreach (string key in BattleAssetPreload.PlatformDataKeys(battle))
+                foreach (string key in BattleAssetPreload.PlatformDataKeys(assets, battle))
                     AddLoadout(assets.Load<DefendPlatformData>(key).WeaponLoadout, weapons, faction, demand);
                 return demand;
             });

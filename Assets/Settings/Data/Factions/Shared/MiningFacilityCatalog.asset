@@ -12,17 +12,48 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f183621239f198344ac5bde90521deb0, type: 3}
   m_Name: MiningFacilityCatalog
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Entities.MiningFacility.MiningFacilityCatalog
+  facilities:
+  - facilityType: 0
+    key: CommonMiner
+    dataAddress: MiningFacilityData
+    viewAddress: MiningFacilityView
+    purchasedAs: 0
+    paysPoolShare: 0
+    miniMapKind: 0
+  - facilityType: 1
+    key: BattleMiner
+    dataAddress: MiningFacilityData
+    viewAddress: MiningFacilityView
+    purchasedAs: 0
+    paysPoolShare: 0
+    miniMapKind: 0
+  - facilityType: 2
+    key: AsteroidMiner
+    dataAddress: AsteroidMiningFacilityData
+    viewAddress: AsteroidMiningFacilityView
+    purchasedAs: 2
+    paysPoolShare: 1
+    miniMapKind: 0
+  - facilityType: 3
+    key: TibannaGasStation
+    dataAddress: TibannaGasStationData
+    viewAddress: TibannaGasStationView
+    purchasedAs: 3
+    paysPoolShare: 0
+    miniMapKind: 4
+  basicFacility: 0
   entries:
     keyValue:
     - key: 3
       value:
-        matchups: {fileID: 0}
         displayName: Tibanna Station
         description: A spawnable Tibanna gas mining station that provides recurring
           credits.
         role: Mining facility
         iconKey: 54f42405bb0527345bfb83f05f0d3496:21300000
         isHero: 0
+        isUnique: 0
+        isRepairPlatform: 0
         <Name>k__BackingField: Tibanna Gas Station
         <MaxCount>k__BackingField: 5
         <AvailableLevel>k__BackingField: 0
@@ -33,12 +64,13 @@ MonoBehaviour:
           type: 3}
     - key: 0
       value:
-        matchups: {fileID: 0}
         displayName: Mining Facility
         description: Construct at an owned capture site to provide recurring credits.
         role: Mining facility
         iconKey: c54029d425acba74c9c5d702e49710b6:21300000
         isHero: 0
+        isUnique: 0
+        isRepairPlatform: 0
         <Name>k__BackingField: Mining Facility
         <MaxCount>k__BackingField: 5
         <AvailableLevel>k__BackingField: 0

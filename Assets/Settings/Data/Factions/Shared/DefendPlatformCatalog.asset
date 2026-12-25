@@ -12,6 +12,96 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4686f999e103d940802c8ffd6a3b0ff, type: 3}
   m_Name: DefendPlatformCatalog
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Entities.DefendPlatform.DefendPlatformCatalog
+  platforms:
+  - platformType: 0
+    key: Xq6
+    dataAddress: DefendPlatformData
+    viewAddress: DefendPlatformView
+    isProductionBase: 0
+    hasBigExplosionSound: 0
+    displayName: 
+    description: 
+  - platformType: 1
+    key: BattleAsteroid
+    dataAddress: AsteroidDefendPlatformData
+    viewAddress: AsteroidDefendPlatformView
+    isProductionBase: 0
+    hasBigExplosionSound: 0
+    displayName: Battle Asteroid
+    description: Defends the surrounding area.
+  - platformType: 2
+    key: GolanIII
+    dataAddress: AotrGolanIIIDefensePlatformData
+    viewAddress: AotrGolanIIIDefensePlatformView
+    isProductionBase: 1
+    hasBigExplosionSound: 1
+    displayName: 
+    description: 
+  - platformType: 3
+    key: Empress
+    dataAddress: AotrEmpressDefensePlatformData
+    viewAddress: AotrEmpressDefensePlatformView
+    isProductionBase: 1
+    hasBigExplosionSound: 1
+    displayName: 
+    description: 
+  - platformType: 4
+    key: QuadLaserSatellite
+    dataAddress: QuadLaserSatelliteData
+    viewAddress: QuadLaserSatelliteView
+    isProductionBase: 0
+    hasBigExplosionSound: 0
+    displayName: 
+    description: 
+  - platformType: 5
+    key: TurbolaserSatellite
+    dataAddress: TurbolaserSatelliteData
+    viewAddress: TurbolaserSatelliteView
+    isProductionBase: 0
+    hasBigExplosionSound: 0
+    displayName: 
+    description: 
+  - platformType: 6
+    key: IonSatellite
+    dataAddress: IonSatelliteData
+    viewAddress: IonSatelliteView
+    isProductionBase: 0
+    hasBigExplosionSound: 0
+    displayName: 
+    description: 
+  - platformType: 7
+    key: MassDriverSatellite
+    dataAddress: MassDriverSatelliteData
+    viewAddress: MassDriverSatelliteView
+    isProductionBase: 0
+    hasBigExplosionSound: 0
+    displayName: 
+    description: 
+  - platformType: 8
+    key: MissileSatellite
+    dataAddress: MissileSatelliteData
+    viewAddress: MissileSatelliteView
+    isProductionBase: 0
+    hasBigExplosionSound: 0
+    displayName: 
+    description: 
+  - platformType: 9
+    key: RepairSatellite
+    dataAddress: RepairSatelliteData
+    viewAddress: RepairSatelliteView
+    isProductionBase: 0
+    hasBigExplosionSound: 0
+    displayName: 
+    description: 
+  - platformType: 10
+    key: Xq6Repair
+    dataAddress: Xq6RepairPlatformData
+    viewAddress: Xq6RepairPlatformView
+    isProductionBase: 0
+    hasBigExplosionSound: 0
+    displayName: 
+    description: 
+  basicPlatform: 0
   entries:
     keyValue:
     - key: 2
@@ -25,6 +115,7 @@ MonoBehaviour:
         iconKey: 988c54fd851290641a5fe8c93eff1927:21300000
         isHero: 0
         isUnique: 0
+        isRepairPlatform: 0
         <Name>k__BackingField: Golan III
         <MaxCount>k__BackingField: 2
         <AvailableLevel>k__BackingField: 1
@@ -45,6 +136,7 @@ MonoBehaviour:
         iconKey: 653b257a6a126934d96618b6c8874dae:21300000
         isHero: 0
         isUnique: 0
+        isRepairPlatform: 0
         <Name>k__BackingField: XQ-3 Empress
         <MaxCount>k__BackingField: 2
         <AvailableLevel>k__BackingField: 1
@@ -62,6 +154,7 @@ MonoBehaviour:
         iconKey: 4f34eb7cb55a9c24abc10d378515d62e:21300000
         isHero: 0
         isUnique: 0
+        isRepairPlatform: 0
         <Name>k__BackingField: Quad Laser Satellite
         <MaxCount>k__BackingField: 0
         <AvailableLevel>k__BackingField: 1
@@ -79,6 +172,7 @@ MonoBehaviour:
         iconKey: 514bfb32fe0d62847bd99758ec3b05bd:21300000
         isHero: 0
         isUnique: 0
+        isRepairPlatform: 0
         <Name>k__BackingField: Turbolaser Satellite
         <MaxCount>k__BackingField: 0
         <AvailableLevel>k__BackingField: 1
@@ -97,6 +191,7 @@ MonoBehaviour:
         iconKey: d846cedf6810ffb4ea05703dbeeee74c:21300000
         isHero: 0
         isUnique: 0
+        isRepairPlatform: 0
         <Name>k__BackingField: Repair Satellite
         <MaxCount>k__BackingField: 0
         <AvailableLevel>k__BackingField: 1
@@ -114,6 +209,7 @@ MonoBehaviour:
         iconKey: ea3a41aea9ac2814f8151acea48c72a0:21300000
         isHero: 0
         isUnique: 0
+        isRepairPlatform: 0
         <Name>k__BackingField: Ion Satellite
         <MaxCount>k__BackingField: 0
         <AvailableLevel>k__BackingField: 1
@@ -131,6 +227,7 @@ MonoBehaviour:
         iconKey: 26f532f229fa8e64a8505e23c65bd5cf:21300000
         isHero: 0
         isUnique: 0
+        isRepairPlatform: 0
         <Name>k__BackingField: Mass Driver Satellite
         <MaxCount>k__BackingField: 0
         <AvailableLevel>k__BackingField: 1
@@ -148,6 +245,7 @@ MonoBehaviour:
         iconKey: 3285d703aec4dab419f58b760f903d38:21300000
         isHero: 0
         isUnique: 0
+        isRepairPlatform: 0
         <Name>k__BackingField: Missile Satellite
         <MaxCount>k__BackingField: 0
         <AvailableLevel>k__BackingField: 1
@@ -164,6 +262,7 @@ MonoBehaviour:
         iconKey: 9e99f16d754a042a3b1b0f2d25045f52:21300000
         isHero: 0
         isUnique: 0
+        isRepairPlatform: 0
         <Name>k__BackingField: XQ-6
         <MaxCount>k__BackingField: 5
         <AvailableLevel>k__BackingField: 1
@@ -181,6 +280,7 @@ MonoBehaviour:
         iconKey: 6e198037c7c44a55ac3bd6f8dae7f8f7:21300000
         isHero: 0
         isUnique: 0
+        isRepairPlatform: 1
         <Name>k__BackingField: XQ-6 Repair
         <MaxCount>k__BackingField: 5
         <AvailableLevel>k__BackingField: 1
