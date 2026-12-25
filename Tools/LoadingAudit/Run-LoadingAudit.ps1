@@ -3,7 +3,8 @@
     Builds a development player and runs loading tours in it, hands-free.
 
 .DESCRIPTION
-    1. -Build: checks the open Editor, builds Builds/LoadingAudit/<yyyyMMdd-HHmmss>-<commit>/EmpireAtWar.exe through it,
+    1. -Build: checks the open Editor, builds Builds/LoadingAudit/<yyyyMMdd-HHmmss>-<commit>/EmpireAtWar.exe
+       (macOS: EmpireAtWar.app) through it,
        then deletes the older builds in Builds/LoadingAudit and Builds/DevTrial. A failed build deletes nothing.
     2. Starts the newest build once per run and waits until it quits by itself. A scenario's first run on a build is an
        extra run named <scenario>_first; -Runs counts the warm runs after it.
@@ -46,6 +47,21 @@ $QUIT_GRACE_SECONDS = 30
 $SHUTDOWN_LINE = 'Input System module state changed to: Shutdown.'
 $DONE_LINE = '[LoadingTour] done'
 $PLAYER_NAME = 'EmpireAtWar'
+# Per platform: build target, build output, the program to start and the compiled game code (paths inside the build folder).
+if ($IsMacOS) {
+    $BUILD_TARGET = 'StandaloneOSX'
+    $BUILD_OUTPUT = "$PLAYER_NAME.app"
+    $PLAYER_FILE = "$BUILD_OUTPUT/Contents/MacOS/$PLAYER_NAME"
+    $GAME_CODE_FILE = "$BUILD_OUTPUT/Contents/Frameworks/GameAssembly.dylib"
+    $PYTHON = 'python3'
+}
+else {
+    $BUILD_TARGET = 'StandaloneWindows64'
+    $BUILD_OUTPUT = "$PLAYER_NAME.exe"
+    $PLAYER_FILE = $BUILD_OUTPUT
+    $GAME_CODE_FILE = 'GameAssembly.dll'
+    $PYTHON = 'python'
+}
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $buildRoot = Join-Path $root 'Builds/LoadingAudit'
@@ -132,8 +148,8 @@ function New-PlayerBuild {
     Write-Host "build: $name (uncommitted changes: $isDirty)"
     # An unfocused Editor ticks rarely and would pick the queued build up late.
     Invoke-Unity @('editor', 'set_auto_tick', '--enabled', 'true', '--persist', 'false') | Out-Null
-    $start = Invoke-Unity @('build', 'run', '--target', 'StandaloneWindows64',
-        '--output-path', "Builds/LoadingAudit/$name/$PLAYER_NAME.exe",
+    $start = Invoke-Unity @('build', 'run', '--target', $BUILD_TARGET,
+        '--output-path', "Builds/LoadingAudit/$name/$BUILD_OUTPUT",
         '--options', '["Development","DetailedBuildReport"]', '--confirm', 'true')
     $result = if ($null -ne $start.Json) { Wait-Build $start.Json[0].buildId } else { $null }
     Invoke-Unity @('editor', 'set_auto_tick', '--enabled', 'false', '--persist', 'false') | Out-Null
@@ -145,7 +161,7 @@ function New-PlayerBuild {
         $result.errors | Select-Object -First 20 | ForEach-Object { Write-Host "  $($_.message)" }
         exit 1
     }
-    foreach ($file in "$PLAYER_NAME.exe", 'GameAssembly.dll') {
+    foreach ($file in $PLAYER_FILE, $GAME_CODE_FILE) {
         if (-not (Test-Path (Join-Path $folder $file))) { Write-Host "FAILED: the build has no $file." -ForegroundColor Red; exit 1 }
     }
 
@@ -173,7 +189,7 @@ function New-PlayerBuild {
 function Get-NewestBuild {
     if (-not (Test-Path $buildRoot)) { return $null }
     Get-ChildItem $buildRoot -Directory | Where-Object {
-        (Test-Path (Join-Path $_.FullName 'build-info.json')) -and (Test-Path (Join-Path $_.FullName "$PLAYER_NAME.exe"))
+        (Test-Path (Join-Path $_.FullName 'build-info.json')) -and (Test-Path (Join-Path $_.FullName $PLAYER_FILE))
     } | Sort-Object Name | Select-Object -Last 1
 }
 
@@ -248,7 +264,7 @@ elseif ($null -eq (Get-NewestBuild)) { Stop-Blocked 'no build in Builds/LoadingA
 
 if ($Build) { New-PlayerBuild }
 $newest = Get-NewestBuild
-$exe = Join-Path $newest.FullName "$PLAYER_NAME.exe"
+$exe = Join-Path $newest.FullName $PLAYER_FILE
 $firstRunMarker = Join-Path $newest.FullName "first-run-$scenarioName.txt"
 $labels = @(1..$Runs | ForEach-Object { '{0:00}' -f $_ })
 if (-not (Test-Path $firstRunMarker)) { $labels = @('first') + $labels }
@@ -267,7 +283,7 @@ foreach ($label in $labels) {
     else { Write-Host ("{0:HH:mm:ss} DONE {1}" -f [DateTime]::Now, $label) }
 }
 
-if (Get-ChildItem $runFolder -Recurse -Filter 'transitions.csv') { python (Join-Path $PSScriptRoot 'compare.py') $runFolder | Out-Host }
+if (Get-ChildItem $runFolder -Recurse -Filter 'transitions.csv') { & $PYTHON (Join-Path $PSScriptRoot 'compare.py') $runFolder | Out-Host }
 if ($failed -gt 0) { Write-Host "$failed of $($labels.Count) runs failed." -ForegroundColor Red; exit 1 }
 Write-Host 'All runs done.' -ForegroundColor Green
 exit 0

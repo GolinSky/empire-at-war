@@ -4,6 +4,9 @@ using UnityEngine;
 
 namespace EmpireAtWar.Battle.Entities.Squadrons
 {
+    /// <summary>
+    /// Builds one player's squadrons ahead of use. A step ends early, without an error, when the player's scope closes.
+    /// </summary>
     public interface ISquadronPrewarmer
     {
         /// <summary>

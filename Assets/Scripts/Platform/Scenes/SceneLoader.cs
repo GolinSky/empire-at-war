@@ -51,6 +51,8 @@ namespace EmpireAtWar.Platform.Scenes
         {
             _loadCancellation.Cancel();
             _loadCancellation.Dispose();
+            // The game can close during a load; no scene activates to end the loading pacing then.
+            _pacing.EndLoading();
             _projectScope.BattlePreloader.Dispose();
             SceneManager.sceneLoaded -= HandleLoadingScene;
             if (_sceneParent != null)
@@ -150,6 +152,13 @@ namespace EmpireAtWar.Platform.Scenes
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
+                // A newer load replaced this one and keeps the loading pacing, or LateDispose ended it.
+            }
+            catch when (!cancellationToken.IsCancellationRequested)
+            {
+                // No target scene will activate to end the loading pacing. The failure still reaches Unity's log.
+                _pacing.EndLoading();
+                throw;
             }
         }
 

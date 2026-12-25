@@ -154,6 +154,9 @@ namespace EmpireAtWar.Battle.Flow
         {
             if (_battle.Mode != GameMode.BattleSimulation)
                 throw new InvalidOperationException("Only simulations can restart inside the battle scene.");
+            // The restart closes every player scope, so the squadrons still being built for them are dropped. The new
+            // scopes build theirs on demand.
+            _startupCancellation.Cancel();
             _isMenuOpen = false;
             _stateModel.SetState(BattleState.Loading);
             ApplyTimeScale();

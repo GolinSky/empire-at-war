@@ -71,10 +71,6 @@ namespace EmpireAtWar.Platform.Assets
         /// The battle starts loading: a request for the same assets now belongs to the scene load and outlives the
         /// menu; any other request is released.
         /// </summary>
-        /// <summary>
-        /// The battle starts loading: a request for the same assets now belongs to the scene load and outlives the
-        /// menu; any other request is released.
-        /// </summary>
         public void Claim(BattleDefinition battle, bool restoresSave)
         {
             _claimedKey = new BattlePreloadKey(battle, restoresSave);
@@ -170,10 +166,11 @@ namespace EmpireAtWar.Platform.Assets
             {
                 // Replaced or cancelled by Release, which already freed the handles.
             }
-            catch (InvalidOperationException exception)
+            catch (Exception exception)
             {
-                // An asset failed to load and nobody awaits a setup-screen request: report it and drop the set. The
-                // loading screen loads the assets again and fails there with the same cause.
+                // Any failure, because nobody awaits a setup-screen request and an escaped one would go unseen:
+                // report it and drop the set. The loading screen loads the assets again and fails there with the
+                // same cause.
                 Debug.LogException(exception);
                 if (ReferenceEquals(_preload, preload)) Release();
             }

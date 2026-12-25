@@ -177,7 +177,41 @@ namespace EmpireAtWar.Tests.Editor
             /// <summary>Never completed: the battle runs while the in-battle step is still working.</summary>
             public AwaitableCompletionSource InBattle { get; } = new AwaitableCompletionSource();
             public Awaitable RunAsync(CancellationToken cancellationToken) => Completion.Awaitable;
-            public Awaitable FinishInBattleAsync(CancellationToken cancellationToken) => InBattle.Awaitable;
+            public CancellationToken InBattleCancellation { get; private set; }
+
+            public Awaitable FinishInBattleAsync(CancellationToken cancellationToken)
+            {
+                InBattleCancellation = cancellationToken;
+                return InBattle.Awaitable;
+            }
+        }
+
+        // The restart closes the player scopes the in-battle step is still building squadrons for.
+        [Test]
+        public void Simulation_RestartStopsTheInBattleStartupStepWithoutLeavingTheBattle()
+        {
+            var entry = new SimulationFleetEntry(UnitTypeId.Ship(TestUnits.VENATOR), 1);
+            var setup = new SimulationSetup(TestFactions.REPUBLIC, TestFactions.SEPARATIST,
+                new[] { entry }, new[] { entry }, 1000, 30, false);
+            var startup = new PendingStartupStub();
+            var state = new SkirmishStateModel();
+            var flow = new BattleOrchestrator(_gameCommand, startup, _inputLock,
+                state, SimulationPreset.Create(setup, TestPlanets.CORUSCANT).Build(), new OfflineSession(PlayerId.None));
+            try
+            {
+                flow.Initialize();
+                startup.Completion.SetResult();
+                Assert.That(startup.InBattleCancellation.IsCancellationRequested, Is.False);
+
+                flow.BeginSimulationRestart();
+                Assert.That(startup.InBattleCancellation.IsCancellationRequested, Is.True);
+                startup.InBattle.SetCanceled();
+                flow.CompleteSimulationRestart(false);
+
+                Assert.That(state.State, Is.EqualTo(BattleState.Running));
+                Assert.That(_gameCommand.ExitCount, Is.Zero);
+            }
+            finally { flow.LateDispose(); }
         }
 
         [Test]

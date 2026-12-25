@@ -2,6 +2,7 @@ using EmpireAtWar.Ui.Hud;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
@@ -23,6 +24,7 @@ using UnityEditor.AddressableAssets.Settings;
 using UnityEngine;
 using UnityEngine.ResourceManagement;
 using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 using ShipEntity = EmpireAtWar.Battle.Entities.Ships.Ship;
 using MiningFacilityEntity = EmpireAtWar.Battle.Entities.MiningFacilities.MiningFacility;
@@ -272,6 +274,32 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
+        private static readonly Exception[] REQUEST_FAILURES =
+        {
+            new InvalidOperationException("Injected asset-load failure."),
+            new KeyNotFoundException("Injected unexpected failure.")
+        };
+
+        // Nobody awaits a setup-screen request, so a failure of any type is logged and leaves nothing behind.
+        [TestCaseSource(nameof(REQUEST_FAILURES))]
+        public void Request_ThatFailsIsLoggedAndReleased_AndTheSameBattleCanBeRequestedAgain(Exception failure)
+        {
+            BattleDefinition battle = SkirmishPreset.Default(TestGameDefaults.Load());
+            using (var loader = new EditorAssetLoader { FailKey = "StationLevelData", Failure = failure })
+            using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), PlanetTestAssets.LoadCatalog(), settleSeconds: 0f))
+            {
+                LogAssert.Expect(LogType.Exception, new Regex(Regex.Escape(failure.Message)));
+                preloader.Request(battle);
+
+                Assert.That(loader.Handles, Is.Not.Empty);
+                Assert.That(loader.Handles.All(handle => !handle.IsValid()), Is.True);
+
+                loader.FailKey = null;
+                preloader.Request(battle);
+                Assert.That(loader.Handles.Any(handle => handle.IsValid()), Is.True, "A failed request must not block the next one.");
+            }
+        }
+
         [Test]
         public void Request_ForOtherAssetsReleasesThePreviousSetFirst()
         {
@@ -382,11 +410,12 @@ namespace EmpireAtWar.Tests.Editor
 
             public List<AsyncOperationHandle> Handles { get; } = new List<AsyncOperationHandle>();
             public string FailKey { get; set; }
+            public Exception Failure { get; set; } = new InvalidOperationException("Injected asset-load failure.");
             public Action AfterLoad { get; set; } = () => { };
 
             public AsyncOperationHandle<TSource> Load<TSource>(string key) where TSource : Object
             {
-                if (key == FailKey) throw new InvalidOperationException("Injected asset-load failure.");
+                if (key == FailKey) throw Failure;
                 string resolved = _mapping.GetAssetKey(key);
                 AddressableAssetEntry entry = _settings.FindAssetEntry(resolved) ?? _settings.groups
                     .SelectMany(group => group.entries).SingleOrDefault(candidate => candidate.address == resolved);
