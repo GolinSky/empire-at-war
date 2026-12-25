@@ -7,22 +7,9 @@ created: "2026-10-29\r"
 
 ## RTS Core SDK
 
-Units, factions, weapons and planets became data on 2026-12-24 / 25. Nothing was played after it. Use a build made from `d42d0d234` or later, or the Editor.
+Plans 01–04 and 06 were confirmed by the user on 2026-12-25 and are done. Left:
 
-- [ ] [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data]] — One skirmish per faction (5): the build list, ship and squadron icons and placement previews are all there; carriers launch squadrons; the AI buys ships and squadrons; faction and unit names read right in menus and on the end game screen.
-- [ ] [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data]] — Load a save made before 2026-12-24: same ships, hangar stock, queued purchases and planet.
-- [ ] [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data]] — One online match: both players pick a faction in the lobby, buy a ship and cancel one.
-- [ ] [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data]] — Editor: open a `ShipData` asset with hangar bays; the squadron field shows a list of unit names, not an empty dropdown.
-- [ ] [[Review/Refactoring/RTS_Core_SDK/02_Weapons_And_Damage_As_Data]] — One battle: bolts, missiles, beams and ion shots fire, hit and sound as before; point defense shoots missiles; fights end about as fast as before.
-- [ ] [[Review/Refactoring/RTS_Core_SDK/03_Planets_As_Data]] — Start a skirmish on three planets: the planet picker shows all planets with picture and name; the picked planet is in the battle; the map looks as before.
-- [ ] [[Review/Refactoring/RTS_Core_SDK/04_Optional_Battle_Modules]] — One normal skirmish: platforms, mining, capture sites, research and super weapons all work as before.
-- [ ] [[Review/Refactoring/RTS_Core_SDK/04_Optional_Battle_Modules]] — One battle with platforms, mining, super weapons, capture sites and research switched off in `GameFeaturesData.asset`: starts, plays, ends; no buttons for the missing parts. Switch them back on after.
-- [ ] [[Review/Refactoring/RTS_Core_SDK/04_Optional_Battle_Modules]] — In a normal battle: build a platform and a mine at a capture site, fire a super weapon, buy two research lines, use three different ship abilities (one with a beam, cloak, one boost). Icons, sounds and tooltips are as before.
-- [ ] [[Review/Refactoring/RTS_Core_SDK/04_Optional_Battle_Modules]] — Battle Simulation in a player build starts and runs (it no longer loads platforms and mining).
-- [ ] [[Review/Refactoring/RTS_Core_SDK/06_Package_Layout_And_Assembly]] — One player build (Jenkins) from `64b1ed0b2` or later builds and starts; main menu → skirmish → battle works.
-- [ ] [[Review/Refactoring/RTS_Core_SDK/06_Package_Layout_And_Assembly]] — One online match between that build and itself: lobby, battle, no desync (message ids were checked unchanged by test only).
-- [ ] [[Review/Refactoring/RTS_Core_SDK/06_Package_Layout_And_Assembly]] — Burst Inspector: the jobs listed under assembly `RtsCore` compile (29 expected).
-- [ ] [[TODOs/Refactoring/RTS_Core_SDK/05_Game_Only_Code_Out]] — Load a save made before 2026-12-25 (old-save fixes now run as steps); start one dev battle or loading tour with the `--eaw-*` arguments.
+- [ ] [[TODOs/Refactoring/RTS_Core_SDK/05_Game_Only_Code_Out]] — Start one dev battle or loading tour with the `--eaw-*` arguments (old-save fixes now run as steps; the old-save check passed 2026-12-25).
 - [ ] [[TODOs/Refactoring/RTS_Core_SDK/07_Project_Setup_And_Validator]] — Decide the 9 hangar defects `RTS Core/Validate Content` reports: Malevolence has 4 Hangar hardpoints but no hangar bays in its data; the 5 faction stations have a hangar bay but no Hangar hardpoint (the hangar is linked to the shield generator).
 
 ## Player Exit Crash

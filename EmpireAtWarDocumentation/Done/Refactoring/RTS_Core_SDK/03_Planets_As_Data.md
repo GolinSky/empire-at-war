@@ -1,14 +1,15 @@
 ---
 category: Refactoring
-status: review
+status: done
 created: 2026-12-24
 tags:
   - sdk
   - data
   - map
   - planets
-acceptance: pending-user
+acceptance: passed
 updated: 2026-12-25
+completed: 2026-12-25
 ---
 # 03 Planets As Data
 
@@ -47,7 +48,8 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Background → [[Architecture/Map
 - Checks: 57 planet rows and 171 layouts (57 × 3 sizes, seed 7) identical before and after; compile 0 errors; popup rendered from the prefab. Unity tests updated, not run.
 - Player build `20261225-001014` at `8fee10ef8` (measured by the loading session): 0 duplicated assets; Ui bundle 33.4 → 32.2 MB; menu graphics memory 707 → 693 MB; start to battle visible 885 → 882 ms Small, 1,780 → 1,760 ms Worst.
 - Full EditMode run 2026-12-25: 2 failures from this plan, both fixed in `c07272478`.
-- In review (2026-12-25): only the user play check is left → [[TODOs/User_Acceptance_Queue#RTS Core SDK]].
+- **Done 2026-12-25.** The user played the current project and confirmed: "i checked - it worked". Acceptance passed; queue line removed.
+- Reusable guidance: none new. The rule "new planet = definition asset + prefab + catalog row + gallery row" is in this Result section and is checked by `RTS Core/Validate Content` (`planet.*` rules).
 - Throwaway-planet check → [[TODOs/Refactoring/RTS_Core_SDK/10_Proof_Project]] (not done here). `MapGeneration` (explicit, 3 seeds) not run: needs a user request; layouts were compared by script instead.
 - Dead one-off tools left as they are: `Tools/BattleBuilder/BuildPlanetSelection.cs`, `Tools/PlanetTextures/RenderPlanetDropdown.cs`.
 

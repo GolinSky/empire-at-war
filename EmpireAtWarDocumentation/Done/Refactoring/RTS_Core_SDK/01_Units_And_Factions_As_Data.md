@@ -1,6 +1,6 @@
 ---
 category: Refactoring
-status: review
+status: done
 created: 2026-12-24
 updated: 2026-12-25
 tags:
@@ -8,21 +8,24 @@ tags:
   - data
   - factions
   - units
-acceptance: pending-user
+acceptance: passed
+completed: 2026-12-25
 ---
 # 01 Units And Factions As Data
 
 Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Owner plan → [[TODOs/Refactoring/Faction_Scalability]] (Phases 2–5). Inventories (2026-12-24, static reading, nothing run):
 
-- [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data - Inventory Units]]
-- [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data - Inventory Factions]]
+- [[Done/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data - Inventory Units]]
+- [[Done/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data - Inventory Factions]]
 
 ## Goal
 
 - New faction, ship, squadron = assets only. Result: `ShipType`, `SquadronType`, `FactionType` have no members left (typed numbers); the types stay.
 - Old saves, online play and Addressables keep working: every definition keeps its old enum int as id and old enum name as key.
 
-## State (2026-12-25, in review)
+## State (2026-12-25, done)
+
+- **Done 2026-12-25.** The user played the current project and confirmed: "i checked - it worked". Acceptance passed; queue lines removed.
 
 - Code complete (N1–N8), tests run. Only user checks left → [[TODOs/User_Acceptance_Queue#RTS Core SDK]] (4 lines). No uncommitted code from this plan.
 - Scope = the short route N1–N8. Optional follow-ups and the two user questions moved to [[TODOs/Refactoring/RTS_Core_SDK#Follow-ups from plans 01–03 (optional)]].
@@ -80,7 +83,7 @@ Checked, no problem:
 - `UnitCatalog` loads at project start (`ProjectAssetBootstrap`). Its 142 icons were already loaded at start through `FactionCatalog` → `FactionData.Icon` (direct sprites), so launch → menu gains ~4 retired-unit icons and 143 small assets.
 - Bundle duplication target 0: catalog, faction definitions, unit definitions, fleet jobs and `TutorialScript` are all in the pack-together `Model` group → one copy. `InterfaceSfxData` uses a text key, not a definition reference → no copy in scene data.
 - To do with their lever C ownership guard: the Chimaera and Devastator icons are not explicit `SharedIcons` entries (140 of 142 are); after N7 they are owned only through `UnitCatalog` → add the two entries.
-- Planets: their P1/P2 introduce a `PlanetCatalog`; plan 03 needs the same thing → build it once, see [[Review/Refactoring/RTS_Core_SDK/03_Planets_As_Data]].
+- Planets: their P1/P2 introduce a `PlanetCatalog`; plan 03 needs the same thing → build it once, see [[Done/Refactoring/RTS_Core_SDK/03_Planets_As_Data]].
 
 ## Decision
 

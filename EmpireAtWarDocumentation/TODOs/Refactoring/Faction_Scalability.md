@@ -34,7 +34,7 @@ tags:
 - [ ] Phase 3 — `FactionDefinition` replaces `FactionType` (slots, dropdown, station, map radius, music, voices, names).
 - [ ] Phase 4 — editor tooling (`ShipIconGenerator`, `SquadronViewPrefabBuilder`) + `Tools/Validate Faction Content`.
 - [ ] Phase 5 — tests updated to compile (run only on request).
-- Phases 2–3 are the first step of [[TODOs/Refactoring/RTS_Core_SDK]] (games add content to a shared package); extra scope kept there (stable ids, addresses, faction-keyed tables) → [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data]].
+- Phases 2–3 are the first step of [[TODOs/Refactoring/RTS_Core_SDK]] (games add content to a shared package); extra scope kept there (stable ids, addresses, faction-keyed tables) → [[Done/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data]].
 - Economy refactor waves C, D (plan 13) run with Phase 2, Phase 3. Refactor note: [[TODOs/Refactoring/Clean_Architecture_Refactor_Waves]] → `Blocked by other plans`.
 
 ## Files

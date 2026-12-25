@@ -10,7 +10,7 @@ tags:
 ---
 # 01 Units And Factions As Data - Inventory Factions
 
-Plan → [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data]]. Owner → [[TODOs/Refactoring/Faction_Scalability]] Phase 3.
+Plan → [[Done/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data]]. Owner → [[TODOs/Refactoring/Faction_Scalability]] Phase 3.
 Source state: `main` at `9f0e1b0d6` + uncommitted work, 2026-12-24. Read-only: nothing compiled, no tests run. Paths are relative to `Assets/Scripts/` unless they start with `Assets/` or `Tools/`.
 
 ## Totals (confirmed)

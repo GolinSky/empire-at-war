@@ -297,7 +297,7 @@
 
 ### Refactoring
 
-- [ ] **RTS Core SDK: one package with all gameplay code; a new game adds only content (factions, ships, weapon types, weapons, damage matrix, planets)** → [[TODOs/Refactoring/RTS_Core_SDK|RTS Core SDK]]; [[TODOs/Refactoring/RTS_Core_SDK - Research|Survey]]; small plans 04–10 in `TODOs/Refactoring/RTS_Core_SDK/`; 01–03 in `Review/Refactoring/RTS_Core_SDK/` (Awaiting Review, 2026-12-25)
+- [ ] **RTS Core SDK: one package with all gameplay code; a new game adds only content (factions, ships, weapon types, weapons, damage matrix, planets)** → [[TODOs/Refactoring/RTS_Core_SDK|RTS Core SDK]]; [[TODOs/Refactoring/RTS_Core_SDK - Research|Survey]]; small plans 05 and 07–11 in `TODOs/Refactoring/RTS_Core_SDK/`; 01–04 and 06 done 2026-12-25 in `Done/Refactoring/RTS_Core_SDK/`
   - 2026-12-24: plan only, no source edits. Survey by 5 agents, key claims rechecked in source. User rejected shipped templates → package = all gameplay code (~2,400 files) + shared prefabs at `Assets/RtsCore/`; content identity moves from enums to definition assets.
   - Order: 01 units and factions (= [[TODOs/Refactoring/Faction_Scalability|Faction Scalability]] Phases 2–3), 02 weapons and damage matrix, 03 planets in parallel → 04 optional modules → 05 game-only code out → 06 package layout and assembly → 07 setup + validator → 09 publish → 10 proof project; 08 feature override after 06.
   - Blocked on user: 7 open questions in the plan (namespace rename; package id/repo; fixed 12 size classes; networking optional; hand-made levels dropped; unused `WeaponDefinition.faction` / `scope`; `zoneOwner` telemetry default). None blocks plans 01–05.
@@ -305,9 +305,9 @@
   - 2026-12-25: [[TODOs/Refactoring/RTS_Core_SDK/11_Space_RTS_Target_Project|plan 11]] written: user's target project `F:\Private\space-rts`. Phase 1 (rules, MCP configs, vault, ship authoring guide, first Blender ship) needs no package; phase 2 (package, scenes, one planet map, playable ship) waits for plan 07. Open: target Unity `6000.7.1f1` vs donor `6000.4.7f1`.
   - 2026-12-25: plans 05 and 06 built (`7867f8a14` … `a74482c69`): game-only code in `Assets/Game`, reusable code = assembly `RtsCore`; plan 09 build tool `2c8354ce9` → `F:\Private\rts-core` 0.1.0. Related tests pass. Running: package compile in an empty proof project.
   - 2026-12-25: plans 01, 02, 03 → Awaiting Review (entries below); play checks in [[TODOs/User_Acceptance_Queue#RTS Core SDK]]. Plan 04 stays active: part B not built, super weapons toggle gap, parts-off battle not played. Optional follow-ups from 01–03 → [[TODOs/Refactoring/RTS_Core_SDK#Follow-ups from plans 01–03 (optional)]].
-  - 2026-12-24: [[Review/Refactoring/RTS_Core_SDK/03_Planets_As_Data|plan 03]] built (`125ed0260`) and [[Review/Refactoring/RTS_Core_SDK/02_Weapons_And_Damage_As_Data|plan 02]] built (`8fee10ef8`); planets, weapons, families and damage types are data. Tests pass after `c07272478`. Open for both: user play check.
-  - 2026-12-25: [[Review/Refactoring/RTS_Core_SDK/04_Optional_Battle_Modules|plan 04]] part A built (`d42d0d234`): `GameFeaturesData` switches optional parts off for a whole game; platforms and mining are then not loaded. Related tests pass; open: one battle with parts off, one normal skirmish. Part B steps 8 and 9 built (`a6495b24d`, `758765494`, `394c06f0a`): platforms, mining facilities, super weapons and research lines are data; capture site slots stay a fixed list. Step 10 built (`588f2f444`): ship abilities are data; open: the Balance window refuses a new ability kind.
-  - 2026-12-24: plan 01 started (user: "do it") → [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data|plan 01]] with two inventory companions.
+  - 2026-12-24: [[Done/Refactoring/RTS_Core_SDK/03_Planets_As_Data|plan 03]] built (`125ed0260`) and [[Done/Refactoring/RTS_Core_SDK/02_Weapons_And_Damage_As_Data|plan 02]] built (`8fee10ef8`); planets, weapons, families and damage types are data. Tests pass after `c07272478`. Open for both: user play check.
+  - 2026-12-25: [[Done/Refactoring/RTS_Core_SDK/04_Optional_Battle_Modules|plan 04]] part A built (`d42d0d234`): `GameFeaturesData` switches optional parts off for a whole game; platforms and mining are then not loaded. Related tests pass; open: one battle with parts off, one normal skirmish. Part B steps 8 and 9 built (`a6495b24d`, `758765494`, `394c06f0a`): platforms, mining facilities, super weapons and research lines are data; capture site slots stay a fixed list. Step 10 built (`588f2f444`): ship abilities are data; open: the Balance window refuses a new ability kind.
+  - 2026-12-24: plan 01 started (user: "do it") → [[Done/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data|plan 01]] with two inventory companions.
     - U1 `8d0b939f8`: 142 unit definitions + `UnitCatalog` + sync tool + parity test (additive).
     - U2a-i `eb044d0ca`: runtime loads unit data, views, icons, previews through the catalog (41 files). Compile clean; tests updated, not run; not yet played.
     - U2b `db51fdfdb`: hangar saves and tutorial rows use their own plain data types; JSON byte-identical.
@@ -486,23 +486,6 @@ Code complete; only user acceptance left. Gates → [[TODOs/User_Acceptance_Queu
 
 ### Refactoring
 
-- [ ] **RTS Core SDK 04: optional battle parts and secondary content as data** → [[Review/Refactoring/RTS_Core_SDK/04_Optional_Battle_Modules|plan 04]]
-  - 2026-12-25 → Review. `d42d0d234` one asset switches optional parts off; `93d1c2bc9` setup screens hide the super weapons switch; `a6495b24d`, `758765494`, `394c06f0a`, `588f2f444` platforms, mining facilities, super weapons, research lines and ship abilities are data. Capture site facility kinds stay code by decision.
-  - Tests: 3,572 pass after the last step (Core, Composition, Abilities, GameFlow, Ships, Squadrons, EnemyAi, Balance); Economy, Capture, Ui passed one step earlier.
-  - Open: 4 user checks in [[TODOs/User_Acceptance_Queue#RTS Core SDK]].
-- [ ] **RTS Core SDK 06: reusable code in its own assembly** → [[Review/Refactoring/RTS_Core_SDK/06_Package_Layout_And_Assembly|plan 06]]
-  - 2026-12-25 → Review. `a74482c69`: `Assets/Scripts` = `RtsCore`, cannot reference the game (`Assets/Game` = `EmpireAtWar.Game`); no file moved, namespace kept. Tests pass (Core, Composition, Abilities, Networking, GameFlow); player scripts compile.
-  - Open: 3 user checks in [[TODOs/User_Acceptance_Queue#RTS Core SDK]] (player build, online match, Burst inspector).
-- [ ] **RTS Core SDK 01: units and factions as data** → [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data|plan 01]]; inventories [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data - Inventory Units|units]], [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data - Inventory Factions|factions]]; parent [[TODOs/Refactoring/RTS_Core_SDK|RTS Core SDK]] (active)
-  - 2026-12-25 → Review. 13 commits `8d0b939f8` … `4ac6ee4e9`: a new ship, squadron or faction = definition asset + catalog row; `ShipType`, `SquadronType`, `FactionType` are typed numbers with no members.
-  - Tests: all 19 categories ran after the last code step, 7,032 / 7,037; the 5 `Health` failures are older prefab issues, not from this plan.
-  - Open: 4 user checks in [[TODOs/User_Acceptance_Queue#RTS Core SDK]] (skirmish per faction, old save, online match, Inspector picker).
-- [ ] **RTS Core SDK 02: weapons, weapon types and damage matrix as data** → [[Review/Refactoring/RTS_Core_SDK/02_Weapons_And_Damage_As_Data|plan 02]]
-  - 2026-12-25 → Review. `8fee10ef8`: a new weapon, weapon family or damage type = one row in `WeaponsData` / `DamageMatrixData`; 153 weapon profiles and 18 damage rows identical before and after. Tests pass after `c07272478`.
-  - Open: 1 user battle check in [[TODOs/User_Acceptance_Queue#RTS Core SDK]].
-- [ ] **RTS Core SDK 03: planets as data** → [[Review/Refactoring/RTS_Core_SDK/03_Planets_As_Data|plan 03]]
-  - 2026-12-25 → Review. `125ed0260`: a new planet = definition asset + prefab + catalog row + gallery row; 171 generated layouts identical before and after. Tests pass after `c07272478`; `MapGeneration` (explicit) not run.
-  - Open: 1 user play check in [[TODOs/User_Acceptance_Queue#RTS Core SDK]].
 - [ ] **Enemy AI layers and group states (user review 2026-12-07)** → [[Review/Refactoring/Enemy_AI_Layers_And_Group_States|Enemy AI Layers and Group States]]; evidence [[Review/Refactoring/Enemy_AI_Layers_And_Group_States - Research|Research]]
   - 2026-12-07: plan approved. 8 steps: folders by layer → strings to enums → split `EnemyTeamRequestPlanner` → group state classes → team answers → economy/battle shared models → purchase steps → telemetry and large classes.
   - Run A (steps 1–3, `5e597702b`…`d551dc720`): layer folders, enums, 4 team answers. EnemyAi 1048/1048.
@@ -1049,6 +1032,23 @@ Code complete; only user acceptance left. Gates → [[TODOs/User_Acceptance_Queu
 
 ### Refactoring
 
+- [x] **RTS Core SDK 01: units and factions as data** → [[Done/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data|plan 01]]; inventories [[Done/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data - Inventory Units|units]], [[Done/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data - Inventory Factions|factions]]; parent [[TODOs/Refactoring/RTS_Core_SDK|RTS Core SDK]] (active)
+  - 2026-12-25 → Review. 13 commits `8d0b939f8` … `4ac6ee4e9`: a new ship, squadron or faction = definition asset + catalog row; `ShipType`, `SquadronType`, `FactionType` are typed numbers with no members.
+  - Tests: all 19 categories ran after the last code step, 7,032 / 7,037; the 5 `Health` failures are older prefab issues, not from this plan.
+  - Done 2026-12-25: the user played the current project and confirmed ("i checked - it worked"); plan moved to `Done/Refactoring/RTS_Core_SDK/`.
+- [x] **RTS Core SDK 02: weapons, weapon types and damage matrix as data** → [[Done/Refactoring/RTS_Core_SDK/02_Weapons_And_Damage_As_Data|plan 02]]
+  - 2026-12-25 → Review. `8fee10ef8`: a new weapon, weapon family or damage type = one row in `WeaponsData` / `DamageMatrixData`; 153 weapon profiles and 18 damage rows identical before and after. Tests pass after `c07272478`.
+  - Done 2026-12-25: the user played the current project and confirmed ("i checked - it worked"); plan moved to `Done/Refactoring/RTS_Core_SDK/`.
+- [x] **RTS Core SDK 03: planets as data** → [[Done/Refactoring/RTS_Core_SDK/03_Planets_As_Data|plan 03]]
+  - 2026-12-25 → Review. `125ed0260`: a new planet = definition asset + prefab + catalog row + gallery row; 171 generated layouts identical before and after. Tests pass after `c07272478`; `MapGeneration` (explicit) not run.
+  - Done 2026-12-25: the user played the current project and confirmed ("i checked - it worked"); plan moved to `Done/Refactoring/RTS_Core_SDK/`.
+- [x] **RTS Core SDK 04: optional battle parts and secondary content as data** → [[Done/Refactoring/RTS_Core_SDK/04_Optional_Battle_Modules|plan 04]]
+  - 2026-12-25 → Review. `d42d0d234` one asset switches optional parts off; `93d1c2bc9` setup screens hide the super weapons switch; `a6495b24d`, `758765494`, `394c06f0a`, `588f2f444` platforms, mining facilities, super weapons, research lines and ship abilities are data. Capture site facility kinds stay code by decision.
+  - Tests: 3,572 pass after the last step (Core, Composition, Abilities, GameFlow, Ships, Squadrons, EnemyAi, Balance); Economy, Capture, Ui passed one step earlier.
+  - Done 2026-12-25: the user played the current project and confirmed ("i checked - it worked"); plan moved to `Done/Refactoring/RTS_Core_SDK/`.
+- [x] **RTS Core SDK 06: reusable code in its own assembly** → [[Done/Refactoring/RTS_Core_SDK/06_Package_Layout_And_Assembly|plan 06]]
+  - 2026-12-25 → Review. `a74482c69`: `Assets/Scripts` = `RtsCore`, cannot reference the game (`Assets/Game` = `EmpireAtWar.Game`); no file moved, namespace kept. Tests pass (Core, Composition, Abilities, Networking, GameFlow); player scripts compile.
+  - Done 2026-12-25: the user played the current project and confirmed ("i checked - it worked"); plan moved to `Done/Refactoring/RTS_Core_SDK/`.
 - [x] **Split multi-type files and fix placement** → [[Done/Refactoring/Type_File_Split_And_Placement|Type File Split and Placement]]
   - Completed 2026-12-04 (Clean Architecture W9 follow-up): 34 files → 43 new files, one commit per feature (`778ab8112` … `acd0b595d`), move only, GUIDs unchanged. Left: `ShipNavigationService`, `FormationModel` → [[TODOs/Refactoring/Unit_Behaviour_And_Group_Navigation]]; generic pairs `Controllers.cs`, `UnitRequest.cs` stay together (user 2026-12-04: allowed by rule). 18 categories green except unrelated `HangarModelTests` (W7 `cef9d3bb8`) and 2 beacon tests (user tuning).
 - [x] **Apply injection and guard conventions** → [[Done/Refactoring/Injection_And_Guard_Conventions|Injection and Guard Conventions]]

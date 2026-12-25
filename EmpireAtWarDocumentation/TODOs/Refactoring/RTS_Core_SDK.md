@@ -11,7 +11,7 @@ tags:
 ---
 # RTS Core SDK
 
-Evidence and counts → [[TODOs/Refactoring/RTS_Core_SDK - Research]]. Small plans → `Review/Refactoring/RTS_Core_SDK/` (01–03, in review) and `TODOs/Refactoring/RTS_Core_SDK/` (04–10).
+Evidence and counts → [[TODOs/Refactoring/RTS_Core_SDK - Research]]. Small plans → `Done/Refactoring/RTS_Core_SDK/` (01–04, 06) and `TODOs/Refactoring/RTS_Core_SDK/` (05, 07–11).
 
 ## Goal
 
@@ -69,12 +69,12 @@ graph TD
 
 | # | Plan | Depends on | Done when |
 |---|---|---|---|
-| 01 | [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data\|Units and factions as data]] | – | New faction, ship, squadron = assets only |
-| 02 | [[Review/Refactoring/RTS_Core_SDK/02_Weapons_And_Damage_As_Data\|Weapons, weapon types, damage matrix as data]] | – | New weapon type, weapon, damage type, matrix row = assets only |
-| 03 | [[Review/Refactoring/RTS_Core_SDK/03_Planets_As_Data\|Planets as data]] | – | New planet = 1 asset + 1 prefab; existing maps unchanged |
-| 04 | [[Review/Refactoring/RTS_Core_SDK/04_Optional_Battle_Modules\|Optional modules and secondary content]] | 01 | A battle runs with platforms, mining, superweapons, capture sites off and unloaded |
+| 01 | [[Done/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data\|Units and factions as data]] | – | New faction, ship, squadron = assets only |
+| 02 | [[Done/Refactoring/RTS_Core_SDK/02_Weapons_And_Damage_As_Data\|Weapons, weapon types, damage matrix as data]] | – | New weapon type, weapon, damage type, matrix row = assets only |
+| 03 | [[Done/Refactoring/RTS_Core_SDK/03_Planets_As_Data\|Planets as data]] | – | New planet = 1 asset + 1 prefab; existing maps unchanged |
+| 04 | [[Done/Refactoring/RTS_Core_SDK/04_Optional_Battle_Modules\|Optional modules and secondary content]] | 01 | A battle runs with platforms, mining, superweapons, capture sites off and unloaded |
 | 05 | [[TODOs/Refactoring/RTS_Core_SDK/05_Game_Only_Code_Out\|Game-only code out]] | 01–04 | Package set names no game-only type (rule R8, 0 exceptions) |
-| 06 | [[Review/Refactoring/RTS_Core_SDK/06_Package_Layout_And_Assembly\|Package layout and assembly]] | 05 | `RtsCore` compiles alone; Empire at War plays unchanged |
+| 06 | [[Done/Refactoring/RTS_Core_SDK/06_Package_Layout_And_Assembly\|Package layout and assembly]] | 05 | `RtsCore` compiles alone; Empire at War plays unchanged |
 | 07 | [[TODOs/Refactoring/RTS_Core_SDK/07_Project_Setup_And_Validator\|Project setup, create commands, validator]] | 06 | Empty project + package → setup → validator green |
 | 08 | [[TODOs/Refactoring/RTS_Core_SDK/08_Feature_Override\|Feature override]] | 04, 06 | One feature replaced in a game without a package edit |
 | 09 | [[TODOs/Refactoring/RTS_Core_SDK/09_Publish_And_Versioning\|Publish and versioning]] | 06 | Tagged package repo; a project installs it by git URL |
@@ -118,18 +118,18 @@ User 2026-12-25: "complete the plan, I will check in the end". Open questions 1�
 
 | Plan | State | Left |
 |---|---|---|
-| 01, 02, 03 | Review | user play checks |
-| 04 | Review | user play checks; parts A and B built, capture site facility kinds stay code |
+| 01, 02, 03 | **Done** 2026-12-25 | user confirmed in the current project ("i checked - it worked") |
+| 04 | **Done** 2026-12-25 | same confirmation; parts A and B built, capture site facility kinds stay code |
 | 05 | active | `SteamPlatform` game key and app id, `EnemyAiDifficultyProfile` numbers, `UnitLabels`, editor path literals; user: old save, dev battle |
-| 06 | Review | user: player build, online match, Burst inspector |
+| 06 | **Done** 2026-12-25 | same confirmation |
 | 07 | active | validator `8a73d16a6` and create commands `521188794` built; setup command, `Ship From Model`, package docs need a consumer project |
 | 08 | active | documented in [[Architecture/Feature_Override_Ladder]]; module copy and module swap not built (no caller) |
 | 09 | active | build tool `2c8354ce9` → `F:\Private\rts-core` 0.1.0; pre-publish check, tagging, upgrade guide left |
 | 10 | blocked | needs a consumer project; the user's target project is off limits until he asks |
 | 11 | todo | plan only; on hold by the user |
 
-- **Not proven:** the package has never compiled or run outside this project. Everything above is verified inside Empire at War only.
-- Nothing was played in game during this run.
+- Package outside this project (read from the target's own notes 2026-12-25, not run by this session): the user's target project has package 0.1.0 installed on Unity `6000.7.1f1`, compiles, and runs menu → battle with a test corvette. Its copy is the 12:37 build plus two patches → it lacks the validator, the create commands and platforms, mining, super weapons, research and abilities as data. Its gap list (22 items) = the fix list for this repo: `TODOs/Tooling/Package_Gaps` in the target vault.
+- Next for this repo: rebuild the package; fix the gap list (ship tools that load from `Assets/…`, asteroids and shield materials missing from the shared set, capture site and relay prefabs with missing models, squadron needed for an empty station bay, FSR3 on `6000.7`).
 
 ## Follow-ups found in the run (2026-12-25)
 
@@ -173,7 +173,7 @@ Not needed for "content = assets only". No owner plan yet; each is one small cha
 
 ## Progress
 
-- 2026-12-24: plan 01 started; 9 commits (`8d0b939f8` … `4881faadb`), state and next steps in [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data#State (2026-12-25, in review)]]. Short route N1–N8 finished the same day (`cfaaa3683` … `4ac6ee4e9`); all 19 test categories ran, 5 older `Health` prefab failures not from this plan; user play check open.
+- 2026-12-24: plan 01 started; 9 commits (`8d0b939f8` … `4881faadb`), state and next steps in [[Done/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data#State (2026-12-25, done)]]. Short route N1–N8 finished the same day (`cfaaa3683` … `4ac6ee4e9`); all 19 test categories ran, 5 older `Health` prefab failures not from this plan; user play check open.
 - 2026-12-24: plan 03 built (`125ed0260`): planet = definition asset + prefab + catalog row + gallery row. 171 generated layouts identical. Tests pass after `c07272478`; play check open.
 - 2026-12-24: plan 02 built (`8fee10ef8`): weapon, family, damage type = one row each in the two existing tables (not separate assets). 153 weapon profiles and 18 damage rows identical. Tests pass after `c07272478`; play check open.
 - 2026-12-25: plan 04 part A built (`d42d0d234`): one asset switches super weapons, capture sites, mining, economy, fog, platforms and research off for a whole game; platforms and mining are then not loaded. Module and mode registries dropped (no caller; revisit in plan 08). Related tests pass; battle with parts off not played. Part B waits for plan 10.

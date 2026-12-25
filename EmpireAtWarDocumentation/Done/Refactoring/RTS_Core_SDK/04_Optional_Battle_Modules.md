@@ -1,17 +1,18 @@
 ---
 category: Refactoring
-status: review
+status: done
 created: 2026-12-24
 tags:
   - sdk
   - composition
   - modules
 updated: 2026-12-25
-acceptance: pending-user
+acceptance: passed
+completed: 2026-12-25
 ---
 # 04 Optional Modules And Secondary Content
 
-Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[Review/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data]].
+Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[Done/Refactoring/RTS_Core_SDK/01_Units_And_Factions_As_Data]].
 
 ## Goal
 
@@ -25,7 +26,8 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[Review/Refactoring/RT
 - Tests on `394c06f0a`, all pass: `Core` 294, `Composition` 56, `GameFlow` 326, `Economy` 192, `Capture` 155, `Abilities` 347, `EnemyAi` 1364, `Ui` 516; plus the 9 changed fixtures of other categories (207). No battle played, no player build.
 - Step 10 built (2026-12-25): `588f2f444` ship abilities. Compile 0 errors. A dump of the 28 entries and of the abilities, installed parts and ability roles of every ship and squadron is identical before and after.
 - Tests on `588f2f444`, all pass: `Core` 297, `Composition` 56, `Abilities` 347, `GameFlow` 326, `Ships` 815, `Squadrons` 288, `EnemyAi` 1364, `Balance` 79; plus the 7 changed fixtures of other categories (255). No battle played, no player build.
-- In review since 2026-12-25: parts A and B are built, the super weapons toggle gap is fixed (`93d1c2bc9`), related tests pass. Only user play checks are left → [[TODOs/User_Acceptance_Queue#RTS Core SDK]].
+- **Done 2026-12-25.** The user played the current project and confirmed: "i checked - it worked". Acceptance passed; queue lines removed.
+- Before that, in review since 2026-12-25: parts A and B are built, the super weapons toggle gap is fixed (`93d1c2bc9`), related tests pass. Only user play checks are left → [[TODOs/User_Acceptance_Queue#RTS Core SDK]].
 - Reusable guidance: [[Architecture/Feature_Override_Ladder]] (what a game changes by data); `AGENTS.md` → Feature Tree (`GameFeaturesData`).
 
 ## Decision (2026-12-25): keep the flag set, no registries

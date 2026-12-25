@@ -1,14 +1,15 @@
 ---
 category: Refactoring
-status: review
+status: done
 created: 2026-12-24
 tags:
   - sdk
   - data
   - weapons
   - combat
-acceptance: pending-user
+acceptance: passed
 updated: 2026-12-25
+completed: 2026-12-25
 ---
 # 02 Weapons, Weapon Types And Damage Matrix As Data
 
@@ -49,7 +50,7 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Related → [[TODOs/Refactoring/S
 - Super weapon ids 16, 17, 18 have no row in `WeaponsData`; their stats live in `SuperWeaponData`. Do not reuse these numbers.
 - Checks: 153 weapon profiles and 18 damage rows identical before and after (script dump); compile 0 errors. Full EditMode run 2026-12-25: 7,121 of 7,141 pass; 15 failures came from plans 02 and 03, fixed in `c07272478` (8 fixtures, 232 tests pass); the other 5 are the older `Health` prefab failures.
 - No Burst type changed → no Burst inspector check.
-- In review (2026-12-25): only the user battle check is left → [[TODOs/User_Acceptance_Queue#RTS Core SDK]].
+- **Done 2026-12-25.** The user played the current project and confirmed: "i checked - it worked". Acceptance passed; queue line removed.
 - Throwaway-row check → [[TODOs/Refactoring/RTS_Core_SDK/10_Proof_Project]] (not done here). Step 6 → [[TODOs/Refactoring/RTS_Core_SDK#Follow-ups from plans 01–03 (optional)]].
 - Question for the user (`WeaponDefinition.faction` and `scope` have values but no runtime reader: keep or delete) → [[TODOs/Refactoring/RTS_Core_SDK#Open questions (user)]] question 6.
 - Reusable guidance: none new; the row + key + traits shape is described in this Result section and in [[Rules/CODE_RULES]] (growing content lives in data).

@@ -1,17 +1,20 @@
 ---
 category: Refactoring
-status: review
+status: done
 created: 2026-12-24
 tags:
   - sdk
   - package
   - asmdef
-acceptance: pending-user
+acceptance: passed
 updated: 2026-12-25
+completed: 2026-12-25
 ---
 # 06 Package Layout And Assembly
 
-In review since 2026-12-25: the assembly split is built (`a74482c69`) and tested (Core 249, Composition 56, Abilities 347, Networking 142, GameFlow 326; release and development player scripts compile). The folder move and the namespace rename were dropped (master plan → Route). Only user checks are left → [[TODOs/User_Acceptance_Queue#RTS Core SDK]]. Reusable guidance: `AGENTS.md` → Feature Tree (assemblies, `Assets/Game`, R8).
+**Done 2026-12-25.** The user checked the current project and confirmed: "i checked - it worked". Acceptance passed; queue lines removed.
+
+Before that, in review since 2026-12-25: the assembly split is built (`a74482c69`) and tested (Core 249, Composition 56, Abilities 347, Networking 142, GameFlow 326; release and development player scripts compile). The folder move and the namespace rename were dropped (master plan → Route). Only user checks are left → [[TODOs/User_Acceptance_Queue#RTS Core SDK]]. Reusable guidance: `AGENTS.md` → Feature Tree (assemblies, `Assets/Game`, R8).
 
 Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[TODOs/Refactoring/RTS_Core_SDK/05_Game_Only_Code_Out]]. Blocked on parent questions 1, 2, 4.
 
