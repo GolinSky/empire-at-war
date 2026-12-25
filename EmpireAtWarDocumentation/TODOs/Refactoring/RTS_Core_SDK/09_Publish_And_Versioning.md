@@ -1,6 +1,6 @@
 ---
 category: Refactoring
-status: todo
+status: in-progress
 created: 2026-12-24
 tags:
   - sdk
@@ -22,6 +22,12 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[TODOs/Refactoring/RTS
 - New games reference `…/rts-core.git#vX.Y.Z`. Empire at War never consumes the published copy.
 - Why not `?path=` straight into this repo: every install would clone a 5+ GB repo.
 - Semantic versions in `package.json` + `CHANGELOG.md`. Breaking for content (renamed serialized field, removed definition field, changed id rule) → major bump + migration note.
+
+## Progress
+
+- 2026-12-25: build tool replaces `git subtree split`: `Tools/RtsCore/Build-Package.ps1` → `unity command rts_core_package_build` → local repo `F:\Private\rts-core`, version `0.1.0`. Fields and rules: `Tools/RtsCore/README.md`.
+- First build: 3,670 files + `.meta`; second build identical. 25 root assets use 46 content assets that are not in the package; 134 files hold a unit, faction or planet name (`build-report.json`).
+- Open: remove the leaks, install in an empty project, tag and push (user's go-ahead). Steps 1 and 2 are covered only up to the report and the local commit.
 
 ## Steps
 

@@ -7,6 +7,7 @@
         "RtsCore",
         "RtsCore.Editor",
         "Unity.Addressables.Editor",
+        "Unity.Pipeline.Attributes",
         "UnityEngine.UI"
     ],
     "includePlatforms": [

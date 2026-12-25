@@ -1,0 +1,78 @@
+{
+  "name": "com.golinsky.rts-core",
+  "displayName": "RTS Core",
+  "description": "Space RTS gameplay, UI, networking, scenes and rendering. A game adds its own factions, units, weapons and planets as assets.",
+  "author": "GolinSky",
+  "version": "0.1.0",
+  "codeRoots": [
+    "Assets/Scripts"
+  ],
+  "vendorRoots": [
+    "Assets/Plugins/Mirror",
+    "Assets/Plugins/Demigiant",
+    "Assets/ThirdParty/MPUIKit",
+    "Assets/ThirdParty/ClassDiagramGenerator"
+  ],
+  "assetRoots": [
+    "Assets/Scenes/MainMenuScene.unity",
+    "Assets/Scenes/Loading.unity",
+    "Assets/Scenes/Battle/Battle.unity",
+    "Assets/Resources/ProjectContext.prefab",
+    "Assets/Resources/DOTweenSettings.asset",
+    "Assets/Prefabs/Ui",
+    "Assets/Prefabs/View",
+    "Assets/Prefabs/Vfx",
+    "Assets/Prefabs/Light",
+    "Assets/Art/Shaders",
+    "Assets/Settings/Input",
+    "Assets/Settings/Lighting",
+    "Assets/Settings/Render Pipelines"
+  ],
+  "excluded": [
+    "Assets/ThirdParty/MPUIKit/Demos"
+  ],
+  "contentFolders": [
+    "Assets/Scripts/Tests",
+    "Assets/Game",
+    "Assets/Sandbox",
+    "Assets/AddressableAssetsData",
+    "Assets/Audio",
+    "Assets/Settings/Data",
+    "Assets/Scenes/Planets",
+    "Assets/Prefabs/Models",
+    "Assets/Prefabs/Ui/Reinforcement/*ReinforcementView.prefab",
+    "Assets/Prefabs/View/Planets",
+    "Assets/Prefabs/View/CaptureSites/CoruscantCaptureSites.prefab",
+    "Assets/Prefabs/View/CaptureSites/KaminoCaptureSites.prefab",
+    "Assets/Prefabs/View/ReinforcementZones/CoruscantReinforcementZones.prefab",
+    "Assets/Prefabs/View/ReinforcementZones/KaminoReinforcementZones.prefab",
+    "Assets/Art/Models/*Ship*",
+    "Assets/Art/Models/Cannons",
+    "Assets/Art/Models/DefendPlatforms",
+    "Assets/Art/Models/Planets",
+    "Assets/Art/Models/SpaceStations",
+    "Assets/Art/Materials/Models/*Ship*",
+    "Assets/Art/Materials/Models/Cannons",
+    "Assets/Art/Materials/Models/DefendPlatforms",
+    "Assets/Art/Materials/Models/Planets",
+    "Assets/Art/Materials/Models/SpaceStations",
+    "Assets/Art/Materials/Wrecks",
+    "Assets/Art/Textures/Models/*Ship*",
+    "Assets/Art/Textures/Models/Cannons",
+    "Assets/Art/Textures/Models/DefendPlatforms",
+    "Assets/Art/Textures/Models/Planets",
+    "Assets/Art/Textures/Models/SpaceStations",
+    "Assets/Art/Textures/Ui/MapPreviews",
+    "Assets/Art/Textures/Ui/PlanetPreviews",
+    "Assets/Art/Textures/Ui/SuperWeapons",
+    "Assets/Art/Textures/Ui/Icons/DefendPlatform",
+    "Assets/Art/Textures/Ui/Icons/Mining",
+    "Assets/Art/Textures/Ui/Icons/ShipIcon",
+    "Assets/Art/Textures/Ui/Icons/SquadronIcon"
+  ],
+  "ignoredContentNames": [
+    "A6",
+    "Nebula",
+    "Victory"
+  ]
+}
