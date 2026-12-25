@@ -100,6 +100,19 @@ graph TD
 - Shared prefabs reference vendor art by GUID → the new project needs the same vendor imports, or re-skins those prefabs through `AssetMappingData` (plan 08).
 - A new size class, hardpoint type, shot kind or archetype kind = package code change, by design (D3).
 
+## Route for plans 04–10 (2026-12-25)
+
+User 2026-12-25: "complete the plan, I will check in the end". Open questions 1–5 answered with the cheapest reversible option; the user can overturn each.
+
+- Q1: namespace stays `EmpireAtWar` → no Mirror id change, no protocol bump.
+- Q2: package id `com.golinsky.rts-core`; published copy = local git repo. No remote is created or pushed without the user.
+- Q3: 12 size classes stay fixed. Q4: networking stays in the one assembly. Q5: hand-made levels dropped.
+- **D5 changed: no move to `Assets/RtsCore/`.** Scripts stay in `Assets/Scripts`; asmdefs are added in place; game-only code moves to `Assets/Game/`; the publish script assembles the package from a folder list (GUIDs kept through `.meta`).
+  - Why: a ~2,700-file move changes every path in rules, tools and tests while other sessions work in the repo; the assembly boundary gives the same guarantee.
+  - Standard = package source in one folder. Revisit after plan 10.
+- Order: 04 toggle gap → 05 → 06 (asmdefs) → 09 (publish script) → 07 (setup first) → 10 → 08 → 04 part B.
+- Tests: related categories once at the end of each plan. Commit per step on a clean compile.
+
 ## Follow-ups from plans 01–03 (optional)
 
 Not needed for "content = assets only". No owner plan yet; each is one small change.

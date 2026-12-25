@@ -34,6 +34,14 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs plans 01–04 (they remove 
 - `UnitLabels`, `FactionDisplayNames` → names on definitions.
 - `LineupRules.MAX_TEAM_COLORS` must match `ShipLitInput.hlsl` → keep, document in the package README.
 
+## State (2026-12-25)
+
+- Commits: `93d1c2bc9` (plan 04 toggle gap), `7867f8a14` (`GameDefaultsData`, ability ids on settings), `057a40f3d` (`GameInstaller` hook, `ISaveMigrationStep`), `17f81dda9` (move to `Assets/Game`, 51 files), `614e09b39` (R8).
+- Tests 2026-12-25 after `614e09b39`, EditMode, explicit off: `Core` 249/249 (R8 fixture included), `Composition` 56/56, `GameFlow` 326/326, `Economy` 192/192, `Ui` 510/510, `EnemyAi` 1364/1364, `Networking` 142/142, `Simulation` 78/78, `Abilities` 346/347.
+  - Failed: `ShipAbilityFactoryTests.EverySettingsType_CreatesANewAbilityEachTime` (since `7867f8a14`) → fixed with the plan 06 run.
+- Side effect: Survival saves and the online setup never stored a planet → they now read `GameDefaultsData.survivalPlanet`; changing it changes old Survival saves too.
+- Left for later, not blocking the package: `SteamPlatform` game key and app id, `EnemyAiDifficultyProfile` numbers, `UnitLabels`, editor path literals (step 5 → driven by the proof project, plan 10), step 6 (moot: tests get one assembly that references package and game).
+
 ## Steps
 
 - [x] 1. `Game` module (= `Assets/Game`) + rule R8 in `DependencyDirectionTests`: 0 violations, 0 new exceptions (rule code run through a script 2026-12-25; the fixture itself not run). R8 reads IL: inlined constants (`KnownShips.X`) are invisible to it until the package has its own asmdef.

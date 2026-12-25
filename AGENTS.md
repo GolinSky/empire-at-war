@@ -179,6 +179,9 @@ Plan maintenance is part of the task. When creating, executing, or completing a 
   - R5 Mirror only in `Platform/Networking`.
   - R6 Outside `Composition`, only MonoBehaviours and installers name VContainer types.
   - R7 `Model` subclasses name no `UnityEngine` type.
+  - R8 Only `Assets/Game` names `Game` types.
+- Assemblies: `Assets/Scripts` = `RtsCore` (reusable RTS code; cannot reference the game), `Assets/Scripts/Editor` = `RtsCore.Editor`, `Assets/Game` = `EmpireAtWar.Game` (+ `Assets/Game/Editor` = `EmpireAtWar.Game.Editor`), `Assets/Scripts/Tests/Editor` = `EmpireAtWar.Tests`. A new vendor reference is added to the asmdef that uses it.
+- `Assets/Game/` (namespace `EmpireAtWar.Game.*`) holds code only Empire at War needs: unit, faction and planet id constants (`Known*`), old-save fixes (`ISaveMigrationStep`), dev battles, ALO import. Package code reaches it only through `GameInstaller` (`Composition`); this game's values live in data (`GameDefaultsData`, `GameFeaturesData`), never in `Assets/Scripts` code.
 - Allowed: `Ui → Battle/Platform`, `Tutorial → Ui/Battle`, `Platform → Battle`, `Battle → Platform` (not Networking/Saves), anything → `Core`.
 - `Tests/Editor/Core/DependencyExceptions.txt` only shrinks. A change that needs a new line stops and asks the user. Standing exceptions (`standing` in the line): `ControlGroupAssignmentFlow` → Ui popup and notifications; `FactionDefinition` → `FleetJobsData`.
 - New file → its owner feature's folder and namespace; run `-TestName DependencyDirectionTests` with the feature's categories.
