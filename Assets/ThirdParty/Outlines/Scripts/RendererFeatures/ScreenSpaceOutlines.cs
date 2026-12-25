@@ -125,7 +125,6 @@ public class ScreenSpaceOutlines : ScriptableRendererFeature {
                 lightData,
                 cameraData.defaultOpaqueSortFlags);
             drawSettings.perObjectData = settings.perObjectData;
-            drawSettings.enableDynamicBatching = settings.enableDynamicBatching;
             drawSettings.enableInstancing = settings.enableInstancing;
             drawSettings.overrideMaterial = normalsMaterial;
 

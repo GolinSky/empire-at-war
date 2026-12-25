@@ -29,6 +29,13 @@ namespace EmpireAtWar.Platform.Graphics
             var renderingData = frameData.Get<UniversalRenderingData>();
             var lightData = frameData.Get<UniversalLightData>();
             var resources = frameData.Get<UniversalResourceData>();
+            // A camera that draws straight into its target (the nebula bake) has no color texture to describe,
+            // and it never shows highlighted units.
+            if (resources.isActiveTargetBackBuffer)
+            {
+                return;
+            }
+
             // Both lists see only highlighted renderers, so unselected ships cost nothing here.
             var filteringSettings = new FilteringSettings(RenderQueueRange.opaque)
             {

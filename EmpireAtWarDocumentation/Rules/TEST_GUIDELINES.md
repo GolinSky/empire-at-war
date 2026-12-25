@@ -42,6 +42,7 @@ updated: 2026-11-21
 
 ## Edge Cases
 
+- Global-namespace `[SetUpFixture]`: the runner executes only one and skips the others silently → add shared set-up to `Tests/Editor/Support/EditModeTestSetUp`, never a second class (56 false failures, 2026-12-24).
 - Hero vs others ("Luke exceeds every squadron") is design intent → relational loop over all `SquadronData` is fine.
 - NUnit: `Does.Contain(x).And.Contain(y)` on an enum array resolves to the string overload → use `Is.SupersetOf(new[] { x, y })`.
 - Transient `ScriptableObject` used across `AssetDatabase.Refresh` → set `hideFlags = HideFlags.DontUnloadUnusedAsset`, destroy in `finally`.

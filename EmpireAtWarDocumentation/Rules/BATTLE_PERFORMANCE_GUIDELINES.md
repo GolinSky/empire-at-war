@@ -44,7 +44,8 @@ tags:
 - Keep decor instanced: `DecorAsteroidRenderer` owns instancing-enabled material copies and `Graphics.RenderMeshInstanced`; release owned copies on reconfiguration/destruction.
 - Cull transformed world AABBs, including both source and LOD mesh bounds. Keep intersecting bounds visible; center-only tests reject visible edges.
 - Cull cells first; skip per-instance plane tests only when the whole cell is inside. Distance and LOD selection still apply per instance.
-- Gameplay field rocks retain GameObjects, colliders, fog and navigation. Their render LODs are separate from decorative instances.
+- Gameplay field rocks retain GameObjects, fog and navigation; they have no colliders (`AsteroidFieldVolume` cylinders block ships). Their render LODs are separate from decorative instances.
+- Field rocks: no `MaterialPropertyBlock`, no material clones; keep `DOTS.hlsl` in every `AsteroidLit.shader` pass → GPU Resident Drawer and SRP Batcher keep batching them.
 - Migrate particle materials by effective blend/alpha/UV/tint/queue behavior. Shader-name replacement alone does not establish visual equivalence.
 - Particle casters are disabled by the current recovery policy; do not extend that decision to ship/wreck mesh shadows without scoped evidence.
 - A scheduled fog write owns its NativeArray/pixel data until completion; synchronize before reads, mutation, upload or disposal.
@@ -57,7 +58,11 @@ tags:
 - Saved `SceneContext.prefab`: debris distance 2,200; medium 5,000; large 12,000; LOD distance 1,000 world units. These are current decor settings, not universal rendering budgets.
 - `DecorAsteroidCell.Add`: transform mesh center and sum absolute transformed extent axes; include rotation, scale and mesh-local transform.
 - Medium/large field prefabs switch at 0.08 relative screen height; final LOD threshold 0 keeps distant rocks visible.
-- Both field LODs reference `Asteroid_01_Surface.mat` (GUID `ff43801ad8a50574db1db7d2a0e86aca`); do not restore the historical mining-glass assignment.
+- Both field LODs reference `RockyPack_Surface.mat` (GUID `afc83477fa8442d4bbc39197b0400333`, shader `EmpireAtWar/Environment/Asteroid Lit`); do not restore the historical mining-glass assignment.
+- Spin (2026-12-25): field and ring rocks rotate in the vertex shader (`AsteroidRotation.hlsl`): local Y, 1–4°/s, speed and direction hashed from world position; no per-frame CPU work. Follows `_Time` → pause freezes it.
+- Spin culling: `AsteroidSpinBounds` pads local bounds for any Y angle. Field rocks: `SpinningAsteroid` sets `Renderer.localBounds` in `Awake` (not serialized). Ring: `DecorAsteroidCell.CullingBounds`.
+- `Mesh.bounds` and `DecorAsteroidCell.InstanceBounds` stay unpadded → `DecorAsteroidOcclusion` values unchanged.
+- `AsteroidLit.shader` = URP 17.4 `Lit.shader` forward + depth passes with wrapped vertex functions, no `ShadowCaster` (rocks cast no shadows) → recheck its pragmas on a URP upgrade.
 
 ### Quality and post-processing
 

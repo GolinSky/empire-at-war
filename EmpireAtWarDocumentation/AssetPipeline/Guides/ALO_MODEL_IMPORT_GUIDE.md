@@ -143,19 +143,17 @@ bpy.ops.import_scene.fbx(
 
 | Registration | Required result |
 | --- | --- |
-| `ShipType` | Unique explicit enum value; never renumber existing entries. Rothana = `7`. |
-| `ShipsData` | Ship type → correct ship-data asset reference |
+| `<Ship>ShipDefinition` in `UnitCatalog` | Unused `id` (never renumber; Rothana = `7`), `key`, icon sprite, `AssetReference` to its own data, view and placement preview. Only source for these five values |
 | `AssetMappingData` | `<Ship>ShipView` → correct gameplay prefab |
 | Existing Addressables groups | Main view, wreck and placement preview in the owning faction’s `UnitViews` group. Preserve the current data owner, addresses, aliases and labels. See [[AssetPipeline/Guides/ADDRESSABLES_BUNDLE_GUIDE]]. |
 | Republic `FactionsData` | Roster entry, role/description, cost, level, limits, population, icon and matchups |
-| `ShipUiData.shipIconWrapper` | Ship type → correct ship sprite |
 | `TooltipIconData.icons` | Correct sprite identifier/reference, including local file ID |
-| `ReinforcementData.spawnShipWrapper` | Ship type → `AssetReferenceGameObject` to its own placement prefab (write `value.m_AssetGUID`); placement prefab is an Addressables entry in the same faction group as the gameplay view; address `<Ship>ReinforcementView` |
+| Placement prefab | Referenced by the definition's `reinforcementPreview`; it is an Addressables entry in the same faction group as the gameplay view; address `<Ship>ReinforcementView` |
 | Ship data dependencies | Wreck data, height tier, supported weapon profiles and abilities |
 | `ShipIconGenerator.MAPPINGS` | New ship included for future icon regeneration |
 | `ShipSfxData` `ships` + `shipVoices` | Ship type → engine/explosion/alarm and voice set. Missing keys silently fall back to generic sounds (coverage test still passes). For a hull variant, clone the donor's entries. |
 
-- Squadron registrations (roster expansion, 2026-12-01), keyed by `SquadronType` int: `AssetMappingData` `<Name>SquadronView` + `<Name>SquadronData`; Addressables view + `<Name>ReinforcementView` → `<Faction>UnitViews`, data → `Data`, icon → `SharedIcons` (address = asset path); `<Faction>Faction.asset` `squadrons` (display/role/iconKey/price/build/level/max/capacity/icon); `ReinforcementData.spawnSquadronWrapper`; `ShipUiData.squadronIconWrapper`; `TooltipIconData.icons`; `ShipSfxData.squadrons` (clone a donor that has an entry: NTB-630, ARC-170 and Hyena have none). Matchup tooltips need only a class icon per faction in `MatchupRules.groups`. Squadron icons must live in `Assets/Art/Textures/Ui/Icons/SquadronIcon/<Faction>/<Name>Icon.png` (`SquadronIconPrefabTests`).
+- Squadron registrations (roster expansion, 2026-12-01; definitions since 2026-12-24): `<Name>SquadronDefinition` in `UnitCatalog` (`id`, `key`, icon, data, view, preview); `AssetMappingData` `<Name>SquadronView` + `<Name>SquadronData`; Addressables view + `<Name>ReinforcementView` → `<Faction>UnitViews`, data → `Data`, icon → `SharedIcons` (address = asset path); `<Faction>Faction.asset` `squadrons` (display/role/iconKey/price/build/level/max/capacity/icon); `TooltipIconData.icons`; `ShipSfxData.squadrons` (clone a donor that has an entry: NTB-630, ARC-170 and Hyena have none). Matchup tooltips need only a class icon per faction in `MatchupRules.groups`. Squadron icons must live in `Assets/Art/Textures/Ui/Icons/SquadronIcon/<Faction>/<Name>Icon.png` (`SquadronIconPrefabTests`).
 - Parallel import agents committing through separate index files: build each index from the current `HEAD` just before committing. An index built from an older tree silently deletes files committed meanwhile (N-1 commit `58d06900d` removed all 32 U-Wing files from `c63d97991`).
 - Inspect actual loaded references after saving. A matching name is insufficient when a serialized GUID or component reference still points to the donor ship.
 - Check faction UI, tooltip and in-battle ship icon consumers independently. Rothana's requested faction/roster icon is a ship sprite rendered from its actual model.
@@ -163,7 +161,7 @@ bpy.ops.import_scene.fbx(
 ### 7. Build the separate preview, wreck and icon
 
 - **Placement preview:** create `<Ship>ReinforcementView.prefab` with the same visible geometry, size and orientation; assign the shared `Assets/Art/Materials/Vfx/Hologram.mat` to visible slots and to `UnitSpawnView.hologramMaterial`. Only slots using that material are tinted; every listed `meshRenderers` entry must have one (`UnitSpawnViewTests`).
-- Put the prefab in its faction’s `UnitViews` group and reference its GUID through `ReinforcementData`. Preserve the `<Ship>ReinforcementView` address. Fit trigger bounds and use the existing kinematic/no-gravity setup. Strip helpers (step 7a) and keep prefab root at identity; spawn height comes from ship data.
+- Put the prefab in its faction’s `UnitViews` group and reference its GUID through the unit's definition. Preserve the `<Ship>ReinforcementView` address. Fit trigger bounds and use the existing kinematic/no-gravity setup. Strip helpers (step 7a) and keep prefab root at identity; spawn height comes from ship data.
 - Before rerunning a model-specific registrar, check its exact group and registry writes. For example, the legacy `Tools/Blender/Bulwark/Register.cs` would move the saved Separatist preview back to generic `View`. `Tools/Blender/Gladiator/Register.cs` shows the faction group and placement AssetReference wiring.
 - **Wreck:** create dedicated wreck materials and data, using only intended visible opaque hull meshes. Preserve team-livery settings where the wreck shader uses them.
 - **Icon:** render the actual model with transparent background at `512 × 512`, matching existing framing. Inspect alpha, silhouette and crop; assign the imported sprite to all three icon consumers.

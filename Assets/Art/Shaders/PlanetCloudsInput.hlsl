@@ -2,8 +2,21 @@
 #ifndef PLANET_CLOUDS_INPUT_INCLUDED
 #define PLANET_CLOUDS_INPUT_INCLUDED
 
+#if UNITY_VERSION >= 60070000
+// URP 17.7 moved _Surface and the material helpers into Shaders/Utils, and its passes include SimpleLitInput.hlsl themselves.
+#define PLANET_CLOUDS_URP_UTILS
+#define UNIVERSAL_SIMPLE_LIT_INPUT_INCLUDED // This file replaces URP's input file.
+#endif
+
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+#ifdef PLANET_CLOUDS_URP_UTILS
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.deprecated.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/Shaders/Utils/NormalMap.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/Shaders/Utils/Emission.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/Shaders/Utils/SurfaceType.hlsl"
+#else
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl"
+#endif
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl"
 
 CBUFFER_START(UnityPerMaterial)
@@ -15,7 +28,11 @@ CBUFFER_START(UnityPerMaterial)
     half4 _SpecColor;
     half4 _EmissionColor;
     half _Cutoff;
+#ifdef PLANET_CLOUDS_URP_UTILS
+    half _Blend;
+#else
     half _Surface;
+#endif
     UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 
@@ -25,14 +42,22 @@ UNITY_DOTS_INSTANCING_START(MaterialPropertyMetadata)
     UNITY_DOTS_INSTANCED_PROP(float4, _SpecColor)
     UNITY_DOTS_INSTANCED_PROP(float4, _EmissionColor)
     UNITY_DOTS_INSTANCED_PROP(float , _Cutoff)
+#ifdef PLANET_CLOUDS_URP_UTILS
+    UNITY_DOTS_INSTANCED_PROP(float , _Blend)
+#else
     UNITY_DOTS_INSTANCED_PROP(float , _Surface)
+#endif
 UNITY_DOTS_INSTANCING_END(MaterialPropertyMetadata)
 
 static float4 unity_DOTS_Sampled_BaseColor;
 static float4 unity_DOTS_Sampled_SpecColor;
 static float4 unity_DOTS_Sampled_EmissionColor;
 static float  unity_DOTS_Sampled_Cutoff;
+#ifdef PLANET_CLOUDS_URP_UTILS
+static float  unity_DOTS_Sampled_Blend;
+#else
 static float  unity_DOTS_Sampled_Surface;
+#endif
 
 void SetupDOTSSimpleLitMaterialPropertyCaches()
 {
@@ -40,7 +65,11 @@ void SetupDOTSSimpleLitMaterialPropertyCaches()
     unity_DOTS_Sampled_SpecColor     = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float4 , _SpecColor);
     unity_DOTS_Sampled_EmissionColor = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float4 , _EmissionColor);
     unity_DOTS_Sampled_Cutoff        = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float  , _Cutoff);
+#ifdef PLANET_CLOUDS_URP_UTILS
+    unity_DOTS_Sampled_Blend         = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float  , _Blend);
+#else
     unity_DOTS_Sampled_Surface       = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float  , _Surface);
+#endif
 }
 
 #undef UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES
@@ -50,7 +79,11 @@ void SetupDOTSSimpleLitMaterialPropertyCaches()
 #define _SpecColor          unity_DOTS_Sampled_SpecColor
 #define _EmissionColor      unity_DOTS_Sampled_EmissionColor
 #define _Cutoff             unity_DOTS_Sampled_Cutoff
+#ifdef PLANET_CLOUDS_URP_UTILS
+#define _Blend              unity_DOTS_Sampled_Blend
+#else
 #define _Surface            unity_DOTS_Sampled_Surface
+#endif
 
 #endif
 
@@ -91,5 +124,20 @@ inline void InitializeSimpleLitSurfaceData(float2 uv, out SurfaceData outSurface
     outSurfaceData.occlusion = 1.0;
     outSurfaceData.emission = SampleEmission(uv, _EmissionColor.rgb, TEXTURE2D_ARGS(_EmissionMap, sampler_EmissionMap));
 }
+
+#ifdef PLANET_CLOUDS_URP_UTILS
+// Getters required by Shaders/Utils and the URP passes.
+half4 GetEmissionColor()                { return _EmissionColor; }
+half GetBumpScale()                     { return half(1.0); }
+half4 SampleBaseMap(float2 uv)          { return SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv); }
+half4 SampleBumpMap(float2 uv)          { return SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uv); }
+half4 SampleEmissionMap(float2 uv)      { return SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, uv); }
+
+// URP passes the keyword state as arguments; the overload above reads the same keywords.
+inline void InitializeSimpleLitSurfaceData(float2 uv, out SurfaceData outSurfaceData, bool useSpecGlossMap, bool useSpecularColor, bool useGlossinessFromBaseAlpha, bool useAlphaModulate, bool useNormalMap, bool useEmission)
+{
+    InitializeSimpleLitSurfaceData(uv, outSurfaceData);
+}
+#endif
 
 #endif

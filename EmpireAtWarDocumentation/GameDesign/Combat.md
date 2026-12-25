@@ -157,7 +157,7 @@ verification: Reviewed affected source and regression fixtures. Unity 6000.4.7f1
 - `Assets/Settings/Data/Models/Weapon/WeaponsData.asset` — family/caliber/range rules and weapon definitions.
 - `Assets/Settings/Data/Models/Weapon/DamageMatrixData.asset` — class accuracy/damage and shield rules.
 - `Assets/Scripts/Battle/Combat/Data/WeaponProfileFactory.cs` — `Create`; `Assets/Scripts/Battle/Combat/Data/WeaponProfile.cs` — `CycleSeconds`, `DamagePerSecond`.
-- `Assets/Scripts/Battle/Combat/Data/DamageType.cs`, `Assets/Scripts/Battle/Entities/Shared/ShipClass.cs` — ID meanings.
+- Damage type, weapon and family ids → `key` on each row of `DamageMatrixData.asset` and `WeaponsData.asset` (`Assets/Settings/Data/Models/Weapon/`); `Assets/Scripts/Battle/Entities/Shared/ShipClass.cs` — ship class ids.
 - `Assets/Scripts/Battle/Combat/WeaponComponent.cs` — `Initialize`, `RollHit`, `ApplyDamage`; `Assets/Scripts/Battle/Combat/WeaponModel.cs` — `RollHit`.
 - `Assets/Scripts/Battle/Combat/WeaponEngagementRange.cs` — `Calculate`, `EffectiveDamagePerSecond`.
 - `Assets/Scripts/Battle/Combat/WeaponTargetSelectionJob.cs` — preferred targets, range and arcs; `Assets/Scripts/Battle/Combat/WeaponTargetSelector.cs` — planar aim checks.

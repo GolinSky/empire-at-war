@@ -2,9 +2,27 @@
 #ifndef PLANET_LIT_INPUT_INCLUDED
 #define PLANET_LIT_INPUT_INCLUDED
 
+#if UNITY_VERSION >= 60070000
+// URP 17.7 moved _Surface and the material helpers into Shaders/Utils, and its passes include LitInput.hlsl themselves.
+#define PLANET_LIT_URP_UTILS
+#define UNIVERSAL_LIT_INPUT_INCLUDED // This file replaces URP's input file.
+#endif
+
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/CommonMaterial.hlsl"
+#ifdef PLANET_LIT_URP_UTILS
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.deprecated.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/Shaders/Utils/NormalMap.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/Shaders/Utils/DetailMap.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/Shaders/Utils/ParallaxMap.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/Shaders/Utils/MetallicSpecGloss.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/Shaders/Utils/OcclusionMap.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/Shaders/Utils/ClearCoat.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/Shaders/Utils/Emission.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/Shaders/Utils/SurfaceType.hlsl"
+#else
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl"
+#endif
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/ParallaxMapping.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DBuffer.hlsl"
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/DebugMipmapStreamingMacros.hlsl"
@@ -36,7 +54,11 @@ half _ClearCoatMask;
 half _ClearCoatSmoothness;
 half _DetailAlbedoMapScale;
 half _DetailNormalMapScale;
+#ifdef PLANET_LIT_URP_UTILS
+half _Blend;
+#else
 half _Surface;
+#endif
 UNITY_TEXTURE_STREAMING_DEBUG_VARS;
 CBUFFER_END
 
@@ -59,7 +81,11 @@ UNITY_DOTS_INSTANCING_START(MaterialPropertyMetadata)
     UNITY_DOTS_INSTANCED_PROP(float , _ClearCoatSmoothness)
     UNITY_DOTS_INSTANCED_PROP(float , _DetailAlbedoMapScale)
     UNITY_DOTS_INSTANCED_PROP(float , _DetailNormalMapScale)
+#ifdef PLANET_LIT_URP_UTILS
+    UNITY_DOTS_INSTANCED_PROP(float , _Blend)
+#else
     UNITY_DOTS_INSTANCED_PROP(float , _Surface)
+#endif
 UNITY_DOTS_INSTANCING_END(MaterialPropertyMetadata)
 
 // Here, we want to avoid overriding a property like e.g. _BaseColor with something like this:
@@ -85,7 +111,11 @@ static float  unity_DOTS_Sampled_ClearCoatMask;
 static float  unity_DOTS_Sampled_ClearCoatSmoothness;
 static float  unity_DOTS_Sampled_DetailAlbedoMapScale;
 static float  unity_DOTS_Sampled_DetailNormalMapScale;
+#ifdef PLANET_LIT_URP_UTILS
+static float  unity_DOTS_Sampled_Blend;
+#else
 static float  unity_DOTS_Sampled_Surface;
+#endif
 
 void SetupDOTSLitMaterialPropertyCaches()
 {
@@ -102,7 +132,11 @@ void SetupDOTSLitMaterialPropertyCaches()
     unity_DOTS_Sampled_ClearCoatSmoothness  = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _ClearCoatSmoothness);
     unity_DOTS_Sampled_DetailAlbedoMapScale = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _DetailAlbedoMapScale);
     unity_DOTS_Sampled_DetailNormalMapScale = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _DetailNormalMapScale);
+#ifdef PLANET_LIT_URP_UTILS
+    unity_DOTS_Sampled_Blend                = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _Blend);
+#else
     unity_DOTS_Sampled_Surface              = UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float , _Surface);
+#endif
 }
 
 #undef UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES
@@ -121,7 +155,11 @@ void SetupDOTSLitMaterialPropertyCaches()
 #define _ClearCoatSmoothness    unity_DOTS_Sampled_ClearCoatSmoothness
 #define _DetailAlbedoMapScale   unity_DOTS_Sampled_DetailAlbedoMapScale
 #define _DetailNormalMapScale   unity_DOTS_Sampled_DetailNormalMapScale
+#ifdef PLANET_LIT_URP_UTILS
+#define _Blend                  unity_DOTS_Sampled_Blend
+#else
 #define _Surface                unity_DOTS_Sampled_Surface
+#endif
 
 #endif
 
@@ -134,6 +172,35 @@ TEXTURE2D(_MetallicGlossMap);   SAMPLER(sampler_MetallicGlossMap);
 TEXTURE2D(_SpecGlossMap);       SAMPLER(sampler_SpecGlossMap);
 TEXTURE2D(_ClearCoatMap);       SAMPLER(sampler_ClearCoatMap);
 
+#ifdef PLANET_LIT_URP_UTILS
+// Getters required by Shaders/Utils and the URP passes.
+half4 GetBaseColor()            { return _BaseColor; }
+half4 GetSpecColor()            { return _SpecColor; }
+half4 GetEmissionColor()        { return _EmissionColor; }
+half GetCutoff()                { return _Cutoff; }
+half GetSmoothness()            { return _Smoothness; }
+half GetMetallic()              { return _Metallic; }
+half GetBumpScale()             { return _BumpScale; }
+half GetParallax()              { return _Parallax; }
+half GetOcclusionStrength()     { return _OcclusionStrength; }
+half GetClearCoatMask()         { return _ClearCoatMask; }
+half GetClearCoatSmoothness()   { return _ClearCoatSmoothness; }
+half GetDetailAlbedoMapScale()  { return _DetailAlbedoMapScale; }
+half GetDetailNormalMapScale()  { return _DetailNormalMapScale; }
+float4 GetDetailAlbedoMapST()   { return _DetailAlbedoMap_ST; }
+
+half4 SampleBaseMap(float2 uv)          { return SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv); }
+half4 SampleBumpMap(float2 uv)          { return SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uv); }
+half4 SampleEmissionMap(float2 uv)      { return SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, uv); }
+half4 SampleParallaxMap(float2 uv)      { return SAMPLE_TEXTURE2D(_ParallaxMap, sampler_ParallaxMap, uv); }
+half4 SampleOcclusionMap(float2 uv)     { return SAMPLE_TEXTURE2D(_OcclusionMap, sampler_OcclusionMap, uv); }
+half4 SampleDetailMask(float2 uv)       { return SAMPLE_TEXTURE2D(_DetailMask, sampler_DetailMask, uv); }
+half4 SampleDetailAlbedoMap(float2 uv)  { return SAMPLE_TEXTURE2D(_DetailAlbedoMap, sampler_DetailAlbedoMap, uv); }
+half4 SampleDetailNormalMap(float2 uv)  { return SAMPLE_TEXTURE2D(_DetailNormalMap, sampler_DetailNormalMap, uv); }
+half4 SampleMetallicGlossMap(float2 uv) { return SAMPLE_TEXTURE2D(_MetallicGlossMap, sampler_MetallicGlossMap, uv); }
+half4 SampleSpecGlossMap(float2 uv)     { return SAMPLE_TEXTURE2D(_SpecGlossMap, sampler_SpecGlossMap, uv); }
+half4 SampleClearCoatMap(float2 uv)     { return SAMPLE_TEXTURE2D(_ClearCoatMap, sampler_ClearCoatMap, uv); }
+#else
 #ifdef _SPECULAR_SETUP
     #define SAMPLE_METALLICSPECULAR(uv) SAMPLE_TEXTURE2D(_SpecGlossMap, sampler_SpecGlossMap, uv)
 #else
@@ -254,6 +321,7 @@ half3 ApplyDetailNormal(float2 detailUv, half3 normalTS, half detailMask)
     return normalTS;
 #endif
 }
+#endif // PLANET_LIT_URP_UTILS
 
 inline void InitializeStandardLitSurfaceData(float2 uv, out SurfaceData outSurfaceData)
 {
