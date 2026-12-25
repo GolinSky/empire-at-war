@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
+using System.Linq;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Entities;
@@ -33,23 +33,30 @@ namespace EmpireAtWar.Tests.Editor
                 new GravityWellEffects(TestPlayers.CreateDuel(), new OfflineSession(TestPlayers.Human), null), null,
                 new AbilityEffectPool());
             IShipAbilityFactory factory = new ShipAbilityFactory(dependencies);
+            // Shipped settings, not empty ones: a beam's weapon id is data and has no valid default.
+            ShipAbilityCatalog catalog = AssetDatabase.LoadAssetAtPath<ShipAbilityCatalog>(
+                "Assets/Settings/Data/Models/ShipAbilities/ShipAbilityCatalog.asset");
+            HashSet<Type> covered = new HashSet<Type>();
 
-            foreach (Type settingsType in TypeCache.GetTypesDerivedFrom<ShipAbilitySettings>())
+            foreach (ShipAbilityId id in Enum.GetValues(typeof(ShipAbilityId)))
             {
-                if (settingsType.IsAbstract) continue;
-                ShipAbilitySettings settings = (ShipAbilitySettings)Activator.CreateInstance(settingsType);
-                ShipAbilityDefinition definition = new ShipAbilityDefinition();
-                typeof(ShipAbilityDefinition).GetField("settings", BindingFlags.Instance | BindingFlags.NonPublic)
-                    .SetValue(definition, settings);
+                if (id == ShipAbilityId.None) continue;
+                ShipAbilityDefinition definition = catalog.Get(id);
+                Type settingsType = definition.Settings.GetType();
+                covered.Add(settingsType);
                 IShipAbility first = factory.Create(definition);
                 IShipAbility second = factory.Create(definition);
                 Type abilityType = _statModifierSettings.Contains(settingsType)
                     ? typeof(StatModifierAbility)
                     : settingsType.Assembly.GetType(settingsType.FullName.Replace("Settings", "Ability"));
-                Assert.That(first, Is.TypeOf(abilityType), settingsType.Name);
-                Assert.That(second, Is.TypeOf(abilityType), settingsType.Name);
-                Assert.That(second, Is.Not.SameAs(first), settingsType.Name);
+                Assert.That(first, Is.TypeOf(abilityType), id.ToString());
+                Assert.That(second, Is.TypeOf(abilityType), id.ToString());
+                Assert.That(second, Is.Not.SameAs(first), id.ToString());
             }
+
+            // Other fixtures declare fake settings in this test assembly.
+            Assert.That(covered, Is.EquivalentTo(TypeCache.GetTypesDerivedFrom<ShipAbilitySettings>()
+                .Where(type => !type.IsAbstract && type.Assembly != GetType().Assembly)));
         }
     }
 }
