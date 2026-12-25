@@ -1,6 +1,7 @@
 using EmpireAtWar.Platform.Input;
 using System;
 using EmpireAtWar.Battle.Economy;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using System.Collections.Generic;
@@ -12,6 +13,7 @@ using EmpireAtWar.Ui.Base.Popups;
 using EmpireAtWar.Ui.Base.Tooltip;
 using EmpireAtWar.Ui.Menu.Survival;
 using UnityEngine;
+using SurvivalModel = EmpireAtWar.Ui.Menu.Survival.SurvivalModel;
 
 namespace EmpireAtWar.Ui.Menu.Online
 {
@@ -33,6 +35,7 @@ namespace EmpireAtWar.Ui.Menu.Online
         private readonly ISteamPopupService _steamPopups;
         private readonly IConfirmPopupService _confirmPopups;
         private readonly FactionCatalog _factions;
+        private readonly BattleSession _session;
         // The lobby keeps its own setup so the offline Survival screen is untouched.
         private readonly SurvivalModel _model = new SurvivalModel();
         private readonly TooltipRequests _tooltips;
@@ -45,9 +48,10 @@ namespace EmpireAtWar.Ui.Menu.Online
 
         public OnlineSurvivalLobbyUiController(IUiService uiService, IUiCancelRouter cancelRouter,
             OnlineMatchService online, ISteamPopupService steamPopups, IConfirmPopupService confirmPopups, ITooltipService tooltipService,
-            FactionCatalog factions)
+            FactionCatalog factions, BattleSession session)
             : base(uiService, cancelRouter)
         {
+            _session = session;
             _confirmPopups = confirmPopups;
             _online = online;
             _steamPopups = steamPopups;
@@ -91,6 +95,7 @@ namespace EmpireAtWar.Ui.Menu.Online
                 _ui.AssignPresenter(this);
                 _ui.SetFactions(_factions);
                 _ui.Initialize();
+                _ui.SetSuperWeaponsAvailable(_session.HasSuperWeapons);
                 _tooltipHover = new TooltipHoverSubscription(_ui.TooltipHover, HandleTooltipHover, _tooltips);
                 _ui.InviteRequested += InviteFriends;
                 _ui.LobbyModeSwitch.ModeSelected += SwitchMode;

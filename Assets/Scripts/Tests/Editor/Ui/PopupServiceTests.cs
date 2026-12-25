@@ -203,7 +203,7 @@ namespace EmpireAtWar.Tests.Editor
                 "Assets/Settings/Data/Models/Players/TeamColorPalette.asset");
             var route = new SkirmishRouteUiController(_ui, _router, null, new TooltipServiceStub(),
                 model, palette, null, _popups, settings, new AssetServiceStub(), TestFactionCatalog.Load(),
-                new BattlePrewarmStub());
+                new BattlePrewarmStub(), new BattleSession());
             try
             {
                 route.Open();
@@ -220,6 +220,26 @@ namespace EmpireAtWar.Tests.Editor
 
                 dropdown.value = (int)SkirmishSlotOccupant.AiUltraHard;
                 Assert.That(model.Slots[1].Occupant, Is.EqualTo(SkirmishSlotOccupant.AiUltraHard));
+            }
+            finally { route.LateDispose(); }
+        }
+
+        [TestCase(BattleFeatures.All, true)]
+        [TestCase(BattleFeatures.All & ~BattleFeatures.SuperWeapons, false)]
+        public void OfflineSkirmish_ShowsSuperWeaponsToggleOnlyWhenTheGameHasThem(BattleFeatures gameFeatures, bool shown)
+        {
+            var palette = AssetDatabase.LoadAssetAtPath<TeamColorPalette>(
+                "Assets/Settings/Data/Models/Players/TeamColorPalette.asset");
+            var route = new SkirmishRouteUiController(_ui, _router, null, new TooltipServiceStub(),
+                new SkirmishModel(TestStartingMoney.Default), palette, null, _popups, new FakeSettingsService(),
+                new AssetServiceStub(), TestFactionCatalog.Load(), new BattlePrewarmStub(),
+                new BattleSession { GameFeatures = gameFeatures });
+            try
+            {
+                route.Open();
+                using var view = new SerializedObject(_root.GetComponentInChildren<SkirmishUi>());
+                var toggle = (Toggle)view.FindProperty("superWeaponsToggle").objectReferenceValue;
+                Assert.That(toggle.gameObject.activeSelf, Is.EqualTo(shown));
             }
             finally { route.LateDispose(); }
         }
@@ -294,9 +314,9 @@ namespace EmpireAtWar.Tests.Editor
                     AssetDatabase.LoadAssetAtPath<TeamColorPalette>(
                         "Assets/Settings/Data/Models/Players/TeamColorPalette.asset"), null, new TooltipServiceStub(),
                     steam, _popups, _confirm, new FakeSettingsService(), TestStartingMoney.Default, null,
-                    TestFactionCatalog.Load())
+                    TestFactionCatalog.Load(), new BattleSession())
                 : new OnlineSurvivalLobbyUiController(_ui, _router, online, steam, _confirm, new TooltipServiceStub(),
-                    TestFactionCatalog.Load());
+                    TestFactionCatalog.Load(), new BattleSession());
             ((IInitializable)lobby).Initialize();
             return lobby;
         }

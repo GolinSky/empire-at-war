@@ -26,6 +26,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         private readonly ISettingsService _settings;
         private readonly IAssetService _assets;
         private readonly FactionCatalog _factions;
+        private readonly BattleSession _session;
         private readonly TooltipRequests _tooltips;
         private TooltipHoverSubscription _tooltipHover;
 
@@ -40,8 +41,9 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             ITooltipService tooltipService,
             SkirmishModel model, TeamColorPalette teamColorPalette,
             IMenuFactionSfxService factionAudio, IPopupService popups, ISettingsService settings,
-            IAssetService assets, FactionCatalog factions, IBattlePrewarm prewarm) : base(uiService, cancelRouter)
+            IAssetService assets, FactionCatalog factions, IBattlePrewarm prewarm, BattleSession session) : base(uiService, cancelRouter)
         {
+            _session = session;
             _prewarm = prewarm;
             _settings = settings;
             _assets = assets;
@@ -80,6 +82,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
                 _ui.AssignPresenter(this);
                 _ui.SetData(_teamColorPalette, _factions);
                 _ui.Initialize();
+                _ui.SetSuperWeaponsAvailable(_session.HasSuperWeapons);
                 _ui.PlanetSelectionRequested += OpenPlanetPicker;
                 _model.Changed += Render;
                 _model.Changed += RequestPrewarm;

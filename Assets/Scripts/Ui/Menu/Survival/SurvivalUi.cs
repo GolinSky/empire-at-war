@@ -111,6 +111,9 @@ namespace EmpireAtWar.Ui.Menu.Survival
 
         public void SetInviteAvailable(bool available) => inviteButton.gameObject.SetActive(available);
 
+        /// <summary>The game can have super weapons switched off for every battle; then there is nothing to choose.</summary>
+        public void SetSuperWeaponsAvailable(bool available) => superWeapons.gameObject.SetActive(available);
+
         /// <summary>
         /// Online lobby: settings are the host's; the start button starts (host) or toggles ready (client); one chip
         /// per member (avatar, name, ready).

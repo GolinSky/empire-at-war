@@ -35,6 +35,7 @@ namespace EmpireAtWar.Ui.Menu.Online
         private readonly ISettingsService _settings;
         private readonly IAssetService _assets;
         private readonly FactionCatalog _factions;
+        private readonly BattleSession _session;
         private readonly SkirmishPlanetPicker _planetPicker;
         private TooltipHoverSubscription _tooltipHover;
         // The lobby keeps its own setup so the offline Skirmish screen is untouched.
@@ -50,9 +51,10 @@ namespace EmpireAtWar.Ui.Menu.Online
             OnlineMatchService online, TeamColorPalette palette, IMenuFactionSfxService factionAudio,
             ITooltipService tooltipService, ISteamPopupService steamPopups, IPopupService popups,
             IConfirmPopupService confirmPopups, ISettingsService settings, IStartingMoneyData startingMoney,
-            IAssetService assets, FactionCatalog factions)
+            IAssetService assets, FactionCatalog factions, BattleSession session)
             : base(uiService, cancelRouter)
         {
+            _session = session;
             _model = new SkirmishModel(startingMoney);
             _settings = settings;
             _assets = assets;
@@ -106,6 +108,7 @@ namespace EmpireAtWar.Ui.Menu.Online
                 _ui.SetData(_palette, _factions);
                 _ui.SetAvatarSource(this);
                 _ui.Initialize();
+                _ui.SetSuperWeaponsAvailable(_session.HasSuperWeapons);
                 _ui.InviteRequested += InviteFriends;
                 _ui.PlanetSelectionRequested += OpenPlanetPicker;
                 _ui.LobbyModeSwitch.ModeSelected += SwitchMode;

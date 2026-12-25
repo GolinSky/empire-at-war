@@ -22,6 +22,7 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
         private readonly TutorialSetupModel _model;
         private readonly TeamColorPalette _palette;
         private readonly FactionCatalog _factions;
+        private readonly BattleSession _session;
         private readonly IMenuFactionSfxService _factionAudio;
         private readonly TutorialSetupHintsUiController _hints;
         private readonly TooltipRequests _tooltips;
@@ -33,9 +34,10 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
         public TutorialRouteUiController(IUiService uiService, IUiCancelRouter cancelRouter, IGameFlow gameCommand,
             TutorialSetupModel model, TeamColorPalette palette, IMenuFactionSfxService factionAudio,
             TutorialSetupHintsUiController hints, ITooltipService tooltipService, FactionCatalog factions,
-            IBattlePrewarm prewarm)
+            IBattlePrewarm prewarm, BattleSession session)
             : base(uiService, cancelRouter)
         {
+            _session = session;
             _prewarm = prewarm;
             _gameCommand = gameCommand;
             _model = model;
@@ -55,6 +57,7 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
                 _ui.AssignPresenter(this);
                 _ui.SetData(_palette, _factions);
                 _ui.Initialize();
+                _ui.SetSuperWeaponsAvailable(_session.HasSuperWeapons);
                 _model.Changed += Render;
                 _model.Changed += RequestPrewarm;
                 _tooltipHover = new TooltipHoverSubscription(_ui.TooltipHover, HandleTooltipHover, _tooltips);

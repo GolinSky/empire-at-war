@@ -180,6 +180,9 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
             activeSlotsText.gameObject.SetActive(!available);
         }
 
+        /// <summary>The game can have super weapons switched off for every battle; then there is nothing to choose.</summary>
+        public void SetSuperWeaponsAvailable(bool available) => superWeaponsToggle.gameObject.SetActive(available);
+
         /// <summary>Online lobby: how friends reach this lobby, or the last error; replaces the match summary.</summary>
         public void ShowLobbyStatus(string status)
         {

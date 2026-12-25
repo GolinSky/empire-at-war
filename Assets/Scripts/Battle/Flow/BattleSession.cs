@@ -17,6 +17,8 @@ namespace EmpireAtWar.Battle.Flow
         public BattleDefinition Battle { get; set; } = SkirmishPreset.Default();
         /// <summary>What this game uses at all; every started or loaded battle is limited to it.</summary>
         public BattleFeatures GameFeatures { get; set; } = BattleFeatures.All;
+        /// <summary>False when the game has super weapons switched off: setup screens then do not offer them.</summary>
+        public bool HasSuperWeapons => (GameFeatures & BattleFeatures.SuperWeapons) != 0;
         public BattleSave PendingBattleSave { get; set; }
         public string PendingLoadError { get; set; }
         /// <summary>What loading changed to fit the save to current unit data; the battle HUD shows it once.</summary>

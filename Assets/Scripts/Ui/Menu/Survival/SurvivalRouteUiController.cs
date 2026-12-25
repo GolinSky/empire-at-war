@@ -17,6 +17,7 @@ namespace EmpireAtWar.Ui.Menu.Survival
         private readonly IGameFlow _gameCommand;
         private readonly IMenuFactionSfxService _factionAudio;
         private readonly FactionCatalog _factions;
+        private readonly BattleSession _session;
         private readonly TooltipRequests _tooltips;
         private TooltipHoverSubscription _tooltipHover;
         private readonly IBattlePrewarm _prewarm;
@@ -24,8 +25,9 @@ namespace EmpireAtWar.Ui.Menu.Survival
         private bool _isOpen;
         public SurvivalRouteUiController(IUiService uiService, IUiCancelRouter cancelRouter, SurvivalModel model,
             IGameFlow gameCommand, IMenuFactionSfxService factionAudio, ITooltipService tooltipService,
-            FactionCatalog factions, IBattlePrewarm prewarm) : base(uiService, cancelRouter)
+            FactionCatalog factions, IBattlePrewarm prewarm, BattleSession session) : base(uiService, cancelRouter)
         {
+            _session = session;
             _prewarm = prewarm;
             _model = model;
             _gameCommand = gameCommand;
@@ -45,6 +47,7 @@ namespace EmpireAtWar.Ui.Menu.Survival
                 _ui.AssignPresenter(this);
                 _ui.SetFactions(_factions);
                 _ui.Initialize();
+                _ui.SetSuperWeaponsAvailable(_session.HasSuperWeapons);
                 _tooltipHover = new TooltipHoverSubscription(_ui.TooltipHover, HandleTooltipHover, _tooltips);
                 _model.Changed += Render;
                 _model.Changed += RequestPrewarm;
