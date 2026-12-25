@@ -88,10 +88,12 @@ MonoBehaviour:
   <HangarMaxActive>k__BackingField: 0
   <HangarInitialDelay>k__BackingField: 4
   <HangarLaunchInterval>k__BackingField: 1
-  <WeaponDamageMultiplier>k__BackingField: 1.4
+  <WeaponDamageMultiplier>k__BackingField: 1.6
   weaponLoadout:
   - weaponType: 3
-    count: 12
+    count: 4
+  - weaponType: 89
+    count: 8
   - weaponType: 91
     count: 6
-  roles: 2
+  roles: 1

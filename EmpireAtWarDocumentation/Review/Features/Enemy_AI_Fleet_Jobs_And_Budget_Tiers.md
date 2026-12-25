@@ -137,7 +137,7 @@ acceptance: pending-user
 ### Republic
 | Job | Quality | Standard | Cheap | LastResort |
 |---|---|---|---|---|
-| Anchor | Secutor 15,000 L5 | Tector 7,000 L4; Rothana, Imperator 7,000 L5 | HeavyDreadnought 4,000 L3 | Pelta 1,800 L2 |
+| Anchor | Secutor 15,000 L5 | Tector 9,000 L4 (user 2026-12-25, was 7,000); Rothana, Imperator 7,000 L5 | HeavyDreadnought 4,000 L3 | Pelta 1,800 L2 |
 | CapitalCarrier | VenatorII 6,500 L5 | Venator 5,800 L4 | — | Acclamator |
 | LightCarrier | — | Acclamator 2,500 L2 | — | — |
 | Line | Arquitens 3,500 L3 | — | Pelta 1,800 L2 | — |
@@ -151,8 +151,8 @@ acceptance: pending-user
 ### Empire
 | Job | Quality | Standard | Cheap | LastResort |
 |---|---|---|---|---|
-| Anchor | Titan 25,000 L5; Allegiance 15,000 L5 | Tector 7,000 L4 | Procursator 5,000 L3 | VictoryII |
-| CapitalCarrier | ISDII 8,000 L5; Resurgent 18,000 L5 | ISDI 7,000 L4; ImperialVenator 6,500 L3 | Gladiator 4,500 L4 | — |
+| Anchor | Titan 25,000 L5; Allegiance 15,000 L5 | Tector 9,000 L4 (user 2026-12-25, was 7,000) | Procursator 5,000 L3 | VictoryII |
+| CapitalCarrier | ISDII 9,000 L5 (user 2026-12-25, was 8,000); Resurgent 18,000 L5 | ISDI 7,000 L4; ImperialVenator 6,500 L3 | Gladiator 4,500 L4 | — |
 | LightCarrier | — | AcclamatorAssault 2,500 L2 | QuasarFire 2,000 L2 | — |
 | Line | VictoryII 4,500 L3 | ArquitensImperialCruiser 3,500 L3 | — | — |
 | Artillery | Xyston 20,000 L5 | VictoryI 4,000 L2 | — | Arquitens, AcclamatorAssault |
@@ -179,7 +179,7 @@ acceptance: pending-user
 ### Separatist
 | Job | Quality | Standard | Cheap | LastResort |
 |---|---|---|---|---|
-| Anchor | Invincible 14,000 L5; RecusantDreadnought 12,000 L5 | BulwarkII 6,500 L4; Bulwark 6,000 L4 | — | Recusant, Diamond |
+| Anchor | Invincible 14,000 L5; RecusantDreadnought 12,000 L5 | BulwarkII 8,000 L4 (user 2026-12-25, was 6,500); Bulwark 6,000 L4 | — | Recusant, Diamond |
 | CapitalCarrier | Lucrehulk 10,000 L5; DHOmni 8,000 L4 | Providence 7,000 L4 | — | — |
 | LightCarrier | — | Captor 3,500 L2 | Wavecrest 3,000 L2 | — |
 | Line | Recusant 5,000 L3 | Munificent 3,200 L2 | Dispatcher 3,500 L3 | — |
