@@ -29,7 +29,8 @@
     "Assets/Settings/Render Pipelines"
   ],
   "excluded": [
-    "Assets/ThirdParty/MPUIKit/Demos"
+    "Assets/ThirdParty/MPUIKit/Demos",
+    "Assets/Settings/Render Pipelines/UniversalRenderPipelineGlobalSettings.asset"
   ],
   "contentFolders": [
     "Assets/Scripts/Tests",

@@ -198,6 +198,7 @@ namespace EmpireAtWar.Game.Editor.Packaging
             out SortedDictionary<string, string> gitPackages, out SortedSet<string> missingAssemblies)
         {
             var packages = new Dictionary<string, PackageInfo>();
+            var modules = new HashSet<string>();
             missingAssemblies = new SortedSet<string>(StringComparer.Ordinal);
             var loadedAssemblies = AppDomain.CurrentDomain.GetAssemblies().GroupBy(assembly => assembly.GetName().Name)
                 .ToDictionary(group => group.Key, group => group.First());
@@ -215,8 +216,13 @@ namespace EmpireAtWar.Game.Editor.Packaging
 
                 if (!loadedAssemblies.TryGetValue((string)definition["name"], out System.Reflection.Assembly compiled)) continue;
                 foreach (System.Reflection.AssemblyName reference in compiled.GetReferencedAssemblies())
+                {
                     if (loadedAssemblies.TryGetValue(reference.Name, out System.Reflection.Assembly used))
                         AddPackage(PackageInfo.FindForAssembly(used));
+                    // UnityEngine.NVIDIAModule -> com.unity.modules.nvidia: a new project does not switch every module on.
+                    Match module = Regex.Match(reference.Name, "^UnityEngine\\.(\\w+)Module$");
+                    if (module.Success) modules.Add("com.unity.modules." + module.Groups[1].Value.ToLowerInvariant());
+                }
             }
 
             foreach (string package in contents.UsedPackages) AddPackage(PackageInfo.FindForAssetPath("Packages/" + package));
@@ -228,6 +234,13 @@ namespace EmpireAtWar.Game.Editor.Packaging
             {
                 SortedDictionary<string, string> target = package.source == PackageSource.Git ? gitPackages : registryPackages;
                 target.Add(package.name, (string)projectPackages[package.name] ?? package.version);
+            }
+
+            // Modules that are always on (Core, TextRendering) have no package.
+            foreach (string module in modules)
+            {
+                string version = (string)projectPackages[module];
+                if (version != null) registryPackages[module] = version;
             }
 
             return registryPackages;

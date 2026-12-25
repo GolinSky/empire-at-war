@@ -44,6 +44,12 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Donor = this repo. Target = `F:\P
 - Guidance is copied and trimmed, not linked: the target vault must stand alone.
 - **Open (user): Unity version.** Recommended: recreate the target on `6000.4.7f1` now and upgrade donor and target together later. Why: the package is only known to compile on the donor version; Input System `1.19` → `6.7` and URP `17.4` → `17.7` are untested. Keeping `6000.7.1f1` = an unknown number of compile fixes that must also keep the donor compiling.
 
+## State (2026-12-25)
+
+- Plan only. The user asked for the plan, not for work in the target: a started phase 1 run was stopped at once.
+- Left in the target by that run: an empty `.git` folder (`git init`). Nothing else was added, changed or deleted.
+- **Do not touch `F:\Private\space-rts` until the user asks.**
+
 ## Phase 1 — can be done now (no package needed)
 
 - [ ] 1. Repo: `git init`, Unity `.gitignore`, `.gitattributes`; delete the sample (`Assets/TutorialInfo`, `Readme.asset`, `SampleScene`). No remote.

@@ -37,9 +37,16 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs plans 07 and 09.
 - [ ] Time per content kind recorded (faction, ship, weapon type, weapon, planet).
 - [ ] Step 7 passes.
 
+## State (2026-12-25)
+
+- A throwaway proof project (`F:\Private\rts-core-proof`) was started and **deleted on the user's request** the same day. The package has never compiled outside the donor.
+- The user's own target project exists (plan 11) and is off limits until he says so. No second project is created again without his request.
+- Until then only in-repo work: validator and create commands (plan 07), plan 04 part B, plan 08.
+
 ## Defect log
 
-- (empty)
+- Package `package.json` listed no built-in Unity modules → a new project does not switch every module on. Fixed in the build tool: modules the assemblies reference are added to `dependencies`.
+- `UniversalRenderPipelineGlobalSettings.asset` was copied into the package → left out (each project owns its own).
 
 ## Edge Cases
 
