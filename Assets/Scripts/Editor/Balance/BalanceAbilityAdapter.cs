@@ -39,9 +39,11 @@ namespace EmpireAtWar.Editor.Balance
                 "waveThickness", "disableDuration" }
         };
 
-        public static void Register(BalanceRegistration registry)
+        public static void Register(BalanceRegistration registry) =>
+            Register(registry, BalanceRegistration.One<ShipAbilityCatalog>());
+
+        internal static void Register(BalanceRegistration registry, ShipAbilityCatalog catalog)
         {
-            ShipAbilityCatalog catalog = BalanceRegistration.One<ShipAbilityCatalog>();
             var usersByAbility = registry.Units.Where(unit => unit.Fields.ContainsKey("Abilities"))
                 .SelectMany(unit => registry.Fields[unit.Fields["Abilities"]].Read().Split(',')
                     .Where(id => id.Length != 0).Distinct().Select(id => (Id: id, Unit: unit)))
@@ -62,8 +64,6 @@ namespace EmpireAtWar.Editor.Balance
                     SerializedProperty settings = value.FindPropertyRelative("settings");
                     if (settings.managedReferenceValue == null) throw new InvalidOperationException($"Missing settings: {context}");
                     Type settingsType = settings.managedReferenceValue.GetType();
-                    if (!SETTINGS.TryGetValue(settingsType, out string[] allowed))
-                        throw new InvalidOperationException($"Unapproved ability subtype: {settingsType.Name}");
                     // The type name is part of each field's preset schema, so it stays the dependency key.
                     string subtype = settingsType.Name;
                     // Reference IDs are used for this scan only. Durable identity is the sorted canonical ability ID set.
@@ -73,12 +73,42 @@ namespace EmpireAtWar.Editor.Balance
                     IEnumerable<string> aliasNames = aliases.Select(other => other.FindPropertyRelative("value.displayName").stringValue);
                     string warning = aliases.Count > 1 ? "Shared settings — " + string.Join(" + ", aliasNames) : "";
                     List<BalanceUnit> aliasUsers = aliases.SelectMany(other => usersByAbility[other.FindPropertyRelative("key").intValue.ToString()]).Distinct().ToList();
-                    foreach (string field in allowed)
-                        RegisterSetting(registry, catalog, settings, "settings/" + aliasIds + "/", field, context, aliasUsers, warning, subtype);
+                    string settingsKey = "settings/" + aliasIds + "/";
+                    if (SETTINGS.TryGetValue(settingsType, out string[] curated))
+                    {
+                        foreach (string field in curated)
+                            RegisterSetting(registry, catalog, settings, settingsKey, field, context, aliasUsers, warning, subtype);
+                    }
+                    else
+                    {
+                        RegisterValueFields(registry, catalog, settings, settingsKey, context, aliasUsers, warning, subtype);
+                    }
                 }
             }
             foreach (BalanceField field in registry.Fields.Values.Where(field => field.Group == BalanceFieldGroup.Abilities))
                 foreach (BalanceUnit unit in field.Users) unit.Fields[field.Stat] = field.Key;
+        }
+
+        /// <summary>
+        /// A game's own ability kind: every number and switch the Inspector shows, nested ones included. Their limits are
+        /// unknown here, so any finite number is valid; ids, colors, assets and lists stay in the Inspector.
+        /// </summary>
+        private static void RegisterValueFields(BalanceRegistration registry, ShipAbilityCatalog catalog, SerializedProperty settings,
+            string key, string context, List<BalanceUnit> users, string alias, string subtype)
+        {
+            SerializedProperty property = settings.Copy();
+            SerializedProperty end = settings.GetEndProperty();
+            bool enterChildren = true;
+            while (property.NextVisible(enterChildren) && !SerializedProperty.EqualContents(property, end))
+            {
+                enterChildren = property.propertyType == SerializedPropertyType.Generic && !property.isArray;
+                if (property.propertyType is SerializedPropertyType.Float or SerializedPropertyType.Integer or SerializedPropertyType.Boolean)
+                {
+                    string name = property.propertyPath.Substring(settings.propertyPath.Length + 1).Replace('.', '/');
+                    registry.Add(catalog, key + name, property.propertyPath, BalanceFieldGroup.Abilities, context, BalanceFieldOwner.SharedProfile, true, users,
+                        minimum: double.NegativeInfinity, alias: alias, dependency: subtype, serializedTarget: settings.serializedObject);
+                }
+            }
         }
 
         private static void RegisterSetting(BalanceRegistration registry, ShipAbilityCatalog catalog, SerializedProperty settings,

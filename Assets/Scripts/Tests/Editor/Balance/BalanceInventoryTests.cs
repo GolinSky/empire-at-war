@@ -37,6 +37,38 @@ namespace EmpireAtWar.Tests.Editor
         }
 
         [Test]
+        public void AbilityInventory_ListsTheNumbersAndSwitchesOfAGamesOwnAbilityKind()
+        {
+            ShipAbilityCatalog catalog = UnityEngine.Object.Instantiate(BalanceRegistration.One<ShipAbilityCatalog>());
+            try
+            {
+                using var serialized = new UnityEditor.SerializedObject(catalog);
+                var entry = BalanceRegistration.Keyed(serialized, "definitions.keyValue").First();
+                int id = entry.FindPropertyRelative("key").intValue;
+                entry.FindPropertyRelative("value.settings").managedReferenceValue = new GameAbilitySettings();
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+                BalanceRegistration inventory = new BalanceRegistration();
+
+                BalanceAbilityAdapter.Register(inventory, catalog);
+
+                BalanceField[] fields = inventory.Fields.Values
+                    .Where(field => field.Dependency == nameof(GameAbilitySettings)).ToArray();
+                string key = $"settings/{id}/";
+                Assert.That(fields.Select(field => field.Stat), Is.EquivalentTo(new[]
+                    { key + "push", key + "targets", key + "piercing", key + "falloff/share" }));
+                BalanceField push = fields.Single(field => field.Stat == key + "push");
+                Assert.That(push.Read(), Is.EqualTo("-2.5"));
+                Assert.That(push.Validate(push.Read()), Is.Empty);
+                Assert.That(inventory.Fields.Values.Any(field => field.Dependency == nameof(FullSalvoSettings)), Is.True,
+                    "The other abilities keep their fields.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(catalog);
+            }
+        }
+
+        [Test]
         public void CurrentRoster_AllEntriesResolveToDataPrefabsAndApprovedFields()
         {
             BalanceRegistration inventory = BalanceInventory.Build();
@@ -181,6 +213,29 @@ namespace EmpireAtWar.Tests.Editor
                 for (int i = 0; i < targets.Length; i++) Assert.That(UnityEditor.EditorJsonUtility.ToJson(targets[i]), Is.EqualTo(before[i]));
             }
             finally { UnityEngine.Object.DestroyImmediate(preset); }
+        }
+
+        [System.Serializable]
+        private struct Falloff
+        {
+            public float share;
+        }
+
+        /// <summary>An ability kind the package does not know, like one in a game assembly.</summary>
+        [System.Serializable]
+        private sealed class GameAbilitySettings : ShipAbilitySettings
+        {
+            public float push = -2.5f;
+            public int targets = 3;
+            public bool piercing = true;
+            public Falloff falloff;
+            public string note = "text";
+            public float[] steps = { 1f, 2f };
+            public DamageType damageType;
+            public UnityEngine.Color color;
+
+            public override IShipAbility CreateAbility(ShipAbilityDependencies dependencies) =>
+                throw new System.NotSupportedException();
         }
     }
 }
