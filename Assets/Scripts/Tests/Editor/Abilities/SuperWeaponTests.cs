@@ -13,6 +13,7 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Battle.Vision;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using DG.Tweening;
 using PlayerRegistry = EmpireAtWar.Battle.Players.PlayerRegistry;
@@ -24,6 +25,7 @@ using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Popups;
 using EmpireAtWar.Ui.Hud.CoreGame;
 using EmpireAtWar.Ui.Hud.Economy;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
@@ -35,9 +37,9 @@ namespace EmpireAtWar.Tests.Editor
     [Category("Abilities")]
     public sealed class SuperWeaponTests
     {
-        [TestCase(SuperWeaponType.IonCannon)]
-        [TestCase(SuperWeaponType.HypervelocityGun)]
-        [TestCase(SuperWeaponType.PlasmaCannon)]
+        [TestCase(TestSuperWeapons.ION_CANNON)]
+        [TestCase(TestSuperWeapons.HYPERVELOCITY_GUN)]
+        [TestCase(TestSuperWeapons.PLASMA_CANNON)]
         public void Enemy_OnlyFiresAtStationWhileTeamCanSeeIt(SuperWeaponType type)
         {
             GameObject stationView = new GameObject("Station target");
@@ -131,19 +133,19 @@ namespace EmpireAtWar.Tests.Editor
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 FieldInfo delay = typeof(EnemySuperWeaponController).GetField("_fireDelayLeft",
                     BindingFlags.Instance | BindingFlags.NonPublic);
-                model.StartCharging(SuperWeaponType.PlasmaCannon);
-                model.CompleteCharging(SuperWeaponType.PlasmaCannon);
+                model.StartCharging(TestSuperWeapons.PLASMA_CANNON);
+                model.CompleteCharging(TestSuperWeapons.PLASMA_CANNON);
 
-                tryFire.Invoke(controller, new object[] { SuperWeaponType.PlasmaCannon });
+                tryFire.Invoke(controller, new object[] { TestSuperWeapons.PLASMA_CANNON });
                 Assert.That(fireService.Target, Is.Null, "A newly fireable weapon starts the reaction delay.");
                 Assert.That((float)delay.GetValue(controller), Is.GreaterThan(0f));
-                tryFire.Invoke(controller, new object[] { SuperWeaponType.PlasmaCannon });
+                tryFire.Invoke(controller, new object[] { TestSuperWeapons.PLASMA_CANNON });
                 Assert.That(fireService.Target, Is.Null, "The weapon holds until the delay has passed.");
 
                 delay.SetValue(controller, 0f);
-                tryFire.Invoke(controller, new object[] { SuperWeaponType.PlasmaCannon });
+                tryFire.Invoke(controller, new object[] { TestSuperWeapons.PLASMA_CANNON });
                 Assert.That(fireService.Target, Is.Not.Null);
-                Assert.That(model.CanFire(SuperWeaponType.PlasmaCannon), Is.False);
+                Assert.That(model.CanFire(TestSuperWeapons.PLASMA_CANNON), Is.False);
             }
             finally
             {
@@ -152,9 +154,9 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        [TestCase(SuperWeaponType.IonCannon)]
-        [TestCase(SuperWeaponType.HypervelocityGun)]
-        [TestCase(SuperWeaponType.PlasmaCannon)]
+        [TestCase(TestSuperWeapons.ION_CANNON)]
+        [TestCase(TestSuperWeapons.HYPERVELOCITY_GUN)]
+        [TestCase(TestSuperWeapons.PLASMA_CANNON)]
         public void ResearchDamage_CoversEveryOrbitalResearchTierAndGrows(SuperWeaponType type)
         {
             SuperWeaponProfile profile = LoadData().GetProfile(type);
@@ -193,8 +195,8 @@ namespace EmpireAtWar.Tests.Editor
             SuperWeaponFireService fire = CreateFireService(entities, data);
             try
             {
-                SuperWeaponProfile profile = data.GetProfile(SuperWeaponType.HypervelocityGun);
-                var salvo = new SuperWeaponSalvo(SuperWeaponType.HypervelocityGun, target, profile, view.transform);
+                SuperWeaponProfile profile = data.GetProfile(TestSuperWeapons.HYPERVELOCITY_GUN);
+                var salvo = new SuperWeaponSalvo(TestSuperWeapons.HYPERVELOCITY_GUN, target, profile, view.transform);
                 MethodInfo applyDamage = typeof(SuperWeaponFireService).GetMethod("ApplyDamage",
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 applyDamage.Invoke(fire, new object[] { target, 300f, salvo });
@@ -256,9 +258,9 @@ namespace EmpireAtWar.Tests.Editor
                 Array.Empty<IHardPointTarget>();
         }
 
-        [TestCase(SuperWeaponType.IonCannon)]
-        [TestCase(SuperWeaponType.HypervelocityGun)]
-        [TestCase(SuperWeaponType.PlasmaCannon)]
+        [TestCase(TestSuperWeapons.ION_CANNON)]
+        [TestCase(TestSuperWeapons.HYPERVELOCITY_GUN)]
+        [TestCase(TestSuperWeapons.PLASMA_CANNON)]
         public void Save_RestoresPendingSuperWeaponImpactsWithoutRepeatingShots(SuperWeaponType type)
         {
             GameObject view = new GameObject("Saved target");
@@ -306,7 +308,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(restored.Salvos[1].ImpactTimes, Is.Empty);
                 MethodInfo advance = typeof(SuperWeaponFireService).GetMethod("AdvanceSalvo",
                     BindingFlags.Instance | BindingFlags.NonPublic);
-                bool explosive = type != SuperWeaponType.IonCannon;
+                bool explosive = type != TestSuperWeapons.ION_CANNON;
                 Assert.That(health.ExplosionCount, Is.Zero);
                 advance.Invoke(restored, new object[] { loaded, 0.11f });
                 Assert.That(health.HitCount, Is.EqualTo(1));
@@ -409,9 +411,9 @@ namespace EmpireAtWar.Tests.Editor
             public void StopOneShots(SfxProfile sound) { }
         }
 
-        [TestCase(SuperWeaponType.IonCannon, "GUN_Ion_Cannon_1")]
-        [TestCase(SuperWeaponType.HypervelocityGun, "GUN_HYPERVELOCITY_1")]
-        [TestCase(SuperWeaponType.PlasmaCannon, "GUN_UNDERWORLD_PLASMA_1")]
+        [TestCase(TestSuperWeapons.ION_CANNON, "GUN_Ion_Cannon_1")]
+        [TestCase(TestSuperWeapons.HYPERVELOCITY_GUN, "GUN_HYPERVELOCITY_1")]
+        [TestCase(TestSuperWeapons.PLASMA_CANNON, "GUN_UNDERWORLD_PLASMA_1")]
         public void ShotPlaysWeaponSpecificRecordingThroughTheWorldSoundsAtTheTarget(SuperWeaponType type, string clipName)
         {
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
@@ -453,8 +455,8 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        [TestCase(SuperWeaponType.HypervelocityGun)]
-        [TestCase(SuperWeaponType.PlasmaCannon)]
+        [TestCase(TestSuperWeapons.HYPERVELOCITY_GUN)]
+        [TestCase(TestSuperWeapons.PLASMA_CANNON)]
         public void ShotFlightTimeDoesNotDependOnPlanetDistance(SuperWeaponType type)
         {
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
@@ -505,13 +507,13 @@ namespace EmpireAtWar.Tests.Editor
             List<SuperWeaponState> states = new List<SuperWeaponState>();
             model.OnStateChanged += (_, state) => states.Add(state);
 
-            model.StartCharging(SuperWeaponType.IonCannon);
-            Assert.That(model.CanPurchase(SuperWeaponType.IonCannon), Is.False);
-            model.CompleteCharging(SuperWeaponType.IonCannon);
-            Assert.That(model.CanPurchase(SuperWeaponType.IonCannon), Is.False);
-            model.Consume(SuperWeaponType.IonCannon);
+            model.StartCharging(TestSuperWeapons.ION_CANNON);
+            Assert.That(model.CanPurchase(TestSuperWeapons.ION_CANNON), Is.False);
+            model.CompleteCharging(TestSuperWeapons.ION_CANNON);
+            Assert.That(model.CanPurchase(TestSuperWeapons.ION_CANNON), Is.False);
+            model.Consume(TestSuperWeapons.ION_CANNON);
 
-            Assert.That(model.CanPurchase(SuperWeaponType.IonCannon), Is.True);
+            Assert.That(model.CanPurchase(TestSuperWeapons.ION_CANNON), Is.True);
             Assert.That(states, Is.EqualTo(new[]
             {
                 SuperWeaponState.Charging, SuperWeaponState.Ready, SuperWeaponState.Unavailable
@@ -522,49 +524,49 @@ namespace EmpireAtWar.Tests.Editor
         public void Model_CooldownBlocksFiringButNotRebuilding()
         {
             SuperWeaponModel model = new SuperWeaponModel();
-            model.StartCharging(SuperWeaponType.IonCannon);
-            model.CompleteCharging(SuperWeaponType.IonCannon);
-            model.Consume(SuperWeaponType.IonCannon);
+            model.StartCharging(TestSuperWeapons.ION_CANNON);
+            model.CompleteCharging(TestSuperWeapons.ION_CANNON);
+            model.Consume(TestSuperWeapons.ION_CANNON);
 
-            model.StartCharging(SuperWeaponType.IonCannon);
-            model.CompleteCharging(SuperWeaponType.IonCannon);
+            model.StartCharging(TestSuperWeapons.ION_CANNON);
+            model.CompleteCharging(TestSuperWeapons.ION_CANNON);
             model.Tick(SuperWeaponModel.COOLDOWN_DURATION - 1f);
-            Assert.That(model.CanFire(SuperWeaponType.IonCannon), Is.False);
-            Assert.Throws<InvalidOperationException>(() => model.Consume(SuperWeaponType.IonCannon));
+            Assert.That(model.CanFire(TestSuperWeapons.ION_CANNON), Is.False);
+            Assert.Throws<InvalidOperationException>(() => model.Consume(TestSuperWeapons.ION_CANNON));
 
             model.Tick(1f);
-            Assert.That(model.CanFire(SuperWeaponType.IonCannon), Is.True);
+            Assert.That(model.CanFire(TestSuperWeapons.ION_CANNON), Is.True);
         }
 
         [Test]
         public void Model_CooldownDisabled_FiresAgainAtOnceAndEndsRunningCooldown()
         {
             SuperWeaponModel model = new SuperWeaponModel();
-            model.StartCharging(SuperWeaponType.IonCannon);
-            model.CompleteCharging(SuperWeaponType.IonCannon);
-            model.Consume(SuperWeaponType.IonCannon);
-            model.StartCharging(SuperWeaponType.IonCannon);
-            model.CompleteCharging(SuperWeaponType.IonCannon);
-            Assert.That(model.CanFire(SuperWeaponType.IonCannon), Is.False);
+            model.StartCharging(TestSuperWeapons.ION_CANNON);
+            model.CompleteCharging(TestSuperWeapons.ION_CANNON);
+            model.Consume(TestSuperWeapons.ION_CANNON);
+            model.StartCharging(TestSuperWeapons.ION_CANNON);
+            model.CompleteCharging(TestSuperWeapons.ION_CANNON);
+            Assert.That(model.CanFire(TestSuperWeapons.ION_CANNON), Is.False);
 
             model.SetCooldownDisabled(true);
-            Assert.That(model.CanFire(SuperWeaponType.IonCannon), Is.True);
+            Assert.That(model.CanFire(TestSuperWeapons.ION_CANNON), Is.True);
 
-            model.Consume(SuperWeaponType.IonCannon);
-            Assert.That(model.GetCooldownRemaining(SuperWeaponType.IonCannon), Is.Zero);
+            model.Consume(TestSuperWeapons.ION_CANNON);
+            Assert.That(model.GetCooldownRemaining(TestSuperWeapons.ION_CANNON), Is.Zero);
 
             model.SetCooldownDisabled(false);
-            model.StartCharging(SuperWeaponType.IonCannon);
-            model.CompleteCharging(SuperWeaponType.IonCannon);
-            model.Consume(SuperWeaponType.IonCannon);
-            Assert.That(model.GetCooldownRemaining(SuperWeaponType.IonCannon), Is.GreaterThan(0f));
+            model.StartCharging(TestSuperWeapons.ION_CANNON);
+            model.CompleteCharging(TestSuperWeapons.ION_CANNON);
+            model.Consume(TestSuperWeapons.ION_CANNON);
+            Assert.That(model.GetCooldownRemaining(TestSuperWeapons.ION_CANNON), Is.GreaterThan(0f));
         }
 
         [Test]
         public void Model_AllThreeWeaponsCanFireWithoutWaitingForEachOther()
         {
             SuperWeaponModel model = new SuperWeaponModel();
-            SuperWeaponType[] weapons = (SuperWeaponType[])Enum.GetValues(typeof(SuperWeaponType));
+            SuperWeaponType[] weapons = EditorSuperWeaponCatalog.Load().Types.ToArray();
             foreach (SuperWeaponType type in weapons)
             {
                 model.StartCharging(type);
@@ -596,10 +598,10 @@ namespace EmpireAtWar.Tests.Editor
         public void Model_RejectsFiringAWeaponThatIsNotReady()
         {
             SuperWeaponModel model = new SuperWeaponModel();
-            model.StartCharging(SuperWeaponType.PlasmaCannon);
+            model.StartCharging(TestSuperWeapons.PLASMA_CANNON);
 
-            Assert.Throws<InvalidOperationException>(() => model.Consume(SuperWeaponType.PlasmaCannon));
-            Assert.Throws<InvalidOperationException>(() => model.StartCharging(SuperWeaponType.PlasmaCannon));
+            Assert.Throws<InvalidOperationException>(() => model.Consume(TestSuperWeapons.PLASMA_CANNON));
+            Assert.Throws<InvalidOperationException>(() => model.StartCharging(TestSuperWeapons.PLASMA_CANNON));
         }
 
         [Test]
@@ -616,9 +618,9 @@ namespace EmpireAtWar.Tests.Editor
             targeting.Accept(null);
             Assert.That(accepted, Is.Empty, "Nothing is armed, so nothing is accepted.");
 
-            targeting.Start(SuperWeaponType.PlasmaCannon);
+            targeting.Start(TestSuperWeapons.PLASMA_CANNON);
             targeting.Accept(null);
-            Assert.That(accepted, Is.EqualTo(new[] { SuperWeaponType.PlasmaCannon }));
+            Assert.That(accepted, Is.EqualTo(new[] { TestSuperWeapons.PLASMA_CANNON }));
         }
 
         [Test]
@@ -629,7 +631,7 @@ namespace EmpireAtWar.Tests.Editor
             SuperWeaponsView view = (SuperWeaponsView)prefab.GetComponent<CoreGameUi>().SuperWeaponsView;
             Assert.That(view, Is.Not.Null);
             SerializedProperty buttons = new SerializedObject(view).FindProperty("buttons");
-            Assert.That(buttons.arraySize, Is.EqualTo(Enum.GetValues(typeof(SuperWeaponType)).Length));
+            Assert.That(buttons.arraySize, Is.EqualTo(EditorSuperWeaponCatalog.Load().SuperWeapons.Count));
             HashSet<SuperWeaponType> seen = new HashSet<SuperWeaponType>();
             for (int i = 0; i < buttons.arraySize; i++)
             {
@@ -675,16 +677,16 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(menu.Popup.activeSelf, Is.False);
             Assert.That(menu.Presenter.IsFocused, Is.False);
 
-            menu.Targeting.Start(SuperWeaponType.IonCannon);
+            menu.Targeting.Start(TestSuperWeapons.ION_CANNON);
             menu.Pointer.Press(outside);
-            Assert.That(menu.Targeting.Pending, Is.EqualTo(SuperWeaponType.IonCannon));
+            Assert.That(menu.Targeting.Pending, Is.EqualTo(TestSuperWeapons.ION_CANNON));
         }
 
         [Test]
         public void OrbitalRow_UsesTheProductionQueueThenAimsAReadyCharge()
         {
             using OrbitalMenuFixture menu = new OrbitalMenuFixture();
-            const SuperWeaponType WEAPON = SuperWeaponType.IonCannon;
+            const SuperWeaponType WEAPON = TestSuperWeapons.ION_CANNON;
             Button purchase = (Button)menu.Row.FindProperty("button").objectReferenceValue;
             Button row = (Button)menu.Row.FindProperty("rowButton").objectReferenceValue;
             TMP_Text label = (TMP_Text)menu.Row.FindProperty("actionText").objectReferenceValue;
@@ -821,7 +823,7 @@ namespace EmpireAtWar.Tests.Editor
                 Popup = (GameObject)viewData.FindProperty("popup").objectReferenceValue;
                 Toggle = (Button)viewData.FindProperty("orbitalButton").objectReferenceValue;
                 SuperWeaponButton row = Array.Find(Popup.GetComponentsInChildren<SuperWeaponButton>(true),
-                    candidate => candidate.WeaponType == SuperWeaponType.IonCannon);
+                    candidate => candidate.WeaponType == TestSuperWeapons.ION_CANNON);
                 Row = new SerializedObject(row);
 
                 FactionRoster roster = new FactionRoster(AssetDatabase.LoadAssetAtPath<FactionDefinition>(
@@ -833,7 +835,7 @@ namespace EmpireAtWar.Tests.Editor
                 Faction = new ProductionModel(null, roster);
                 Economy = new EconomyModel(null, InitialMoney);
                 UnitRequestFactory factory = new UnitRequestFactory();
-                Request = factory.ConstructUnitRequest(roster.SuperWeapons[SuperWeaponType.IonCannon], SuperWeaponType.IonCannon);
+                Request = factory.ConstructUnitRequest(roster.SuperWeapons[TestSuperWeapons.ION_CANNON], TestSuperWeapons.ION_CANNON);
                 Production = new OrbitalProduction(this);
                 PlayerCommandHandlers handlers = new PlayerCommandHandlers();
                 PlayerRoster players = TestPlayers.CreateDuel();
@@ -854,7 +856,7 @@ namespace EmpireAtWar.Tests.Editor
                     abilities: new ShipAbilityService(null, null, null), localPlayer: local, uiService: null,
                     cancelRouter: new UiCancelRouter(null), tooltipService: null, faction: Faction, bindings: null,
                     battleState: null, model: Weapons, targeting: Targeting,
-                    unitTargeting: new PendingOrder(), data: null, interfaceAudio: Audio, interfaceData: null,
+                    unitTargeting: new PendingOrder(), superWeapons: EditorSuperWeaponCatalog.Load(), data: null, interfaceAudio: Audio, interfaceData: null,
                     commands: commands, notifications: null, pointer: Pointer,
                     inputActions: _inputActions, roster: roster, requestFactory: factory, economy: Economy,
                     secondStation: SecondStation, productionAccess: new OrbitalProductionAccess(),
@@ -969,15 +971,15 @@ namespace EmpireAtWar.Tests.Editor
                 "Assets/Settings/Data/Factions/Shared/SuperWeaponCatalog.asset");
             SuperWeaponData data = AssetDatabase.LoadAssetAtPath<SuperWeaponData>(
                 "Assets/Settings/Data/Models/SuperWeapons/SuperWeaponData.asset");
-            foreach (SuperWeaponType type in Enum.GetValues(typeof(SuperWeaponType)))
+            foreach (SuperWeaponType type in catalog.Types)
             {
                 FactionData purchase = catalog.Get(type);
                 Assert.That(purchase.MaxCount, Is.EqualTo(1));
                 Assert.That(purchase.Icon, Is.Not.Null);
                 SuperWeaponProfile profile = data.GetProfile(type);
-                Assert.That(profile.Weapon.ShotPrefab, Is.Not.Null, type.ToString());
-                Assert.That(profile.Weapon.ShotsPerSalvo, Is.GreaterThan(0), type.ToString());
-                Assert.That((int)profile.Weapon.WeaponType, Is.Positive, type.ToString());
+                Assert.That(profile.Weapon.ShotPrefab, Is.Not.Null, SuperWeaponKeys.Get(type));
+                Assert.That(profile.Weapon.ShotsPerSalvo, Is.GreaterThan(0), SuperWeaponKeys.Get(type));
+                Assert.That((int)profile.Weapon.WeaponType, Is.Positive, SuperWeaponKeys.Get(type));
             }
         }
     }

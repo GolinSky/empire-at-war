@@ -28,9 +28,6 @@ namespace EmpireAtWar.Ui.Hud.Economy
         private readonly IInterfaceSfxService _interfaceAudio;
         private readonly InterfaceSfxData _interfaceData;
         private readonly IBattleNotifications _notifications;
-        private static readonly SuperWeaponType[] WeaponTypes =
-            (SuperWeaponType[])Enum.GetValues(typeof(SuperWeaponType));
-
         private readonly Dictionary<SuperWeaponType, SuperWeaponState> _lastStates = new();
         private readonly Dictionary<SuperWeaponType, SuperWeaponUnitRequest> _purchases = new();
         private bool _isBattleRunning;
@@ -56,6 +53,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
         private readonly SuperWeaponTargetingModel _targeting;
         private readonly PendingOrder _unitTargeting;
         private readonly TooltipRequests _tooltips;
+        private readonly SuperWeaponCatalog _superWeapons;
         private readonly SuperWeaponData _data;
         private TooltipHoverSubscription _tooltipHover;
 
@@ -70,7 +68,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
             INotifier<BattleState> battleState, SuperWeaponModel model,
             SuperWeaponTargetingModel targeting,
             PendingOrder unitTargeting,
-            SuperWeaponData data, IInterfaceSfxService interfaceAudio,
+            SuperWeaponCatalog superWeapons, SuperWeaponData data, IInterfaceSfxService interfaceAudio,
             InterfaceSfxData interfaceData, IPlayerCommandSink commands,
             IBattleNotifications notifications, IPointerInput pointer, InputActionsProvider inputActions,
             FactionRoster roster, IUnitRequestFactory requestFactory, IEconomyModelObserver economy,
@@ -92,6 +90,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
             _unitTargeting = unitTargeting;
             _abilities = abilities;
             _tooltips = new TooltipRequests(tooltipService);
+            _superWeapons = superWeapons;
             _data = data;
             _faction = faction;
             _roster = roster;
@@ -156,7 +155,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
             foreach (var entry in _roster.SuperWeapons)
                 _purchases.Add(entry.Key, _requestFactory.ConstructUnitRequest(entry.Value, entry.Key));
 
-            foreach (SuperWeaponType type in WeaponTypes)
+            foreach (SuperWeaponType type in _superWeapons.Types)
             {
                 _lastStates[type] = _model.GetState(type);
                 _view.SetReady(type, _model.CanFire(type));
@@ -189,7 +188,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
 
         private void HandleTooltipHover(object key, TooltipAnchor anchor, object source)
         {
-            SuperWeaponType type = Enum.Parse<SuperWeaponType>((string)key);
+            SuperWeaponType type = _superWeapons.GetDefinition((string)key).SuperWeaponType;
             _tooltips.Show(source, type, anchor, () => _isOpen, () =>
             {
                 SuperWeaponProfile profile = _data.GetProfile(type);
@@ -204,17 +203,10 @@ namespace EmpireAtWar.Ui.Hud.Economy
 
         private TooltipContent BuildTooltip(SuperWeaponType type, SuperWeaponProfile profile, string status)
         {
-            (string title, string effect) = type switch
-            {
-                SuperWeaponType.IonCannon => ("Ion Cannon", "Deals shield damage and disables the target on each hit."),
-                SuperWeaponType.HypervelocityGun => ("Hypervelocity Gun", "Deals extra damage to shields and reduced hull damage to structures."),
-                SuperWeaponType.PlasmaCannon => ("Plasma Cannon", "Bypasses shields. The blast also hits nearby units on the target's team."),
-                _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
-            };
-            string damageLabel = type == SuperWeaponType.IonCannon ? "Shield damage per shot" : "Base damage per shot";
+            SuperWeaponDefinition definition = _superWeapons.GetDefinition(type);
             var stats = new List<TooltipStat>
             {
-                new TooltipStat(damageLabel, profile.Weapon.Damage),
+                new TooltipStat(definition.DamageLabel, profile.Weapon.Damage),
                 new TooltipStat("Shots", profile.Weapon.ShotsPerSalvo)
             };
             if (profile.FiringDelay > 0f)
@@ -229,8 +221,8 @@ namespace EmpireAtWar.Ui.Hud.Economy
             if (profile.StunDuration > 0f)
                 stats.Add(new TooltipStat("Disable duration (s)", profile.StunDuration));
 
-            return new TooltipContent(title: title, stats: stats, status: status,
-                description: $"{effect} Targets hostile ships and structures at any range. Strikecraft are excluded. " +
+            return new TooltipContent(title: _superWeapons.Get(type).Name, stats: stats, status: status,
+                description: $"{definition.Effect} Targets hostile ships and structures at any range. Strikecraft are excluded. " +
                     $"Choose with {TooltipBindings.Get(_bindings, "Battle", "Command")}. " +
                     $"Cancel with {TooltipBindings.Get(_bindings, "Ui", "Cancel")}.");
         }
@@ -293,7 +285,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
         private void HandleFired(PlayerId issuer, SuperWeaponType type, IEntity target)
         {
             if (!_isBattleRunning || issuer != _localPlayer.Id && !_localPlayer.IsFriendly(target.Owner)) return;
-            _interfaceAudio.PlayAnnouncement(_interfaceData.GetOrbitalFiring(type));
+            _interfaceAudio.PlayAnnouncement(_interfaceData.GetSuperWeapon(type).Firing);
         }
 
         private void HandleStateChanged(SuperWeaponType type, SuperWeaponState state)
@@ -304,9 +296,9 @@ namespace EmpireAtWar.Ui.Hud.Economy
             if (!_model.CanFire(type) && _targeting.Pending == type) _targeting.Cancel();
             if (_model.IsRestoring || !_isBattleRunning) return;
             if (previous == SuperWeaponState.Unavailable && state == SuperWeaponState.Charging)
-                _interfaceAudio.PlayAnnouncement(_interfaceData.GetOrbitalBought(type));
+                _interfaceAudio.PlayAnnouncement(_interfaceData.GetSuperWeapon(type).Bought);
             else if (state == SuperWeaponState.Ready && _model.CanFire(type))
-                _interfaceAudio.PlayAnnouncement(_interfaceData.GetOrbitalAvailable(type));
+                _interfaceAudio.PlayAnnouncement(_interfaceData.GetSuperWeapon(type).Available);
         }
 
         private void HandleUnitTargetingChanged()
@@ -379,7 +371,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
         private void RenderRows()
         {
             IReadOnlyList<ProductionQueueSnapshot> queues = _faction.GetProductionQueueSnapshots();
-            foreach (SuperWeaponType type in WeaponTypes)
+            foreach (SuperWeaponType type in _superWeapons.Types)
             {
                 ProductionQueueSnapshot queue = FindQueue(queues, type);
                 SuperWeaponState state = queue != null ? SuperWeaponState.Charging : _model.GetState(type);

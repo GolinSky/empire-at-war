@@ -52,7 +52,7 @@ namespace EmpireAtWar.Battle.Abilities
         {
             if (_cooldownLeft.ContainsKey(type))
             {
-                throw new InvalidOperationException($"{type} is still cooling down.");
+                throw new InvalidOperationException($"{SuperWeaponKeys.Get(type)} is still cooling down.");
             }
 
             Transition(type, SuperWeaponState.Ready, SuperWeaponState.Unavailable);
@@ -107,7 +107,7 @@ namespace EmpireAtWar.Battle.Abilities
             SuperWeaponState current = GetState(type);
             if (current != from)
             {
-                throw new InvalidOperationException($"{type} cannot move from {current} to {to}.");
+                throw new InvalidOperationException($"{SuperWeaponKeys.Get(type)} cannot move from {current} to {to}.");
             }
 
             _states[type] = to;

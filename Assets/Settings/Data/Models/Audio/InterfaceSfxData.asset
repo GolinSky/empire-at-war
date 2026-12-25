@@ -13,17 +13,19 @@ MonoBehaviour:
   m_Name: InterfaceSfxData
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Services.Audio.InterfaceSfxData
   rejected: {fileID: 8300000, guid: d634144eb1f5f57498c477083bf793ee, type: 3}
-  orbitalAvailable: {fileID: 8300000, guid: 6f9720e195153ab4d8607e630a0c95f2, type: 3}
-  orbitalBought: {fileID: 8300000, guid: f0aa3f1fd9a1d224da52aeb0515bb3cf, type: 3}
-  orbitalFiring: {fileID: 8300000, guid: e032b15211d618046bf6565e05dcfde7, type: 3}
-  ionCharging: {fileID: 8300000, guid: cc59554f8df7e0f468564a96d93d15cd, type: 3}
-  ionAvailable: {fileID: 8300000, guid: 5d3df017b6bc90b4abf8fd0e4512cade, type: 3}
-  ionFiring: {fileID: 8300000, guid: 69641375bafc28d4ba250c17d070960a, type: 3}
-  hypervelocityCharging: {fileID: 8300000, guid: 15101f285810c1e4a95cc20daa06d2c2,
-    type: 3}
-  hypervelocityAvailable: {fileID: 8300000, guid: ee476c533c62ca341837fcaaad277ba7,
-    type: 3}
-  hypervelocityFiring: {fileID: 8300000, guid: a441e472d0860334a8e200975effec66, type: 3}
+  superWeapons:
+  - superWeapon: 0
+    bought: {fileID: 8300000, guid: cc59554f8df7e0f468564a96d93d15cd, type: 3}
+    available: {fileID: 8300000, guid: 5d3df017b6bc90b4abf8fd0e4512cade, type: 3}
+    firing: {fileID: 8300000, guid: 69641375bafc28d4ba250c17d070960a, type: 3}
+  - superWeapon: 1
+    bought: {fileID: 8300000, guid: 15101f285810c1e4a95cc20daa06d2c2, type: 3}
+    available: {fileID: 8300000, guid: ee476c533c62ca341837fcaaad277ba7, type: 3}
+    firing: {fileID: 8300000, guid: a441e472d0860334a8e200975effec66, type: 3}
+  - superWeapon: 2
+    bought: {fileID: 8300000, guid: f0aa3f1fd9a1d224da52aeb0515bb3cf, type: 3}
+    available: {fileID: 8300000, guid: 6f9720e195153ab4d8607e630a0c95f2, type: 3}
+    firing: {fileID: 8300000, guid: e032b15211d618046bf6565e05dcfde7, type: 3}
   abilityCanceled: {fileID: 8300000, guid: 95d0fdee13c8aed48aab98861c0c814e, type: 3}
   factionAnnouncers:
     keyValue:

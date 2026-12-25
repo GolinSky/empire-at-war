@@ -35,6 +35,8 @@ namespace EmpireAtWar.Editor.Validation
                 .Select(platform => ((Object)content.DefendPlatforms, (int)platform.PlatformType, platform.Key)).ToArray();
             (Object, int, string)[] facilities = content.MiningFacilities.Facilities
                 .Select(facility => ((Object)content.MiningFacilities, (int)facility.FacilityType, facility.Key)).ToArray();
+            (Object, int, string)[] superWeapons = content.SuperWeapons.SuperWeapons
+                .Select(weapon => ((Object)content.SuperWeapons, (int)weapon.SuperWeaponType, weapon.Key)).ToArray();
 
             return EmptyRows(content.Units, "ship", content.Units.Ships)
                 .Concat(EmptyRows(content.Units, "squadron", content.Units.Squadrons))
@@ -51,7 +53,8 @@ namespace EmpireAtWar.Editor.Validation
                 .Concat(Ids("weapon family", families)).Concat(Keys("weapon family", families))
                 .Concat(Ids("damage type", damageTypes)).Concat(Keys("damage type", damageTypes))
                 .Concat(Ids("defend platform", platforms)).Concat(Keys("defend platform", platforms))
-                .Concat(Ids("mining facility", facilities)).Concat(Keys("mining facility", facilities));
+                .Concat(Ids("mining facility", facilities)).Concat(Keys("mining facility", facilities))
+                .Concat(Ids("super weapon", superWeapons)).Concat(Keys("super weapon", superWeapons));
         }
 
         private static (Object, int, string)[] Rows(IEnumerable<UnitDefinition> definitions) =>

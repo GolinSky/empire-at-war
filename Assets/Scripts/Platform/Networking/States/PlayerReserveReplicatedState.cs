@@ -19,19 +19,21 @@ namespace EmpireAtWar.Platform.Networking
         private readonly ReinforcementModel _reinforcements;
         private readonly ReinforcementDeployment _reinforcementService;
         private readonly SuperWeaponModel _superWeapons;
+        private readonly SuperWeaponCatalog _superWeaponCatalog;
         private readonly IUnitRequestFactory _requests;
         private readonly FactionRoster _roster;
         private readonly StationLevelData _levels;
 
         public PlayerReserveReplicatedState(ReplicatedStateRegistry registry, IMatchSession session, PlayerSlot owner,
             ReinforcementModel reinforcements, ReinforcementDeployment reinforcementService,
-            SuperWeaponModel superWeapons, IUnitRequestFactory requests, FactionRoster roster,
+            SuperWeaponModel superWeapons, SuperWeaponCatalog superWeaponCatalog, IUnitRequestFactory requests, FactionRoster roster,
             StationLevelData levels) : base(registry, session)
         {
             _owner = owner;
             _reinforcements = reinforcements;
             _reinforcementService = reinforcementService;
             _superWeapons = superWeapons;
+            _superWeaponCatalog = superWeaponCatalog;
             _requests = requests;
             _roster = roster;
             _levels = levels;
@@ -46,7 +48,7 @@ namespace EmpireAtWar.Platform.Networking
             Reserve = _reinforcements.Reserve
                 .SelectMany(entry => Enumerable.Repeat(UnitRequestSave.From(entry.Key), entry.Value)).ToArray(),
             UnitCapacity = _reinforcements.CurrentUnitCapacity,
-            SuperWeapons = Enum.GetValues(typeof(SuperWeaponType)).Cast<SuperWeaponType>()
+            SuperWeapons = _superWeaponCatalog.Types
                 .Select(type => SuperWeaponSave.Create(type, _superWeapons.GetState(type),
                     _superWeapons.GetCooldownRemaining(type))).ToArray()
         });

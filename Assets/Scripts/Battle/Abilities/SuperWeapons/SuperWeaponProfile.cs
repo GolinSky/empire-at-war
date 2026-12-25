@@ -14,6 +14,10 @@ namespace EmpireAtWar.Battle.Abilities
         [SerializeField, Min(0f)] private float firingDelay;
         [Tooltip("Seconds each shot flies from the planet, whatever the distance to the target. Zero keeps the shot's own timing (projectile speed or the prefab's fixed flight).")]
         [SerializeField, Min(0f)] private float flightSeconds;
+        [Tooltip("A salvo's last hit plays no orbital explosion on the target, for a weapon that does no hull damage.")]
+        [SerializeField] private bool hidesHitExplosion;
+        [Tooltip("The AI fires at the strongest shields instead of the toughest hull.")]
+        [SerializeField] private bool aiTargetsShields;
 
         [Header("Disable")]
         [Tooltip("Seconds the target stays disabled after a hit. Zero disables the effect.")]
@@ -37,6 +41,8 @@ namespace EmpireAtWar.Battle.Abilities
         public float ImpactSize => impactSize;
         public float FiringDelay => firingDelay;
         public float FlightSeconds => flightSeconds;
+        public bool HidesHitExplosion => hidesHitExplosion;
+        public bool AiTargetsShields => aiTargetsShields;
         public float StunDuration => stunDuration;
         public CombatStatModifier StunModifier => stunModifier;
         public float StunnedTargetDamageMultiplier => stunnedTargetDamageMultiplier;

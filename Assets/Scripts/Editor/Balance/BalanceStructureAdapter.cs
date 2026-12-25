@@ -144,10 +144,10 @@ namespace EmpireAtWar.Editor.Balance
                     List<BalanceUnit> users = registry.Units.Where(unit => unit.Id.EndsWith("SuperWeaponCatalog/" + id)).ToList();
                     string key = "super/" + id + "/";
                     SerializedProperty value = entry.FindPropertyRelative("value");
-                    BalanceWeaponAdapter.Profile(registry, data, value.FindPropertyRelative("weapon"), key + "weapon/", BalanceFieldGroup.Weapons, ((SuperWeaponType)id).ToString(), users);
+                    BalanceWeaponAdapter.Profile(registry, data, value.FindPropertyRelative("weapon"), key + "weapon/", BalanceFieldGroup.Weapons, registry.Resolve<SuperWeaponCatalog>().GetDefinition((SuperWeaponType)id).Key, users);
                     foreach (string name in new[] { "firingDelay", "stunDuration", "areaDamage", "areaRadius" })
                         registry.Add(data, key + name, value.propertyPath + "." + name, BalanceFieldGroup.GlobalData,
-                            ((SuperWeaponType)id).ToString(), BalanceFieldOwner.SharedProfile, true, users);
+                            registry.Resolve<SuperWeaponCatalog>().GetDefinition((SuperWeaponType)id).Key, BalanceFieldOwner.SharedProfile, true, users);
                 }
         }
     }

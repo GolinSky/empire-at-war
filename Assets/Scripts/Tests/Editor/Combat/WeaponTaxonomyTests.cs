@@ -11,6 +11,7 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Editor.AI;
 using EmpireAtWar.Game.Content;
 using EmpireAtWar.Platform.Audio;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -88,7 +89,7 @@ namespace EmpireAtWar.Tests.Editor
             DamageMatrixData matrix = AssetDatabase.LoadAssetAtPath<DamageMatrixData>(MATRIX);
             // Orbital super weapons fire from SuperWeaponData, not from hardpoints.
             WeaponType[] superWeapons = LoadAll<SuperWeaponData>().SelectMany(data =>
-                Enum.GetValues(typeof(SuperWeaponType)).Cast<SuperWeaponType>()
+                EditorSuperWeaponCatalog.Load().Types
                     .Select(type => data.GetProfile(type).Weapon.WeaponType)).ToArray();
 
             Assert.That(weapons.Weapons.Select(row => row.WeaponType).Concat(superWeapons), Is.Unique);

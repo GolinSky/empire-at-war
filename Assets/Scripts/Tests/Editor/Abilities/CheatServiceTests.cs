@@ -91,22 +91,22 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void GrantSuperWeapon_MakesWeaponReady()
         {
-            bool granted = _cheatService.GrantSuperWeapon(SuperWeaponType.IonCannon);
+            bool granted = _cheatService.GrantSuperWeapon(TestSuperWeapons.ION_CANNON);
 
             Assert.That(granted, Is.True);
-            Assert.That(_superWeaponModel.GetState(SuperWeaponType.IonCannon),
+            Assert.That(_superWeaponModel.GetState(TestSuperWeapons.ION_CANNON),
                 Is.EqualTo(SuperWeaponState.Ready));
         }
 
         [Test]
         public void GrantSuperWeapon_WhileCharging_LeavesChargeAlone()
         {
-            _superWeaponModel.StartCharging(SuperWeaponType.PlasmaCannon);
+            _superWeaponModel.StartCharging(TestSuperWeapons.PLASMA_CANNON);
 
-            bool granted = _cheatService.GrantSuperWeapon(SuperWeaponType.PlasmaCannon);
+            bool granted = _cheatService.GrantSuperWeapon(TestSuperWeapons.PLASMA_CANNON);
 
             Assert.That(granted, Is.False);
-            Assert.That(_superWeaponModel.GetState(SuperWeaponType.PlasmaCannon),
+            Assert.That(_superWeaponModel.GetState(TestSuperWeapons.PLASMA_CANNON),
                 Is.EqualTo(SuperWeaponState.Charging));
         }
 

@@ -78,7 +78,7 @@ namespace EmpireAtWar.Tests.Editor
         public void DisabledSuperWeapons_FactoryRejectsRequests()
         {
             UnitRequestFactory factory = new UnitRequestFactory(false);
-            Assert.Throws<InvalidOperationException>(() => factory.ConstructUnitRequest(null, SuperWeaponType.IonCannon));
+            Assert.Throws<InvalidOperationException>(() => factory.ConstructUnitRequest(null, TestSuperWeapons.ION_CANNON));
         }
 
         [TestCase(BattleFeatures.None, 0)]

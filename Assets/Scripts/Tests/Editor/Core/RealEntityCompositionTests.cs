@@ -945,7 +945,7 @@ namespace EmpireAtWar.Tests.Editor
             human.Container.Resolve<ReinforcementDeployment>()
                 .Add(requests.ConstructUnitRequest(humanRoster.Squadrons[reserveType], reserveType));
             human.Container.Resolve<SuperWeaponModel>()
-                .Restore(SuperWeaponType.IonCannon,
+                .Restore(TestSuperWeapons.ION_CANNON,
                     SuperWeaponState.Ready, 30f);
 
             ai.Container.Resolve<EconomyModel>().Restore(99999f, 0f);
@@ -990,9 +990,9 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(reinforcements.CurrentUnitCapacity, Is.EqualTo(humanRoster.Ships[humanShip].UnitCapacity),
                 "The restored ship counts against unit capacity again.");
             var superWeapons = human.Container.Resolve<SuperWeaponModel>();
-            Assert.That(superWeapons.GetState(SuperWeaponType.IonCannon),
+            Assert.That(superWeapons.GetState(TestSuperWeapons.ION_CANNON),
                 Is.EqualTo(SuperWeaponState.Ready));
-            Assert.That(superWeapons.GetCooldownRemaining(SuperWeaponType.IonCannon),
+            Assert.That(superWeapons.GetCooldownRemaining(TestSuperWeapons.ION_CANNON),
                 Is.EqualTo(30f));
             Assert.That(faction.CanQueueUnit(requests.ConstructUnitRequest(humanRoster.MiningFacilities[mineType], mineType)),
                 Is.EqualTo(humanRoster.MiningFacilities[mineType].MaxCount > 1),

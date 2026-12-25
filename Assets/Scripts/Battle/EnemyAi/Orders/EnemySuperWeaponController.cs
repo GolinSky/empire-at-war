@@ -107,7 +107,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             // Older saves kept the charging state but not its timer; restart the paid charge.
             _chargeTimeLeft[type] = timeLeft ?? _factionModel.SuperWeapons[type].BuildTime;
-            _production.ReserveExternalPipeline(type.ToString());
+            _production.ReserveExternalPipeline(SuperWeaponKeys.Get(type));
         }
 
         public void AdvanceCharging(float deltaTime)
@@ -124,7 +124,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 }
 
                 _chargeTimeLeft.Remove(type);
-                _production.ReleaseExternalPipeline(type.ToString());
+                _production.ReleaseExternalPipeline(SuperWeaponKeys.Get(type));
                 if (_productionAccess.HasHostBase)
                 {
                     _model.CompleteCharging(type);
@@ -141,7 +141,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private bool TryPurchase(SuperWeaponType type, FactionData data)
         {
             if (_stationPressure.IsStationCritical || _production.PriorityConstructionPending || !_productionAccess.HasHostBase ||
-                !_production.CanQueue(type.ToString(), data.MaxCount) ||
+                !_production.CanQueue(SuperWeaponKeys.Get(type), data.MaxCount) ||
                 data.AvailableLevel > _factionModel.CurrentLevel ||
                 _economyModel.Money < data.Price * MONEY_RESERVE_MULTIPLIER ||
                 !IsWithinSpendShare(_spent, data.Price, _economyModel.TotalEarned, _factionModel.IsAtUnitCap) ||
@@ -153,10 +153,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             _spent += data.Price;
             _model.StartCharging(type);
             _chargeTimeLeft[type] = data.BuildTime;
-            _production.ReserveExternalPipeline(type.ToString());
+            _production.ReserveExternalPipeline(SuperWeaponKeys.Get(type));
             if (DiagnosticsSwitches.DetailedConsoleLogs)
             {
-                Debug.Log($"[EnemyAI:SuperWeapon] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{FactionLogKeys.Get(_owner.Faction)}, Purchased {type}, Cost={data.Price}, Money={_economyModel.Money}, SpentShare={_spent / _economyModel.TotalEarned:F2}");
+                Debug.Log($"[EnemyAI:SuperWeapon] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{FactionLogKeys.Get(_owner.Faction)}, Purchased {SuperWeaponKeys.Get(type)}, Cost={data.Price}, Money={_economyModel.Money}, SpentShare={_spent / _economyModel.TotalEarned:F2}");
             }
 
             return true;
@@ -200,18 +200,19 @@ namespace EmpireAtWar.Battle.EnemyAi
             _superWeaponFireService.Fire(_owner.Id, type, target);
             if (DiagnosticsSwitches.DetailedConsoleLogs)
             {
-                Debug.Log($"[EnemyAI:SuperWeapon] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{FactionLogKeys.Get(_owner.Faction)}, Fired {type} at {target.Status.ShipClass} ({target.Id})");
+                Debug.Log($"[EnemyAI:SuperWeapon] BattleTime={BattleClock.CurrentElapsed:F1}, Player={_owner.Id}:{FactionLogKeys.Get(_owner.Faction)}, Fired {SuperWeaponKeys.Get(type)} at {target.Status.ShipClass} ({target.Id})");
             }
 
             return true;
         }
 
         /// <summary>
-        /// The ion cannon strips the strongest shields; the other weapons hit the toughest hull, and area weapons
+        /// A shield stripper picks the strongest shields; the other weapons hit the toughest hull, and area weapons
         /// also count the visible targets inside their blast. The pick is random among the best few by difficulty.
         /// </summary>
         private IEntity SelectTarget(SuperWeaponType type)
         {
+            SuperWeaponProfile profile = _data.GetProfile(type);
             _targets.Clear();
             foreach (IEntity entity in _entities.Entities)
             {
@@ -226,7 +227,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                     continue;
                 }
 
-                float score = type == SuperWeaponType.IonCannon
+                float score = profile.AiTargetsShields
                     ? entity.Health().Shields
                     : entity.Health().Hull;
                 _targets.Add((entity, position, score));
@@ -237,7 +238,7 @@ namespace EmpireAtWar.Battle.EnemyAi
                 return null;
             }
 
-            AddAreaScores(_data.GetProfile(type));
+            AddAreaScores(profile);
             _targets.Sort((a, b) => b.Score.CompareTo(a.Score));
             int choices = Mathf.Min(EnemyAiDifficultyProfile.Get(_owner.Difficulty).SuperWeaponTargetChoices,
                 _targets.Count);

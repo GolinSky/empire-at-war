@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
@@ -42,6 +43,7 @@ public sealed class EditModeTestSetUp
         PlanetKeys.Register(PlanetTestAssets.LoadCatalog());
         CombatLogKeys.Register(EditorWeaponCatalog.LoadWeapons(), EditorWeaponCatalog.LoadDamageMatrix());
         StructureKeys.Register(EditorStructureCatalog.LoadPlatforms(), EditorStructureCatalog.LoadFacilities());
+        SuperWeaponKeys.Register(EditorSuperWeaponCatalog.Load());
     }
 
     [OneTimeSetUp]

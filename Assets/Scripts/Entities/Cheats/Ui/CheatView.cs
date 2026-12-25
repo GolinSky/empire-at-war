@@ -36,8 +36,7 @@ namespace EmpireAtWar.Views.Cheats
         private static readonly float[] DAMAGE_FRACTIONS = { 0.1f, 0.25f, 0.5f };
         private static readonly Color WINDOW_BACKGROUND = new Color32(16, 26, 41, 245);
         private IReadOnlyList<DefendPlatformType> _platforms = Array.Empty<DefendPlatformType>();
-        private static readonly SuperWeaponType[] SUPER_WEAPONS =
-            (SuperWeaponType[])Enum.GetValues(typeof(SuperWeaponType));
+        private IReadOnlyList<SuperWeaponType> _superWeapons = Array.Empty<SuperWeaponType>();
         private FactionType[] _factions = Array.Empty<FactionType>();
         private string[] _factionNames = Array.Empty<string>();
         private ShipType[] _ships = Array.Empty<ShipType>();
@@ -159,6 +158,11 @@ namespace EmpireAtWar.Views.Cheats
         public void SetPlatforms(IReadOnlyList<DefendPlatformType> platforms)
         {
             _platforms = platforms;
+        }
+
+        public void SetSuperWeapons(IReadOnlyList<SuperWeaponType> superWeapons)
+        {
+            _superWeapons = superWeapons;
         }
 
         public void SetSuperWeaponCooldownDisabled(bool isDisabled)
@@ -413,9 +417,9 @@ namespace EmpireAtWar.Views.Cheats
 
             GUILayout.Space(8f);
             GUILayout.Label("Grant a ready-to-fire charge");
-            foreach (SuperWeaponType type in SUPER_WEAPONS)
+            foreach (SuperWeaponType type in _superWeapons)
             {
-                if (GUILayout.Button(type.ToString(), GUILayout.Height(BUTTON_HEIGHT)))
+                if (GUILayout.Button(SuperWeaponKeys.Get(type), GUILayout.Height(BUTTON_HEIGHT)))
                 {
                     GrantSuperWeaponRequested?.Invoke(type);
                 }

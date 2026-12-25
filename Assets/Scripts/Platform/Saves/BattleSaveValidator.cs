@@ -57,6 +57,7 @@ namespace EmpireAtWar.Platform.Saves
             ValidateLosses(save.EnemyLosses, units, factions, mines, platforms);
 
             SuperWeaponCatalog superWeapons = _assets.Load<SuperWeaponCatalog>(nameof(SuperWeaponCatalog));
+            SuperWeaponKeys.Register(superWeapons);
             StationLevelData levels = _assets.Load<StationLevelData>(nameof(StationLevelData));
             BattleRules rules = _assets.Load<BattleRulesCatalog>(nameof(BattleRulesCatalog)).Get(definition.Ruleset);
 
@@ -94,8 +95,8 @@ namespace EmpireAtWar.Platform.Saves
             foreach (UnitSave unit in save.Units)
                 ValidateUnit(unit, players, rosters, factions, units, squadrons, adoptedSquadrons, save.Header.Version,
                     changes);
-            ValidatePlayers(save.Players, players, rosters, levels, squadrons, units);
-            ValidateCombatAndVictory(save, players, entityIds);
+            ValidatePlayers(save.Players, players, rosters, levels, squadrons, units, superWeapons);
+            ValidateCombatAndVictory(save, players, entityIds, superWeapons);
 
             // Commit only after all checks pass, so a rejected or retried load keeps the saved values.
             foreach ((UnitSave unit, UnitHealthSave health) in changes.Health)
@@ -407,7 +408,8 @@ namespace EmpireAtWar.Platform.Saves
 
         private void ValidatePlayers(PlayerSave[] saves, IReadOnlyDictionary<PlayerId, BattlePlayer> players,
             IReadOnlyDictionary<PlayerId, FactionRoster> rosters, StationLevelData levels,
-            IReadOnlyDictionary<long, UnitSave> squadrons, UnitCatalog units)
+            IReadOnlyDictionary<long, UnitSave> squadrons, UnitCatalog units,
+            SuperWeaponCatalog superWeapons)
         {
             var seen = new HashSet<PlayerId>();
             foreach (PlayerSave save in saves)
@@ -429,10 +431,10 @@ namespace EmpireAtWar.Platform.Saves
                         throw new InvalidDataException($"Paid squadron {id} is missing from restored units.");
                 bool isAi = players[save.Player].Slot.IsAi;
                 foreach (SuperWeaponSave weapon in save.SuperWeapons)
-                    if (!Enum.IsDefined(typeof(SuperWeaponType), weapon.Type) ||
+                    if (!superWeapons.Contains(weapon.Type) ||
                         !Enum.IsDefined(typeof(SuperWeaponState), weapon.State) ||
                         (isAi && weapon.State == SuperWeaponState.Charging && !roster.SuperWeapons.ContainsKey(weapon.Type)))
-                        throw new InvalidDataException($"Saved superweapon {weapon.Type} is not valid for {save.Player}.");
+                        throw new InvalidDataException($"Saved superweapon {SuperWeaponKeys.Get(weapon.Type)} is not valid for {save.Player}.");
             }
         }
 
@@ -453,8 +455,7 @@ namespace EmpireAtWar.Platform.Saves
                     UnitRequestKind.Research => Enum.IsDefined(typeof(ResearchType), (ResearchType)request.Key) &&
                         roster.ResearchLines.TryGetValue((ResearchType)request.Key, out ResearchLineData line) &&
                         request.Tier >= 1 && request.Tier <= line.Tiers.Length,
-                    UnitRequestKind.SuperWeapon => Enum.IsDefined(typeof(SuperWeaponType), (SuperWeaponType)request.Key) &&
-                        roster.SuperWeapons.ContainsKey((SuperWeaponType)request.Key),
+                    UnitRequestKind.SuperWeapon => roster.SuperWeapons.ContainsKey((SuperWeaponType)request.Key),
                     UnitRequestKind.SecondStation => request.Key == 0,
                     UnitRequestKind.SecondStationLevel =>
                         request.Key >= 1 && levels.GetSecondStationLevelFactionData(request.Key) != null,
@@ -465,14 +466,14 @@ namespace EmpireAtWar.Platform.Saves
         }
 
         private static void ValidateCombatAndVictory(BattleSave save,
-            IReadOnlyDictionary<PlayerId, BattlePlayer> players, HashSet<long> entityIds)
+            IReadOnlyDictionary<PlayerId, BattlePlayer> players, HashSet<long> entityIds, SuperWeaponCatalog superWeapons)
         {
             foreach (int baseOwner in save.ObservedBases)
                 if (!players.ContainsKey(new PlayerId(baseOwner)))
                     throw new InvalidDataException($"Observed base owner {baseOwner} is not in the battle.");
             if (save.SuperWeaponSalvos != null)
                 foreach (SuperWeaponSalvoSave salvo in save.SuperWeaponSalvos)
-                    if (!Enum.IsDefined(typeof(SuperWeaponType), salvo.Type) || !entityIds.Contains(salvo.TargetId))
+                    if (!superWeapons.Contains(salvo.Type) || !entityIds.Contains(salvo.TargetId))
                         throw new InvalidDataException($"Superweapon salvo target {salvo.TargetId} is missing from restored units.");
             if (save.SuperWeaponStuns != null)
                 foreach (SuperWeaponStunSave stun in save.SuperWeaponStuns)

@@ -10,6 +10,7 @@ using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Platform.Networking.Messages;
 using EmpireAtWar.Ui.Hud.Economy;
 using Mirror;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 using UnityEngine;
 using VContainer;
@@ -19,9 +20,9 @@ namespace EmpireAtWar.Tests.Editor
     [Category("Networking")]
     public sealed class SuperWeaponCooldownReplicationTests
     {
-        [TestCase(SuperWeaponType.IonCannon)]
-        [TestCase(SuperWeaponType.HypervelocityGun)]
-        [TestCase(SuperWeaponType.PlasmaCannon)]
+        [TestCase(TestSuperWeapons.ION_CANNON)]
+        [TestCase(TestSuperWeapons.HYPERVELOCITY_GUN)]
+        [TestCase(TestSuperWeapons.PLASMA_CANNON)]
         public void AcceptedShot_RoundTripsIssuerWeaponAndTarget(SuperWeaponType type)
         {
             var message = new SuperWeaponFiredMessage
@@ -39,9 +40,9 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(decoded.TargetId, Is.EqualTo(message.TargetId));
         }
 
-        [TestCase(SuperWeaponType.IonCannon)]
-        [TestCase(SuperWeaponType.HypervelocityGun)]
-        [TestCase(SuperWeaponType.PlasmaCannon)]
+        [TestCase(TestSuperWeapons.ION_CANNON)]
+        [TestCase(TestSuperWeapons.HYPERVELOCITY_GUN)]
+        [TestCase(TestSuperWeapons.PLASMA_CANNON)]
         public void RemoteHuman_CooldownTicksWithoutUiAndSnapshotsAllowASecondShot(SuperWeaponType type)
         {
             var owner = new PlayerSlot(TestPlayers.Enemy, new TeamId(1), TestFactions.SEPARATIST,
@@ -101,6 +102,6 @@ namespace EmpireAtWar.Tests.Editor
 
         private static PlayerReserveReplicatedState CreateState(PlayerSlot owner, SuperWeaponModel model,
             ReinforcementModel reserve) => new PlayerReserveReplicatedState(new ReplicatedStateRegistry(),
-                new OfflineSession(TestPlayers.Human), owner, reserve, null, model, null, null, null);
+                new OfflineSession(TestPlayers.Human), owner, reserve, null, model, EditorSuperWeaponCatalog.Load(), null, null, null);
     }
 }

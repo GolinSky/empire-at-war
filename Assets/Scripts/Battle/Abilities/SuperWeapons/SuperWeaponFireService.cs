@@ -125,7 +125,7 @@ namespace EmpireAtWar.Battle.Abilities
         {
             Vector3 targetPosition = target.GetFacade<IEntityTransformFacade>().Transform.position;
             Vector3 originPosition = _origin.GetFirePosition(targetPosition);
-            GameObject origin = new GameObject($"{type}Origin");
+            GameObject origin = new GameObject($"{SuperWeaponKeys.Get(type)}Origin");
             origin.transform.SetPositionAndRotation(originPosition,
                 Quaternion.LookRotation(targetPosition - originPosition));
             _salvos.Add(new SuperWeaponSalvo(type, target, _data.GetProfile(type), origin.transform)
@@ -235,7 +235,7 @@ namespace EmpireAtWar.Battle.Abilities
             ApplyDamage(target, profile.GetDamage(salvo.ResearchTier), salvo);
             // One orbital-hit explosion sized to the target's hull, on the salvo's last impact only; a killing hit plays
             // the destruction explosion instead.
-            if (salvo.Type != SuperWeaponType.IonCannon && salvo.IsComplete && !target.Status.IsDestroyed)
+            if (!profile.HidesHitExplosion && salvo.IsComplete && !target.Status.IsDestroyed)
             {
                 target.GetFacade<IUnitExplosionFacade>().PlayExplosion(UnitExplosionKind.OrbitalHit);
             }
@@ -287,7 +287,7 @@ namespace EmpireAtWar.Battle.Abilities
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (target.ShipClass == ShipClass.Dreadnought && entity.TryGetFacade(out IUnitTypeFacade type))
                 BattleTelemetry.RecordDreadnoughtHit(entity.Id, type.UnitTypeId.ToString(),
-                    $"SuperWeapon:{salvo.Type}", profile.Weapon.DamageType, damage,
+                    $"SuperWeapon:{SuperWeaponKeys.Get(salvo.Type)}", profile.Weapon.DamageType, damage,
                     shields - target.Shields, hull - target.Hull, target.Shields, target.Hull);
 #endif
         }

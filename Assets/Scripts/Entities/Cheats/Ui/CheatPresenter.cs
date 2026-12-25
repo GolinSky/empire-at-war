@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
@@ -24,6 +25,7 @@ namespace EmpireAtWar.Presenters.Cheats
         private readonly DefendPlatformCatalog _platformCatalog;
         private readonly IPlayerRoster _players;
         private readonly IPlayerRelations _relations;
+        private readonly SuperWeaponCatalog _superWeapons;
         private readonly PlayerSlot _owner;
         private readonly List<PlayerSlot> _enemies = new();
 
@@ -37,6 +39,7 @@ namespace EmpireAtWar.Presenters.Cheats
             CheatWorldService worldCheats,
             IProductionService factionService,
             DefendPlatformCatalog platformCatalog,
+            SuperWeaponCatalog superWeapons,
             IPlayerRoster players,
             IPlayerRelations relations,
             PlayerSlot owner)
@@ -47,6 +50,7 @@ namespace EmpireAtWar.Presenters.Cheats
             _worldCheats = worldCheats;
             _factionService = factionService;
             _platformCatalog = platformCatalog;
+            _superWeapons = superWeapons;
             _players = players;
             _relations = relations;
             _owner = owner;
@@ -63,6 +67,7 @@ namespace EmpireAtWar.Presenters.Cheats
             List<DefendPlatformType> platforms = new List<DefendPlatformType>(_platformCatalog.Entries.Keys);
             platforms.Sort((left, right) => ((int)left).CompareTo((int)right));
             _view.SetPlatforms(platforms);
+            _view.SetSuperWeapons(_superWeapons.Types.ToArray());
 
             List<FactionType> factions = BuildShipCatalog();
             _view.SetFactions(factions);
@@ -171,22 +176,22 @@ namespace EmpireAtWar.Presenters.Cheats
         private void GrantSuperWeapon(SuperWeaponType type)
         {
             _view.SetStatus(_cheatService.GrantSuperWeapon(type)
-                ? $"{type} is ready to fire."
-                : $"{type} is already charging or ready.");
+                ? $"{SuperWeaponKeys.Get(type)} is ready to fire."
+                : $"{SuperWeaponKeys.Get(type)} is already charging or ready.");
         }
 
         private void GrantAllSuperWeapons()
         {
-            Array types = Enum.GetValues(typeof(SuperWeaponType));
+            int count = _superWeapons.SuperWeapons.Count;
             int granted = 0;
-            foreach (SuperWeaponType type in types)
+            foreach (SuperWeaponType type in _superWeapons.Types)
             {
                 if (_cheatService.GrantSuperWeapon(type)) granted++;
             }
 
-            _view.SetStatus(granted == types.Length
+            _view.SetStatus(granted == count
                 ? "All superweapons are ready to fire."
-                : $"Granted {granted} of {types.Length}; the rest were already charging or ready.");
+                : $"Granted {granted} of {count}; the rest were already charging or ready.");
         }
 
         private void SetSuperWeaponCooldownDisabled(bool isDisabled)

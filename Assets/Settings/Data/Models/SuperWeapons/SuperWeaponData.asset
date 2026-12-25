@@ -36,6 +36,8 @@ MonoBehaviour:
         impactSize: 18
         firingDelay: 0.45
         flightSeconds: 0
+        hidesHitExplosion: 1
+        aiTargetsShields: 1
         stunDuration: 3
         stunModifier:
           damageMultiplier: 1
@@ -74,6 +76,8 @@ MonoBehaviour:
         impactSize: 9
         firingDelay: 0
         flightSeconds: 1.2
+        hidesHitExplosion: 0
+        aiTargetsShields: 0
         stunDuration: 0
         stunModifier:
           damageMultiplier: 1
@@ -112,6 +116,8 @@ MonoBehaviour:
         impactSize: 36
         firingDelay: 0
         flightSeconds: 2
+        hidesHitExplosion: 0
+        aiTargetsShields: 0
         stunDuration: 0
         stunModifier:
           damageMultiplier: 1

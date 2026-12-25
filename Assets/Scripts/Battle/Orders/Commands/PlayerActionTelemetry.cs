@@ -39,7 +39,7 @@ namespace EmpireAtWar.Battle.Orders
             $"action=Ability; ability={command.AbilityId}; casters={string.Join(" ", command.CasterIds)}; target={command.TargetId}; cancel={command.Cancel}; automatic={command.Automatic}");
 
         public static string Describe(FireSuperWeaponCommand command) => FormattableString.Invariant(
-            $"action=SuperWeapon; type={command.Type}; target={command.TargetId}");
+            $"action=SuperWeapon; type={SuperWeaponKeys.Get(command.Type)}; target={command.TargetId}");
 
         public static string Describe(PlaceMarkerCommand command) => FormattableString.Invariant(
             $"action=Marker; type={command.Type}; at={Point(command.Point)}; target={command.TargetId}");
@@ -55,7 +55,7 @@ namespace EmpireAtWar.Battle.Orders
             UnitRequestKind.MiningFacility => StructureKeys.Get((MiningFacilityType)key),
             UnitRequestKind.DefendPlatform => StructureKeys.Get((DefendPlatformType)key),
             UnitRequestKind.Research => ((ResearchType)key).ToString(),
-            UnitRequestKind.SuperWeapon => ((SuperWeaponType)key).ToString(),
+            UnitRequestKind.SuperWeapon => SuperWeaponKeys.Get((SuperWeaponType)key),
             _ => key.ToString(CultureInfo.InvariantCulture)
         };
 

@@ -23,6 +23,7 @@ namespace EmpireAtWar.Views.Cheats
 
         void SetEnemies(IReadOnlyList<PlayerSlot> enemies);
         void SetPlatforms(IReadOnlyList<DefendPlatformType> platforms);
+        void SetSuperWeapons(IReadOnlyList<SuperWeaponType> superWeapons);
 
         event Action<string> AddMoneyRequested;
 

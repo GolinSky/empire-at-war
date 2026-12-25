@@ -9,6 +9,7 @@ using EmpireAtWar.Battle.Entities.MiningFacilities;
 using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Platform.Saves;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -130,12 +131,12 @@ namespace EmpireAtWar.Tests.Editor
         {
             SuperWeaponModel superWeapons = new SuperWeaponModel();
 
-            superWeapons.Restore(SuperWeaponType.IonCannon, SuperWeaponState.Ready, 30f);
+            superWeapons.Restore(TestSuperWeapons.ION_CANNON, SuperWeaponState.Ready, 30f);
 
-            Assert.That(superWeapons.CanFire(SuperWeaponType.IonCannon), Is.False);
+            Assert.That(superWeapons.CanFire(TestSuperWeapons.ION_CANNON), Is.False);
             superWeapons.Tick(30f);
-            Assert.That(superWeapons.CanFire(SuperWeaponType.IonCannon), Is.True);
-            Assert.That(superWeapons.GetCooldownRemaining(SuperWeaponType.IonCannon), Is.Zero);
+            Assert.That(superWeapons.CanFire(TestSuperWeapons.ION_CANNON), Is.True);
+            Assert.That(superWeapons.GetCooldownRemaining(TestSuperWeapons.ION_CANNON), Is.Zero);
         }
 
         [Test]
@@ -292,7 +293,7 @@ namespace EmpireAtWar.Tests.Editor
             controller.AdvanceCharging(option.Value.BuildTime / 2f);
             float remaining = option.Value.BuildTime / 2f;
             PlayerSave save = PlayerSave.Create(owner.Id);
-            new AiSuperWeaponSaveSource(new PlayerSaveRegistry(), owner, model, controller).Capture(save);
+            new AiSuperWeaponSaveSource(new PlayerSaveRegistry(), owner, model, EditorSuperWeaponCatalog.Load(), controller).Capture(save);
             save = JsonUtility.FromJson<PlayerSave>(JsonUtility.ToJson(save));
 
             SuperWeaponModel restoredModel = new SuperWeaponModel();
@@ -302,10 +303,10 @@ namespace EmpireAtWar.Tests.Editor
             EnemySuperWeaponController restored = new EnemySuperWeaponController(
                 null, null, null, production, restoredModel, faction, restoredEconomy, owner, restoredProduction, null, null,
                 new EnemyStationPressureTracker());
-            new AiSuperWeaponSaveSource(new PlayerSaveRegistry(), owner, restoredModel, restored).RestoreBeforeUnits(save);
+            new AiSuperWeaponSaveSource(new PlayerSaveRegistry(), owner, restoredModel, EditorSuperWeaponCatalog.Load(), restored).RestoreBeforeUnits(save);
 
             Assert.That(restored.GetChargeTimeRemaining(option.Key), Is.EqualTo(remaining));
-            Assert.That(restoredProduction.CanQueue(option.Key.ToString(), 1), Is.False);
+            Assert.That(restoredProduction.CanQueue(SuperWeaponKeys.Get(option.Key), 1), Is.False);
             Assert.That(restoredModel.GetCooldownRemaining(option.Key), Is.EqualTo(45f));
             restored.AdvanceCharging(remaining - 0.5f);
             Assert.That(restoredModel.GetState(option.Key), Is.EqualTo(SuperWeaponState.Charging));
@@ -313,7 +314,7 @@ namespace EmpireAtWar.Tests.Editor
             restored.AdvanceCharging(remaining);
             Assert.That(restoredModel.GetState(option.Key),
                 Is.EqualTo(hasStation ? SuperWeaponState.Ready : SuperWeaponState.Unavailable));
-            Assert.That(restoredProduction.CanQueue(option.Key.ToString(), 1), Is.True);
+            Assert.That(restoredProduction.CanQueue(SuperWeaponKeys.Get(option.Key), 1), Is.True);
             Assert.That(restoredEconomy.Money,
                 Is.EqualTo(economy.Money + (hasStation ? 0 : option.Value.Price)));
             Assert.That(restoredModel.CanFire(option.Key), Is.False, "Loading must preserve the independent cooldown.");
@@ -394,7 +395,7 @@ namespace EmpireAtWar.Tests.Editor
             save.SuperWeapons = new[] { JsonUtility.FromJson<SuperWeaponSave>(
                 "{\"type\":" + (int)option.Key + ",\"state\":" + (int)SuperWeaponState.Charging + ",\"cooldown\":0}") };
 
-            new AiSuperWeaponSaveSource(new PlayerSaveRegistry(), owner, model, controller).RestoreBeforeUnits(save);
+            new AiSuperWeaponSaveSource(new PlayerSaveRegistry(), owner, model, EditorSuperWeaponCatalog.Load(), controller).RestoreBeforeUnits(save);
 
             Assert.That(controller.GetChargeTimeRemaining(option.Key), Is.EqualTo(option.Value.BuildTime));
             controller.AdvanceCharging(option.Value.BuildTime);
@@ -426,7 +427,7 @@ namespace EmpireAtWar.Tests.Editor
             production.Queue.RemoveAll(request => request.Id == "7");
             Assert.That(purchase.Invoke(controller, new object[] { option.Key, option.Value }), Is.True);
             Assert.That(production.CanQueue("7", 1), Is.False);
-            Assert.That(production.CanQueue(option.Key.ToString(), 1), Is.False);
+            Assert.That(production.CanQueue(SuperWeaponKeys.Get(option.Key), 1), Is.False);
 
             controller.AdvanceCharging(option.Value.BuildTime);
             Assert.That(model.GetState(option.Key), Is.EqualTo(SuperWeaponState.Ready));

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Battle.Abilities;
@@ -21,8 +20,8 @@ namespace EmpireAtWar.Editor
             SuperWeaponData superWeapons = AssetDatabase.LoadAssetAtPath<SuperWeaponData>(SUPER_WEAPONS_PATH);
             return EditorWeaponCatalog.LoadWeapons().Weapons
                 .Select(weapon => ((int)weapon.WeaponType, weapon.Key))
-                .Concat(Enum.GetValues(typeof(SuperWeaponType)).Cast<SuperWeaponType>()
-                    .Select(type => ((int)superWeapons.GetProfile(type).Weapon.WeaponType, $"Super weapon {type}")));
+                .Concat(EditorSuperWeaponCatalog.Load().SuperWeapons.Select(superWeapon =>
+                    ((int)superWeapons.GetProfile(superWeapon.SuperWeaponType).Weapon.WeaponType, $"Super weapon {superWeapon.Key}")));
         }
     }
 }

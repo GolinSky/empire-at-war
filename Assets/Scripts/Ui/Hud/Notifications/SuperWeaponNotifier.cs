@@ -46,7 +46,7 @@ namespace EmpireAtWar.Ui.Hud.Notifications
         private void HandleFired(PlayerId issuer, SuperWeaponType type, IEntity target)
         {
             if (!_local.IsFriendly(target.Owner)) return;
-            _notifications.Post(BattleNotificationPriority.Urgent, $"Incoming {WeaponName(type)} strike on {TargetName(target)}",
+            _notifications.Post(BattleNotificationPriority.Urgent, $"Incoming {_superWeapons.Get(type).Name} strike on {TargetName(target)}",
                 iconKey: _superWeapons.Get(type).IconKey);
         }
 
@@ -64,19 +64,6 @@ namespace EmpireAtWar.Ui.Hud.Notifications
             return unit.UnitTypeId.IsShip
                 ? _factions.GetShipFactionData(unit.UnitTypeId.ShipType).Name
                 : _factions.GetSquadronFactionData(unit.UnitTypeId.SquadronType).Name;
-        }
-
-        // The attacker may belong to another faction, so the enum name stands in for the roster entry.
-        private static string WeaponName(SuperWeaponType type)
-        {
-            switch (type)
-            {
-                //todo: review - this is core game logic - no magic string, we return not just name but display name -> must be in superweapon data
-                case SuperWeaponType.IonCannon: return "Ion Cannon";
-                case SuperWeaponType.HypervelocityGun: return "Hypervelocity Gun";
-                case SuperWeaponType.PlasmaCannon: return "Plasma Cannon";
-                default: throw new System.ArgumentOutOfRangeException(nameof(type), type, "Unknown superweapon.");
-            }
         }
     }
 }

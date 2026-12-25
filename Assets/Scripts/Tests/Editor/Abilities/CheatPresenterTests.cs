@@ -9,6 +9,7 @@ using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Presenters.Cheats;
 using EmpireAtWar.Services.Cheats;
 using EmpireAtWar.Views.Cheats;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -38,7 +39,7 @@ namespace EmpireAtWar.Tests.Editor
             _view = new CheatView();
             _service = new CheatServiceSpy();
             PlayerRoster players = TestPlayers.CreateDuel();
-            _presenter = new CheatPresenter(_view, _service, _catalog, null, null, _platforms,
+            _presenter = new CheatPresenter(_view, _service, _catalog, null, null, _platforms, EditorSuperWeaponCatalog.Load(),
                 players, players, players.Get(TestPlayers.Human));
         }
 
@@ -165,6 +166,7 @@ namespace EmpireAtWar.Tests.Editor
             public void SetStatus(string status) { }
             public void SetEnemies(IReadOnlyList<PlayerSlot> enemies) { }
             public void SetPlatforms(IReadOnlyList<DefendPlatformType> platforms) { }
+            public void SetSuperWeapons(IReadOnlyList<SuperWeaponType> superWeapons) { }
             public event Action LevelUpStationRequested { add { } remove { } }
             public event Action<DefendPlatformType> AddPlatformReinforcementRequested { add { } remove { } }
             public event Action<DefendPlatformType> SpawnPlatformRequested { add { } remove { } }

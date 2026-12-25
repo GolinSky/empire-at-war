@@ -12,17 +12,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 32a8611386365af47a4c8ad719dcf586, type: 3}
   m_Name: SuperWeaponCatalog
   m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Entities.SuperWeapons.SuperWeaponCatalog
+  superWeapons:
+  - superWeaponType: 0
+    key: IonCannon
+    effect: Deals shield damage and disables the target on each hit.
+    damageLabel: Shield damage per shot
+  - superWeaponType: 1
+    key: HypervelocityGun
+    effect: Deals extra damage to shields and reduced hull damage to structures.
+    damageLabel: Base damage per shot
+  - superWeaponType: 2
+    key: PlasmaCannon
+    effect: Bypasses shields. The blast also hits nearby units on the target's team.
+    damageLabel: Base damage per shot
   entries:
     keyValue:
     - key: 0
       value:
-        matchups: {fileID: 0}
         displayName: Ion Cannon
         description: Construct one shot. Fire at an enemy ship or structure, then
           rebuild to fire again. Fighters are not valid targets.
         role: Superweapon construction
         iconKey: 2e60ab884151e074caf67bb570ba533b:21300000
         isHero: 0
+        isUnique: 0
+        isRepairPlatform: 0
         <Name>k__BackingField: Ion Cannon
         <MaxCount>k__BackingField: 1
         <AvailableLevel>k__BackingField: 3
@@ -33,13 +47,14 @@ MonoBehaviour:
           type: 3}
     - key: 1
       value:
-        matchups: {fileID: 0}
         displayName: Hypervelocity Gun
         description: Construct one shot. Fire at an enemy ship or structure, then
           rebuild to fire again. Fighters are not valid targets.
         role: Superweapon construction
         iconKey: c09ba886d721a5b48ae81ff6b7ddf9bb:21300000
         isHero: 0
+        isUnique: 0
+        isRepairPlatform: 0
         <Name>k__BackingField: Hypervelocity Gun
         <MaxCount>k__BackingField: 1
         <AvailableLevel>k__BackingField: 3
@@ -50,13 +65,14 @@ MonoBehaviour:
           type: 3}
     - key: 2
       value:
-        matchups: {fileID: 0}
         displayName: Plasma Cannon
         description: Construct one shot. Fire at an enemy ship or structure, then
           rebuild to fire again. Fighters are not valid targets.
         role: Superweapon construction
         iconKey: 3f8628327c2f7ab4d905d41954f545b1:21300000
         isHero: 0
+        isUnique: 0
+        isRepairPlatform: 0
         <Name>k__BackingField: Plasma Cannon
         <MaxCount>k__BackingField: 1
         <AvailableLevel>k__BackingField: 3

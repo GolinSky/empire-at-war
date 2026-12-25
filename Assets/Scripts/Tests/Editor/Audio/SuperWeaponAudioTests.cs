@@ -14,6 +14,7 @@ using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Ui.Base.Tooltip;
 using EmpireAtWar.Ui.Hud.Economy;
 using EmpireAtWar.Ui.Hud.Notifications;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -167,9 +168,9 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        [TestCase(SuperWeaponType.IonCannon)]
-        [TestCase(SuperWeaponType.HypervelocityGun)]
-        [TestCase(SuperWeaponType.PlasmaCannon)]
+        [TestCase(TestSuperWeapons.ION_CANNON)]
+        [TestCase(TestSuperWeapons.HYPERVELOCITY_GUN)]
+        [TestCase(TestSuperWeapons.PLASMA_CANNON)]
         public void Announcer_SuppressesStartupAndRestoreButAnnouncesPurchaseAndFireableReady(SuperWeaponType type)
         {
             InterfaceSfxData data = ScriptableObject.CreateInstance<InterfaceSfxData>();
@@ -178,27 +179,7 @@ namespace EmpireAtWar.Tests.Editor
             AudioClip firing = AudioClip.Create("Firing", 1, 1, 44100, false);
             try
             {
-                string chargingField = type switch
-                {
-                    SuperWeaponType.IonCannon => "ionCharging",
-                    SuperWeaponType.HypervelocityGun => "hypervelocityCharging",
-                    _ => "orbitalBought"
-                };
-                string availableField = type switch
-                {
-                    SuperWeaponType.IonCannon => "ionAvailable",
-                    SuperWeaponType.HypervelocityGun => "hypervelocityAvailable",
-                    _ => "orbitalAvailable"
-                };
-                string firingField = type switch
-                {
-                    SuperWeaponType.IonCannon => "ionFiring",
-                    SuperWeaponType.HypervelocityGun => "hypervelocityFiring",
-                    _ => "orbitalFiring"
-                };
-                SetField(data, chargingField, bought);
-                SetField(data, availableField, ready);
-                SetField(data, firingField, firing);
+                SetSuperWeaponClips(data, type, bought, ready, firing);
                 SuperWeaponModel model = new SuperWeaponModel();
                 RecordingInterfaceAudio audio = new RecordingInterfaceAudio();
                 FireService fire = new FireService();
@@ -210,7 +191,7 @@ namespace EmpireAtWar.Tests.Editor
                     superWeaponFireService: fire, viewProvider: null, routeNavigation: null, abilities: null,
                     localPlayer: TestPlayers.CreateLocalPlayer(TestPlayers.CreateDuel()), uiService: null, cancelRouter: null, tooltipService: null,
                     faction: null, bindings: null, battleState: null, model: model,
-                    targeting: new SuperWeaponTargetingModel(), unitTargeting: null, data: null,
+                    targeting: new SuperWeaponTargetingModel(), unitTargeting: null, superWeapons: null, data: null,
                     interfaceAudio: audio, interfaceData: data, commands: commands,
                     notifications: new BattleNotificationFeed(), pointer: null, inputActions: inputActions,
                     roster: null, requestFactory: null, economy: null, secondStation: null, productionAccess: null,
@@ -218,7 +199,7 @@ namespace EmpireAtWar.Tests.Editor
                 SetField(presenter, "_view", new View());
                 var states = (Dictionary<SuperWeaponType, SuperWeaponState>)typeof(SuperWeaponUiController)
                     .GetField("_lastStates", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(presenter);
-                foreach (SuperWeaponType weapon in Enum.GetValues(typeof(SuperWeaponType)))
+                foreach (SuperWeaponType weapon in EditorSuperWeaponCatalog.Load().Types)
                     states[weapon] = SuperWeaponState.Unavailable;
                 MethodInfo handler = typeof(SuperWeaponUiController).GetMethod("HandleStateChanged",
                     BindingFlags.NonPublic | BindingFlags.Instance);
@@ -271,30 +252,31 @@ namespace EmpireAtWar.Tests.Editor
             }
         }
 
-        [TestCase(SuperWeaponType.IonCannon, "I000_RHD6301_ENG", "I000_RHD2401_ENG", "I000_RHD6302_ENG")]
-        [TestCase(SuperWeaponType.HypervelocityGun, "I000_EHD6303_ENG", "I000_EHD2402_ENG", "I000_EHD6304_ENG")]
+        [TestCase(TestSuperWeapons.ION_CANNON, "I000_RHD6301_ENG", "I000_RHD2401_ENG", "I000_RHD6302_ENG")]
+        [TestCase(TestSuperWeapons.HYPERVELOCITY_GUN, "I000_EHD6303_ENG", "I000_EHD2402_ENG", "I000_EHD6304_ENG")]
+        [TestCase(TestSuperWeapons.PLASMA_CANNON, "I000_rhd_9001_eng", "I000_EHD2403_ENG", "I000_rhd_9002_eng")]
         public void WeaponAnnouncementsUseNamedChargingReadyAndFiringRecordings(
             SuperWeaponType type, string charging, string ready, string firing)
         {
             var data = AssetDatabase.LoadAssetAtPath<InterfaceSfxData>(
                 "Assets/Settings/Data/Models/Audio/InterfaceSfxData.asset");
-            Assert.That(data.GetOrbitalBought(type).name, Is.EqualTo(charging));
-            Assert.That(data.GetOrbitalAvailable(type).name, Is.EqualTo(ready));
-            Assert.That(data.GetOrbitalFiring(type).name, Is.EqualTo(firing));
+            Assert.That(data.GetSuperWeapon(type).Bought.name, Is.EqualTo(charging));
+            Assert.That(data.GetSuperWeapon(type).Available.name, Is.EqualTo(ready));
+            Assert.That(data.GetSuperWeapon(type).Firing.name, Is.EqualTo(firing));
         }
 
-        [Test]
-        public void PlasmaRetainsGenericOrbitalAnnouncements()
+        private static void SetSuperWeaponClips(InterfaceSfxData data, SuperWeaponType type, AudioClip bought,
+            AudioClip available, AudioClip firing)
         {
-            var data = AssetDatabase.LoadAssetAtPath<InterfaceSfxData>(
-                "Assets/Settings/Data/Models/Audio/InterfaceSfxData.asset");
             using var serialized = new SerializedObject(data);
-            Assert.That(data.GetOrbitalBought(SuperWeaponType.PlasmaCannon),
-                Is.SameAs(serialized.FindProperty("orbitalBought").objectReferenceValue));
-            Assert.That(data.GetOrbitalAvailable(SuperWeaponType.PlasmaCannon),
-                Is.SameAs(serialized.FindProperty("orbitalAvailable").objectReferenceValue));
-            Assert.That(data.GetOrbitalFiring(SuperWeaponType.PlasmaCannon),
-                Is.SameAs(serialized.FindProperty("orbitalFiring").objectReferenceValue));
+            SerializedProperty rows = serialized.FindProperty("superWeapons");
+            rows.arraySize = 1;
+            SerializedProperty row = rows.GetArrayElementAtIndex(0);
+            row.FindPropertyRelative("superWeapon").intValue = (int)type;
+            row.FindPropertyRelative("bought").objectReferenceValue = bought;
+            row.FindPropertyRelative("available").objectReferenceValue = available;
+            row.FindPropertyRelative("firing").objectReferenceValue = firing;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void SetField(object target, string field, object value) => target.GetType()

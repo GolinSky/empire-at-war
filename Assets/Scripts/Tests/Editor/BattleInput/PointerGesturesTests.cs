@@ -293,7 +293,7 @@ namespace EmpireAtWar.Tests.Editor
         private void Arm(string mode)
         {
             if (mode == "ability") _abilities.IsWaitingForTarget = true;
-            else if (mode == "superweapon") _superWeapons.Start(SuperWeaponType.IonCannon);
+            else if (mode == "superweapon") _superWeapons.Start(TestSuperWeapons.ION_CANNON);
             else _targeting.Start((UnitOrderAction)Enum.Parse(typeof(UnitOrderAction), mode));
         }
 

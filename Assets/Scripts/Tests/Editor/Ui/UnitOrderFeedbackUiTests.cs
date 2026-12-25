@@ -2,6 +2,7 @@ using System.Reflection;
 using EmpireAtWar.Battle.Abilities;
 using EmpireAtWar.Battle.Orders;
 using EmpireAtWar.Ui.Hud.Orders;
+using EmpireAtWar.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -69,8 +70,8 @@ namespace EmpireAtWar.Tests.Editor
                 ui.PlayTargetOrder(Vector2.zero, OrderCursor.AbilityTarget, ability, () => { });
                 Assert.That(image.overrideSprite, Is.SameAs(ability));
                 ui.PlayTargetOrder(Vector2.zero, OrderCursor.SuperWeapon,
-                    ui.GetSuperWeaponIcon(SuperWeaponType.IonCannon), () => { });
-                Assert.That(image.overrideSprite, Is.SameAs(ui.GetSuperWeaponIcon(SuperWeaponType.IonCannon)));
+                    ui.GetSuperWeaponIcon(TestSuperWeapons.ION_CANNON), () => { });
+                Assert.That(image.overrideSprite, Is.SameAs(ui.GetSuperWeaponIcon(TestSuperWeapons.ION_CANNON)));
                 ui.PlayTargetOrder(Vector2.zero, OrderCursor.AttackMove, null, () => { });
                 Assert.That(image.overrideSprite, Is.SameAs(attackMove));
                 ui.StopTargetOrder();
@@ -91,7 +92,7 @@ namespace EmpireAtWar.Tests.Editor
                          "waypointIcon" })
                 Assert.That(bindings.FindProperty(field).objectReferenceValue, Is.Not.Null, field);
             SerializedProperty orbital = bindings.FindProperty("superWeaponIcons");
-            Assert.That(orbital.arraySize, Is.EqualTo(System.Enum.GetValues(typeof(SuperWeaponType)).Length));
+            Assert.That(orbital.arraySize, Is.EqualTo(EditorSuperWeaponCatalog.Load().SuperWeapons.Count));
             for (int i = 0; i < orbital.arraySize; i++)
                 Assert.That(orbital.GetArrayElementAtIndex(i).objectReferenceValue, Is.Not.Null, $"superWeaponIcons[{i}]");
         }
@@ -114,7 +115,7 @@ namespace EmpireAtWar.Tests.Editor
                 GameObject Anchor(string field) =>
                     ((RectTransform)bindings.FindProperty(field).objectReferenceValue).gameObject;
                 Image actionImage = (Image)bindings.FindProperty("actionCursorImage").objectReferenceValue;
-                Sprite dynamicIcon = ui.GetSuperWeaponIcon(SuperWeaponType.PlasmaCannon);
+                Sprite dynamicIcon = ui.GetSuperWeaponIcon(TestSuperWeapons.PLASMA_CANNON);
                 ui.Initialize();
 
                 ui.SetCursor(cursor, Vector2.zero, dynamicIcon);

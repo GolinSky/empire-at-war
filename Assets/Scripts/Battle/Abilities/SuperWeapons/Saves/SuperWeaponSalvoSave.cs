@@ -35,7 +35,7 @@ namespace EmpireAtWar.Battle.Abilities
         public SuperWeaponSalvo Restore(IEntityLocator entities, SuperWeaponData data)
         {
             IEntity target = entities.GetEntity(targetId);
-            GameObject origin = new GameObject($"{type}Origin");
+            GameObject origin = new GameObject($"{SuperWeaponKeys.Get(type)}Origin");
             origin.transform.SetPositionAndRotation(originPosition, originRotation);
             SuperWeaponSalvo salvo = new SuperWeaponSalvo(type, target, data.GetProfile(type), origin.transform)
             {
