@@ -20,7 +20,9 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[Review/Refactoring/RT
 ## State (2026-12-25)
 
 - Part A built: `d42d0d234`. Compile 0 errors, 0 warnings. Related tests pass. No battle played with a feature off.
-- Part B not started; waits for plan 10.
+- Part B steps 8 and 9 built (2026-12-25): `a6495b24d` platforms + mining, `758765494` super weapons, `394c06f0a` research. Compile 0 errors. A dump of every row (11 platforms, 4 facilities, 8 site slots, 3 super weapons, 50 faction research rows) is identical before and after.
+- Tests on `394c06f0a`, all pass: `Core` 294, `Composition` 56, `GameFlow` 326, `Economy` 192, `Capture` 155, `Abilities` 347, `EnemyAi` 1364, `Ui` 516; plus the 9 changed fixtures of other categories (207). No battle played, no player build.
+- Step 10 (`ShipAbilityId`) not started.
 - Stays active, not in Review (2026-12-25): part B not built, the super weapons toggle gap and the parts-off battle below. Play checks are listed in [[TODOs/User_Acceptance_Queue#RTS Core SDK]].
 
 ## Decision (2026-12-25): keep the flag set, no registries
@@ -29,6 +31,22 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[Review/Refactoring/RT
 - Why: 5 of 7 parts already had a working switch; `FactionRoster` is the one place HUD, AI, saves and hints read, so an empty list there removes buttons, AI rules and purchases together.
 - Avoid: module registry, mode registry, per-module installers (old steps 3–5): no caller today. Revisit in plan 08 (feature override).
 - Not switches: reinforcement (humans receive ships through it), squadrons (empty rosters and hangar bays = data), tutorial (a mode).
+
+## Decision (2026-12-25): site facility slots stay an enum
+
+- Chosen: `SiteFacilityType` (9 members) is a fixed list of gameplay slots, like `HardPointType`; not converted.
+- Why: each member has its own AI and rules path a new row could not get from data. `Mining` = income, center opening, capture announcer, tutorial hint. `BattleAsteroid` = answer to an attacked, lost or opening zone. `QuadLaserSatellite` = wanted type against squadrons, `TurbolaserSatellite` = default pick, `MissileSatellite` / `MassDriverSatellite` = rich-money pick, `RepairSatellite` = one per pad group, unarmed. `None` = the site takes no facility.
+- Data part: what a slot builds. Each `CaptureSiteData.facilityCosts` row has `Builds` (`StructureKind`) + `MiningFacility` or `DefendPlatform` id → a game puts its own structure into a slot without code.
+- Avoid: numbers without names plus a second role enum: the role list would be the same 9 names.
+
+## Part B: where the data lives
+
+- `DefendPlatformCatalog.platforms` → `DefendPlatformDefinition`: id, key, data and view address, `isProductionBase`, `hasBigExplosionSound`, tooltip text without a purchase row. `basicPlatform` = spawn clearance + first preload. `FactionData.isRepairPlatform` = the platform the AI places beside armed ones.
+- `MiningFacilityCatalog.facilities` → `MiningFacilityDefinition`: id, key, addresses, `purchasedAs`, `paysPoolShare`, `miniMapKind`. `basicFacility` as above.
+- `SuperWeaponCatalog.superWeapons` → `SuperWeaponDefinition`: id, key, tooltip sentence, damage label. `SuperWeaponProfile`: `hidesHitExplosion`, `aiTargetsShields`. `InterfaceSfxData.superWeapons`: 3 clips per super weapon.
+- `ResearchDefinition`: id, key, `rule` (`ResearchRule`: `OrbitalWeapons`, `FieldRepairs`), `isEconomy`, `aiPriority`.
+- Log and request keys: `StructureKeys`, `SuperWeaponKeys` (registered with the battle data), `ResearchKeys` (project start). Editor lookups: `EditorStructureCatalog`, `EditorSuperWeaponCatalog`, `EditorResearchCatalog`.
+- Known limit: three HUD icon arrays are indexed by the id: `UnitOrderFeedbackUi.superWeaponIcons`, `LargeResearchTiles.cardIcons` and `statusIcons`. A new super weapon or research line needs a sprite at its id, so ids must stay small and dense.
 
 ## Implementation
 
@@ -72,8 +90,9 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[Review/Refactoring/RT
 
 ## Steps, part B: secondary content as data (after plan 10 proves part A)
 
-- [ ] 8. `DefendPlatformType`, `MiningFacilityType`, `SuperWeaponType`, `SiteFacilityType` → entries of their catalogs with stable ids.
-- [ ] 9. `ResearchType` → research definition assets.
+- [x] 8. `DefendPlatformType`, `MiningFacilityType` (`a6495b24d`), `SuperWeaponType` (`758765494`) → rows of their catalogs with stable id + key; the enums have no named members.
+  - `SiteFacilityType` stays an enum (see Decision: site facility slots).
+- [x] 9. `ResearchType` → `ResearchDefinition` assets (`394c06f0a`), `Assets/Settings/Data/Factions/Shared/Research/`; each faction research row references one.
 - [ ] 10. `ShipAbilityId` → ability definition identity on the catalog entry, so a game adds an ability (`ShipAbilitySettings` subclass + `IShipAbility` in its own assembly) without a package edit. `ShipInstaller` tests of six ids → flags on the ability settings.
 
 ## Edge Cases
