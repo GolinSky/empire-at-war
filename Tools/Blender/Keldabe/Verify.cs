@@ -158,8 +158,8 @@ public static class KeldabeVerify
         Expect(Row(Load("Assets/Settings/Data/Models/ShipUi/ShipUiData.asset"), "shipIconWrapper.keyValue", TYPE).objectReferenceValue == sprite, "ShipUiData");
         SerializedProperty unit = Row(Load("Assets/Settings/Data/Factions/Underworld/UnderworldFaction.asset"), "ships.keyValue", TYPE);
         Expect(unit.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue == sprite &&
-               unit.FindPropertyRelative("<Price>k__BackingField").intValue == 8500 && unit.FindPropertyRelative("<BuildTime>k__BackingField").intValue == 54 &&
-               unit.FindPropertyRelative("<UnitCapacity>k__BackingField").intValue == 8, "faction roster");
+               unit.FindPropertyRelative("<Price>k__BackingField").intValue == 11000 && unit.FindPropertyRelative("<BuildTime>k__BackingField").intValue == 54 &&
+               unit.FindPropertyRelative("<UnitCapacity>k__BackingField").intValue == 12, "faction roster");
         SerializedProperty icons = Load("Assets/Settings/Data/Tooltip/TooltipIconData.asset").FindProperty("icons");
         Expect(Enumerable.Range(0, icons.arraySize).Select(i => icons.GetArrayElementAtIndex(i)).Count(i =>
             i.FindPropertyRelative("key").stringValue == unit.FindPropertyRelative("iconKey").stringValue &&

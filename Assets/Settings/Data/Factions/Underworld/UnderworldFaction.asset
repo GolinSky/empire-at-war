@@ -43,7 +43,7 @@ MonoBehaviour:
       <Name>k__BackingField: Aggressor-class Star Destroyer
       <MaxCount>k__BackingField: 3
       <AvailableLevel>k__BackingField: 4
-      <Price>k__BackingField: 7500
+      <Price>k__BackingField: 9000
       <BuildTime>k__BackingField: 58
       <UnitCapacity>k__BackingField: 10
       <Icon>k__BackingField: {fileID: 21300000, guid: a4ffa98b8fc196e4286a97535bb10a8e,
@@ -59,9 +59,9 @@ MonoBehaviour:
       <Name>k__BackingField: Keldabe-class Battleship
       <MaxCount>k__BackingField: 10
       <AvailableLevel>k__BackingField: 4
-      <Price>k__BackingField: 8500
+      <Price>k__BackingField: 11000
       <BuildTime>k__BackingField: 54
-      <UnitCapacity>k__BackingField: 8
+      <UnitCapacity>k__BackingField: 12
       <Icon>k__BackingField: {fileID: 21300000, guid: 3d18bf2fdf9ddd040acbed8ec06aa498,
         type: 3}
   - unit: {fileID: 11400000, guid: 294e5ae1e7fb98143a5b7c3d1c447f77, type: 2}
@@ -139,7 +139,7 @@ MonoBehaviour:
       <Name>k__BackingField: Merciless
       <MaxCount>k__BackingField: 1
       <AvailableLevel>k__BackingField: 3
-      <Price>k__BackingField: 9000
+      <Price>k__BackingField: 11000
       <BuildTime>k__BackingField: 63
       <UnitCapacity>k__BackingField: 10
       <Icon>k__BackingField: {fileID: 21300000, guid: fabf1417902d44b4ab096cd3ea9978eb,

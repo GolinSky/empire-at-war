@@ -175,7 +175,7 @@ public static class VerifyMerciless
         Expect(Row(SETTINGS + "Models/Audio/ShipSfxData.asset", "ships", SHIP_TYPE) != null, "ShipSfxData");
         SerializedProperty unit = Row(FACTION, "ships", SHIP_TYPE);
         int Value(string name) => unit.FindPropertyRelative($"<{name}>k__BackingField").intValue;
-        Expect(Value("Price") == 9000 && Value("BuildTime") == 63 && Value("UnitCapacity") == 10 && Value("AvailableLevel") == 3 &&
+        Expect(Value("Price") == 11000 && Value("BuildTime") == 63 && Value("UnitCapacity") == 10 && Value("AvailableLevel") == 3 &&
                Value("MaxCount") == 1 && unit.FindPropertyRelative("isHero").boolValue && unit.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue == icon, "roster row");
         string iconKey = unit.FindPropertyRelative("iconKey").stringValue;
         SerializedProperty icons = new SerializedObject(AssetDatabase.LoadAssetAtPath<Object>(SETTINGS + "Tooltip/TooltipIconData.asset")).FindProperty("icons");

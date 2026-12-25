@@ -163,7 +163,7 @@ public static class VerifyAggressor
         Expect(Row(SETTINGS + "Models/Audio/ShipSfxData.asset", "ships", SHIP_TYPE) != null, "ShipSfxData");
         SerializedProperty unit = Row(FACTION, "ships", SHIP_TYPE);
         int Value(string name) => unit.FindPropertyRelative($"<{name}>k__BackingField").intValue;
-        Expect(Value("Price") == 7500 && Value("BuildTime") == 58 && Value("UnitCapacity") == 10 && Value("AvailableLevel") == 4 &&
+        Expect(Value("Price") == 9000 && Value("BuildTime") == 58 && Value("UnitCapacity") == 10 && Value("AvailableLevel") == 4 &&
                Value("MaxCount") == 3 && unit.FindPropertyRelative("<Icon>k__BackingField").objectReferenceValue == icon, "roster row");
         string iconKey = unit.FindPropertyRelative("iconKey").stringValue;
         SerializedProperty icons = new SerializedObject(AssetDatabase.LoadAssetAtPath<Object>(SETTINGS + "Tooltip/TooltipIconData.asset")).FindProperty("icons");
