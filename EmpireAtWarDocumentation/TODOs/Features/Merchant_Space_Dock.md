@@ -26,7 +26,7 @@ Price / build time / population / station level / limit, as in the faction asset
 |---|---|---|---|
 | All | Interceptor Frigate (new) | Frigate | 1,800 / 25 s / 3 / **L1** / limit not set |
 | All | IPV-1 (new) | Corvette | 1,000 / 18 s / 3 / **L1** / limit not set |
-| All | Mandalorian Keldabe (2026-12-24, [[AssetPipeline/Imports/AotR Capitals Import]]) | Capital | 9,000 / 58 s / 8 / **L4** / 3 |
+| All | Mandalorian Keldabe (2026-12-24, [[AssetPipeline/Imports/AotR Capitals Import]]) | Capital | 11,000 / 58 s / 12 / **L4** / 3 |
 | Empire | Allegiance | BattleCruiser | 15,000 / 85 s / 20 / L5 / 3 |
 | Empire | Titan | BattleCruiser | 25,000 / 90 s / 30 / L5 / 1 |
 | Republic | Rothana | Capital | 7,000 / 55 s / 10 / L5 / 3 |

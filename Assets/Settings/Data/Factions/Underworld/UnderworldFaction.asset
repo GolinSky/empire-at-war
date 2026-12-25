@@ -235,9 +235,9 @@ MonoBehaviour:
       <Name>k__BackingField: Mandalorian Keldabe
       <MaxCount>k__BackingField: 3
       <AvailableLevel>k__BackingField: 4
-      <Price>k__BackingField: 9000
+      <Price>k__BackingField: 11000
       <BuildTime>k__BackingField: 58
-      <UnitCapacity>k__BackingField: 8
+      <UnitCapacity>k__BackingField: 12
       <Icon>k__BackingField: {fileID: 21300000, guid: 03a9f5aeb3e3203498199f29a68e2469,
         type: 3}
   squadronRoster:

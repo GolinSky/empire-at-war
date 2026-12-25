@@ -57,7 +57,7 @@ public static class PirateShipRosters
         new Offer
         {
             Ship = KnownShips.MANDALORIAN_KELDABE, Name = "Mandalorian Keldabe", Role = "Capital / Heavy gun line",
-            Price = 9000, BuildTime = 58, Population = 8, MaxCount = 3, Level = 4, Job = FleetJob.Anchor,
+            Price = 11000, BuildTime = 58, Population = 12, MaxCount = 3, Level = 4, Job = FleetJob.Anchor,
             Grade = FleetJobGrade.Standard, UnderworldGrade = FleetJobGrade.Quality
         }
     };

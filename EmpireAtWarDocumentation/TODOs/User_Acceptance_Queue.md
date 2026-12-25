@@ -29,7 +29,7 @@ Units, factions, weapons and planets became data on 2026-12-24 / 25. Nothing was
 ## AotR Capitals
 
 - [ ] [[AssetPipeline/Imports/AotR Capitals Import]] — Underworld battle: buy Tagge, Dor'bulla, Qunaalac and Bloodstar; check size, gun positions, hangar launch under the keel, engine glow, sails, icons, wrecks, voices (Bloodstar and Dor'bulla volume), Bloodstar's hero marker.
-- [ ] [[AssetPipeline/Imports/AotR Capitals Import]] — Any faction: buy the Mandalorian Keldabe at a merchant dock; check looks, price 9,000 and voices.
+- [ ] [[AssetPipeline/Imports/AotR Capitals Import]] — Any faction: buy the Mandalorian Keldabe at a merchant dock; check looks, price 11,000 and voices.
 
 ## Bolt Colors
 
