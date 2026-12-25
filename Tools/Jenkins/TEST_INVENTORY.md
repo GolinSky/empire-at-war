@@ -233,7 +233,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [WeaponTaxonomyTests.cs](../../Assets/Scripts/Tests/Editor/Combat/WeaponTaxonomyTests.cs)
 - [WeaponTurnRateTests.cs](../../Assets/Scripts/Tests/Editor/Combat/WeaponTurnRateTests.cs)
 
-### Core (36)
+### Core (37)
 
 - [AddressableHandleLoaderTests.cs](../../Assets/Scripts/Tests/Editor/Core/AddressableHandleLoaderTests.cs)
 - [AssetMappingContextMenuTests.cs](../../Assets/Scripts/Tests/Editor/Core/AssetMappingContextMenuTests.cs)
@@ -246,6 +246,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [BuildInfoTests.cs](../../Assets/Scripts/Tests/Editor/Core/BuildInfoTests.cs)
 - [CachedAssetServiceTests.cs](../../Assets/Scripts/Tests/Editor/Core/CachedAssetServiceTests.cs)
 - [ClassNameDataAssetAddressablesTests.cs](../../Assets/Scripts/Tests/Editor/Core/ClassNameDataAssetAddressablesTests.cs)
+- [ContentCreationTests.cs](../../Assets/Scripts/Tests/Editor/Core/ContentCreationTests.cs)
 - [ContentValidatorTests.cs](../../Assets/Scripts/Tests/Editor/Core/ContentValidatorTests.cs)
 - [DependencyDirectionTests.cs](../../Assets/Scripts/Tests/Editor/Core/DependencyDirectionTests.cs)
 - [DiagramToolingTests.cs](../../Assets/Scripts/Tests/Editor/Core/DiagramToolingTests.cs)

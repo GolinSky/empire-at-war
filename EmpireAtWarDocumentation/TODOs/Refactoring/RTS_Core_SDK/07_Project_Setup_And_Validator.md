@@ -1,6 +1,6 @@
 ---
 category: Refactoring
-status: todo
+status: in-progress
 created: 2026-12-24
 tags:
   - sdk
@@ -51,7 +51,12 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[TODOs/Refactoring/RTS
 
 - [ ] 1. Setup command, with a dry-run that prints the change list.
 - [ ] 2. Verify in an empty project whether package scenes can be build scenes; if not, setup copies the three scenes into `Assets/Scenes`.
-- [ ] 3. Create commands (thin: create assets, link, register; no wizard UI beyond a name field).
+- [x] 3. Create commands (thin: create assets, link, register; no wizard UI beyond a name field).
+  - State 2026-12-25: `Assets/Scripts/Editor/ContentCreation`, menu `Assets/Create/RTS/…`, `unity command rts_core_create_content --kind … --name …`. `ContentCreationTests` 13/13 on in-memory catalogs; menu and command not yet run on the real ones.
+  - Id = highest id in the catalog + 1; key = name without spaces; a taken key → nothing is created.
+  - Ship/squadron data → Addressables entry in the group of the existing unit data, address = asset name. Definitions, factions and planets need none.
+  - Station slots of a faction are not created; the validator asks for them.
+  - Not checked by the validator after creation: ship numbers (speed, hull, shields = 0), roster price/build time/capacity = 0, weapon family damage, range and shot prefab.
 - [ ] 4. `Ship From Model`: audit what `Editor/AloImport` recipes do after the model exists, lift the generic part (components, `EntityBindings`, health units, collider, bakers).
 - [x] 5. Validator + the same rules as EditMode fixtures (wiring only).
   - State 2026-12-25: `Assets/Scripts/Editor/Validation`, menu `RTS Core/Validate Content`, `unity command rts_core_validate_content` (exit `6` on errors). `ContentValidatorTests` 32/32, `ShipPrefabCharacterizationTests` 2/2.
