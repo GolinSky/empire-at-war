@@ -71,8 +71,8 @@ public static class KandosiiBuilder
     // The mod's Kandosii has 22,000 hull and no shields against the Keldabe's 24,000 + 12,000, at 89% of its price.
     // Speed between the Aggressor (25) and the Keldabe (30): the three share one speed in the mod, and the armored
     // hull should not be the faction's fast capital.
-    // Hull: user 2026-12-23 (first import value 48,000).
-    private const float HULL = 80000f, SPEED = 27f, WEAPON_DAMAGE_MULTIPLIER = 1.7f;
+    // Hull: first import value, back since 2026-12-25 (80,000 from 2026-12-23 beat every capital at equal credits).
+    private const float HULL = 48000f, SPEED = 27f, WEAPON_DAMAGE_MULTIPLIER = 1.7f;
     // Baked by Convert.py: the mod's size against its Keldabe (746.5 / 944.6) times our Keldabe's 165.
     private const float LENGTH = 130f;
     private const ShipHeightTier HEIGHT_TIER = ShipHeightTier.Low;
