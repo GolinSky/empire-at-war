@@ -3,11 +3,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using EmpireAtWar.Battle.Flow;
+using EmpireAtWar.Battle.Map;
 using EmpireAtWar.Battle.Players;
 using EmpireAtWar.Lifecycle;
 using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Platform.Input;
 using EmpireAtWar.Platform.Networking;
+using EmpireAtWar.Platform.Networking.Online.Messages;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Popups;
 using EmpireAtWar.Ui.Base.Tooltip;
@@ -261,7 +263,7 @@ namespace EmpireAtWar.Tests.Editor
                     .SetValue(platform, new CSteamID(10));
 
             var steam = new SteamPopupService(_ui, _popups, _confirm, online, new TooltipServiceStub());
-            IOnlineLobbyScreen lobby = CreateLobby(mode, online, steam);
+            IOnlineLobbyScreen lobby = CreateLobby(mode, online, steam, new BattlePrewarmStub());
             try
             {
                 lobby.Show();
@@ -278,7 +280,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             var online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup(TestStartingMoney.Default, TestGameDefaults.Load()), TestGameDefaults.Load());
             var steam = new SteamPopupService(_ui, _popups, _confirm, online, new TooltipServiceStub());
-            IOnlineLobbyScreen lobby = CreateLobby(mode, online, steam);
+            IOnlineLobbyScreen lobby = CreateLobby(mode, online, steam, new BattlePrewarmStub());
             try
             {
                 lobby.Show();
@@ -307,19 +309,140 @@ namespace EmpireAtWar.Tests.Editor
             finally { ((ILateDisposable)lobby).LateDispose(); }
         }
 
-        private IOnlineLobbyScreen CreateLobby(LobbyMode mode, OnlineMatchService online, SteamPopupService steam)
+        [Test]
+        public void SkirmishLobby_PreloadsTheHostsBattleOnceItCanStartAndFollowsChanges()
+        {
+            OnlineMatchService online = CreateClient();
+            var prewarm = new BattlePrewarmStub();
+            SkirmishModel setup = CreateHostSetup();
+            ReceiveLobbyState(online, LobbyMode.Skirmish, JsonUtility.ToJson(setup.CaptureLobby()), 1);
+            IOnlineLobbyScreen lobby = CreateLobby(LobbyMode.Skirmish, online, prewarm);
+            try
+            {
+                lobby.Show();
+                Assert.That(prewarm.Requested, Is.Null, "One player alone cannot start a battle.");
+
+                setup.SeatMembers(new[]
+                {
+                    new SkirmishLobbySeat(OnlineLobby.HOST_CONNECTION_ID, "Host", true, 0UL),
+                    new SkirmishLobbySeat(1, "Friend", true, 0UL)
+                });
+                ReceiveLobbyState(online, LobbyMode.Skirmish, JsonUtility.ToJson(setup.CaptureLobby()), 2);
+                Assert.That(new BattlePreloadKey(prewarm.Requested, false),
+                    Is.EqualTo(new BattlePreloadKey(setup.CreateBattle(), false)));
+
+                setup.SelectSlotFaction(1, TestFactions.UNDERWORLD);
+                ReceiveLobbyState(online, LobbyMode.Skirmish, JsonUtility.ToJson(setup.CaptureLobby()), 2);
+                Assert.That(prewarm.Requested.Slots.Select(slot => slot.Faction), Does.Contain(TestFactions.UNDERWORLD));
+            }
+            finally { ((ILateDisposable)lobby).LateDispose(); }
+        }
+
+        [TestCase(2, true)]
+        [TestCase(OnlineLineup.MAX_SURVIVAL_HUMANS, false)]
+        public void SurvivalLobby_PreloadsTheLineupFittedToTheMembers(int members, bool keepsAlly)
+        {
+            OnlineMatchService online = CreateClient();
+            var prewarm = new BattlePrewarmStub();
+            ReceiveLobbyState(online, LobbyMode.Survival, CreateSurvivalSetup(), members);
+            IOnlineLobbyScreen lobby = CreateLobby(LobbyMode.Survival, online, prewarm);
+            try
+            {
+                lobby.Show();
+
+                Assert.That(prewarm.Requested.Mode, Is.EqualTo(GameMode.Survival));
+                Assert.That(prewarm.Requested.Humans.Count, Is.EqualTo(members));
+                Assert.That(prewarm.Requested.Slots.Any(slot => slot.Faction == TestFactions.REPUBLIC),
+                    Is.EqualTo(keepsAlly));
+            }
+            finally { ((ILateDisposable)lobby).LateDispose(); }
+        }
+
+        [Test]
+        public void SurvivalLobby_LineupDoesNotFit_RequestsNoPreload()
+        {
+            OnlineMatchService online = CreateClient();
+            var prewarm = new BattlePrewarmStub();
+            ReceiveLobbyState(online, LobbyMode.Survival, CreateSurvivalSetup(), OnlineLineup.MAX_SURVIVAL_HUMANS + 1);
+            IOnlineLobbyScreen lobby = CreateLobby(LobbyMode.Survival, online, prewarm);
+            try
+            {
+                lobby.Show();
+                Assert.That(prewarm.Requested, Is.Null);
+            }
+            finally { ((ILateDisposable)lobby).LateDispose(); }
+        }
+
+        [TestCase(LobbyMode.Skirmish)]
+        [TestCase(LobbyMode.Survival)]
+        public void LobbyHide_CancelsThePreload(LobbyMode mode)
+        {
+            OnlineMatchService online = CreateClient();
+            var prewarm = new BattlePrewarmStub();
+            ReceiveLobbyState(online, mode,
+                mode == LobbyMode.Skirmish ? JsonUtility.ToJson(CreateHostSetup().CaptureLobby()) : CreateSurvivalSetup(), 2);
+            IOnlineLobbyScreen lobby = CreateLobby(mode, online, prewarm);
+            try
+            {
+                lobby.Show();
+                Assert.That(prewarm.CancelCount, Is.Zero);
+
+                lobby.Hide();
+                Assert.That(prewarm.CancelCount, Is.EqualTo(1));
+            }
+            finally { ((ILateDisposable)lobby).LateDispose(); }
+        }
+
+        private IOnlineLobbyScreen CreateLobby(LobbyMode mode, OnlineMatchService online, SteamPopupService steam,
+            IBattlePrewarm prewarm)
         {
             IOnlineLobbyScreen lobby = mode == LobbyMode.Skirmish
                 ? new OnlineSkirmishLobbyUiController(_ui, _router, online,
                     AssetDatabase.LoadAssetAtPath<TeamColorPalette>(
                         "Assets/Settings/Data/Models/Players/TeamColorPalette.asset"), null, new TooltipServiceStub(),
-                    steam, _popups, _confirm, new FakeSettingsService(), TestStartingMoney.Default, null,
-                    TestFactionCatalog.Load(), new BattleSession(), TestGameDefaults.Load())
+                    steam, _popups, _confirm, new FakeSettingsService(), TestStartingMoney.Default, new AssetServiceStub(),
+                    TestFactionCatalog.Load(), prewarm, new BattleSession(), TestGameDefaults.Load())
                 : new OnlineSurvivalLobbyUiController(_ui, _router, online, steam, _confirm, new TooltipServiceStub(),
-                    TestFactionCatalog.Load(), new BattleSession(), TestGameDefaults.Load());
+                    new AssetServiceStub(), TestFactionCatalog.Load(), prewarm, new BattleSession(), TestGameDefaults.Load());
             ((IInitializable)lobby).Initialize();
             return lobby;
         }
+
+        private IOnlineLobbyScreen CreateLobby(LobbyMode mode, OnlineMatchService online, IBattlePrewarm prewarm) =>
+            CreateLobby(mode, online, new SteamPopupService(_ui, _popups, _confirm, online, new TooltipServiceStub()), prewarm);
+
+        private static OnlineMatchService CreateClient()
+        {
+            var online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup(TestStartingMoney.Default, TestGameDefaults.Load()), TestGameDefaults.Load());
+            typeof(OnlineMatchService).GetProperty(nameof(OnlineMatchService.Role)).SetValue(online, OnlineRole.Client);
+            return online;
+        }
+
+        // The host's lobby state normally arrives through Mirror, which does not run here.
+        private static void ReceiveLobbyState(OnlineMatchService online, LobbyMode mode, string setupJson, int members) =>
+            typeof(OnlineMatchService).GetMethod("OnLobbyState", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(online, new object[]
+                {
+                    new LobbyStateMessage
+                    {
+                        Members = Enumerable.Range(0, members).Select(id => new LobbyMember
+                            { ConnectionId = id, Name = $"Member {id}", SlotIndex = -1, Connected = true }).ToArray(),
+                        YourConnectionId = 1, Mode = mode, SetupJson = setupJson
+                    }
+                });
+
+        private static SkirmishModel CreateHostSetup()
+        {
+            var setup = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
+            setup.BeginHostLobby(OnlineLobby.HOST_CONNECTION_ID, "Host");
+            return setup;
+        }
+
+        private static string CreateSurvivalSetup() => JsonUtility.ToJson(new SurvivalLobbySnapshot
+        {
+            playerFaction = (int)TestFactions.EMPIRE, allyFaction = (int)TestFactions.REPUBLIC,
+            enemyFaction = (int)TestFactions.REBELLION, mapSize = (int)MapSize.Medium
+        });
 
         private BaseUi GetLobbyView(LobbyMode mode) => mode == LobbyMode.Skirmish
             ? _root.GetComponentInChildren<SkirmishUi>()
@@ -368,7 +491,7 @@ namespace EmpireAtWar.Tests.Editor
             public void SetContentVisible(bool isVisible) { }
         }
 
-        // The setup screen only warms the picker's prefabs through it; the popups come from PrefabUiService.
+        // The setup screens only warm assets through it; the popups come from PrefabUiService.
         private sealed class AssetServiceStub : IAssetService
         {
             public TSource Load<TSource>(string key) where TSource : UnityEngine.Object => null;
@@ -377,8 +500,11 @@ namespace EmpireAtWar.Tests.Editor
 
         private sealed class BattlePrewarmStub : IBattlePrewarm
         {
-            public void Request(BattleDefinition battle) { }
-            public void Cancel() { }
+            public BattleDefinition Requested { get; private set; }
+            public int CancelCount { get; private set; }
+
+            public void Request(BattleDefinition battle) => Requested = battle;
+            public void Cancel() => CancelCount++;
         }
 
         private sealed class TooltipServiceStub : ITooltipService

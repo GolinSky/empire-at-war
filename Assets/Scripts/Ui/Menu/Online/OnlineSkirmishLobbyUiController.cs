@@ -36,6 +36,7 @@ namespace EmpireAtWar.Ui.Menu.Online
         private readonly IAssetService _assets;
         private readonly FactionCatalog _factions;
         private readonly BattleSession _session;
+        private readonly IBattlePrewarm _prewarm;
         private readonly SkirmishPlanetPicker _planetPicker;
         private TooltipHoverSubscription _tooltipHover;
         // The lobby keeps its own setup so the offline Skirmish screen is untouched.
@@ -51,10 +52,12 @@ namespace EmpireAtWar.Ui.Menu.Online
             OnlineMatchService online, TeamColorPalette palette, IMenuFactionSfxService factionAudio,
             ITooltipService tooltipService, ISteamPopupService steamPopups, IPopupService popups,
             IConfirmPopupService confirmPopups, ISettingsService settings, IStartingMoneyData startingMoney,
-            IAssetService assets, FactionCatalog factions, BattleSession session, GameDefaultsData defaults)
+            IAssetService assets, FactionCatalog factions, IBattlePrewarm prewarm, BattleSession session,
+            GameDefaultsData defaults)
             : base(uiService, cancelRouter)
         {
             _session = session;
+            _prewarm = prewarm;
             _model = new SkirmishModel(startingMoney, defaults);
             _settings = settings;
             _assets = assets;
@@ -112,6 +115,11 @@ namespace EmpireAtWar.Ui.Menu.Online
                 _ui.InviteRequested += InviteFriends;
                 _ui.PlanetSelectionRequested += OpenPlanetPicker;
                 _ui.LobbyModeSwitch.ModeSelected += SwitchMode;
+                // Opened from here with a synchronous load, which waits for every load in progress. Loaded now, they
+                // cannot stall on the battle assets that load in the background while the lobby is open.
+                _assets.LoadComponent<PlanetSelectionPopupUi>(nameof(PlanetSelectionPopupUi));
+                _assets.LoadComponent<SteamInvitePopupUi>(nameof(SteamInvitePopupUi));
+                _assets.Load<BattleRulesCatalog>(nameof(BattleRulesCatalog));
                 _tooltipHover = new TooltipHoverSubscription(_ui.TooltipHover, HandleTooltipHover, _tooltips);
             }
 
@@ -134,6 +142,7 @@ namespace EmpireAtWar.Ui.Menu.Online
         {
             _planetPicker.Close();
             _isOpen = false;
+            _prewarm.Cancel();
             if (_leavePopup != null) _confirmPopups.Close(_leavePopup);
             _tooltips.HideAll();
             CloseInvitePicker();
@@ -286,6 +295,8 @@ namespace EmpireAtWar.Ui.Menu.Online
             if (IsHost) _ui.LobbyModeSwitch.Render(_online.Mode, _online.CanSwitchLobbyMode(LobbyMode.Survival));
             else _ui.LobbyModeSwitch.Hide();
             _ui.ShowLobbyStatus(CreateStatus());
+            // Host and clients load the battle's assets while the lobby is open; the start then finds them loaded.
+            if (_model.CanStart) _prewarm.Request(_model.CreateBattle());
         }
 
         private void OnModelChanged()

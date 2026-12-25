@@ -44,7 +44,8 @@ Development player, 60 FPS game cap, 3 s on the setup screen, median of 3–6 ru
 
 - Commits: tooling `52d202917`, squadron budget `2d88ae7ee`, duplicates `eaaeb7d5f`, planet catalog `a88bafe54`, loading frame rate `213fde4c9`, menu preload `3c0ed7c2a`, one planet per battle `45eb78dba`, tutorial preload + picker warm-up `a5d110447`, exit crash `4b9c3ae2e`, restart reuse `425224a1a`, accuracy table `187308e7b`, unit build markers `312e1e68c`, squadrons in the battle `dadd6255b`, shot pools with the map `ad45aa4e7`.
 - Tests: written and updated with every lever. Another session's EditMode run (19 categories, working tree up to the menu preload) had no failure in them. 2026-12-25: all fixtures of this plan pass on the tree with every change (`Core`, `GameFlow`, `Squadrons`, `Simulation` run by this session; `Composition`, `Ui`, `Map` and the rest read from another session's full run; details at the bottom of the 25 December results).
-- Open, not started: online lobby preload (needs two PCs to measure and verify); launch (~3.0 s engine start + ~1.8–2.2 s first render-pipeline creation, engine side); true cold-disk runs (need a PC restart).
+- Audit 2026-12-25 (three reviewers against live source): every checked item of step 0 and levers B, C, P1, U2, A, P2, R, Q, M is in the code. Gaps found and closed the same day, uncommitted: online lobby preload, `BattleRulesCatalog` and invite-popup warm-up (lever A section). Compile clean. Standard EditMode run 2026-12-25 on that tree: `Ui` 516/516, `Core` 249/249, explicit tests excluded.
+- Open: measure the lobby preload (host on one PC, client needs a second PC or process); launch (~3.0 s engine start + ~1.8–2.2 s first render-pipeline creation, engine side); true cold-disk runs (need a PC restart); a player run with the Windows desktop locked; Battle Simulation start after `d42d0d234`.
 - The exit crash seen in every run is fixed → [[Review/Bugs/Player_Exit_Crash]]: 0 crashes in 17 exits of build `20261224-231011` (restart runs).
 
 ### User checks (in game)
@@ -58,6 +59,8 @@ Development player, 60 FPS game cap, 3 s on the setup screen, median of 3–6 ru
 - [ ] Battle simulation start: fleets with carriers launch at once while the pool is still filling → look for a hitch in the first second.
 - [ ] Skirmish, first 5 s after the battle appears: camera pan and selection feel smooth (squadrons for carriers are built one per frame then); first carrier launches its squadrons without a hitch.
 - [ ] Online: host and client start, client waits at the start gate with normal frame pacing.
+- [ ] Online lobby (new 2026-12-25): host and client change factions a few times, open the planet picker and the invite list → no freeze in the lobby; the battle starts for both.
+- [ ] Skirmish setup: hover "Rules" right after a faction change → no freeze.
 - [ ] Planets: three different planets look right in battle; superweapon origin works.
 - [ ] Loading screen animation looks right at the higher loading frame rate (vertical sync is off while it shows).
 
@@ -133,12 +136,12 @@ Development player, 60 FPS game cap, 3 s on the setup screen, median of 3–6 ru
   - `BattleReveal` row: frames > 33 ms from fade-out start to +5 s.
 - [x] `LaunchToMenu` counts from process start: the run script records the start time; the player logs "menu usable" with a wall-clock stamp.
 - [x] `run.json` per run: commit, build id, quality level, vSync, frame cap, scenario, switches.
-- [x] Loading tour runner (`Composition/DevBattles`), active when `--eaw-loading-tour` is set; the scripted-battle launcher and runner stay out of that run:
+- [x] Loading tour runner (`Assets/Game/DevBattles` since `17f81dda9`), active when `--eaw-loading-tour` is set; the scripted-battle launcher and runner stay out of that run:
   - Opens the real skirmish setup screen, applies the scenario's choices, waits `--eaw-setup-wait-ms`, presses Start, waits +10 s after reveal, returns to the menu; repeats; quits `0` done / `1` failed.
   - Forces vSync, frame cap and quality level for the run (not saved).
 - [x] `Tools/LoadingAudit/compare.py` + `README.md`: median, range, delta per transition and metric.
 - Verify: compile clean; the first Player tour writes a complete row per transition. No agent Play Mode run.
-- Status 2026-12-24: written, compiled (Editor and development player scripts), and run: 16 of 16 Player tours wrote complete rows. EditMode tests added, not run.
+- Status 2026-12-24: written, compiled (Editor and development player scripts), and run: 16 of 16 Player tours wrote complete rows. EditMode tests added (`LoadingTransitionCsvTests`, `ScenarioArgumentsTests`, `LoadingTourScenarioTests`, `Core`); `Core` ran green on 2026-12-25, before the move to `Assets/Game`.
   - Not forced: the quality level. The saved one holds and `run.json` records it.
   - `commit` in `run.json` comes from the build stamp; the script writes the dirty flag to `build-info.json` in the build folder.
 
@@ -152,12 +155,16 @@ Development player, 60 FPS game cap, 3 s on the setup screen, median of 3–6 ru
 | `--eaw-setup-wait-ms <ms>` | time on the setup screen before Start; `0` = Start mid-prewarm |
 | `--eaw-frame-cap <fps>` | frame cap of the run; `0` = uncapped |
 | `--eaw-battle-capture 0` | `BattlePerformanceCapture` off: no `.raw` stream, no hitch CSV sampling, no attribution |
-| `--eaw-menu-prewarm 0\|1` | lever A off / on (arrives with the lever) |
-| `--eaw-squadron-budget-ms <ms>` | lever B budget; `0` = one squadron per frame (old behaviour) (arrives with the lever) |
-| `--eaw-graphics-memory-mb <MB>` | lever E: budget as on a card with that much memory (arrives with the lever) |
-| `--eaw-upload-slice-ms <ms>` | lever U: texture upload time slice while the loading screen is up (arrives with the lever) |
+| `--eaw-menu-prewarm 0\|1` | lever A off / on |
+| `--eaw-squadron-budget-ms <ms>` | lever B budget; `0` = one squadron per frame (old behaviour) |
+| `--eaw-loading-frame-cap <fps>` | lever U2: frame cap from Start to the reveal; `60` = old pacing |
+| `--eaw-restarts <n>` / `--eaw-restart-reuse 0\|1` | lever R: Restart Battle n times per battle / reuse off, on |
+| `--eaw-fleet-prewarm-late 0\|1` | lever Q off / on |
+| `--eaw-shots-with-map 0\|1` | lever M off / on |
+| `--eaw-upload-slice-ms <ms>`, `--eaw-upload-buffer-mb <MB>` | lever U (dropped): texture upload settings for the whole run, measuring only |
 
-- New arguments parse in `ScenarioArguments` (`Composition/DevBattles`), beside the existing two.
+- Not built: `--eaw-graphics-memory-mb` (lever E was decided not needed).
+- All arguments parse in `ScenarioArguments` (`Assets/Game/DevBattles`); full list in `Tools/LoadingAudit/README.md`.
 
 #### Hands-free build and run
 
@@ -166,7 +173,7 @@ Development player, 60 FPS game cap, 3 s on the setup screen, median of 3–6 ru
   2. `-Build`: `unity command build run --target StandaloneWindows64 --output-path Builds/LoadingAudit/<yyyyMMdd-HHmmss>-<commit>/EmpireAtWar.exe --options '["Development","DetailedBuildReport"]' --confirm true`, then poll `unity command build status --json` until `completed`. Content builds with the player (`m_BuildAddressablesWithPlayerBuild: 1`) → fresh layout each build.
   3. Build succeeded → copy the layout to the build folder, then delete every older folder in `Builds/LoadingAudit/` and `Builds/DevTrial`. A failed build deletes nothing.
   4. Per run: record the start time; start the newest player with `-screen-fullscreen 0 -screen-width 1600 -screen-height 900 -logFile <out>/player.log` + the switches; wait with a wall-clock limit; end only the process it started (by PID) when the player hangs in shutdown.
-  5. `compare.py` against the stored baseline folder; print the summary table.
+  5. `compare.py` on the new run folder prints the summary table. Base against candidate is a separate call: `compare.py <base> <candidate>`.
 - [x] `Tools/BattleAudit/README.md` (`Player-build trial`) points at the newest `Builds/LoadingAudit/*` build instead of `Builds/DevTrial`.
 - Runs longer than 2 min → the agent starts the script as a background task and reads the table when it exits.
 - Verified 2026-12-24 by running it: build `20261224-190555-4881faadb` through the open Editor, `Builds/DevTrial` deleted on success, 16 tours started and ended by the script with no dialog or click.
@@ -233,8 +240,8 @@ Start → battle visible, battle 1, by phase:
 
 #### Defects found by the runs
 
-- Every player run ends with exit code `-1073741819` (access violation) after the tour finished and shutdown began: 16 of 16. Results are complete; the crash is in the player's shutdown. Not investigated.
-- `archive_read_ms` held a garbage value (−9.2e18) in 1 row of an uncapped run → the recorder read needs a validity check.
+- Every player run ends with exit code `-1073741819` (access violation) after the tour finished and shutdown began: 16 of 16. Results are complete; the crash is in the player's shutdown. Fixed in `4b9c3ae2e` → [[Review/Bugs/Player_Exit_Crash]].
+- `archive_read_ms` held a garbage value (−9.2e18) in 1 row of an uncapped run → fixed in `2d88ae7ee`: `LoadingTransitionRow.AddCost` drops negative samples. No bad value in the 1,644 rows written since.
 - First launch after a build costs +6.3 s over a warm launch.
 
 - True cold runs (first run after a PC restart, 3 per build) were not made; they need the user. Disk-read gains of C and P stay "not measurable warm" until then.
@@ -440,7 +447,7 @@ Allocation call stacks (2-player start, 77 squadrons): **4,785 managed allocatio
 - Run by this session 00:58–01:00: `Core` 246/246, `GameFlow` 314/314, `Squadrons` 288/288, `Simulation` 78/78.
 - Read from the result files of another session's full run 00:48–00:57: `Composition` 53/53 (the 5 rewritten `SquadronPrewarm_*` tests included), `Ui`, `Map`, `Audio`, `Networking`, `Navigation`, `Economy`, `EnemyAi` with no failure in a fixture of this plan (`BattleScopeTickOrderSnapshotTests`, `LoadingFramePacingTests`, `PopupServiceTests`, `PlanetObstaclePresentationTests`, `EntityFactoryLifecycleTests`, `MenuFactionAudioTests`, `SurvivalUiPrefabTests`).
 - That session's total: 7,121 of 7,141 pass. The 20 failures are outside this plan: planets and weapons as data (`PlanetCatalogTests.MapSettings_PullNoPlanetPrefabsOrMenuPictures`, `WeaponTaxonomyTests` ×2, `StationLevelComponentTests` ×5, others) and 5 known Health prefab ones.
-- `PlanetCatalogTests.MapSettings_PullNoPlanetPrefabsOrMenuPictures` fails on decoration textures the map settings still reference directly (owner: planets-as-data plan). They load at project start; the `Ui` bundle stayed at 32 MB, so nothing regressed, but it is the remaining direct reference.
+- `PlanetCatalogTests.MapSettings_PullNoPlanetPrefabsOrMenuPictures` failed on decoration textures the map settings reference directly. `c07272478` narrowed the test to the gallery pictures; the reference stays: `MapGenerationSettings` → `PlanetCatalog` → `PlanetDefinition.decorations` (17 of 57 planets) → 3 `PlanetDecorationSet` assets → 6 prefabs, 12 textures, reachable at project start. Memory cost not measured; no plan owns it → listed under `Next candidates`.
 - Squadron prewarm tests use the pool's two public steps (no reflection); 4 startup stubs got the new method.
 
 **Check after `d42d0d234`** (optional battle parts: `BattlePreloadKey` gained the defend-platform and mining-site flags; Battle Simulation loads neither). Build `20261225-014831-d42d0d234`, 2 tours × 2 battles per scenario, 01:48–01:56.
@@ -480,6 +487,7 @@ Ranked from the 2026-12-24 Player baseline. Done since: B, C, P1, U2 (loading fr
 - [x] `planetPrefabs` moved from `MapGenerationSettings` into `PlanetCatalog` (`Composition/Entities`, asset `Assets/Settings/Data/Models/Map/PlanetCatalog.asset`, 57 rows), referenced only by `BattleScope` on `SceneContext.prefab`. Migrated by an Editor script through `SerializedObject`; the settings asset reserialized.
 - [x] `PlanetFactory` takes the catalog; `MapGenerationSettings` keeps `Profiles` and the rest. `DependencyExceptions.txt` lost its `MapGenerationSettings -> PlanetScope` line.
 - Tests updated (`PlanetCatalogTests`, `PlanetObstaclePresentationTests`, `EntityFactoryLifecycleTests`), tools updated (`Tools/PlanetTextures`). Not run.
+- Shape since `125ed0260` (planets as data): `MapGenerationSettings` references `PlanetCatalog` again; the catalog holds `PlanetDefinition[]` and each definition holds its prefab as `AssetReferenceGameObject`, so no planet prefab is pulled.
 - Result expected: no planet in `preloadedAssets` reach, none in the `Ui` bundle. The battle scene still loads all 57 (one copy) until P2.
 - Files: `MapGenerationSettings` class and asset, `PlanetFactory`, battle scope registration, `SceneContext.prefab`.
 - Tests to review: map generation fixtures (`Map`), `RealEntityCompositionTests`, save restore of the planet choice.
@@ -503,8 +511,7 @@ Ranked from the 2026-12-24 Player baseline. Done since: B, C, P1, U2 (loading fr
 
 #### U: texture upload slice while loading
 
-- [ ] `--eaw-upload-slice-ms` raises `QualitySettings.asyncUploadTimeSlice` (and buffer size) from loading-scene start to fade-out, then restores the quality level's values.
-- Keep only if `MenuToBattle` drops by more than the spread; then make it the default behind the loading cover.
+- Dropped 2026-12-24 (result above): total Small −0.19 s, Worst ±0, the same phase U2 already shortens. The measuring switch stays; no default behaviour changed.
 - Files: `Platform/Scenes/SceneLoader.cs` or `Platform/Graphics`.
 
 #### A: battle preload starts in the menu (done 2026-12-24, result above)
@@ -518,9 +525,17 @@ Ranked from the 2026-12-24 Player baseline. Done since: B, C, P1, U2 (loading fr
 - [x] Off switch for measuring: `--eaw-menu-prewarm 0` (development players).
 - [x] Tests in `BattleAssetPreloaderTests`: reuse after Start with the menu cancelling, same key loads nothing more, other key releases first, cancel and a start for other assets release. Core category ran green in another session's run of the working tree.
 - [x] Tutorial setup screen wired the same way (not covered by the tours).
-- [ ] Online lobby screens: not wired. The lobby needs a preload key from lobby state before the host builds the battle, and it cannot be measured with one PC.
-- [x] Trap T6: the skirmish screen loads `PlanetSelectionPopupUi` and `PopupBlockerUi` when it first opens, so opening the picker never starts a synchronous load while battle assets load. First open of the skirmish screen 72 → 81 ms. Faction sounds are direct references (no load). Survival and tutorial screens open no popup with a load.
-- [ ] Phase 2: `DeferredPrefabKeys` on the setup screen. Not started; the reveal shows no slow frame today.
+- [x] Online lobby screens (2026-12-25, uncommitted; compile clean, `Ui` 516/516 and `Core` 249/249 pass, not measured):
+  - `OnlineSkirmishLobbyUiController.Sync` → `Request(_model.CreateBattle())` when `CanStart`; `Hide` → `Cancel`. Runs on host and clients.
+  - `OnlineSurvivalLobbyUiController.Sync` → `OnlineLineup.TryFit(...)` like `OnlineMatchService.TryStartSurvival`, request only when it fits (an AI ally that gives up its slot changes the key).
+  - Start order read from source: `IsInBattle` is set before the start, `Route` returns while in battle, `Claim` runs in the same call → `Hide` cannot release the claimed set.
+  - First `Show` loads what the lobby opens later with a synchronous load: `PlanetSelectionPopupUi`, `SteamInvitePopupUi`, `BattleRulesCatalog` (skirmish); `SteamInvitePopupUi` (survival).
+  - Cost: every lobby member holds the battle set while waiting (+320 to +360 MB graphics, measured offline); any faction change reloads it after 0.5 s.
+  - Tests in `PopupServiceTests` (`Ui`): `SkirmishLobby_PreloadsTheHostsBattleOnceItCanStartAndFollowsChanges`, `SurvivalLobby_PreloadsTheLineupFittedToTheMembers`, `SurvivalLobby_LineupDoesNotFit_RequestsNoPreload`, `LobbyHide_CancelsThePreload`.
+  - Not verified: timing and client behaviour (two PCs, or two processes on one PC over 127.0.0.1; no tour drives the lobby).
+- [x] Trap T6: the skirmish screen loads `PlanetSelectionPopupUi` and `BattleRulesCatalog` (first "Rules" tooltip hover) when it first opens, so neither starts a synchronous load while battle assets load. First open of the skirmish screen 72 → 81 ms (before the catalog was added). Faction sounds are direct references (no load).
+  - `ProjectAssetBootstrap.BeginProjectPreloads` preloads `AcceptPopupUi` and `PopupBlockerUi` at launch (2026-12-25): a Steam invite can open over the skirmish, survival, tutorial and lobby screens. Launch cost of the two prefabs not measured.
+- Phase 2 (`DeferredPrefabKeys` on the setup screen): dropped 2026-12-25. 0 frames > 33 ms after the reveal in every measured battle; it would add menu memory and needs a second load task beside `CachedAssetService`'s one pending list. Reopen if a reveal hitch is measured.
 - Failure paths: a failed request is logged and dropped, the loading screen loads again and reports the failure; a cancelled or replaced request frees its handles.
 
 #### E: memory gate for every prewarm (decided 2026-12-24: not needed in this form)
@@ -551,6 +566,7 @@ Ranked from the 2026-12-24 Player baseline. Done since: B, C, P1, U2 (loading fr
 #### P2: one planet per battle (done 2026-12-24, result above)
 
 - [x] `PlanetCatalog` moved to `Battle/Map/Planets`; rows are `AssetReferenceGameObject`; `GetPrefabKey(PlanetType)` returns the GUID. Asset is an Addressables entry in `Model`, address `PlanetCatalog`, loaded with the battle's shared data.
+  - Since `125ed0260`: the reference sits on `PlanetDefinition.prefab` (`Get(type).PrefabKey`); the catalog is no Addressables entry, `ProjectScope` registers it from the map settings.
 - [x] Group `Planets`: 57 planet prefabs, pack separately (one bundle per planet), schemas copied from `View` (CRC off). Group `SharedPlanetArt`: the art several planets share, packed together.
 - [x] The planet is not part of `BattlePreloadKey`: `BattleAssetPreloader.PrepareAsync` loads the map's planet (`BattleAssetPreload.LoadPlanetAsync`) after the asset set, also when it reuses a setup-screen request. Changing the planet on the setup screen reloads nothing.
 - [x] `PlanetFactory` reads the prefab from the battle's asset service. `BattleScope` lost its `planets` field.
@@ -584,6 +600,9 @@ Ranked from the 2026-12-24 Player baseline. Done since: B, C, P1, U2 (loading fr
 | `LayerService.Apply` on every squadron `Initialize` (271 allocations per squadron) | small | Bake layers in the prefabs or apply once per pooled view |
 | Dev builds only: `OrderedLifecycleCoordinator.Attribution` builds a string per lifecycle callback per unit | none in release | Makes development-player numbers a little worse than release |
 | Battle scope build is one 190–235 ms frame (11 scopes built in `AssetLifetimeScope.Awake`) | ~0 total, shorter longest frame | Cannot be split without changing scope ownership |
+| Planet decoration art out of project start (`PlanetDecorationSet.entries[].Prefab` → `AssetReferenceGameObject`; 6 prefabs, 12 textures) | unknown, measure memory first | 6 Addressables entries, a load beside `LoadPlanetAsync`, generator and `MapDecorationSpot.Spawn` changes |
+
+- Audit 2026-12-25: all rows still not started. Cheap parts: cache the attribution id per `(Type, method)` in `OrderedLifecycleCoordinator` (~6 lines, dev builds); `RadarComponent.Initialize` skips the layer walk when the root is already on the Unit layer (removes the repeat walk at launch, not the 271 allocations at build).
 
 #### D: warm-up after the reveal
 
@@ -629,5 +648,5 @@ Ranked from the 2026-12-24 Player baseline. Done since: B, C, P1, U2 (loading fr
 
 - Evidence: `Library/com.unity.addressables/BuildReports/buildlayout_2026.12.22.13.13.23.json`.
 - Guides: [[AssetPipeline/Guides/ADDRESSABLES_BUNDLE_GUIDE]], [[Rules/BATTLE_PERFORMANCE_GUIDELINES]].
-- Build and run: `Tools/BattleAudit/README.md` (`Player-build trial`), `Tools/BattleAudit/Scenarios/run_player.sh`, `Assets/Scripts/Composition/DevBattles/{ScenarioBattleLauncher,ScenarioBattleRunner}.cs`.
+- Build and run: `Tools/BattleAudit/README.md` (`Player-build trial`), `Tools/BattleAudit/Scenarios/run_player.sh`, `Assets/Game/DevBattles/{ScenarioBattleLauncher,ScenarioBattleRunner,LoadingTourRunner}.cs`.
 - Backlog: [[TODOs/TODOs]]

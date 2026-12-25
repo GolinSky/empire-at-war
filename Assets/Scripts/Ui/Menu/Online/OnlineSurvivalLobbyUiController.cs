@@ -7,6 +7,7 @@ using EmpireAtWar.Battle.Players;
 using System.Collections.Generic;
 using System.Linq;
 using EmpireAtWar.Lifecycle;
+using EmpireAtWar.Platform.Assets;
 using EmpireAtWar.Platform.Networking;
 using EmpireAtWar.Ui.Base;
 using EmpireAtWar.Ui.Base.Popups;
@@ -35,6 +36,8 @@ namespace EmpireAtWar.Ui.Menu.Online
         private readonly ISteamPopupService _steamPopups;
         private readonly IConfirmPopupService _confirmPopups;
         private readonly FactionCatalog _factions;
+        private readonly IAssetService _assets;
+        private readonly IBattlePrewarm _prewarm;
         private readonly BattleSession _session;
         // The lobby keeps its own setup so the offline Survival screen is untouched.
         private readonly SurvivalModel _model;
@@ -48,10 +51,13 @@ namespace EmpireAtWar.Ui.Menu.Online
 
         public OnlineSurvivalLobbyUiController(IUiService uiService, IUiCancelRouter cancelRouter,
             OnlineMatchService online, ISteamPopupService steamPopups, IConfirmPopupService confirmPopups, ITooltipService tooltipService,
-            FactionCatalog factions, BattleSession session, GameDefaultsData defaults)
+            IAssetService assets, FactionCatalog factions, IBattlePrewarm prewarm, BattleSession session,
+            GameDefaultsData defaults)
             : base(uiService, cancelRouter)
         {
             _session = session;
+            _assets = assets;
+            _prewarm = prewarm;
             _model = new SurvivalModel(defaults);
             _confirmPopups = confirmPopups;
             _online = online;
@@ -97,6 +103,9 @@ namespace EmpireAtWar.Ui.Menu.Online
                 _ui.SetFactions(_factions);
                 _ui.Initialize();
                 _ui.SetSuperWeaponsAvailable(_session.HasSuperWeapons);
+                // Opened from here with a synchronous load, which waits for every load in progress. Loaded now, it
+                // cannot stall on the battle assets that load in the background while the lobby is open.
+                _assets.LoadComponent<SteamInvitePopupUi>(nameof(SteamInvitePopupUi));
                 _tooltipHover = new TooltipHoverSubscription(_ui.TooltipHover, HandleTooltipHover, _tooltips);
                 _ui.InviteRequested += InviteFriends;
                 _ui.LobbyModeSwitch.ModeSelected += SwitchMode;
@@ -115,6 +124,7 @@ namespace EmpireAtWar.Ui.Menu.Online
         public void Hide()
         {
             _isOpen = false;
+            _prewarm.Cancel();
             _tooltips.HideAll();
             if (_leavePopup != null) _confirmPopups.Close(_leavePopup);
             CloseInvitePicker();
@@ -204,6 +214,17 @@ namespace EmpireAtWar.Ui.Menu.Online
             if (IsHost) _ui.LobbyModeSwitch.Render(_online.Mode, _online.CanSwitchLobbyMode(LobbyMode.Survival));
             else _ui.LobbyModeSwitch.Hide();
             RenderLobby();
+            RequestPrewarm();
+        }
+
+        // Host and clients load the battle's assets while the lobby is open; the start then finds them loaded. The
+        // start fits the line-up to the members (an AI ally may give up its slot), so the request fits it the same way.
+        private void RequestPrewarm()
+        {
+            if (OnlineLineup.TryFit(_model.CreateBattle(), _online.Members.Count, out BattleDefinition battle, out _))
+            {
+                _prewarm.Request(battle);
+            }
         }
 
         private void OnModelChanged()

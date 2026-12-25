@@ -86,11 +86,11 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
                 _ui.PlanetSelectionRequested += OpenPlanetPicker;
                 _model.Changed += Render;
                 _model.Changed += RequestPrewarm;
-                // The planet picker is the one screen that opens from here with a synchronous load, and a
-                // synchronous load waits for every load in progress. Loaded now, it cannot stall on the battle
-                // assets that load in the background while this screen is open.
+                // The planet picker and the rules tooltip load synchronously from here, and a synchronous load waits
+                // for every load in progress. Loaded now, they cannot stall on the battle assets that load in the
+                // background while this screen is open.
                 _assets.LoadComponent<PlanetSelectionPopupUi>(nameof(PlanetSelectionPopupUi));
-                _assets.LoadComponent<PopupBlockerUi>(nameof(PopupBlockerUi));
+                _assets.Load<BattleRulesCatalog>(nameof(BattleRulesCatalog));
                 _tooltipHover = new TooltipHoverSubscription(_ui.TooltipHover,
                     HandleTooltipHover, _tooltips);
             }

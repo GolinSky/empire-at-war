@@ -11,6 +11,7 @@ using EmpireAtWar.Platform.Audio;
 using EmpireAtWar.Platform.Diagnostics;
 using EmpireAtWar.Platform.Scenes;
 using EmpireAtWar.Ui.Base;
+using EmpireAtWar.Ui.Base.Popups;
 using EmpireAtWar.Ui.Base.Tooltip;
 using EmpireAtWar.Ui.Hud;
 using EmpireAtWar.Ui.Menu.Main;
@@ -88,6 +89,10 @@ namespace EmpireAtWar.Composition
             Assets.BeginPreloadComponent<MainMenuUi>(nameof(MainMenuUi));
             Assets.BeginPreloadComponent<FadeUi>(nameof(FadeUi));
             Assets.BeginPreloadComponent<TooltipUi>(nameof(TooltipUi));
+            // A Steam invite can open over any setup screen while battle assets load in the background; a first
+            // synchronous load there would wait for all of them.
+            Assets.BeginPreloadComponent<AcceptPopupUi>(nameof(AcceptPopupUi));
+            Assets.BeginPreloadComponent<PopupBlockerUi>(nameof(PopupBlockerUi));
         }
 
         private void RegisterFactionLogKeys()
