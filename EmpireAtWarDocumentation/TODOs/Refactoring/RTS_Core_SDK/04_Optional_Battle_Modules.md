@@ -22,8 +22,9 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[Review/Refactoring/RT
 - Part A built: `d42d0d234`. Compile 0 errors, 0 warnings. Related tests pass. No battle played with a feature off.
 - Part B steps 8 and 9 built (2026-12-25): `a6495b24d` platforms + mining, `758765494` super weapons, `394c06f0a` research. Compile 0 errors. A dump of every row (11 platforms, 4 facilities, 8 site slots, 3 super weapons, 50 faction research rows) is identical before and after.
 - Tests on `394c06f0a`, all pass: `Core` 294, `Composition` 56, `GameFlow` 326, `Economy` 192, `Capture` 155, `Abilities` 347, `EnemyAi` 1364, `Ui` 516; plus the 9 changed fixtures of other categories (207). No battle played, no player build.
-- Step 10 (`ShipAbilityId`) not started.
-- Stays active, not in Review (2026-12-25): part B not built, the super weapons toggle gap and the parts-off battle below. Play checks are listed in [[TODOs/User_Acceptance_Queue#RTS Core SDK]].
+- Step 10 built (2026-12-25): `588f2f444` ship abilities. Compile 0 errors. A dump of the 28 entries and of the abilities, installed parts and ability roles of every ship and squadron is identical before and after.
+- Tests on `588f2f444`, all pass: `Core` 297, `Composition` 56, `Abilities` 347, `GameFlow` 326, `Ships` 815, `Squadrons` 288, `EnemyAi` 1364, `Balance` 79; plus the 7 changed fixtures of other categories (255). No battle played, no player build.
+- Stays active, not in Review (2026-12-25): part B is built; still open are the super weapons toggle gap and the parts-off battle below. Play checks are listed in [[TODOs/User_Acceptance_Queue#RTS Core SDK]].
 
 ## Decision (2026-12-25): keep the flag set, no registries
 
@@ -45,6 +46,7 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[Review/Refactoring/RT
 - `MiningFacilityCatalog.facilities` → `MiningFacilityDefinition`: id, key, addresses, `purchasedAs`, `paysPoolShare`, `miniMapKind`. `basicFacility` as above.
 - `SuperWeaponCatalog.superWeapons` → `SuperWeaponDefinition`: id, key, tooltip sentence, damage label. `SuperWeaponProfile`: `hidesHitExplosion`, `aiTargetsShields`. `InterfaceSfxData.superWeapons`: 3 clips per super weapon.
 - `ResearchDefinition`: id, key, `rule` (`ResearchRule`: `OrbitalWeapons`, `FieldRepairs`), `isEconomy`, `aiPriority`.
+- `ShipAbilityCatalog.definitions`: row key = id, `ShipAbilityDefinition.key`. `ShipAbilitySettings`: `UnitParts` (`AbilityUnitParts`, read once by the ship and squadron factories), `EndsOnCombatOrder`, `EndsOnRetreat`, `VoiceInterruptsChatter`, `GrantedRoles`. Log keys: `ShipAbilityKeys` (battle registration). Editor lookup: `EditorAbilityCatalog`. Old-save ids: `KnownAbilities` + `UnitAbilityMigration` (retired numbers 12–53 are replaced there, no longer in `AbilitySlotSave`).
 - Log and request keys: `StructureKeys`, `SuperWeaponKeys` (registered with the battle data), `ResearchKeys` (project start). Editor lookups: `EditorStructureCatalog`, `EditorSuperWeaponCatalog`, `EditorResearchCatalog`.
 - Known limit: three HUD icon arrays are indexed by the id: `UnitOrderFeedbackUi.superWeaponIcons`, `LargeResearchTiles.cardIcons` and `statusIcons`. A new super weapon or research line needs a sprite at its id, so ids must stay small and dense.
 
@@ -93,7 +95,10 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[Review/Refactoring/RT
 - [x] 8. `DefendPlatformType`, `MiningFacilityType` (`a6495b24d`), `SuperWeaponType` (`758765494`) → rows of their catalogs with stable id + key; the enums have no named members.
   - `SiteFacilityType` stays an enum (see Decision: site facility slots).
 - [x] 9. `ResearchType` → `ResearchDefinition` assets (`394c06f0a`), `Assets/Settings/Data/Factions/Shared/Research/`; each faction research row references one.
-- [ ] 10. `ShipAbilityId` → ability definition identity on the catalog entry, so a game adds an ability (`ShipAbilitySettings` subclass + `IShipAbility` in its own assembly) without a package edit. `ShipInstaller` tests of six ids → flags on the ability settings.
+- [x] 10. `ShipAbilityId` → number (row key) and text `key` on the `ShipAbilityCatalog` entry (`588f2f444`); the enum has no named members. Tests of single ids → overrides on the `ShipAbilitySettings` type.
+  - New entry of an existing kind: one catalog row (free number, new key, settings), its number in the unit's `abilities`, one `ShipSfxData.abilities` row. No code.
+  - New kind: `ShipAbilitySettings` subclass + `IShipAbility` in the game's assembly.
+  - [ ] Open: a new kind stops the Balance window (`Unapproved ability subtype`) until `BalanceAbilityAdapter.SETTINGS` in the package lists it.
 
 ## Edge Cases
 
