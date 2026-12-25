@@ -20,6 +20,7 @@ Shader "EmpireAtWar/Environment/Decor Asteroid"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        #include "AsteroidRotation.hlsl"
 
         TEXTURE2D(_BaseMap);
         SAMPLER(sampler_BaseMap);
@@ -65,6 +66,10 @@ Shader "EmpireAtWar/Environment/Decor Asteroid"
             UNITY_SETUP_INSTANCE_ID(input);
             UNITY_TRANSFER_INSTANCE_ID(input, output);
             UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+            float2 sineCosine = AsteroidRotationSineCosine();
+            input.positionOS.xyz = RotateAsteroid(input.positionOS.xyz, sineCosine);
+            input.normalOS = RotateAsteroid(input.normalOS, sineCosine);
+            input.tangentOS.xyz = RotateAsteroid(input.tangentOS.xyz, sineCosine);
             output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
             output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
             VertexNormalInputs normals = GetVertexNormalInputs(input.normalOS, input.tangentOS);
@@ -125,7 +130,8 @@ Shader "EmpireAtWar/Environment/Decor Asteroid"
             DepthVaryings output = (DepthVaryings)0;
             UNITY_SETUP_INSTANCE_ID(input);
             UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
-            output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+            float3 positionOS = RotateAsteroid(input.positionOS.xyz, AsteroidRotationSineCosine());
+            output.positionCS = TransformObjectToHClip(positionOS);
             return output;
         }
 

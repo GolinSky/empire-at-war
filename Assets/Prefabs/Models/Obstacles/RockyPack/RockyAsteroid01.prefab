@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7679121030950104408}
   - component: {fileID: 4909659314013489606}
   - component: {fileID: 6106870971889252585}
+  - component: {fileID: 5037647557154697692}
   m_Layer: 0
   m_Name: RockyAsteroid01
   m_TagString: Untagged
@@ -116,6 +117,21 @@ LODGroup:
     - renderer: {fileID: 6217287919671821117}
   m_Enabled: 1
   m_GlobalIlluminationLOD: 0
+--- !u!114 &5037647557154697692
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3033595282731272772}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32ec5e3ca91717449abb7454d8fdce07, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EmpireAtWar.Battle.Map.SpinningAsteroid
+  renderers:
+  - {fileID: 4909659314013489606}
+  - {fileID: 6217287919671821117}
 --- !u!1 &5224524479244854778
 GameObject:
   m_ObjectHideFlags: 0

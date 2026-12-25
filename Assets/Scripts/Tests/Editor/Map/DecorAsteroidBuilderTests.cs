@@ -154,7 +154,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(material.GetTexture("_BumpMap"), Is.SameAs(gameplayMaterial.GetTexture("_BumpMap")));
                 Assert.That(material.GetTexture("_OcclusionMap"), Is.SameAs(gameplayMaterial.GetTexture("_OcclusionMap")));
             }
-            Assert.That(gameplayMaterial.shader.name, Is.EqualTo("Universal Render Pipeline/Lit"));
+            Assert.That(gameplayMaterial.shader.name, Is.EqualTo("EmpireAtWar/Environment/Asteroid Lit"));
         }
     }
 }

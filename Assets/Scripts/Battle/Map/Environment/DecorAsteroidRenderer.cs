@@ -117,7 +117,7 @@ namespace EmpireAtWar.Battle.Map
                     bool inside = cell.IsInside(_planes);
                     for (int j = 0; j < cell.Matrices.Length; j++)
                     {
-                        Bounds bounds = cell.InstanceBounds[j];
+                        Bounds bounds = cell.CullingBounds[j];
                         float distanceSquared = bounds.SqrDistance(cameraPosition);
                         if (distanceSquared > maxDistanceSquared ||
                             (!inside && !GeometryUtility.TestPlanesAABB(_planes, bounds))) continue;
