@@ -1,6 +1,6 @@
 ---
 category: Refactoring
-status: todo
+status: in-progress
 created: 2026-12-24
 tags:
   - sdk
@@ -36,9 +36,14 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs plans 01–04 (they remove 
 
 ## Steps
 
-- [ ] 1. Add a `Game` module list to `Tests/Editor/Core/DependencyModules.txt` + rule R8: no other module names a `Game` type. Record the first failure list here; add no exception lines.
-- [ ] 2. Extension points the package owns, the game implements: save migration steps (ordered list run by the save loader), dev-battle registration, platform config, game defaults.
-- [ ] 3. Move the game-only code to `Assets/Game/` (namespace `EmpireAtWar.Game.*`) through Unity. Move-only commit.
+- [x] 1. `Game` module (= `Assets/Game`) + rule R8 in `DependencyDirectionTests`: 0 violations, 0 new exceptions (rule code run through a script 2026-12-25; the fixture itself not run). R8 reads IL: inlined constants (`KnownShips.X`) are invisible to it until the package has its own asmdef.
+- [ ] 2. Extension points the package owns, the game implements.
+  - [x] `GameInstaller` (ScriptableObject on `ProjectScope`): `InstallProject`, `InstallMainMenu`, `InstallBattle`, `SendsAnalytics`. Game asset: `Settings/Data/Battles/EmpireAtWarInstaller`.
+  - [x] `ISaveMigrationStep` run by `SaveMigrationSteps` in `Order`: ability slots, hangar stock, seller of a retired ship. Game steps: `Assets/Game/Saves`.
+  - [x] Game defaults: `GameDefaultsData`.
+  - [ ] Platform config (`SteamPlatform` game key, App ID).
+- [x] 3. Moved to `Assets/Game/`: `DevBattles`, `Saves`, `Content` (`Known*`), `Editor` (ALO import, ship icons, squadron view prefabs, planet map previews). Spec `Tools/Refactor/specs/60_game_folder.txt`.
+  - Not moved: nebula/noise/hazard builders, `Editor/CaptureSites`, `ShipEngineGlowSetup` material table, tutorial script.
 - [ ] 4. Replace the hardcoded values with the assets above. One behaviour-neutral commit per group.
 - [ ] 5. Editor tools: literal `"Assets/…"` paths in package tools (`Editor/Ship`, `Editor/Squadron`, `Editor/Balance`, hardpoint window) → one project settings asset. Dead paths (`NoiseTextureGenerator`, `VolumetricNebulaGenerator` → `Assets/Graphics`) reported to the user, not fixed here.
 - [ ] 6. Tests: fixtures that read shipped content (~198 of 487) are game tests; logic fixtures (~289) are package tests. Tag them now (attribute or folder), move in plan 06.

@@ -1,9 +1,9 @@
 # Type -> target module map for DependencyDirectionTests (refactor wave W0-a).
 # Source: vault TODOs/Refactoring/Clean_Architecture_Review/S1_Consolidated_Map - Moves (A folder map, C exceptions).
-# Lines:  folder <path under Assets/Scripts> = <Module>    (longest prefix wins)
+# Lines:  folder <path under Assets/Scripts, or Game[/...] under Assets> = <Module>    (longest prefix wins)
 #         type <SimpleName or Full.Name> = <Module>         (beats folders; simple name must be unique)
 # Types deriving BaseUi/UiController in a Battle/* folder map to Ui/Hud unless a type line says otherwise.
-# Modules: Core, Composition, Tutorial, Battle/<Feature>, Ui/<Base|Hud|Menu>, Platform/<Area>. Rules read the layer
+# Modules: Core, Composition, Tutorial, Game, Battle/<Feature>, Ui/<Base|Hud|Menu>, Platform/<Area>. Rules read the layer
 # (first segment) plus Battle/EnemyAi, Platform/Networking and Platform/Saves; feature names are for reading only.
 # After the W4 folder moves, folder = module and the type lines go away.
 
@@ -37,6 +37,7 @@ folder Ui/Hud = Ui/Hud
 folder Ui/Menu = Ui/Menu
 folder Tutorial = Tutorial
 folder Composition = Composition
+folder Game = Game                                      # Assets/Game: only this game, no other module names it (R8)
 type IUiCancelRouter = Platform/Input                    # W5-e
 type IUiCancelHandler = Platform/Input
 

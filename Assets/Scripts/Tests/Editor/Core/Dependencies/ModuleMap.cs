@@ -25,7 +25,7 @@ namespace EmpireAtWar.Tests.Editor
         private const string HUD_MODULE = "Ui/Hud";
 
         private static readonly Regex LINE = new Regex(@"^(folder|type)\s+(\S+)\s*=\s*(\S+)$");
-        private static readonly Regex MODULE = new Regex(@"^(Core|Composition|Tutorial|(Battle|Ui|Platform)/[A-Za-z]+)$");
+        private static readonly Regex MODULE = new Regex(@"^(Core|Composition|Tutorial|Game|(Battle|Ui|Platform)/[A-Za-z]+)$");
 
         private readonly Dictionary<string, ProductionType> _types;
 

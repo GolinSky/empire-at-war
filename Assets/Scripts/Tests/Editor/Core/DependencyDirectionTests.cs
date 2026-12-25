@@ -12,7 +12,7 @@ using MvcModel = EmpireAtWar.Core.Model;
 namespace EmpireAtWar.Tests.Editor
 {
     // Module direction test (refactor wave W0-a). Reads the compiled Assembly-CSharp with Mono.Cecil, method bodies
-    // included, maps every type to its target module (DependencyModules.txt) and checks rules R1–R7
+    // included, maps every type to its target module (DependencyModules.txt) and checks rules R1–R8
     // (DependencyRules). Known violations live in DependencyExceptions.txt; the test fails on a new violation and on
     // a stale exception line. The list only shrinks: a wave removes its lines in the commit that fixes the code.
     // Every run writes Logs/DependencyCheck/summary.txt and DependencyExceptions.proposed.txt (the list as it would

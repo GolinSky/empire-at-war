@@ -6,11 +6,12 @@ using System.Linq;
 namespace EmpireAtWar.Tests.Editor
 {
     // Every top-level type declared in the source files that compile into Assembly-CSharp, keyed by CLR full name.
-    // Project code = Assets/Scripts minus Tests and Editor folders. Third-party code = other Assets folders without an
+    // Project code = Assets/Scripts and Assets/Game minus Tests and Editor folders. Third-party code = other Assets folders without an
     // .asmdef and outside Plugins, Standard Assets and Editor folders (Unity's predefined-assembly rules).
     internal sealed class SourceTypeIndex
     {
         private const string SCRIPTS_FOLDER = "Scripts";
+        private const string GAME_FOLDER = "Game";
 
         private readonly Dictionary<string, SourceTypeDeclaration> _byFullName;
 
@@ -41,15 +42,16 @@ namespace EmpireAtWar.Tests.Editor
                 if (!CompilesIntoAssemblyCSharp(assetsPath, relativeToAssets, asmdefFolders))
                     continue;
 
-                bool isProject = relativeToAssets.StartsWith(SCRIPTS_FOLDER + "/", StringComparison.Ordinal);
+                if (relativeToAssets.StartsWith(SCRIPTS_FOLDER + "/Tests/", StringComparison.Ordinal))
+                    continue;
+                bool isScripts = relativeToAssets.StartsWith(SCRIPTS_FOLDER + "/", StringComparison.Ordinal);
+                bool isProject = isScripts || relativeToAssets.StartsWith(GAME_FOLDER + "/", StringComparison.Ordinal);
                 string folder = string.Empty;
                 if (isProject)
                 {
-                    string relativeToScripts = relativeToAssets.Substring(SCRIPTS_FOLDER.Length + 1);
-                    if (relativeToScripts.StartsWith("Tests/", StringComparison.Ordinal))
-                        continue;
-                    int slash = relativeToScripts.LastIndexOf('/');
-                    folder = slash < 0 ? string.Empty : relativeToScripts.Substring(0, slash);
+                    string mapped = isScripts ? relativeToAssets.Substring(SCRIPTS_FOLDER.Length + 1) : relativeToAssets;
+                    int slash = mapped.LastIndexOf('/');
+                    folder = slash < 0 ? string.Empty : mapped.Substring(0, slash);
                     projectFolders.Add(folder);
                 }
 
