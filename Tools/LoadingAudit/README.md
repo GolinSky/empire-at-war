@@ -14,6 +14,7 @@ python Tools/LoadingAudit/compare.py Logs/LoadingAudit/baseline Logs/LoadingAudi
 ```
 
 - Exit: `0` all runs done, `1` the build or a run failed, `2` blocked, nothing started.
+- macOS: the same script builds `StandaloneOSX` and runs `EmpireAtWar.app`; it needs `pwsh` and `python3`. `run.json` can show the display's resolution: the 1600×900 window arrives after it is written, `player.log` shows the last surface size.
 - `-Build` needs the Editor open on this project: ready, no Play Mode, no build or test run, no dirty or untitled scene, 20 GB free. The Editor is blocked during the build.
 - A successful build deletes every older folder in `Builds/LoadingAudit` and `Builds/DevTrial`. A failed build deletes nothing.
 - Other options: `-Runs 5` (warm runs), `-Cycles 2` (battles per run), `-Restarts 0` (Restart Battle presses per battle), `-FrameCap 60`, `-SetupWaitMs 3000` (`0` = Start pressed at once), `-KeepDisplay` (start in the saved display mode instead of a 1600×900 window), `-PlayerArgs "..."` (split at spaces; wins over the script's switches).
