@@ -163,7 +163,7 @@ namespace EmpireAtWar.Battle.EnemyAi
 
         public bool HasFieldRepairs(PlayerId player) =>
             _playerRegistry.TryGetResearch(player, out IFactionResearchModelObserver research) &&
-            research.GetCompletedTiers(ResearchType.FieldRepairs) > 0;
+            research.GetRuleTiers(ResearchRule.FieldRepairs) > 0;
 
         // The nearest working allied repairer whose surroundings are a valid point.
         private void AddRepairerFallback(Vector3 origin, IEntity target)

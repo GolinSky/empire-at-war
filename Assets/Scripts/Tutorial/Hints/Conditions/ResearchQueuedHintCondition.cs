@@ -9,14 +9,17 @@ namespace EmpireAtWar.Tutorial.Hints
     /// </summary>
     public sealed class ResearchQueuedHintCondition : IHintCondition
     {
+        private readonly IFactionResearchModelObserver _research;
         private readonly IProductionModelObserver _faction;
         private readonly bool? _isEconomy;
         private int _queued;
 
         public bool IsMet { get; private set; }
 
-        public ResearchQueuedHintCondition(IProductionModelObserver faction, bool? isEconomy)
+        public ResearchQueuedHintCondition(IFactionResearchModelObserver research, IProductionModelObserver faction,
+            bool? isEconomy)
         {
+            _research = research;
             _faction = faction;
             _isEconomy = isEconomy;
             _queued = CountResearch(_faction.GetProductionQueueSnapshots());
@@ -35,7 +38,7 @@ namespace EmpireAtWar.Tutorial.Hints
             int count = 0;
             foreach (ProductionQueueSnapshot item in queue)
                 if (item.UnitRequest is ResearchUnitRequest research &&
-                    (!_isEconomy.HasValue || ResearchGroup.IsEconomy(research.Key) == _isEconomy.Value))
+                    (!_isEconomy.HasValue || _research.GetDefinition(research.Key).IsEconomy == _isEconomy.Value))
                     count += item.Count;
             return count;
         }

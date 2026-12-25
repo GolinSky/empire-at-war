@@ -419,9 +419,8 @@ namespace EmpireAtWar.Platform.Saves
                     throw new InvalidDataException($"Player {save.Player} state is invalid.");
                 // More tiers than the line has now is valid: an older save, restored at the line's last tier.
                 foreach (ResearchSave research in save.Research)
-                    if (!Enum.IsDefined(typeof(ResearchType), research.Type) ||
-                        !roster.ResearchLines.ContainsKey(research.Type) || research.CompletedTiers < 0)
-                        throw new InvalidDataException($"Saved research {research.Type} is not valid for {save.Player}.");
+                    if (!roster.ResearchLines.ContainsKey(research.Type) || research.CompletedTiers < 0)
+                        throw new InvalidDataException($"Saved research {ResearchKeys.Get(research.Type)} is not valid for {save.Player}.");
                 ValidateRequests(save.Production, roster, levels, units);
                 ValidateRequests(save.Reserve, roster, levels, units);
                 ValidateRequests(save.PendingBuilds, roster, levels, units);
@@ -452,8 +451,7 @@ namespace EmpireAtWar.Platform.Saves
                     UnitRequestKind.Level => request.Key >= 1 && levels.GetLevelFactionData(request.Key) != null,
                     UnitRequestKind.MiningFacility => roster.MiningFacilities.ContainsKey((MiningFacilityType)request.Key),
                     UnitRequestKind.DefendPlatform => roster.DefendPlatforms.ContainsKey((DefendPlatformType)request.Key),
-                    UnitRequestKind.Research => Enum.IsDefined(typeof(ResearchType), (ResearchType)request.Key) &&
-                        roster.ResearchLines.TryGetValue((ResearchType)request.Key, out ResearchLineData line) &&
+                    UnitRequestKind.Research => roster.ResearchLines.TryGetValue((ResearchType)request.Key, out ResearchLineData line) &&
                         request.Tier >= 1 && request.Tier <= line.Tiers.Length,
                     UnitRequestKind.SuperWeapon => roster.SuperWeapons.ContainsKey((SuperWeaponType)request.Key),
                     UnitRequestKind.SecondStation => request.Key == 0,

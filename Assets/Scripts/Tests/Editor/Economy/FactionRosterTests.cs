@@ -162,7 +162,7 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(roster.ResearchLines.Keys, Is.EquivalentTo(original.Keys), definition.name);
                 foreach (ResearchType type in original.Keys)
                 {
-                    string label = $"{definition.name}: {type}";
+                    string label = $"{definition.name}: {ResearchKeys.Get(type)}";
                     ResearchTierData[] tiers = roster.ResearchLines[type].Tiers;
                     Assert.That(tiers, Is.Not.Empty, label);
                     Assert.That(tiers, Is.EqualTo(original[type].Take(tiers.Length)), label);
@@ -191,11 +191,11 @@ namespace EmpireAtWar.Tests.Editor
             BattleRules standard = GetRules(BattleRuleset.Standard);
             foreach (FactionDefinition definition in _factions.Factions)
             {
-                ResearchTierData[] original = definition.ResearchLines[ResearchType.FortifiedStructures].Tiers;
+                ResearchTierData[] original = definition.ResearchLines[TestResearch.FORTIFIED_STRUCTURES].Tiers;
 
-                Assert.That(CreateRoster(definition, classic).ResearchLines[ResearchType.FortifiedStructures].Tiers,
+                Assert.That(CreateRoster(definition, classic).ResearchLines[TestResearch.FORTIFIED_STRUCTURES].Tiers,
                     Is.EqualTo(original.Take(original.Length - 1)), definition.name);
-                Assert.That(CreateRoster(definition, standard).ResearchLines[ResearchType.FortifiedStructures].Tiers,
+                Assert.That(CreateRoster(definition, standard).ResearchLines[TestResearch.FORTIFIED_STRUCTURES].Tiers,
                     Is.EqualTo(original), definition.name);
             }
         }
@@ -207,8 +207,8 @@ namespace EmpireAtWar.Tests.Editor
             BattleRules rules = GetRules(BattleRuleset.Classic);
             foreach (FactionDefinition definition in _factions.Factions)
             {
-                Assert.That(CreateRoster(definition, rules).ResearchLines[ResearchType.OrbitalWeapons].Tiers,
-                    Is.EqualTo(definition.ResearchLines[ResearchType.OrbitalWeapons].Tiers), definition.name);
+                Assert.That(CreateRoster(definition, rules).ResearchLines[TestResearch.ORBITAL_WEAPONS].Tiers,
+                    Is.EqualTo(definition.ResearchLines[TestResearch.ORBITAL_WEAPONS].Tiers), definition.name);
             }
         }
 

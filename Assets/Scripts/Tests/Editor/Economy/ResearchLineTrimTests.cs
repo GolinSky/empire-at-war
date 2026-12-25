@@ -11,7 +11,7 @@ namespace EmpireAtWar.Tests.Editor
     [Category("Economy")]
     public sealed class ResearchLineTrimTests
     {
-        private const ResearchType LINE = ResearchType.ImprovedWeapons;
+        private const ResearchType LINE = TestResearch.IMPROVED_WEAPONS;
 
         private readonly BattleRules _rules =new BattleRules(10, ShipClass.BattleCruiser, ShipClass.Dreadnought);
 
@@ -23,7 +23,7 @@ namespace EmpireAtWar.Tests.Editor
                 ShipClass.BattleCruiser));
             ResearchTierData third = Tier(Effect(ResearchStat.WeaponDamage, 1.2f, ShipClass.Corvette,
                 ShipClass.BattleCruiser, ShipClass.Dreadnought));
-            var line = new ResearchLineData(new[] { first, second, third });
+            var line = new ResearchLineData(null, new[] { first, second, third });
 
             Assert.That(line.TrimFor(LINE, _rules).Tiers, Is.EqualTo(new[] { first }));
             Assert.That(line.Tiers, Is.EqualTo(new[] { first, second, third }));
@@ -85,20 +85,20 @@ namespace EmpireAtWar.Tests.Editor
             ResearchTierData first = Tier(Effect(ResearchStat.HullCapacity, 1.1f, ShipClass.Structure));
             ResearchTierData second = Tier(Effect(ResearchStat.HullCapacity, 1.2f, ShipClass.Structure));
             ResearchTierData third = Tier(Effect(ResearchStat.HullCapacity, 1.3f, ShipClass.Structure));
-            var line = new ResearchLineData(new[] { first, second, third });
+            var line = new ResearchLineData(null, new[] { first, second, third });
             var rules = new BattleRules(10, new ShipClass[0], new[] { new ResearchTierLimit(LINE, 2) });
 
             Assert.That(rules.TrimsResearch, Is.True);
             Assert.That(line.TrimFor(LINE, rules).Tiers, Is.EqualTo(new[] { first, second }));
-            Assert.That(line.TrimFor(ResearchType.EnhancedShields, rules).Tiers, Is.EqualTo(line.Tiers));
+            Assert.That(line.TrimFor(TestResearch.ENHANCED_SHIELDS, rules).Tiers, Is.EqualTo(line.Tiers));
         }
 
         private void AssertTrimmed(ResearchTierData first, ResearchTierData dropped) =>
-            Assert.That(new ResearchLineData(new[] { first, dropped }).TrimFor(LINE, _rules).Tiers,
+            Assert.That(new ResearchLineData(null, new[] { first, dropped }).TrimFor(LINE, _rules).Tiers,
                 Is.EqualTo(new[] { first }));
 
         private void AssertKept(params ResearchTierData[] tiers) =>
-            Assert.That(new ResearchLineData(tiers).TrimFor(LINE, _rules).Tiers, Is.EqualTo(tiers));
+            Assert.That(new ResearchLineData(null, tiers).TrimFor(LINE, _rules).Tiers, Is.EqualTo(tiers));
 
         private static ResearchTierData Tier(params string[] effects) =>
             JsonUtility.FromJson<ResearchTierData>($"{{\"effects\":[{string.Join(",", effects)}]}}");

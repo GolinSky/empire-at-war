@@ -54,7 +54,7 @@ namespace EmpireAtWar.Battle.Orders
             UnitRequestKind.Squadron => UnitKeys.Get((SquadronType)key),
             UnitRequestKind.MiningFacility => StructureKeys.Get((MiningFacilityType)key),
             UnitRequestKind.DefendPlatform => StructureKeys.Get((DefendPlatformType)key),
-            UnitRequestKind.Research => ((ResearchType)key).ToString(),
+            UnitRequestKind.Research => ResearchKeys.Get((ResearchType)key),
             UnitRequestKind.SuperWeapon => SuperWeaponKeys.Get((SuperWeaponType)key),
             _ => key.ToString(CultureInfo.InvariantCulture)
         };

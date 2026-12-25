@@ -434,6 +434,8 @@ namespace EmpireAtWar.Tests.Editor
             public bool TryGetNextTier(ResearchType researchType, out ResearchTierData tier)
             { tier = null; return false; }
             public int GetCompletedTiers(ResearchType researchType) => 0;
+            public int GetRuleTiers(ResearchRule rule) => 0;
+            public ResearchDefinition GetDefinition(ResearchType type) => throw new NotSupportedException();
             public float GetMultiplier(ResearchStat stat, ShipClass shipClass) => Multiplier;
         }
     }

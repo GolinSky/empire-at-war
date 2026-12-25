@@ -5,7 +5,7 @@ namespace EmpireAtWar.Battle.Economy
     {
         public int Tier { get; }
 
-        public ResearchUnitRequest(FactionData factionData, ResearchType key, int tier) : base(factionData, key)
+        public ResearchUnitRequest(FactionData factionData, ResearchType key, int tier) : base(factionData, key, ResearchKeys.Get(key))
         {
             Tier = tier;
         }

@@ -249,7 +249,9 @@ namespace EmpireAtWar.Tests.Editor
                 return false;
             }
 
-            public int GetCompletedTiers(ResearchType type) => type == ResearchType.FieldRepairs ? CompletedTiers : 0;
+            public int GetCompletedTiers(ResearchType type) => throw new NotSupportedException();
+            public int GetRuleTiers(ResearchRule rule) => rule == ResearchRule.FieldRepairs ? CompletedTiers : 0;
+            public ResearchDefinition GetDefinition(ResearchType type) => throw new NotSupportedException();
             public float GetMultiplier(ResearchStat stat, ShipClass shipClass) => 1f;
         }
     }

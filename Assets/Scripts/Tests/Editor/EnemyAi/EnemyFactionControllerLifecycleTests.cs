@@ -1231,7 +1231,7 @@ namespace EmpireAtWar.Tests.Editor
                 LoadSharedData<DefendPlatformCatalog>(),
                 LoadSharedData<SuperWeaponCatalog>(),
                 new BattleRules(100), null, null));
-            Assert.That(research.TryGetNextTier(ResearchType.IncreasedProduction, out ResearchTierData tier), Is.True);
+            Assert.That(research.TryGetNextTier(TestResearch.INCREASED_PRODUCTION, out ResearchTierData tier), Is.True);
             BattleRules battleRules = new BattleRules(10);
             EnemyUnitLimitModel unitLimitModel = new EnemyUnitLimitModel();
             EnemyProductionService controller = CreateProduction(aiState: new IdleAiState(),
@@ -1253,16 +1253,16 @@ namespace EmpireAtWar.Tests.Editor
                 playerRegistry: new PlayerRegistry(), stationFactory: null, profiles: FrigateCatalog(),
                 secondStation: new SecondStationLevelModel(), forwardAnchors: NoForwardSpawnAnchors.Instance, economyModel: null);
             ResearchUnitRequest request =
-                new ResearchUnitRequest(tier.FactionData, ResearchType.IncreasedProduction, 1);
+                new ResearchUnitRequest(tier.FactionData, TestResearch.INCREASED_PRODUCTION, 1);
 
             controller.Purchase(request);
 
             Assert.That(unitLimitModel.GetReservedCount(UnitLimitKey.From(request)), Is.EqualTo(1));
-            Assert.That(research.GetCompletedTiers(ResearchType.IncreasedProduction), Is.Zero);
+            Assert.That(research.GetCompletedTiers(TestResearch.INCREASED_PRODUCTION), Is.Zero);
 
             controller.Advance(tier.FactionData.BuildTime);
 
-            Assert.That(research.GetCompletedTiers(ResearchType.IncreasedProduction), Is.EqualTo(1));
+            Assert.That(research.GetCompletedTiers(TestResearch.INCREASED_PRODUCTION), Is.EqualTo(1));
             Assert.That(research.IncomeMultiplier, Is.GreaterThan(1f));
             Assert.That(unitLimitModel.GetReservedCount(UnitLimitKey.From(request)), Is.Zero);
         }

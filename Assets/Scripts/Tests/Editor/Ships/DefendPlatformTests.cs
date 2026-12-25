@@ -210,11 +210,13 @@ namespace EmpireAtWar.Tests.Editor
             public float StationIncomeMultiplier => 1f;
             public bool TryGetNextTier(ResearchType type, out ResearchTierData tier) { tier = null; return false; }
             public int GetCompletedTiers(ResearchType type) => 0;
+            public int GetRuleTiers(ResearchRule rule) => 0;
+            public ResearchDefinition GetDefinition(ResearchType type) => throw new NotSupportedException();
             public float GetMultiplier(ResearchStat stat, ShipClass shipClass) => 1f;
             public void Complete(float multiplier)
             {
                 IncomeMultiplier = multiplier;
-                OnResearchCompleted?.Invoke(ResearchType.IncreasedProduction);
+                OnResearchCompleted?.Invoke(TestResearch.INCREASED_PRODUCTION);
             }
         }
 

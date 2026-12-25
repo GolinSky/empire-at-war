@@ -130,7 +130,7 @@ namespace EmpireAtWar.Battle.Abilities
                 Quaternion.LookRotation(targetPosition - originPosition));
             _salvos.Add(new SuperWeaponSalvo(type, target, _data.GetProfile(type), origin.transform)
             {
-                ResearchTier = _players.GetResearch(issuer).GetCompletedTiers(ResearchType.OrbitalWeapons)
+                ResearchTier = _players.GetResearch(issuer).GetRuleTiers(ResearchRule.OrbitalWeapons)
             });
             Fired?.Invoke(issuer, type, target);
         }

@@ -38,7 +38,7 @@ namespace EmpireAtWar.Battle.Economy
         {
             if (!TryGetNextTier(researchType, out _))
             {
-                throw new InvalidOperationException($"{researchType} research has no tiers left.");
+                throw new InvalidOperationException($"{ResearchKeys.Get(researchType)} research has no tiers left.");
             }
 
             _completedTiers[researchType] = GetCompletedTiers(researchType) + 1;
@@ -55,6 +55,21 @@ namespace EmpireAtWar.Battle.Economy
         {
             return _completedTiers.TryGetValue(researchType, out int completedTiers) ? completedTiers : 0;
         }
+
+        public int GetRuleTiers(ResearchRule rule)
+        {
+            foreach (KeyValuePair<ResearchType, int> completed in _completedTiers)
+            {
+                if (GetDefinition(completed.Key).Rule == rule)
+                {
+                    return completed.Value;
+                }
+            }
+
+            return 0;
+        }
+
+        public ResearchDefinition GetDefinition(ResearchType researchType) => _lines[researchType].Definition;
 
         private void RecalculateMultipliers()
         {

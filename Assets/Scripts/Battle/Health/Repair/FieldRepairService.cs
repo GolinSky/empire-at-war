@@ -9,7 +9,7 @@ using UnityEngine;
 namespace EmpireAtWar.Battle.Health
 {
     /// <summary>
-    /// Host-only <see cref="ResearchType.FieldRepairs"/> rule: once a ship of a faction with the research has neither
+    /// Host-only <see cref="ResearchRule.FieldRepairs"/> rule: once a ship of a faction with the research has neither
     /// lost health nor had a target for <see cref="COMBAT_COOLDOWN_SECONDS"/>, it restores
     /// <see cref="PERCENT_PER_SECOND"/> of its hull and live hardpoints every second. It stacks with other repairs.
     /// </summary>
@@ -105,7 +105,7 @@ namespace EmpireAtWar.Battle.Health
 
         private bool HasResearch(PlayerId owner) =>
             _players.TryGetResearch(owner, out IFactionResearchModelObserver research) &&
-            research.GetCompletedTiers(ResearchType.FieldRepairs) > 0;
+            research.GetRuleTiers(ResearchRule.FieldRepairs) > 0;
 
         // Ships only: they are the units with a combat observer.
         private void HandleEntityAdded(IEntity entity)

@@ -125,9 +125,9 @@ namespace EmpireAtWar.Tutorial.Hints
                     return new QueuedRequestHintCondition(_faction, typeof(LevelUnitRequest));
                 case HintConditionId.ResearchQueued:
                     return new QueuedRequestHintCondition(_faction, typeof(ResearchUnitRequest));
-                case HintConditionId.ResearchBought: return new ResearchQueuedHintCondition(_faction, null);
-                case HintConditionId.EconomyResearchQueued: return new ResearchQueuedHintCondition(_faction, true);
-                case HintConditionId.FleetResearchQueued: return new ResearchQueuedHintCondition(_faction, false);
+                case HintConditionId.ResearchBought: return new ResearchQueuedHintCondition(_research, _faction, null);
+                case HintConditionId.EconomyResearchQueued: return new ResearchQueuedHintCondition(_research, _faction, true);
+                case HintConditionId.FleetResearchQueued: return new ResearchQueuedHintCondition(_research, _faction, false);
                 case HintConditionId.NewUnitQueued: return new NewUnitQueuedHintCondition(_faction);
                 case HintConditionId.MiningSiteCaptured: return Site(CaptureSiteKind.Mining, CaptureSiteStage.Captured);
                 case HintConditionId.MiningSiteBuilding: return Site(CaptureSiteKind.Mining, CaptureSiteStage.Building);

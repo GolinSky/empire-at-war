@@ -25,7 +25,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         /// <summary>
         /// Picks the cheapest unlocked next tier, not already being researched, among the lines that raise income
         /// (<paramref name="raisesIncome"/>) or among the combat lines. <paramref name="preferOrbital"/>: an open
-        /// <see cref="ResearchType.OrbitalWeapons"/> tier goes first (station assaults use its ion charge).
+        /// <see cref="ResearchRule.OrbitalWeapons"/> tier goes first (station assaults use its ion charge).
         /// </summary>
         internal bool TrySelectResearch(
             bool raisesIncome,
@@ -35,6 +35,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             selectedType = default;
             selectedTier = null;
+            int selectedPriority = 0;
             if (!raisesIncome && CountCombatResearchInProduction() >= EnemyProductionStrategy.MAX_ACTIVE_COMBAT_RESEARCH)
             {
                 return false;
@@ -45,17 +46,17 @@ namespace EmpireAtWar.Battle.EnemyAi
                 if (!_research.TryGetNextTier(researchType, out ResearchTierData tier) ||
                     RaisesIncome(tier) != raisesIncome ||
                     !_rules.IsLevelReached(tier.FactionData) ||
-                    !_rules.CanReserve<ResearchUnitRequest>(researchType.ToString(), tier.FactionData))
+                    !_rules.CanReserve<ResearchUnitRequest>(ResearchKeys.Get(researchType), tier.FactionData))
                 {
                     continue;
                 }
 
                 int priority = Priority(researchType, preferOrbital);
-                int selectedPriority = Priority(selectedType, preferOrbital);
                 if (selectedTier == null || priority > selectedPriority ||
                     priority == selectedPriority && tier.FactionData.Price < selectedTier.FactionData.Price)
                 {
                     selectedType = researchType;
+                    selectedPriority = priority;
                     selectedTier = tier;
                 }
             }
@@ -71,15 +72,12 @@ namespace EmpireAtWar.Battle.EnemyAi
                 _research.GetCompletedTiers(researchType) + 1);
         }
 
-        private static int Priority(ResearchType type, bool preferOrbital) =>
-            preferOrbital && type == ResearchType.OrbitalWeapons ? 3 : IncomePriority(type);
+        internal bool IsEconomy(ResearchType type) => _research.GetDefinition(type).IsEconomy;
 
-        private static int IncomePriority(ResearchType type) => type switch
-        {
-            ResearchType.IncreasedStationIncome => 2,
-            ResearchType.IncreasedProduction => 1,
-            _ => 0
-        };
+        internal bool IsOrbital(ResearchType type) => _research.GetDefinition(type).Rule == ResearchRule.OrbitalWeapons;
+
+        private int Priority(ResearchType type, bool preferOrbital) =>
+            preferOrbital && IsOrbital(type) ? int.MaxValue : _research.GetDefinition(type).AiPriority;
 
         private static bool RaisesIncome(ResearchTierData tier)
         {
@@ -101,7 +99,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             foreach (ResearchType researchType in _research.ResearchTypes)
             {
                 if (_research.TryGetNextTier(researchType, out ResearchTierData tier) && !RaisesIncome(tier) &&
-                    _purchaseProcessor.GetQueueRemainingTime(researchType.ToString()) > 0f)
+                    _purchaseProcessor.GetQueueRemainingTime(ResearchKeys.Get(researchType)) > 0f)
                 {
                     count++;
                 }

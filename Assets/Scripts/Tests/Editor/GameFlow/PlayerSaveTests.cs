@@ -36,12 +36,12 @@ namespace EmpireAtWar.Tests.Editor
         {
             FactionRoster roster = CreateRoster(TestFactions.EMPIRE);
             FactionResearchModel research = new FactionResearchModel(roster);
-            int tierCount = roster.ResearchLines[ResearchType.OrbitalWeapons].Tiers.Length;
+            int tierCount = roster.ResearchLines[TestResearch.ORBITAL_WEAPONS].Tiers.Length;
 
-            ResearchSave.RestoreAll(new[] { ResearchSave.Create(ResearchType.OrbitalWeapons, tierCount + 2) }, research);
+            ResearchSave.RestoreAll(new[] { ResearchSave.Create(TestResearch.ORBITAL_WEAPONS, tierCount + 2) }, research);
 
-            Assert.That(research.GetCompletedTiers(ResearchType.OrbitalWeapons), Is.EqualTo(tierCount));
-            Assert.That(research.TryGetNextTier(ResearchType.OrbitalWeapons, out _), Is.False);
+            Assert.That(research.GetCompletedTiers(TestResearch.ORBITAL_WEAPONS), Is.EqualTo(tierCount));
+            Assert.That(research.TryGetNextTier(TestResearch.ORBITAL_WEAPONS, out _), Is.False);
         }
 
         [Test]

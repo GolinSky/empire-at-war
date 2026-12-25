@@ -319,9 +319,9 @@ namespace EmpireAtWar.Tests.Editor
                 scheduler.Step(10f);
                 Assert.That(purchases.LastRequest, Is.TypeOf<ResearchUnitRequest>());
                 var miningResearch = (ResearchUnitRequest)purchases.LastRequest;
-                Assert.That(miningResearch.Key, Is.EqualTo(ResearchType.IncreasedProduction));
+                Assert.That(miningResearch.Key, Is.EqualTo(TestResearch.INCREASED_PRODUCTION));
                 Assert.That(miningResearch.Tier, Is.EqualTo(1));
-                research.Complete(ResearchType.IncreasedProduction);
+                research.Complete(TestResearch.INCREASED_PRODUCTION);
                 int miningLimit = factionModel.MiningFactions.First().Value.MaxCount;
                 for (int i = 0; i < miningLimit; i++)
                 {
@@ -379,14 +379,14 @@ namespace EmpireAtWar.Tests.Editor
                 Assert.That(purchases.Purchases.OfType<ShipUnitRequest>().Count(), Is.EqualTo(2));
 
                 purchases.IsUpgradingStation = false;
-                research.TryGetNextTier(ResearchType.IncreasedProduction, out ResearchTierData productionTier);
+                research.TryGetNextTier(TestResearch.INCREASED_PRODUCTION, out ResearchTierData productionTier);
                 factionModel.CurrentLevel = productionTier.FactionData.AvailableLevel;
                 scheduler.Step(10f);
                 Assert.That(purchases.LastRequest, Is.TypeOf<ResearchUnitRequest>());
                 // Station income may unlock at the same level and outranks production.
                 var incomeResearch = (ResearchUnitRequest)purchases.LastRequest;
                 Assert.That(incomeResearch.Key,
-                    Is.EqualTo(ResearchType.IncreasedProduction).Or.EqualTo(ResearchType.IncreasedStationIncome));
+                    Is.EqualTo(TestResearch.INCREASED_PRODUCTION).Or.EqualTo(TestResearch.INCREASED_STATION_INCOME));
                 Assert.That(incomeResearch.Tier, Is.EqualTo(research.GetCompletedTiers(incomeResearch.Key) + 1));
             }
             finally
@@ -1982,7 +1982,7 @@ namespace EmpireAtWar.Tests.Editor
                 EnemyFactionModel factionModel = CreateFactionModel(definition);
                 factionModel.CurrentLevel = 5;
                 FactionResearchModel research = new FactionResearchModel(CreateRoster(definition));
-                foreach (ResearchType income in new[] { ResearchType.IncreasedProduction, ResearchType.IncreasedStationIncome })
+                foreach (ResearchType income in new[] { TestResearch.INCREASED_PRODUCTION, TestResearch.INCREASED_STATION_INCOME })
                 {
                     while (research.TryGetNextTier(income, out _))
                     {
@@ -1998,13 +1998,13 @@ namespace EmpireAtWar.Tests.Editor
 
                 // The cheapest combat tiers are the ones running, so the next pick is another line.
                 ResearchType[] combatLines = research.ResearchTypes
-                    .Where(type => type is not (ResearchType.IncreasedProduction or ResearchType.IncreasedStationIncome))
+                    .Where(type => type is not (TestResearch.INCREASED_PRODUCTION or TestResearch.INCREASED_STATION_INCOME))
                     .OrderBy(type => research.TryGetNextTier(type, out ResearchTierData tier) ? tier.FactionData.Price : 0)
                     .ToArray();
                 var purchaseProcessor = new RecordingPurchaseProcessor();
                 foreach (ResearchType line in combatLines.Take(running))
                 {
-                    purchaseProcessor.RunningBuilds.Add(line.ToString());
+                    purchaseProcessor.RunningBuilds.Add(ResearchKeys.Get(line));
                 }
 
                 research.TryGetNextTier(combatLines[running], out ResearchTierData nextTier);
@@ -2072,7 +2072,7 @@ namespace EmpireAtWar.Tests.Editor
                 EnemyUnitLimitModel unitLimitModel = new EnemyUnitLimitModel();
                 ReserveEconomicFloor(factionModel, unitLimitModel, factionModel.MiningFactions.First().Value.MaxCount);
                 ReserveDefensePlatform(factionModel, unitLimitModel);
-                Assert.That(research.TryGetNextTier(ResearchType.IncreasedStationIncome, out ResearchTierData tier),
+                Assert.That(research.TryGetNextTier(TestResearch.INCREASED_STATION_INCOME, out ResearchTierData tier),
                     Is.True);
 
                 // No ships are listed, so the minimum-fleet rule cannot claim the purchase.
@@ -2111,7 +2111,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 Assert.That(purchaseProcessor.LastRequest, Is.TypeOf<ResearchUnitRequest>());
                 ResearchUnitRequest request = (ResearchUnitRequest)purchaseProcessor.LastRequest;
-                Assert.That(request.Key, Is.EqualTo(ResearchType.IncreasedStationIncome));
+                Assert.That(request.Key, Is.EqualTo(TestResearch.INCREASED_STATION_INCOME));
                 Assert.That(request.Tier, Is.EqualTo(1));
 
                 // While the tier is in progress its reservation keeps the AI from buying the line again.

@@ -421,15 +421,14 @@ namespace EmpireAtWar.Battle.EnemyAi
             bool canResearchIncome = _researchPicker.TrySelectResearch(true, out ResearchType incomeResearch,
                                          out ResearchTierData incomeTier) &&
                                      _rules.IsAffordable(incomeTier.FactionData);
-            bool canResearchPriorityIncome = canResearchIncome &&
-                incomeResearch is ResearchType.IncreasedProduction or ResearchType.IncreasedStationIncome;
+            bool canResearchPriorityIncome = canResearchIncome && _researchPicker.IsEconomy(incomeResearch);
             // User 2026-12-06: orbital weapons come during a station assault, for the ion charge against its shields.
             bool assaulting = _stateProvider.AssaultsBase;
             bool canResearchCombat = _researchPicker.TrySelectResearch(false, out ResearchType combatResearch,
                                          out ResearchTierData combatTier, preferOrbital: assaulting) &&
                                      _rules.IsAffordable(combatTier.FactionData) &&
                                      BattleClock.CurrentElapsed >= _nextCombatResearchTime;
-            bool orbitalForAssault = canResearchCombat && assaulting && combatResearch == ResearchType.OrbitalWeapons;
+            bool orbitalForAssault = canResearchCombat && assaulting && _researchPicker.IsOrbital(combatResearch);
             // P6: at the unit cap the ship waits for a free slot, not for money: research is not held back.
             if (savingForShip && !shipBlockedByCapacity)
             {
@@ -458,7 +457,7 @@ namespace EmpireAtWar.Battle.EnemyAi
             // Plan Step 4: combat research also leaves the money of a kept plan pick, under the exemptions above
             // (orbital weapons for a station assault; P6 at the unit cap).
             if (canResearchCombat && !orbitalForAssault && !shipBlockedByCapacity &&
-                !_plan.LeavesSavedMoney("combatResearch", combatResearch.ToString(), combatTier.FactionData.Price))
+                !_plan.LeavesSavedMoney("combatResearch", ResearchKeys.Get(combatResearch), combatTier.FactionData.Price))
             {
                 canResearchCombat = false;
             }

@@ -25,7 +25,7 @@ namespace EmpireAtWar.Tutorial.Hints
         {
             if (IsMet) return;
             foreach (ResearchType type in _research.ResearchTypes)
-                if ((!_isEconomy.HasValue || ResearchGroup.IsEconomy(type) == _isEconomy.Value) &&
+                if ((!_isEconomy.HasValue || _research.GetDefinition(type).IsEconomy == _isEconomy.Value) &&
                     _research.TryGetNextTier(type, out ResearchTierData tier) &&
                     tier.FactionData.AvailableLevel <= _faction.CurrentLevel &&
                     _economy.Money >= tier.FactionData.Price)

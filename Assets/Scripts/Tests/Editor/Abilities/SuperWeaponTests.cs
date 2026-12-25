@@ -165,7 +165,7 @@ namespace EmpireAtWar.Tests.Editor
             {
                 FactionDefinition faction = AssetDatabase.LoadAssetAtPath<FactionDefinition>(
                     AssetDatabase.GUIDToAssetPath(guid));
-                Assert.That(faction.ResearchLines.TryGetValue(ResearchType.OrbitalWeapons, out ResearchLineData line),
+                Assert.That(faction.ResearchLines.TryGetValue(TestResearch.ORBITAL_WEAPONS, out ResearchLineData line),
                     Is.True, $"{faction.name} has no Orbital Weapons research.");
                 checkedLines++;
                 for (int tier = 1; tier <= line.Tiers.Length; tier++)

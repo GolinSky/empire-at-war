@@ -24,6 +24,7 @@ MonoBehaviour:
       iconKey: 60d91c69afc54ad4fa9b45f6990ff8af:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Providence
       <MaxCount>k__BackingField: 20
       <AvailableLevel>k__BackingField: 4
@@ -40,6 +41,7 @@ MonoBehaviour:
       iconKey: dcdfa3aa3e1fabb44b5e337f8aa8370f:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Recusant
       <MaxCount>k__BackingField: 30
       <AvailableLevel>k__BackingField: 3
@@ -56,6 +58,7 @@ MonoBehaviour:
       iconKey: abf3987a701188747b639680e9203c3e:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Munificent
       <MaxCount>k__BackingField: 40
       <AvailableLevel>k__BackingField: 2
@@ -72,6 +75,7 @@ MonoBehaviour:
       iconKey: 8128fcc8b8e454e47ab592309d37208e:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Lucrehulk
       <MaxCount>k__BackingField: 40
       <AvailableLevel>k__BackingField: 5
@@ -88,6 +92,7 @@ MonoBehaviour:
       iconKey: 026b6c5cca68d9b49918db3c7c0c0a5f:21300000
       isHero: 0
       isUnique: 1
+      isRepairPlatform: 0
       <Name>k__BackingField: Malevolence
       <MaxCount>k__BackingField: 1
       <AvailableLevel>k__BackingField: 5
@@ -104,6 +109,7 @@ MonoBehaviour:
       iconKey: 5f8bc4a82cc113244b19a13b489bb0f0:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Captor-class Carrier
       <MaxCount>k__BackingField: 20
       <AvailableLevel>k__BackingField: 2
@@ -120,6 +126,7 @@ MonoBehaviour:
       iconKey: c204e9888dc32854493ab00345e38bf4:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Patrol Frigate
       <MaxCount>k__BackingField: 20
       <AvailableLevel>k__BackingField: 1
@@ -136,6 +143,7 @@ MonoBehaviour:
       iconKey: 69c29902694322d4aacf1446e4b7f487:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: C-9979 Lander
       <MaxCount>k__BackingField: 20
       <AvailableLevel>k__BackingField: 1
@@ -152,6 +160,7 @@ MonoBehaviour:
       iconKey: f7655a1be55b2a74aa984b640ec46f5d:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Dispatcher-class Frigate
       <MaxCount>k__BackingField: 10
       <AvailableLevel>k__BackingField: 3
@@ -168,6 +177,7 @@ MonoBehaviour:
       iconKey: af913e547595237409f81ee21d82b267:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Invincible
       <MaxCount>k__BackingField: 20
       <AvailableLevel>k__BackingField: 5
@@ -184,6 +194,7 @@ MonoBehaviour:
       iconKey: 929de4fd7db737646a0df2a72d3404af:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Bulwark Mk1
       <MaxCount>k__BackingField: 10
       <AvailableLevel>k__BackingField: 3
@@ -200,6 +211,7 @@ MonoBehaviour:
       iconKey: 6659a938f240057468564cb0ee980865:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Wavecrest-class Frigate
       <MaxCount>k__BackingField: 10
       <AvailableLevel>k__BackingField: 2
@@ -216,6 +228,7 @@ MonoBehaviour:
       iconKey: 868302fc85b4fef429aefdbe75fef36b:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Recusant Dreadnought
       <MaxCount>k__BackingField: 20
       <AvailableLevel>k__BackingField: 5
@@ -232,6 +245,7 @@ MonoBehaviour:
       iconKey: a1f8bfa9146242d981a63136ff2190b3:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: DH-Omni Supply Ship
       <MaxCount>k__BackingField: 10
       <AvailableLevel>k__BackingField: 4
@@ -248,6 +262,7 @@ MonoBehaviour:
       iconKey: 34af1e9f1e28dc242a62e5ea6c6ecf71:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Bulwark Mk II
       <MaxCount>k__BackingField: 10
       <AvailableLevel>k__BackingField: 4
@@ -264,6 +279,7 @@ MonoBehaviour:
       iconKey: f786c5540a32883458104436e8362962:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Lupus Missile Frigate
       <MaxCount>k__BackingField: 10
       <AvailableLevel>k__BackingField: 2
@@ -280,6 +296,7 @@ MonoBehaviour:
       iconKey: d30c4e015c7eb8b4786c009c186ed7df:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Diamond-class Cruiser
       <MaxCount>k__BackingField: 30
       <AvailableLevel>k__BackingField: 2
@@ -296,6 +313,7 @@ MonoBehaviour:
       iconKey: 60d91c69afc54ad4fa9b45f6990ff8af:21300000
       isHero: 1
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: "Invisible Hand \u2014 Grievous"
       <MaxCount>k__BackingField: 1
       <AvailableLevel>k__BackingField: 3
@@ -312,6 +330,7 @@ MonoBehaviour:
       iconKey: b748d98dc1d95e640a4bd2ffc2bdfc37:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Interceptor Frigate
       <MaxCount>k__BackingField: 10
       <AvailableLevel>k__BackingField: 1
@@ -328,6 +347,7 @@ MonoBehaviour:
       iconKey: 0a7555e6c15d476428100d5302b5d4e5:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: IPV-1
       <MaxCount>k__BackingField: 10
       <AvailableLevel>k__BackingField: 1
@@ -344,6 +364,7 @@ MonoBehaviour:
       iconKey: 03a9f5aeb3e3203498199f29a68e2469:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Mandalorian Keldabe
       <MaxCount>k__BackingField: 3
       <AvailableLevel>k__BackingField: 4
@@ -361,6 +382,7 @@ MonoBehaviour:
       iconKey: 6475693b4e9a23943aa6f6d43d698437:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Belbullab-22 Squadron
       <MaxCount>k__BackingField: 10
       <AvailableLevel>k__BackingField: 3
@@ -377,6 +399,7 @@ MonoBehaviour:
       iconKey: 0148d1e047b1c024494b31fb02e655ed:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Advanced Droid Bomber Squadron
       <MaxCount>k__BackingField: 10
       <AvailableLevel>k__BackingField: 1
@@ -393,6 +416,7 @@ MonoBehaviour:
       iconKey: 9fcb02cde6a89f84a91b532e31af44f4:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Vulture Droid Squadron
       <MaxCount>k__BackingField: 10
       <AvailableLevel>k__BackingField: 1
@@ -409,6 +433,7 @@ MonoBehaviour:
       iconKey: f3ead6a21f6b16e43b11d8b28a159db2:21300000
       isHero: 1
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: "Jango Fett \u2014 Slave I"
       <MaxCount>k__BackingField: 1
       <AvailableLevel>k__BackingField: 2
@@ -425,6 +450,7 @@ MonoBehaviour:
       iconKey: cc23652a48fda724ea466faf46c57032:21300000
       isHero: 1
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: "Asajj Ventress \u2014 Ginivex"
       <MaxCount>k__BackingField: 1
       <AvailableLevel>k__BackingField: 2
@@ -441,6 +467,7 @@ MonoBehaviour:
       iconKey: 2ad40480f52fcfd4ba5458a7fe8aee1a:21300000
       isHero: 1
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: "Sev'rance Tann \u2014 Ginivex"
       <MaxCount>k__BackingField: 1
       <AvailableLevel>k__BackingField: 2
@@ -457,6 +484,7 @@ MonoBehaviour:
       iconKey: cbb36475babac7c448e384cde9579370:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Hyena-class Bomber Squadron
       <MaxCount>k__BackingField: 10
       <AvailableLevel>k__BackingField: 3
@@ -473,6 +501,7 @@ MonoBehaviour:
       iconKey: 38a69a6c0e25f524f853338e8cc67368:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Droid Tri-Fighter Squadron
       <MaxCount>k__BackingField: 10
       <AvailableLevel>k__BackingField: 2
@@ -489,6 +518,7 @@ MonoBehaviour:
       iconKey: 8e1800692ceae994ba2a03fb9824547e:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Mankvim-814 Interceptor Squadron
       <MaxCount>k__BackingField: 10
       <AvailableLevel>k__BackingField: 1
@@ -505,6 +535,7 @@ MonoBehaviour:
       iconKey: 33233fd13b8048f4c8c57d95aa9fe5ff:21300000
       isHero: 0
       isUnique: 0
+      isRepairPlatform: 0
       <Name>k__BackingField: Coyote Bomber Squadron
       <MaxCount>k__BackingField: 10
       <AvailableLevel>k__BackingField: 1
@@ -517,6 +548,7 @@ MonoBehaviour:
     keyValue:
     - key: 0
       value:
+        definition: {fileID: 11400000, guid: 61aca95398b4bda44b3e07c1fd20d4e3, type: 2}
         tiers:
         - factionData:
             displayName: Production I
@@ -526,6 +558,7 @@ MonoBehaviour:
             iconKey: 1ef035bcae2fad145ab8ce8fa5776004:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Increased Production I
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 1
@@ -546,6 +579,7 @@ MonoBehaviour:
             iconKey: 1ef035bcae2fad145ab8ce8fa5776004:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Increased Production II
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 3
@@ -560,6 +594,7 @@ MonoBehaviour:
             multiplier: 1.4
     - key: 1
       value:
+        definition: {fileID: 11400000, guid: de91f7de7acd02a49a1e26dd82842859, type: 2}
         tiers:
         - factionData:
             displayName: Weapons I
@@ -569,6 +604,7 @@ MonoBehaviour:
             iconKey: 84c93b9211168f64bb4f04d91c77bf0a:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Improved Weapons I
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 2
@@ -589,6 +625,7 @@ MonoBehaviour:
             iconKey: 84c93b9211168f64bb4f04d91c77bf0a:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Improved Weapons II
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 3
@@ -609,6 +646,7 @@ MonoBehaviour:
             iconKey: 84c93b9211168f64bb4f04d91c77bf0a:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Improved Weapons III
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 5
@@ -623,6 +661,7 @@ MonoBehaviour:
             multiplier: 1.25
     - key: 2
       value:
+        definition: {fileID: 11400000, guid: f4a4d3657bdf9b149bb97e68f1071c3c, type: 2}
         tiers:
         - factionData:
             displayName: Shields I
@@ -632,6 +671,7 @@ MonoBehaviour:
             iconKey: 46e861879378cc441bb7260e899b7559:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Enhanced Shields I
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 2
@@ -652,6 +692,7 @@ MonoBehaviour:
             iconKey: 46e861879378cc441bb7260e899b7559:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Enhanced Shields II
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 3
@@ -672,6 +713,7 @@ MonoBehaviour:
             iconKey: 46e861879378cc441bb7260e899b7559:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Enhanced Shields III
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 5
@@ -686,6 +728,7 @@ MonoBehaviour:
             multiplier: 1.25
     - key: 3
       value:
+        definition: {fileID: 11400000, guid: 5fd8da286d8dc6d47a504b1ce3f37f32, type: 2}
         tiers:
         - factionData:
             displayName: Engines I
@@ -695,6 +738,7 @@ MonoBehaviour:
             iconKey: 129f6cb74bcbfd146abb8dcd483d2864:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Enhanced Engines I
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 2
@@ -715,6 +759,7 @@ MonoBehaviour:
             iconKey: 129f6cb74bcbfd146abb8dcd483d2864:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Enhanced Engines II
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 3
@@ -735,6 +780,7 @@ MonoBehaviour:
             iconKey: 129f6cb74bcbfd146abb8dcd483d2864:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Enhanced Engines III
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 5
@@ -749,6 +795,7 @@ MonoBehaviour:
             multiplier: 1.15
     - key: 4
       value:
+        definition: {fileID: 11400000, guid: 6a5a943fa7198ea48934b141d1b03f3e, type: 2}
         tiers:
         - factionData:
             displayName: Defenses I
@@ -758,6 +805,7 @@ MonoBehaviour:
             iconKey: fd2f2005d81ff1545af20e1feec39c0e:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Improved Defenses I
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 1
@@ -778,6 +826,7 @@ MonoBehaviour:
             iconKey: fd2f2005d81ff1545af20e1feec39c0e:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Improved Defenses II
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 3
@@ -798,6 +847,7 @@ MonoBehaviour:
             iconKey: fd2f2005d81ff1545af20e1feec39c0e:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Improved Defenses III
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 5
@@ -812,6 +862,7 @@ MonoBehaviour:
             multiplier: 1.5
     - key: 5
       value:
+        definition: {fileID: 11400000, guid: 39cc50662ae8ae246b87337de6a28d95, type: 2}
         tiers:
         - factionData:
             displayName: Structures
@@ -821,6 +872,7 @@ MonoBehaviour:
             iconKey: b73f9718576eb694bb3badc9b47afc43:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Reinforced Structures
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 2
@@ -835,6 +887,7 @@ MonoBehaviour:
             multiplier: 0.85
     - key: 6
       value:
+        definition: {fileID: 11400000, guid: 9695dfc697f3f5a408166dbca7bde882, type: 2}
         tiers:
         - factionData:
             displayName: Income I
@@ -843,6 +896,7 @@ MonoBehaviour:
             iconKey: 5555e458b6d140f9aeeee10a133cb94b:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Increased Station Income I
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 3
@@ -862,6 +916,7 @@ MonoBehaviour:
             iconKey: 5555e458b6d140f9aeeee10a133cb94b:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Increased Station Income II
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 4
@@ -876,6 +931,7 @@ MonoBehaviour:
             multiplier: 1.4
     - key: 7
       value:
+        definition: {fileID: 11400000, guid: cdb4482090aa0194d985b22361f51699, type: 2}
         tiers:
         - factionData:
             displayName: Orbital I
@@ -884,6 +940,7 @@ MonoBehaviour:
             iconKey: 632f1f446bdb46678c7eeeced2c6917d:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Orbital Weapons I
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 2
@@ -900,6 +957,7 @@ MonoBehaviour:
             iconKey: 632f1f446bdb46678c7eeeced2c6917d:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Orbital Weapons II
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 4
@@ -916,6 +974,7 @@ MonoBehaviour:
             iconKey: 632f1f446bdb46678c7eeeced2c6917d:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Orbital Weapons III
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 5
@@ -927,6 +986,7 @@ MonoBehaviour:
           effects: []
     - key: 8
       value:
+        definition: {fileID: 11400000, guid: 9a7b000eacd224b4e956f03b6d7e99c4, type: 2}
         tiers:
         - factionData:
             displayName: Field Repairs
@@ -937,6 +997,7 @@ MonoBehaviour:
             iconKey: 38de4e8d48bc5ef40a05bce0a73b598e:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Field Repairs
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 4
@@ -948,6 +1009,7 @@ MonoBehaviour:
           effects: []
     - key: 9
       value:
+        definition: {fileID: 11400000, guid: e3f4b114cfaf3d94b84bb796a54556c5, type: 2}
         tiers:
         - factionData:
             displayName: Fortification I
@@ -957,6 +1019,7 @@ MonoBehaviour:
             iconKey: 3ff66a9c1b175d843b4d7f0d774d8742:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Fortified Structures I
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 1
@@ -980,6 +1043,7 @@ MonoBehaviour:
             iconKey: 3ff66a9c1b175d843b4d7f0d774d8742:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Fortified Structures II
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 3
@@ -1003,6 +1067,7 @@ MonoBehaviour:
             iconKey: 3ff66a9c1b175d843b4d7f0d774d8742:21300000
             isHero: 0
             isUnique: 0
+            isRepairPlatform: 0
             <Name>k__BackingField: Fortified Structures III
             <MaxCount>k__BackingField: 1
             <AvailableLevel>k__BackingField: 5

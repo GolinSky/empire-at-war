@@ -1,16 +1,10 @@
 namespace EmpireAtWar.Battle.Economy
 {
+    /// <summary>
+    /// The number of one research line, as its <see cref="ResearchDefinition"/> declares it. No named values on
+    /// purpose: a new line is a new definition asset, not new code. A game that must name one keeps its own constants.
+    /// </summary>
     public enum ResearchType
     {
-        IncreasedProduction = 0,
-        ImprovedWeapons = 1,
-        EnhancedShields = 2,
-        EnhancedEngines = 3,
-        ImprovedDefenses = 4,
-        ReinforcedStructures = 5,
-        IncreasedStationIncome = 6,
-        OrbitalWeapons = 7,
-        FieldRepairs = 8,
-        FortifiedStructures = 9,
     }
 }

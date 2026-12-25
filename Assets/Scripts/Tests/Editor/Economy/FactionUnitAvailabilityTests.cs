@@ -71,7 +71,7 @@ namespace EmpireAtWar.Tests.Editor
                 view.SetResearch(research);
                 view.AssignPresenter(new UnlockedPresenter(CreatePresenter(model))
                 {
-                    LevelGatedData = roster.ResearchLines[ResearchType.IncreasedProduction].Tiers[1].FactionData
+                    LevelGatedData = roster.ResearchLines[TestResearch.INCREASED_PRODUCTION].Tiers[1].FactionData
                 });
                 view.SetData(roster);
                 view.SetUnitRequestFactory(new UnitRequestFactory());
@@ -103,9 +103,9 @@ namespace EmpireAtWar.Tests.Editor
                 }
                 var researchCards = hud.ProductionMenus.ResearchCards.GetComponentsInChildren<FactionUnitView>(true);
                 Assert.That(researchCards.Any(card => card.Request is ResearchUnitRequest
-                    { Key: ResearchType.IncreasedProduction }), Is.True);
+                    { Key: TestResearch.INCREASED_PRODUCTION }), Is.True);
                 Assert.That(researchCards.Any(card => card.Request is ResearchUnitRequest
-                    { Key: ResearchType.IncreasedStationIncome }), Is.True);
+                    { Key: TestResearch.INCREASED_STATION_INCOME }), Is.True);
                 Assert.That(researchCards.All(card => card.Request is ResearchUnitRequest or
                     LevelUnitRequest or SecondStationLevelUnitRequest), Is.True);
                 Assert.That(researchCards.Single(card => card.Request is LevelUnitRequest).Request,
@@ -196,12 +196,12 @@ namespace EmpireAtWar.Tests.Editor
                 ResearchBuffIcon[] buffs = buffRow.GetComponentsInChildren<ResearchBuffIcon>(true)
                     .Where(buff => buff.gameObject.activeSelf).ToArray();
                 Assert.That(buffs.Length, Is.EqualTo(research.ResearchTypes.Count));
-                Sprite productionStatusIcon = roster.ResearchLines[ResearchType.IncreasedProduction].Tiers[0].FactionData.Icon;
+                Sprite productionStatusIcon = roster.ResearchLines[TestResearch.INCREASED_PRODUCTION].Tiers[0].FactionData.Icon;
                 if (useLargeResearchTiles)
                 {
                     var layout = new SerializedObject(serializedMenus.FindProperty("largeResearchTiles").objectReferenceValue);
                     productionStatusIcon = (Sprite)layout.FindProperty("statusIcons")
-                        .GetArrayElementAtIndex((int)ResearchType.IncreasedProduction).objectReferenceValue;
+                        .GetArrayElementAtIndex((int)TestResearch.INCREASED_PRODUCTION).objectReferenceValue;
                 }
                 Assert.That(productionStatusIcon, Is.Not.Null);
                 var productionBuff = new SerializedObject(buffs.Single(buff =>
@@ -244,15 +244,15 @@ namespace EmpireAtWar.Tests.Editor
                 view.RefreshAvailability(10000f, false);
                 Assert.That(researchMarker.activeSelf || structuresMarker.activeSelf, Is.False);
 
-                research.Complete(ResearchType.IncreasedProduction);
+                research.Complete(TestResearch.INCREASED_PRODUCTION);
                 Assert.That(productionTier.text, Is.EqualTo("I"));
                 Assert.That(researchMarker.activeSelf, Is.False, "The next tier is still locked.");
-                int unlockLevel = roster.ResearchLines[ResearchType.IncreasedProduction].Tiers[1].FactionData
+                int unlockLevel = roster.ResearchLines[TestResearch.INCREASED_PRODUCTION].Tiers[1].FactionData
                     .AvailableLevel;
                 while (model.CurrentLevel < unlockLevel)
                     model.CompleteLevelUpgrade();
                 var unlockedTier = menus.ResearchCards.GetComponentsInChildren<FactionUnitView>(true)
-                    .Single(card => card.Request is ResearchUnitRequest { Key: ResearchType.IncreasedProduction });
+                    .Single(card => card.Request is ResearchUnitRequest { Key: TestResearch.INCREASED_PRODUCTION });
                 Assert.That(unlockedTier.gameObject.activeSelf, Is.True);
                 Assert.That(researchMarker.activeSelf, Is.True);
                 Assert.That(structuresMarker.activeSelf, Is.False);
@@ -474,7 +474,7 @@ namespace EmpireAtWar.Tests.Editor
                     .SetValue(data, true);
             UnitRequest request = kind switch
             {
-                "Research" => new ResearchUnitRequest(data, ResearchType.ImprovedWeapons, 1),
+                "Research" => new ResearchUnitRequest(data, TestResearch.IMPROVED_WEAPONS, 1),
                 "Level" => new LevelUnitRequest(data, 1),
                 "Structure" => new MiningFacilityUnitRequest(data, TestMiningFacilities.COMMON_MINER),
                 "Defense" => new DefendPlatformUnitRequest(data, TestDefendPlatforms.XQ6),

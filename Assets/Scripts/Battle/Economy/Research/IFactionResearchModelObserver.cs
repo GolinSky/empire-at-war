@@ -17,6 +17,11 @@ namespace EmpireAtWar.Battle.Economy
 
         int GetCompletedTiers(ResearchType researchType);
 
+        /// <summary>Completed tiers of the line that drives the rule; 0 when the faction has no such line.</summary>
+        int GetRuleTiers(ResearchRule rule);
+
+        ResearchDefinition GetDefinition(ResearchType researchType);
+
         float GetMultiplier(ResearchStat stat, ShipClass shipClass);
     }
 }

@@ -52,7 +52,7 @@ namespace EmpireAtWar.Composition
                 LoadingCheckpoints.Mark(LoadingCheckpoint.AddressablesInitialized);
                 BeginProjectPreloads();
                 await Assets.CompletePreloadsAsync(cancellationToken);
-                RegisterFactionLogKeys();
+                RegisterFactionKeys();
                 RegisterUnitKeys();
                 PlanetKeys.Register(_planets);
                 SceneType scene = Assets.Load<SceneData>(nameof(SceneData)).GetCurrentScene();
@@ -95,11 +95,12 @@ namespace EmpireAtWar.Composition
             Assets.BeginPreloadComponent<PopupBlockerUi>(nameof(PopupBlockerUi));
         }
 
-        private void RegisterFactionLogKeys()
+        private void RegisterFactionKeys()
         {
             foreach (FactionDefinition faction in Assets.Load<FactionCatalog>(nameof(FactionCatalog)).Factions)
             {
                 FactionLogKeys.Register(faction.Id, faction.Key);
+                ResearchKeys.Register(faction);
             }
         }
 

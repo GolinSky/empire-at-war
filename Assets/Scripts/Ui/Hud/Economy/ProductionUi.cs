@@ -142,7 +142,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
 
             if (_research.ResearchTypes.Count == 0) _productionMenus.HideResearch();
             tooltipHover.Register(_productionMenus.ResearchTooltip);
-            foreach (ResearchType researchType in _research.ResearchTypes.OrderByDescending(ResearchGroup.IsEconomy))
+            foreach (ResearchType researchType in _research.ResearchTypes.OrderByDescending(type => _research.GetDefinition(type).IsEconomy))
             {
                 ResearchBuffIcon buff = _productionMenus.CreateResearchBuff();
                 _researchBuffs.Add(researchType, buff);
@@ -545,7 +545,7 @@ namespace EmpireAtWar.Ui.Hud.Economy
                         if (firstScout == null) firstScout = unitUi;
                         break;
                     case ResearchUnitRequest research:
-                        bool isEconomy = ResearchGroup.IsEconomy(research.Key);
+                        bool isEconomy = _research.GetDefinition(research.Key).IsEconomy;
                         if (isEconomy && economyResearch == null) economyResearch = unitUi;
                         if (!isEconomy && fleetResearch == null) fleetResearch = unitUi;
                         break;

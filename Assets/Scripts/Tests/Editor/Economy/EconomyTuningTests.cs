@@ -29,7 +29,8 @@ namespace EmpireAtWar.Tests.Editor
         public void ResearchRoster_ContainsEveryResearchLine(string faction)
         {
             var research = new FactionResearchModel(CreateRoster(faction));
-            Assert.That(research.ResearchTypes, Is.EquivalentTo(System.Enum.GetValues(typeof(ResearchType))));
+            Assert.That(research.ResearchTypes, Is.EquivalentTo(
+                EditorResearchCatalog.LoadAll().Select(definition => definition.ResearchType)));
         }
 
         [TestCase("Empire")]
@@ -40,12 +41,12 @@ namespace EmpireAtWar.Tests.Editor
         public void StationResearch_ReplacesTierAndDoesNotChangeMiningResearch(string faction)
         {
             FactionRoster roster = CreateRoster(faction);
-            ResearchTierData[] tiers = roster.ResearchLines[ResearchType.IncreasedStationIncome].Tiers;
+            ResearchTierData[] tiers = roster.ResearchLines[TestResearch.INCREASED_STATION_INCOME].Tiers;
             Assert.That(tiers, Has.Length.GreaterThanOrEqualTo(2));
-            float mining1 = TierMultiplier(roster, ResearchType.IncreasedProduction, 1, ResearchStat.Income);
-            float mining2 = TierMultiplier(roster, ResearchType.IncreasedProduction, 2, ResearchStat.Income);
-            float station1 = TierMultiplier(roster, ResearchType.IncreasedStationIncome, 1, ResearchStat.StationIncome);
-            float station2 = TierMultiplier(roster, ResearchType.IncreasedStationIncome, 2, ResearchStat.StationIncome);
+            float mining1 = TierMultiplier(roster, TestResearch.INCREASED_PRODUCTION, 1, ResearchStat.Income);
+            float mining2 = TierMultiplier(roster, TestResearch.INCREASED_PRODUCTION, 2, ResearchStat.Income);
+            float station1 = TierMultiplier(roster, TestResearch.INCREASED_STATION_INCOME, 1, ResearchStat.StationIncome);
+            float station2 = TierMultiplier(roster, TestResearch.INCREASED_STATION_INCOME, 2, ResearchStat.StationIncome);
             Assert.That(mining1, Is.GreaterThan(1f));
             Assert.That(mining2, Is.GreaterThan(mining1));
             Assert.That(station1, Is.GreaterThan(1f));
@@ -53,17 +54,17 @@ namespace EmpireAtWar.Tests.Editor
 
             FactionResearchModel research = new FactionResearchModel(roster);
             Assert.That(research.StationIncomeMultiplier, Is.EqualTo(1f));
-            research.Complete(ResearchType.IncreasedProduction);
+            research.Complete(TestResearch.INCREASED_PRODUCTION);
             Assert.That(research.IncomeMultiplier, Is.EqualTo(mining1).Within(0.0001f));
             Assert.That(research.StationIncomeMultiplier, Is.EqualTo(1f));
 
-            research.Complete(ResearchType.IncreasedStationIncome);
+            research.Complete(TestResearch.INCREASED_STATION_INCOME);
             Assert.That(research.StationIncomeMultiplier, Is.EqualTo(station1).Within(0.0001f));
             Assert.That(research.IncomeMultiplier, Is.EqualTo(mining1).Within(0.0001f));
-            research.Complete(ResearchType.IncreasedStationIncome);
+            research.Complete(TestResearch.INCREASED_STATION_INCOME);
             Assert.That(research.StationIncomeMultiplier, Is.EqualTo(station2).Within(0.0001f), "A tier replaces the previous one.");
             Assert.That(research.IncomeMultiplier, Is.EqualTo(mining1).Within(0.0001f));
-            research.Complete(ResearchType.IncreasedProduction);
+            research.Complete(TestResearch.INCREASED_PRODUCTION);
             Assert.That(research.IncomeMultiplier, Is.EqualTo(mining2).Within(0.0001f));
             Assert.That(research.StationIncomeMultiplier, Is.EqualTo(station2).Within(0.0001f));
         }
@@ -99,11 +100,11 @@ namespace EmpireAtWar.Tests.Editor
                 float baseIncome = stationIncome + economy.Income;
                 Assert.That(economy.TotalIncome, Is.EqualTo(baseIncome).Within(0.0001f));
                 economy.AddProvider(new FixedIncomeProvider());
-                research.Complete(ResearchType.IncreasedStationIncome);
+                research.Complete(TestResearch.INCREASED_STATION_INCOME);
                 Assert.That(economy.TotalIncome, Is.EqualTo(baseIncome * research.StationIncomeMultiplier + 60f).Within(0.0001f));
                 Assert.That(economy.IncomeBreakdown.StationResearchBonus,
                     Is.EqualTo(baseIncome * (research.StationIncomeMultiplier - 1f)).Within(0.0001f));
-                research.Complete(ResearchType.IncreasedStationIncome);
+                research.Complete(TestResearch.INCREASED_STATION_INCOME);
                 Assert.That(economy.TotalIncome, Is.EqualTo(baseIncome * research.StationIncomeMultiplier + 60f).Within(0.0001f));
                 Assert.That(research.StationIncomeMultiplier, Is.GreaterThan(1f));
             }
@@ -288,8 +289,8 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 hostMine.Register();
-                hostResearch.Complete(ResearchType.IncreasedStationIncome);
-                allyResearch.Complete(ResearchType.IncreasedProduction);
+                hostResearch.Complete(TestResearch.INCREASED_STATION_INCOME);
+                allyResearch.Complete(TestResearch.INCREASED_PRODUCTION);
                 float incomeAtMoneyChanged = -1f;
                 clientMoney.OnMoneyChanged += _ => incomeAtMoneyChanged = client.TotalIncome;
                 clientState.Apply(hostState.Capture());
@@ -305,7 +306,7 @@ namespace EmpireAtWar.Tests.Editor
 
                 var clientMine = new FixedIncomeProvider();
                 client.AddProvider(clientMine);
-                clientResearch.Complete(ResearchType.IncreasedStationIncome);
+                clientResearch.Complete(TestResearch.INCREASED_STATION_INCOME);
                 client.RemoveProvider(clientMine);
                 Assert.That(client.TotalIncome, Is.EqualTo(host.TotalIncome),
                     "Local provider and research changes must not overwrite the host's income.");

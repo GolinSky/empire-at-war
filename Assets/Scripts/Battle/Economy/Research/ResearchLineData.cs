@@ -9,12 +9,16 @@ namespace EmpireAtWar.Battle.Economy
     [Serializable]
     public class ResearchLineData
     {
+        [SerializeField] private ResearchDefinition definition;
         [SerializeField] private ResearchTierData[] tiers;
+
+        public ResearchDefinition Definition => definition;
 
         public ResearchTierData[] Tiers => tiers;
 
-        public ResearchLineData(ResearchTierData[] tiers)
+        public ResearchLineData(ResearchDefinition definition, ResearchTierData[] tiers)
         {
+            this.definition = definition;
             this.tiers = tiers;
         }
 
@@ -30,7 +34,7 @@ namespace EmpireAtWar.Battle.Economy
                 count--;
             }
 
-            return new ResearchLineData(tiers.Take(count).ToArray());
+            return new ResearchLineData(definition, tiers.Take(count).ToArray());
         }
 
         /// <summary>

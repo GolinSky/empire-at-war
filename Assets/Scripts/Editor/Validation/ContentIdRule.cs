@@ -16,6 +16,7 @@ namespace EmpireAtWar.Editor.Validation
         public const string DUPLICATE_KEY = "id.duplicate-key";
         public const string EMPTY_KEY = "id.empty-key";
         public const string NEGATIVE_FACTION = "id.negative-faction";
+        public const string RESEARCH_DEFINITION = "id.research-definition";
 
         public IEnumerable<ContentFinding> Check(ContentAssets content)
         {
@@ -37,6 +38,10 @@ namespace EmpireAtWar.Editor.Validation
                 .Select(facility => ((Object)content.MiningFacilities, (int)facility.FacilityType, facility.Key)).ToArray();
             (Object, int, string)[] superWeapons = content.SuperWeapons.SuperWeapons
                 .Select(weapon => ((Object)content.SuperWeapons, (int)weapon.SuperWeaponType, weapon.Key)).ToArray();
+            (Object, int, string)[] research = content.GetFactions()
+                .SelectMany(faction => faction.ResearchLines.Values).Select(line => line.Definition)
+                .Where(definition => definition != null).Distinct()
+                .Select(definition => ((Object)definition, (int)definition.ResearchType, definition.Key)).ToArray();
 
             return EmptyRows(content.Units, "ship", content.Units.Ships)
                 .Concat(EmptyRows(content.Units, "squadron", content.Units.Squadrons))
@@ -54,8 +59,16 @@ namespace EmpireAtWar.Editor.Validation
                 .Concat(Ids("damage type", damageTypes)).Concat(Keys("damage type", damageTypes))
                 .Concat(Ids("defend platform", platforms)).Concat(Keys("defend platform", platforms))
                 .Concat(Ids("mining facility", facilities)).Concat(Keys("mining facility", facilities))
-                .Concat(Ids("super weapon", superWeapons)).Concat(Keys("super weapon", superWeapons));
+                .Concat(Ids("super weapon", superWeapons)).Concat(Keys("super weapon", superWeapons))
+                .Concat(Ids("research line", research)).Concat(Keys("research line", research))
+                .Concat(content.GetFactions().SelectMany(ResearchLines));
         }
+
+        // The row number is what saves and the wire carry; the definition behind it must be the same line.
+        private static IEnumerable<ContentFinding> ResearchLines(FactionDefinition faction) => faction.ResearchLines
+            .Where(line => line.Value.Definition == null || line.Value.Definition.ResearchType != line.Key)
+            .Select(line => ContentFinding.Error(RESEARCH_DEFINITION, faction,
+                $"{faction.Key}: research row {(int)line.Key} has no definition with that id"));
 
         private static (Object, int, string)[] Rows(IEnumerable<UnitDefinition> definitions) =>
             definitions.Select(definition => ((Object)definition, definition.Id, definition.Key)).ToArray();

@@ -38,6 +38,7 @@ public sealed class EditModeTestSetUp
         foreach (FactionDefinition faction in TestFactionCatalog.Load().Factions)
         {
             FactionLogKeys.Register(faction.Id, faction.Key);
+            ResearchKeys.Register(faction);
         }
 
         PlanetKeys.Register(PlanetTestAssets.LoadCatalog());
