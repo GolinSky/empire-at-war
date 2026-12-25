@@ -79,6 +79,7 @@ graph TD
 | 08 | [[TODOs/Refactoring/RTS_Core_SDK/08_Feature_Override\|Feature override]] | 04, 06 | One feature replaced in a game without a package edit |
 | 09 | [[TODOs/Refactoring/RTS_Core_SDK/09_Publish_And_Versioning\|Publish and versioning]] | 06 | Tagged package repo; a project installs it by git URL |
 | 10 | [[TODOs/Refactoring/RTS_Core_SDK/10_Proof_Project\|Proof project]] | 07, 09 | New faction, 2 ships, weapon type, weapon, matrix row, 2 planets → one skirmish, 0 package edits |
+| 11 | [[TODOs/Refactoring/RTS_Core_SDK/11_Space_RTS_Target_Project\|Space RTS target project]] | phase 1: –; phase 2: 07 | `F:\Private\space-rts` has rules, MCP, vault, ship guidance; first Blender ship; then package + one battle map |
 
 - Order: 01, 02, 03 in parallel → 04 → 05 → 06 → 07 → 09 → 10; 08 after 06.
 - 01–04 are plain improvements to Empire at War; each can ship alone.
