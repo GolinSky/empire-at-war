@@ -1,11 +1,8 @@
 namespace EmpireAtWar.Tests.Editor
 {
-    // A top-level Assembly-CSharp type with its target module ("Battle/Combat", "Ui/Hud", "External" for third-party
-    // code) and the type facts the rules need.
+    // A top-level production type with its target module ("Battle/Combat", "Ui/Hud") and the type facts the rules need.
     internal sealed class ProductionType
     {
-        public const string EXTERNAL_MODULE = "External";
-
         public ProductionType(string fullName, string module, bool isMonoBehaviour, bool isInstaller, bool isModel)
         {
             FullName = fullName;
@@ -20,8 +17,6 @@ namespace EmpireAtWar.Tests.Editor
         public bool IsMonoBehaviour { get; }
         public bool IsInstaller { get; }
         public bool IsModel { get; }
-
-        public bool IsExternal => Module == EXTERNAL_MODULE;
 
         public string Layer
         {

@@ -25,13 +25,13 @@ namespace EmpireAtWar.Battle.Flow
 
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
         /// <summary>Loading tours only: replaces the budget; 0 = one squadron per frame.</summary>
-        internal static double? SquadronPrewarmBudgetOverride { get; set; }
+        public static double? SquadronPrewarmBudgetOverride { get; set; }
 
         /// <summary>Loading tours only: false builds every squadron behind the loading cover.</summary>
-        internal static bool IsFleetPrewarmDeferred { get; set; } = true;
+        public static bool IsFleetPrewarmDeferred { get; set; } = true;
 
         /// <summary>Loading tours only: false builds the shot pools after the map is loaded.</summary>
-        internal static bool BuildsShotsWithMap { get; set; } = true;
+        public static bool BuildsShotsWithMap { get; set; } = true;
 
         private static double SquadronPrewarmBudgetMilliseconds =>
             SquadronPrewarmBudgetOverride ?? SQUADRON_PREWARM_BUDGET_MILLISECONDS;

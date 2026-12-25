@@ -7,11 +7,10 @@ using System.Text;
 using Mono.Cecil;
 using NUnit.Framework;
 using UnityEngine;
-using MvcModel = EmpireAtWar.Core.Model;
 
 namespace EmpireAtWar.Tests.Editor
 {
-    // Module direction test (refactor wave W0-a). Reads the compiled Assembly-CSharp with Mono.Cecil, method bodies
+    // Module direction test (refactor wave W0-a). Reads the compiled production assemblies with Mono.Cecil, method bodies
     // included, maps every type to its target module (DependencyModules.txt) and checks rules R1–R8
     // (DependencyRules). Known violations live in DependencyExceptions.txt; the test fails on a new violation and on
     // a stale exception line. The list only shrinks: a wave removes its lines in the commit that fixes the code.
@@ -38,8 +37,8 @@ namespace EmpireAtWar.Tests.Editor
             _projectRoot = Path.GetDirectoryName(Application.dataPath);
             string dataFolder = Path.Combine(_projectRoot, DATA_FOLDER);
             SourceTypeIndex sources = SourceTypeIndex.Build(Application.dataPath);
-            _map = ModuleMap.Build(Path.Combine(dataFolder, MODULES_FILE), typeof(MvcModel).Assembly, sources);
-            Dictionary<string, HashSet<string>> edges = IlEdgeReader.Read(typeof(MvcModel).Assembly.Location);
+            _map = ModuleMap.Build(Path.Combine(dataFolder, MODULES_FILE), ProductionAssemblies.All, sources);
+            Dictionary<string, HashSet<string>> edges = IlEdgeReader.Read(ProductionAssemblies.All.Select(assembly => assembly.Location));
             _violations = DependencyRules.Check(edges, _map);
             _exceptions = DependencyExceptionList.Load(Path.Combine(dataFolder, EXCEPTIONS_FILE), _map);
             _elapsedMs = watch.ElapsedMilliseconds;
@@ -50,7 +49,7 @@ namespace EmpireAtWar.Tests.Editor
         public void EveryProductionType_HasAModule()
         {
             Assert.That(_map.Errors, Is.Empty,
-                $"{MODULES_FILE} does not map every Assembly-CSharp type, or names a missing folder or type.");
+                $"{MODULES_FILE} does not map every production type, or names a missing folder or type.");
         }
 
         [Test]
@@ -148,7 +147,7 @@ namespace A.B
 
             StringBuilder summary = new StringBuilder();
             summary.AppendLine($"analysis_ms: {_elapsedMs}");
-            summary.AppendLine($"types: {_map.Types.Count(type => !type.IsExternal)} project, {_map.Types.Count(type => type.IsExternal)} third-party");
+            summary.AppendLine($"types: {_map.Types.Count()}");
             summary.AppendLine($"violations: {_violations.Count} edges ({_exceptions.Lines.Count} listed, {_exceptions.Standing.Count} standing)");
             foreach (string rule in DependencyRules.ALL_RULES)
             {

@@ -19,7 +19,7 @@ namespace EmpireAtWar.Platform.Graphics
 
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
         /// <summary>Loading tours only: the frame rate of loading screens; 0 = no cap.</summary>
-        internal static int? LoadingFrameRateOverride { get; set; }
+        public static int? LoadingFrameRateOverride { get; set; }
 #endif
 
         private bool _isLoading;

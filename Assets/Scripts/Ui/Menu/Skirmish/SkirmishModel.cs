@@ -100,7 +100,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
 
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
         /// <summary>Loading tours only: the map seed of the next battles; null = a fresh seed per battle.</summary>
-        internal int? FixedMapSeed { get; set; }
+        public int? FixedMapSeed { get; set; }
 
         private int NextMapSeed() => FixedMapSeed ?? SkirmishPreset.NewMapSeed();
 #else

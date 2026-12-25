@@ -4,7 +4,8 @@ using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;
 
-[assembly: InternalsVisibleTo("Assembly-CSharp-Editor")]
+[assembly: InternalsVisibleTo("RtsCore.Editor")]
+[assembly: InternalsVisibleTo("EmpireAtWar.Tests")]
 
 namespace EmpireAtWar.Battle.Combat
 {

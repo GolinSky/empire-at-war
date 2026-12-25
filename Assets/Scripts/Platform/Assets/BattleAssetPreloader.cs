@@ -20,10 +20,10 @@ namespace EmpireAtWar.Platform.Assets
 
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
         /// <summary>Loading tours only: false makes setup-screen requests do nothing.</summary>
-        internal static bool IsMenuPrewarmEnabled { get; set; } = true;
+        public static bool IsMenuPrewarmEnabled { get; set; } = true;
 
         /// <summary>Loading tours only: false makes a restart release and load its assets again.</summary>
-        internal static bool IsRestartReuseEnabled { get; set; } = true;
+        public static bool IsRestartReuseEnabled { get; set; } = true;
 #else
         private static bool IsMenuPrewarmEnabled => true;
         private static bool IsRestartReuseEnabled => true;

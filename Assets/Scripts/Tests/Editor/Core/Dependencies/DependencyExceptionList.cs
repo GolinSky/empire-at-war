@@ -48,9 +48,9 @@ namespace EmpireAtWar.Tests.Editor
                 }
                 string from = match.Groups[1].Value;
                 string to = match.Groups[2].Value;
-                if (!map.TryGet(from, out ProductionType source) || source.IsExternal)
+                if (!map.TryGet(from, out _))
                     errors.Add($"{location}: '{from}' is not a project type");
-                if (!(map.TryGet(to, out ProductionType target) && !target.IsExternal) && DependencyRules.ThirdPartyModule(to) == null)
+                if (!map.TryGet(to, out _) && DependencyRules.ThirdPartyModule(to) == null)
                     errors.Add($"{location}: '{to}' is not a project, Mirror, VContainer or UnityEngine type");
                 if (lines.ContainsKey(edge))
                 {

@@ -9,7 +9,7 @@ namespace EmpireAtWar.Platform.Diagnostics
         public static bool WriteBattleLogFiles { get; private set; } = true;
         public static bool DetailedConsoleLogs { get; private set; } = true;
 
-        internal static void Apply(bool writeBattleLogFiles, bool detailedConsoleLogs)
+        public static void Apply(bool writeBattleLogFiles, bool detailedConsoleLogs)
         {
             WriteBattleLogFiles = writeBattleLogFiles;
             DetailedConsoleLogs = detailedConsoleLogs;

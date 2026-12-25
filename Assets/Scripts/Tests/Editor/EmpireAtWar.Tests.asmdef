@@ -1,0 +1,51 @@
+{
+    "name": "EmpireAtWar.Tests",
+    "rootNamespace": "EmpireAtWar",
+    "references": [
+        "andywiecko.BurstTriangulator",
+        "com.rlabrecque.steamworks.net",
+        "EmpireAtWar.Game",
+        "EmpireAtWar.Game.Editor",
+        "kcp2k",
+        "Mirror",
+        "Mirror.Transports",
+        "MPUIKit",
+        "RtsCore",
+        "RtsCore.Editor",
+        "ScriptUtils.EditorSerialization",
+        "ScriptUtils.Time",
+        "ScriptUtils.Zenject",
+        "Unity.Addressables",
+        "Unity.Addressables.Editor",
+        "Unity.Burst",
+        "Unity.Collections",
+        "Unity.InputSystem",
+        "Unity.Mathematics",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.ResourceManager",
+        "Unity.TextMeshPro",
+        "UnityEditor.TestRunner",
+        "UnityEngine.TestRunner",
+        "UnityEngine.UI",
+        "VContainer"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll",
+        "Mono.Cecil.dll",
+        "Newtonsoft.Json.dll",
+        "DOTween.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

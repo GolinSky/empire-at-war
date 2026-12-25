@@ -12,7 +12,6 @@ namespace EmpireAtWar.Tests.Editor
     [Category("Core")]
     public sealed class MirrorMessageIdSnapshotTests
     {
-        private const string PRODUCTION_ASSEMBLY = "Assembly-CSharp";
 
         private static readonly Dictionary<string, ushort> SNAPSHOT = new Dictionary<string, ushort>
         {
@@ -55,7 +54,7 @@ namespace EmpireAtWar.Tests.Editor
         public void GameMessageIds_MatchTheSnapshot()
         {
             Dictionary<string, ushort> actual = MessageTypes()
-                .Where(type => type.Assembly.GetName().Name == PRODUCTION_ASSEMBLY)
+                .Where(type => ProductionAssemblies.All.Contains(type.Assembly))
                 .ToDictionary(type => type.FullName, IdOf);
 
             Assert.That(actual.Keys, Is.EquivalentTo(SNAPSHOT.Keys),
@@ -67,9 +66,10 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void MessageIds_HaveNoCollisions()
         {
-            // Every runtime message: game, Mirror and its add-ons. Editor assemblies hold only test fakes.
+            // Every runtime message: game, Mirror and its add-ons. Editor and test assemblies hold only test fakes.
             var collisions = MessageTypes()
-                .Where(type => !type.Assembly.GetName().Name.Contains("Editor"))
+                .Where(type => !type.Assembly.GetName().Name.Contains("Editor") &&
+                               type.Assembly != typeof(MirrorMessageIdSnapshotTests).Assembly)
                 .GroupBy(IdOf)
                 .Where(group => group.Count() > 1)
                 .Select(group => $"{group.Key}: {string.Join(", ", group.Select(type => type.FullName))}")

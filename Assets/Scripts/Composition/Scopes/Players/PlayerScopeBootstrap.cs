@@ -96,7 +96,7 @@ namespace EmpireAtWar.Composition
 
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
         /// <summary>Scripted battles only: the services of one player's scope.</summary>
-        internal IObjectResolver ContainerOf(PlayerId id) => _players[id.Index].Container;
+        public IObjectResolver ContainerOf(PlayerId id) => _players[id.Index].Container;
 #endif
 
         private AssetLifetimeScope BuildScope(PlayerSlot slot, BattlePlayer ai)

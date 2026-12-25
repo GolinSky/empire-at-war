@@ -1,6 +1,6 @@
 ---
 category: Refactoring
-status: todo
+status: in-progress
 created: 2026-12-24
 tags:
   - sdk
@@ -37,16 +37,34 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[TODOs/Refactoring/RTS
 | `RtsCore.Editor` | `RtsCore` + editor |
 | game `Assembly-CSharp` | references `RtsCore` automatically |
 
+## Progress 2026-12-25
+
+- Assembly part done in place: files stay in `Assets/Scripts` and `Assets/Game`, namespace root stays `EmpireAtWar`. Steps 2 and 4 dropped.
+
+| Assembly | Folder | Project references |
+|---|---|---|
+| `RtsCore` | `Assets/Scripts` | none |
+| `RtsCore.Editor` | `Assets/Scripts/Editor` | `RtsCore` |
+| `EmpireAtWar.Game` | `Assets/Game` | `RtsCore` |
+| `EmpireAtWar.Game.Editor` | `Assets/Game/Editor` | `RtsCore`, `RtsCore.Editor`, `EmpireAtWar.Game` |
+| `EmpireAtWar.Tests` | `Assets/Scripts/Tests/Editor` | all four |
+
+- DOTween modules → `DOTween.Modules`; `createASMDEF: 1` in `Assets/Resources/DOTweenSettings.asset`, else DOTween removes the asmdef.
+- `SceneReference.cs` → `Assets/Scripts/Platform/Scenes`, same GUID.
+- `ShipAbilityCatalog.asset`: 28 managed references, 24 types, `asm: RtsCore`, 0 missing.
+- `internal` in `RtsCore` is visible to `RtsCore.Editor` and `EmpireAtWar.Tests` only. `EmpireAtWar.Game` uses public members.
+- New type in a new `[SerializeReference]` field → its asset stores the assembly name; moving the type to another assembly needs the same rewrite.
+
 ## Steps
 
 - [ ] 0. `ScriptUtilities` repo: assembly names `ScriptUtils.Zenject` → `ScriptUtils.Math`, `ScriptsUtils.Layer` → `ScriptUtils.Layer`; bump the pinned commits. Nothing references them by name today.
-- [ ] 1. Trial compile: asmdef over `Assets/Scripts` minus `Assets/Game`, `Tests`, `Editor` in the working tree, not committed. Fix what fails: 3 `internal` Core types used outside Core become moot inside one assembly; unused `using` lines of game namespaces; DOTween modules need their asmdef (DOTween Utility Panel → Create ASMDEF; check with Context7).
-- [ ] 2. Move commit(s): scripts → `Assets/RtsCore/Runtime|Editor` with `Tools/Refactor/feature_move.py`; shared prefabs, shaders, scenes, settings through `unity command asset move`. `.meta` GUIDs kept; namespaces unchanged.
+- [x] 1. Trial compile: asmdef over `Assets/Scripts` minus `Assets/Game`, `Tests`, `Editor` in the working tree, not committed. Fix what fails: 3 `internal` Core types used outside Core become moot inside one assembly; unused `using` lines of game namespaces; DOTween modules need their asmdef (DOTween Utility Panel → Create ASMDEF; check with Context7).
+- Dropped: 2. Move commit(s): scripts → `Assets/RtsCore/Runtime|Editor` with `Tools/Refactor/feature_move.py`; shared prefabs, shaders, scenes, settings through `unity command asset move`. `.meta` GUIDs kept; namespaces unchanged.
 - [ ] 3. Add `package.json`, asmdefs, `InternalsVisibleTo("Assembly-CSharp-Editor")` so today's tests keep compiling where they are.
-- [ ] 4. Namespace commit (if question 1 = rename): `EmpireAtWar.*` → `RtsCore.*` for package code with the same tool. Then:
+- Dropped: 4. Namespace commit (if question 1 = rename): `EmpireAtWar.*` → `RtsCore.*` for package code with the same tool. Then:
   - `[SerializeReference]` types (28 entries in `ShipAbilityCatalog.asset` + every other such field): force-reserialize the listed assets first, then add `[MovedFrom(false, sourceNamespace: …, sourceAssembly: "Assembly-CSharp")]`, load, save, verify no "missing type" in the asset.
   - `LOBBY_PROTOCOL_VERSION` + app version bump; regenerate `MirrorMessageIdSnapshotTests` snapshot.
-- [ ] 5. Tests that read `"Assembly-CSharp"` literally (`DependencyDirectionTests`, `MirrorMessageIdSnapshotTests`, `RenameSafetyLookup`) → a list of assemblies. R8 becomes real: the assembly cannot reference game code.
+- [x] 5. Tests that read `"Assembly-CSharp"` literally (`DependencyDirectionTests`, `MirrorMessageIdSnapshotTests`, `RenameSafetyLookup`) → a list of assemblies. R8 becomes real: the assembly cannot reference game code.
 - [ ] 6. Paths: `AGENTS.md` feature tree + test table, `Architecture/PROJECT_ORGANIZATION`, `Tools/Tests`, `Tools/Refactor`, Serena and Graphify project roots, Jenkins scripts.
 - [ ] 7. Later, optional: logic fixtures → `Assets/RtsCore/Tests/Editor` with their own asmdef (143 test files use reflection → public-API rewrite first).
 

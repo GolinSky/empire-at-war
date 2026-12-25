@@ -12,7 +12,7 @@ using MvcModel = EmpireAtWar.Core.Model;
 
 namespace EmpireAtWar.Tests.Editor
 {
-    // Type -> target module for every top-level type in Assembly-CSharp. Source: DependencyModules.txt.
+    // Type -> target module for every top-level type in the production assemblies. Source: DependencyModules.txt.
     // Resolution per type, first match wins:
     //   1. a `type <Name> = <Module>` line (simple name must be unique, or a full name);
     //   2. a type deriving BaseUi or UiController whose folder maps into Battle/* -> Ui/Hud;
@@ -45,7 +45,7 @@ namespace EmpireAtWar.Tests.Editor
             return _types.TryGetValue(fullName, out type);
         }
 
-        public static ModuleMap Build(string mapPath, Assembly assembly, SourceTypeIndex sources)
+        public static ModuleMap Build(string mapPath, IEnumerable<Assembly> assemblies, SourceTypeIndex sources)
         {
             List<string> errors = new List<string>();
             Dictionary<string, string> folderModules = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -54,7 +54,7 @@ namespace EmpireAtWar.Tests.Editor
 
             Dictionary<string, ProductionType> types = new Dictionary<string, ProductionType>(StringComparer.Ordinal);
             List<string> uiOverrides = new List<string>();
-            foreach (Type type in assembly.GetTypes().Where(candidate => !candidate.IsNested))
+            foreach (Type type in assemblies.SelectMany(assembly => assembly.GetTypes()).Where(candidate => !candidate.IsNested))
             {
                 if (IsGenerated(type))
                     continue;
@@ -65,10 +65,7 @@ namespace EmpireAtWar.Tests.Editor
                     continue;
                 }
 
-                string module;
-                if (!declaration.IsProject)
-                    module = ProductionType.EXTERNAL_MODULE;
-                else if (!typeModules.TryGetValue(fullName, out module))
+                if (!typeModules.TryGetValue(fullName, out string module))
                 {
                     module = LongestFolderPrefix(declaration.Folder, folderModules);
                     if (module == null)

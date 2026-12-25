@@ -6,7 +6,7 @@ using Mono.Cecil;
 
 namespace EmpireAtWar.Tests.Editor
 {
-    // Reads a compiled assembly with Mono.Cecil and returns, for every top-level type, the outermost types it names.
+    // Reads compiled assemblies with Mono.Cecil and returns, for every top-level type, the outermost types it names.
     // Known blind spots (the compiler leaves no type token):
     // - const fields and enum literals are inlined (X.SOME_CONST); enum types still show through fields, parameters,
     //   locals and attribute arguments;
@@ -14,19 +14,22 @@ namespace EmpireAtWar.Tests.Editor
     // - reflection by string (Type.GetType) — no production use today.
     internal static class IlEdgeReader
     {
-        public static Dictionary<string, HashSet<string>> Read(string assemblyPath)
+        public static Dictionary<string, HashSet<string>> Read(IEnumerable<string> assemblyPaths)
         {
             Dictionary<string, HashSet<string>> edges = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
-            using (DefaultAssemblyResolver resolver = CreateResolver(assemblyPath))
-            using (AssemblyDefinition assembly = AssemblyDefinition.ReadAssembly(assemblyPath,
-                       new ReaderParameters { InMemory = true, ReadSymbols = false, AssemblyResolver = resolver }))
+            foreach (string assemblyPath in assemblyPaths)
             {
-                foreach (TypeDefinition type in assembly.MainModule.Types)
+                using (DefaultAssemblyResolver resolver = CreateResolver(assemblyPath))
+                using (AssemblyDefinition assembly = AssemblyDefinition.ReadAssembly(assemblyPath,
+                           new ReaderParameters { InMemory = true, ReadSymbols = false, AssemblyResolver = resolver }))
                 {
-                    HashSet<string> targets = new HashSet<string>(StringComparer.Ordinal);
-                    new TypeReferenceCollector(targets).AddTypeDefinition(type);
-                    targets.Remove(type.FullName);
-                    edges[type.FullName] = targets;
+                    foreach (TypeDefinition type in assembly.MainModule.Types)
+                    {
+                        HashSet<string> targets = new HashSet<string>(StringComparer.Ordinal);
+                        new TypeReferenceCollector(targets).AddTypeDefinition(type);
+                        targets.Remove(type.FullName);
+                        edges[type.FullName] = targets;
+                    }
                 }
             }
             return edges;

@@ -12,8 +12,7 @@ namespace EmpireAtWar.Tests.Editor
     //   R6 A non-MonoBehaviour type outside Composition and Game names no VContainer type; installers (IInstaller) exempt.
     //   R7 Types deriving Model name no UnityEngine type.
     //   R8 Only Game (Assets/Game, this game's own code) names a Game type; Game may name every module.
-    //      Constants are inlined by the compiler, so a package file that only names KnownShips.X is not seen here.
-    // Third-party code compiled into Assembly-CSharp (module External) is neither checked nor a forbidden target.
+    //      The compiler enforces it too: RtsCore has no reference to EmpireAtWar.Game.
     internal static class DependencyRules
     {
         public static readonly string[] ALL_RULES = { "R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8" };
@@ -34,7 +33,7 @@ namespace EmpireAtWar.Tests.Editor
             List<DependencyViolation> violations = new List<DependencyViolation>();
             foreach (KeyValuePair<string, HashSet<string>> edge in edges)
             {
-                if (!map.TryGet(edge.Key, out ProductionType source) || source.IsExternal)
+                if (!map.TryGet(edge.Key, out ProductionType source))
                     continue;
                 foreach (string to in edge.Value)
                 {
@@ -42,8 +41,6 @@ namespace EmpireAtWar.Tests.Editor
                     string toModule;
                     if (map.TryGet(to, out ProductionType target))
                     {
-                        if (target.IsExternal)
-                            continue;
                         toModule = target.Module;
                         CheckProjectEdge(source, target, rules);
                     }

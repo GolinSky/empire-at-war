@@ -17,7 +17,6 @@ namespace EmpireAtWar.Tests.Editor
     internal static class RenameSafetyLookup
     {
         private const string MAPPING_PATH = "Assets/Settings/AssetMappingData.asset";
-        private const string PRODUCTION_ASSEMBLY = "Assembly-CSharp";
 
         public static List<SourceMatch> ScanProductionSources(Regex pattern)
         {
@@ -38,9 +37,8 @@ namespace EmpireAtWar.Tests.Editor
 
         public static Type FindProductionType(string simpleName, Type baseType, string location)
         {
-            Type[] candidates = AppDomain.CurrentDomain.GetAssemblies()
-                .Single(assembly => assembly.GetName().Name == PRODUCTION_ASSEMBLY)
-                .GetTypes()
+            Type[] candidates = ProductionAssemblies.All
+                .SelectMany(assembly => assembly.GetTypes())
                 .Where(type => type.Name == simpleName && !type.IsGenericTypeDefinition && baseType.IsAssignableFrom(type))
                 .ToArray();
             Assert.That(candidates, Has.Length.EqualTo(1),

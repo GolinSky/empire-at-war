@@ -1,0 +1,23 @@
+{
+    "name": "EmpireAtWar.Game.Editor",
+    "rootNamespace": "EmpireAtWar",
+    "references": [
+        "EmpireAtWar.Game",
+        "MPUIKit",
+        "RtsCore",
+        "RtsCore.Editor",
+        "Unity.Addressables.Editor",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -52,7 +52,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void ProjectTypes_ImplementOnlyOrderedLifecycleCallbacks()
         {
-            string[] violations = typeof(OrderedLifecycleCoordinator).Assembly.GetTypes()
+            string[] violations = ProductionAssemblies.All.SelectMany(assembly => assembly.GetTypes())
                 .Where(type => type != typeof(OrderedLifecycleCoordinator))
                 .SelectMany(type => VContainerEntryPoints
                     .Where(entryPoint => entryPoint.IsAssignableFrom(type))

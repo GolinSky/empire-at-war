@@ -11,7 +11,7 @@ namespace EmpireAtWar.Platform.Diagnostics
     /// code reports the steps through <see cref="LoadingCheckpoints"/>, and <see cref="Sample"/> runs once per frame.
     /// A row is written one frame after its end, when the engine has published the costs of the last frame.
     /// </summary>
-    internal sealed class LoadingTransitionCapture : IDisposable
+    public sealed class LoadingTransitionCapture : IDisposable
     {
         internal const double REVEAL_WINDOW_MS = 5000d;
         private const double MS_PER_SECOND = 1000d;
@@ -25,14 +25,14 @@ namespace EmpireAtWar.Platform.Diagnostics
         private int _logMessages;
         private bool _hasRetriedRecorders;
 
-        internal LoadingTransitionCapture(string outFolder, string runId)
+        public LoadingTransitionCapture(string outFolder, string runId)
         {
             _csv = new LoadingTransitionCsv(outFolder, runId);
             Application.logMessageReceivedThreaded += CountLogMessage;
         }
 
         /// <summary>No transition runs and every row is written.</summary>
-        internal bool IsIdle => _rows.Count == 0;
+        public bool IsIdle => _rows.Count == 0;
 
         private static double Now => Time.realtimeSinceStartupAsDouble;
 
@@ -43,17 +43,17 @@ namespace EmpireAtWar.Platform.Diagnostics
         }
 
         /// <summary>Starts <see cref="LoadingTransition.LaunchToMenu"/> at the process start the run script measured.</summary>
-        internal void BeginLaunch(DateTimeOffset processStart) =>
+        public void BeginLaunch(DateTimeOffset processStart) =>
             Begin(LoadingTransition.LaunchToMenu, 0, Now - (DateTimeOffset.UtcNow - processStart).TotalSeconds);
 
-        internal void Begin(LoadingTransition transition, int cycle) => Begin(transition, cycle, Now);
+        public void Begin(LoadingTransition transition, int cycle) => Begin(transition, cycle, Now);
 
-        internal void End(LoadingTransition transition) => Running(transition).End(Now, Time.frameCount);
+        public void End(LoadingTransition transition) => Running(transition).End(Now, Time.frameCount);
 
-        internal bool IsRunning(LoadingTransition transition) =>
+        public bool IsRunning(LoadingTransition transition) =>
             _rows.Exists(row => row.Transition == transition && !row.IsCompleted);
 
-        internal void Mark(LoadingCheckpoint checkpoint)
+        public void Mark(LoadingCheckpoint checkpoint)
         {
             double now = Now;
             foreach (LoadingTransitionRow row in _rows)
@@ -92,7 +92,7 @@ namespace EmpireAtWar.Platform.Diagnostics
         }
 
         /// <summary>Reads the frame that just completed.</summary>
-        internal void Sample()
+        public void Sample()
         {
             int completedFrame = Time.frameCount - 1;
             double now = Now;
@@ -137,7 +137,7 @@ namespace EmpireAtWar.Platform.Diagnostics
         }
 
         /// <summary>The tour failed: writes what is still open; a transition without an end is not completed.</summary>
-        internal void Abort()
+        public void Abort()
         {
             foreach (LoadingTransitionRow row in _rows)
             {

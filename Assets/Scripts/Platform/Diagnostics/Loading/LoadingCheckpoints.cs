@@ -10,7 +10,7 @@ namespace EmpireAtWar.Platform.Diagnostics
     {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         /// <summary>Set once by the loading tour; null in every other session.</summary>
-        internal static LoadingTransitionCapture Capture { get; set; }
+        public static LoadingTransitionCapture Capture { get; set; }
 #endif
 
         [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
