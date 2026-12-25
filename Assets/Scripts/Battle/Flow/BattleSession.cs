@@ -14,7 +14,8 @@ namespace EmpireAtWar.Battle.Flow
     /// </summary>
     public sealed class BattleSession : IModel, IGameModelObserver
     {
-        public BattleDefinition Battle { get; set; } = SkirmishPreset.Default();
+        /// <summary>The project scope sets the default skirmish before anything reads it.</summary>
+        public BattleDefinition Battle { get; set; }
         /// <summary>What this game uses at all; every started or loaded battle is limited to it.</summary>
         public BattleFeatures GameFeatures { get; set; } = BattleFeatures.All;
         /// <summary>False when the game has super weapons switched off: setup screens then do not offer them.</summary>

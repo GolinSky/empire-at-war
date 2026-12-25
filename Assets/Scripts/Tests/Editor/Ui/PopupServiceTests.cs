@@ -144,7 +144,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SteamInviteOverPicker_EscapeRestoresSelectionAndDuplicateOpenReusesPicker()
         {
-            var steam = new SteamPopupService(_ui, _popups, _confirm, new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup(TestStartingMoney.Default)), new TooltipServiceStub());
+            var steam = new SteamPopupService(_ui, _popups, _confirm, new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup(TestStartingMoney.Default, TestGameDefaults.Load()), TestGameDefaults.Load()), new TooltipServiceStub());
             PopupHandle picker = steam.OpenInvitePicker();
             Assert.That(steam.OpenInvitePicker(), Is.SameAs(picker));
             Assert.That(_root.GetComponentsInChildren<SteamInvitePopupUi>(true).Length, Is.EqualTo(1));
@@ -174,7 +174,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void RepeatedPickerOpenClose_BalancesAvatarSubscriptions()
         {
-            var online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup(TestStartingMoney.Default));
+            var online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup(TestStartingMoney.Default, TestGameDefaults.Load()), TestGameDefaults.Load());
             var steam = new SteamPopupService(_ui, _popups, _confirm, online, new TooltipServiceStub());
             FieldInfo avatarLoaded = typeof(SteamPlatform).GetField("AvatarLoaded",
                 BindingFlags.Instance | BindingFlags.NonPublic);
@@ -198,7 +198,7 @@ namespace EmpireAtWar.Tests.Editor
             var settings = new FakeSettingsService();
             settings.SetLobbyOccupant(1, (int)SkirmishSlotOccupant.AiUltraHard);
             settings.SetLobbyOccupant(2, (int)SkirmishSlotOccupant.AiHard);
-            var model = new SkirmishModel(TestStartingMoney.Default);
+            var model = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             var palette = AssetDatabase.LoadAssetAtPath<TeamColorPalette>(
                 "Assets/Settings/Data/Models/Players/TeamColorPalette.asset");
             var route = new SkirmishRouteUiController(_ui, _router, null, new TooltipServiceStub(),
@@ -231,7 +231,7 @@ namespace EmpireAtWar.Tests.Editor
             var palette = AssetDatabase.LoadAssetAtPath<TeamColorPalette>(
                 "Assets/Settings/Data/Models/Players/TeamColorPalette.asset");
             var route = new SkirmishRouteUiController(_ui, _router, null, new TooltipServiceStub(),
-                new SkirmishModel(TestStartingMoney.Default), palette, null, _popups, new FakeSettingsService(),
+                new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load()), palette, null, _popups, new FakeSettingsService(),
                 new AssetServiceStub(), TestFactionCatalog.Load(), new BattlePrewarmStub(),
                 new BattleSession { GameFeatures = gameFeatures });
             try
@@ -251,7 +251,7 @@ namespace EmpireAtWar.Tests.Editor
         public void JoinedLobby_ShowsInviteButtonOnlyForSteamMembers(LobbyMode mode, bool inSteamLobby)
         {
             var platform = new SteamPlatform(apiEnabled: false);
-            var online = new OnlineMatchService(null, new OnlineRecoveryProgress(), platform, new SkirmishLobbySetup(TestStartingMoney.Default));
+            var online = new OnlineMatchService(null, new OnlineRecoveryProgress(), platform, new SkirmishLobbySetup(TestStartingMoney.Default, TestGameDefaults.Load()), TestGameDefaults.Load());
             typeof(OnlineMatchService).GetProperty(nameof(OnlineMatchService.Role)).SetValue(online, OnlineRole.Client);
             typeof(OnlineMatchService).GetProperty(nameof(OnlineMatchService.Mode)).SetValue(online, mode);
             typeof(OnlineMatchService).GetField("_inLobby", BindingFlags.Instance | BindingFlags.NonPublic)
@@ -276,7 +276,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(LobbyMode.Survival)]
         public void LobbyLeave_ClosesCoveredPickerAndKeepsTopInvite(LobbyMode mode)
         {
-            var online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup(TestStartingMoney.Default));
+            var online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup(TestStartingMoney.Default, TestGameDefaults.Load()), TestGameDefaults.Load());
             var steam = new SteamPopupService(_ui, _popups, _confirm, online, new TooltipServiceStub());
             IOnlineLobbyScreen lobby = CreateLobby(mode, online, steam);
             try
@@ -314,9 +314,9 @@ namespace EmpireAtWar.Tests.Editor
                     AssetDatabase.LoadAssetAtPath<TeamColorPalette>(
                         "Assets/Settings/Data/Models/Players/TeamColorPalette.asset"), null, new TooltipServiceStub(),
                     steam, _popups, _confirm, new FakeSettingsService(), TestStartingMoney.Default, null,
-                    TestFactionCatalog.Load(), new BattleSession())
+                    TestFactionCatalog.Load(), new BattleSession(), TestGameDefaults.Load())
                 : new OnlineSurvivalLobbyUiController(_ui, _router, online, steam, _confirm, new TooltipServiceStub(),
-                    TestFactionCatalog.Load(), new BattleSession());
+                    TestFactionCatalog.Load(), new BattleSession(), TestGameDefaults.Load());
             ((IInitializable)lobby).Initialize();
             return lobby;
         }

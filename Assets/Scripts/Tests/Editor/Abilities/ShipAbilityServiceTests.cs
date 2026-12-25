@@ -185,8 +185,8 @@ namespace EmpireAtWar.Tests.Editor
             var vision = new VisionService(TestPlayers.CreateDuel(), false, () => 0f);
             var session = new OfflineSession(TestPlayers.Human);
             SustainedBeamAbility beam = composite
-                ? new CompositeBeamAbility(new CompositeBeamSettings(), null, weapons, vision, session, new AbilityEffectPool())
-                : new ProtonBeamAbility(new ProtonBeamSettings(), null, weapons, vision, session, new AbilityEffectPool());
+                ? new CompositeBeamAbility(JsonUtility.FromJson<CompositeBeamSettings>(@"{""weaponType"":45}"), null, weapons, vision, session, new AbilityEffectPool())
+                : new ProtonBeamAbility(JsonUtility.FromJson<ProtonBeamSettings>(@"{""weaponType"":12}"), null, weapons, vision, session, new AbilityEffectPool());
             FakeCommand caster = CreateCaster();
             FakeCommand target = CreateCaster();
             caster.Modifiers.Add(new CombatStatModifier(2f, 1f, 1f, 1f, 1f));
@@ -221,8 +221,8 @@ namespace EmpireAtWar.Tests.Editor
             var vision = new VisionService(TestPlayers.CreateDuel(), true, () => now);
             var session = new OnlineSession(authority, TestPlayers.Human);
             SustainedBeamAbility beam = composite
-                ? new CompositeBeamAbility(new CompositeBeamSettings(), null, weapons, vision, session, new AbilityEffectPool())
-                : new ProtonBeamAbility(new ProtonBeamSettings(), null, weapons, vision, session, new AbilityEffectPool());
+                ? new CompositeBeamAbility(JsonUtility.FromJson<CompositeBeamSettings>(@"{""weaponType"":45}"), null, weapons, vision, session, new AbilityEffectPool())
+                : new ProtonBeamAbility(JsonUtility.FromJson<ProtonBeamSettings>(@"{""weaponType"":12}"), null, weapons, vision, session, new AbilityEffectPool());
             FakeCommand caster = CreateCaster();
             FakeCommand target = CreateCaster();
             var enemy = new FakeEntity(target, target.FakeHealth, TestPlayers.Enemy, 2);

@@ -18,7 +18,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Skirmish_DefaultPreservesAllFeaturesAndStationOwners()
         {
-            BattleDefinition battle = SkirmishPreset.Default();
+            BattleDefinition battle = SkirmishPreset.Default(TestGameDefaults.Load());
             Assert.That(battle.Features, Is.EqualTo(BattleFeatures.All));
             Assert.That(battle.Map.Type, Is.EqualTo(MapType.Full));
             Assert.That(battle.IsPlayerMatch, Is.True);
@@ -30,7 +30,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Skirmish_ToggleOverridesPresetWithoutChangingOtherFeatures()
         {
-            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             model.SelectSuperWeapons(false);
             Assert.That(model.CreateBattle().Features, Is.EqualTo(BattleFeatures.All & ~BattleFeatures.SuperWeapons));
             model.SelectSuperWeapons(true);
@@ -41,7 +41,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(true)]
         public void Survival_SetupHasRestrictedWaveAttackerAndOptionalHostedAlly(bool ally)
         {
-            SurvivalModel model = new SurvivalModel();
+            SurvivalModel model = new SurvivalModel(TestGameDefaults.Load());
             if (ally) model.SelectAlly(TestFactions.EMPIRE);
             model.SelectSuperWeapons(false);
             BattleDefinition battle = model.CreateBattle();
@@ -58,7 +58,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(PlayerRole.SimulationSide)]
         public void StationlessCombatRoles_CannotEnableProductionEconomyOrSuperWeapons(PlayerRole role)
         {
-            BattlePlayer player = new BattlePlayer(SkirmishPreset.Default().Slots[1], role, BattleFeatures.All);
+            BattlePlayer player = new BattlePlayer(SkirmishPreset.Default(TestGameDefaults.Load()).Slots[1], role, BattleFeatures.All);
             Assert.That(player.OwnsStation || player.CanProduce || player.CanResearch, Is.False);
             Assert.That(player.Features & (BattleFeatures.SuperWeapons | BattleFeatures.Economy), Is.EqualTo(BattleFeatures.None));
         }
@@ -66,7 +66,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Builder_CopiesPlayerList()
         {
-            var builder = SkirmishPreset.Create(SkirmishPreset.Default().Slots,
+            var builder = SkirmishPreset.Create(SkirmishPreset.Default(TestGameDefaults.Load()).Slots,
                 TestPlanets.CORUSCANT, MapSize.Small,
                 BattleVictoryCondition.DestroyEnemyFleet, 1000, true, BattleRuleset.Standard, 0, MapSpec.NO_DOCK_LIMIT);
             BattleDefinition definition = builder.Build();
@@ -87,7 +87,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(BattleFeatures.All, 4)]
         public void Modules_SelectOnlyEnabledFeatures(BattleFeatures features, int count)
         {
-            var preset = SkirmishPreset.Default();
+            var preset = SkirmishPreset.Default(TestGameDefaults.Load());
             var definition = new BattleDefinition(preset.Mode, preset.Map, preset.Players, features,
                 preset.VictoryCondition, preset.StartingMoney);
             var modules = new BattleModules(definition, new SuperWeaponsModule(null), new EconomyModule(null),
@@ -98,7 +98,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Definition_LimitsPlayerFeaturesToBattleFeatures()
         {
-            var preset = SkirmishPreset.Default();
+            var preset = SkirmishPreset.Default(TestGameDefaults.Load());
             var definition = new BattleDefinition(preset.Mode, preset.Map, preset.Players, BattleFeatures.Fog,
                 preset.VictoryCondition, preset.StartingMoney);
             Assert.That(definition.Players.Select(player => player.Features),
@@ -109,7 +109,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void LimitedTo_RemovesTheFeatureFromTheBattleAndItsPlayers_AndKeepsTheRest()
         {
-            BattleDefinition battle = new SurvivalModel().CreateBattle();
+            BattleDefinition battle = new SurvivalModel(TestGameDefaults.Load()).CreateBattle();
             BattleDefinition limited = battle.LimitedTo(BattleFeatures.All & ~BattleFeatures.Research);
 
             Assert.That(battle.HasFeature(BattleFeatures.Research), Is.True);
@@ -128,13 +128,13 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(BattleFeatures.Research, true)]
         public void HasCaptureSites_NeedsTheStructuresPlayersBuildOnThem(BattleFeatures removed, bool expected)
         {
-            Assert.That(SkirmishPreset.Default().LimitedTo(BattleFeatures.All & ~removed).HasCaptureSites, Is.EqualTo(expected));
+            Assert.That(SkirmishPreset.Default(TestGameDefaults.Load()).LimitedTo(BattleFeatures.All & ~removed).HasCaptureSites, Is.EqualTo(expected));
         }
 
         [Test]
         public void RoleAndControllerMismatch_IsRejected()
         {
-            var preset = SkirmishPreset.Default();
+            var preset = SkirmishPreset.Default(TestGameDefaults.Load());
             var players = new[] { new BattlePlayer(preset.Slots[0], PlayerRole.AiOpponent, BattleFeatures.All), preset.Players[1] };
             var definition = new BattleDefinition(preset.Mode, preset.Map, players, preset.Features,
                 preset.VictoryCondition, preset.StartingMoney);

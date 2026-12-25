@@ -37,7 +37,7 @@ namespace EmpireAtWar.Tests.Editor
             string oldJson = json.Replace($"\"ruleset\":{(int)BattleRuleset.Classic},", string.Empty);
             Assert.That(oldJson, Does.Not.Contain("ruleset"));
 
-            BattleDefinition rebuilt = JsonUtility.FromJson<BattleSetupSave>(oldJson).Rebuild();
+            BattleDefinition rebuilt = JsonUtility.FromJson<BattleSetupSave>(oldJson).Rebuild(TestPlanets.CORUSCANT);
 
             Assert.That(rebuilt.Ruleset, Is.EqualTo(BattleRuleset.Standard));
         }
@@ -49,7 +49,7 @@ namespace EmpireAtWar.Tests.Editor
             string oldJson = json.Replace(DOCK_FIELDS, string.Empty);
             Assert.That(oldJson, Does.Not.Contain("hasDock").And.Not.Contain("dockLimit"));
 
-            BattleDefinition rebuilt = JsonUtility.FromJson<BattleSetupSave>(oldJson).Rebuild();
+            BattleDefinition rebuilt = JsonUtility.FromJson<BattleSetupSave>(oldJson).Rebuild(TestPlanets.CORUSCANT);
 
             Assert.That(rebuilt.Map.DockLimit, Is.Zero);
             Assert.That(RoundTrip(rebuilt).Map.DockLimit, Is.Zero, "Saving the old battle again keeps its map.");
@@ -62,7 +62,7 @@ namespace EmpireAtWar.Tests.Editor
             string oldJson = json.Replace(DOCK_FIELDS, ",\"hasDock\":true");
             Assert.That(oldJson, Does.Contain("\"hasDock\":true").And.Not.Contain("dockLimit"));
 
-            BattleDefinition rebuilt = JsonUtility.FromJson<BattleSetupSave>(oldJson).Rebuild();
+            BattleDefinition rebuilt = JsonUtility.FromJson<BattleSetupSave>(oldJson).Rebuild(TestPlanets.CORUSCANT);
 
             Assert.That(rebuilt.Map.DockLimit, Is.EqualTo(1));
             Assert.That(RoundTrip(rebuilt).Map.DockLimit, Is.EqualTo(1), "Saving the old battle again keeps its map.");
@@ -71,18 +71,18 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void OnlySkirmishMaps_HaveDocks()
         {
-            Assert.That(new SkirmishModel(TestStartingMoney.Default).CreateBattle().Map.DockLimit,
+            Assert.That(new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load()).CreateBattle().Map.DockLimit,
                 Is.EqualTo(MapSpec.NO_DOCK_LIMIT));
-            Assert.That(SkirmishPreset.Default().Map.DockLimit, Is.EqualTo(MapSpec.NO_DOCK_LIMIT));
-            Assert.That(TutorialPreset.Create(TestFactions.REPUBLIC, TestFactions.SEPARATIST, 0, 1).Map.DockLimit, Is.Zero);
+            Assert.That(SkirmishPreset.Default(TestGameDefaults.Load()).Map.DockLimit, Is.EqualTo(MapSpec.NO_DOCK_LIMIT));
+            Assert.That(TutorialPreset.Create(TestFactions.REPUBLIC, TestFactions.SEPARATIST, 0, 1, TestGameDefaults.Load()).Map.DockLimit, Is.Zero);
             Assert.That(SurvivalPreset.Create(new SurvivalSettings(TestFactions.EMPIRE, null, TestFactions.REBELLION,
-                MapSize.Medium, EnemyAiDifficulty.Hard, true)).Build().Map.DockLimit, Is.Zero);
+                MapSize.Medium, EnemyAiDifficulty.Hard, true), TestPlanets.CORUSCANT).Build().Map.DockLimit, Is.Zero);
         }
 
         [Test]
         public void Skirmish_SetupScreenBattle_RoundTripsWithItsSeed()
         {
-            BattleDefinition battle = new SkirmishModel(TestStartingMoney.Default).CreateBattle();
+            BattleDefinition battle = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load()).CreateBattle();
 
             BattleDefinition rebuilt = RoundTrip(battle);
 
@@ -93,7 +93,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Skirmish_SetupScreen_PicksNewSeedPerBattle()
         {
-            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
 
             Assert.That(model.CreateBattle().Map.Seed, Is.Not.EqualTo(model.CreateBattle().Map.Seed));
         }
@@ -104,7 +104,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             BattleDefinition battle = SurvivalPreset.Create(new SurvivalSettings(TestFactions.EMPIRE,
                 ally ? TestFactions.REPUBLIC : (FactionType?)null, TestFactions.REBELLION, MapSize.Medium,
-                EnemyAiDifficulty.Hard, superWeapons)).Build();
+                EnemyAiDifficulty.Hard, superWeapons), TestPlanets.CORUSCANT).Build();
 
             AssertSameDefinition(battle, RoundTrip(battle));
         }
@@ -114,7 +114,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             SimulationFleetEntry[] fleet = { new SimulationFleetEntry(UnitTypeId.Ship(TestUnits.VENATOR), 1) };
             BattleDefinition battle = SimulationPreset.Create(new SimulationSetup(TestFactions.EMPIRE,
-                TestFactions.REBELLION, fleet, fleet, 1000f, 60f, false)).Build();
+                TestFactions.REBELLION, fleet, fleet, 1000f, 60f, false), TestPlanets.CORUSCANT).Build();
 
             Assert.Throws<InvalidOperationException>(() => BattleSetupSave.From(battle));
         }
@@ -126,7 +126,7 @@ namespace EmpireAtWar.Tests.Editor
         private static BattleDefinition RoundTrip(BattleDefinition battle)
         {
             string json = JsonUtility.ToJson(BattleSetupSave.From(battle));
-            return JsonUtility.FromJson<BattleSetupSave>(json).Rebuild();
+            return JsonUtility.FromJson<BattleSetupSave>(json).Rebuild(TestPlanets.CORUSCANT);
         }
 
         private static void AssertSameDefinition(BattleDefinition expected, BattleDefinition actual)

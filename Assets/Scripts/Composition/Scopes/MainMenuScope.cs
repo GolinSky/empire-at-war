@@ -65,8 +65,12 @@ namespace EmpireAtWar.Composition
             builder.Register<OnlineRouteUiController>(Lifetime.Singleton).AsImplementedInterfaces().AsSelf();
             builder.Register<ServerBrowserRouteUiController>(Lifetime.Singleton)
                 .AsImplementedInterfaces().AsSelf();
-            builder.Register(resolver => new TutorialSetupModel(resolver.Resolve<FactionCatalog>()
-                .Get(TutorialSetupModel.DEFAULT_FACTION).TutorialOpponent.FactionType), Lifetime.Singleton);
+            builder.Register(resolver =>
+            {
+                GameDefaultsData defaults = resolver.Resolve<GameDefaultsData>();
+                return new TutorialSetupModel(defaults, resolver.Resolve<FactionCatalog>()
+                    .Get(defaults.TutorialPlayerFaction).TutorialOpponent.FactionType);
+            }, Lifetime.Singleton);
             builder.Register<TutorialSetupHintsUiController>(Lifetime.Singleton)
                 .As<ILifecycleLateTickable, ILifecycleLateDisposable>().AsSelf();
             // The tutorial route reuses the Skirmish setup view; its presenter interface stays unregistered.

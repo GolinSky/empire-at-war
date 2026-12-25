@@ -29,7 +29,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SetUp() => _catalog = new EndGameLossCatalog(null, null, null,
             AssetDatabase.LoadAssetAtPath<DefendPlatformCatalog>(CATALOG_FOLDER + "DefendPlatformCatalog.asset"),
             AssetDatabase.LoadAssetAtPath<MiningFacilityCatalog>(CATALOG_FOLDER + "MiningFacilityCatalog.asset"),
-            AssetDatabase.LoadAssetAtPath<CaptureSiteData>(SITE_DATA));
+            AssetDatabase.LoadAssetAtPath<CaptureSiteData>(SITE_DATA), null);
 
         [Test]
         public void Describe_ResolvesEveryMiningFacilityType()
@@ -52,7 +52,8 @@ namespace EmpireAtWar.Tests.Editor
         {
             // Old saves keep losses of units since retired from every roster.
             var factions = AssetDatabase.LoadAssetAtPath<FactionCatalog>(CATALOG_FOLDER + "FactionCatalog.asset");
-            var catalog = new EndGameLossCatalog(factions, new NoIcons(), null, null, null, null);
+            var catalog = new EndGameLossCatalog(factions, new NoIcons(), null, null, null, null,
+                EditorUnitCatalog.Load());
             foreach (ShipType type in EditorUnitCatalog.Load().Ships.Select(ship => ship.TypeId.ShipType))
                 if (!factions.TryGetShipFactionData(type, out _))
                     Assert.That(catalog.Describe(new[] { new BattleUnitLoss(BattleLossKind.Ship, (int)type, 1) })[0].Name,

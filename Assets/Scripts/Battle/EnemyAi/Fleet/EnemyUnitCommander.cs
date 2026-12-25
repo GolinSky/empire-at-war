@@ -32,6 +32,7 @@ namespace EmpireAtWar.Battle.EnemyAi
         private readonly IGameModelObserver _gameModel;
         private readonly INotifier<BattleState> _battleState;
         private readonly IUnitOrderService _unitOrderService;
+        private readonly GameDefaultsData _defaults;
 
         private readonly PlayerSlot _owner;
         private readonly EnemyGroupRecorder _recorder;
@@ -140,8 +141,10 @@ namespace EmpireAtWar.Battle.EnemyAi
             EnemyTaskForceExecutor taskForceExecutor,
             PlayerSlot owner, EnemyPatrolService patrol, EnemyPatrolShipController patrolShips,
             INotifier<BattleState> battleState, EnemyAiScheduler scheduler, IFocusFireSlots focusFire,
-            IEnemyHitAndRunSettings hitAndRunSettings, IEnemyHeroShips heroShips, EnemyStealthScout stealthScout)
+            IEnemyHitAndRunSettings hitAndRunSettings, IEnemyHeroShips heroShips, EnemyStealthScout stealthScout,
+            GameDefaultsData defaults)
         {
+            _defaults = defaults;
             _owner = owner;
             _recorder = new EnemyGroupRecorder(owner);
             _hitAndRun = hitAndRunSettings.Get(owner.Difficulty);
@@ -508,9 +511,9 @@ namespace EmpireAtWar.Battle.EnemyAi
         {
             IHealthModelObserver health = ship.Health();
             _recorder.Scuttle(ship, health.Hull);
-            // Precision strike goes straight to the hull; twice the remaining hull and shields ends the ship.
+            // Hull strike damage goes straight to the hull; twice the remaining hull and shields ends the ship.
             ship.GetFacade<IDamageableFacade>().ApplyDamage(2f * (health.Hull + health.Shields) + 1f,
-                KnownDamageTypes.PRECISION_STRIKE, 0);
+                _defaults.HullStrikeDamage, 0);
         }
 
         private void PruneDeadShips(List<IShipEntity> ships)

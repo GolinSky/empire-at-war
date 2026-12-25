@@ -32,7 +32,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void EverySelectablePlanet_UsesTheSameBattleMap()
         {
-            var model = new SkirmishModel(TestStartingMoney.Default);
+            var model = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             var mapType = model.CreateBattle().Map.Type;
             foreach (PlanetType type in PlanetTestAssets.AllTypes())
             {

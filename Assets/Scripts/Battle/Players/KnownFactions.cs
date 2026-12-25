@@ -1,7 +1,7 @@
 namespace EmpireAtWar.Battle.Players
 {
     /// <summary>
-    /// The faction ids that menu presets, old-save rules and editor tools name in code.
+    /// The faction ids that old-save rules and editor tools name in code.
     /// Belongs to this game only: other code reads the catalog, and a new faction needs no entry here.
     /// </summary>
     public static class KnownFactions

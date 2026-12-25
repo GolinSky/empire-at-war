@@ -23,10 +23,12 @@ namespace EmpireAtWar.Ui.Hud.Flow
         private readonly DefendPlatformCatalog _platforms;
         private readonly MiningFacilityCatalog _facilities;
         private readonly CaptureSiteData _sites;
+        private readonly UnitCatalog _units;
 
         public EndGameLossCatalog(FactionCatalog factions, IShipIconProvider icons, StationLevelData stations,
-            DefendPlatformCatalog platforms, MiningFacilityCatalog facilities, CaptureSiteData sites)
+            DefendPlatformCatalog platforms, MiningFacilityCatalog facilities, CaptureSiteData sites, UnitCatalog units)
         {
+            _units = units;
             _sites = sites;
             _factions = factions;
             _icons = icons;
@@ -50,12 +52,9 @@ namespace EmpireAtWar.Ui.Hud.Flow
                         : (RetiredUnitName(UnitKeys.Get(ship)), _icons.GetShipIcon(ship), loss.Count);
                 case BattleLossKind.Squadron:
                     var squadron = loss.UnitType.SquadronType;
-                    // The legacy Delta-7 has an icon but no faction roster entry.
-                    if (squadron == KnownSquadrons.DELTA7)
-                        return ("Delta-7", _icons.GetSquadronIcon(squadron), loss.Count);
                     return _factions.TryGetSquadronFactionData(squadron, out FactionData squadronData)
                         ? Describe(squadronData, _icons.GetSquadronIcon(squadron), loss.Count)
-                        : (RetiredUnitName(UnitKeys.Get(squadron)), _icons.GetSquadronIcon(squadron), loss.Count);
+                        : (RetiredSquadronName(squadron), _icons.GetSquadronIcon(squadron), loss.Count);
                 case BattleLossKind.SpaceStation:
                     return ($"{_factions.Get(loss.StationFaction).DisplayName} Space Station (Level {loss.StationLevel})",
                         _stations.GetSecondStationFactionData(loss.StationFaction).Icon, loss.Count);
@@ -76,6 +75,12 @@ namespace EmpireAtWar.Ui.Hud.Flow
                 default:
                     throw new ArgumentOutOfRangeException(nameof(loss));
             }
+        }
+
+        private string RetiredSquadronName(SquadronType squadron)
+        {
+            string name = _units.GetSquadron(squadron).RetiredName;
+            return string.IsNullOrEmpty(name) ? RetiredUnitName(UnitKeys.Get(squadron)) : name;
         }
 
         /// <summary>"CorellianBattlecruiser" → "Corellian Battlecruiser".</summary>

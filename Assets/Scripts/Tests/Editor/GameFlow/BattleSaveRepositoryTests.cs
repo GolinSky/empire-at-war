@@ -101,7 +101,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(loaded.Camera.Position, Is.EqualTo(new Vector3(10f, 450f, -30f)));
             Assert.That(Quaternion.Angle(loaded.Camera.Rotation, Quaternion.Euler(55f, 20f, 0f)), Is.LessThan(0.01f));
             Assert.That(loaded.Camera.ZoomTargetHeight, Is.EqualTo(380f));
-            BattleDefinition rebuilt = loaded.Setup.Rebuild();
+            BattleDefinition rebuilt = loaded.Setup.Rebuild(TestPlanets.CORUSCANT);
             Assert.That(rebuilt.Mode, Is.EqualTo(GameMode.Skirmish));
             Assert.That(rebuilt.Map.Seed, Is.EqualTo(MAP_SEED));
         }
@@ -159,7 +159,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(File.Exists(Path.Combine(_directory, "Saves", "Survival", "quicksave.json")), Is.True);
             Assert.That(_repository.List(GameMode.Skirmish), Is.Empty);
             Assert.Throws<FileNotFoundException>(() => _repository.Load(GameMode.Skirmish, BattleSaveSlot.Quicksave));
-            Assert.That(_repository.Load(GameMode.Survival, BattleSaveSlot.Quicksave).Setup.Rebuild().Mode,
+            Assert.That(_repository.Load(GameMode.Survival, BattleSaveSlot.Quicksave).Setup.Rebuild(TestPlanets.CORUSCANT).Mode,
                 Is.EqualTo(GameMode.Survival));
         }
 
@@ -249,6 +249,6 @@ namespace EmpireAtWar.Tests.Editor
             BattleRuleset.Standard, MAP_SEED, MapSpec.NO_DOCK_LIMIT).Build();
 
         private static BattleDefinition Survival() => SurvivalPreset.Create(new SurvivalSettings(TestFactions.EMPIRE,
-            null, TestFactions.REBELLION, MapSize.Small, EnemyAiDifficulty.Medium, true)).Build();
+            null, TestFactions.REBELLION, MapSize.Small, EnemyAiDifficulty.Medium, true), TestPlanets.CORUSCANT).Build();
     }
 }

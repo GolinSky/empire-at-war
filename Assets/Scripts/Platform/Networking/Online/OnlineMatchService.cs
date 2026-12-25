@@ -23,7 +23,7 @@ namespace EmpireAtWar.Platform.Networking
     {
         public const float RECONNECT_GRACE_SECONDS = ReconnectReservations.GRACE_SECONDS;
         // 8: the lobby snapshot and the battle setup carry the skirmish ruleset.
-        // 10: a fifth faction (KnownFactions.UNDERWORLD) can be picked.
+        // 10: a fifth faction (Underworld) can be picked.
         // 11: the battle setup carries a dock limit; Medium and Large maps hold several Merchant Space Docks.
         // 12: on Medium and Large maps the two docks of a two-sided battle sit near the sides' stations.
         internal const int LOBBY_PROTOCOL_VERSION = 12;
@@ -34,6 +34,7 @@ namespace EmpireAtWar.Platform.Networking
         private readonly OnlineRecoveryProgress _recoveryProgress;
         private readonly SteamPlatform _steam;
         private readonly ISkirmishLobbySetup _lobbySetup;
+        private readonly GameDefaultsData _defaults;
         private readonly OnlineLobby _lobby = new OnlineLobby();
         private readonly HashSet<int> _loaded = new HashSet<int>();
         private readonly List<(NetworkConnectionToClient Connection, float At)> _pendingKicks =
@@ -61,8 +62,9 @@ namespace EmpireAtWar.Platform.Networking
         public string RecoveryStatus => _reconnectClient.RecoveryStatus;
 
         public OnlineMatchService(IGameFlow gameCommand, OnlineRecoveryProgress recoveryProgress, SteamPlatform steam,
-            ISkirmishLobbySetup lobbySetup)
+            ISkirmishLobbySetup lobbySetup, GameDefaultsData defaults)
         {
+            _defaults = defaults;
             _lobbySetup = lobbySetup;
             _gameCommand = gameCommand;
             _recoveryProgress = recoveryProgress;
@@ -718,7 +720,8 @@ namespace EmpireAtWar.Platform.Networking
             });
             if (saveError != OnlineError.None) Fail(saveError);
             _reconnectClient.RecoveryStatus = "Loading battle";
-            BattleDefinition battle = JsonUtility.FromJson<BattleSetupSave>(message.SetupJson).Rebuild();
+            BattleDefinition battle = JsonUtility.FromJson<BattleSetupSave>(message.SetupJson)
+                .Rebuild(_defaults.SurvivalPlanet);
             // A start that arrives during a battle is the host's restart.
             IsReloading = IsInBattle;
             LocalSlotIndex = message.LocalSlotIndex;

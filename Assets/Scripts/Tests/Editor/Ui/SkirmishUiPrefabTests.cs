@@ -133,7 +133,7 @@ namespace EmpireAtWar.Tests.Editor
                          { "button", "previewImage", "nameText", "selectedIndicator", "selectionOutline" })
                     Assert.That(serializedCard.FindProperty(field).objectReferenceValue, Is.Not.Null, field);
 
-                gallery.Initialize(new SkirmishModel(TestStartingMoney.Default));
+                gallery.Initialize(new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load()));
                 PlanetDefinition[] shown = scroll.content.Cast<Transform>()
                     .Select(card => card.GetComponent<PlanetSelectionCardView>().Planet).ToArray();
                 gallery.Dispose();
@@ -154,7 +154,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 SkirmishUi popup = root.GetComponent<SkirmishUi>();
-                SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
+                SkirmishModel model = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
                 popup.SetModel(model);
                 FactionCatalog factions = TestFactionCatalog.Load();
                 popup.AssignPresenter(new SkirmishPresenterStub(model, factions));

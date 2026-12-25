@@ -7,7 +7,7 @@ namespace EmpireAtWar.Battle.Flow
     {
         public const int STATION_LEVEL = 5;
 
-        public static BattleDefinitionBuilder Create(SurvivalSettings settings)
+        public static BattleDefinitionBuilder Create(SurvivalSettings settings, PlanetType planet)
         {
             // Two or more stations plus the mining ring do not fit on a small Survival map.
             if (settings.CoopHumanFactions.Count > 0 && settings.MapSize == MapSize.Small)
@@ -15,7 +15,7 @@ namespace EmpireAtWar.Battle.Flow
             BattleDefinitionBuilder builder = new BattleDefinitionBuilder
             {
                 Mode = GameMode.Survival,
-                Map = new MapSpec(MapType.Survival, KnownPlanets.CORUSCANT, settings.MapSize),
+                Map = new MapSpec(MapType.Survival, planet, settings.MapSize),
                 Survival = settings,
                 InitialStationLevel = STATION_LEVEL,
                 Features = settings.SuperWeapons ? BattleFeatures.All : BattleFeatures.All & ~BattleFeatures.SuperWeapons

@@ -1,7 +1,7 @@
 namespace EmpireAtWar.Battle.Combat
 {
     /// <summary>
-    /// Weapons an ability fires by name. Everything else reads the weapon type from a unit's data.
+    /// Beam weapons that tests name in code. The game reads every weapon type from unit or ability data.
     /// </summary>
     public static class KnownWeapons
     {

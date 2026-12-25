@@ -63,7 +63,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(BattleState.Paused)]
         public void Capture_RunningOrPausedBattle_RecordsHeaderSetupAndCamera(BattleState state)
         {
-            BattleDefinition battle = new SkirmishModel(TestStartingMoney.Default).CreateBattle();
+            BattleDefinition battle = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load()).CreateBattle();
             _state.SetState(state);
             _state.SetSpeed(GameSpeed.Fast);
             BattleSaveService service = CreateService(battle);
@@ -78,7 +78,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(save.Camera.Position, Is.EqualTo(_cameraObject.transform.position));
             Assert.That(save.Camera.Rotation, Is.EqualTo(_cameraObject.transform.rotation));
             Assert.That(save.Camera.ZoomTargetHeight, Is.EqualTo(540f));
-            Assert.That(save.Setup.Rebuild().Map.Seed, Is.EqualTo(battle.Map.Seed));
+            Assert.That(save.Setup.Rebuild(TestPlanets.CORUSCANT).Map.Seed, Is.EqualTo(battle.Map.Seed));
         }
 
         [Test]
@@ -89,7 +89,7 @@ namespace EmpireAtWar.Tests.Editor
             _cinematic.Position = new Vector3(40f, 450f, -10f);
             _cinematic.Rotation = Quaternion.Euler(55f, 20f, 0f);
 
-            BattleSave save = CreateService(SkirmishPreset.Default()).Capture(BattleSaveSlot.Autosave);
+            BattleSave save = CreateService(SkirmishPreset.Default(TestGameDefaults.Load())).Capture(BattleSaveSlot.Autosave);
 
             Assert.That(save.Camera.Position, Is.EqualTo(_cinematic.Position));
             Assert.That(save.Camera.Rotation, Is.EqualTo(_cinematic.Rotation));
@@ -99,7 +99,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Capture_ThroughRepository_LoadsBackSameCameraAndSetup()
         {
-            BattleDefinition battle = new SurvivalSetupModel().CreateBattle();
+            BattleDefinition battle = new SurvivalSetupModel(TestGameDefaults.Load()).CreateBattle();
             _state.SetState(BattleState.Running);
             _repository.Save(CreateService(battle).Capture(BattleSaveSlot.Named("Wave 3")));
 
@@ -108,7 +108,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(loaded.Camera.Position, Is.EqualTo(_cameraObject.transform.position));
             Assert.That(Quaternion.Angle(loaded.Camera.Rotation, _cameraObject.transform.rotation), Is.LessThan(0.01f));
             Assert.That(loaded.Camera.ZoomTargetHeight, Is.EqualTo(540f));
-            Assert.That(loaded.Setup.Rebuild().Survival.EnemyFaction, Is.EqualTo(battle.Survival.EnemyFaction));
+            Assert.That(loaded.Setup.Rebuild(TestPlanets.CORUSCANT).Survival.EnemyFaction, Is.EqualTo(battle.Survival.EnemyFaction));
         }
 
         [TestCase(BattleState.NotInitialized)]
@@ -117,7 +117,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Capture_LoadingOrEndedBattle_IsRefused(BattleState state)
         {
             _state.SetState(state);
-            BattleSaveService service = CreateService(SkirmishPreset.Default());
+            BattleSaveService service = CreateService(SkirmishPreset.Default(TestGameDefaults.Load()));
 
             Assert.That(service.CanSave, Is.False);
             Assert.Throws<InvalidOperationException>(() => service.Capture(BattleSaveSlot.Quicksave));
@@ -128,7 +128,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             SimulationFleetEntry[] fleet = { new SimulationFleetEntry(UnitTypeId.Ship(TestUnits.VENATOR), 1) };
             BattleDefinition battle = SimulationPreset.Create(new SimulationSetup(TestFactions.EMPIRE,
-                TestFactions.REBELLION, fleet, fleet, 1000f, 60f, false)).Build();
+                TestFactions.REBELLION, fleet, fleet, 1000f, 60f, false), TestPlanets.CORUSCANT).Build();
             _state.SetState(BattleState.Running);
             BattleSaveService service = CreateService(battle);
 
@@ -161,7 +161,7 @@ namespace EmpireAtWar.Tests.Editor
                 var clock = new BattleClock(_state);
                 clock.Restore(723f);
                 var units = new UnitSaveService(new EntityLocator(), new PlayerFactoryLookup(), null);
-                var service = new BattleSaveService(SkirmishPreset.Default(), _state, _camera,
+                var service = new BattleSaveService(SkirmishPreset.Default(TestGameDefaults.Load()), _state, _camera,
                     _cinematic, clock, _repository, units, Array.Empty<IBattleSaveSource>());
                 game.PendingBattleSave = BattleSave.FromJson(service.Capture(BattleSaveSlot.Quicksave).ToJson());
                 clock.Restore(0f);
@@ -188,7 +188,7 @@ namespace EmpireAtWar.Tests.Editor
                 _state.SetState(BattleState.Running);
                 var clock = new BattleClock(_state);
                 var units = new UnitSaveService(new EntityLocator(), new PlayerFactoryLookup(), null);
-                var service = new BattleSaveService(SkirmishPreset.Default(), _state, _camera,
+                var service = new BattleSaveService(SkirmishPreset.Default(TestGameDefaults.Load()), _state, _camera,
                     _cinematic, clock, _repository, units, Array.Empty<IBattleSaveSource>());
                 game.PendingBattleSave = service.Capture(BattleSaveSlot.Quicksave);
                 var restore = new BattleRestoreStep(game,
@@ -208,7 +208,7 @@ namespace EmpireAtWar.Tests.Editor
             var mapSettings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>("Assets/Settings/Data/Models/Map/MapGenerationSettings.asset");
             Assert.That(mapSettings, Is.Not.Null);
             var validator = new BattleSaveValidator(assets, mapSettings);
-            BattleDefinition definition = SkirmishPreset.Default();
+            BattleDefinition definition = SkirmishPreset.Default(TestGameDefaults.Load());
             var header = BattleSaveHeader.Create(GameMode.Skirmish, BattleSaveSlot.Quicksave, DateTime.UtcNow, 10f, GameSpeed.Normal);
             var setup = BattleSetupSave.From(definition);
             var camera = CameraPoseSave.Create(Vector3.zero, Quaternion.identity, 500f);
@@ -305,7 +305,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private static BattleDefinition CreateBattle(BattleRuleset ruleset, bool superWeapons)
         {
-            BattleDefinition defaults = SkirmishPreset.Default();
+            BattleDefinition defaults = SkirmishPreset.Default(TestGameDefaults.Load());
             return SkirmishPreset.Create(defaults.Slots, defaults.Map.Planet, defaults.Map.Size,
                 defaults.VictoryCondition, defaults.StartingMoney, superWeapons, ruleset, 0, MapSpec.NO_DOCK_LIMIT).Build();
         }
@@ -353,7 +353,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Validator_MigratesVersion4CarrierStockOnceAndKeepsLaunchedSquadrons()
         {
             using var assets = new CachedAssetService(new AddressableHandleLoader());
-            BattleDefinition defaults = SkirmishPreset.Default();
+            BattleDefinition defaults = SkirmishPreset.Default(TestGameDefaults.Load());
             var rebel = new PlayerSlot(TestPlayers.Human, new TeamId(0), TestFactions.REBELLION,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { rebel, defaults.Slots[1] }, defaults.Map.Planet,
@@ -421,7 +421,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipType shipType, FactionType faction, int addedCount)
         {
             using var assets = new CachedAssetService(new AddressableHandleLoader());
-            BattleDefinition defaults = SkirmishPreset.Default();
+            BattleDefinition defaults = SkirmishPreset.Default(TestGameDefaults.Load());
             var human = new PlayerSlot(TestPlayers.Human, new TeamId(0), faction,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { human, defaults.Slots[1] }, defaults.Map.Planet,
@@ -467,7 +467,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Validator_CarrierBaysChangedSinceSave_FitsHangarKeepsMatchedWingAndReportsIt()
         {
             using var assets = new CachedAssetService(new AddressableHandleLoader());
-            BattleDefinition defaults = SkirmishPreset.Default();
+            BattleDefinition defaults = SkirmishPreset.Default(TestGameDefaults.Load());
             var rebel = new PlayerSlot(TestPlayers.Human, new TeamId(0), TestFactions.REBELLION,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { rebel, defaults.Slots[1] }, defaults.Map.Planet,
@@ -580,7 +580,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipAbilityId expectedSecondary, ShipAbilityId savedTertiary, ShipAbilityId expectedTertiary)
         {
             using var assets = new CachedAssetService(new AddressableHandleLoader());
-            BattleDefinition defaults = SkirmishPreset.Default();
+            BattleDefinition defaults = SkirmishPreset.Default(TestGameDefaults.Load());
             var human = new PlayerSlot(TestPlayers.Human, new TeamId(0), faction,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { human, defaults.Slots[1] }, defaults.Map.Planet,
@@ -649,7 +649,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Validator_MigratesTwoSlotLegacyInterdictorAndPreservesSensorJammingCooldown()
         {
             using var assets = new CachedAssetService(new AddressableHandleLoader());
-            BattleDefinition defaults = SkirmishPreset.Default();
+            BattleDefinition defaults = SkirmishPreset.Default(TestGameDefaults.Load());
             var human = new PlayerSlot(TestPlayers.Human, new TeamId(0), TestFactions.EMPIRE,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { human, defaults.Slots[1] }, defaults.Map.Planet,
@@ -690,7 +690,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Validator_ExecutorSaveWithLaserBeam_DropsItAndKeepsTractorBeamCooldown(bool savedBoostWeaponPower)
         {
             using var assets = new CachedAssetService(new AddressableHandleLoader());
-            BattleDefinition defaults = SkirmishPreset.Default();
+            BattleDefinition defaults = SkirmishPreset.Default(TestGameDefaults.Load());
             var human = new PlayerSlot(TestPlayers.Human, new TeamId(0), TestFactions.EMPIRE,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { human, defaults.Slots[1] }, defaults.Map.Planet,
@@ -732,7 +732,7 @@ namespace EmpireAtWar.Tests.Editor
             ShipType shipType, FactionType faction, ShipAbilityId keptAbility)
         {
             using var assets = new CachedAssetService(new AddressableHandleLoader());
-            BattleDefinition defaults = SkirmishPreset.Default();
+            BattleDefinition defaults = SkirmishPreset.Default(TestGameDefaults.Load());
             var human = new PlayerSlot(TestPlayers.Human, new TeamId(0), faction,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { human, defaults.Slots[1] }, defaults.Map.Planet,
@@ -777,7 +777,7 @@ namespace EmpireAtWar.Tests.Editor
             params ShipAbilityId[] expected)
         {
             using var assets = new CachedAssetService(new AddressableHandleLoader());
-            BattleDefinition defaults = SkirmishPreset.Default();
+            BattleDefinition defaults = SkirmishPreset.Default(TestGameDefaults.Load());
             var human = new PlayerSlot(TestPlayers.Human, new TeamId(0), faction,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { human, defaults.Slots[1] }, defaults.Map.Planet,
@@ -811,7 +811,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Validator_DropsTheAvengersLegacyBoostWeaponPowerSlot()
         {
             using var assets = new CachedAssetService(new AddressableHandleLoader());
-            BattleDefinition defaults = SkirmishPreset.Default();
+            BattleDefinition defaults = SkirmishPreset.Default(TestGameDefaults.Load());
             var empire = new PlayerSlot(TestPlayers.Human, new TeamId(0), TestFactions.EMPIRE,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { empire, defaults.Slots[1] }, defaults.Map.Planet,
@@ -838,7 +838,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Validator_RequiresTheFalconsConfiguredInvulnerabilitySlot()
         {
             using var assets = new CachedAssetService(new AddressableHandleLoader());
-            BattleDefinition defaults = SkirmishPreset.Default();
+            BattleDefinition defaults = SkirmishPreset.Default(TestGameDefaults.Load());
             var rebel = new PlayerSlot(TestPlayers.Human, new TeamId(0), TestFactions.REBELLION,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0);
             BattleDefinition battle = SkirmishPreset.Create(new[] { rebel, defaults.Slots[1] }, defaults.Map.Planet,
@@ -871,8 +871,8 @@ namespace EmpireAtWar.Tests.Editor
             using var assets = new CachedAssetService(new AddressableHandleLoader());
             MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(
                 "Assets/Settings/Data/Models/Map/MapGenerationSettings.asset");
-            BattleDefinition defaults = SkirmishPreset.Default();
-            var setup = new SkirmishModel(TestStartingMoney.Default);
+            BattleDefinition defaults = SkirmishPreset.Default(TestGameDefaults.Load());
+            var setup = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             for (int i = 2; i < playerCount; i++)
                 setup.SelectSlotOccupant(i, SkirmishSlotOccupant.AiMedium);
             IReadOnlyList<PlayerSlot> players = setup.CreatePlayers();
@@ -901,7 +901,7 @@ namespace EmpireAtWar.Tests.Editor
             MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(
                 "Assets/Settings/Data/Models/Map/MapGenerationSettings.asset");
             BattleDefinition definition = SurvivalPreset.Create(new SurvivalSettings(TestFactions.EMPIRE, null,
-                TestFactions.REBELLION, MapSize.Small, EnemyAiDifficulty.Medium, true)).Build();
+                TestFactions.REBELLION, MapSize.Small, EnemyAiDifficulty.Medium, true), TestPlanets.CORUSCANT).Build();
             BattleSaveHeader header = BattleSaveHeader.Create(GameMode.Survival, BattleSaveSlot.Quicksave,
                 DateTime.UtcNow, 10f, GameSpeed.Normal);
             BattleSave save = BattleSave.Create(header, BattleSetupSave.From(definition),
@@ -922,7 +922,7 @@ namespace EmpireAtWar.Tests.Editor
             MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(
                 "Assets/Settings/Data/Models/Map/MapGenerationSettings.asset");
             BattleDefinition definition = SurvivalPreset.Create(new SurvivalSettings(TestFactions.EMPIRE, null,
-                TestFactions.REBELLION, MapSize.Small, EnemyAiDifficulty.Medium, true)).Build();
+                TestFactions.REBELLION, MapSize.Small, EnemyAiDifficulty.Medium, true), TestPlanets.CORUSCANT).Build();
             BattleSaveHeader header = BattleSaveHeader.Create(GameMode.Survival, BattleSaveSlot.Quicksave,
                 DateTime.UtcNow, 10f, GameSpeed.Normal);
             BattleSave save = BattleSave.Create(header, BattleSetupSave.From(definition),
@@ -949,7 +949,7 @@ namespace EmpireAtWar.Tests.Editor
             using var assets = new CachedAssetService(new AddressableHandleLoader());
             MapGenerationSettings settings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>(
                 "Assets/Settings/Data/Models/Map/MapGenerationSettings.asset");
-            BattleDefinition defaults = SkirmishPreset.Default();
+            BattleDefinition defaults = SkirmishPreset.Default(TestGameDefaults.Load());
             BattleDefinition definition = SkirmishPreset.Create(defaults.Slots, defaults.Map.Planet, MapSize.Large,
                 defaults.VictoryCondition, defaults.StartingMoney, true, BattleRuleset.Standard, 0, dockLimit).Build();
             BattleSaveHeader header = BattleSaveHeader.Create(GameMode.Skirmish, BattleSaveSlot.Quicksave,
@@ -1025,7 +1025,7 @@ namespace EmpireAtWar.Tests.Editor
         private IEnumerator DisposeDuringSave(bool fail)
         {
             _state.SetState(BattleState.Running);
-            BattleDefinition battle = SkirmishPreset.Default();
+            BattleDefinition battle = SkirmishPreset.Default(TestGameDefaults.Load());
             using var repository = new BlockingRepository(fail);
             var service = new BattleSaveService(battle, _state, _camera, _cinematic,
                 new BattleClock(_state), repository,
@@ -1095,7 +1095,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(BattleState.Ended, true)]
         public void QuickLoad_AllowsEndedBattlesButNotStartup(BattleState state, bool allowed)
         {
-            var battle = SkirmishPreset.Default();
+            var battle = SkirmishPreset.Default(TestGameDefaults.Load());
             _state.SetState(BattleState.Running);
             var service = CreateService(battle);
             _repository.Save(service.Capture(BattleSaveSlot.Quicksave));

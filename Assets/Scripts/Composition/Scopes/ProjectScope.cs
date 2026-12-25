@@ -36,6 +36,7 @@ namespace EmpireAtWar.Composition
         [SerializeField] private MapGenerationSettings mapGenerationSettings;
         [SerializeField] private HardPointHealthSettings hardPointHealthSettings;
         [SerializeField] private GameFeaturesData gameFeatures;
+        [SerializeField] private GameDefaultsData gameDefaults;
 
         private ProjectAssetBootstrap _bootstrap;
 
@@ -49,7 +50,6 @@ namespace EmpireAtWar.Composition
             autoRun = false;
             base.Awake();
             Session.GameFeatures = gameFeatures.Enabled;
-            Session.Battle = Session.Battle.LimitedTo(gameFeatures.Enabled);
             Install(new ProjectAssetBootstrap(Session, mapGenerationSettings.PlanetCatalog));
             BuildAfterBootstrapAsync(destroyCancellationToken);
         }
@@ -57,6 +57,8 @@ namespace EmpireAtWar.Composition
         // Test hook: EditMode does not run Awake, so composition tests install the bootstrap and call Build themselves.
         internal void Install(ProjectAssetBootstrap bootstrap)
         {
+            // The battle scene opened directly in the Editor plays this battle; the menus replace it.
+            Session.Battle = SkirmishPreset.Default(gameDefaults).LimitedTo(Session.GameFeatures);
             _bootstrap = bootstrap;
             OwnAssets(bootstrap.Assets);
         }
@@ -86,6 +88,7 @@ namespace EmpireAtWar.Composition
             builder.RegisterInstance(Assets);
             builder.RegisterInstance(hardPointHealthSettings.CreateBudget());
             builder.RegisterInstance(Session).AsImplementedInterfaces().AsSelf();
+            builder.RegisterInstance(gameDefaults);
             AssetRegistrations.RegisterShared<SceneData>(builder, Assets);// todo: review - why using static helpers here . what's the point
             builder.RegisterInstance(audioMixer);
             builder.RegisterInstance(uiSfxData);

@@ -493,6 +493,7 @@ MonoBehaviour:
     manualActionDelay: 2
     lastStandForceRatio: 1.5
     minimumCorvetteForce: 0.5
+    referenceShip: 301
   references:
     version: 2
     RefIds:
@@ -529,6 +530,7 @@ MonoBehaviour:
     - rid: 2035977204905279572
       type: {class: SuperlaserSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
+        weaponType: 12
         damageType: 17
         damage: 80000
         beamColor: {r: 1, g: 0.12, b: 0.08, a: 1}
@@ -613,6 +615,8 @@ MonoBehaviour:
     - rid: 6801466921437888600
       type: {class: CompositeBeamSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
+        weaponType: 45
+        damageType: 12
         damage: 4000
     - rid: 6801466921437888601
       type: {class: PowerToMainBatteriesSettings, ns: EmpireAtWar.Battle.Abilities,
@@ -664,6 +668,7 @@ MonoBehaviour:
     - rid: 7607833764655792203
       type: {class: ProtonBeamSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
+        weaponType: 12
         damageType: 7
         damage: 5000
         beamColor: {r: 0.04, g: 0.32, b: 1, a: 1}
@@ -733,12 +738,14 @@ MonoBehaviour:
     - rid: 7607833764655792233
       type: {class: ProtonBeamSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
+        weaponType: 12
         damageType: 7
         damage: 20000
         beamColor: {r: 1, g: 0.45, b: 0.05, a: 1}
     - rid: 7607833764655792234
       type: {class: ProtonBeamSettings, ns: EmpireAtWar.Battle.Abilities, asm: Assembly-CSharp}
       data:
+        weaponType: 12
         damageType: 7
         damage: 3000
         beamColor: {r: 0.04, g: 0.32, b: 1, a: 1}

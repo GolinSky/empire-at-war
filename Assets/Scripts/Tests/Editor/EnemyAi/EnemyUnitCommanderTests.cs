@@ -53,7 +53,7 @@ namespace EmpireAtWar.Tests.Editor
                 var commander = new EnemyUnitCommander(new ShipService(), zones, locator,
                     null, orders, new EnemyStrategicDecisionModel(), context, new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance),
                     owner, patrol, null, battleState, scheduler, UnlimitedFocusFireSlots.Instance,
-                    new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips(), null);
+                    new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips(), null, TestGameDefaults.Load());
 
                 scheduler.Initialize();
                 Assert.DoesNotThrow(commander.Initialize);
@@ -172,7 +172,7 @@ namespace EmpireAtWar.Tests.Editor
                     new EnemyStrategicDecisionModel(), builder, new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance),
                     roster.Get(TestPlayers.Enemy), null, null, null,
                     new EnemyAiScheduler(new ReplayNotifier<BattleState>(BattleState.Running)), UnlimitedFocusFireSlots.Instance,
-                    new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips(), null);
+                    new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips(), null, TestGameDefaults.Load());
                 BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
                 var planner = (EnemyShipTaskGroupPlanner)typeof(EnemyUnitCommander)
                     .GetField("_taskGroups", flags).GetValue(commander);
@@ -3378,7 +3378,7 @@ namespace EmpireAtWar.Tests.Editor
             var hazards = new TestHazards();
             var navigation = new ShipNavigationService(new RetreatObstacleProvider(), hazards, new OfflineSession(PlayerId.None),
                 new BattleClock(null));
-            var game = new BattleSession();
+            var game = new BattleSession { Battle = SkirmishPreset.Default(TestGameDefaults.Load()) };
             try
             {
                 PlayerRoster roster = TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard);
@@ -3480,7 +3480,7 @@ namespace EmpireAtWar.Tests.Editor
             var hazards = new TestHazards();
             var navigation = new ShipNavigationService(new RetreatObstacleProvider(), hazards, new OfflineSession(PlayerId.None),
                 new BattleClock(null));
-            var game = new BattleSession();
+            var game = new BattleSession { Battle = SkirmishPreset.Default(TestGameDefaults.Load()) };
             try
             {
                 PlayerRoster roster = TestPlayers.CreateDuel(EnemyAiDifficulty.UltraHard);
@@ -5845,7 +5845,7 @@ namespace EmpireAtWar.Tests.Editor
             var clock = new BattleClock(null);
             var ownShipObject = new GameObject("Own ship");
             var enemyBaseObject = new GameObject("Enemy base");
-            var gameData = new BattleSession();
+            var gameData = new BattleSession { Battle = SkirmishPreset.Default(TestGameDefaults.Load()) };
             var hazards = new TestHazards();
             var navigation = new ShipNavigationService(new RetreatObstacleProvider(), hazards,
                 new OfflineSession(PlayerId.None), clock);
@@ -5892,7 +5892,7 @@ namespace EmpireAtWar.Tests.Editor
             var clock = new BattleClock(null);
             var ownShipObject = new GameObject("Own ship");
             var enemyBaseObject = new GameObject("Enemy base");
-            var gameData = new BattleSession();
+            var gameData = new BattleSession { Battle = SkirmishPreset.Default(TestGameDefaults.Load()) };
             var hazards = new TestHazards();
             var navigation = new ShipNavigationService(new RetreatObstacleProvider(), hazards,
                 new OfflineSession(PlayerId.None), clock);
@@ -5947,7 +5947,7 @@ namespace EmpireAtWar.Tests.Editor
             int ownShipsCount, int ownSquadronsCount, float hostileStrength, bool knownDefender)
         {
             var objects = new List<GameObject>();
-            var gameData = new BattleSession();
+            var gameData = new BattleSession { Battle = SkirmishPreset.Default(TestGameDefaults.Load()) };
             var hazards = new TestHazards();
             var navigation = new ShipNavigationService(new RetreatObstacleProvider(), hazards,
                 new OfflineSession(PlayerId.None), new BattleClock(null));

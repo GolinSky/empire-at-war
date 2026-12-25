@@ -193,7 +193,7 @@ namespace EmpireAtWar.Tests.Editor
             var ships = new ShipService();
             var commander = new EnemyUnitCommander(ships, new TestZonesSystem(), entities, null, null, null, builder, null,
                 owner, null, null, battleState, scheduler, UnlimitedFocusFireSlots.Instance,
-                new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips(), null);
+                new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips(), null, TestGameDefaults.Load());
             commander.Initialize();
             try
             {
@@ -499,7 +499,7 @@ namespace EmpireAtWar.Tests.Editor
                 new EnemyStrategicDecisionModel(), builder, new EnemyTaskForceExecutor(orders, UnlimitedFocusFireSlots.Instance),
                 owner, patrol, patrolShips, battleState, scheduler, UnlimitedFocusFireSlots.Instance,
                 new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips(),
-                new EnemyStealthScout(patrol, null, new TestStealthScoutShip(), entities, orders, owner));
+                new EnemyStealthScout(patrol, null, new TestStealthScoutShip(), entities, orders, owner), TestGameDefaults.Load());
 
             var entity1 = new TestEntity(1, owner.Id, new TestHealthModel(), CreateTransform())
                 { IsUnit = true, UnitTypeId = venator };
@@ -612,7 +612,7 @@ namespace EmpireAtWar.Tests.Editor
                 owner, patrol, patrolShips, battleState, scheduler, UnlimitedFocusFireSlots.Instance,
                 new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips(),
                 new EnemyStealthScout(patrol, null, new TestStealthScoutShip(TestUnits.STEALTH_CORVETTE), entities, orders,
-                    owner));
+                    owner), TestGameDefaults.Load());
 
             TestShip scout = null;
             for (int i = 1; i <= 4; i++)
@@ -681,7 +681,7 @@ namespace EmpireAtWar.Tests.Editor
                 snapshot, pictures, new EnemyFactionModel(null, null), new PlayerRegistry(), new TestMap());
             var commander = new EnemyUnitCommander(null, null, entities, null, null, null, builder, null,
                 owner, null, null, null, scheduler, UnlimitedFocusFireSlots.Instance,
-                new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips(), null);
+                new TestHitAndRunSettings(TestHitAndRunSettings.OFF), new TestHeroShips(), null, TestGameDefaults.Load());
             handle = scheduler.Register(owner.Id, 4f, 4f, () => { });
             typeof(EnemyUnitCommander).GetField("_workHandle", BindingFlags.Instance | BindingFlags.NonPublic)
                 .SetValue(commander, handle);

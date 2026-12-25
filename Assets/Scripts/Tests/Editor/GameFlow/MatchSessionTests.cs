@@ -41,7 +41,7 @@ namespace EmpireAtWar.Tests.Editor
             Assert.That(spectated.Humans, Is.Empty);
             Assert.That(spectated.IsSpectated, Is.True);
             Assert.That(spectated.IsPlayerMatch, Is.True);
-            Assert.That(SkirmishPreset.Default().IsSpectated, Is.False);
+            Assert.That(SkirmishPreset.Default(TestGameDefaults.Load()).IsSpectated, Is.False);
         }
 
         [Test]
@@ -114,7 +114,7 @@ namespace EmpireAtWar.Tests.Editor
         [Category("Networking")]
         public void OnlineLocalSlot_OutsideBattle_ReturnsFalseAndNoPlayer()
         {
-            IOnlineLocalSlot online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup(TestStartingMoney.Default));
+            IOnlineLocalSlot online = new OnlineMatchService(null, new OnlineRecoveryProgress(), new SteamPlatform(apiEnabled: false), new SkirmishLobbySetup(TestStartingMoney.Default, TestGameDefaults.Load()), TestGameDefaults.Load());
 
             Assert.That(online.TryGetLocalSlot(out PlayerId player), Is.False);
             Assert.That(player, Is.EqualTo(PlayerId.None));
@@ -145,7 +145,7 @@ namespace EmpireAtWar.Tests.Editor
         public void AiAllyWithoutHumanHost_IsRejected()
         {
             BattleDefinitionBuilder builder = SurvivalPreset.Create(new SurvivalSettings(TestFactions.REPUBLIC, null,
-                TestFactions.SEPARATIST, MapSize.Small, EnemyAiDifficulty.Medium, true));
+                TestFactions.SEPARATIST, MapSize.Small, EnemyAiDifficulty.Medium, true), TestPlanets.CORUSCANT);
             BattlePlayer attacker = builder.Players[1];
             builder.Players[1] = new BattlePlayer(new PlayerSlot(new PlayerId(1), new TeamId(0), TestFactions.REPUBLIC,
                 PlayerController.Ai, EnemyAiDifficulty.Medium, 1), PlayerRole.AiAlly, BattleFeatures.All);

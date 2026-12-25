@@ -32,7 +32,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Preset_HasTwoAiSidesAndNoFeatures()
         {
-            var battle = SimulationPreset.Create(Setup()).Build();
+            var battle = SimulationPreset.Create(Setup(), TestPlanets.CORUSCANT).Build();
             Assert.That(battle.Features, Is.EqualTo(BattleFeatures.None));
             Assert.That(battle.Map.Type, Is.EqualTo(MapType.Empty));
             Assert.That(battle.Players.Count, Is.EqualTo(2));
@@ -153,11 +153,11 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Setup_AttackMoveIsOnByDefaultAndSurvivesTheDraft()
         {
-            var draft = new SimulationDraft();
+            var draft = new SimulationDraft(TestGameDefaults.Load());
             Assert.That(draft.UseAttackMove, Is.True);
             draft.FleetA.Add(Entry()); draft.FleetB.Add(Entry());
             draft.UseAttackMove = false;
-            var copy = new SimulationDraft();
+            var copy = new SimulationDraft(TestGameDefaults.Load());
             copy.Load(draft.Build());
             Assert.That(copy.UseAttackMove, Is.False);
         }

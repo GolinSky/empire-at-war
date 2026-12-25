@@ -335,7 +335,7 @@ namespace EmpireAtWar.Tests.Editor
         public void SurvivalScope_OrderZeroTickAndPostTickOrderMatchSnapshot()
         {
             BuildProject(() => SurvivalPreset.Create(new SurvivalSettings(TestFactions.REPUBLIC, TestFactions.REPUBLIC,
-                TestFactions.SEPARATIST, MapSize.Small, EnemyAiDifficulty.Medium, true)).Build());
+                TestFactions.SEPARATIST, MapSize.Small, EnemyAiDifficulty.Medium, true), TestPlanets.CORUSCANT).Build());
             BuildBattle((settings, mapView) =>
                 new SurvivalLayoutGenerator(settings, mapView.FeatureRadii).Generate(_project.Session.Battle));
             AssertSnapshot(ExpectedSurvivalOrderZeroTicks, ExpectedSurvivalPostTicks, ExpectedSurvivalLateTicks);
@@ -352,7 +352,7 @@ namespace EmpireAtWar.Tests.Editor
                 UnitTypeId.Ship(catalog.Get(TestFactions.SEPARATIST).Ships.Keys.First()), 1) };
             var setup = new SimulationSetup(TestFactions.REPUBLIC, TestFactions.SEPARATIST, firstFleet, secondFleet,
                 1000f, 30f, false);
-            BuildProject(() => SimulationPreset.Create(setup).Build());
+            BuildProject(() => SimulationPreset.Create(setup, TestPlanets.CORUSCANT).Build());
             BuildBattle((settings, mapView) => EmptyLayoutGenerator.Generate(setup, SIMULATION_SPACING, SIMULATION_SPACING));
             AssertSnapshot(ExpectedSimulationOrderZeroTicks, ExpectedSimulationPostTicks, ExpectedSimulationLateTicks);
         }

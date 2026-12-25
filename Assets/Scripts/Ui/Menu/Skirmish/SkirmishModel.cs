@@ -16,17 +16,7 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         private const float MONEY_STEP = 500f;
 
         private readonly IStartingMoneyData _startingMoney;
-        private readonly SkirmishSlotSetup[] _slots =
-        {
-            new SkirmishSlotSetup(SkirmishSlotOccupant.Human, KnownFactions.REPUBLIC, 0, 0),
-            new SkirmishSlotSetup(SkirmishSlotOccupant.AiMedium, KnownFactions.SEPARATIST, 1, 1),
-            new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, KnownFactions.REPUBLIC, 0, 2),
-            new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, KnownFactions.SEPARATIST, 1, 3),
-            new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, KnownFactions.REPUBLIC, 0, 4),
-            new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, KnownFactions.SEPARATIST, 1, 5),
-            new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, KnownFactions.REPUBLIC, 0, 6),
-            new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, KnownFactions.SEPARATIST, 1, 7)
-        };
+        private readonly SkirmishSlotSetup[] _slots;
 
         public event Action Changed;
 
@@ -53,10 +43,24 @@ namespace EmpireAtWar.Ui.Menu.Skirmish
         public bool AllHumansReady => ReadyHumanCount == HumanCount;
         public bool IsLocalReady => _slots.Any(slot => slot.IsHuman && IsLocal(slot) && slot.Ready);
 
-        public SkirmishModel(IStartingMoneyData startingMoney)
+        public SkirmishModel(IStartingMoneyData startingMoney, GameDefaultsData defaults)
         {
             _startingMoney = startingMoney;
             StartingMoney = startingMoney.DefaultStartingMoney;
+            Planet = defaults.SkirmishPlanet;
+            FactionType player = defaults.SkirmishPlayerFaction;
+            FactionType opponent = defaults.SkirmishOpponentFaction;
+            _slots = new[]
+            {
+                new SkirmishSlotSetup(SkirmishSlotOccupant.Human, player, 0, 0),
+                new SkirmishSlotSetup(SkirmishSlotOccupant.AiMedium, opponent, 1, 1),
+                new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, player, 0, 2),
+                new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, opponent, 1, 3),
+                new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, player, 0, 4),
+                new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, opponent, 1, 5),
+                new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, player, 0, 6),
+                new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, opponent, 1, 7)
+            };
         }
 
         /// <summary>Offline: the human (or spectator) row; online: the row this PC's member sits in.</summary>

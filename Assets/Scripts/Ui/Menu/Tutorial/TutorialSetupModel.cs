@@ -17,25 +17,27 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
     {
         public const int PLAYER_SLOT = 0;
         private const int OPPONENT_SLOT = 1;
-        public const FactionType DEFAULT_FACTION = KnownFactions.REPUBLIC;
 
+        private readonly GameDefaultsData _defaults;
         private readonly SkirmishSlotSetup[] _slots;
 
         public event Action Changed;
 
-        /// <param name="defaultOpponent">The tutorial opponent of <see cref="DEFAULT_FACTION"/>.</param>
-        public TutorialSetupModel(FactionType defaultOpponent)
+        /// <param name="defaultOpponent">The tutorial opponent of <see cref="GameDefaultsData.TutorialPlayerFaction"/>.</param>
+        public TutorialSetupModel(GameDefaultsData defaults, FactionType defaultOpponent)
         {
+            _defaults = defaults;
+            FactionType player = defaults.TutorialPlayerFaction;
             _slots = new[]
             {
-                new SkirmishSlotSetup(SkirmishSlotOccupant.Human, DEFAULT_FACTION, 0, 0),
-                new SkirmishSlotSetup(SkirmishOccupantDifficulty.ToOccupant(TutorialPreset.OPPONENT_DIFFICULTY),
+                new SkirmishSlotSetup(SkirmishSlotOccupant.Human, player, 0, 0),
+                new SkirmishSlotSetup(SkirmishOccupantDifficulty.ToOccupant(defaults.TutorialOpponentDifficulty),
                     defaultOpponent, 1, 1),
-                new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, DEFAULT_FACTION, 0, 2),
+                new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, player, 0, 2),
                 new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, defaultOpponent, 1, 3),
-                new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, DEFAULT_FACTION, 0, 4),
+                new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, player, 0, 4),
                 new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, defaultOpponent, 1, 5),
-                new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, DEFAULT_FACTION, 0, 6),
+                new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, player, 0, 6),
                 new SkirmishSlotSetup(SkirmishSlotOccupant.Closed, defaultOpponent, 1, 7)
             };
         }
@@ -44,12 +46,12 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
         public int TeamCount => LineupRules.MAX_PLAYERS;
         public int ActivePlayerCount => _slots.Count(slot => slot.IsOpen);
         public int ActiveTeamCount => _slots.Where(slot => slot.IsOpen).Select(slot => slot.Team).Distinct().Count();
-        public PlanetType Planet => TutorialPreset.PLANET;
-        public MapSize MapSize => TutorialPreset.MAP_SIZE;
-        public BattleVictoryCondition VictoryCondition => TutorialPreset.VICTORY_CONDITION;
-        public float MinStartingMoney => TutorialPreset.STARTING_MONEY;
-        public float MaxStartingMoney => TutorialPreset.STARTING_MONEY;
-        public float StartingMoney => TutorialPreset.STARTING_MONEY;
+        public PlanetType Planet => _defaults.TutorialPlanet;
+        public MapSize MapSize => _defaults.TutorialMapSize;
+        public BattleVictoryCondition VictoryCondition => _defaults.TutorialVictoryCondition;
+        public float MinStartingMoney => _defaults.TutorialStartingMoney;
+        public float MaxStartingMoney => _defaults.TutorialStartingMoney;
+        public float StartingMoney => _defaults.TutorialStartingMoney;
         public bool CanStart => true;
         // The tutorial player has every battle feature.
         public bool SuperWeapons => true;
@@ -85,7 +87,7 @@ namespace EmpireAtWar.Ui.Menu.Tutorial
         }
 
         public BattleDefinition CreateBattle() => TutorialPreset.Create(PlayerFaction, _slots[OPPONENT_SLOT].Faction,
-            _slots[PLAYER_SLOT].ColorIndex, _slots[OPPONENT_SLOT].ColorIndex);
+            _slots[PLAYER_SLOT].ColorIndex, _slots[OPPONENT_SLOT].ColorIndex, _defaults);
 
     }
 }

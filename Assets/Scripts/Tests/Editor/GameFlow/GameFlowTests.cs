@@ -34,7 +34,7 @@ namespace EmpireAtWar.Tests.Editor
         public void StartGame_WithoutOpposingTeam_RejectsMatchBeforeLoadingScene()
         {
             TrackingSceneService sceneService = new TrackingSceneService();
-            GameFlow controller = new GameFlow(model: _model, sceneService: sceneService);
+            GameFlow controller = new GameFlow(model: _model, sceneService: sceneService, defaults: TestGameDefaults.Load());
             PlayerSlot[] sameTeam =
             {
                 CreateSlot(0, 0, PlayerController.Human),
@@ -57,7 +57,7 @@ namespace EmpireAtWar.Tests.Editor
         public void StartGame_TwoVersusTwoMirrorMatch_StoresPlayersAndLoadsBattle()
         {
             TrackingSceneService sceneService = new TrackingSceneService();
-            GameFlow controller = new GameFlow(model: _model, sceneService: sceneService);
+            GameFlow controller = new GameFlow(model: _model, sceneService: sceneService, defaults: TestGameDefaults.Load());
             PlayerSlot[] players =
             {
                 CreateSlot(0, 0, PlayerController.Human),
@@ -85,7 +85,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             _model.GameFeatures = BattleFeatures.All & ~BattleFeatures.DefendPlatforms;
 
-            new GameFlow(new TrackingSceneService(), _model).StartBattle(SkirmishPreset.Default());
+            new GameFlow(new TrackingSceneService(), _model, TestGameDefaults.Load()).StartBattle(SkirmishPreset.Default(TestGameDefaults.Load()));
 
             Assert.That(_model.Battle.Features, Is.EqualTo(_model.GameFeatures));
         }
@@ -97,8 +97,8 @@ namespace EmpireAtWar.Tests.Editor
             var scenes = new TrackingSceneService();
             using var assets = new CachedAssetService(new AddressableHandleLoader());
             _model.GameFeatures = gameFeatures;
-            var controller = new GameFlow(scenes, _model, new BattleSaveValidator(assets));
-            BattleDefinition definition = SkirmishPreset.Default();
+            var controller = new GameFlow(scenes, _model, TestGameDefaults.Load(), new BattleSaveValidator(assets));
+            BattleDefinition definition = SkirmishPreset.Default(TestGameDefaults.Load());
             ResearchType line = assets.Load<FactionCatalog>(nameof(FactionCatalog)).Get(definition.Slots[0].Faction)
                 .ResearchLines.Keys.First();
             BattleSave save = BattleSave.Create(
@@ -132,8 +132,8 @@ namespace EmpireAtWar.Tests.Editor
         public void LoadBattle_RebuildsDefinitionAndKeepsSnapshotUntilStartup()
         {
             var scenes = new TrackingSceneService();
-            var controller = new GameFlow(scenes, _model);
-            var definition = SkirmishPreset.Default();
+            var controller = new GameFlow(scenes, _model, TestGameDefaults.Load());
+            var definition = SkirmishPreset.Default(TestGameDefaults.Load());
             var save = BattleSave.Create(
                 BattleSaveHeader.Create(GameMode.Skirmish,
                     BattleSaveSlot.Quicksave, DateTime.UtcNow, 456f,
@@ -160,8 +160,8 @@ namespace EmpireAtWar.Tests.Editor
             var mapSettings = AssetDatabase.LoadAssetAtPath<MapGenerationSettings>("Assets/Settings/Data/Models/Map/MapGenerationSettings.asset");
             Assert.That(mapSettings, Is.Not.Null);
             var validator = new BattleSaveValidator(assets, mapSettings);
-            var controller = new GameFlow(scenes, _model, validator);
-            var definition = SkirmishPreset.Default();
+            var controller = new GameFlow(scenes, _model, TestGameDefaults.Load(), validator);
+            var definition = SkirmishPreset.Default(TestGameDefaults.Load());
             var badUnit = UnitSave.Create(1L, new PlayerId(0), UnitTypeId.Ship(TestUnits.VENATOR),
                 Vector3.zero, Quaternion.identity,
                 UnitHealthSave.ForShip(1f, 1f, new[] { 1f }),

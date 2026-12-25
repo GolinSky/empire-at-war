@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Entities;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Abilities
@@ -17,8 +18,10 @@ namespace EmpireAtWar.Battle.Abilities
         [SerializeField] private int confirmationChecks = 2;
         [SerializeField] private float manualActionDelay = 2f;
         [SerializeField] private float lastStandForceRatio = 1.5f;
-        // Force is current profile DPS against the caster's class. A corvette's DPS is one unit.
+        // Force is current profile DPS against the caster's class. The reference ship's DPS is one unit.
         [SerializeField] private float minimumCorvetteForce = 0.5f;
+        [Tooltip("The corvette whose DPS is one unit of force.")]
+        [SerializeField] private ShipType referenceShip;
 
         public float DecisionInterval => decisionInterval;
         public int CastersPerFrame => castersPerFrame;
@@ -31,5 +34,6 @@ namespace EmpireAtWar.Battle.Abilities
         public float ManualActionDelay => manualActionDelay;
         public float LastStandForceRatio => lastStandForceRatio;
         public float MinimumCorvetteForce => minimumCorvetteForce;
+        public ShipType ReferenceShip => referenceShip;
     }
 }

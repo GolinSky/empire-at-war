@@ -194,7 +194,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Request_IsLimitedToTheGameFeatures_AndMatchesTheStartedBattle()
         {
             const BattleFeatures GAME_FEATURES = BattleFeatures.All & ~BattleFeatures.DefendPlatforms;
-            BattleDefinition battle = SkirmishPreset.Default();
+            BattleDefinition battle = SkirmishPreset.Default(TestGameDefaults.Load());
             using (var loader = new EditorAssetLoader())
             using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), PlanetTestAssets.LoadCatalog(),
                        settleSeconds: 0f, gameFeatures: GAME_FEATURES))
@@ -224,7 +224,7 @@ namespace EmpireAtWar.Tests.Editor
                 else
                     loader.FailKey = "StationLevelData";
                 TestDelegate prepare = () => preloader.PrepareAsync(
-                    SkirmishPreset.Default(), false, cancellation.Token).GetAwaiter().GetResult();
+                    SkirmishPreset.Default(TestGameDefaults.Load()), false, cancellation.Token).GetAwaiter().GetResult();
                 if (cancel) Assert.Throws<OperationCanceledException>(prepare);
                 else Assert.Throws<InvalidOperationException>(prepare);
                 Assert.That(loader.Handles.Count, Is.GreaterThan(1));
@@ -237,7 +237,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Request_IsReusedByTheBattleStartAndOutlivesTheSetupScreen()
         {
-            BattleDefinition battle = SkirmishPreset.Default();
+            BattleDefinition battle = SkirmishPreset.Default(TestGameDefaults.Load());
             using (var loader = new EditorAssetLoader())
             using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), PlanetTestAssets.LoadCatalog(), settleSeconds: 0f))
             {
@@ -310,7 +310,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Restart_KeepsTheClosingBattlesAssetsForTheNewBattle()
         {
-            BattleDefinition battle = SkirmishPreset.Default();
+            BattleDefinition battle = SkirmishPreset.Default(TestGameDefaults.Load());
             using (var loader = new EditorAssetLoader())
             using (var preloader = new BattleAssetPreloader(loader, new UiBattlePreload(), PlanetTestAssets.LoadCatalog(), settleSeconds: 0f))
             {
@@ -354,14 +354,14 @@ namespace EmpireAtWar.Tests.Editor
         {
             if (mode == GameMode.Survival)
                 return SurvivalPreset.Create(new SurvivalSettings(first, first, second, MapSize.Small,
-                    EnemyAiDifficulty.Medium, true)).Build();
+                    EnemyAiDifficulty.Medium, true), TestPlanets.CORUSCANT).Build();
             if (mode == GameMode.BattleSimulation)
             {
                 var catalog = AssetDatabase.LoadAssetAtPath<FactionCatalog>(AssetDatabase.GUIDToAssetPath(
                     AssetDatabase.FindAssets("t:FactionCatalog").Single()));
                 var firstFleet = new[] { new SimulationFleetEntry(UnitTypeId.Ship(catalog.Get(first).Ships.Keys.First()), 1) };
                 var secondFleet = new[] { new SimulationFleetEntry(UnitTypeId.Ship(catalog.Get(second).Ships.Keys.First()), 1) };
-                return SimulationPreset.Create(new SimulationSetup(first, second, firstFleet, secondFleet, 1000f, 30f, false)).Build();
+                return SimulationPreset.Create(new SimulationSetup(first, second, firstFleet, secondFleet, 1000f, 30f, false), TestPlanets.CORUSCANT).Build();
             }
             var players = new[]
             {

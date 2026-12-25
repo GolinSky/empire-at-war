@@ -441,7 +441,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Survival_EachPointHasOneNeutralMineAndThreePlayerSatellitePads(MapSize mapSize)
         {
             BattleDefinition battle = SurvivalPreset.Create(new SurvivalSettings(TestFactions.EMPIRE, null,
-                TestFactions.REBELLION, mapSize, EnemyAiDifficulty.Medium, true)).Build();
+                TestFactions.REBELLION, mapSize, EnemyAiDifficulty.Medium, true), TestPlanets.CORUSCANT).Build();
             MapLayout layout = new SurvivalLayoutGenerator(_settings, _radii).Generate(battle);
             int pointCount = _settings.GetSize(mapSize).SurvivalMiningSiteCount;
             var points = layout.Sites.ToLookup(site => site.PointId);
@@ -972,7 +972,7 @@ namespace EmpireAtWar.Tests.Editor
                 BattleVictoryCondition.DestroyEnemyFleet, 1000f, true, BattleRuleset.Standard,
                 SkirmishPreset.NewMapSeed(), MapSpec.NO_DOCK_LIMIT).Build();
             BattleDefinition loaded = JsonUtility.FromJson<BattleSetupSave>(
-                JsonUtility.ToJson(BattleSetupSave.From(battle))).Rebuild();
+                JsonUtility.ToJson(BattleSetupSave.From(battle))).Rebuild(TestPlanets.CORUSCANT);
 
             Assert.That(Fingerprint(GenerateFor(loaded)), Is.EqualTo(Fingerprint(GenerateFor(battle))));
         }

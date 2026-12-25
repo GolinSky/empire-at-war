@@ -30,13 +30,13 @@ namespace EmpireAtWar.Battle.Flow
         /// <summary>A fresh seed for a new battle; a loaded battle reuses its saved seed instead.</summary>
         public static int NewMapSeed() => Guid.NewGuid().GetHashCode();
 
-        public static BattleDefinition Default() => Create(new[]
+        public static BattleDefinition Default(GameDefaultsData defaults) => Create(new[]
         {
-            new PlayerSlot(new PlayerId(0), new TeamId(0), KnownFactions.REPUBLIC,
+            new PlayerSlot(new PlayerId(0), new TeamId(0), defaults.SkirmishPlayerFaction,
                 PlayerController.Human, EnemyAiDifficulty.Medium, 0),
-            new PlayerSlot(new PlayerId(1), new TeamId(1), KnownFactions.SEPARATIST,
+            new PlayerSlot(new PlayerId(1), new TeamId(1), defaults.SkirmishOpponentFaction,
                 PlayerController.Ai, EnemyAiDifficulty.Medium, 1)
-        }, KnownPlanets.CORUSCANT, MapSize.Small, BattleVictoryCondition.DestroyEnemyFleet, 1000f, true,
+        }, defaults.SkirmishPlanet, MapSize.Small, BattleVictoryCondition.DestroyEnemyFleet, 1000f, true,
             BattleRuleset.Standard, NewMapSeed(), MapSpec.NO_DOCK_LIMIT).Build();
     }
 }

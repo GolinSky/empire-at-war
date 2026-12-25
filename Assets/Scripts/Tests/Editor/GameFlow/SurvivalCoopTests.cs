@@ -39,7 +39,7 @@ namespace EmpireAtWar.Tests.Editor
 
         private static BattleDefinition Coop(MapSize size, FactionType? ally, params FactionType[] coopHumans) =>
             SurvivalPreset.Create(new SurvivalSettings(TestFactions.REPUBLIC, ally, TestFactions.SEPARATIST, size,
-                EnemyAiDifficulty.Medium, true, coopHumans)).Build();
+                EnemyAiDifficulty.Medium, true, coopHumans), TestPlanets.CORUSCANT).Build();
 
         [Test]
         public void Preset_CoopHumansShareTheDefenderTeam_AndTheAllyIsHostedByPlayerZero()
@@ -56,7 +56,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Preset_WithoutCoopHumans_KeepsTheOfflineLineup()
         {
             BattleDefinition battle = SurvivalPreset.Create(new SurvivalSettings(TestFactions.REPUBLIC, TestFactions.REPUBLIC,
-                TestFactions.SEPARATIST, MapSize.Small, EnemyAiDifficulty.Medium, true)).Build();
+                TestFactions.SEPARATIST, MapSize.Small, EnemyAiDifficulty.Medium, true), TestPlanets.CORUSCANT).Build();
 
             Assert.That(battle.Players.Select(player => player.Role), Is.EqualTo(new[]
                 { PlayerRole.Human, PlayerRole.AiAlly, PlayerRole.WaveAttacker }));

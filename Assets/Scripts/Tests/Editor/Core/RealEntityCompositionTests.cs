@@ -167,7 +167,7 @@ namespace EmpireAtWar.Tests.Editor
             })) _project.Build();
             _project.Session.Battle = SurvivalPreset.Create(new SurvivalSettings(TestFactions.REPUBLIC,
                 TestFactions.REPUBLIC, TestFactions.SEPARATIST, MapSize.Small,
-                EnemyAiDifficulty.Medium, true)).Build();
+                EnemyAiDifficulty.Medium, true), TestPlanets.CORUSCANT).Build();
             var authored = new SerializedObject(_battle);
             authored.FindProperty("reinforcementZoneData").objectReferenceValue = AssetDatabase.GetDependencies(BATTLE_SCENE_PATH)
                 .Select(AssetDatabase.LoadAssetAtPath<ReinforcementZoneData>).Single(data => data != null);
@@ -397,7 +397,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test, Category("Squadrons")]
         public void SquadronPrewarm_LeavesTheFalconAvailableForPurchase()
         {
-            var setup = new SkirmishModel(TestStartingMoney.Default);
+            var setup = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             setup.SelectSlotFaction(0, TestFactions.REBELLION);
             BuildSaveProject(setup.CreateBattle());
             BuildSaveBattle();
@@ -1017,7 +1017,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             BuildSaveProject(SurvivalPreset.Create(new SurvivalSettings(TestFactions.REPUBLIC, null,
                 TestFactions.SEPARATIST, MapSize.Small, EnemyAiDifficulty.Medium,
-                false)).Build());
+                false), TestPlanets.CORUSCANT).Build());
             MapLayout layout = BuildSaveBattle();
             HumanPlayerScope human = _battle.GetComponentsInChildren<HumanPlayerScope>(true).Single();
             PlayerSlot humanSlot = human.Container.Resolve<PlayerSlot>();
@@ -1055,7 +1055,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             BuildSaveProject(SurvivalPreset.Create(new SurvivalSettings(TestFactions.REPUBLIC, null,
                 TestFactions.SEPARATIST, MapSize.Small, EnemyAiDifficulty.Medium,
-                false)).Build());
+                false), TestPlanets.CORUSCANT).Build());
             MapLayout layout = BuildSaveBattle();
             HumanPlayerScope human = _battle.GetComponentsInChildren<HumanPlayerScope>(true).Single();
             PlayerSlot slot = human.Container.Resolve<PlayerSlot>();
@@ -1091,7 +1091,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             BuildSaveProject(SurvivalPreset.Create(new SurvivalSettings(TestFactions.REPUBLIC, null,
                 TestFactions.SEPARATIST, MapSize.Small, EnemyAiDifficulty.Medium,
-                false)).Build());
+                false), TestPlanets.CORUSCANT).Build());
             MapLayout layout = BuildSaveBattle();
             HumanPlayerScope human = _battle.GetComponentsInChildren<HumanPlayerScope>(true).Single();
             PlayerSlot slot = human.Container.Resolve<PlayerSlot>();
@@ -1204,7 +1204,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             BuildSaveProject(SurvivalPreset.Create(new SurvivalSettings(TestFactions.REPUBLIC, null,
                 TestFactions.SEPARATIST, MapSize.Small, EnemyAiDifficulty.Medium,
-                false)).Build());
+                false), TestPlanets.CORUSCANT).Build());
             MapLayout layout = BuildSaveBattle();
             HumanPlayerScope human = _battle.GetComponentsInChildren<HumanPlayerScope>(true).Single();
             PlayerSlot humanSlot = human.Container.Resolve<PlayerSlot>();

@@ -40,7 +40,8 @@ namespace EmpireAtWar.Tests.Editor
                 selectionService: null,
                 navigation: null,
                 rangeCircleFactory: null,
-                owner: TestPlayers.CreateDuel().Get(TestPlayers.Human));
+                owner: TestPlayers.CreateDuel().Get(TestPlayers.Human),
+                defaults: TestGameDefaults.Load());
         }
 
         [TearDown]

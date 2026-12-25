@@ -18,11 +18,11 @@ namespace EmpireAtWar.Platform.Networking
         public const int MAX_SURVIVAL_HUMANS = MAX_SURVIVAL_PLAYERS - 1;
 
         public static bool TryFit(BattleDefinition battle, int humans, out BattleDefinition fitted, out OnlineError error) =>
-            TryFitSurvival(battle.Survival, humans, out fitted, out error);
+            TryFitSurvival(battle.Survival, battle.Map.Planet, humans, out fitted, out error);
 
         // An AI ally gives up its slot when the humans need it.
-        private static bool TryFitSurvival(SurvivalSettings settings, int humans, out BattleDefinition fitted,
-            out OnlineError error)
+        private static bool TryFitSurvival(SurvivalSettings settings, PlanetType planet, int humans,
+            out BattleDefinition fitted, out OnlineError error)
         {
             fitted = null;
             List<FactionType> coop = settings.CoopHumanFactions.ToList();
@@ -43,7 +43,7 @@ namespace EmpireAtWar.Platform.Networking
 
             error = OnlineError.None;
             fitted = SurvivalPreset.Create(new SurvivalSettings(settings.PlayerFaction, ally, settings.EnemyFaction,
-                settings.MapSize, settings.Difficulty, settings.SuperWeapons, coop)).Build();
+                settings.MapSize, settings.Difficulty, settings.SuperWeapons, coop), planet).Build();
             return true;
         }
     }

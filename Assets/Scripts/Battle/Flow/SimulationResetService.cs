@@ -28,14 +28,16 @@ namespace EmpireAtWar.Battle.Flow
         private readonly HarmonicBombService _bombs;
         private readonly RepairService _repairs;
         private readonly CombatAttackCoordinator _attacks;
+        private readonly BattleDefinition _battle;
 
         public SimulationResetService(IPlayerScopes players, PlayerRoster roster, ShotPoolPrewarmer shots,
             BoltFlightBatch bolts, IncomingMissileRegistry missiles, UnitWreckService wrecks,
             UnitExplosionService explosions, FighterExplosionPool fighters, HardPointExplosionPool hardPoints,
             HullScorchBlastPool scorchBlasts, MuzzleBlastPool muzzleBlasts, ImpactVfx impacts, BattleOutcomeService victory,
             IReadOnlyList<IBattleResettable> resettables, ShipAbilityService abilities,
-            CombatAttackCoordinator attacks, HarmonicBombService bombs, RepairService repairs)
+            CombatAttackCoordinator attacks, HarmonicBombService bombs, RepairService repairs, BattleDefinition battle)
         {
+            _battle = battle;
             _players = players; _roster = roster; _shots = shots; _bolts = bolts;
             _missiles = missiles; _wrecks = wrecks; _explosions = explosions; _fighters = fighters;
             _hardPoints = hardPoints; _scorchBlasts = scorchBlasts; _muzzleBlasts = muzzleBlasts; _impacts = impacts; _victory = victory;
@@ -56,7 +58,7 @@ namespace EmpireAtWar.Battle.Flow
             _shots.Clear(); _bolts.Clear(); _missiles.Clear();
             _wrecks.Clear(); _explosions.Clear(); _fighters.Clear(); _hardPoints.Clear(); _scorchBlasts.Clear(); _muzzleBlasts.Clear(); _impacts.Clear();
             await Awaitable.NextFrameAsync(cancellationToken);
-            _roster.Replace(SimulationPreset.Create(setup).Build().Slots);
+            _roster.Replace(SimulationPreset.Create(setup, _battle.Map.Planet).Build().Slots);
             _players.Rebuild();
             _victory.Reset();
         }

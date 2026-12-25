@@ -9,26 +9,21 @@ namespace EmpireAtWar.Battle.Flow
     /// </summary>
     public static class TutorialPreset
     {
-        public const PlanetType PLANET = KnownPlanets.CORUSCANT;
-        public const MapSize MAP_SIZE = MapSize.Small;
-        public const BattleVictoryCondition VICTORY_CONDITION = BattleVictoryCondition.DestroyOpponentBase;
-        public const EnemyAiDifficulty OPPONENT_DIFFICULTY = EnemyAiDifficulty.Easy;
-        public const float STARTING_MONEY = 1000f;
-
         public static BattleDefinition Create(FactionType playerFaction, FactionType opponentFaction, int playerColorIndex,
-            int opponentColorIndex)
+            int opponentColorIndex, GameDefaultsData defaults)
         {
             BattleDefinitionBuilder builder = new BattleDefinitionBuilder
             {
                 Mode = GameMode.Tutorial,
-                Map = new MapSpec(MapType.Full, PLANET, MAP_SIZE, SkirmishPreset.NewMapSeed()),
-                VictoryCondition = VICTORY_CONDITION,
-                StartingMoney = STARTING_MONEY
+                Map = new MapSpec(MapType.Full, defaults.TutorialPlanet, defaults.TutorialMapSize, SkirmishPreset.NewMapSeed()),
+                VictoryCondition = defaults.TutorialVictoryCondition,
+                StartingMoney = defaults.TutorialStartingMoney
             };
             builder.Players.Add(new BattlePlayer(new PlayerSlot(new PlayerId(0), new TeamId(0), playerFaction,
                 PlayerController.Human, EnemyAiDifficulty.Easy, playerColorIndex), PlayerRole.Human, BattleFeatures.All));
             builder.Players.Add(new BattlePlayer(new PlayerSlot(new PlayerId(1), new TeamId(1), opponentFaction,
-                PlayerController.Ai, OPPONENT_DIFFICULTY, opponentColorIndex), PlayerRole.AiOpponent, BattleFeatures.None));
+                PlayerController.Ai, defaults.TutorialOpponentDifficulty, opponentColorIndex), PlayerRole.AiOpponent,
+                BattleFeatures.None));
             return builder.Build();
         }
     }

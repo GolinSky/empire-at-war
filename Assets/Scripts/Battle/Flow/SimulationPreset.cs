@@ -5,11 +5,11 @@ namespace EmpireAtWar.Battle.Flow
 {
     public static class SimulationPreset
     {
-        public static BattleDefinitionBuilder Create(SimulationSetup setup)
+        public static BattleDefinitionBuilder Create(SimulationSetup setup, PlanetType planet)
         {
             var builder = new BattleDefinitionBuilder
             {
-                Mode = GameMode.BattleSimulation, Map = new MapSpec(MapType.Empty, KnownPlanets.CORUSCANT, MapSize.Large),
+                Mode = GameMode.BattleSimulation, Map = new MapSpec(MapType.Empty, planet, MapSize.Large),
                 Features = BattleFeatures.None, StartingMoney = 0, Simulation = setup
             };
             for (int i = 0; i < 2; i++)

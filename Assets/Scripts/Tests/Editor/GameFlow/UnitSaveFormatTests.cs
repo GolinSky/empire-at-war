@@ -128,7 +128,7 @@ namespace EmpireAtWar.Tests.Editor
         {
             using CachedAssetService assets = new CachedAssetService(new AddressableHandleLoader());
             BattleSaveValidator validator = new BattleSaveValidator(assets);
-            BattleDefinition battle = SkirmishPreset.Default();
+            BattleDefinition battle = SkirmishPreset.Default(TestGameDefaults.Load());
             BattleSave save = CreateSave(battle);
 
             save.PlayerLosses = new[] { new BattleUnitLoss(kind, knownId, 1) };
@@ -144,7 +144,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Validator_UnknownRequestId_IsRejected(UnitRequestKind kind)
         {
             using CachedAssetService assets = new CachedAssetService(new AddressableHandleLoader());
-            BattleDefinition battle = SkirmishPreset.Default();
+            BattleDefinition battle = SkirmishPreset.Default(TestGameDefaults.Load());
             PlayerSave player = PlayerSave.Create(battle.Slots[0].Id);
             player.Production = new[]
             {
@@ -163,7 +163,7 @@ namespace EmpireAtWar.Tests.Editor
         public void Validator_UnknownUnitId_IsRejected(bool isShip)
         {
             using CachedAssetService assets = new CachedAssetService(new AddressableHandleLoader());
-            BattleDefinition battle = SkirmishPreset.Default();
+            BattleDefinition battle = SkirmishPreset.Default(TestGameDefaults.Load());
             UnitTypeId unknown = isShip ? UnitTypeId.FromShipId(UNKNOWN_ID) : UnitTypeId.FromSquadronId(UNKNOWN_ID);
             UnitSave unit = UnitSave.Create(1L, battle.Slots[0].Id, unknown, Vector3.zero, Quaternion.identity,
                 UnitHealthSave.ForShip(1f, 1f, Array.Empty<float>()), null);

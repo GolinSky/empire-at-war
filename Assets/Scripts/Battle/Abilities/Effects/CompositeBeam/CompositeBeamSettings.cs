@@ -1,5 +1,6 @@
 using EmpireAtWar.Battle.Entities.SpaceStations;
 using System;
+using EmpireAtWar.Battle.Combat;
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
 using EmpireAtWar.Battle.Entities;
@@ -14,8 +15,13 @@ namespace EmpireAtWar.Battle.Abilities
         public override bool WaitsForOrderedTarget => true;
         public float EstimateDamage(IEntity target) => damage;
 
+        [Tooltip("The beam's look and sound come from this weapon.")]
+        [SerializeField] private WeaponType weaponType;
+        [SerializeField] private DamageType damageType;
         [SerializeField] private float damage;
 
+        public WeaponType WeaponType => weaponType;
+        public DamageType DamageType => damageType;
         public float Damage => damage;
 
         public bool CanTarget(IAbilityCasterFacade caster, IEntity target) =>

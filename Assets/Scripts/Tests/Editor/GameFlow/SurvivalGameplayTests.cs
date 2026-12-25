@@ -136,7 +136,7 @@ namespace EmpireAtWar.Tests.Editor
         public void StationLossDuringPreparation_EndsSurvival()
         {
             SurvivalModel model = new SurvivalModel();
-            SurvivalOutcomeRule rule = new SurvivalOutcomeRule(model, SurvivalPreset.Create(new SurvivalSettings(TestFactions.EMPIRE, null, TestFactions.REBELLION, MapSize.Small, EnemyAiDifficulty.Medium, false)).Build(),
+            SurvivalOutcomeRule rule = new SurvivalOutcomeRule(model, SurvivalPreset.Create(new SurvivalSettings(TestFactions.EMPIRE, null, TestFactions.REBELLION, MapSize.Small, EnemyAiDifficulty.Medium, false), TestPlanets.CORUSCANT).Build(),
                 new OfflineSession(new PlayerId(0)));
             Assert.That(rule.Evaluate(default, new[] {
                 new PlayerBattleState(new PlayerId(0), new TeamId(0), 10, false, false)

@@ -32,8 +32,8 @@ namespace EmpireAtWar.Battle.Flow
             coopHumanFactions = new List<FactionType>(settings.CoopHumanFactions)
         };
 
-        public BattleDefinition Rebuild() => SurvivalPreset.Create(new SurvivalSettings(playerFaction,
+        public BattleDefinition Rebuild(PlanetType planet) => SurvivalPreset.Create(new SurvivalSettings(playerFaction,
             hasAlly ? allyFaction : (FactionType?)null, enemyFaction, mapSize, difficulty, superWeapons,
-            coopHumanFactions)).Build();
+            coopHumanFactions), planet).Build();
     }
 }

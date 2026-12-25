@@ -37,7 +37,7 @@ namespace EmpireAtWar.Ui.Menu.Online
         private readonly FactionCatalog _factions;
         private readonly BattleSession _session;
         // The lobby keeps its own setup so the offline Survival screen is untouched.
-        private readonly SurvivalModel _model = new SurvivalModel();
+        private readonly SurvivalModel _model;
         private readonly TooltipRequests _tooltips;
         private TooltipHoverSubscription _tooltipHover;
         private SurvivalUi _ui;
@@ -48,10 +48,11 @@ namespace EmpireAtWar.Ui.Menu.Online
 
         public OnlineSurvivalLobbyUiController(IUiService uiService, IUiCancelRouter cancelRouter,
             OnlineMatchService online, ISteamPopupService steamPopups, IConfirmPopupService confirmPopups, ITooltipService tooltipService,
-            FactionCatalog factions, BattleSession session)
+            FactionCatalog factions, BattleSession session, GameDefaultsData defaults)
             : base(uiService, cancelRouter)
         {
             _session = session;
+            _model = new SurvivalModel(defaults);
             _confirmPopups = confirmPopups;
             _online = online;
             _steamPopups = steamPopups;

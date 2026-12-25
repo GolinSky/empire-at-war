@@ -1,4 +1,5 @@
 using System;
+using EmpireAtWar.Battle.Map;
 using UnityEngine;
 
 namespace EmpireAtWar.Battle.Flow
@@ -23,10 +24,11 @@ namespace EmpireAtWar.Battle.Flow
             _ => throw new InvalidOperationException($"{battle.Mode} battles are not saved.")
         };
 
-        public BattleDefinition Rebuild() => mode switch
+        /// <param name="survivalPlanet">Survival setups do not store their planet: every one is played on this planet.</param>
+        public BattleDefinition Rebuild(PlanetType survivalPlanet) => mode switch
         {
             GameMode.Skirmish => skirmish.Rebuild(),
-            GameMode.Survival => survival.Rebuild(),
+            GameMode.Survival => survival.Rebuild(survivalPlanet),
             _ => throw new InvalidOperationException($"{mode} battles are not saved.")
         };
     }

@@ -17,7 +17,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SeatMembers_ClosedRowsOpenForSevenFriendsWithStableUniqueSeats()
         {
-            var model = new SkirmishModel(TestStartingMoney.Default);
+            var model = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             model.BeginHostLobby(0, "Host");
             model.SelectSlotOccupant(1, SkirmishSlotOccupant.Closed);
             var members = new List<SkirmishLobbySeat> { new SkirmishLobbySeat(0, "Host", true, 0UL) };
@@ -35,7 +35,7 @@ namespace EmpireAtWar.Tests.Editor
             }
 
             Assert.That(model.CreateMemberSlots().Count, Is.EqualTo(8));
-            var client = new SkirmishModel(TestStartingMoney.Default);
+            var client = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             client.BeginClientLobby();
             client.ApplyLobby(model.CaptureLobby(), 7);
             Assert.That(client.HumanCount, Is.EqualTo(8));
@@ -47,7 +47,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SeatMembers_DepartureAndRejoin_PreserveOtherPlayersAndSeatChoices()
         {
-            var model = new SkirmishModel(TestStartingMoney.Default);
+            var model = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             model.BeginHostLobby(0, "Host");
             var members = new List<SkirmishLobbySeat>
             {
@@ -81,7 +81,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void TutorialSetup_EightViewRowsStillBuildOnlyItsFixedDuel()
         {
-            var model = new TutorialSetupModel(TestFactions.SEPARATIST);
+            var model = new TutorialSetupModel(TestGameDefaults.Load(), TestFactions.SEPARATIST);
             Assert.That(model.Slots.Count, Is.EqualTo(LineupRules.MAX_PLAYERS));
             for (int i = 2; i < model.Slots.Count; i++)
             {
@@ -91,16 +91,16 @@ namespace EmpireAtWar.Tests.Editor
             BattleDefinition battle = model.CreateBattle();
             Assert.That(battle.Players.Count, Is.EqualTo(2));
             Assert.That(battle.Map.Size, Is.EqualTo(MapSize.Small));
-            Assert.That(battle.Map.Planet, Is.EqualTo(TutorialPreset.PLANET));
+            Assert.That(battle.Map.Planet, Is.EqualTo(TestGameDefaults.Load().TutorialPlanet));
             Assert.That(battle.Mode, Is.EqualTo(GameMode.Tutorial));
         }
 
         [Test]
         public void TutorialSetup_BattleTakesTheGivenOpponent()
         {
-            var model = new TutorialSetupModel(TestFactions.UNDERWORLD);
+            var model = new TutorialSetupModel(TestGameDefaults.Load(), TestFactions.UNDERWORLD);
             Assert.That(model.CreateBattle().Players.Select(player => player.Slot.Faction),
-                Is.EqualTo(new[] { TutorialSetupModel.DEFAULT_FACTION, TestFactions.UNDERWORLD }));
+                Is.EqualTo(new[] { TestGameDefaults.Load().TutorialPlayerFaction, TestFactions.UNDERWORLD }));
 
             model.SelectPlayerFaction(TestFactions.EMPIRE, TestFactions.SEPARATIST);
 
@@ -114,7 +114,7 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(MapSize.Large, 8)]
         public void CreateBattle_MapCapacity_AcceptsMaximumAndRejectsExcess(MapSize size, int capacity)
         {
-            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             model.SelectMapSize(size);
             for (int i = 2; i < capacity; i++)
                 model.SelectSlotOccupant(i, SkirmishSlotOccupant.AiMedium);
@@ -131,7 +131,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SelectMapSize_ShrinkingKeepsRosterButBlocksStartUntilItFits()
         {
-            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             model.SelectMapSize(MapSize.Large);
             for (int i = 2; i < LineupRules.MAX_PLAYERS; i++)
                 model.SelectSlotOccupant(i, SkirmishSlotOccupant.AiMedium);
@@ -147,12 +147,12 @@ namespace EmpireAtWar.Tests.Editor
         [TestCase(15)]
         public void CaptureAndApplyLobby_EightRowsKeepTheirChoices(int colorIndex)
         {
-            SkirmishModel host = new SkirmishModel(TestStartingMoney.Default);
+            SkirmishModel host = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             host.SelectMapSize(MapSize.Large);
             host.SelectSlotOccupant(7, SkirmishSlotOccupant.AiHard);
             host.SelectSlotTeam(7, 7);
             host.SelectSlotColor(7, colorIndex);
-            SkirmishModel client = new SkirmishModel(TestStartingMoney.Default);
+            SkirmishModel client = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             client.BeginClientLobby();
             client.ApplyLobby(host.CaptureLobby(), SkirmishModel.NO_MEMBER);
 
@@ -166,9 +166,9 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void CaptureAndApplyLobby_KeepsTheRuleset()
         {
-            SkirmishModel host = new SkirmishModel(TestStartingMoney.Default);
+            SkirmishModel host = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             host.SelectRuleset(BattleRuleset.Classic);
-            SkirmishModel client = new SkirmishModel(TestStartingMoney.Default);
+            SkirmishModel client = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             client.BeginClientLobby();
 
             client.ApplyLobby(host.CaptureLobby(), SkirmishModel.NO_MEMBER);
@@ -179,7 +179,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void CreateBattle_CarriesTheSelectedRuleset()
         {
-            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             Assert.That(model.CreateBattle().Ruleset, Is.EqualTo(BattleRuleset.Standard));
             int changes = 0;
             model.Changed += () => changes++;
@@ -193,7 +193,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SaveSetup_EightPlayersRebuildWithStableIndexesTeamsAndColors()
         {
-            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             model.SelectMapSize(MapSize.Large);
             for (int i = 2; i < LineupRules.MAX_PLAYERS; i++)
             {
@@ -218,7 +218,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SelectSlotColor_ColorUsedByAnotherRow_SwapsTheTwoColors()
         {
-            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
 
             model.SelectSlotColor(0, model.Slots[2].ColorIndex);
 
@@ -229,7 +229,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SelectSlotColor_FreeColor_OnlyChangesThatRow()
         {
-            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
 
             model.SelectSlotColor(1, 6);
 
@@ -240,7 +240,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void CreatePlayers_KeepsEachRowsColor()
         {
-            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             model.SelectSlotColor(0, 5);
 
             var players = model.CreatePlayers();
@@ -266,7 +266,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Spectate_OfflineHumanRow_BattleHoldsOnlyTheAiRows()
         {
-            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             model.SelectSlotOccupant(0, SkirmishSlotOccupant.Spectator);
 
             // The spectator row leaves the battle: one AI team is not enough.
@@ -288,7 +288,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Spectate_LocalRowSwitchesBackToHuman_AndKeepsNoDetailsWhileSpectating()
         {
-            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
 
             Assert.That(model.CanEditOccupant(0), Is.True);
             model.SelectSlotOccupant(0, SkirmishSlotOccupant.Spectator);
@@ -304,12 +304,12 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Spectate_OnlyTheOfflineLocalRow_CanSpectate()
         {
-            SkirmishModel offline = new SkirmishModel(TestStartingMoney.Default);
+            SkirmishModel offline = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             Assert.Throws<ArgumentException>(() => offline.SelectSlotOccupant(1, SkirmishSlotOccupant.Spectator));
             Assert.Throws<ArgumentException>(() => offline.SelectSlotOccupant(1, SkirmishSlotOccupant.Human));
             Assert.Throws<ArgumentException>(() => offline.SelectSlotOccupant(0, SkirmishSlotOccupant.AiHard));
 
-            SkirmishModel host = new SkirmishModel(TestStartingMoney.Default);
+            SkirmishModel host = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             host.BeginHostLobby(1, "Host");
             Assert.Throws<ArgumentException>(() => host.SelectSlotOccupant(0, SkirmishSlotOccupant.Spectator));
             Assert.Throws<ArgumentException>(() => host.SelectSlotOccupant(1, SkirmishSlotOccupant.Spectator));
@@ -318,7 +318,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void Spectate_LocalRowDropdown_OffersHumanAndSpectator()
         {
-            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default);
+            SkirmishModel model = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             SkirmishSlotRowState human = SkirmishScreenText.CreateRowState(model, 0, null);
             Assert.That(human.OccupantEditable, Is.True);
             Assert.That(human.OccupantOptions.Count(), Is.EqualTo(2));

@@ -1,7 +1,7 @@
 namespace EmpireAtWar.Battle.Combat
 {
     /// <summary>
-    /// Damage types code deals by name. How a damage type behaves is never decided here: its damage matrix row holds
+    /// Damage types that tests name in code; the game reads them from data. How a damage type behaves is never decided here: its damage matrix row holds
     /// the multipliers and flags.
     /// </summary>
     public static class KnownDamageTypes

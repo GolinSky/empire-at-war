@@ -7,7 +7,8 @@ namespace EmpireAtWar.Battle.Flow
     public sealed class BattleDefinitionBuilder
     {
         public GameMode Mode { get; set; } = GameMode.Skirmish;
-        public MapSpec Map { get; set; } = new MapSpec(MapType.Full, KnownPlanets.CORUSCANT, MapSize.Small);
+        /// <summary>Required: every preset names its own map.</summary>
+        public MapSpec Map { get; set; }
         public List<BattlePlayer> Players { get; } = new List<BattlePlayer>();
         public BattleFeatures Features { get; set; } = BattleFeatures.All;
         public BattleVictoryCondition VictoryCondition { get; set; }

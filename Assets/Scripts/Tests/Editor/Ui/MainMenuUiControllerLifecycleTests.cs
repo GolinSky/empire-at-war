@@ -275,7 +275,7 @@ namespace EmpireAtWar.Tests.Editor
             LoadGameRouteUiController loadRoute = null;
             try
             {
-                gameData.Battle = new SurvivalSetupModel().CreateBattle();
+                gameData.Battle = new SurvivalSetupModel(TestGameDefaults.Load()).CreateBattle();
                 gameData.PendingLoadError = "Load failed: Save has 1 capture sites, expected 4.";
                 var mainView = mainRoot.GetComponent<MainMenuUi>();
                 var saveView = saveRoot.GetComponent<SaveBrowserUi>();

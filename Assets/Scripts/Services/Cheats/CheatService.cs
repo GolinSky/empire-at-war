@@ -5,6 +5,7 @@ using EmpireAtWar.Battle.Combat;
 using EmpireAtWar.Battle.Economy;
 using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
+using EmpireAtWar.Battle.Flow;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Battle.Navigation;
 using EmpireAtWar.Battle.Orders;
@@ -28,6 +29,7 @@ namespace EmpireAtWar.Services.Cheats
         private readonly ISelectionService _selectionService;
         private readonly ShipNavigationService _navigation;
         private readonly DebugRangeCircleFactory _rangeCircleFactory;
+        private readonly GameDefaultsData _defaults;
         private ShipSpeedPlanDebugBoxes _avoidanceRings;
         private readonly List<IEntity> _ownEntities = new List<IEntity>();
         private readonly List<IEntity> _selectedEntities = new List<IEntity>();
@@ -43,8 +45,10 @@ namespace EmpireAtWar.Services.Cheats
             ISelectionService selectionService,
             ShipNavigationService navigation,
             DebugRangeCircleFactory rangeCircleFactory,
-            PlayerSlot owner)
+            PlayerSlot owner,
+            GameDefaultsData defaults)
         {
+            _defaults = defaults;
             _owner = owner;
             _navigation = navigation;
             _rangeCircleFactory = rangeCircleFactory;
@@ -177,8 +181,8 @@ namespace EmpireAtWar.Services.Cheats
                     !entity.TryGetFacade(out IDamageableFacade healthFacade)) continue;
 
                 float maxHull = health.Hull / health.HullPercentage;
-                // Precision strike goes straight to the hull: no shields, no hardpoints.
-                healthFacade.ApplyDamage(maxHull * hullFraction, KnownDamageTypes.PRECISION_STRIKE, 0);
+                // Hull strike damage goes straight to the hull: no shields, no hardpoints.
+                healthFacade.ApplyDamage(maxHull * hullFraction, _defaults.HullStrikeDamage, 0);
                 damaged++;
             }
 

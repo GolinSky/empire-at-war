@@ -129,7 +129,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SkirmishOnlyAnnouncesChangedHumanFaction()
         {
-            var model = new SkirmishModel(TestStartingMoney.Default);
+            var model = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             var audio = new SelectionAudio();
             FactionCatalog factions = TestFactionCatalog.Load();
             var controller = new SkirmishRouteUiController(null, null, null, null, model, null, audio, new UnexpectedPopupService(), null, null, factions, null, null);
@@ -146,7 +146,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void SurvivalOnlyAnnouncesChangedPlayerFaction()
         {
-            var model = new SurvivalModel();
+            var model = new SurvivalModel(TestGameDefaults.Load());
             var audio = new SelectionAudio();
             FactionCatalog factions = TestFactionCatalog.Load();
             var controller = new SurvivalRouteUiController(null, null, model, null, audio, null, factions, null, null);
@@ -162,7 +162,7 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void DirectSetupAndRestorationRemainSilent()
         {
-            var model = new SkirmishModel(TestStartingMoney.Default);
+            var model = new SkirmishModel(TestStartingMoney.Default, TestGameDefaults.Load());
             var audio = new SelectionAudio();
             _ = new SkirmishRouteUiController(null, null, null, null, model, null, audio, new UnexpectedPopupService(), null, null, TestFactionCatalog.Load(), null, null);
             model.SelectSlotFaction(0, TestFactions.EMPIRE);

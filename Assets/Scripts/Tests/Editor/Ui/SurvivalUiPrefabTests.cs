@@ -21,7 +21,7 @@ namespace EmpireAtWar.Tests.Editor
             try
             {
                 SurvivalUi view = root.GetComponent<SurvivalUi>();
-                SurvivalModel model = new SurvivalModel();
+                SurvivalModel model = new SurvivalModel(TestGameDefaults.Load());
                 FactionCatalog factions = TestFactionCatalog.Load();
                 SurvivalRouteUiController presenter = new SurvivalRouteUiController(null, null, model, null, null, null, factions, null, null);
                 view.SetModel(model);

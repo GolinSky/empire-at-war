@@ -128,7 +128,7 @@ namespace EmpireAtWar.Battle.Abilities
                     _forces.AddUnit(_own, entity);
             }
             ShipClass targetClass = caster.Health.ShipClass;
-            UnitCombatProfile reference = _profiles.Get(UnitTypeId.Ship(KnownShips.CORELLIAN_CORVETTE));
+            UnitCombatProfile reference = _profiles.Get(UnitTypeId.Ship(_tuning.ReferenceShip));
             float minimumDps = (reference.HullDps(targetClass) + reference.PiercingDps(targetClass)) * _tuning.MinimumCorvetteForce;
             bool meaningful = (hostileWarship || _engagedHostile.UnitCount > 1) &&
                 _engagedHostile.HullDps(targetClass) + _engagedHostile.PiercingDps(targetClass) >= minimumDps;

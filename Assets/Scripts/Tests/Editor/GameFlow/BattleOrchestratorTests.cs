@@ -35,7 +35,7 @@ namespace EmpireAtWar.Tests.Editor
                 gameCommand: _gameCommand,
                 startupSequence: new CompletedStartupStub(),
                 inputLock: _inputLock,
-                stateModel: _stateModel, battle: SkirmishPreset.Default(),
+                stateModel: _stateModel, battle: SkirmishPreset.Default(TestGameDefaults.Load()),
                 session: new OfflineSession(PlayerId.None));
             _battleVictoryNotifier = new NotifierStub<BattleResult>();
             _subscriptions = new SkirmishFlowSubscriptions(_orchestrator, _battleVictoryNotifier);
@@ -61,7 +61,7 @@ namespace EmpireAtWar.Tests.Editor
                 new[] { entry }, new[] { entry }, 1000, 30, true);
             var state = new SkirmishStateModel();
             var flow = new BattleOrchestrator(_gameCommand, new CompletedStartupStub(), _inputLock,
-                state, SimulationPreset.Create(setup).Build(), new OfflineSession(PlayerId.None));
+                state, SimulationPreset.Create(setup, TestPlanets.CORUSCANT).Build(), new OfflineSession(PlayerId.None));
             try
             {
                 state.SetState(BattleState.Ended);
@@ -99,7 +99,7 @@ namespace EmpireAtWar.Tests.Editor
             var startup = new PendingStartupStub();
             var state = new SkirmishStateModel();
             var flow = new BattleOrchestrator(_gameCommand, startup, _inputLock,
-                state, SkirmishPreset.Default(), new OfflineSession(PlayerId.None));
+                state, SkirmishPreset.Default(TestGameDefaults.Load()), new OfflineSession(PlayerId.None));
             try
             {
                 flow.Initialize();
@@ -120,7 +120,7 @@ namespace EmpireAtWar.Tests.Editor
             var startup = new PendingStartupStub();
             var state = new SkirmishStateModel();
             var flow = new BattleOrchestrator(_gameCommand, startup, _inputLock,
-                state, SkirmishPreset.Default(), new OfflineSession(PlayerId.None));
+                state, SkirmishPreset.Default(TestGameDefaults.Load()), new OfflineSession(PlayerId.None));
             bool observedUnobservedException = false;
             LogAssert.ignoreFailingMessages = true;
             try
@@ -158,7 +158,7 @@ namespace EmpireAtWar.Tests.Editor
                 new[] { entry }, new[] { entry }, 1000, 30, false);
             var state = new SkirmishStateModel();
             var flow = new BattleOrchestrator(_gameCommand, new CompletedStartupStub(), _inputLock,
-                state, SimulationPreset.Create(setup).Build(), new OfflineSession(PlayerId.None));
+                state, SimulationPreset.Create(setup, TestPlanets.CORUSCANT).Build(), new OfflineSession(PlayerId.None));
             var director = new SimulationDirector(null, state, flow,
                 null, null, null, null, null, null, null, null, null);
             try
@@ -297,7 +297,7 @@ namespace EmpireAtWar.Tests.Editor
                 gameCommand: new GameCommandStub(),
                 startupSequence: new CompletedStartupStub(),
                 inputLock: new InputLockStub(),
-                stateModel: new SkirmishStateModel(), battle: SkirmishPreset.Default(),
+                stateModel: new SkirmishStateModel(), battle: SkirmishPreset.Default(TestGameDefaults.Load()),
                 session: new OfflineSession(PlayerId.None));
             orchestrator.Initialize();
             orchestrator.TogglePause();

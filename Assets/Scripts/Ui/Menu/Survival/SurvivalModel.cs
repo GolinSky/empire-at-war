@@ -9,13 +9,22 @@ namespace EmpireAtWar.Ui.Menu.Survival
     {
         private const int NO_ALLY = -1;
 
+        private readonly PlanetType _planet;
+
         public event Action Changed;
-        public FactionType PlayerFaction { get; private set; } = KnownFactions.REPUBLIC;
+        public FactionType PlayerFaction { get; private set; }
         public FactionType? AllyFaction { get; private set; }
-        public FactionType EnemyFaction { get; private set; } = KnownFactions.SEPARATIST;
+        public FactionType EnemyFaction { get; private set; }
         public MapSize MapSize { get; private set; } = MapSize.Small;
         public EnemyAiDifficulty Difficulty { get; private set; } = EnemyAiDifficulty.Medium;
         public bool SuperWeapons { get; private set; } = true;
+
+        public SurvivalModel(GameDefaultsData defaults)
+        {
+            _planet = defaults.SurvivalPlanet;
+            PlayerFaction = defaults.SurvivalPlayerFaction;
+            EnemyFaction = defaults.SurvivalEnemyFaction;
+        }
 
         public void SelectPlayer(FactionType value) { PlayerFaction = value; Changed?.Invoke(); }
         public void SelectAlly(FactionType? value) { AllyFaction = value; Changed?.Invoke(); }
@@ -24,7 +33,7 @@ namespace EmpireAtWar.Ui.Menu.Survival
         public void SelectDifficulty(EnemyAiDifficulty value) { Difficulty = value; Changed?.Invoke(); }
         public void SelectSuperWeapons(bool value) { SuperWeapons = value; Changed?.Invoke(); }
         public BattleDefinition CreateBattle() => SurvivalPreset.Create(new SurvivalSettings(
-            PlayerFaction, AllyFaction, EnemyFaction, MapSize, Difficulty, SuperWeapons)).Build();
+            PlayerFaction, AllyFaction, EnemyFaction, MapSize, Difficulty, SuperWeapons), _planet).Build();
 
         public SurvivalLobbySnapshot CaptureLobby() => new SurvivalLobbySnapshot
         {

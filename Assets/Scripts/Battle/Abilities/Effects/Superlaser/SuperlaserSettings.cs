@@ -17,6 +17,8 @@ namespace EmpireAtWar.Battle.Abilities
         public override bool WaitsForOrderedTarget => true;
         public float EstimateDamage(IEntity target) => damage * GetDamageMultiplier(target);
 
+        [Tooltip("The beam's look and sound come from this weapon.")]
+        [SerializeField] private WeaponType weaponType;
         [SerializeField] private DamageType damageType;
         [SerializeField] private float damage;
         [SerializeField] private Color beamColor = new Color(1f, 0.12f, 0.08f, 1f);
@@ -31,6 +33,7 @@ namespace EmpireAtWar.Battle.Abilities
         [SerializeField] private float vsCruiser = 0.5f;
         [SerializeField] private float vsOther = 0.2f;
 
+        public WeaponType WeaponType => weaponType;
         public DamageType DamageType => damageType;
         public float Damage => damage;
         public Color BeamColor => beamColor;

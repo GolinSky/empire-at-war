@@ -51,11 +51,11 @@ namespace EmpireAtWar.Ui.Menu.Online
             OnlineMatchService online, TeamColorPalette palette, IMenuFactionSfxService factionAudio,
             ITooltipService tooltipService, ISteamPopupService steamPopups, IPopupService popups,
             IConfirmPopupService confirmPopups, ISettingsService settings, IStartingMoneyData startingMoney,
-            IAssetService assets, FactionCatalog factions, BattleSession session)
+            IAssetService assets, FactionCatalog factions, BattleSession session, GameDefaultsData defaults)
             : base(uiService, cancelRouter)
         {
             _session = session;
-            _model = new SkirmishModel(startingMoney);
+            _model = new SkirmishModel(startingMoney, defaults);
             _settings = settings;
             _assets = assets;
             _factions = factions;
