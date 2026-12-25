@@ -53,7 +53,10 @@ Parent → [[TODOs/Refactoring/RTS_Core_SDK]]. Needs → [[TODOs/Refactoring/RTS
 - [ ] 2. Verify in an empty project whether package scenes can be build scenes; if not, setup copies the three scenes into `Assets/Scenes`.
 - [ ] 3. Create commands (thin: create assets, link, register; no wizard UI beyond a name field).
 - [ ] 4. `Ship From Model`: audit what `Editor/AloImport` recipes do after the model exists, lift the generic part (components, `EntityBindings`, health units, collider, bakers).
-- [ ] 5. Validator + the same rules as EditMode fixtures (wiring only).
+- [x] 5. Validator + the same rules as EditMode fixtures (wiring only).
+  - State 2026-12-25: `Assets/Scripts/Editor/Validation`, menu `RTS Core/Validate Content`, `unity command rts_core_validate_content` (exit `6` on errors). `ContentValidatorTests` 32/32, `ShipPrefabCharacterizationTests` 2/2.
+  - Empire at War → 9 errors, 0 warnings, all content defects: Malevolence has 4 Hangar hardpoints but no bays; the 5 space stations link their hangar to the shield generator (no Hangar hardpoint). Listed in `ContentValidatorTests.KNOWN_DEFECTS`; delete the line when the content is fixed.
+  - Not checked: caliber per ship class (the rule exists only in `WeaponTaxonomyTests`, not in data); matrix value per class (`ShipClassValues` always holds all).
 - [ ] 6. `Documentation~/`: setup, one page per content kind, fixed rules a game cannot change (parent D3).
 
 ## Edge Cases

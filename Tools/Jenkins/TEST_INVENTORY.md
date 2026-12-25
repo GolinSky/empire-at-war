@@ -246,6 +246,7 @@ All paths below are relative to `Assets/Scripts/Tests/Editor/`.
 - [BuildInfoTests.cs](../../Assets/Scripts/Tests/Editor/Core/BuildInfoTests.cs)
 - [CachedAssetServiceTests.cs](../../Assets/Scripts/Tests/Editor/Core/CachedAssetServiceTests.cs)
 - [ClassNameDataAssetAddressablesTests.cs](../../Assets/Scripts/Tests/Editor/Core/ClassNameDataAssetAddressablesTests.cs)
+- [ContentValidatorTests.cs](../../Assets/Scripts/Tests/Editor/Core/ContentValidatorTests.cs)
 - [DependencyDirectionTests.cs](../../Assets/Scripts/Tests/Editor/Core/DependencyDirectionTests.cs)
 - [DiagramToolingTests.cs](../../Assets/Scripts/Tests/Editor/Core/DiagramToolingTests.cs)
 - [EntityBindingsTests.cs](../../Assets/Scripts/Tests/Editor/Core/EntityBindingsTests.cs)

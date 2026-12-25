@@ -1,11 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using EmpireAtWar.Battle.Combat;
-using EmpireAtWar.Battle.Entities;
 using EmpireAtWar.Battle.Entities.Ships;
-using EmpireAtWar.Battle.Entities.Squadrons;
 using EmpireAtWar.Battle.Health;
 using EmpireAtWar.Editor;
+using EmpireAtWar.Editor.Validation;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -22,26 +20,19 @@ namespace EmpireAtWar.Tests.Editor
         public void EveryUnitPrefab_EveryHardPointIsAHealthUnit()
         {
             // Every hardpoint can be targeted and destroyed: weapons, engines, shields, hangars, all of them.
-            var violations = new List<string>();
+            var violations = new List<ContentFinding>();
             int checkedPrefabs = 0;
             foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefabs" }))
             {
-                string path = AssetDatabase.GUIDToAssetPath(guid);
-                GameObject root = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                HealthComponent[] health = root.GetComponentsInChildren<HealthComponent>(true);
-                if (health.Length == 0) continue;
+                GameObject root = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+                if (root.GetComponentsInChildren<HealthComponent>(true).Length == 0)
+                {
+                    continue;
+                }
 
                 checkedPrefabs++;
-                var units = new HashSet<HardPoint>(health.SelectMany(component => component.ShipUnits));
-                foreach (HardPoint point in root.GetComponentsInChildren<HardPoint>(true).Where(point => !units.Contains(point)))
-                    violations.Add($"{path}: {point.HardPointType} {point.name} is missing from HealthComponent.ShipUnits");
-                foreach (WeaponComponent weapon in root.GetComponentsInChildren<WeaponComponent>(true))
-                {
-                    SerializedProperty mounts = new SerializedObject(weapon).FindProperty("hardPoints");
-                    for (int i = 0; i < mounts.arraySize; i++)
-                        if (mounts.GetArrayElementAtIndex(i).objectReferenceValue == null)
-                            violations.Add($"{path}: {weapon.name} mount {i} is empty");
-                }
+                violations.AddRange(EntityPrefabContract.CheckHealthUnits(root));
+                violations.AddRange(EntityPrefabContract.CheckWeaponMounts(root));
             }
 
             TestContext.WriteLine($"Checked {checkedPrefabs} unit prefabs.");
@@ -52,53 +43,13 @@ namespace EmpireAtWar.Tests.Editor
         [Test]
         public void EveryShipWithHangarBays_HasAHangarWiredToItsBays()
         {
-            var violations = new List<string>();
-            int carriers = 0;
-            foreach (CatalogShip ship in LoadCatalogShips())
-            {
-                int bayCount = ship.Data.HangarBays.Count;
-                if (bayCount == 0) continue;
-                carriers++;
-                HangarComponent hangar = ship.View.Bindings.Hangar;
-                if (hangar == null)
-                {
-                    violations.Add($"{UnitKeys.Get(ship.Type)}: data lists {bayCount} bays but EntityBindings.Hangar is empty");
-                    continue;
-                }
+            CatalogShip[] carriers = LoadCatalogShips().Where(ship => ship.Data.HangarBays.Count > 0).ToArray();
 
-                // Mirrors HangarComponent.Initialize, which throws on these at spawn.
-                var serialized = new SerializedObject(hangar);
-                if (serialized.FindProperty("launchPoint").objectReferenceValue == null)
-                    violations.Add($"{UnitKeys.Get(ship.Type)}: hangar launchPoint is empty");
-                Object[] launchPoints = Elements(serialized.FindProperty("bayLaunchPoints"));
-                if (launchPoints.Length != 0 && launchPoints.Length != bayCount)
-                    violations.Add($"{UnitKeys.Get(ship.Type)}: {launchPoints.Length} bay launch points for {bayCount} bays");
-                if (launchPoints.Any(point => point == null))
-                    violations.Add($"{UnitKeys.Get(ship.Type)}: a bay launch point is empty");
-                var healthUnits = new HashSet<HardPoint>(ship.View.Bindings.Health
-                    .SelectMany(health => health.ShipUnits));
-                var hangarHardPoint = (HardPoint)serialized.FindProperty("hangarHardPoint").objectReferenceValue;
-                if (hangarHardPoint == null || !healthUnits.Contains(hangarHardPoint) ||
-                    hangarHardPoint.HardPointType != HardPointType.Hangar)
-                    violations.Add($"{UnitKeys.Get(ship.Type)}: hangarHardPoint is not a Hangar health unit");
-                Object[] bayHardPoints = Elements(serialized.FindProperty("bayHardPoints"));
-                if (bayHardPoints.Length != 0 && bayHardPoints.Length != bayCount)
-                    violations.Add($"{UnitKeys.Get(ship.Type)}: {bayHardPoints.Length} bay hardpoints for {bayCount} bays");
-                foreach (Object bay in bayHardPoints)
-                    if (!(bay is HardPoint point) || !healthUnits.Contains(point) ||
-                        point.HardPointType != HardPointType.Hangar)
-                        violations.Add($"{UnitKeys.Get(ship.Type)}: bay hardpoint {(bay == null ? "<empty>" : bay.name)} " +
-                            "is not a Hangar health unit");
-            }
-
-            TestContext.WriteLine($"Checked {carriers} ships with hangar bays.");
-            Assert.That(carriers, Is.GreaterThan(0));
-            Assert.That(violations, Is.Empty);
+            TestContext.WriteLine($"Checked {carriers.Length} ships with hangar bays.");
+            Assert.That(carriers, Is.Not.Empty);
+            Assert.That(carriers.SelectMany(ship => EntityPrefabContract.CheckHangar(ship.View.gameObject,
+                ship.View.Bindings, ship.Data.HangarBays.Count)), Is.Empty);
         }
-
-        private static Object[] Elements(SerializedProperty array) =>
-            Enumerable.Range(0, array.arraySize)
-                .Select(i => array.GetArrayElementAtIndex(i).objectReferenceValue).ToArray();
 
         private static List<CatalogShip> LoadCatalogShips()
         {
@@ -112,7 +63,7 @@ namespace EmpireAtWar.Tests.Editor
                 var view = AssetDatabase.LoadAssetAtPath<GameObject>(viewPath).GetComponent<ShipEntity>();
                 Assert.That(view, Is.Not.Null, $"{definition.Key}: Ship component on {viewPath}");
                 Assert.That(view.Bindings, Is.Not.Null, $"{definition.Key}: EntityBindings on {viewPath}");
-                ships.Add(new CatalogShip(definition.TypeId.ShipType, data, view));
+                ships.Add(new CatalogShip(data, view));
             }
             Assert.That(ships, Is.Not.Empty);
             return ships;
@@ -120,13 +71,11 @@ namespace EmpireAtWar.Tests.Editor
 
         private readonly struct CatalogShip
         {
-            public ShipType Type { get; }
             public ShipData Data { get; }
             public ShipEntity View { get; }
 
-            public CatalogShip(ShipType type, ShipData data, ShipEntity view)
+            public CatalogShip(ShipData data, ShipEntity view)
             {
-                Type = type;
                 Data = data;
                 View = view;
             }
